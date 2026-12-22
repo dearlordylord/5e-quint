@@ -2838,6 +2838,7 @@ function resolveSelectedAttackBeforeDamage<
     hit && attack.kind === "statBlockAttack"
       ? applyStatBlockAttackHitConditionRiders({
           state: weaponHitAppliedState,
+          attackerId,
           target: requireCurrentAttackParticipant(
             weaponHitAppliedState,
             target,

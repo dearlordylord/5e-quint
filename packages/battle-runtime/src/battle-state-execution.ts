@@ -235,6 +235,7 @@ import type {
   BoundCharacterWeaponAttackActionOption,
   BoundAttackExecutionSelection,
   CharacterAttackExecutionSelection,
+  StatBlockAttackGrappleHold,
   SupportedAttackActionOption,
 } from "./battle-action-options.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
@@ -1955,13 +1956,24 @@ export type AttackTargetConstraint =
     };
 export type BattleAttackRangeBand = (typeof BATTLE_ATTACK_RANGE_BANDS)[number];
 export type BattleHand = EquipmentHand;
-export type BattleGrappleLink = {
+type BattleGrappleLinkCommon = {
   readonly grapplerId: CombatantId;
   readonly targetId: CombatantId;
   readonly escapeDc: DifficultyClass;
   readonly reachFeet: MovementFeet;
+};
+/** A grapple held in a hand (SRD Grappling, "One Grapple per Hand"). */
+export type BattleHandGrappleLink = BattleGrappleLinkCommon & {
   readonly hand: BattleHand;
 };
+/** A grapple the hit of the grappler's own stat block attack holds. */
+export type BattleStatBlockAttackGrappleLink = BattleGrappleLinkCommon &
+  StatBlockAttackGrappleHold & {
+    readonly attackProcedureRef: BattleStatBlockProcedureExecutionRef;
+  };
+export type BattleGrappleLink =
+  | BattleHandGrappleLink
+  | BattleStatBlockAttackGrappleLink;
 /** Why one combatant can't take hold of another in a grapple. */
 export type BattleGrappleHoldRejection =
   (typeof BATTLE_GRAPPLE_HOLD_REJECTIONS)[number];

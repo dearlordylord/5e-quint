@@ -44,11 +44,40 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +6, reach 10 ft. Hit: 12 (2d8 + 3) Piercing damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 13) from one of two tentacles.",
-        "kind": "textOnly",
-        "name": "Tentacle",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 6
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Tentacle",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 8,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 12
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "creatureLimit": 2,
+              "escapeDc": 13,
+              "kind": "grapple_target",
+              "maxCreatureSize": "medium"
+            }
+          ],
+          "reachFeet": 10
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

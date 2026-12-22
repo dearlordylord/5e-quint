@@ -13,6 +13,7 @@ import type {
   StatBlockAttackStraightMovementRider,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
+import { lastHitRiderAfterBaseDamage } from "./statblock-attack-last-hit-rider-support.ts";
 
 type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
 type CreatureAttackHitEffects = Pick<CreatureAttackRollMechanics, "onHit">;
@@ -43,11 +44,7 @@ export function statBlockAttackHitEffectIsStraightMovementRider(
   );
 }
 
-/**
- * The straight-movement rider effect of an attack's hit, as its last effect
- * and its only rider. An empty list is a hit without one; `null` is one the
- * battle can't place.
- */
+/** The straight-movement rider effect of an attack's hit, if it has one. */
 export function supportedStatBlockAttackStraightMovementRiderEffects(
   attack: SupportedCreatureAttackRollMechanics,
 ): readonly StatBlockAttackStraightMovementRiderEffect[];
@@ -57,15 +54,11 @@ export function supportedStatBlockAttackStraightMovementRiderEffects(
 export function supportedStatBlockAttackStraightMovementRiderEffects(
   attack: CreatureAttackHitEffects,
 ): readonly StatBlockAttackStraightMovementRiderEffect[] | null {
-  if (!attack.onHit.some(({ kind }) => kind === "straight_movement_rider")) {
-    return [];
-  }
-  const last = attack.onHit.at(-1);
-  return last !== undefined &&
-    statBlockAttackHitEffectIsStraightMovementRider(last) &&
-    attack.onHit.slice(0, -1).every(({ kind }) => kind === "damage")
-    ? [last]
-    : null;
+  return lastHitRiderAfterBaseDamage(
+    attack.onHit,
+    "straight_movement_rider",
+    statBlockAttackHitEffectIsStraightMovementRider,
+  );
 }
 
 /** The rider an attack option carries: when it applies and its condition. */

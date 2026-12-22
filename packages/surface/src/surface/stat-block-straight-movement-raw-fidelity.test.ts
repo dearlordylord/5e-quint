@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 
 import {
-  projectAuthoredStatBlocks,
-  projectRawStatBlocks,
-} from "./stat-block-raw-projection.test-support.ts";
-import { loadRawStatBlockSourceFixture } from "./stat-block-raw-fidelity-fixture.test-support.ts";
+  authoredProcedureProjection as authoredProcedure,
+  loadRawStatBlockSourceFixture,
+  rawProcedureProjection as rawProcedure,
+} from "./stat-block-raw-fidelity-fixture.test-support.ts";
 
 const ANIMALS = loadRawStatBlockSourceFixture(
   ".references/srd-5.2.1/animals.md",
@@ -12,34 +12,6 @@ const ANIMALS = loadRawStatBlockSourceFixture(
 const MONSTERS = loadRawStatBlockSourceFixture(
   ".references/srd-5.2.1/monsters-A-Z.md",
 );
-
-type Fixture = typeof ANIMALS;
-
-const rawProcedure = (
-  fixture: Fixture,
-  statBlock: string,
-  procedure: string,
-  source: string = fixture.source,
-) => {
-  const occurrence = fixture.occurrences.find(({ name }) => name === statBlock);
-  if (occurrence === undefined) {
-    throw new Error(`requires the RAW ${statBlock} fixture`);
-  }
-  return projectRawStatBlocks(
-    source,
-    [occurrence],
-    fixture.equipmentSource,
-  )[0]?.procedures.find(({ name }) => name === procedure);
-};
-
-const authoredProcedure = (
-  fixture: Fixture,
-  statBlock: string,
-  procedure: string,
-) =>
-  projectAuthoredStatBlocks(fixture.records, fixture.equipmentSource)
-    .find(({ name }) => name === statBlock)
-    ?.procedures.find(({ name }) => name === procedure);
 
 const rolled = (
   damageType: string,

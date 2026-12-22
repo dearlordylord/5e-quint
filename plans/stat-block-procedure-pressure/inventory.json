@@ -384,7 +384,7 @@
         "firstLine": 2222,
         "lastLine": 2298
       },
-      "occurrenceCount": 5
+      "occurrenceCount": 7
     },
     {
       "recordOrdinal": 33,
@@ -516,7 +516,7 @@
         "firstLine": 3041,
         "lastLine": 3110
       },
-      "occurrenceCount": 4
+      "occurrenceCount": 6
     },
     {
       "recordOrdinal": 44,
@@ -1080,7 +1080,7 @@
         "firstLine": 6498,
         "lastLine": 6568
       },
-      "occurrenceCount": 4
+      "occurrenceCount": 6
     },
     {
       "recordOrdinal": 91,
@@ -2376,7 +2376,7 @@
         "firstLine": 8452,
         "lastLine": 8522
       },
-      "occurrenceCount": 4
+      "occurrenceCount": 6
     },
     {
       "recordOrdinal": 199,
@@ -2388,7 +2388,7 @@
         "firstLine": 8526,
         "lastLine": 8594
       },
-      "occurrenceCount": 3
+      "occurrenceCount": 4
     },
     {
       "recordOrdinal": 200,
@@ -3120,7 +3120,7 @@
         "firstLine": 13559,
         "lastLine": 13641
       },
-      "occurrenceCount": 7
+      "occurrenceCount": 9
     },
     {
       "recordOrdinal": 261,
@@ -3963,7 +3963,7 @@
       "occurrenceCount": 3
     }
   ],
-  "occurrenceCount": 2648,
+  "occurrenceCount": 2659,
   "occurrenceCounts": {
     "section": 454,
     "procedure": 989,
@@ -3973,11 +3973,11 @@
     "spellReference": 309,
     "resourceDeclaration": 195,
     "resourceReference": 165,
-    "procedureReference": 92
+    "procedureReference": 103
   },
   "dispositionCounts": {
-    "executable": 1505,
-    "textOnly": 805,
+    "executable": 1546,
+    "textOnly": 775,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
@@ -5306,10 +5306,11 @@
     {
       "rowId": "stat-block-16:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 16,
@@ -6478,10 +6479,11 @@
     {
       "rowId": "stat-block-31:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 31,
@@ -6543,10 +6545,11 @@
     {
       "rowId": "stat-block-32:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_procedure_family\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"dispatches\":[{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"},{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}],\"kind\":\"multiattack\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_procedure_family"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block Multiattack control",
+        "runtimeShape": "multiattack"
       },
       "witness": {
         "recordOrdinal": 32,
@@ -6566,12 +6569,67 @@
       }
     },
     {
+      "rowId": "stat-block-32:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 32,
+        "statBlockId": "stat_block_giant_crocodile",
+        "statBlockName": "Giant Crocodile",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 2222,
+          "lastLine": 2298
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-32:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 32,
+        "statBlockId": "stat_block_giant_crocodile",
+        "statBlockName": "Giant Crocodile",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 2222,
+          "lastLine": 2298
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 3
+        }
+      }
+    },
+    {
       "rowId": "stat-block-32:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"barredProcedureOrdinal\":\"number\",\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 32,
@@ -6892,10 +6950,11 @@
     {
       "rowId": "stat-block-36:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 36,
@@ -7262,10 +7321,11 @@
     {
       "rowId": "stat-block-40:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 40,
@@ -7593,10 +7653,11 @@
     {
       "rowId": "stat-block-43:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_procedure_family\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"dispatches\":[{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"},{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}],\"kind\":\"multiattack\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_procedure_family"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block Multiattack control",
+        "runtimeShape": "multiattack"
       },
       "witness": {
         "recordOrdinal": 43,
@@ -7616,12 +7677,67 @@
       }
     },
     {
+      "rowId": "stat-block-43:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 43,
+        "statBlockId": "stat_block_giant_scorpion",
+        "statBlockName": "Giant Scorpion",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 3041,
+          "lastLine": 3110
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-43:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 43,
+        "statBlockId": "stat_block_giant_scorpion",
+        "statBlockName": "Giant Scorpion",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 3041,
+          "lastLine": 3110
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 3
+        }
+      }
+    },
+    {
       "rowId": "stat-block-43:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 43,
@@ -8087,10 +8203,11 @@
     {
       "rowId": "stat-block-47:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"poison\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 47,
@@ -11451,10 +11568,11 @@
     {
       "rowId": "stat-block-90:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_procedure_family\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"dispatches\":[{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"},{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}],\"kind\":\"multiattack\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_procedure_family"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block Multiattack control",
+        "runtimeShape": "multiattack"
       },
       "witness": {
         "recordOrdinal": 90,
@@ -11474,12 +11592,67 @@
       }
     },
     {
+      "rowId": "stat-block-90:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 90,
+        "statBlockId": "stat_block_tyrannosaurus_rex",
+        "statBlockName": "Tyrannosaurus Rex",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 6498,
+          "lastLine": 6568
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-90:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 90,
+        "statBlockId": "stat_block_tyrannosaurus_rex",
+        "statBlockName": "Tyrannosaurus Rex",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/animals.md",
+          "firstLine": 6498,
+          "lastLine": 6568
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 3
+        }
+      }
+    },
+    {
       "rowId": "stat-block-90:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"barredProcedureOrdinal\":\"number\",\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 90,
@@ -11994,10 +12167,11 @@
     {
       "rowId": "stat-block-96:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 96,
@@ -13683,10 +13857,11 @@
     {
       "rowId": "stat-block-110:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 110,
@@ -21517,10 +21692,11 @@
     {
       "rowId": "stat-block-135:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 135,
@@ -22073,10 +22249,11 @@
     {
       "rowId": "stat-block-138:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"slashing\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 138,
@@ -22453,10 +22630,11 @@
     {
       "rowId": "stat-block-140:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 140,
@@ -33222,10 +33400,11 @@
     {
       "rowId": "stat-block-181:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"slashing\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 181,
@@ -38094,10 +38273,11 @@
     {
       "rowId": "stat-block-198:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"dispatches\":[{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"},{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}],\"kind\":\"multiattack\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block Multiattack control",
+        "runtimeShape": "multiattack"
       },
       "witness": {
         "recordOrdinal": 198,
@@ -38113,6 +38293,60 @@
           "kind": "procedure",
           "section": "actions",
           "procedureOrdinal": 1
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-198:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 198,
+        "statBlockId": "stat_block_grick",
+        "statBlockName": "Grick",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 8452,
+          "lastLine": 8522
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-198:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 198,
+        "statBlockId": "stat_block_grick",
+        "statBlockName": "Grick",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 8452,
+          "lastLine": 8522
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 3
         }
       }
     },
@@ -38145,10 +38379,11 @@
     {
       "rowId": "stat-block-198:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"slashing\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 198,
@@ -38192,10 +38427,11 @@
     {
       "rowId": "stat-block-199:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"dispatches\":[{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}],\"kind\":\"multiattack\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block Multiattack control",
+        "runtimeShape": "multiattack"
       },
       "witness": {
         "recordOrdinal": 199,
@@ -38215,12 +38451,40 @@
       }
     },
     {
+      "rowId": "stat-block-199:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 199,
+        "statBlockId": "stat_block_griffon",
+        "statBlockName": "Griffon",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 8526,
+          "lastLine": 8594
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 2
+        }
+      }
+    },
+    {
       "rowId": "stat-block-199:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 199,
@@ -41972,10 +42236,11 @@
     {
       "rowId": "stat-block-222:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 222,
@@ -47281,10 +47546,11 @@
     {
       "rowId": "stat-block-238:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"acid\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeCheckRollMode\":\"disadvantage\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 238,
@@ -49996,10 +50262,11 @@
     {
       "rowId": "stat-block-249:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 249,
@@ -52385,10 +52652,11 @@
     {
       "rowId": "stat-block-260:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"dispatches\":[{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"},{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}],\"kind\":\"multiattack\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block Multiattack control",
+        "runtimeShape": "multiattack"
       },
       "witness": {
         "recordOrdinal": 260,
@@ -52408,12 +52676,67 @@
       }
     },
     {
+      "rowId": "stat-block-260:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 260,
+        "statBlockId": "stat_block_purple_worm",
+        "statBlockName": "Purple Worm",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 13559,
+          "lastLine": 13641
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 2
+        }
+      }
+    },
+    {
+      "rowId": "stat-block-260:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
+      "kind": "procedureReference",
+      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinal\":\"number\"}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
+        "runtimeShape": "attackProcedureReference"
+      },
+      "witness": {
+        "recordOrdinal": 260,
+        "statBlockId": "stat_block_purple_worm",
+        "statBlockName": "Purple Worm",
+        "source": {
+          "kind": "linked",
+          "path": ".references/srd-5.2.1/monsters-A-Z.md",
+          "firstLine": 13559,
+          "lastLine": 13641
+        },
+        "location": {
+          "kind": "procedureReference",
+          "section": "actions",
+          "procedureOrdinal": 1,
+          "referencedProcedureOrdinal": 3
+        }
+      }
+    },
+    {
       "rowId": "stat-block-260:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 260,
@@ -54767,10 +55090,11 @@
     {
       "rowId": "stat-block-267:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"fire\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 267,
@@ -54934,10 +55258,11 @@
     {
       "rowId": "stat-block-268:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"slashing\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"huge\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 268,
@@ -64464,10 +64789,11 @@
     {
       "rowId": "stat-block-307:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"slashing\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 307,
@@ -64798,10 +65124,11 @@
     {
       "rowId": "stat-block-308:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"necrotic\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "textOnly",
-        "reason": "unsupported_action_shape"
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
       },
       "witness": {
         "recordOrdinal": 308,
@@ -72583,6 +72910,39 @@
       ]
     },
     {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"bludgeoning\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"acid\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeCheckRollMode\\\":\\\"disadvantage\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"large\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"acid\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeCheckRollMode\":\"disadvantage\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-238:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 238,
+          "statBlockId": "stat_block_mimic",
+          "statBlockName": "Mimic",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 11722,
+            "lastLine": 11803
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"bludgeoning\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"cold\\\",\\\"kind\\\":\\\"damage\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
       "kind": "procedure",
       "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"cold\",\"kind\":\"damage\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
@@ -72739,6 +73099,39 @@
             "path": ".references/srd-5.2.1/monsters-A-Z.md",
             "firstLine": 6212,
             "lastLine": 6295
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"bludgeoning\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"necrotic\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"large\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"necrotic\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-308:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 308,
+          "statBlockId": "stat_block_vampire",
+          "statBlockName": "Vampire",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 17626,
+            "lastLine": 17738
           },
           "location": {
             "kind": "procedure",
@@ -73184,6 +73577,189 @@
       ]
     },
     {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"bludgeoning\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"conditionWhileGrappled\\\":\\\"restrained\\\",\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"medium\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-40:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 40,
+          "statBlockId": "stat_block_giant_octopus",
+          "statBlockName": "Giant Octopus",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2808,
+            "lastLine": 2886
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 1
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"bludgeoning\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"conditionWhileGrappled\\\":\\\"restrained\\\",\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-222:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 222,
+          "statBlockId": "stat_block_kraken",
+          "statBlockName": "Kraken",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 10362,
+            "lastLine": 10458
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"bludgeoning\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"large\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 3,
+      "statBlockCount": 3,
+      "memberRowIds": [
+        "stat-block-43:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
+        "stat-block-96:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
+        "stat-block-140:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 43,
+          "statBlockId": "stat_block_giant_scorpion",
+          "statBlockName": "Giant Scorpion",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 3041,
+            "lastLine": 3110
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        },
+        {
+          "recordOrdinal": 96,
+          "statBlockId": "stat_block_aboleth",
+          "statBlockName": "Aboleth",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 5,
+            "lastLine": 104
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        },
+        {
+          "recordOrdinal": 140,
+          "statBlockId": "stat_block_chuul",
+          "statBlockName": "Chuul",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 3637,
+            "lastLine": 3716
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"bludgeoning\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"medium\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 2,
+      "statBlockCount": 2,
+      "memberRowIds": [
+        "stat-block-31:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
+        "stat-block-135:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 31,
+          "statBlockId": "stat_block_giant_crab",
+          "statBlockName": "Giant Crab",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2148,
+            "lastLine": 2220
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 1
+          }
+        },
+        {
+          "recordOrdinal": 135,
+          "statBlockId": "stat_block_bugbear_warrior",
+          "statBlockName": "Bugbear Warrior",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 3230,
+            "lastLine": 3305
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 1
+          }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"bludgeoning\\\",\\\"kind\\\":\\\"damage\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
       "kind": "procedure",
       "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"bludgeoning\",\"kind\":\"damage\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
@@ -73327,6 +73903,39 @@
             "kind": "procedure",
             "section": "actions",
             "procedureOrdinal": 3
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"piercing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"fire\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"conditionWhileGrappled\\\":\\\"restrained\\\",\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"large\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"fire\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-267:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 267,
+          "statBlockId": "stat_block_remorhaz",
+          "statBlockName": "Remorhaz",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 14155,
+            "lastLine": 14234
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 1
           }
         }
       ]
@@ -73481,6 +74090,39 @@
       ]
     },
     {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"piercing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"poison\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"medium\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"poison\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-47:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 47,
+          "statBlockId": "stat_block_giant_toad",
+          "statBlockName": "Giant Toad",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 3345,
+            "lastLine": 3421
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 1
+          }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"piercing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"poison\\\",\\\"kind\\\":\\\"damage\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
       "kind": "procedure",
       "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"poison\",\"kind\":\"damage\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
@@ -73541,6 +74183,56 @@
             "path": ".references/srd-5.2.1/monsters-A-Z.md",
             "firstLine": 8668,
             "lastLine": 8749
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"piercing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"barredProcedureOrdinal\\\":\\\"number\\\",\\\"conditionWhileGrappled\\\":\\\"restrained\\\",\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"large\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"barredProcedureOrdinal\":\"number\",\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 2,
+      "statBlockCount": 2,
+      "memberRowIds": [
+        "stat-block-32:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
+        "stat-block-90:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 32,
+          "statBlockId": "stat_block_giant_crocodile",
+          "statBlockName": "Giant Crocodile",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2222,
+            "lastLine": 2298
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        },
+        {
+          "recordOrdinal": 90,
+          "statBlockId": "stat_block_tyrannosaurus_rex",
+          "statBlockName": "Tyrannosaurus Rex",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 6498,
+            "lastLine": 6568
           },
           "location": {
             "kind": "procedure",
@@ -73912,6 +74604,172 @@
             "kind": "procedure",
             "section": "actions",
             "procedureOrdinal": 1
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"piercing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"conditionWhileGrappled\\\":\\\"restrained\\\",\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"large\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-260:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 260,
+          "statBlockId": "stat_block_purple_worm",
+          "statBlockName": "Purple Worm",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 13559,
+            "lastLine": 13641
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"piercing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"conditionWhileGrappled\\\":\\\"restrained\\\",\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"medium\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-16:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 16,
+          "statBlockId": "stat_block_crocodile",
+          "statBlockName": "Crocodile",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 1073,
+            "lastLine": 1145
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 1
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"piercing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"large\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-110:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 110,
+          "statBlockId": "stat_block_barbed_devil",
+          "statBlockName": "Barbed Devil",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 1095,
+            "lastLine": 1179
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"piercing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"medium\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 3,
+      "statBlockCount": 3,
+      "memberRowIds": [
+        "stat-block-36:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
+        "stat-block-199:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
+        "stat-block-249:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 36,
+          "statBlockId": "stat_block_giant_frog",
+          "statBlockName": "Giant Frog",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2514,
+            "lastLine": 2591
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 1
+          }
+        },
+        {
+          "recordOrdinal": 199,
+          "statBlockId": "stat_block_griffon",
+          "statBlockName": "Griffon",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 8526,
+            "lastLine": 8594
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        },
+        {
+          "recordOrdinal": 249,
+          "statBlockId": "stat_block_otyugh",
+          "statBlockName": "Otyugh",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 12662,
+            "lastLine": 12733
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 3
           }
         }
       ]
@@ -74666,6 +75524,139 @@
       ]
     },
     {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"slashing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"conditionWhileGrappled\\\":\\\"restrained\\\",\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"huge\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"slashing\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"huge\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-268:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 268,
+          "statBlockId": "stat_block_roc",
+          "statBlockName": "Roc",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 14238,
+            "lastLine": 14314
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 3
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"slashing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"conditionWhileGrappled\\\":\\\"restrained\\\",\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"large\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"slashing\",\"kind\":\"damage\"},{\"conditionWhileGrappled\":\"restrained\",\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"large\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-138:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 138,
+          "statBlockId": "stat_block_chain_devil",
+          "statBlockName": "Chain Devil",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 3470,
+            "lastLine": 3555
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"slashing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"creatureLimit\\\":\\\"number\\\",\\\"escapeDc\\\":\\\"number\\\",\\\"kind\\\":\\\"grapple_target\\\",\\\"maxCreatureSize\\\":\\\"medium\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
+      "kind": "procedure",
+      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"slashing\",\"kind\":\"damage\"},{\"creatureLimit\":\"number\",\"escapeDc\":\"number\",\"kind\":\"grapple_target\",\"maxCreatureSize\":\"medium\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime generic Stat Block attack procedure",
+        "runtimeShape": "attack"
+      },
+      "occurrenceCount": 3,
+      "statBlockCount": 3,
+      "memberRowIds": [
+        "stat-block-181:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
+        "stat-block-198:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
+        "stat-block-307:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 181,
+          "statBlockId": "stat_block_glabrezu",
+          "statBlockName": "Glabrezu",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 7006,
+            "lastLine": 7090
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        },
+        {
+          "recordOrdinal": 198,
+          "statBlockId": "stat_block_grick",
+          "statBlockName": "Grick",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 8452,
+            "lastLine": 8522
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 3
+          }
+        },
+        {
+          "recordOrdinal": 307,
+          "statBlockId": "stat_block_vampire_spawn",
+          "statBlockName": "Vampire Spawn",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 17531,
+            "lastLine": 17624
+          },
+          "location": {
+            "kind": "procedure",
+            "section": "actions",
+            "procedureOrdinal": 2
+          }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime generic Stat Block attack procedure\",\"runtimeShape\":\"attack\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"str\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"slashing\\\",\\\"kind\\\":\\\"damage\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
       "kind": "procedure",
       "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"str\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"slashing\",\"kind\":\"damage\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
@@ -75277,10 +76268,15 @@
         "owner": "battle-runtime generic Stat Block Multiattack control",
         "runtimeShape": "multiattack"
       },
-      "occurrenceCount": 3,
-      "statBlockCount": 3,
+      "occurrenceCount": 8,
+      "statBlockCount": 8,
       "memberRowIds": [
         "stat-block-11:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
+        "stat-block-32:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
+        "stat-block-43:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
+        "stat-block-90:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
+        "stat-block-198:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
+        "stat-block-260:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-305:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-328:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}"
       ],
@@ -75302,14 +76298,14 @@
           }
         },
         {
-          "recordOrdinal": 305,
-          "statBlockId": "stat_block_unicorn",
-          "statBlockName": "Unicorn",
+          "recordOrdinal": 32,
+          "statBlockId": "stat_block_giant_crocodile",
+          "statBlockName": "Giant Crocodile",
           "source": {
             "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 17343,
-            "lastLine": 17442
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2222,
+            "lastLine": 2298
           },
           "location": {
             "kind": "procedure",
@@ -75318,14 +76314,14 @@
           }
         },
         {
-          "recordOrdinal": 328,
-          "statBlockId": "stat_block_xorn",
-          "statBlockName": "Xorn",
+          "recordOrdinal": 43,
+          "statBlockId": "stat_block_giant_scorpion",
+          "statBlockName": "Giant Scorpion",
           "source": {
             "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 19328,
-            "lastLine": 19413
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 3041,
+            "lastLine": 3110
           },
           "location": {
             "kind": "procedure",
@@ -75344,8 +76340,8 @@
         "owner": "battle-runtime generic Stat Block Multiattack control",
         "runtimeShape": "multiattack"
       },
-      "occurrenceCount": 52,
-      "statBlockCount": 52,
+      "occurrenceCount": 53,
+      "statBlockCount": 53,
       "memberRowIds": [
         "stat-block-2:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-3:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
@@ -75376,6 +76372,7 @@
         "stat-block-193:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-194:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-197:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
+        "stat-block-199:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-206:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-207:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-209:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
@@ -80099,8 +81096,8 @@
         "owner": "battle-runtime Stat Block Multiattack dispatch graph",
         "runtimeShape": "attackProcedureReference"
       },
-      "occurrenceCount": 58,
-      "statBlockCount": 55,
+      "occurrenceCount": 69,
+      "statBlockCount": 61,
       "memberRowIds": [
         "stat-block-2:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-3:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
@@ -80110,12 +81107,18 @@
         "stat-block-11:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
         "stat-block-21:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-25:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+        "stat-block-32:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+        "stat-block-32:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
         "stat-block-33:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+        "stat-block-43:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+        "stat-block-43:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
         "stat-block-55:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-62:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-70:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-78:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-89:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+        "stat-block-90:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+        "stat-block-90:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
         "stat-block-97:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-98:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-115:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
@@ -80133,6 +81136,9 @@
         "stat-block-193:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-194:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-197:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+        "stat-block-198:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+        "stat-block-198:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
+        "stat-block-199:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-206:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-207:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-209:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
@@ -80142,6 +81148,8 @@
         "stat-block-243:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-250:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-259:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+        "stat-block-260:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+        "stat-block-260:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
         "stat-block-263:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-264:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-271:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
@@ -81493,22 +82501,15 @@
         "kind": "textOnly",
         "reason": "unsupported_action_shape"
       },
-      "occurrenceCount": 405,
-      "statBlockCount": 179,
+      "occurrenceCount": 378,
+      "statBlockCount": 169,
       "memberRowIds": [
         "stat-block-1:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-9:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-16:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-21:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-29:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-31:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-32:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
-        "stat-block-36:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-40:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-43:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-44:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-45:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
-        "stat-block-47:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-53:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-56:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-62:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
@@ -81519,9 +82520,7 @@
         "stat-block-85:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-86:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-87:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-90:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-96:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-96:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-96:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-96:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":1}",
         "stat-block-96:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":2}",
@@ -81535,7 +82534,6 @@
         "stat-block-107:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-109:{\"kind\":\"procedure\",\"section\":\"reactions\",\"procedureOrdinal\":1}",
         "stat-block-110:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-110:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-110:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}",
         "stat-block-112:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-112:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
@@ -81592,17 +82590,14 @@
         "stat-block-134:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-134:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-134:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
-        "stat-block-135:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-135:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-136:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-136:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-138:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-138:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-138:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-138:{\"kind\":\"procedure\",\"section\":\"reactions\",\"procedureOrdinal\":1}",
         "stat-block-139:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-140:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-140:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-140:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-141:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-141:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
@@ -81661,7 +82656,6 @@
         "stat-block-179:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-180:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-181:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-181:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-181:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-182:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-182:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
@@ -81690,10 +82684,6 @@
         "stat-block-196:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":1}",
         "stat-block-196:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":2}",
         "stat-block-196:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":3}",
-        "stat-block-198:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-198:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
-        "stat-block-199:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-199:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-201:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-201:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-204:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
@@ -81717,7 +82707,6 @@
         "stat-block-219:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-220:{\"kind\":\"procedure\",\"section\":\"reactions\",\"procedureOrdinal\":1}",
         "stat-block-222:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-222:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-222:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-222:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}",
         "stat-block-222:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":5}",
@@ -81742,7 +82731,6 @@
         "stat-block-237:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-237:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}",
         "stat-block-238:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-238:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-238:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-240:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-240:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
@@ -81765,7 +82753,6 @@
         "stat-block-248:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}",
         "stat-block-249:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-249:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
-        "stat-block-249:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-249:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}",
         "stat-block-252:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-252:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
@@ -81780,8 +82767,6 @@
         "stat-block-256:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-256:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-259:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
-        "stat-block-260:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-260:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-260:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-261:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-262:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
@@ -81794,10 +82779,8 @@
         "stat-block-266:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":1}",
         "stat-block-266:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":2}",
         "stat-block-266:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":3}",
-        "stat-block-267:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-267:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-268:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-268:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-269:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-269:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-269:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}",
@@ -81860,11 +82843,9 @@
         "stat-block-306:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-306:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-307:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-307:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-307:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-307:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-308:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-308:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-308:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-308:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":2}",
         "stat-block-308:{\"kind\":\"procedure\",\"section\":\"legendaryActions\",\"procedureOrdinal\":1}",
@@ -81936,18 +82917,18 @@
           }
         },
         {
-          "recordOrdinal": 16,
-          "statBlockId": "stat_block_crocodile",
-          "statBlockName": "Crocodile",
+          "recordOrdinal": 21,
+          "statBlockId": "stat_block_elephant",
+          "statBlockName": "Elephant",
           "source": {
             "kind": "linked",
             "path": ".references/srd-5.2.1/animals.md",
-            "firstLine": 1073,
-            "lastLine": 1145
+            "firstLine": 1430,
+            "lastLine": 1503
           },
           "location": {
             "kind": "procedure",
-            "section": "actions",
+            "section": "bonusActions",
             "procedureOrdinal": 1
           }
         }
@@ -82063,23 +83044,20 @@
         "kind": "textOnly",
         "reason": "unsupported_procedure_family"
       },
-      "occurrenceCount": 25,
-      "statBlockCount": 20,
+      "occurrenceCount": 22,
+      "statBlockCount": 17,
       "memberRowIds": [
         "stat-block-14:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-25:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-30:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-30:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
-        "stat-block-32:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-36:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
-        "stat-block-43:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-44:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-45:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-47:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-60:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-60:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-80:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-        "stat-block-90:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-216:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-216:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-254:{\"kind\":\"procedure\",\"section\":\"reactions\",\"procedureOrdinal\":1}",

@@ -237,6 +237,7 @@ import {
   MechanicalSupportedAttackActionOptionSchema,
   SpellSlotLevel,
   SupportedAttackActionOptionSchema,
+  PositiveIntegerSchema,
 } from "./codec-building-blocks.ts";
 import { BattleSpellEffectLevel } from "./spells-effective-level.ts";
 import {
@@ -353,10 +354,6 @@ const GrantedAreaSaveDamageConeLengthFeetSchema = Schema.Literal(
 ).pipe(Schema.brand("MovementFeet"));
 const GrantedAreaSaveDamageDieSizeSchema = Schema.Literal(
   GRANTED_AREA_SAVE_DAMAGE_DIE_SIZE,
-);
-const PositiveIntegerSchema = Schema.Number.pipe(
-  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
-  Schema.brand("PositiveInteger"),
 );
 const InitiativeScoreSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt()),

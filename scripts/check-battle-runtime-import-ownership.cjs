@@ -80,6 +80,7 @@ const MIXED_SURFACE_EXECUTION_SAFE_SYMBOLS = new Map([
       "SizeSchema",
       "SpellLevelSchema",
       "SpellSchoolSchema",
+      "StatBlockProcedureOrdinalSchema",
       "WeaponCategorySchema",
       "WeaponDamageSchema",
       "WeaponMasteryNameSchema",

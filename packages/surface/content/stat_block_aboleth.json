@@ -34,11 +34,40 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +9, reach 15 ft. Hit: 12 (2d6 + 5) Bludgeoning damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14) from one of four tentacles.",
-        "kind": "textOnly",
-        "name": "Tentacle",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 9
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Tentacle",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 6,
+                  "flat": 5
+                },
+                "kind": "fixed",
+                "static": 12
+              },
+              "damageType": "bludgeoning",
+              "kind": "damage"
+            },
+            {
+              "creatureLimit": 4,
+              "escapeDc": 14,
+              "kind": "grapple_target",
+              "maxCreatureSize": "large"
+            }
+          ],
+          "reachFeet": 15
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

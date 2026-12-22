@@ -2,6 +2,7 @@
 // between those owners.
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT
 
 import {
   combatantConditions,
@@ -9,6 +10,7 @@ import {
 } from "./combatant-conditions.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
+import { statBlockProcedureBinding } from "../stat-block-execution-state.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 export { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import type { ArmorCategory, HandUse, MovementFeet } from "@dnd/shared/types";
@@ -223,6 +225,7 @@ export function combatantHandUses(
       grapples.some(
         (grapple) =>
           grapple.grapplerId === combatant.combatantId &&
+          "hand" in grapple &&
           grapple.hand === "left",
       ),
     ),
@@ -233,6 +236,7 @@ export function combatantHandUses(
       grapples.some(
         (grapple) =>
           grapple.grapplerId === combatant.combatantId &&
+          "hand" in grapple &&
           grapple.hand === "right",
       ),
     ),
@@ -385,12 +389,33 @@ export function normalizeBattleGrapples(state: BattleState): BattleState {
     return (
       grappler !== undefined &&
       target !== undefined &&
-      grappleEndingCause(state, grappler, target) === null
+      grappleEndingCause(state, grappler, target) === null &&
+      grapplerHasGrapplingAttack(state, grappler, grapple)
     );
   });
   return grapples.length === state.grapples.length
     ? state
     : { ...state, grapples };
+}
+
+/**
+ * Whether the grappler still has the body part its stat block attack grapples
+ * with: a form that ends or changes takes its attacks with it.
+ */
+function grapplerHasGrapplingAttack(
+  state: CombatantConditionsBattle,
+  grappler: BattleCreatureState,
+  link: BattleGrappleLink,
+): boolean {
+  if (!("attackProcedureRef" in link)) return true;
+  const execution =
+    grappler.origin.kind === "statBlock"
+      ? grappler.origin.execution
+      : combatantActiveDruidWildShape(state, grappler)?.admission.execution;
+  return (
+    execution !== undefined &&
+    statBlockProcedureBinding(execution, link.attackProcedureRef) !== undefined
+  );
 }
 
 /**

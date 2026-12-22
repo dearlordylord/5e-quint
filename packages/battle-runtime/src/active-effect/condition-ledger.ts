@@ -124,17 +124,19 @@ export function conditionEffectHasCharmedConsequences(
 }
 
 /**
- * A creature's conditions: its standalone conditions and the conditions its
- * active effects give, less those an effect or an aura makes it immune to
- * while that effect or aura lasts. RAW: rules-glossary.md, "Immunity": "If
- * you have Immunity to a damage type or a condition, it doesn't affect you in
- * any way." `auraImmunities` are the conditions the auras the creature
+ * A creature's conditions: its standalone conditions, the conditions its
+ * active effects give and those a grapple gives it, less those an effect or an
+ * aura makes it immune to while that effect or aura lasts. RAW:
+ * rules-glossary.md, "Immunity": "If you have Immunity to a damage type or a
+ * condition, it doesn't affect you in any way." `auraImmunities` are the conditions the auras the creature
  * benefits from make it immune to (Aura of Courage, Aura of Devotion): facts
  * of the battle, not of the creature, so the caller reads them from it.
+ * `grappleConditions`, the conditions it has while Grappled, are too.
  */
 export function combatantConditionsUnderAuras(
   creature: ConditionLedgerCreature,
   auraImmunities: readonly Condition[],
+  grappleConditions: readonly Condition[],
 ): ConditionState {
   const immunities = effectAndAuraConditionImmunities(creature, auraImmunities);
   const immuneToProne =
@@ -152,20 +154,36 @@ export function combatantConditionsUnderAuras(
         ? [...effect.conditions, "incapacitated"]
         : effect.conditions,
     )
+    .concat(grappleConditionsAffecting(creature, grappleConditions))
     .filter((condition) => !immunities.includes(condition))
     .reduce(applyCondition, standalone);
   return immuneToProne ? { ...conditions, prone: false } : conditions;
 }
 
+// A stat block's own condition immunities also keep off a grapple's conditions:
+// no application checked them, as one does for a standalone condition.
+function grappleConditionsAffecting(
+  creature: ConditionLedgerCreature,
+  grappleConditions: readonly Condition[],
+): readonly Condition[] {
+  const { origin } = creature;
+  return origin?.kind === "statBlock"
+    ? grappleConditions.filter(
+        (condition) =>
+          !origin.mechanics.immunities.conditions.includes(condition),
+      )
+    : grappleConditions;
+}
+
 /**
  * A creature's conditions apart from what the auras it benefits from make it
- * immune to. Whether an aura is active reads its origin's conditions this way
- * (ASSUMPTIONS A98).
+ * immune to, and from what a grapple gives it. Whether an aura is active reads
+ * its origin's conditions this way (ASSUMPTIONS A98).
  */
 export function combatantConditionsApartFromAuras(
   creature: ConditionLedgerCreature,
 ): ConditionState {
-  return combatantConditionsUnderAuras(creature, []);
+  return combatantConditionsUnderAuras(creature, [], []);
 }
 
 /**

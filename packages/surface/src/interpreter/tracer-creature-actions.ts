@@ -335,6 +335,9 @@ function traceCreatureAttackEffect(
   if (effect.kind === "straight_movement_rider") {
     return traceStraightMovementRider(effect, nodes, ids);
   }
+  if (effect.kind === "grapple_target") {
+    return traceGrappleTarget(effect, nodes, ids);
+  }
   if (effect.kind === "damage") {
     return traceCreatureAttackDamage(effect, nodes, edges, ids);
   }
@@ -402,6 +405,34 @@ function traceStraightMovementRider(
     category: "effect",
     atomKind: effect.kind,
     label: `${effect.kind}\n${effect.condition}${extraDamage}\ntarget size <= ${effect.maxCreatureSize}, moved ${effect.minimumMovementFeet}+ feet straight toward it`,
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceGrappleTarget(
+  effect: Extract<CreatureAttackEffect, { readonly kind: "grapple_target" }>,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const facts = [
+    `escape DC ${effect.escapeDc}${effect.escapeCheckRollMode === undefined ? "" : ` with ${effect.escapeCheckRollMode}`}`,
+    ...(effect.maxCreatureSize === undefined
+      ? []
+      : [`target size <= ${effect.maxCreatureSize}`]),
+    `holds up to ${effect.creatureLimit}`,
+    ...(effect.conditionWhileGrappled === undefined
+      ? []
+      : [`${effect.conditionWhileGrappled} while grappled`]),
+    ...(effect.barredProcedureOrdinal === undefined
+      ? []
+      : [`not targetable by procedure ${effect.barredProcedureOrdinal}`]),
+  ];
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [effect.kind, ...facts].join("\n"),
   });
   return { effectId, scalingEffect: null };
 }

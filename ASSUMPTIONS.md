@@ -1434,3 +1434,24 @@ be, and the engine records only how far a creature moved, not along which line.
 
 [Settling](packages/battle-runtime/src/battle-reducer/stat-block-straight-movement-rider.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt).
+
+## A111: What a Stat Block attack's grapple holds
+
+**Assumption:** An attack that grapples on a hit holds as many creatures as its
+text counts body parts: two for "from one of two claws" (the Giant Crab), and one
+for "from both claws" or when no body part is named (the Crocodile's Bite). While
+all of them hold a creature, the attack can still target a creature it holds, but
+no other. A creature is in one grapple at a time: a hit on a creature that is
+already Grappled, by this attacker or another, deals its damage and starts no
+second grapple. A grapple also ends when its grappler no longer has the attack
+that holds it, as when a druid leaves a Wild Shape form.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Grappling,"
+says a body part can grapple one creature at a time and can't be used "to target
+another creature unless it ends the grapple." It doesn't say how many creatures an
+attack holds when its stat block names no part, or whether two grapples can hold
+one creature. The Unarmed Strike's Grapple already refuses a Grappled target here.
+
+[Holding and targets](packages/battle-runtime/src/battle-reducer/stat-block-grapple.ts) ·
+[Ending](packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt).

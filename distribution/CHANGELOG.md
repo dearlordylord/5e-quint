@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block attacks that grapple on a hit run ("it has the Grappled condition
+  (escape DC 15)"). 24 SRD attacks become executable, and with them the
+  Multiattacks of the Giant Crocodile, Giant Scorpion, Grick, Griffon, Purple
+  Worm and Tyrannosaurus Rex. The Giant Scorpion, Grick, Griffon and
+  Tyrannosaurus Rex now run in full, and the Crocodile, Giant Crab and Giant
+  Crocodile all but their traits; the Aboleth, Kraken and Vampire still can't
+  start a battle (lair-dependent Legendary Actions). The battle applies the size
+  limit, the escape DC, Restrained while the grapple holds and the Mimic's
+  Disadvantage on the escape check. An attack whose claws or tentacles all hold
+  a creature can target only those creatures, and the Tail of the Giant
+  Crocodile and the Tyrannosaurus Rex can't target the creature in its jaws
+  (ASSUMPTIONS A111). The Animated Rug of Smothering's, Roper's, Tarrasque's and
+  Ankheg's grappling attacks stay text-only: each does more than these rules
+  cover. Breaking: an authored attack's `onHit` can hold a `grapple_target`, a
+  battle's attack option can carry a `grappleRider`, and a `BattleGrappleLink`
+  holds either a `hand` or the `attackProcedureRef` of the attack that grapples.
 - Stat Block attacks that deal extra damage and knock Prone after the attacker
   "moved 20+ feet straight toward" the target run. 15 SRD attacks and the
   Elephant's, Mammoth's and Triceratops's Multiattacks become executable. The

@@ -34,11 +34,41 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Slashing damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14) from one of two chains, and it has the Restrained condition until the grapple ends.",
-        "kind": "textOnly",
-        "name": "Chain",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 7
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Chain",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 6,
+                  "flat": 4
+                },
+                "kind": "fixed",
+                "static": 11
+              },
+              "damageType": "slashing",
+              "kind": "damage"
+            },
+            {
+              "conditionWhileGrappled": "restrained",
+              "creatureLimit": 2,
+              "escapeDc": 14,
+              "kind": "grapple_target",
+              "maxCreatureSize": "large"
+            }
+          ],
+          "reachFeet": 10
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

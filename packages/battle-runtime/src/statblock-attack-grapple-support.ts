@@ -1,0 +1,97 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT
+// RAW: .references/srd-5.2.1/animals.md, Giant Crocodile, "Bite": "If the
+// target is a Large or smaller creature, it has the Grappled condition (escape
+// DC 15). While Grappled, the target has the Restrained condition and can't be
+// targeted by the crocodile's Tail."
+import {
+  PositiveInteger,
+  difficultyClass,
+  movementFeet,
+} from "@dnd/shared/types";
+import { StatBlockProcedureOrdinalSchema } from "@dnd/surface/surface/schema";
+import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
+import type {
+  StatBlockAttackGrappleRider,
+  SupportedCreatureAttackRollMechanics,
+} from "./battle-action-options.ts";
+import { optionalProperty } from "./optional-property.ts";
+import { lastHitRiderAfterBaseDamage } from "./statblock-attack-last-hit-rider-support.ts";
+
+type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
+
+/** A grapple effect the battle applies. */
+export type StatBlockAttackGrappleEffect = Extract<
+  CreatureAttackHitEffect,
+  { readonly kind: "grapple_target" }
+> & {
+  readonly conditionWhileGrappled?: "restrained";
+};
+
+export function statBlockAttackHitEffectIsGrapple(
+  effect: CreatureAttackHitEffect,
+): effect is StatBlockAttackGrappleEffect {
+  return (
+    effect.kind === "grapple_target" &&
+    (effect.conditionWhileGrappled === undefined ||
+      effect.conditionWhileGrappled === "restrained")
+  );
+}
+
+/**
+ * The grapple an attack's hit starts, if it has one. Its reach is the melee
+ * attack's own: the grapple ends when the target is farther away than that
+ * (SRD Grappling, "Ending a Grapple").
+ */
+export function supportedStatBlockAttackGrappleRiders(
+  attack: SupportedCreatureAttackRollMechanics,
+): readonly StatBlockAttackGrappleRider[];
+export function supportedStatBlockAttackGrappleRiders(
+  attack: CreatureAttackRollMechanics,
+): readonly StatBlockAttackGrappleRider[] | null;
+export function supportedStatBlockAttackGrappleRiders(
+  attack: CreatureAttackRollMechanics | SupportedCreatureAttackRollMechanics,
+): readonly StatBlockAttackGrappleRider[] | null {
+  const effects = lastHitRiderAfterBaseDamage(
+    attack.onHit,
+    "grapple_target",
+    statBlockAttackHitEffectIsGrapple,
+  );
+  if (effects === null || effects.length === 0) {
+    return effects === null ? null : [];
+  }
+  const { attackType, reachFeet } = attack;
+  return attackType === "melee" && reachFeet !== undefined
+    ? effects.map((effect) => statBlockAttackGrappleRider(effect, reachFeet))
+    : null;
+}
+
+function statBlockAttackGrappleRider(
+  effect: StatBlockAttackGrappleEffect,
+  reachFeet: number,
+): StatBlockAttackGrappleRider {
+  return {
+    escapeDc: difficultyClass(effect.escapeDc),
+    reachFeet: movementFeet(reachFeet),
+    creatureLimit: PositiveInteger(effect.creatureLimit),
+    ...optionalProperty(
+      "targetSizePredicate",
+      effect.maxCreatureSize === undefined
+        ? undefined
+        : {
+            kind: "targetCreatureSizeAtMost" as const,
+            maxCreatureSize: effect.maxCreatureSize,
+          },
+    ),
+    ...optionalProperty(
+      "conditionWhileGrappled",
+      effect.conditionWhileGrappled,
+    ),
+    ...optionalProperty(
+      "barredProcedureOrdinal",
+      effect.barredProcedureOrdinal === undefined
+        ? undefined
+        : StatBlockProcedureOrdinalSchema.make(effect.barredProcedureOrdinal),
+    ),
+    ...optionalProperty("escapeCheckRollMode", effect.escapeCheckRollMode),
+  };
+}

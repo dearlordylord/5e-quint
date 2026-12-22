@@ -5839,6 +5839,17 @@ const StatBlockStraightMovementRiderCommonFields = {
   maxCreatureSize: SizeSchema,
 } as const;
 
+/**
+ * An attack that grapples on a hit. `creatureLimit` is how many creatures the
+ * body parts the attack uses can hold at once.
+ */
+const StatBlockGrappleTargetCommonFields = {
+  kind: Schema.Literal("grapple_target"),
+  maxCreatureSize: optionalExact(SizeSchema),
+  conditionWhileGrappled: optionalExact(ConditionSchema),
+  escapeCheckRollMode: optionalExact(Schema.Literal("disadvantage")),
+} as const;
+
 const CreatureAttackEffectAtomSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("damage"),
@@ -5875,6 +5886,12 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
         amount: StatBlockPrintedOrRolledDamageAmountSchema,
       }),
     ),
+  }),
+  Schema.Struct({
+    ...StatBlockGrappleTargetCommonFields,
+    escapeDc: Schema.Finite,
+    creatureLimit: Schema.Finite,
+    barredProcedureOrdinal: optionalExact(Schema.Finite),
   }),
   EffectAtomSchema,
 ]);
@@ -6216,6 +6233,12 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
         amount: StatBlockProcedureDamageAmountSchema,
       }),
     ),
+  }),
+  Schema.Struct({
+    ...StatBlockGrappleTargetCommonFields,
+    escapeDc: StatBlockProcedurePositiveIntegerSchema,
+    creatureLimit: StatBlockProcedurePositiveIntegerSchema,
+    barredProcedureOrdinal: optionalExact(StatBlockProcedureOrdinalSchema),
   }),
 ]);
 
@@ -6812,6 +6835,35 @@ function hasExecutableMultiattackDispatches(
   });
 }
 
+/** An attack a grapple keeps off its target is another attack of the section. */
+function hasKnownGrappleBarredAttacks(
+  entries: ReadonlyArray<StatBlockProcedureEntry>,
+): boolean {
+  const attackOrdinals = new Set(
+    entries.flatMap((entry) =>
+      entry.kind === "textOnly" || entry.procedure.kind === "attack_roll"
+        ? [entry.procedureOrdinal]
+        : [],
+    ),
+  );
+  return entries.every(
+    (entry) =>
+      entry.kind !== "executable" ||
+      entry.procedure.kind !== "attack_roll" ||
+      entry.procedure.onHit.every(
+        (effect) =>
+          effect.kind !== "grapple_target" ||
+          effect.barredProcedureOrdinal === undefined ||
+          (effect.barredProcedureOrdinal !== entry.procedureOrdinal &&
+            attackOrdinals.has(effect.barredProcedureOrdinal)),
+      ),
+  );
+}
+
+function knownGrappleBarredAttacksMessage(): string {
+  return "An attack that can't target the creature a Stat Block attack grapples must be another attack in the same section.";
+}
+
 function strictlyIncreasingProcedureOrdinalsMessage(): string {
   return "Stat Block procedure entries must have strictly increasing ordinals.";
 }
@@ -6834,6 +6886,11 @@ export const StatBlockProcedureSectionSchema = nonEmpty(
       message: executableMultiattackDispatchesMessage(),
     }),
   ),
+  Schema.check(
+    Schema.makeFilter(hasKnownGrappleBarredAttacks, {
+      message: knownGrappleBarredAttacksMessage(),
+    }),
+  ),
 );
 
 export const StatBlockActionSectionSchema = StatBlockProcedureSectionSchema;
@@ -6850,6 +6907,11 @@ export const StatBlockReactionSectionSchema = nonEmpty(
   Schema.check(
     Schema.makeFilter(hasExecutableMultiattackDispatches, {
       message: executableMultiattackDispatchesMessage(),
+    }),
+  ),
+  Schema.check(
+    Schema.makeFilter(hasKnownGrappleBarredAttacks, {
+      message: knownGrappleBarredAttacksMessage(),
     }),
   ),
 );

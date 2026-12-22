@@ -86,6 +86,7 @@ import {
   combatantSkillProficiencies,
   mapActiveDruidWildShapeExecution,
 } from "./battle-reducer/druid-wild-shape.ts";
+import { applyStatBlockAttackHitConditionRiders } from "./battle-reducer/statblock-attack-hit-condition-riders.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { sacredWeaponHeldMeleeWeapons } from "./battle-reducer/unit-feature-discovery.ts";
 import { combatantHandUses } from "./battle-reducer/creature-state-leaves.ts";
@@ -786,6 +787,55 @@ test("a Wild Shape form's thrown weapon is used up in the form", () => {
       .execution.resourcePools,
   ).toMatchObject([{ kind: "thrownWeapon", usesMax: 1, usesRemaining: 0 }]);
   expect(throwsOffered(spent)).toEqual([]);
+});
+
+test("a Wild Shape form's claw holds a creature only while the form lasts", () => {
+  const initial = druidWildShapeBattle({
+    knownForms: druidWildShapeKnownFormsReplacingRidingHorse(
+      assertStatBlockForTest(
+        statBlockCatalog,
+        parseSharedStatBlockId("stat_block_giant_crab"),
+      ),
+    ),
+  });
+  const assumed = requireResolved(
+    resolveDruidWildShapeWithoutLoadoutEquipment(
+      initial,
+      wildShapeSubject(initial, {
+        action: "assumeForm",
+        formStatBlockId: "stat_block_giant_crab",
+      }),
+    ),
+  ).state;
+  const [claw] = attackActionOptionsForActor(assumed, druidId).filter(
+    (option) =>
+      option.kind === "statBlockAttack" &&
+      option.attack.onHit.grappleRider !== undefined,
+  );
+  const target = assumed.combatants.get(goblinId);
+  if (claw?.kind !== "statBlockAttack" || target === undefined) {
+    throw new Error("Expected the form's Claw and its target.");
+  }
+  const holding = applyStatBlockAttackHitConditionRiders({
+    state: assumed,
+    attackerId: druidId,
+    target,
+    attack: claw,
+  });
+  expect(holding.grapples).toMatchObject([
+    { grapplerId: druidId, targetId: goblinId, escapeDc: 11 },
+  ]);
+  const dismissTurn = restoreBonusAction(holding);
+  expect(dismissTurn.grapples).toEqual(holding.grapples);
+
+  expect(
+    requireResolved(
+      resolveDruidWildShape(
+        dismissTurn,
+        wildShapeSubject(dismissTurn, { action: "dismiss" }),
+      ),
+    ).state.grapples,
+  ).toEqual([]);
 });
 
 test("an active Wild Shape form restores a spent recharge action from its start-turn roll", () => {

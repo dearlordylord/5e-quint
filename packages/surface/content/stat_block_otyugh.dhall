@@ -25,12 +25,34 @@ in  { challengeRating = 5
                 "Melee Attack Roll: +6, reach 5 ft. Hit: 12 (2d8 + 3) Piercing damage, and the target has the Poisoned condition. Whenever the Poisoned target finishes a Long Rest, it is subjected to the following effect. Constitution Saving Throw: DC 15. Failure: The target's Hit Point maximum decreases by 5 (1d10) and doesn't return to normal until the Poisoned condition ends on the target. Success: The Poisoned condition ends."
             , reason = "unsupported_action_shape"
             }
-        , T.textOnly
+        , T.executable
             { procedureOrdinal = 3
-            , name = "Tentacle"
-            , description =
-                "Melee Attack Roll: +6, reach 10 ft. Hit: 12 (2d8 + 3) Piercing damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 13) from one of two tentacles."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                T.meleeAttack
+                  { name = "Tentacle"
+                  , attackAbility = "str"
+                  , attackBonus = +6
+                  , reachFeet = 10
+                  , onHit =
+                    { first =
+                        T.damage
+                          { damageType = "piercing"
+                          , dice = 2
+                          , dieSize = 8
+                          , flat = Some +3
+                          , static = 12
+                          }
+                    , rest =
+                      [ T.grappleTarget
+                          (   T.defaultGrappleTarget
+                          //  { escapeDc = 13
+                              , maxCreatureSize = Some "medium"
+                              , creatureLimit = 2
+                              }
+                          )
+                      ]
+                    }
+                  }
             }
         , T.textOnly
             { procedureOrdinal = 4

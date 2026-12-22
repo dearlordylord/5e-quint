@@ -13,6 +13,7 @@ import {
   supportedStatBlockAttackHitConditionRiders,
 } from "./statblock-attack-hit-condition-support.ts";
 import { supportedStatBlockAttackHitPointMaximumDecreases } from "./statblock-attack-hit-point-maximum-support.ts";
+import { supportedStatBlockAttackGrappleRiders } from "./statblock-attack-grapple-support.ts";
 import { supportedStatBlockAttackStraightMovementRiderEffects } from "./statblock-attack-straight-movement-support.ts";
 
 export type StatBlockAttackMechanicsSupportIssue =
@@ -42,8 +43,8 @@ export function statBlockProcedureEffectIsSupported(
 
 /**
  * An attack roll's hit effect the battle applies: its damage or a rider after
- * it. A drain and a straight-movement rider are hit riders only: no save or
- * support runtime applies one.
+ * it. A drain, a straight-movement rider and a grapple are hit riders only: no
+ * save or support runtime applies one.
  */
 function statBlockAttackHitEffectIsSupported(
   effect: CreatureAttackRollMechanics["onHit"][number],
@@ -55,8 +56,8 @@ function statBlockAttackHitEffectIsSupported(
 }
 
 /**
- * The hit's riders after its damage: a size-gated condition, a drain or a
- * straight-movement rider.
+ * The hit's riders after its damage: a size-gated condition, a drain, a
+ * straight-movement rider or a grapple.
  */
 function statBlockAttackHitRidersAreSupported(
   attack: CreatureAttackRollMechanics,
@@ -64,7 +65,8 @@ function statBlockAttackHitRidersAreSupported(
   return (
     supportedStatBlockAttackHitConditionRiders(attack) !== null &&
     supportedStatBlockAttackHitPointMaximumDecreases(attack) !== null &&
-    supportedStatBlockAttackStraightMovementRiderEffects(attack) !== null
+    supportedStatBlockAttackStraightMovementRiderEffects(attack) !== null &&
+    supportedStatBlockAttackGrappleRiders(attack) !== null
   );
 }
 

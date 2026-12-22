@@ -6,6 +6,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hide-action-obscurement-permission
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
+import { grapplesLetAttackTarget } from "./stat-block-grapple.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
 import type { SpellBonusActionStandardAction } from "../active-effect/types.ts";
@@ -493,7 +494,8 @@ function statBlockAttackSupportsOrdinaryObjectTarget(
   return (
     attack.traitAttackRollModes === undefined &&
     attack.attack.onHit.conditionRider === undefined &&
-    attack.attack.onHit.straightMovementRider === undefined
+    attack.attack.onHit.straightMovementRider === undefined &&
+    attack.attack.onHit.grappleRider === undefined
   );
 }
 
@@ -678,6 +680,9 @@ export function escapeGrappleCheck(
     ability,
     skill,
     endingCondition: "grappled",
+    ...("attackProcedureRef" in link
+      ? optionalProperty("grappleRollMode", link.escapeCheckRollMode)
+      : {}),
   });
   return {
     hole: {
@@ -703,13 +708,16 @@ export function attackTargetChoices(
   state: BattleState,
   actorId: CombatantId,
   attack: SupportedAttackActionOption,
-): readonly CombatantId[];
-export function attackTargetChoices(
-  state: BattleState,
-  actorId: CombatantId,
 ): readonly CombatantId[] {
   return [...state.combatants.keys()].filter(
-    (id) => id !== actorId && state.combatants.has(id),
+    (id) =>
+      id !== actorId &&
+      grapplesLetAttackTarget({
+        state,
+        attackerId: actorId,
+        targetId: id,
+        attack,
+      }),
   );
 }
 

@@ -766,6 +766,20 @@ describe("Surface trace interpreter", () => {
                       condition: "prone",
                     },
                     {
+                      kind: "grapple_target",
+                      escapeDc: 15,
+                      maxCreatureSize: "large",
+                      creatureLimit: 1,
+                      conditionWhileGrappled: "restrained",
+                      barredProcedureOrdinal: 3,
+                    },
+                    {
+                      kind: "grapple_target",
+                      escapeDc: 13,
+                      creatureLimit: 2,
+                      escapeCheckRollMode: "disadvantage",
+                    },
+                    {
                       kind: "conditional_bonus_damage",
                       when: {
                         kind: "target_creature_type",
@@ -940,6 +954,10 @@ describe("Surface trace interpreter", () => {
       "straight_movement_rider\nprone\nextra 2 piercing\ntarget size <= huge, moved 10+ feet straight toward it",
       "straight_movement_rider\nprone\ntarget size <= medium, moved 30+ feet straight toward it",
     ].map(requireNode);
+    const grapples = [
+      "grapple_target\nescape DC 15\ntarget size <= large\nholds up to 1\nrestrained while grappled\nnot targetable by procedure 3",
+      "grapple_target\nescape DC 13 with disadvantage\nholds up to 2",
+    ].map(requireNode);
     const fixedRadiantBonus = requireNode(
       "conditional_bonus_damage\ntarget type: undead/construct\n2 radiant",
     );
@@ -962,6 +980,7 @@ describe("Surface trace interpreter", () => {
       fixedProne,
       fixedHitPointMaximumDecrease,
       ...straightMovementRiders,
+      ...grapples,
       fixedRadiantBonus,
       fixedColdAdvantageBonus,
       fixedForceAdvantageBonus,
@@ -1082,6 +1101,17 @@ describe("Surface trace interpreter", () => {
         atomKind: "straight_movement_rider",
         label:
           "straight_movement_rider\nprone\ntarget size <= medium, moved 30+ feet straight toward it",
+      },
+      {
+        category: "effect",
+        atomKind: "grapple_target",
+        label:
+          "grapple_target\nescape DC 15\ntarget size <= large\nholds up to 1\nrestrained while grappled\nnot targetable by procedure 3",
+      },
+      {
+        category: "effect",
+        atomKind: "grapple_target",
+        label: "grapple_target\nescape DC 13 with disadvantage\nholds up to 2",
       },
       {
         category: "effect",

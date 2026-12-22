@@ -29,6 +29,10 @@ import {
   supportedStatBlockAttackHitPointMaximumDecreases,
 } from "./statblock-attack-hit-point-maximum-support.ts";
 import {
+  statBlockAttackHitEffectIsGrapple,
+  supportedStatBlockAttackGrappleRiders,
+} from "./statblock-attack-grapple-support.ts";
+import {
   statBlockAttackHitEffectIsStraightMovementRider,
   statBlockAttackStraightMovementRider,
   supportedStatBlockAttackStraightMovementRiderEffects,
@@ -158,7 +162,8 @@ function supportedStatBlockStraightMovementBonusDamage(
 
 /**
  * A supported hit effect that follows the damage: a size-gated condition, a
- * drain or a straight-movement rider. The attack's damage walk skips it, and attack admission accepts it.
+ * drain, a straight-movement rider or a grapple. The attack's damage walk
+ * skips it, and attack admission accepts it.
  */
 export function statBlockAttackHitEffectIsRider(
   effect: CreatureAttackRollMechanics["onHit"][number],
@@ -166,7 +171,8 @@ export function statBlockAttackHitEffectIsRider(
   return (
     supportedStatBlockAttackHitConditionRiderEffect(effect) !== null ||
     statBlockAttackHitEffectIsHitPointMaximumDecrease(effect) ||
-    statBlockAttackHitEffectIsStraightMovementRider(effect)
+    statBlockAttackHitEffectIsStraightMovementRider(effect) ||
+    statBlockAttackHitEffectIsGrapple(effect)
   );
 }
 
@@ -315,12 +321,14 @@ export function selectedStatBlockAttackRollOptions(
     supportedStatBlockAttackStraightMovementRiderEffects(attack).map(
       statBlockAttackStraightMovementRider,
     );
+  const [grappleRider] = supportedStatBlockAttackGrappleRiders(attack);
   return selectedStatBlockAttackDamageOptions(damage).flatMap(
     (selectedDamage): readonly SelectedStatBlockAttackRollMechanics[] => {
       const onHit = {
         damage: selectedDamage,
         ...optionalProperty("conditionRider", conditionRider),
         ...optionalProperty("straightMovementRider", straightMovementRider),
+        ...optionalProperty("grappleRider", grappleRider),
         ...optionalProperty("hitPointMaximumDecrease", hitPointMaximumDecrease),
       };
       const common = {

@@ -62,6 +62,7 @@ export const ABILITY_CHECK_ROLL_MODE_SOURCES = [
   "temporaryRollModeEffect",
   "skillFeature",
   "conditionEndFeature",
+  "escapedGrapple",
   "initiativeFeature",
   "help",
 ] as const;
@@ -77,6 +78,8 @@ type AbilityCheckContextBase = {
   readonly ability: Ability;
   /** The condition the check is made to end, when it is made to end one. */
   readonly endingCondition?: Condition;
+  /** The roll mode the grapple itself gives a check to escape it (Mimic). */
+  readonly grappleRollMode?: "disadvantage";
 };
 
 /** A check of an ability alone, with no skill and nothing it looks for. */
@@ -332,6 +335,11 @@ export function abilityCheckRollModeContributions(
     ...markingCreatureRiderContributions(state, rollerId, context.ability),
     ...skillContributions(roller, rollerId, context),
     ...conditionEndFeatureContributions(roller, context.endingCondition),
+    ...contributionsWhen(
+      context.grappleRollMode !== undefined,
+      "escapedGrapple",
+      context.grappleRollMode ?? "normal",
+    ),
   ];
 }
 

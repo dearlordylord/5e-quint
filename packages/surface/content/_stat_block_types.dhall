@@ -48,6 +48,11 @@ let Effect : Type =
       , maxCreatureSize : Optional Text
       , minimumMovementFeet : Optional Natural
       , extraDamage : Optional ExtraDamage
+      , escapeDc : Optional Natural
+      , creatureLimit : Optional Natural
+      , conditionWhileGrappled : Optional Text
+      , barredProcedureOrdinal : Optional Natural
+      , escapeCheckRollMode : Optional Text
       , when : Optional { kind : Text, types : Optional (List Text) }
       }
 
@@ -60,6 +65,11 @@ let defaultEffect : Effect =
       , maxCreatureSize = None Text
       , minimumMovementFeet = None Natural
       , extraDamage = None ExtraDamage
+      , escapeDc = None Natural
+      , creatureLimit = None Natural
+      , conditionWhileGrappled = None Text
+      , barredProcedureOrdinal = None Natural
+      , escapeCheckRollMode = None Text
       , when = None { kind : Text, types : Optional (List Text) }
       }
 
@@ -294,6 +304,34 @@ let straightMovementRider : StraightMovementRiderInput -> Effect =
             , kind = "straight_movement_rider"
             , maxCreatureSize = Some input.maxCreatureSize
             , minimumMovementFeet = Some input.minimumMovementFeet
+            }
+
+let GrappleTargetInput : Type =
+      { escapeDc : Natural
+      , maxCreatureSize : Optional Text
+      , creatureLimit : Natural
+      , conditionWhileGrappled : Optional Text
+      , barredProcedureOrdinal : Optional Natural
+      , escapeCheckRollMode : Optional Text
+      }
+
+let defaultGrappleTarget =
+      { creatureLimit = 1
+      , conditionWhileGrappled = None Text
+      , barredProcedureOrdinal = None Natural
+      , escapeCheckRollMode = None Text
+      }
+
+let grappleTarget : GrappleTargetInput -> Effect =
+      λ(input : GrappleTargetInput) ->
+        defaultEffect
+        //  { kind = "grapple_target"
+            , escapeDc = Some input.escapeDc
+            , maxCreatureSize = input.maxCreatureSize
+            , creatureLimit = Some input.creatureLimit
+            , conditionWhileGrappled = input.conditionWhileGrappled
+            , barredProcedureOrdinal = input.barredProcedureOrdinal
+            , escapeCheckRollMode = input.escapeCheckRollMode
             }
 
 let Range : Type = { normal : Natural, long : Natural }
@@ -1161,6 +1199,8 @@ in  { Effect
     , applyCondition
     , conditionIfSize
     , straightMovementRider
+    , grappleTarget
+    , defaultGrappleTarget
     , DamageInput
     , cone
     , daily

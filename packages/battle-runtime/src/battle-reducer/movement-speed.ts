@@ -11,6 +11,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
+import { grapplesLetAttackTarget } from "./stat-block-grapple.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import {
   difficultyClass,
@@ -270,7 +271,13 @@ export function opportunityAttackOptionForReactor(
     return (
       interruptAttackExecutionSelectionMatchesOption(selection, attack) &&
       constraint.kind === "meleeReach" &&
-      state.combatants.has(targetId)
+      state.combatants.has(targetId) &&
+      grapplesLetAttackTarget({
+        state,
+        attackerId: reactorId,
+        targetId,
+        attack,
+      })
     );
   });
 }

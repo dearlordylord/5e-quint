@@ -352,6 +352,14 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
         }
       },
     ),
+    Match.when(
+      { kind: "grapple_target" },
+      ({ creatureLimit, escapeDc, barredAttackName }) => {
+        expect(creatureLimit).toBeGreaterThan(0);
+        expect(escapeDc).toBeGreaterThan(0);
+        expect(barredAttackName).not.toBe("");
+      },
+    ),
     Match.exhaustive,
   );
 }

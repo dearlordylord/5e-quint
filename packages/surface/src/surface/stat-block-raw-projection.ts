@@ -467,6 +467,15 @@ const AttackEffectProjectionSchema = Schema.Union([
     ),
   }),
   Schema.Struct({
+    kind: Schema.Literal("grapple_target"),
+    escapeDc: PositiveIntegerSchema,
+    maxCreatureSize: exactOptional(SizeSchema),
+    creatureLimit: PositiveIntegerSchema,
+    conditionWhileGrappled: exactOptional(ConditionSchema),
+    barredAttackName: exactOptional(Schema.String),
+    escapeCheckRollMode: exactOptional(Schema.Literal("disadvantage")),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("apply_condition"),
     condition: ConditionSchema,
     expiresAt: Schema.Literals([
@@ -3730,6 +3739,69 @@ const straightMovementAttackEffect = (
   ];
 };
 
+const GRAPPLE_TARGET_TEXT =
+  /(?:If the target is a (Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller creature, it|The target) has the Grappled condition \(escape DC (\d+)\)(?: from (?:one of (two|four|ten) [a-z]+|(?:both|all [a-z]+)(?: of the [a-z]+'s)?(?: [a-z]+)+))?(?:\. While Grappled, the target has the ([A-Z][a-z]+) condition(?: and can't be targeted by the [a-z]+'s ([A-Z][A-Za-z ]+))?|, and it has the ([A-Z][a-z]+) condition until the grapple ends)?(\. Ability checks made to escape this grapple have Disadvantage)?$/;
+
+/**
+ * How many creatures an attack holds when each takes one of its body parts.
+ * With no such count, all the parts it uses hold one creature.
+ */
+const GRAPPLING_BODY_PART_COUNTS: ReadonlyMap<string | undefined, number> =
+  new Map([
+    ["two", 2],
+    ["four", 4],
+    ["ten", 10],
+  ]);
+
+/** A grapple's sentences after the hit's damage. */
+const grappleTargetAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const grapple = hit.match(GRAPPLE_TARGET_TEXT);
+  if (grapple === null) return [];
+  const field = `procedures.${entryName}.grapple`;
+  const [, maxCreatureSize, , bodyParts, whileGrappled, barredAttackName] =
+    grapple;
+  const condition = whileGrappled ?? grapple[6];
+  return [
+    {
+      kind: "grapple_target",
+      escapeDc: positiveIntegerEvidence(
+        issueContext,
+        matchCapture(grapple, 2),
+        `${field}.escapeDc`,
+      ),
+      creatureLimit: GRAPPLING_BODY_PART_COUNTS.get(bodyParts) ?? 1,
+      ...(maxCreatureSize === undefined
+        ? {}
+        : {
+            maxCreatureSize: parsedLiteral(
+              issueContext,
+              SIZES,
+              maxCreatureSize.toLowerCase(),
+              `${field}.targetSize`,
+            ),
+          }),
+      ...(condition === undefined
+        ? {}
+        : {
+            conditionWhileGrappled: parsedLiteral(
+              issueContext,
+              CONDITIONS,
+              condition.toLowerCase(),
+              `${field}.condition`,
+            ),
+          }),
+      ...(barredAttackName === undefined ? {} : { barredAttackName }),
+      ...(grapple[7] === undefined
+        ? {}
+        : { escapeCheckRollMode: "disadvantage" as const }),
+    },
+  ];
+};
+
 const HIT_POINT_MAXIMUM_DECREASE_TEXT =
   /If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken/;
 
@@ -3746,7 +3818,12 @@ const attackConditionEffects = (
   hit: string,
   entryName: string,
 ): readonly AttackEffectProjection[] => [
-  ...sizeConditionalAttackEffect(issueContext, hit, entryName),
+  ...sizeConditionalAttackEffect(
+    issueContext,
+    hit.replace(GRAPPLE_TARGET_TEXT, ""),
+    entryName,
+  ),
+  ...grappleTargetAttackEffect(issueContext, hit, entryName),
   ...hitPointMaximumDecreaseAttackEffect(hit),
   ...straightMovementAttackEffect(issueContext, hit, entryName),
   ...turnConditionalAttackEffect(
@@ -3766,6 +3843,7 @@ const attackConditionEffects = (
 const attackHitResidual = (hit: string): string =>
   hit
     .replace(STRAIGHT_MOVEMENT_RIDER_TEXT, "")
+    .replace(GRAPPLE_TARGET_TEXT, "")
     .replace(
       /(\d+)(?: \((\d+)d(\d+)(?: ([+−-]) (\d+))?\))? ([A-Z][a-z]+) damage/g,
       "",
@@ -5169,6 +5247,7 @@ const projectAttackEffect = (
   issueContext: ProjectionIssueContext,
   effect: AttackEffect,
   field: string,
+  namesByOrdinal: ReadonlyMap<number, string>,
 ): AttackEffectProjection | undefined => {
   return Match.value(effect).pipe(
     Match.when({ kind: "damage" }, (damage) =>
@@ -5217,6 +5296,24 @@ const projectAttackEffect = (
             ),
           }),
     })),
+    Match.when(
+      { kind: "grapple_target" },
+      ({ barredProcedureOrdinal, ...grapple }) => {
+        if (barredProcedureOrdinal === undefined) return grapple;
+        const barredAttackName = namesByOrdinal.get(barredProcedureOrdinal);
+        return barredAttackName === undefined
+          ? unresolvedReference(
+              issueContext,
+              `${field}.barredProcedureOrdinal`,
+              `procedure ordinal ${barredProcedureOrdinal}`,
+              undefined,
+            )
+          : {
+              ...grapple,
+              barredAttackName: normalizedProcedureName(barredAttackName),
+            };
+      },
+    ),
     Match.when(
       { kind: "apply_condition", expiresAt: Match.defined },
       (condition) => ({
@@ -5427,6 +5524,7 @@ const projectExecutableProcedure = (
             issueContext,
             effect,
             `procedures.${attack.name}.onHit.${index}`,
+            namesByOrdinal,
           ),
         );
         return projected === undefined ? [] : [projected];
@@ -5506,6 +5604,7 @@ const projectExecutableProcedure = (
           { kind: "apply_condition_if_target_size_at_most" },
           { kind: "decrease_hit_point_maximum_by_damage_taken" },
           { kind: "straight_movement_rider" },
+          { kind: "grapple_target" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onFail", kind),
         ),
@@ -5519,6 +5618,7 @@ const projectExecutableProcedure = (
           { kind: "apply_condition_if_target_size_at_most" },
           { kind: "decrease_hit_point_maximum_by_damage_taken" },
           { kind: "straight_movement_rider" },
+          { kind: "grapple_target" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onSuccess", kind),
         ),

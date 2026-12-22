@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
 // A combatant's conditions in the battle: what its own facts give it, less
 // the conditions the auras it benefits from make it immune to.
@@ -7,6 +8,7 @@
 // way."; classes.md, Paladin, "Aura of Courage": "If a Frightened ally enters
 // the aura, that condition has no effect on that ally while there."
 import type { ConditionState } from "@dnd/shared-algebras/conditions-algebra";
+import type { Condition } from "@dnd/shared/types";
 import {
   combatantConditionsUnderAuras,
   conditionEffectHasCharmedConsequences,
@@ -15,28 +17,33 @@ import {
 import type {
   BattleActiveEffect,
   BattleCreatureState,
+  BattleState,
 } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
 import {
   emanationAuraConditionImmunities,
   type EmanationAuraBattle,
 } from "./emanation-aura-membership.ts";
 
 /** The battle facts a combatant's conditions derive from. */
-export type CombatantConditionsBattle = EmanationAuraBattle;
+export type CombatantConditionsBattle = EmanationAuraBattle &
+  Pick<BattleState, "grapples">;
 
 /**
- * Battle facts with no auras: what a creature's conditions read once it has
- * left the battle, as when its character takes them back to its sheet.
+ * Battle facts with no auras and no grapples: what a creature's conditions read
+ * once it has left the battle, as when its character takes them back to its
+ * sheet.
  */
 export const BATTLE_WITHOUT_AURAS: CombatantConditionsBattle = {
   combatants: new Map(),
   emanationAuraMembers: [],
+  grapples: [],
 };
 
 /**
- * The combatant's conditions: its standalone conditions and those its active
- * effects give, less those an effect, or an active aura it benefits from,
- * makes it immune to.
+ * The combatant's conditions: its standalone conditions, those its active
+ * effects give and those a grapple gives while it holds, less those an effect,
+ * or an active aura it benefits from, makes it immune to.
  */
 export function combatantConditions(
   battle: CombatantConditionsBattle,
@@ -45,6 +52,24 @@ export function combatantConditions(
   return combatantConditionsUnderAuras(
     creature,
     emanationAuraConditionImmunities(battle, creature.combatantId),
+    conditionsWhileGrappled(battle, creature.combatantId),
+  );
+}
+
+/**
+ * The conditions the grapple on the creature gives it, besides Grappled
+ * itself: "it has the Restrained condition until the grapple ends".
+ */
+function conditionsWhileGrappled(
+  battle: CombatantConditionsBattle,
+  combatantId: CombatantId,
+): readonly Condition[] {
+  return battle.grapples.flatMap((grapple) =>
+    grapple.targetId === combatantId &&
+    "attackProcedureRef" in grapple &&
+    grapple.conditionWhileGrappled !== undefined
+      ? [grapple.conditionWhileGrappled]
+      : [],
   );
 }
 

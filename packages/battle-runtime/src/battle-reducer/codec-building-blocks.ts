@@ -36,6 +36,7 @@ import {
   DcSourceSchema,
   DiceExprSchema,
   SizeSchema,
+  StatBlockProcedureOrdinalSchema,
 } from "@dnd/surface/surface/schema";
 import { SKILLS as SURFACE_SKILLS } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
@@ -49,6 +50,7 @@ import {
   CombatantId,
 } from "../identity.ts";
 import {
+  STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS,
   STAT_BLOCK_ATTACK_ROLL_ADVANTAGE_PREDICATES,
   type SupportedAttackActionOption,
 } from "../battle-action-options.ts";
@@ -85,6 +87,11 @@ export {
 
 export const BATTLE_SURFACE_SKILLS = SURFACE_SKILLS;
 export const BATTLE_SURFACE_ABILITIES = ABILITIES;
+
+export const PositiveIntegerSchema = Schema.Number.pipe(
+  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
+  Schema.brand("PositiveInteger"),
+);
 
 /** A roll modifier effect's number or dice, and whether it adds or subtracts. */
 export const BattleD20RollModifierDeltaSchema = Schema.Union([
@@ -384,6 +391,20 @@ const StatBlockAttackStraightMovementRiderSchema = Schema.Struct({
   condition: Schema.Literal("prone"),
 });
 
+const StatBlockAttackGrappleRiderSchema = Schema.Struct({
+  escapeDc: DifficultyClass,
+  reachFeet: MovementFeet,
+  targetSizePredicate: Schema.optionalKey(
+    StatBlockAttackHitTargetSizePredicateSchema,
+  ),
+  creatureLimit: PositiveIntegerSchema,
+  conditionWhileGrappled: Schema.optionalKey(
+    Schema.Literals(STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS),
+  ),
+  barredProcedureOrdinal: Schema.optionalKey(StatBlockProcedureOrdinalSchema),
+  escapeCheckRollMode: Schema.optionalKey(Schema.Literal("disadvantage")),
+});
+
 const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   damage: SelectedStatBlockAttackDamageSchema,
   conditionRider: Schema.optionalKey(
@@ -392,6 +413,7 @@ const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   straightMovementRider: Schema.optionalKey(
     StatBlockAttackStraightMovementRiderSchema,
   ),
+  grappleRider: Schema.optionalKey(StatBlockAttackGrappleRiderSchema),
   hitPointMaximumDecrease: Schema.optionalKey(HitPointMaximumDecreaseSchema),
 });
 

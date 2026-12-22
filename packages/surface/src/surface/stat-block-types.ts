@@ -189,6 +189,26 @@ type StatBlockProcedureEffect =
         readonly damageType: DamageType;
         readonly amount: StatBlockProcedureDamageAmount;
       };
+    }
+  /**
+   * "If the target is a Large or smaller creature, it has the Grappled
+   * condition (escape DC 15). While Grappled, the target has the Restrained
+   * condition and can't be targeted by the crocodile's Tail."
+   */
+  | {
+      readonly kind: "grapple_target";
+      readonly escapeDc: PositiveInteger;
+      readonly maxCreatureSize?: Size;
+      /**
+       * How many creatures the attack can hold at once: "from one of two
+       * claws" is 2; "from both claws", or no body parts printed, is 1.
+       */
+      readonly creatureLimit: PositiveInteger;
+      readonly conditionWhileGrappled?: SurfaceCondition;
+      /** The attack that can't target the creature this one holds. */
+      readonly barredProcedureOrdinal?: StatBlockProcedureOrdinal;
+      /** "Ability checks made to escape this grapple have Disadvantage." */
+      readonly escapeCheckRollMode?: "disadvantage";
     };
 
 type StatBlockSaveSuccessOutcome =

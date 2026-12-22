@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE BATTLE.ATTACK.TARGET_COVER
+import { grapplesLetAttackTarget } from "./stat-block-grapple.ts";
 import {
   directTargetCover,
   type DirectTargetCover,
@@ -49,7 +50,8 @@ export function attackTargetAdmission(
   facts: readonly BattleTargetSpatialFact[],
 ): CreatureAttackTargetAdmission | null {
   const target = state.combatants.get(targetId);
-  return target === undefined
+  return target === undefined ||
+    !grapplesLetAttackTarget({ state, attackerId: actorId, targetId, attack })
     ? null
     : creatureAttackTargetAdmission(actorId, target, attack, facts);
 }

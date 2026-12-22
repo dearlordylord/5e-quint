@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 234,
-    "covered": 218,
+    "total": 235,
+    "covered": 219,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 189,
+      "battle": 190,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 218,
+      "covered": 219,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -5940,6 +5940,37 @@
         "ASSUMPTIONS.md#A110"
       ],
       "title": "A Stat Block attack that hits after the attacker moved far enough straight toward a target within its size limit deals its extra damage and gives the target the Prone condition"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-grapple-on-hit.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt"
+      ],
+      "reason": "The QNT owner covers when a hit starts a grapple (the size limit, a target already Grappled, immunity), that Restrained lasts as long as the grapple, that an attack whose body parts are all busy can target only the creatures it holds, and that a barred attack can't target the held creature. statblock-attack-grapple-support reads the authored grapple, stat-block-grapple starts it and limits targets, combatant-conditions derives the condition it gives, and creature-state-leaves ends it when the grappler loses the attack. The runtime contract covers these plus escape and release, Disadvantage on the escape check, Multiattack, Opportunity Attacks, readied attacks and the snapshot; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
+        "packages/battle-runtime/src/battle-reducer/stat-block-grapple.ts",
+        "packages/battle-runtime/src/battle-reducer/statblock-attack-hit-condition-riders.ts",
+        "packages/battle-runtime/src/statblock-attack-grapple-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/animals.md#Giant Crocodile",
+        ".references/srd-5.2.1/animals.md#Giant Crab",
+        ".references/srd-5.2.1/rules-glossary.md#Grappling",
+        "ASSUMPTIONS.md#A111"
+      ],
+      "title": "A Stat Block attack that grapples on a hit holds a target within its size limit with the body parts it prints, gives it the printed condition while it holds, and limits what the grappler's attacks can target"
     },
     {
       "bridgeOwners": [
@@ -13998,6 +14029,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns when a Stat Block attack's hit starts a grapple, how long its Restrained lasts, and which creatures the grappler's busy or barred attacks can target.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for a hit and a miss, the size limit, a held or immune target, Restrained while held, two claws, and an attack kept off the held creature.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Focused Bonus Action lifecycle run-block evidence.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle-examples.qnt",
@@ -19221,6 +19264,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt",
       "role": "semantic-core"
     },
     {
@@ -24462,6 +24510,31 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match",
+        "set",
+        "membership",
+        "size"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt"
       ],
       "status": "generation-subset-clean"
     },

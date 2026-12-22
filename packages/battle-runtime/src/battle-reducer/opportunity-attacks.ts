@@ -1296,6 +1296,7 @@ function stateWithReactionAttackHitConditions(
     target !== undefined
     ? applyStatBlockAttackHitConditionRiders({
         state,
+        attackerId: input.context.input.subject.reactorId,
         target,
         attack: input.attack,
       })

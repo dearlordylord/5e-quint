@@ -9,9 +9,12 @@ import type {
   AbilityModifier,
   AttackBonus,
   DamageDieSize,
+  DifficultyClass,
   MovementFeet,
+  PositiveInteger,
   ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
+import type { StatBlockProcedureOrdinal } from "@dnd/surface/surface/stat-block-types";
 import type {
   Ability,
   CreatureAttackRollMechanics,
@@ -198,6 +201,14 @@ type SupportedStatBlockAttackStraightMovementRiderEffect = Extract<
   readonly condition: "prone";
 };
 
+/** A grapple the hit starts (Constricting bites, claws and tentacles). */
+type SupportedStatBlockAttackGrappleEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "grapple_target" }
+> & {
+  readonly conditionWhileGrappled?: "restrained";
+};
+
 type SupportedStatBlockBaseDamageEffectList =
   ReadonlyNonEmptyArray<SupportedStatBlockBaseDamageEffect>;
 
@@ -224,7 +235,10 @@ type SupportedStatBlockAttackEffectList =
     ]
   | readonly [
       ...SupportedStatBlockBaseDamageEffectList,
-      SupportedStatBlockAttackStraightMovementRiderEffect,
+      (
+        | SupportedStatBlockAttackStraightMovementRiderEffect
+        | SupportedStatBlockAttackGrappleEffect
+      ),
     ];
 
 export type SupportedCreatureAttackRollMechanics = Omit<
@@ -299,6 +313,32 @@ export type StatBlockAttackStraightMovementRider = {
   readonly minimumMovementFeet: MovementFeet;
   readonly targetSizePredicate: StatBlockAttackHitTargetSizePredicate;
   readonly condition: "prone";
+};
+
+/** A condition a creature can have for as long as an attack's grapple holds it. */
+export const STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS = ["restrained"] as const;
+export type StatBlockAttackGrappleCondition =
+  (typeof STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS)[number];
+
+/** What an attack's grapple does to the creature for as long as it holds. */
+export type StatBlockAttackGrappleHold = {
+  readonly conditionWhileGrappled?: StatBlockAttackGrappleCondition;
+  /** The grappler's other attack that can't target the creature. */
+  readonly barredProcedureOrdinal?: StatBlockProcedureOrdinal;
+  /** "Ability checks made to escape this grapple have Disadvantage." */
+  readonly escapeCheckRollMode?: "disadvantage";
+};
+
+/**
+ * "If the target is a Medium or smaller creature, it has the Grappled
+ * condition (escape DC 11) from one of two claws." `creatureLimit` is how many
+ * creatures the attack can hold at once.
+ */
+export type StatBlockAttackGrappleRider = StatBlockAttackGrappleHold & {
+  readonly escapeDc: DifficultyClass;
+  readonly reachFeet: MovementFeet;
+  readonly targetSizePredicate?: StatBlockAttackHitTargetSizePredicate;
+  readonly creatureLimit: PositiveInteger;
 };
 
 export const STAT_BLOCK_ATTACK_ROLL_ADVANTAGE_PREDICATES = [
@@ -577,6 +617,7 @@ export type SelectedStatBlockAttackHitEffects = {
   readonly damage: SelectedStatBlockAttackDamage;
   readonly conditionRider?: StatBlockAttackHitTargetSizeConditionRider;
   readonly straightMovementRider?: StatBlockAttackStraightMovementRider;
+  readonly grappleRider?: StatBlockAttackGrappleRider;
   /** The hit drains the target's Hit Point maximum by the damage it takes. */
   readonly hitPointMaximumDecrease?: HitPointMaximumDecrease;
 };
