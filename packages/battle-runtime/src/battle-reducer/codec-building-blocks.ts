@@ -446,6 +446,16 @@ const StatBlockAttackNextAttackRollRiderSchema = Schema.Struct({
   expiresAt: Schema.Literal("target_next_turn_end"),
 });
 
+const StatBlockAttackSavingThrowRiderSchema = Schema.Struct({
+  ability: AbilitySchema,
+  dc: DifficultyClass,
+  unaffectedCreatureTypes: Schema.optionalKey(
+    Schema.NonEmptyArray(Schema.Literals(CREATURE_TYPES)),
+  ),
+  elvesAreUnaffected: Schema.optionalKey(Schema.Literal(true)),
+  onFailure: StatBlockAttackTimedConditionRiderSchema,
+});
+
 const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   damage: SelectedStatBlockAttackDamageSchema,
   conditionRider: Schema.optionalKey(
@@ -464,6 +474,7 @@ const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   nextAttackRollRider: Schema.optionalKey(
     StatBlockAttackNextAttackRollRiderSchema,
   ),
+  savingThrowRider: Schema.optionalKey(StatBlockAttackSavingThrowRiderSchema),
   hitPointMaximumDecrease: Schema.optionalKey(HitPointMaximumDecreaseSchema),
 });
 

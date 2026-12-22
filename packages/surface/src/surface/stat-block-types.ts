@@ -125,6 +125,14 @@ type StatBlockConditionExpiration =
   | { readonly kind: "source_next_turn_end" }
   | { readonly kind: "target_next_turn_end" };
 
+type StatBlockTurnConditionEffect = {
+  readonly kind: "apply_condition";
+  readonly condition: SurfaceCondition;
+  readonly expiresAt: StatBlockConditionExpiration;
+  /** "Until this poison ends, the target can't regain Hit Points." */
+  readonly preventsHitPointRegain?: true;
+};
+
 type StatBlockProcedureApplyConditionEffect =
   | {
       readonly kind: "apply_condition";
@@ -142,13 +150,7 @@ type StatBlockProcedureApplyConditionEffect =
         | "spell_duration"
         | "until_long_rest_or_greater_restoration";
     }
-  | {
-      readonly kind: "apply_condition";
-      readonly condition: SurfaceCondition;
-      readonly expiresAt: StatBlockConditionExpiration;
-      /** "Until this poison ends, the target can't regain Hit Points." */
-      readonly preventsHitPointRegain?: true;
-    };
+  | StatBlockTurnConditionEffect;
 
 /** When a hit deals its damage's alternative amount. */
 type StatBlockAlternativeDamageCondition =
@@ -257,6 +259,20 @@ type StatBlockProcedureEffect =
   | {
       readonly kind: "next_attack_roll_disadvantage";
       readonly expiresAt: { readonly kind: "target_next_turn_end" };
+    }
+  /**
+   * "If the target is a creature that isn't an Undead or elf, it is subjected
+   * to the following effect. Constitution Saving Throw: DC 10. Failure: The
+   * target has the Paralyzed condition until the end of its next turn."
+   */
+  | {
+      readonly kind: "target_saving_throw";
+      readonly ability: Ability;
+      readonly dc: PositiveInteger;
+      readonly unaffectedCreatureTypes?: ReadonlyNonEmptyArray<CreatureType>;
+      /** Elf is a species, which no creature type tells. */
+      readonly elvesAreUnaffected?: true;
+      readonly onFail: StatBlockTurnConditionEffect;
     };
 
 type StatBlockSaveSuccessOutcome =

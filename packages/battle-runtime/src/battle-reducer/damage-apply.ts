@@ -1313,22 +1313,35 @@ export function finishAttackDamageApplication(
 
 /**
  * The hit's damage and its conditions are one step, so a Reaction to the
- * damage dealt finds the target with them (ASSUMPTIONS A112). Concentration
- * ends when they leave the target Incapacitated.
+ * damage dealt finds the target with them (ASSUMPTIONS A112).
  */
 function battleAfterHitTimedConditions(
   input: AttackDamageApplication,
   afterDamage: BattleState,
 ): BattleState {
-  if (input.timedConditions === undefined) return afterDamage;
+  return input.timedConditions === undefined
+    ? afterDamage
+    : battleAfterStatBlockAttackTimedConditions({
+        state: afterDamage,
+        attackerId: input.attackerId,
+        targetId: input.targetId,
+        timedConditions: input.timedConditions,
+      });
+}
+
+/**
+ * The battle once the target has the attack's conditions. Concentration ends
+ * when they leave it Incapacitated.
+ */
+export function battleAfterStatBlockAttackTimedConditions(
+  hit: Pick<AttackDamageApplication, "attackerId" | "targetId"> & {
+    readonly state: BattleState;
+    readonly timedConditions: StatBlockAttackTimedConditions;
+  },
+): BattleState {
   return breakConcentrationIfCombatantIsIncapacitated(
-    battleWithStatBlockAttackTimedConditions({
-      state: afterDamage,
-      attackerId: input.attackerId,
-      targetId: input.targetId,
-      timedConditions: input.timedConditions,
-    }),
-    input.targetId,
+    battleWithStatBlockAttackTimedConditions(hit),
+    hit.targetId,
   );
 }
 

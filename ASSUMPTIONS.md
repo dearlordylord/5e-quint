@@ -810,8 +810,9 @@ a hit. Cleave's and Horde
 Breaker's extra attack is one of the things too: it always comes after the
 damage, with the uses ordered there, and a hit offering both asks for their
 order. An extra attack whose owner is dead by its turn is skipped; the
-creature it attacks is chosen when its turn comes. Slow, whose trigger needs
-the damage dealt, comes after the whole set.
+creature it attacks is chosen when its turn comes. The saving throw a Stat
+Block attack's hit calls for always comes after the damage too (A117). Slow,
+whose trigger needs the damage dealt, comes after the whole set.
 
 **Rules basis / gap:** [Simultaneous Effects](.references/srd-5.2.1/rules-glossary.md#simultaneous-effects)
 lets the person whose turn it is order things happening at the same time.
@@ -869,8 +870,8 @@ the next thing in the hit's order (A88). The damage is one such step: a
 Reaction to it (for example Hellish Rebuke) comes before the uses the order put
 after the damage and before Slow. A use is another: a creature failing the
 saving throw of Stunning Strike, Topple, Open Hand Technique or Punch and
-Grab's grapple is the trigger of a Reaction readied for a failed save, which
-comes before the next thing in the order, the damage too when the use was
+Grab's grapple, or one a Stat Block attack's hit calls for (A117), is the trigger
+of a Reaction readied for a failed save, which comes before the next thing in the order, the damage too when the use was
 ordered before it. A Cunning Strike effect "occurs immediately after the
 attack's damage is dealt" (`.references/srd-5.2.1/classes.md`, "Cunning
 Strike"), so it goes with the damage step, before a Reaction to the damage: a
@@ -1526,3 +1527,33 @@ to measure the line on.
 
 [Pushing and pulling](packages/battle-runtime/src/battle-reducer/stat-block-forced-movement.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt).
+
+## A117: When a Stat Block attack's hit calls for a saving throw, and who is an elf
+
+**Assumption:** When an attack's hit says the target "is subjected to the
+following effect" and gives a saving throw (the Ghoul's Claw), the saving throw
+comes after the attack's damage. It is one of the things at the hit (A88), but
+the turn's creature can't put it before the damage; other things after the
+damage are ordered with it. A Reaction to the damage (Hellish Rebuke) comes
+before the saving throw, so the target can still take one that the failed save
+would prevent. A target the damage kills makes no saving throw; one at 0 Hit
+Points that isn't dead does. The condition of a failed save works as in A112.
+
+The engine knows the target's creature type, so an Undead target of the Ghast's
+or Ghoul's Claw is never asked for the saving throw. It doesn't know who is an
+elf. When the Ghoul hits, the engine asks for the saving throw and says that an
+elf isn't affected; for an elf the table answers with no outcome.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` prints the saving
+throw as its own sentences after the damage: "If the target is a creature that
+isn't an Undead or elf, it is subjected to the following effect."
+`.references/srd-5.2.1/rules-glossary.md`, "Simultaneous Effects," would let the
+turn's creature order things that happen at the same time, but the entry gives
+the two one after the other. `.references/srd-5.2.1/playing-the-game.md` says a
+Reaction "takes place immediately after its trigger". Elf is a species, not a
+creature type, and the stat blocks of people who can be of any species (the Mage,
+the Guard) don't say which one they are.
+
+[When it comes](packages/battle-runtime/src/battle-reducer/stat-block-hit-saving-throw.ts) ·
+[Making it](packages/battle-runtime/src/battle-reducer/hit-saving-throw.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit.qnt).

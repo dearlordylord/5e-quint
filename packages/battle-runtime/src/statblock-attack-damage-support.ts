@@ -42,6 +42,10 @@ import {
   supportedStatBlockAttackMovementAndNextAttackRiders,
 } from "./statblock-attack-forced-movement-support.ts";
 import {
+  statBlockAttackHitEffectIsSavingThrow,
+  supportedStatBlockAttackSavingThrowRiders,
+} from "./statblock-attack-saving-throw-support.ts";
+import {
   statBlockAttackHitEffectIsTimedCondition,
   supportedStatBlockAttackTimedConditionRiders,
 } from "./statblock-attack-timed-condition-support.ts";
@@ -202,7 +206,8 @@ export function statBlockAttackHitEffectIsRider(
     statBlockAttackHitEffectIsStraightMovementRider(effect) ||
     statBlockAttackHitEffectIsGrapple(effect) ||
     statBlockAttackHitEffectIsTimedCondition(effect) ||
-    statBlockAttackHitEffectIsMovementOrNextAttackRider(effect)
+    statBlockAttackHitEffectIsMovementOrNextAttackRider(effect) ||
+    statBlockAttackHitEffectIsSavingThrow(effect)
   );
 }
 
@@ -357,6 +362,7 @@ export function selectedStatBlockAttackRollOptions(
   );
   const forcedMovementRiders =
     supportedStatBlockAttackMovementAndNextAttackRiders(attack);
+  const [savingThrowRider] = supportedStatBlockAttackSavingThrowRiders(attack);
   return selectedStatBlockAttackDamageOptions(damage).flatMap(
     (selectedDamage): readonly SelectedStatBlockAttackRollMechanics[] => {
       const onHit = {
@@ -369,6 +375,7 @@ export function selectedStatBlockAttackRollOptions(
           timedConditionRiders ?? undefined,
         ),
         ...forcedMovementRiders,
+        ...optionalProperty("savingThrowRider", savingThrowRider),
         ...optionalProperty("hitPointMaximumDecrease", hitPointMaximumDecrease),
       };
       const common = {

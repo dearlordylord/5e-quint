@@ -8,6 +8,7 @@ import {
   battleProcedureExecutionRef,
   battleStatBlockExecutionScopeRef,
   combatantId,
+  type BattleHole,
   type BattleSpellSavingThrowOutcomeHole,
 } from "@dnd/battle-runtime";
 import { NonNegativeInteger } from "@dnd/shared/types";
@@ -46,7 +47,7 @@ const saveHole = {
   targetAutomaticFailures: [],
 } as const satisfies BattleSpellSavingThrowOutcomeHole;
 
-function guidanceFor(hole: BattleSpellSavingThrowOutcomeHole) {
+function guidanceFor(hole: BattleHole) {
   const [guidance] = battleInputGuidance(hole);
   if (guidance === undefined) throw new Error("Expected save guidance.");
   return guidance;
@@ -119,6 +120,39 @@ describe("Saving throw cover guidance", () => {
     expect(instructions).toContain(
       "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds and omit it from outcomes.",
     );
+  });
+
+  it("tells the table how to answer for an elf an attack's hit doesn't affect", () => {
+    const instruction =
+      "This effect doesn't affect an elf. If the table rules the target is an elf, make no saving throw and submit an empty outcomes list.";
+    const { sourceProcedureRef, outcomeTargeting, areaChoices, ...facts } =
+      saveHole;
+    void outcomeTargeting;
+    void areaChoices;
+    const hitSave = {
+      ...facts,
+      ability: "con",
+      targetIds: [combatantId(targetId)],
+    } as const;
+    const source = { sourceProcedureRef, sourceCombatantId: actorId };
+    const { fillSchema, instructions } = guidanceFor({
+      ...hitSave,
+      statBlockAttackHitSave: { ...source, elvesAreUnaffected: true },
+    });
+
+    expect(instructions).toContain(instruction);
+    expect(
+      createDraft2020JsonSchemaValidator().getValidator(
+        requireJsonSchema(fillSchema, "Saving throw fill"),
+      )({
+        kind: "savingThrowOutcome",
+        holeId: saveHole.holeId,
+        value: { outcomes: [] },
+      }).valid,
+    ).toBe(true);
+    expect(
+      guidanceFor({ ...hitSave, statBlockAttackHitSave: source }).instructions,
+    ).not.toContain(instruction);
   });
 
   it("tells the table a target that fails without rolling has no roll", () => {

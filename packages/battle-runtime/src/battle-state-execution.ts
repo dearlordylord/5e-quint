@@ -8136,11 +8136,32 @@ export type BattleUnitFeatureTargetSpatialFactRequest =
  * aura with a melee attack roll (Holy Aura): the attacker is its one target,
  * against the aura's caster's spell save DC.
  */
-export type BattleEmanationAuraMeleeHitSavingThrowOutcomeHole = {
+export type BattleEmanationAuraMeleeHitSavingThrowOutcomeHole =
+  BattleHitSavingThrowOutcomeHoleFacts & {
+    /** The spell whose aura gives the saving throw, and its caster. */
+    readonly auraRef: BattleProcedureExecutionRef;
+    readonly auraOriginId: CombatantId;
+  };
+/**
+ * The saving throw a Stat Block attack's hit calls for after its damage (SRD
+ * Ghoul, Claw): the creature hit is its one target.
+ */
+export type BattleStatBlockAttackHitSavingThrowOutcomeHole =
+  BattleHitSavingThrowOutcomeHoleFacts & {
+    /** The attack that calls for the saving throw, and its attacker. */
+    readonly statBlockAttackHitSave: {
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly sourceCombatantId: CombatantId;
+      /**
+       * An elf isn't affected (the Ghoul's Claw). The battle doesn't record who
+       * is an elf, so the table answers for one with no outcome.
+       */
+      readonly elvesAreUnaffected?: true;
+    };
+  };
+/** The one creature's saving throw that a hit calls for. */
+export type BattleHitSavingThrowOutcomeHoleFacts = {
   readonly kind: "savingThrowOutcome";
-  /** The spell whose aura gives the saving throw, and its caster. */
-  readonly auraRef: BattleProcedureExecutionRef;
-  readonly auraOriginId: CombatantId;
 } & Pick<
   BattleUnitFeatureSavingThrowOutcomeHole,
   | "holeInstanceKey"
@@ -8966,6 +8987,7 @@ export type BattleHole =
   | BattleProtectionRelevantEffectSavingThrowOutcomeHole
   | BattleUnitFeatureSavingThrowOutcomeHole
   | BattleEmanationAuraMeleeHitSavingThrowOutcomeHole
+  | BattleStatBlockAttackHitSavingThrowOutcomeHole
   | BattleUnitFeatureRollHole
   | BattleUnitFeatureDecisionHole
   | BattleHeroicInspirationDamageDieDecisionHole

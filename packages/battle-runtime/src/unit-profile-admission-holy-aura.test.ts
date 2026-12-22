@@ -49,13 +49,16 @@ import {
   damageRollFill,
   savingThrowOutcomeFill,
   simultaneousEffectOrderFill,
+  statBlockCatalog,
   targetFill,
 } from "./battle-runtime.test-support.ts";
 import { syntheticSpellcastingProcedureEntry } from "./stat-block-spellcasting-procedure.test-support.ts";
-import { unitId } from "@dnd/shared/game-facts";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { EMANATION_AURA_MELEE_HIT_SAVE_LABEL } from "./battle-reducer/emanation-aura-melee-hit-save.ts";
+import { STAT_BLOCK_ATTACK_HIT_SAVE_LABEL } from "./battle-reducer/stat-block-hit-saving-throw.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
@@ -85,6 +88,7 @@ function holyAuraBattle(input?: {
   readonly allyHp?: number;
   readonly attackerType?: StatBlockRecord["statBlock"]["creatureType"];
   readonly attackerCastsSpells?: true;
+  readonly attackerStatBlock?: StatBlockRecord;
 }) {
   return spellBattle({
     preparedSpells: [holyAuraSpellRecord()],
@@ -98,9 +102,10 @@ function holyAuraBattle(input?: {
             {
               combatantId: attackerId,
               statBlock:
-                input.attackerCastsSpells === undefined
+                input.attackerStatBlock ??
+                (input.attackerCastsSpells === undefined
                   ? statBlockWithCreatureType(input.attackerType)
-                  : spellcastingStatBlock(input.attackerType),
+                  : spellcastingStatBlock(input.attackerType)),
               initiative: 19,
             },
           ],
@@ -224,7 +229,7 @@ function attackerTurn(state: BattleState): BattleState {
 type MeleeHitAnswers = {
   readonly order: readonly string[];
   readonly saveSucceeds: boolean;
-  readonly attackName?: "Scimitar" | "Shortbow";
+  readonly attackName?: "Scimitar" | "Shortbow" | "Claw";
   readonly spellId?: "chill_touch" | "fire_bolt";
   readonly extraFills?: readonly BattleFill[];
 };
@@ -282,10 +287,14 @@ function attackerHits(
 function answer(hole: BattleHole, answers: MeleeHitAnswers): BattleFill {
   if (hole.kind === "simultaneousEffectOrder")
     return simultaneousEffectOrderFill(hole, answers.order);
-  if (hole.kind === "savingThrowOutcome")
-    return savingThrowOutcomeFill(hole, [
-      { targetId: attackerId, succeeded: answers.saveSucceeds },
-    ]);
+  if (hole.kind === "savingThrowOutcome" && "targetIds" in hole)
+    return savingThrowOutcomeFill(
+      hole,
+      hole.targetIds.map((targetId) => ({
+        targetId,
+        succeeded: answers.saveSucceeds,
+      })),
+    );
   if (hole.kind === "rolledDice") return damageRollFill(hole, 1);
   if (hole.kind === "concentrationSavingThrow")
     return concentrationSavingThrowFill(hole, false);
@@ -494,6 +503,54 @@ describe("Holy Aura's saving throw for a Fiend or Undead that hits a chosen crea
     const ended = endTurn({ state: nextTurnEnded, actorId: attackerId });
     if (ended.tag !== "resolved") throw new Error("Expected the turn end.");
     expect(blinded(ended.state, attackerId)).toBe(false);
+  });
+
+  describe("a Ghoul's Claw, whose hit calls for the target's saving throw too", () => {
+    const clawAt = (order: readonly string[]) => {
+      const session = holyAuraBattle({
+        attackerType: "undead",
+        attackerStatBlock: assertStatBlockForTest(
+          statBlockCatalog,
+          statBlockId("stat_block_ghoul"),
+        ),
+      });
+      const state = reported(castHolyAura(session), [allyId]);
+      return attackerHits(session, state, allyId, {
+        attackName: "Claw",
+        order,
+        saveSucceeds: false,
+      });
+    };
+
+    test.each([
+      [saveFirst[0], saveFirst[1], STAT_BLOCK_ATTACK_HIT_SAVE_LABEL],
+      [saveFirst[1], saveFirst[0], STAT_BLOCK_ATTACK_HIT_SAVE_LABEL],
+      [saveFirst[1], STAT_BLOCK_ATTACK_HIT_SAVE_LABEL, saveFirst[0]],
+    ])("asks for both in the order given: %s, %s, %s", (...order) => {
+      const { result } = clawAt(order);
+      if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+
+      expect(blinded(result.state, attackerId)).toBe(true);
+      expect(
+        hasCondition(
+          combatantConditions(
+            result.state,
+            requireCombatant(result.state, allyId),
+          ),
+          "paralyzed",
+        ),
+      ).toBe(true);
+    });
+
+    test("the target's can't come before the damage (A117)", () => {
+      expect(
+        clawAt([
+          STAT_BLOCK_ATTACK_HIT_SAVE_LABEL,
+          ATTACK_DAMAGE_LABEL,
+          EMANATION_AURA_MELEE_HIT_SAVE_LABEL,
+        ]).result,
+      ).toMatchObject({ tag: "invalid" });
+    });
   });
 
   test("nobody decides the saving throw: a decision for it is invalid", () => {

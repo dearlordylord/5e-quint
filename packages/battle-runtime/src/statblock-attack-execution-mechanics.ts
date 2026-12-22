@@ -15,6 +15,7 @@ import {
 import { supportedStatBlockAttackHitPointMaximumDecreases } from "./statblock-attack-hit-point-maximum-support.ts";
 import { supportedStatBlockAttackGrappleRiders } from "./statblock-attack-grapple-support.ts";
 import { supportedStatBlockAttackMovementAndNextAttackRiders } from "./statblock-attack-forced-movement-support.ts";
+import { supportedStatBlockAttackSavingThrowRiders } from "./statblock-attack-saving-throw-support.ts";
 import { supportedStatBlockAttackTimedConditionRiders } from "./statblock-attack-timed-condition-support.ts";
 import { supportedStatBlockAttackStraightMovementRiderEffects } from "./statblock-attack-straight-movement-support.ts";
 
@@ -61,7 +62,7 @@ function statBlockAttackHitEffectIsSupported(
 /**
  * The hit's riders after its damage: a size-gated condition, a drain, a
  * straight-movement rider, a grapple, conditions until a turn, a push or pull,
- * or Disadvantage on the next attack roll.
+ * Disadvantage on the next attack roll, or a saving throw.
  */
 function statBlockAttackHitRidersAreSupported(
   attack: CreatureAttackRollMechanics,
@@ -72,7 +73,8 @@ function statBlockAttackHitRidersAreSupported(
     supportedStatBlockAttackStraightMovementRiderEffects(attack) !== null &&
     supportedStatBlockAttackGrappleRiders(attack) !== null &&
     supportedStatBlockAttackTimedConditionRiders(attack) !== null &&
-    supportedStatBlockAttackMovementAndNextAttackRiders(attack) !== null
+    supportedStatBlockAttackMovementAndNextAttackRiders(attack) !== null &&
+    supportedStatBlockAttackSavingThrowRiders(attack) !== null
   );
 }
 

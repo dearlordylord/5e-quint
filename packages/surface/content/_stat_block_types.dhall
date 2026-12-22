@@ -89,6 +89,9 @@ let AlternativeDamage : Type =
 
 let ForcedMovementDistance : Type = { kind : Text, feet : Natural }
 
+let SavingThrowFailure : Type =
+      { kind : Text, condition : Text, expiresAt : ConditionExpirationRecord }
+
 let Effect : Type =
       { kind : Text
       , damageType : Optional Text
@@ -107,6 +110,11 @@ let Effect : Type =
       , escapeCheckRollMode : Optional Text
       , direction : Optional Text
       , distance : Optional ForcedMovementDistance
+      , ability : Optional Text
+      , dc : Optional Natural
+      , unaffectedCreatureTypes : Optional (List Text)
+      , elvesAreUnaffected : Optional Bool
+      , onFail : Optional SavingThrowFailure
       , when : Optional { kind : Text, types : Optional (List Text) }
       }
 
@@ -128,6 +136,11 @@ let defaultEffect : Effect =
       , escapeCheckRollMode = None Text
       , direction = None Text
       , distance = None ForcedMovementDistance
+      , ability = None Text
+      , dc = None Natural
+      , unaffectedCreatureTypes = None (List Text)
+      , elvesAreUnaffected = None Bool
+      , onFail = None SavingThrowFailure
       , when = None { kind : Text, types : Optional (List Text) }
       }
 
@@ -441,6 +454,29 @@ let nextAttackRollDisadvantage : { expiresAt : ConditionExpiration } -> Effect =
         defaultEffect
         //  { kind = "next_attack_roll_disadvantage"
             , expiresAt = Some (conditionExpirationRecord input.expiresAt)
+            }
+
+let TargetSavingThrowInput : Type =
+      { ability : Text
+      , dc : Natural
+      , unaffectedCreatureTypes : Optional (List Text)
+      , elvesAreUnaffected : Optional Bool
+      , onFail : { condition : Text, expiresAt : ConditionExpiration }
+      }
+
+let targetSavingThrow : TargetSavingThrowInput -> Effect =
+      λ(input : TargetSavingThrowInput) ->
+        defaultEffect
+        //  { kind = "target_saving_throw"
+            , ability = Some input.ability
+            , dc = Some input.dc
+            , unaffectedCreatureTypes = input.unaffectedCreatureTypes
+            , elvesAreUnaffected = input.elvesAreUnaffected
+            , onFail = Some
+              { kind = "apply_condition"
+              , condition = input.onFail.condition
+              , expiresAt = conditionExpirationRecord input.onFail.expiresAt
+              }
             }
 
 let Range : Type = { normal : Natural, long : Natural }
@@ -1322,6 +1358,7 @@ in  { Effect
     , pushTarget
     , pullTarget
     , nextAttackRollDisadvantage
+    , targetSavingThrow
     , DamageInput
     , cone
     , daily

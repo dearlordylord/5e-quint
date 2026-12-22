@@ -12,20 +12,18 @@
 // ordered with the hit's other things (ASSUMPTIONS.md A88). The hit triggered
 // it, so it happens wherever it is ordered, even after damage that ended the
 // spell; only the attacker must still be in the battle (A102).
-import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
-import { USE_OR_DECLINE_CHOICES } from "../battle-state-execution.ts";
 import type {
   BattleAttackOutcomePoint,
   BattleCreatureState,
   BattleEmanationAuraMeleeHitSavingThrowOutcomeHole,
-  BattleFill,
   BattleState,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
+import { hitSavingThrowEntry } from "./hit-saving-throw.ts";
 import {
   emanationAuraMeleeHitAttackerSaves,
   type EmanationAuraMeleeHitAttackerSave,
@@ -35,26 +33,11 @@ import {
   END_OF_NEXT_TURN_DURING_TURN,
   endOfNextTurnExpiration,
 } from "./spell-end-target-state.ts";
-import {
-  afterFailedSave,
-  triggeredUseDecisionHoleId,
-  triggeredUseFollowUp,
-  triggeredUseFollowUpFill,
-  withCombatantAtPoint,
-  type TriggeredUseBodyEntry,
-  type TriggeredUseBodyResult,
-  type TriggeredUseFollowUp,
-} from "./triggered-use-stage.ts";
-import {
-  stateWithUnitFeatureSavingThrowRelationships,
-  unitFeatureSingleTargetSavingThrowProjection,
-} from "./unit-feature-saving-throw.ts";
+import type { TriggeredUseBodyEntry } from "./triggered-use-stage.ts";
 
 /** How a hit's order names a spell aura's saving throw for the attacker. */
 export const EMANATION_AURA_MELEE_HIT_SAVE_LABEL =
   "Saving throw for hitting a creature in a spell's aura";
-
-const EMANATION_AURA_MELEE_HIT_SAVE_STEP = "save";
 
 /** The hit of a melee attack roll on a creature, as a spell aura reads it. */
 export type EmanationAuraMeleeHit = {
@@ -62,11 +45,6 @@ export type EmanationAuraMeleeHit = {
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
   readonly fills: TriggeredUseFills;
-};
-
-type MeleeHitSave = EmanationAuraMeleeHitAttackerSave & {
-  readonly attackerId: CombatantId;
-  readonly saveStep: TriggeredUseFollowUp<"savingThrowOutcome">;
 };
 
 /**
@@ -84,114 +62,37 @@ export function emanationAuraMeleeHitSaveEntries(
     hit.state,
     hit.targetId,
     battleCreatureType(attacker),
-  ).map((save) => {
-    const meleeHitSave: MeleeHitSave = {
-      ...save,
-      attackerId: hit.attackerId,
-      saveStep: triggeredUseFollowUp(
-        point,
-        save.aura.auraRef,
-        EMANATION_AURA_MELEE_HIT_SAVE_STEP,
-        "savingThrowOutcome",
-      ),
-    };
-    return {
-      kind: "body",
-      offered: {
+  ).map((save) =>
+    hitSavingThrowEntry(
+      {
         useRef: save.aura.auraRef,
-        actorId: hit.attackerId,
-        actsOn: [],
         label: EMANATION_AURA_MELEE_HIT_SAVE_LABEL,
-        choices: USE_OR_DECLINE_CHOICES,
+        attackerId: hit.attackerId,
+        sourceId: save.aura.originId,
+        saverId: hit.attackerId,
+        actsOn: [],
+        fills: hit.fills,
+        ability: save.grant.ability,
+        dc: (state) =>
+          spellSaveDcForCaster(state, save.aura.originId, save.aura.auraRef),
+        hole: (facts): BattleEmanationAuraMeleeHitSavingThrowOutcomeHole => ({
+          ...facts,
+          auraRef: save.aura.auraRef,
+          auraOriginId: save.aura.originId,
+        }),
+        saverMayBeUnaffected: false,
+        afterFailure: (state, saver) =>
+          withFailedSaveCondition(state, save, saver),
       },
-      // Nobody decides it: it happens when its turn in the order comes, and
-      // a decision for it is invalid.
-      decide: (decisions) =>
-        decisions.some(
-          (fill) =>
-            fill.holeId ===
-            triggeredUseDecisionHoleId(point, save.aura.auraRef),
-        )
-          ? {
-              tag: "invalid",
-              message: "Nobody decides a spell aura's saving throw at a hit.",
-            }
-          : {
-              tag: "chosen",
-              body: {
-                followUps: [meleeHitSave.saveStep],
-                run: (state) =>
-                  resolveMeleeHitSave(
-                    state,
-                    triggeredUseFollowUpFill(hit.fills, meleeHitSave.saveStep),
-                    meleeHitSave,
-                  ),
-              },
-            },
-    };
-  });
-}
-
-function resolveMeleeHitSave(
-  state: BattleState,
-  savingThrow:
-    | Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
-    | undefined,
-  save: MeleeHitSave,
-): TriggeredUseBodyResult {
-  if (savingThrow === undefined) {
-    const hole = meleeHitSavingThrowHole(state, save);
-    return hole === null
-      ? {
-          tag: "invalid",
-          message:
-            "The aura's caster has no spell save DC for the attacker's saving throw.",
-        }
-      : { tag: "needsHoles", holes: [hole] };
-  }
-  const outcomes = savingThrowOutcomesThatStand(savingThrow.value).outcomes;
-  const [outcome] = outcomes;
-  if (outcomes.length !== 1 || outcome?.targetId !== save.attackerId) {
-    return {
-      tag: "invalid",
-      message: "The aura's saving throw must be the attacker's alone.",
-    };
-  }
-  const savingThrowState = stateWithUnitFeatureSavingThrowRelationships({
-    relationshipRequestState: state,
-    state,
-    actorId: save.aura.originId,
-    targetId: save.attackerId,
-    savingThrow,
-  });
-  if (savingThrowState === null) {
-    return {
-      tag: "invalid",
-      message:
-        "The aura's saving throw relationship facts must answer its hole's request.",
-    };
-  }
-  const applied = withCombatantAtPoint(
-    savingThrowState,
-    save.attackerId,
-    (attacker) => ({
-      tag: "ok",
-      state: outcome.succeeded
-        ? savingThrowState
-        : withFailedSaveCondition(savingThrowState, save, attacker),
-      shovePushes: [],
-      movedCreatureIds: [],
-    }),
+      point,
+    ),
   );
-  return outcome.succeeded
-    ? applied
-    : afterFailedSave(applied, save.attackerId);
 }
 
 // The attacker has the condition until the end of its next turn.
 function withFailedSaveCondition(
   state: BattleState,
-  save: MeleeHitSave,
+  save: EmanationAuraMeleeHitAttackerSave,
   attacker: BattleCreatureState,
 ): BattleState {
   const allocation = allocateBattleEffectOccurrenceForCreature({
@@ -207,7 +108,7 @@ function withFailedSaveCondition(
       speed: null,
       expiresAt: endOfNextTurnExpiration(
         state,
-        save.attackerId,
+        attacker.combatantId,
         END_OF_NEXT_TURN_DURING_TURN,
       ),
     },
@@ -215,35 +116,11 @@ function withFailedSaveCondition(
   return {
     ...state,
     combatants: new Map(state.combatants).set(
-      save.attackerId,
+      attacker.combatantId,
       battleCreatureWithActiveEffects(allocation.owner, [
         ...allocation.owner.activeEffects,
         allocation.effect,
       ]),
     ),
   };
-}
-
-function meleeHitSavingThrowHole(
-  state: BattleState,
-  save: MeleeHitSave,
-): BattleEmanationAuraMeleeHitSavingThrowOutcomeHole | null {
-  const dc = spellSaveDcForCaster(state, save.aura.originId, save.aura.auraRef);
-  return dc === null
-    ? null
-    : {
-        kind: "savingThrowOutcome",
-        holeId: save.saveStep.holeId,
-        holeInstanceKey: save.saveStep.holeInstanceKey,
-        label: EMANATION_AURA_MELEE_HIT_SAVE_LABEL,
-        auraRef: save.aura.auraRef,
-        auraOriginId: save.aura.originId,
-        ...unitFeatureSingleTargetSavingThrowProjection({
-          state,
-          actorId: save.aura.originId,
-          targetId: save.attackerId,
-          ability: save.grant.ability,
-          dc: { kind: "fixed", dc },
-        }),
-      };
 }

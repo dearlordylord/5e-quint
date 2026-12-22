@@ -248,6 +248,14 @@ export type StatBlockAttackNextAttackRollEffect = Extract<
   { readonly kind: "next_attack_roll_disadvantage" }
 >;
 
+/** A saving throw the hit calls for from its target (the Ghoul's Claw). */
+export type StatBlockAttackSavingThrowEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "target_saving_throw" }
+> & {
+  readonly onFail: StatBlockAttackTimedConditionEffect;
+};
+
 type SupportedStatBlockBaseDamageEffectList =
   ReadonlyNonEmptyArray<SupportedStatBlockBaseDamageEffect>;
 
@@ -294,7 +302,11 @@ type SupportedStatBlockAttackEffectList =
     ]
   | readonly [
       ...SupportedStatBlockBaseDamageEffectList,
-      StatBlockAttackForcedMovementEffect | StatBlockAttackNextAttackRollEffect,
+      (
+        | StatBlockAttackForcedMovementEffect
+        | StatBlockAttackNextAttackRollEffect
+        | StatBlockAttackSavingThrowEffect
+      ),
     ]
   | readonly [
       ...SupportedStatBlockBaseDamageEffectList,
@@ -454,6 +466,22 @@ export type StatBlockAttackForcedMovementRider = {
 export type StatBlockAttackNextAttackRollRider = {
   readonly mode: "disadvantage";
   readonly expiresAt: StatBlockAttackNextAttackRollEffect["expiresAt"]["kind"];
+};
+
+/**
+ * "If the target is a creature that isn't an Undead or elf, it is subjected to
+ * the following effect. Constitution Saving Throw: DC 10. Failure: The target
+ * has the Paralyzed condition until the end of its next turn."
+ */
+export type StatBlockAttackSavingThrowRider = {
+  readonly ability: Ability;
+  readonly dc: DifficultyClass;
+  readonly unaffectedCreatureTypes?: NonNullable<
+    StatBlockAttackSavingThrowEffect["unaffectedCreatureTypes"]
+  >;
+  /** The table says who is an elf (ASSUMPTIONS A117). */
+  readonly elvesAreUnaffected?: true;
+  readonly onFailure: StatBlockAttackTimedConditionRider;
 };
 
 /** The timed conditions a hit gives, and the attack that gives them. */
@@ -767,6 +795,7 @@ export type SelectedStatBlockAttackHitEffects = {
   readonly timedConditionRiders?: ReadonlyNonEmptyArray<StatBlockAttackTimedConditionRider>;
   readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
   readonly nextAttackRollRider?: StatBlockAttackNextAttackRollRider;
+  readonly savingThrowRider?: StatBlockAttackSavingThrowRider;
   /** The hit drains the target's Hit Point maximum by the damage it takes. */
   readonly hitPointMaximumDecrease?: HitPointMaximumDecrease;
 };

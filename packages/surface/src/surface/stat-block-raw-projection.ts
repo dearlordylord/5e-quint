@@ -527,6 +527,18 @@ const AttackEffectProjectionSchema = Schema.Union([
     expiresAt: TurnConditionExpirationSchema,
     preventsHitPointRegain: exactOptional(Schema.Literal(true)),
   }),
+  Schema.Struct({
+    kind: Schema.Literal("target_saving_throw"),
+    ability: AbilitySchema,
+    dc: PositiveIntegerSchema,
+    unaffectedCreatureTypes: exactOptional(nonEmpty(CreatureTypeSchema)),
+    elvesAreUnaffected: exactOptional(Schema.Literal(true)),
+    onFail: Schema.Struct({
+      kind: Schema.Literal("apply_condition"),
+      condition: ConditionSchema,
+      expiresAt: TurnConditionExpirationSchema,
+    }),
+  }),
 ]);
 
 const AttackAbilityEvidenceSchema = Schema.Union([
@@ -4036,6 +4048,54 @@ const hitPointMaximumDecreaseAttackEffect = (
     ? [{ kind: "decrease_hit_point_maximum_by_damage_taken" }]
     : [];
 
+const TARGET_SAVING_THROW_TEXT =
+  /If the target is a (?:non-([A-Z][a-z]+) creature|creature that isn't an? ([A-Z][a-z]+)( or elf)?), it is subjected to the following effect\. ([A-Z][a-z]+) Saving Throw: DC (\d+)\. Failure: The target has the ([A-Z][a-z]+) condition until the end of its next turn$/;
+
+/** The saving throw a hit calls for, as its last sentences. */
+const targetSavingThrowAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const save = hit.match(TARGET_SAVING_THROW_TEXT);
+  if (save === null) return [];
+  const field = `procedures.${entryName}.targetSavingThrow`;
+  return [
+    {
+      kind: "target_saving_throw",
+      ability: parsedAbility(
+        issueContext,
+        matchCapture(save, 4),
+        `${field}.ability`,
+      ),
+      dc: positiveIntegerEvidence(
+        issueContext,
+        matchCapture(save, 5),
+        `${field}.dc`,
+      ),
+      unaffectedCreatureTypes: [
+        parsedLiteral(
+          issueContext,
+          CREATURE_TYPES,
+          matchCapture(save, save[1] === undefined ? 2 : 1).toLowerCase(),
+          `${field}.unaffectedCreatureTypes`,
+        ),
+      ],
+      ...(save[3] === undefined ? {} : { elvesAreUnaffected: true as const }),
+      onFail: {
+        kind: "apply_condition",
+        condition: parsedLiteral(
+          issueContext,
+          CONDITIONS,
+          matchCapture(save, 6).toLowerCase(),
+          `${field}.condition`,
+        ),
+        expiresAt: "target_next_turn_end",
+      },
+    },
+  ];
+};
+
 const attackConditionEffects = (
   issueContext: ProjectionIssueContext,
   hit: string,
@@ -4053,6 +4113,7 @@ const attackConditionEffects = (
   ...sizedForcedMovementAttackEffects(issueContext, hit, entryName),
   ...pushedTargetAttackEffect(issueContext, hit, entryName),
   ...nextAttackRollDisadvantageEffect(hit),
+  ...targetSavingThrowAttackEffect(issueContext, hit, entryName),
 ];
 
 const attackHitResidual = (hit: string): string =>
@@ -4073,6 +4134,7 @@ const attackHitResidual = (hit: string): string =>
     .replace(SIZED_FORCED_MOVEMENT_TEXT, "")
     .replace(PUSHED_TARGET_TEXT, "")
     .replace(NEXT_ATTACK_ROLL_DISADVANTAGE_TEXT, "")
+    .replace(TARGET_SAVING_THROW_TEXT, "")
     .replace(
       /if (?:the attack roll|the [A-Za-z ]+) had Advantage(?: on the attack roll)?/i,
       "",
@@ -5551,6 +5613,14 @@ const projectAttackEffect = (
       { kind: "next_attack_roll_disadvantage" },
       (disadvantage) => disadvantage,
     ),
+    Match.when({ kind: "target_saving_throw" }, ({ onFail, ...save }) => ({
+      ...save,
+      onFail: {
+        kind: onFail.kind,
+        condition: onFail.condition,
+        expiresAt: onFail.expiresAt.kind,
+      },
+    })),
     Match.when(
       { kind: "apply_condition", expiresAt: Match.defined },
       (condition) => ({
@@ -5838,6 +5908,7 @@ const projectExecutableProcedure = (
           { kind: "grapple_target" },
           { kind: "forced_movement" },
           { kind: "next_attack_roll_disadvantage" },
+          { kind: "target_saving_throw" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onFail", kind),
         ),
@@ -5855,6 +5926,7 @@ const projectExecutableProcedure = (
           { kind: "grapple_target" },
           { kind: "forced_movement" },
           { kind: "next_attack_roll_disadvantage" },
+          { kind: "target_saving_throw" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onSuccess", kind),
         ),

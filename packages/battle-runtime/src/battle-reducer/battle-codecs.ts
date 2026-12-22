@@ -4220,6 +4220,28 @@ const BattleHolePayloadMembers = [
     {
       ...BattleHoleBaseFieldsSchema,
       kind: Schema.Literal("savingThrowOutcome"),
+      statBlockAttackHitSave: Schema.Struct({
+        ...BattleExecutionSourceSchema,
+        elvesAreUnaffected: Schema.optionalKey(Schema.Literal(true)),
+      }),
+      ability: AbilitySchema,
+      dc: DcSourceSchema,
+      targetIds: Schema.Array(CombatantId),
+      targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+      targetAutomaticFailures: Schema.Array(
+        BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      relationshipFactRequest: Schema.optionalKey(
+        BattleSavingThrowRelationshipFactRequestSchema,
+      ),
+    },
+    SavingThrowAfterRollHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("savingThrowOutcome"),
       ability: AbilitySchema,
       dc: DcSourceSchema,
       areaInput: UnitFeatureAreaInputRequestSchema,
@@ -9726,6 +9748,7 @@ function serializedBattleHoleExecutionReferences(
         { turnConstraintEndTurnSave: Match.any },
         { abilityD20TestRollModeEndTurnSave: Match.any },
         { protectionRelevantEffectSave: Match.any },
+        { statBlockAttackHitSave: Match.any },
         (hole) =>
           Match.value(hole).pipe(
             Match.when({ objectContactSave: Match.any }, (matched) =>
@@ -9763,6 +9786,9 @@ function serializedBattleHoleExecutionReferences(
             ),
             Match.when({ turnConstraintEndTurnSave: Match.any }, (matched) =>
               procedureSource(matched.turnConstraintEndTurnSave),
+            ),
+            Match.when({ statBlockAttackHitSave: Match.any }, (matched) =>
+              procedureSource(matched.statBlockAttackHitSave),
             ),
             Match.when(
               { abilityD20TestRollModeEndTurnSave: Match.any },

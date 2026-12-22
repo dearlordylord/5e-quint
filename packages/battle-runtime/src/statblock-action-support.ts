@@ -26,6 +26,7 @@ const WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES = [
   "attackHitTimedConditionRider",
   "attackHitForcedMovementRider",
   "attackHitNextAttackRollRider",
+  "attackHitSavingThrowRider",
 ] as const;
 
 const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
@@ -313,6 +314,7 @@ const attackHitEffectCategories: Partial<
   grapple_target: "attackHitGrappleRider",
   forced_movement: "attackHitForcedMovementRider",
   next_attack_roll_disadvantage: "attackHitNextAttackRollRider",
+  target_saving_throw: "attackHitSavingThrowRider",
 };
 
 function attackHitEffectCategory(

@@ -144,10 +144,11 @@ describe("E–G independent RAW fidelity", () => {
   });
 
   test("accepts any tied candidate where the ruling picks none", () => {
-    // Bite's +5 then fits only Intelligence and Wisdom: no Strength or Dexterity.
+    // The +5 of Bite and Claw then fits only Intelligence and Wisdom: no
+    // Strength or Dexterity.
     const mentalGhast = withAttackAbilities(
       "Ghast",
-      { Bite: "wis" },
+      { Bite: "wis", Claw: "wis" },
       { str: 10, dex: 10, int: 16, wis: 16 },
     );
     // Hand Crossbow's +4 then fits Strength, Intelligence and Wisdom: no Dexterity
@@ -168,7 +169,7 @@ describe("E–G independent RAW fidelity", () => {
       projectAuthoredStatBlocks(
         withAttackAbilities(
           "Ghast",
-          { Bite: "str" },
+          { Bite: "str", Claw: "wis" },
           { str: 10, dex: 10, int: 16, wis: 16 },
         ),
         EQUIPMENT_SOURCE,

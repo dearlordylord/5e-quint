@@ -380,6 +380,10 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
     Match.when({ kind: "next_attack_roll_disadvantage" }, ({ expiresAt }) => {
       expect(expiresAt).toEqual({ kind: "target_next_turn_end" });
     }),
+    Match.when({ kind: "target_saving_throw" }, ({ dc, onFail }) => {
+      expect(dc).toBeGreaterThan(0);
+      expect(onFail.condition.length).toBeGreaterThan(0);
+    }),
     Match.exhaustive,
   );
 }

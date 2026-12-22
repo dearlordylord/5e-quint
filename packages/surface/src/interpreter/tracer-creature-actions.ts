@@ -350,6 +350,7 @@ function traceDamageMovementOrScalingEffect(
     | Parameters<typeof traceCreatureAttackDamage>[0]
     | Parameters<typeof traceConditionalBonusDamage>[0]
     | Parameters<typeof traceForcedMovementOrDisadvantage>[0]
+    | Parameters<typeof traceTargetSavingThrow>[0]
     | Parameters<typeof traceScalingAttackEffect>[0],
   nodes: TraceNode[],
   edges: TraceEdge[],
@@ -369,6 +370,9 @@ function traceDamageMovementOrScalingEffect(
     effect.kind === "next_attack_roll_disadvantage"
   ) {
     return traceForcedMovementOrDisadvantage(effect, nodes, ids);
+  }
+  if (effect.kind === "target_saving_throw") {
+    return traceTargetSavingThrow(effect, nodes, ids);
   }
   return traceScalingAttackEffect(effect, nodes, edges, ids);
 }
@@ -532,6 +536,35 @@ function traceForcedMovementOrDisadvantage(
             : [`target size <= ${effect.maxCreatureSize}`]),
         ]
       : [`until ${effect.expiresAt.kind}`];
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [effect.kind, ...facts].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceTargetSavingThrow(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "target_saving_throw" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const unaffected = [
+    ...(effect.unaffectedCreatureTypes ?? []),
+    ...(effect.elvesAreUnaffected === undefined ? [] : ["elf"]),
+  ];
+  const facts = [
+    `${effect.ability} DC ${effect.dc}`,
+    ...(unaffected.length === 0
+      ? []
+      : [`not affected: ${unaffected.join("/")}`]),
+    `on failure ${effect.onFail.condition} until ${effect.onFail.expiresAt.kind}`,
+  ];
   nodes.push({
     id: effectId,
     category: "effect",

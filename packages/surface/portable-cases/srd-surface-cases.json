@@ -69981,11 +69981,49 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Claw",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage. If the target is a non-Undead creature, it is subjected to the following effect. Constitution Saving Throw: DC 10. Failure: The target has the Paralyzed condition until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 10,
+                        "unaffectedCreatureTypes": [
+                          "undead"
+                        ],
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "paralyzed",
+                          "expiresAt": {
+                            "kind": "target_next_turn_end"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Claw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -70405,11 +70443,50 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Claw",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Slashing damage. If the target is a creature that isn't an Undead or elf, it is subjected to the following effect. Constitution Saving Throw: DC 10. Failure: The target has the Paralyzed condition until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 10,
+                        "unaffectedCreatureTypes": [
+                          "undead"
+                        ],
+                        "elvesAreUnaffected": true,
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "paralyzed",
+                          "expiresAt": {
+                            "kind": "target_next_turn_end"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Claw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -157956,11 +158033,49 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Claw",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage. If the target is a non-Undead creature, it is subjected to the following effect. Constitution Saving Throw: DC 10. Failure: The target has the Paralyzed condition until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 10,
+                        "unaffectedCreatureTypes": [
+                          "undead"
+                        ],
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "paralyzed",
+                          "expiresAt": {
+                            "kind": "target_next_turn_end"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Claw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -158380,11 +158495,50 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Claw",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Slashing damage. If the target is a creature that isn't an Undead or elf, it is subjected to the following effect. Constitution Saving Throw: DC 10. Failure: The target has the Paralyzed condition until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 10,
+                        "unaffectedCreatureTypes": [
+                          "undead"
+                        ],
+                        "elvesAreUnaffected": true,
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "paralyzed",
+                          "expiresAt": {
+                            "kind": "target_next_turn_end"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Claw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -225053,11 +225207,49 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Claw",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage. If the target is a non-Undead creature, it is subjected to the following effect. Constitution Saving Throw: DC 10. Failure: The target has the Paralyzed condition until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 10,
+                        "unaffectedCreatureTypes": [
+                          "undead"
+                        ],
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "paralyzed",
+                          "expiresAt": {
+                            "kind": "target_next_turn_end"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Claw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -225477,11 +225669,50 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Claw",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Slashing damage. If the target is a creature that isn't an Undead or elf, it is subjected to the following effect. Constitution Saving Throw: DC 10. Failure: The target has the Paralyzed condition until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 10,
+                        "unaffectedCreatureTypes": [
+                          "undead"
+                        ],
+                        "elvesAreUnaffected": true,
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "paralyzed",
+                          "expiresAt": {
+                            "kind": "target_next_turn_end"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Claw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -293008,11 +293239,49 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Claw",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage. If the target is a non-Undead creature, it is subjected to the following effect. Constitution Saving Throw: DC 10. Failure: The target has the Paralyzed condition until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 10,
+                        "unaffectedCreatureTypes": [
+                          "undead"
+                        ],
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "paralyzed",
+                          "expiresAt": {
+                            "kind": "target_next_turn_end"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Claw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -293432,11 +293701,50 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Claw",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Slashing damage. If the target is a creature that isn't an Undead or elf, it is subjected to the following effect. Constitution Saving Throw: DC 10. Failure: The target has the Paralyzed condition until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 10,
+                        "unaffectedCreatureTypes": [
+                          "undead"
+                        ],
+                        "elvesAreUnaffected": true,
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "paralyzed",
+                          "expiresAt": {
+                            "kind": "target_next_turn_end"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Claw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

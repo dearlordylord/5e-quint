@@ -833,6 +833,28 @@ describe("Surface trace interpreter", () => {
                       expiresAt: { kind: "target_next_turn_end" },
                     },
                     {
+                      kind: "target_saving_throw",
+                      ability: "con",
+                      dc: 10,
+                      unaffectedCreatureTypes: ["undead"],
+                      elvesAreUnaffected: true,
+                      onFail: {
+                        kind: "apply_condition",
+                        condition: "paralyzed",
+                        expiresAt: { kind: "target_next_turn_end" },
+                      },
+                    },
+                    {
+                      kind: "target_saving_throw",
+                      ability: "wis",
+                      dc: 13,
+                      onFail: {
+                        kind: "apply_condition",
+                        condition: "frightened",
+                        expiresAt: { kind: "source_next_turn_start" },
+                      },
+                    },
+                    {
                       kind: "conditional_bonus_damage",
                       when: {
                         kind: "target_creature_type",
@@ -1019,10 +1041,12 @@ describe("Surface trace interpreter", () => {
       "grapple_target\nescape DC 15\ntarget size <= large\nholds up to 1\nrestrained while grappled\nnot targetable by procedure 3",
       "grapple_target\nescape DC 13 with disadvantage\nholds up to 2",
     ].map(requireNode);
-    const forcedMovements = [
+    const movementsAndSaves = [
       "forced_movement\nup_to 15 feet straight_away_from_source",
       "forced_movement\nexactly 5 feet straight_toward_source\ntarget size <= medium",
       "next_attack_roll_disadvantage\nuntil target_next_turn_end",
+      "target_saving_throw\ncon DC 10\nnot affected: undead/elf\non failure paralyzed until target_next_turn_end",
+      "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
     ].map(requireNode);
     const fixedRadiantBonus = requireNode(
       "conditional_bonus_damage\ntarget type: undead/construct\n2 radiant",
@@ -1049,7 +1073,7 @@ describe("Surface trace interpreter", () => {
       ...timedConditions,
       ...straightMovementRiders,
       ...grapples,
-      ...forcedMovements,
+      ...movementsAndSaves,
       fixedRadiantBonus,
       fixedColdAdvantageBonus,
       fixedForceAdvantageBonus,
@@ -1220,6 +1244,18 @@ describe("Surface trace interpreter", () => {
         category: "effect",
         atomKind: "next_attack_roll_disadvantage",
         label: "next_attack_roll_disadvantage\nuntil target_next_turn_end",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\ncon DC 10\nnot affected: undead/elf\non failure paralyzed until target_next_turn_end",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
       },
       {
         category: "effect",

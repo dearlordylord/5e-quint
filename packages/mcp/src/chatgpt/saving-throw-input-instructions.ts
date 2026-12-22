@@ -1,6 +1,6 @@
 // Instructions for the facts a saving throw fill reports: the cover on its
-// outcomes, the targets that fail without rolling, and a Grapple or Shove
-// target's choice of save.
+// outcomes, the targets that fail without rolling, an elf the effect spares, and
+// a Grapple or Shove target's choice of save.
 import { savingThrowCoverRuling, type BattleHole } from "@dnd/battle-runtime";
 import { coverBonus } from "@dnd/shared-algebras/cover-algebra";
 import { Match } from "effect";
@@ -13,6 +13,7 @@ export function savingThrowInputInstructions(
     ...savingThrowCoverInstructions(hole),
     ...savingThrowAutomaticFailureInstructions(hole),
     ...savingThrowAutomaticSuccessInstructions(hole),
+    ...unaffectedElfInstructions(hole),
     ...strengthOrDexteritySaveInstructions(hole),
   ];
 }
@@ -56,6 +57,18 @@ function savingThrowAutomaticFailureInstructions(
     : [
         "Each target in targetAutomaticFailures fails this saving throw without rolling, because of the conditions listed with it. Give its outcome succeeded false and withoutRoll true, with no d20TestRoll.",
       ];
+}
+
+// SRD 5.2.1 Ghoul, Claw: "If the target is a creature that isn't an Undead or
+// elf, it is subjected to the following effect."
+function unaffectedElfInstructions(hole: BattleHole): readonly string[] {
+  return hole.kind === "savingThrowOutcome" &&
+    "statBlockAttackHitSave" in hole &&
+    hole.statBlockAttackHitSave.elvesAreUnaffected === true
+    ? [
+        "This effect doesn't affect an elf. If the table rules the target is an elf, make no saving throw and submit an empty outcomes list.",
+      ]
+    : [];
 }
 
 // SRD 5.2.1 Unarmed Strike: the target "must succeed on a Strength or

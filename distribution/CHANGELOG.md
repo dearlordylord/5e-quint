@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block attacks whose hit calls for a saving throw run ("If the target is a
+  non-Undead creature, it is subjected to the following effect. Constitution
+  Saving Throw: DC 10."). 2 SRD attacks become executable: the Ghast's and the
+  Ghoul's Claw, which Paralyze a target that fails until the end of its next
+  turn. The hit asks for the saving throw after its damage, and after a Reaction
+  to that damage; an Undead target and one the damage killed make none
+  (ASSUMPTIONS A117). The `savingThrowOutcome` hole names the attack in
+  `statBlockAttackHitSave`; with `elvesAreUnaffected` there, the table answers
+  for an elf with an empty `outcomes`. Breaking: an authored attack's `onHit` can
+  hold a `target_saving_throw`, a battle's attack option can carry a
+  `savingThrowRider`, and a `savingThrowOutcome` hole can carry
+  `statBlockAttackHitSave`.
 - Stat Block attacks that push or pull their target on a hit run ("the satyr
   pushes the target up to 10 feet straight away from itself"). 7 SRD attacks
   become executable: the Satyr's Hooves, the Tough Boss's Warhammer and the Fire

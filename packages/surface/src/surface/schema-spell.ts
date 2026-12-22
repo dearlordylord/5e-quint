@@ -5923,6 +5923,19 @@ const StatBlockApplyConditionEffectSchema = Schema.Struct({
   preventsHitPointRegain: optionalExact(Schema.Literal(true)),
 });
 
+/**
+ * "If the target is a creature that isn't an Undead or elf, it is subjected to
+ * the following effect. Constitution Saving Throw: DC 10."
+ */
+const statBlockTargetSavingThrowFields = <Dc extends Schema.Top>(dc: Dc) => ({
+  kind: Schema.Literal("target_saving_throw"),
+  ability: AbilitySchema,
+  dc,
+  unaffectedCreatureTypes: optionalExact(nonEmpty(CreatureTypeSchema)),
+  elvesAreUnaffected: optionalExact(Schema.Literal(true)),
+  onFail: StatBlockApplyConditionEffectSchema,
+});
+
 const CreatureAttackEffectAtomSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("damage"),
@@ -5973,6 +5986,7 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
     barredProcedureOrdinal: optionalExact(Schema.Finite),
   }),
   Schema.Struct(statBlockForcedMovementFields(Schema.Finite)),
+  Schema.Struct(statBlockTargetSavingThrowFields(Schema.Finite)),
   StatBlockNextAttackRollDisadvantageEffectSchema,
   StatBlockApplyConditionEffectSchema,
   EffectAtomSchema,
@@ -6315,6 +6329,9 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
   }),
   Schema.Struct(
     statBlockForcedMovementFields(StatBlockProcedurePositiveIntegerSchema),
+  ),
+  Schema.Struct(
+    statBlockTargetSavingThrowFields(StatBlockProcedurePositiveIntegerSchema),
   ),
   StatBlockNextAttackRollDisadvantageEffectSchema,
 ]);

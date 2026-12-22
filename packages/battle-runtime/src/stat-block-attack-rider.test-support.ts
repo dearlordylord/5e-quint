@@ -291,6 +291,9 @@ export const provokingMove = (
   });
 };
 
+/** The fill that answers what an attack asks for after its attack roll. */
+type AnswerToAttack = (asked: BattleResolutionResult) => BattleFill;
+
 /** The battle after the monster's Opportunity Attack on the leaving fighter. */
 export const battleAfterOpportunityAttack = (
   state: BattleState,
@@ -301,8 +304,8 @@ export const battleAfterOpportunityAttack = (
 
 /**
  * The monster's Opportunity Attack on the leaving fighter, up to and with its
- * attack roll, or its `damageRoll`. An attack that moves its target asks for
- * `facts` first.
+ * attack roll, its `damageRoll` or its target's `savingThrow`. An attack that
+ * moves its target asks for `facts` first.
  */
 export const rolledOpportunityAttack = ({
   state,
@@ -310,12 +313,14 @@ export const rolledOpportunityAttack = ({
   roll = HIT,
   facts = [],
   damageRoll,
+  savingThrow,
 }: {
   readonly state: BattleState;
   readonly attackName: string;
   readonly roll?: TestAttackRoll;
   readonly facts?: readonly TargetFact[];
-  readonly damageRoll?: (asked: BattleResolutionResult) => BattleFill;
+  readonly damageRoll?: AnswerToAttack;
+  readonly savingThrow?: AnswerToAttack;
 }): ReturnType<typeof resolveBattleInterrupt> => {
   const notation = damageRoll === undefined ? "static" : "rolled";
   const selection = attackSelection(state, attackName, notation);
@@ -352,8 +357,9 @@ export const rolledOpportunityAttack = ({
     ...target,
     attackRollFill(requireHole(taken(target), "attackRoll"), roll),
   ];
+  const answer = damageRoll ?? savingThrow;
   return taken(
-    damageRoll === undefined ? rolled : [...rolled, damageRoll(taken(rolled))],
+    answer === undefined ? rolled : [...rolled, answer(taken(rolled))],
   );
 };
 
@@ -365,11 +371,15 @@ export const battleAfterReadiedAttack = (
 ): BattleState =>
   requireResolved(rolledReadiedAttack(start, attackName, facts)).state;
 
-/** The monster's readied attack, up to and with its attack roll. */
+/**
+ * The monster's readied attack, up to and with its attack roll or its target's
+ * `savingThrow`.
+ */
 export const rolledReadiedAttack = (
   start: BattleState,
   attackName: string,
   facts: readonly TargetFact[] = [],
+  savingThrow?: AnswerToAttack,
 ): ReturnType<typeof resolveBattleInterrupt> => {
   const selection = attackSelection(start, attackName, "static");
   const state: BattleState = {
@@ -414,8 +424,13 @@ export const rolledReadiedAttack = (
     undefined,
     facts,
   );
-  return released([
+  const rolled = [
     target,
     attackRollFill(requireHole(released([target]), "attackRoll"), HIT),
-  ]);
+  ];
+  return released(
+    savingThrow === undefined
+      ? rolled
+      : [...rolled, savingThrow(released(rolled))],
+  );
 };

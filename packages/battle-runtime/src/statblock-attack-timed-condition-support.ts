@@ -56,7 +56,8 @@ export function supportedStatBlockAttackTimedConditionRiders(
     : null;
 }
 
-function statBlockAttackTimedConditionRider(
+/** The effect as the attack's rider. */
+export function statBlockAttackTimedConditionRider(
   effect: StatBlockAttackTimedConditionEffect,
 ): StatBlockAttackTimedConditionRider {
   return {
