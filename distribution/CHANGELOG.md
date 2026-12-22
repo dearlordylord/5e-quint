@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- Stoneskin and Greater Invisibility join the SRD unit catalog and run in
+  battle. Stoneskin gives one willing creature Resistance to Bludgeoning,
+  Piercing and Slashing damage while the caster concentrates, up to 1 hour;
+  the diamond dust it consumes stays with the table. Its `scalarBuff`
+  invocation carries the new effect `damageResistances`, one
+  `damageResistance` active effect per damage type. Greater Invisibility gives
+  one touched creature the Invisible condition for up to 1 minute, and the
+  target keeps it when it attacks, deals damage or casts a spell. Breaking: a
+  `directCondition` invocation's active effect may now have the `end` kind
+  `expiry` as well as `targetAction`.
+
 - Castings of one damage-area spell no longer add up on a creature that is
   in more than one of their areas at once ("Combining Spell Effects",
   ASSUMPTIONS A107): of Conjure Woodland Beings, Spirit Guardians, Cloudkill

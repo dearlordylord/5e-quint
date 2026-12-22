@@ -152,7 +152,7 @@
       "module/binding:glyphExplosiveRuneDamageLifecycleCheck": 17,
       "module/binding:glyphExplosiveRuneReleaseWitnessValidation": 10,
       "module/binding:glyphExplosiveRuneSavingThrowCheck": 9,
-      "module/binding:glyphStoredSpellFullDurationEffectSupportsExpiration": 25,
+      "module/binding:glyphStoredSpellFullDurationEffectSupportsExpiration": 23,
       "module/binding:glyphStoredSpellHostilePlacementValidation": 17,
       "module/binding:glyphStoredSpellReleaseWitnessValidation": 16,
       "module/binding:glyphWardingExplosiveRuneSupported": 16,

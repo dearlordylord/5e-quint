@@ -37517,6 +37517,135 @@
               "section": "spells.md#Holy Aura"
             },
             "rulesExcerpt": "## Giant Insect\n#### Holy Aura\n\n_Level 8 Abjuration (Cleric)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V, S, M (a reliquary worth 1,000+ GP)\n**Duration:** Concentration, up to 1 minute\n\nFor the duration, you emit an aura in a 30-foot Emanation. While in the aura, creatures of your choice have Advantage on all saving throws, and other creatures have Disadvantage on attack rolls against them. In addition, when a Fiend or an Undead hits an affected creature with a melee attack roll, the attacker must succeed on a Constitution saving throw or have the Blinded condition until the end of its next turn."
+          },
+          {
+            "id": "stoneskin",
+            "name": "Stoneskin",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "transmutation",
+              "range": {
+                "kind": "touch"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "diamond dust",
+                "materialCostGp": 100,
+                "materialConsumed": true
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "stoneskin_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one",
+                        "targetKinds": [
+                          "creature"
+                        ],
+                        "disposition": "willing"
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "effects": [
+                    {
+                      "kind": "composite",
+                      "effects": [
+                        {
+                          "kind": "grant_resistance",
+                          "damageType": "bludgeoning"
+                        },
+                        {
+                          "kind": "grant_resistance",
+                          "damageType": "piercing"
+                        },
+                        {
+                          "kind": "grant_resistance",
+                          "damageType": "slashing"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Stoneskin"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Stoneskin\n\n_Level 4 Transmutation (Druid, Ranger, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S, M (diamond dust worth 100+ GP, which the spell consumes)\n**Duration:** Concentration, up to 1 hour\n\nUntil the spell ends, one willing creature you touch has Resistance to Bludgeoning, Piercing, and Slashing damage."
+          },
+          {
+            "id": "greater_invisibility",
+            "name": "Greater Invisibility",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "illusion",
+              "range": {
+                "kind": "touch"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "greater_invisibility_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one"
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "effects": [
+                    {
+                      "kind": "apply_condition",
+                      "condition": "invisible"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Greater Invisibility"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Greater Invisibility\n\n_Level 4 Illusion (Bard, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nA creature you touch has the Invisible condition until the spell ends."
           }
         ],
         "statBlocks": [

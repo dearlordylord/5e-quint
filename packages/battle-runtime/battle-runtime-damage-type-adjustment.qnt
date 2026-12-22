@@ -20,6 +20,22 @@ module battleRuntimeDamageTypeAdjustment {
       damageAdjustmentFacts(resistances, vulnerabilities, immunities),
     )
 
+  pure def damageAfterStoneskinResistance(
+    damage: int,
+    damageType: DamageType,
+    effects: Set[ActiveEffect],
+  ): int =
+    damageAfterAdjustments(
+      damage,
+      damageType,
+      if (effects.exists(effect => match effect {
+        | StoneskinDamageResistance(data) => data.damageType == damageType
+        | _ => false
+      })) Set(damageType) else Set(),
+      Set(),
+      Set(),
+    )
+
   pure def ruleDamageType(damageType: DamageType): RuleDamageType =
     match damageType {
       | Acid => AcidDamage

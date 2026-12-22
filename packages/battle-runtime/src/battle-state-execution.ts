@@ -435,7 +435,7 @@ import type {
   BattleSpellEffectBase,
   BattleSpellActiveEffectTemplate,
   BattleSpellSpeedModifierEffect,
-  ConditionActiveEffectEndingBy,
+  DirectConditionSpellActiveEffectTemplate,
   MarkedDamageRiderRetargetTiming,
   PersistentArmorSpellActiveEffect,
   SelfTransformationNaturalWeaponFacts,
@@ -3626,9 +3626,7 @@ type DirectConditionSpellInvocationShape = {
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
   readonly targeting: DirectConditionSpellProcedureExecution["targeting"];
-  readonly activeEffect: BattleSpellActiveEffectTemplate<
-    ConditionActiveEffectEndingBy<"targetAction">
-  >;
+  readonly activeEffect: DirectConditionSpellActiveEffectTemplate;
   readonly rangeFeet: MovementFeet;
 };
 export type DirectConditionSpellInvocation =

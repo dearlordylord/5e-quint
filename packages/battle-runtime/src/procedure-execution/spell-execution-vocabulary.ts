@@ -11,6 +11,7 @@ import type {
   Condition,
   MovementDeltaFeet,
   MovementFeet,
+  ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type { Ability, DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import type {
@@ -297,6 +298,15 @@ export type ScalarBuffSpellEffect =
               | "spellArmorClassBonus"
               | "spellArmorClassFloor";
           }
+        >
+      >;
+    }
+  | {
+      /** One effect for each damage type the spell gives Resistance to. */
+      readonly kind: "damageResistances";
+      readonly activeEffects: ReadonlyNonEmptyArray<
+        BattleSpellActiveEffectTemplate<
+          Extract<BattleActiveEffect, { readonly kind: "damageResistance" }>
         >
       >;
     }

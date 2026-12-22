@@ -2233,6 +2233,18 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
   ),
   ...exactCollisionsAt(
     "resistance",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
+    [
+      { identifier: "grant_resistance", roles: ["discriminant-literal"] },
+      {
+        identifier: "DamageResistanceTemplateSchema",
+        roles: ["declaration-identifier"],
+      },
+    ],
+    "resistance names the generic damage relationship mechanic",
+  ),
+  ...exactCollisionsAt(
+    "resistance",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts",
     [
       {
@@ -2838,9 +2850,9 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "dd7fa9947f7c012b6ad03d2a92183bcdee0e09179c596aa16613c493be206d90",
-  siteCount: 1787,
-  violationCount: 1930,
+  sha256: "6c923fedb76dabdcec90ad42b429af4ef41a57d42a3398c79866fd3141cc4c19",
+  siteCount: 1794,
+  violationCount: 1937,
 };
 
 function escapeForRegExp(text) {

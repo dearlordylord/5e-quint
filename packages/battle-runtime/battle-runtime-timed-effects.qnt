@@ -257,6 +257,10 @@ module battleRuntimeTimedEffects {
             amount: data.amount,
             durationTicks: battleRuntimeTimedSpellEffectDurationAfterRoundTick(data.durationTicks),
           })
+        | StoneskinDamageResistance(data) => StoneskinDamageResistance({
+            damageType: data.damageType,
+            durationTicks: battleRuntimeTimedSpellEffectDurationAfterRoundTick(data.durationTicks),
+          })
         | BarkskinArmorClassFloor(data) => BarkskinArmorClassFloor({
             durationTicks: battleRuntimeTimedSpellEffectDurationAfterRoundTick(data.durationTicks),
           })
@@ -459,6 +463,7 @@ module battleRuntimeTimedEffects {
         | BlindnessDeafnessDeafened(data) => battleRuntimeTimedSpellEffectRemainsActive(data.durationTicks)
         | HoldPersonParalyzed(data) => battleRuntimeTimedSpellEffectRemainsActive(data.durationTicks)
         | AidHitPointMaximumIncrease(data) => battleRuntimeTimedSpellEffectRemainsActive(data.durationTicks)
+        | StoneskinDamageResistance(data) => battleRuntimeTimedSpellEffectRemainsActive(data.durationTicks)
         | BarkskinArmorClassFloor(data) => battleRuntimeTimedSpellEffectRemainsActive(data.durationTicks)
         | DancingLightsEffect(data) => battleRuntimeTimedSpellEffectRemainsActive(data.durationTicks)
         | ProduceFlameHeldLight(data) => battleRuntimeTimedSpellEffectRemainsActive(data.durationTicks)

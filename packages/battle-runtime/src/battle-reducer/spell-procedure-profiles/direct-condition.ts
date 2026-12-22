@@ -19,11 +19,12 @@ import type {
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DIRECT_CONDITION_LIFECYCLE
 //
 // The directCondition Spell Procedure Profile: a prepared Magic Action spell
-// that applies a spell-owned condition to touched creature targets, with
-// Concentration duration and target-action early end.
+// that applies a spell-owned condition to touched creature targets for a
+// Concentration duration. The spell either ends early when a target acts
+// (attacks, deals damage or casts a spell) or lasts until the duration ends.
 
 import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
-import type { SpellMechanics } from "@dnd/surface/surface/types";
+import type { SpellLevel, SpellMechanics } from "@dnd/surface/surface/types";
 
 import {
   type BattleActDiscoveryCandidate,
@@ -117,11 +118,7 @@ type DirectConditionLinearCountSource = Extract<
   DirectConditionChooseUpToSelection["count"],
   { readonly kind: "linear" }
 >;
-type DirectConditionSupportedSelection = {
-  readonly mode: "choose_up_to";
-  readonly count: DirectConditionSupportedCount;
-};
-type DirectConditionSupportedCount =
+type DirectConditionTargetCount =
   | PositiveIntegerType
   | {
       readonly kind: "linear";
@@ -151,9 +148,18 @@ type DirectConditionConcentrationDuration = Extract<
 >;
 type DirectConditionDuration = DirectConditionConcentrationDuration & {
   readonly upTo: SpellCanonicalDurationValue & {
-    readonly unit: "hour";
+    readonly unit: "hour" | "minute";
     readonly amount: 1;
   };
+};
+type DirectConditionEnd = DirectConditionInvocation["activeEffect"]["end"];
+/** The closed spell shape that goes with each way the condition can end. */
+type DirectConditionSpellShape = {
+  readonly end: DirectConditionEnd;
+  readonly level: SpellLevel;
+  readonly hasMaterial: boolean;
+  readonly durationUnit: DirectConditionDuration["upTo"]["unit"];
+  readonly targetSelectionMode: "choose_up_to" | "one";
 };
 type DirectConditionDurationEnding = NonNullable<
   DirectConditionDuration["earlyEnd"]
@@ -168,9 +174,25 @@ type DirectConditionMechanicsFacts = Omit<
 > & {
   readonly range: DirectConditionRange;
   readonly duration: DirectConditionDuration;
-  readonly selection: DirectConditionSupportedSelection;
+  readonly targetCount: DirectConditionTargetCount;
   readonly condition: DirectConditionAppliedCondition;
+  readonly end: DirectConditionEnd;
 };
+
+const DIRECT_CONDITION_ENDED_BY_TARGET_ACTION = {
+  end: { kind: "targetAction" },
+  level: 2,
+  hasMaterial: true,
+  durationUnit: "hour",
+  targetSelectionMode: "choose_up_to",
+} as const satisfies DirectConditionSpellShape;
+const DIRECT_CONDITION_ENDED_BY_EXPIRY = {
+  end: { kind: "expiry" },
+  level: 4,
+  hasMaterial: false,
+  durationUnit: "minute",
+  targetSelectionMode: "one",
+} as const satisfies DirectConditionSpellShape;
 
 const DIRECT_CONDITION_SUPPORTED_SELECTION_KEYS = [
   "mode",
@@ -215,13 +237,21 @@ const DIRECT_CONDITION_DURATION_END_KEYS = [
   "kind",
 ] as const satisfies ReadonlyArray<keyof DirectConditionDurationEnding>;
 
-function directConditionTargetSelection(
+function directConditionSpellShape(
+  mechanics: DirectConditionActivationMechanics,
+): DirectConditionSpellShape {
+  return mechanics.duration.kind === "concentration" &&
+    mechanics.duration.earlyEnd === undefined
+    ? DIRECT_CONDITION_ENDED_BY_EXPIRY
+    : DIRECT_CONDITION_ENDED_BY_TARGET_ACTION;
+}
+
+function directConditionSupportedTargetCount(
   selection: DirectConditionTargetSelection | null,
-): DirectConditionSupportedSelection | null {
+  shape: DirectConditionSpellShape,
+): DirectConditionTargetCount | null {
   if (selection === null) return null;
-  if (selection.mode !== "choose_up_to") return null;
-  const count = selection.count;
-  if (!directConditionCountIsSupported(count)) return null;
+  if (selection.mode !== shape.targetSelectionMode) return null;
   if (
     !targetSelectionHasOnlyKeys(
       selection,
@@ -231,16 +261,23 @@ function directConditionTargetSelection(
     return null;
   if (!sameStringSet(selection.targetKinds ?? ["creature"], ["creature"]))
     return null;
-  const supportedCount: DirectConditionSupportedCount =
-    typeof count === "number"
-      ? PositiveInteger(count)
-      : {
-          ...count,
-          base: PositiveInteger(count.base),
-          perSlotAboveBase: PositiveInteger(count.perSlotAboveBase),
-          baseLevel: spellSlotLevel(count.baseLevel),
-        };
-  return { mode: "choose_up_to", count: supportedCount };
+  return selection.mode === "one"
+    ? PositiveInteger(1)
+    : directConditionAuthoredTargetCount(selection.count);
+}
+
+function directConditionAuthoredTargetCount(
+  count: DirectConditionChooseUpToSelection["count"],
+): DirectConditionTargetCount | null {
+  if (!directConditionCountIsSupported(count)) return null;
+  return typeof count === "number"
+    ? PositiveInteger(count)
+    : {
+        ...count,
+        base: PositiveInteger(count.base),
+        perSlotAboveBase: PositiveInteger(count.perSlotAboveBase),
+        baseLevel: spellSlotLevel(count.baseLevel),
+      };
 }
 
 function directConditionCountIsSupported(
@@ -249,15 +286,15 @@ function directConditionCountIsSupported(
   return typeof count === "number" || count.kind === "linear";
 }
 
-function directConditionTargetCount(
-  selection: DirectConditionSupportedSelection,
+function directConditionTargetCountForSlot(
+  count: DirectConditionTargetCount,
   slotLevel: SpellSlotLevel,
 ): PositiveIntegerType {
-  if (typeof selection.count === "number") return selection.count;
+  if (typeof count === "number") return count;
   return PositiveInteger(
-    Number(selection.count.base) +
-      Math.max(0, Number(slotLevel) - Number(selection.count.baseLevel)) *
-        Number(selection.count.perSlotAboveBase),
+    Number(count.base) +
+      Math.max(0, Number(slotLevel) - Number(count.baseLevel)) *
+        Number(count.perSlotAboveBase),
   );
 }
 
@@ -296,11 +333,14 @@ function directConditionRangeIsSupported(
 
 function directConditionComponentsAreSupported(
   components: SpellMechanics["components"],
+  shape: DirectConditionSpellShape,
 ): boolean {
   return (
     components.v === true &&
     components.s === true &&
-    typeof components.m === "string" &&
+    (shape.hasMaterial
+      ? typeof components.m === "string"
+      : components.m === false) &&
     spellMechanicsObjectHasOnlyKeys(components, DIRECT_CONDITION_COMPONENT_KEYS)
   );
 }
@@ -314,6 +354,7 @@ type DirectConditionEndingsInspection =
 
 function inspectDirectConditionEndings(
   duration: DirectConditionConcentrationDuration,
+  shape: DirectConditionSpellShape,
 ): DirectConditionEndingsInspection {
   const endings = duration.earlyEnd ?? [];
   const seenEndKinds = new Set<
@@ -329,6 +370,7 @@ function inspectDirectConditionEndings(
     }
   }
   if (
+    shape.end.kind === "targetAction" &&
     DIRECT_CONDITION_EARLY_END_KINDS.some(
       (expectedKind) => !seenEndKinds.has(expectedKind),
     )
@@ -368,20 +410,27 @@ function directConditionEndingIsUniqueAndSupported(
   return true;
 }
 
+function directConditionDurationValueIsSupported(
+  value: DirectConditionConcentrationDuration["upTo"],
+  shape: DirectConditionSpellShape,
+): boolean {
+  return (
+    value.unit === shape.durationUnit &&
+    value.amount === 1 &&
+    spellMechanicsObjectHasOnlyKeys(value, DIRECT_CONDITION_DURATION_VALUE_KEYS)
+  );
+}
+
 function directConditionDurationIsSupported(
   duration: SpellDefinitionRuleFacts["duration"],
+  shape: DirectConditionSpellShape,
 ): duration is DirectConditionDuration {
   if (duration.kind !== "concentration") return false;
   return (
-    duration.upTo.unit === "hour" &&
-    duration.upTo.amount === 1 &&
+    directConditionDurationValueIsSupported(duration.upTo, shape) &&
     isSpellCanonicalDurationValue(duration.upTo) &&
     spellMechanicsObjectHasOnlyKeys(duration, DIRECT_CONDITION_DURATION_KEYS) &&
-    spellMechanicsObjectHasOnlyKeys(
-      duration.upTo,
-      DIRECT_CONDITION_DURATION_VALUE_KEYS,
-    ) &&
-    inspectDirectConditionEndings(duration).tag === "supported" &&
+    inspectDirectConditionEndings(duration, shape).tag === "supported" &&
     duration.upTo.upcastTiers === undefined
   );
 }
@@ -400,13 +449,14 @@ function directConditionCharacteristicPhaseIndex(
 }
 
 function directConditionIndependentEnvelopePhaseIndex(
-  mechanics: Extract<SpellMechanics, { readonly family: "activation" }>,
+  mechanics: DirectConditionActivationMechanics,
+  shape: DirectConditionSpellShape,
 ): number {
   const phase = mechanics.phases[0];
   if (phase?.kind !== "direct") return -1;
   return spellProcedureHasCompleteSignature([
     { name: "singlePhase", present: mechanics.phases.length === 1 },
-    { name: "level", present: mechanics.level === 2 },
+    { name: "level", present: mechanics.level === shape.level },
     { name: "school", present: mechanics.school === "illusion" },
     { name: "root", present: directConditionRootIsClosed(mechanics) },
     {
@@ -419,11 +469,14 @@ function directConditionIndependentEnvelopePhaseIndex(
     },
     {
       name: "components",
-      present: directConditionComponentsAreSupported(mechanics.components),
+      present: directConditionComponentsAreSupported(
+        mechanics.components,
+        shape,
+      ),
     },
     {
       name: "duration",
-      present: directConditionDurationIsSupported(mechanics.duration),
+      present: directConditionDurationIsSupported(mechanics.duration, shape),
     },
   ])
     ? 0
@@ -447,8 +500,8 @@ function admitDirectCondition(
           : {
               kind: "targetList",
               minTargets: 1,
-              maxTargets: directConditionTargetCount(
-                facts.selection,
+              maxTargets: directConditionTargetCountForSlot(
+                facts.targetCount,
                 slot.spellLevel,
               ),
             };
@@ -463,7 +516,7 @@ function admitDirectCondition(
             kind: "condition",
             sourceCombatantId: ctx.actor.combatantId,
             conditions: [facts.condition],
-            end: { kind: "targetAction" },
+            end: facts.end,
             turnStartDamage: null,
             turnRestriction: null,
             speed: null,
@@ -552,6 +605,7 @@ function directConditionMechanicsEvidence(
 
 type DirectConditionCandidate = {
   readonly mechanics: DirectConditionActivationMechanics;
+  readonly shape: DirectConditionSpellShape;
   readonly phaseIndex: number;
   readonly phaseOrdinal: PositiveIntegerType;
   readonly phase: DirectConditionPhase;
@@ -562,18 +616,20 @@ type DirectConditionCandidate = {
 function directConditionCandidate(
   mechanics: DirectConditionActivationMechanics,
 ): DirectConditionCandidate | null {
-  const phaseIndex = directConditionCandidatePhaseIndex(mechanics);
+  const shape = directConditionSpellShape(mechanics);
+  const phaseIndex = directConditionCandidatePhaseIndex(mechanics, shape);
   const phase = phaseIndex < 0 ? undefined : mechanics.phases[phaseIndex];
   if (phase?.kind !== "direct") return null;
   return {
     mechanics,
+    shape,
     phaseIndex,
     phaseOrdinal: PositiveInteger(phaseIndex + 1),
     phase,
     range: directConditionRangeIsSupported(mechanics.range)
       ? mechanics.range
       : null,
-    duration: directConditionDurationIsSupported(mechanics.duration)
+    duration: directConditionDurationIsSupported(mechanics.duration, shape)
       ? mechanics.duration
       : null,
   };
@@ -581,15 +637,16 @@ function directConditionCandidate(
 
 function directConditionCandidatePhaseIndex(
   mechanics: DirectConditionActivationMechanics,
+  shape: DirectConditionSpellShape,
 ): number {
   const representationWitnesses = [
     directConditionRootIsClosed(mechanics),
-    mechanics.level === 2,
+    mechanics.level === shape.level,
     mechanics.school === "illusion",
-    directConditionComponentsAreSupported(mechanics.components),
+    directConditionComponentsAreSupported(mechanics.components, shape),
     directConditionCastingTimeIsSupported(mechanics.castingTime),
     directConditionRangeIsSupported(mechanics.range),
-    directConditionDurationIsSupported(mechanics.duration),
+    directConditionDurationIsSupported(mechanics.duration, shape),
   ];
   const representationMismatchCount =
     representationWitnesses.length -
@@ -599,7 +656,7 @@ function directConditionCandidatePhaseIndex(
   const phaseIndex =
     characteristicPhaseIndex >= 0
       ? characteristicPhaseIndex
-      : directConditionIndependentEnvelopePhaseIndex(mechanics);
+      : directConditionIndependentEnvelopePhaseIndex(mechanics, shape);
   return characteristicPhaseIndex >= 0 &&
     representationMismatchCount >
       DIRECT_CONDITION_MAX_TOLERATED_REPRESENTATION_MISMATCHES
@@ -609,6 +666,7 @@ function directConditionCandidatePhaseIndex(
 
 function directConditionHeaderIssues(
   mechanics: DirectConditionActivationMechanics,
+  shape: DirectConditionSpellShape,
 ): readonly DirectConditionMechanicsIssue[] {
   return [
     ...(directConditionRootIsClosed(mechanics)
@@ -619,7 +677,7 @@ function directConditionHeaderIssues(
             mechanicsPath: spellMechanicsRootPath(),
           },
         ]),
-    ...(mechanics.level === 2
+    ...(mechanics.level === shape.level
       ? []
       : [
           {
@@ -635,7 +693,7 @@ function directConditionHeaderIssues(
             mechanicsPath: spellMechanicsHeaderPath("school"),
           },
         ]),
-    ...(directConditionComponentsAreSupported(mechanics.components)
+    ...(directConditionComponentsAreSupported(mechanics.components, shape)
       ? []
       : [
           {
@@ -664,8 +722,9 @@ function directConditionHeaderIssues(
 
 function directConditionConcentrationDurationIssues(
   duration: DirectConditionConcentrationDuration,
+  shape: DirectConditionSpellShape,
 ): readonly DirectConditionMechanicsIssue[] {
-  const endings = inspectDirectConditionEndings(duration);
+  const endings = inspectDirectConditionEndings(duration, shape);
   return [
     ...(spellMechanicsObjectHasOnlyKeys(
       duration,
@@ -678,12 +737,7 @@ function directConditionConcentrationDurationIssues(
             mechanicsPath: spellMechanicsHeaderPath("duration"),
           },
         ]),
-    ...(duration.upTo.unit === "hour" &&
-    duration.upTo.amount === 1 &&
-    spellMechanicsObjectHasOnlyKeys(
-      duration.upTo,
-      DIRECT_CONDITION_DURATION_VALUE_KEYS,
-    )
+    ...(directConditionDurationValueIsSupported(duration.upTo, shape)
       ? []
       : [
           {
@@ -701,9 +755,10 @@ function directConditionConcentrationDurationIssues(
 
 function directConditionDurationIssues(
   duration: SpellDefinitionRuleFacts["duration"],
+  shape: DirectConditionSpellShape,
 ): readonly DirectConditionMechanicsIssue[] {
   if (duration.kind === "concentration") {
-    return directConditionConcentrationDurationIssues(duration);
+    return directConditionConcentrationDurationIssues(duration, shape);
   }
   return [
     {
@@ -748,15 +803,18 @@ function directConditionPhaseIssues(
   ];
 }
 
-function directConditionSelection(
+function directConditionPhaseTargetCount(
   phase: DirectConditionPhase,
-): DirectConditionSupportedSelection | null {
-  const selection = targetSelectionFromAttachment(phase.attachment);
+  shape: DirectConditionSpellShape,
+): DirectConditionTargetCount | null {
   return attachmentValueHasOnlyKeys(
     phase.attachment,
     DIRECT_CONDITION_TARGET_ATTACHMENT_KEYS,
   )
-    ? directConditionTargetSelection(selection)
+    ? directConditionSupportedTargetCount(
+        targetSelectionFromAttachment(phase.attachment),
+        shape,
+      )
     : null;
 }
 
@@ -858,13 +916,14 @@ function directConditionAppliedCondition(
 type DirectConditionSupportedProjection = {
   readonly range: DirectConditionRange;
   readonly duration: DirectConditionDuration;
-  readonly selection: DirectConditionSupportedSelection;
+  readonly targetCount: DirectConditionTargetCount;
   readonly condition: DirectConditionAppliedCondition;
+  readonly end: DirectConditionEnd;
 };
 
 function directConditionSupportedProjection(input: {
   readonly candidate: DirectConditionCandidate;
-  readonly selection: DirectConditionSupportedSelection | null;
+  readonly targetCount: DirectConditionTargetCount | null;
   readonly effect: DirectConditionEffectInspection;
 }):
   | {
@@ -875,8 +934,8 @@ function directConditionSupportedProjection(input: {
       readonly tag: "unsupported";
       readonly issue: DirectConditionMechanicsIssue;
     } {
-  const { candidate, selection, effect } = input;
-  const value = directConditionProjectionValue(candidate, selection, effect);
+  const { candidate, targetCount, effect } = input;
+  const value = directConditionProjectionValue(candidate, targetCount, effect);
   if (value !== null) {
     return {
       tag: "supported",
@@ -885,17 +944,17 @@ function directConditionSupportedProjection(input: {
   }
   return {
     tag: "unsupported",
-    issue: directConditionProjectionIssue(candidate, selection, effect),
+    issue: directConditionProjectionIssue(candidate, targetCount, effect),
   };
 }
 
 function directConditionProjectionValue(
   candidate: DirectConditionCandidate,
-  selection: DirectConditionSupportedSelection | null,
+  targetCount: DirectConditionTargetCount | null,
   effect: DirectConditionEffectInspection,
 ): DirectConditionSupportedProjection | null {
   if (
-    selection === null ||
+    targetCount === null ||
     effect.condition === null ||
     candidate.range === null ||
     candidate.duration === null
@@ -905,24 +964,25 @@ function directConditionProjectionValue(
   return {
     range: candidate.range,
     duration: candidate.duration,
-    selection,
+    targetCount,
     condition: effect.condition,
+    end: candidate.shape.end,
   };
 }
 
 function directConditionProjectionIssue(
   candidate: DirectConditionCandidate,
-  selection: DirectConditionSupportedSelection | null,
+  targetCount: DirectConditionTargetCount | null,
   effect: DirectConditionEffectInspection,
 ): DirectConditionMechanicsIssue {
   const failedFact =
-    selection === null
+    targetCount === null
       ? "attachment"
       : effect.condition === null
         ? "condition"
         : "durationValue";
   const mechanicsPath =
-    selection === null
+    targetCount === null
       ? spellActivationAttachmentPath(candidate.phaseOrdinal)
       : effect.condition === null
         ? spellActivationEffectPath(
@@ -948,14 +1008,14 @@ function admitDirectConditionMechanics(
   }
   const candidate = directConditionCandidate(source.mechanics);
   if (candidate === null) return { tag: "notRepresented" };
-  const { mechanics, phase, phaseIndex, phaseOrdinal } = candidate;
-  const selection = directConditionSelection(phase);
+  const { mechanics, shape, phase, phaseIndex, phaseOrdinal } = candidate;
+  const targetCount = directConditionPhaseTargetCount(phase, shape);
   const effect = directConditionEffectInspection(phase, phaseOrdinal);
   const issues = [
-    ...directConditionHeaderIssues(mechanics),
-    ...directConditionDurationIssues(mechanics.duration),
+    ...directConditionHeaderIssues(mechanics, shape),
+    ...directConditionDurationIssues(mechanics.duration, shape),
     ...directConditionPhaseIssues(mechanics, phaseIndex, phaseOrdinal),
-    ...(selection === null
+    ...(targetCount === null
       ? [
           {
             failedFact: "attachment" as const,
@@ -974,7 +1034,7 @@ function admitDirectConditionMechanics(
   }
   const projection = directConditionSupportedProjection({
     candidate,
-    selection,
+    targetCount,
     effect,
   });
   if (projection.tag === "unsupported") {
@@ -1116,7 +1176,9 @@ const DirectConditionInvocationSchema = spellProcedureExecutionSchema(
       kind: Schema.Literal("condition"),
       sourceCombatantId: CombatantId,
       conditions: Schema.Tuple([Schema.Literal("invisible")]),
-      end: Schema.Struct({ kind: Schema.Literal("targetAction") }),
+      end: Schema.Struct({
+        kind: Schema.Literals(["targetAction", "expiry"]),
+      }),
       turnStartDamage: Schema.Null,
       turnRestriction: Schema.Null,
       speed: Schema.Null,

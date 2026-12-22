@@ -2917,11 +2917,15 @@
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
           "obligationStatus": "covered",
-          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects",
+          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects",
           "parityWitnesses": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -5143,11 +5147,15 @@
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
           "obligationStatus": "covered",
-          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects",
+          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects",
           "parityWitnesses": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -5317,11 +5325,15 @@
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
           "obligationStatus": "covered",
-          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects",
+          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects",
           "parityWitnesses": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -8169,11 +8181,15 @@
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
           "obligationStatus": "covered",
-          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects",
+          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects",
           "parityWitnesses": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -12755,11 +12771,15 @@
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
           "obligationStatus": "covered",
-          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects",
+          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects",
           "parityWitnesses": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -14981,11 +15001,15 @@
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
           "obligationStatus": "covered",
-          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects",
+          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects",
           "parityWitnesses": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -15155,11 +15179,15 @@
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
           "obligationStatus": "covered",
-          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects",
+          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects",
           "parityWitnesses": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -18078,11 +18106,15 @@
           "joinStatus": "covered",
           "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
           "obligationStatus": "covered",
-          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects",
+          "obligationTitle": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects",
           "parityWitnesses": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             },
             {
               "kind": "runtime-test",

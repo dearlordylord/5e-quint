@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 437,
-      "percent": "75.7%"
+      "numerator": 439,
+      "percent": "76.1%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 524,
-      "percent": "78.8%"
+      "numerator": 526,
+      "percent": "79.1%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 525
+      "value": 527
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 274,
@@ -143,8 +143,8 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 525,
-      "numerator": 525,
+      "denominator": 527,
+      "numerator": 527,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -188,9 +188,9 @@
       "percent": "91.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 438,
+      "denominator": 440,
       "numerator": 274,
-      "percent": "62.6%"
+      "percent": "62.3%"
     }
   },
   "profiles": [
@@ -3401,9 +3401,10 @@
         "L12G-SPELL-AID",
         "L12G-SPELL-BARKSKIN",
         "L3-FOLLOWUP-FLY-SPECIAL-SPEED-RUNTIME",
-        "L3-FOLLOWUP-FLY-END-FALL-WITNESS"
+        "L3-FOLLOWUP-FLY-END-FALL-WITNESS",
+        "SPELLS-L4-STONESKIN"
       ],
-      "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, or Hit Point maximum effects",
+      "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, Hit Point maximum, or fixed damage Resistance effects",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -3412,6 +3413,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
         }
       ]
     },
@@ -4306,11 +4311,12 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts"
       ],
-      "sourceBoundary": "The runtime consumes authored direct apply_condition effects, slot-scaled touched creature targets, and spell-level target-action early-end triggers. It owns Magic Action and Spell Slot spending, Concentration setup and cleanup, maximum-duration cleanup, Invisible condition application, preservation of independent non-spell condition sources, and source-wide spell expiration after an affected target makes an attack roll, deals damage, or casts a spell.",
+      "sourceBoundary": "The runtime consumes authored direct apply_condition effects, touched creature targets (slot-scaled, or one at every slot level), and spell-level target-action early-end triggers where the spell has them. It owns Magic Action and Spell Slot spending, Concentration setup and cleanup, maximum-duration cleanup, Invisible condition application, preservation of independent non-spell condition sources, and, for a spell with those triggers, source-wide spell expiration after an affected target makes an attack roll, deals damage, or casts a spell.",
       "taskRefs": [
-        "L12G-SPELL-INVISIBILITY"
+        "L12G-SPELL-INVISIBILITY",
+        "SPELLS-L4-GREATER-INVISIBILITY"
       ],
-      "title": "Spell invocation applies direct spell-owned conditions with target-action early end",
+      "title": "Spell invocation applies direct spell-owned conditions, with or without target-action early end",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -4319,6 +4325,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-invisibility.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-greater-invisibility.test.ts"
         }
       ]
     },
@@ -10443,7 +10453,7 @@
             "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+            "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
           }
         ],
         "profileId": "spell.invocation-persistent-armor-effect",
@@ -11256,7 +11266,7 @@
             "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+            "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
           }
         ],
         "profileId": "spell.scalar-buff",
@@ -11793,7 +11803,7 @@
             "obligationId": "BATTLE.SPELL.DIRECT_CONDITION_LIFECYCLE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle direct spell-owned condition application, concentration cleanup, duration cleanup, and target-action early end"
+            "title": "Battle direct spell-owned condition application, concentration cleanup, duration cleanup, and target-action early end where the spell has one"
           }
         ],
         "profileId": "spell.invocation-direct-condition",
@@ -13993,7 +14003,7 @@
                   "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
                 }
               ],
               "profileId": "spell.scalar-buff",
@@ -14697,7 +14707,7 @@
                   "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
                 }
               ],
               "profileId": "spell.scalar-buff",
@@ -16030,7 +16040,7 @@
                   "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
                 }
               ],
               "profileId": "spell.scalar-buff",
@@ -16845,7 +16855,7 @@
                   "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
                 }
               ],
               "profileId": "spell.scalar-buff",
@@ -17453,7 +17463,7 @@
                   "obligationId": "BATTLE.SPELL.DIRECT_CONDITION_LIFECYCLE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle direct spell-owned condition application, concentration cleanup, duration cleanup, and target-action early end"
+                  "title": "Battle direct spell-owned condition application, concentration cleanup, duration cleanup, and target-action early end where the spell has one"
                 }
               ],
               "profileId": "spell.invocation-direct-condition",
@@ -17578,7 +17588,7 @@
                   "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
                 }
               ],
               "profileId": "spell.scalar-buff",
@@ -17606,7 +17616,7 @@
                   "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
                 }
               ],
               "profileId": "spell.invocation-persistent-armor-effect",
@@ -20074,7 +20084,7 @@
                   "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
                 }
               ],
               "profileId": "spell.scalar-buff",
@@ -20709,7 +20719,7 @@
                   "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                  "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
                 }
               ],
               "profileId": "spell.scalar-buff",
@@ -27121,6 +27131,30 @@
         "unit-feature.spell-slot-feature-use-exchange"
       ],
       "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Stoneskin from its Surface record as a touch buff on one known willing creature, halve a weapon's Slashing damage but not Fire damage, end all three Resistances with Concentration or the one-hour duration, replace only the caster's own Resistances on a recast, and release a stored Stoneskin from Glyph of Warding for its full duration.",
+      "profileIds": [
+        "spell.scalar-buff"
+      ],
+      "taskId": "SPELLS-L4-STONESKIN"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The scalar-buff model gives one known willing creature Bludgeoning, Piercing and Slashing Resistance from a level 4 or higher Spell Slot, halves only those damage types, and ends them with Concentration or the duration.",
+      "profileIds": [
+        "spell.scalar-buff"
+      ],
+      "taskId": "SPELLS-L4-STONESKIN"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Greater Invisibility from its Surface record for one touched creature at Spell Slot levels 4 and 5, give its attack Advantage, keep it Invisible after it deals damage or casts a spell, end the condition with Concentration or after ten rounds, and release a stored Greater Invisibility from Glyph of Warding for its full duration. The direct-condition model covers the condition without a target-action end, and its focused MBT replays it.",
+      "profileIds": [
+        "spell.invocation-direct-condition"
+      ],
+      "taskId": "SPELLS-L4-GREATER-INVISIBILITY"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27167,12 +27201,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 235,
-        "installedUnitDenominator": 235,
+        "executableUnitDenominator": 237,
+        "installedUnitDenominator": 237,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 57,
+        "profileFactDenominator": 220,
+        "profileSubsetSupportedUnits": 59,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 151,
         "selectedIdentityReplayGapUnits": 1,
@@ -45451,9 +45485,10 @@
             "L12G-SPELL-AID",
             "L12G-SPELL-BARKSKIN",
             "L3-FOLLOWUP-FLY-SPECIAL-SPEED-RUNTIME",
-            "L3-FOLLOWUP-FLY-END-FALL-WITNESS"
+            "L3-FOLLOWUP-FLY-END-FALL-WITNESS",
+            "SPELLS-L4-STONESKIN"
           ],
-          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, or Hit Point maximum effects",
+          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, Hit Point maximum, or fixed damage Resistance effects",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -45462,6 +45497,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             }
           ]
         }
@@ -46427,9 +46466,10 @@
             "L12G-SPELL-AID",
             "L12G-SPELL-BARKSKIN",
             "L3-FOLLOWUP-FLY-SPECIAL-SPEED-RUNTIME",
-            "L3-FOLLOWUP-FLY-END-FALL-WITNESS"
+            "L3-FOLLOWUP-FLY-END-FALL-WITNESS",
+            "SPELLS-L4-STONESKIN"
           ],
-          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, or Hit Point maximum effects",
+          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, Hit Point maximum, or fixed damage Resistance effects",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -46438,6 +46478,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             }
           ]
         }
@@ -50281,9 +50325,10 @@
             "L12G-SPELL-AID",
             "L12G-SPELL-BARKSKIN",
             "L3-FOLLOWUP-FLY-SPECIAL-SPEED-RUNTIME",
-            "L3-FOLLOWUP-FLY-END-FALL-WITNESS"
+            "L3-FOLLOWUP-FLY-END-FALL-WITNESS",
+            "SPELLS-L4-STONESKIN"
           ],
-          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, or Hit Point maximum effects",
+          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, Hit Point maximum, or fixed damage Resistance effects",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -50292,6 +50337,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             }
           ]
         }
@@ -52447,11 +52496,12 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts"
           ],
-          "sourceBoundary": "The runtime consumes authored direct apply_condition effects, slot-scaled touched creature targets, and spell-level target-action early-end triggers. It owns Magic Action and Spell Slot spending, Concentration setup and cleanup, maximum-duration cleanup, Invisible condition application, preservation of independent non-spell condition sources, and source-wide spell expiration after an affected target makes an attack roll, deals damage, or casts a spell.",
+          "sourceBoundary": "The runtime consumes authored direct apply_condition effects, touched creature targets (slot-scaled, or one at every slot level), and spell-level target-action early-end triggers where the spell has them. It owns Magic Action and Spell Slot spending, Concentration setup and cleanup, maximum-duration cleanup, Invisible condition application, preservation of independent non-spell condition sources, and, for a spell with those triggers, source-wide spell expiration after an affected target makes an attack roll, deals damage, or casts a spell.",
           "taskRefs": [
-            "L12G-SPELL-INVISIBILITY"
+            "L12G-SPELL-INVISIBILITY",
+            "SPELLS-L4-GREATER-INVISIBILITY"
           ],
-          "title": "Spell invocation applies direct spell-owned conditions with target-action early end",
+          "title": "Spell invocation applies direct spell-owned conditions, with or without target-action early end",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -52460,6 +52510,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-invisibility.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-greater-invisibility.test.ts"
             }
           ]
         }
@@ -53124,9 +53178,10 @@
             "L12G-SPELL-AID",
             "L12G-SPELL-BARKSKIN",
             "L3-FOLLOWUP-FLY-SPECIAL-SPEED-RUNTIME",
-            "L3-FOLLOWUP-FLY-END-FALL-WITNESS"
+            "L3-FOLLOWUP-FLY-END-FALL-WITNESS",
+            "SPELLS-L4-STONESKIN"
           ],
-          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, or Hit Point maximum effects",
+          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, Hit Point maximum, or fixed damage Resistance effects",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -53135,6 +53190,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             }
           ]
         }
@@ -58108,9 +58167,10 @@
             "L12G-SPELL-AID",
             "L12G-SPELL-BARKSKIN",
             "L3-FOLLOWUP-FLY-SPECIAL-SPEED-RUNTIME",
-            "L3-FOLLOWUP-FLY-END-FALL-WITNESS"
+            "L3-FOLLOWUP-FLY-END-FALL-WITNESS",
+            "SPELLS-L4-STONESKIN"
           ],
-          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, or Hit Point maximum effects",
+          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, Hit Point maximum, or fixed damage Resistance effects",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -58119,6 +58179,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             }
           ]
         }
@@ -58791,9 +58855,10 @@
             "L12G-SPELL-AID",
             "L12G-SPELL-BARKSKIN",
             "L3-FOLLOWUP-FLY-SPECIAL-SPEED-RUNTIME",
-            "L3-FOLLOWUP-FLY-END-FALL-WITNESS"
+            "L3-FOLLOWUP-FLY-END-FALL-WITNESS",
+            "SPELLS-L4-STONESKIN"
           ],
-          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, or Hit Point maximum effects",
+          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, Hit Point maximum, or fixed damage Resistance effects",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -58802,6 +58867,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             }
           ]
         }
@@ -59260,9 +59329,10 @@
             "L12G-SPELL-AID",
             "L12G-SPELL-BARKSKIN",
             "L3-FOLLOWUP-FLY-SPECIAL-SPEED-RUNTIME",
-            "L3-FOLLOWUP-FLY-END-FALL-WITNESS"
+            "L3-FOLLOWUP-FLY-END-FALL-WITNESS",
+            "SPELLS-L4-STONESKIN"
           ],
-          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, or Hit Point maximum effects",
+          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, Hit Point maximum, or fixed damage Resistance effects",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -59271,6 +59341,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
             }
           ]
         }
@@ -62134,6 +62208,184 @@
       "unitId": "holy_aura"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime scalar-buff owner plus table target-fact owner",
+          "reason": "The promoted runtime owns spell admission, resource spend, Concentration, the three Resistances and their cleanup. Touch range and willingness remain caller-supplied target facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "character inventory/equipment spell-component legality owner",
+              "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot."
+            },
+            "mechanic": "having diamond dust worth 100+ GP and consuming it on cast"
+          }
+        ],
+        "profileIds": [
+          "spell.scalar-buff"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Stoneskin admission owner",
+          "reason": "Stoneskin support is a spell-slot damage Resistance buff with table-supplied target facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Stoneskin Unit",
+          "one known willing touched creature target through caller-supplied target facts, at every Spell Slot level",
+          "caster-owned Concentration up to 1 hour",
+          "spell-owned Resistance to Bludgeoning, Piercing, and Slashing damage through the target-side damage adjustment pipeline",
+          "Concentration and one-hour duration cleanup remove all three Resistances, and a recast by the same caster replaces them"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-STONESKIN"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.scalar-buff",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-restoration-and-buffs.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "SRDINV30A",
+            "L12G-SPELL-AID",
+            "L12G-SPELL-BARKSKIN",
+            "L3-FOLLOWUP-FLY-SPECIAL-SPEED-RUNTIME",
+            "L3-FOLLOWUP-FLY-END-FALL-WITNESS",
+            "SPELLS-L4-STONESKIN"
+          ],
+          "title": "Spell spends an Action or Bonus Action and Spell Slot to grant scalar Temporary Hit Points, Speed, special Speed, Armor Class bonus/floor, Hit Point maximum, or fixed damage Resistance effects",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-scalar-buff-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-scalar-buff-and-heroism-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/stoneskin.json",
+      "unitId": "stoneskin"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime direct-condition owner plus table target and sight owners",
+          "reason": "The promoted runtime owns spell admission, resource spend, Concentration, the Invisible condition and its cleanup. Touch range and who can see the target remain caller-supplied facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared sight decision plus table visibility owner",
+              "reason": "Attack rolls take the Invisible benefit unless the table reports that the other creature can see the target; the spell doesn't derive sight lines or special senses itself."
+            },
+            "mechanic": "automatic derivation of which creatures can see the Invisible target"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-direct-condition"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Greater Invisibility admission owner",
+          "reason": "Greater Invisibility support is a spell-slot condition procedure with table-supplied target facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Greater Invisibility Unit",
+          "one touched creature target at every Spell Slot level",
+          "caster-owned Concentration up to 1 minute",
+          "Invisible condition application that lasts when the target makes an attack roll, deals damage, or casts a spell",
+          "one-minute duration and Concentration cleanup remove the spell-owned Invisible condition without duplicating independent non-spell condition sources",
+          "Invisible attack-roll mode benefits and visibility caveats continue through the existing Invisible condition and sight/benefit-denial boundaries"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-greater-invisibility.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-GREATER-INVISIBILITY"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-direct-condition",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-invisibility.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "sourceBoundary": "The runtime consumes authored direct apply_condition effects, touched creature targets (slot-scaled, or one at every slot level), and spell-level target-action early-end triggers where the spell has them. It owns Magic Action and Spell Slot spending, Concentration setup and cleanup, maximum-duration cleanup, Invisible condition application, preservation of independent non-spell condition sources, and, for a spell with those triggers, source-wide spell expiration after an affected target makes an attack roll, deals damage, or casts a spell.",
+          "taskRefs": [
+            "L12G-SPELL-INVISIBILITY",
+            "SPELLS-L4-GREATER-INVISIBILITY"
+          ],
+          "title": "Spell invocation applies direct spell-owned conditions, with or without target-action early end",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-invisibility-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-invisibility.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-greater-invisibility.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/greater_invisibility.json",
+      "unitId": "greater_invisibility"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -63233,34 +63485,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/gentle_repose.json",
       "unitId": "gentle_repose"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted Invisible condition active-effect owner plus sight/table visibility owner",
-          "reason": "A future owner must carry touched target admission, Concentration cleanup, source-owned Invisible condition application, and interaction with independent condition sources. Sight, detection, Hidden state, and observer-specific visibility must remain with existing condition and table visibility owners rather than a Greater Invisibility identity check."
-        },
-        "reason": "Greater Invisibility is an SRD level-4 Spell Definition whose local SRD text grants the Invisible condition to a touched creature for Concentration up to 1 minute. No promoted profile is claimed until active spell-granted condition effects can preserve source ownership and sight consequences.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/greater_invisibility.json",
-      "unitId": "greater_invisibility"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -65059,34 +65283,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/stinking_cloud.json",
       "unitId": "stinking_cloud"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted damage Resistance active-effect owner plus component legality owner",
-          "reason": "A future owner must carry target admission, Concentration duration, source-owned B/P/S Resistance projection through the shared damage adjustment boundary, cleanup, and costly consumed Material component legality. It must not duplicate damage adjustment state or equipment/component inventory inside the spell."
-        },
-        "reason": "Stoneskin is an SRD level-4 Spell Definition whose local SRD text grants a willing touched creature Resistance to Bludgeoning, Piercing, and Slashing damage for Concentration up to 1 hour and consumes diamond dust. No promoted profile is claimed until spell-granted damage Resistance can be installed as a source-owned active effect.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/stoneskin.json",
-      "unitId": "stoneskin"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

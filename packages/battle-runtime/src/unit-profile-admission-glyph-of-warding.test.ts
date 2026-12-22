@@ -496,6 +496,23 @@ const GLYPH_STORED_SINGLE_CREATURE_ACTIVE_EFFECT_RELEASE_CASES: ReadonlyArray<Gl
         storedSingleCreatureSpellTargetFacts(spellTargetId, sourceProcedureRef),
     },
     {
+      label: "Greater Invisibility direct condition",
+      spellId: "greater_invisibility",
+      slotLevel: 4,
+      procedure: "directCondition",
+      effectKinds: ["condition"],
+      targetFacts: (sourceProcedureRef) =>
+        storedSingleCreatureSpellTargetFacts(spellTargetId, sourceProcedureRef),
+    },
+    {
+      label: "Stoneskin weapon damage Resistances",
+      spellId: "stoneskin",
+      slotLevel: 4,
+      procedure: "scalarBuff",
+      effectKinds: ["damageResistance", "damageResistance", "damageResistance"],
+      targetFacts: storedKnownWillingSingleCreatureSpellTargetFacts,
+    },
+    {
       label: "Haste positive effects",
       spellId: hasteUnitId,
       slotLevel: 3,
@@ -1986,6 +2003,9 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       ).toBe("concentration");
       const session = sessionWithGlyphEffect(
         requireCompletedGlyphEffect({
+          sourceSpellLevel: testBattleSpellEffectLevel(
+            Math.max(3, Number(releaseCase.slotLevel)),
+          ),
           anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
           release: { kind: "spellGlyph", storedInvocation },
         }),
