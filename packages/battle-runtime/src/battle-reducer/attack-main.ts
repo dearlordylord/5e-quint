@@ -302,6 +302,7 @@ import {
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
+import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
 import type {
   BrutalStrikeEligibleAttack,
   BrutalStrikeSelection,
@@ -3088,6 +3089,7 @@ function resolveSelectedAttackBeforeDamage<
         damageAmount: toDamageAmount(reducedFixedDamageAmount),
         deathFailuresAtZeroHp: critical ? 2 : 1,
         hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
+        timedConditions: attackTimedConditions(attack),
         damageDisposition: fillSet.damageDisposition,
         attackDamageRiders: [],
         concentrationSavingThrow: primaryConcentrationSavingThrow,
@@ -3664,6 +3666,7 @@ function resolveSelectedAttackBeforeDamage<
         damageAmount: toDamageAmount(reducedDamageAmount),
         deathFailuresAtZeroHp: critical ? 2 : 1,
         hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
+        timedConditions: attackTimedConditions(attack),
         damageDisposition: fillSet.damageDisposition,
         attackDamageRiders: hitDamageRiders,
         weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,

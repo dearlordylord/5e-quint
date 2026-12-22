@@ -1,6 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.HIT_POINTS.MAXIMUM_DECREASE
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION
@@ -34,7 +35,13 @@
 
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
 import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
-import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import {
+  combatantConditionsApartFromAuras,
+  isConditionActiveEffect,
+  isConditionActiveEffectEndingBy,
+} from "../active-effect/condition-ledger.ts";
+import type { StatBlockAttackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
+import { battleWithStatBlockAttackTimedConditions } from "./stat-block-timed-condition.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
@@ -48,6 +55,7 @@ import { optionalProperty } from "../optional-property.ts";
 import {
   applyCondition,
   hasCondition,
+  isIncapacitated,
   removeCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -1218,6 +1226,8 @@ export type AttackDamageApplication = {
   readonly attackDamageRiders: readonly AttackDamageRider[];
   /** The hit's damage also drains the target's maximum (Life Drain). */
   readonly hitPointMaximumDecrease?: HitPointMaximumDecrease | undefined;
+  /** The conditions the hit gives until a turn, once its damage is dealt. */
+  readonly timedConditions?: StatBlockAttackTimedConditions | undefined;
   readonly weaponDamageDiceRollChoice?:
     | WeaponDamageDiceRollChoiceFill
     | undefined;
@@ -1273,7 +1283,7 @@ export function finishAttackDamageApplication(
 ): BattleState {
   return normalizeBattleGrapples(
     recordAttackDamageUnitsUsed(
-      afterDamage,
+      battleAfterHitTimedConditions(input, afterDamage),
       input.attackDamageRiders.map((rider) => ({
         ...rider,
         attackerId: input.attackerId,
@@ -1288,6 +1298,26 @@ export function finishAttackDamageApplication(
           ],
     ),
   );
+}
+
+/** Concentration ends when the hit leaves the target Incapacitated. */
+function battleAfterHitTimedConditions(
+  input: AttackDamageApplication,
+  afterDamage: BattleState,
+): BattleState {
+  if (input.timedConditions === undefined) return afterDamage;
+  const state = battleWithStatBlockAttackTimedConditions({
+    state: afterDamage,
+    attackerId: input.attackerId,
+    targetId: input.targetId,
+    timedConditions: input.timedConditions,
+  });
+  const target = state.combatants.get(input.targetId);
+  return target !== undefined &&
+    target.concentration !== null &&
+    isIncapacitated(combatantConditions(state, target))
+    ? breakBattleConcentration(state, input.targetId)
+    : state;
 }
 
 export function recordAttackDamageUnitsUsed(
@@ -1767,7 +1797,23 @@ export function hitPointRegainPrevented(
   combatant: BattleCreatureState,
 ): boolean {
   return combatant.activeEffects.some(
-    (effect) => effect.kind === "hitPointRegainPrevented",
+    (effect) =>
+      effect.kind === "hitPointRegainPrevented" ||
+      conditionPreventsHitPointRegain(combatant, effect),
+  );
+}
+
+/** A condition effect's clause holds while its condition affects the creature. */
+function conditionPreventsHitPointRegain(
+  combatant: BattleCreatureState,
+  effect: BattleActiveEffect,
+): boolean {
+  return (
+    isConditionActiveEffect(effect) &&
+    effect.preventsHitPointRegain === true &&
+    effect.conditions.some((condition) =>
+      hasCondition(combatantConditionsApartFromAuras(combatant), condition),
+    )
   );
 }
 

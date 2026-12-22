@@ -51,6 +51,8 @@ import {
 } from "../identity.ts";
 import {
   STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS,
+  STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS,
+  STAT_BLOCK_ATTACK_TIMED_CONDITIONS,
   STAT_BLOCK_ATTACK_ROLL_ADVANTAGE_PREDICATES,
   type SupportedAttackActionOption,
 } from "../battle-action-options.ts";
@@ -405,6 +407,12 @@ const StatBlockAttackGrappleRiderSchema = Schema.Struct({
   escapeCheckRollMode: Schema.optionalKey(Schema.Literal("disadvantage")),
 });
 
+const StatBlockAttackTimedConditionRiderSchema = Schema.Struct({
+  condition: Schema.Literals(STAT_BLOCK_ATTACK_TIMED_CONDITIONS),
+  expiresAt: Schema.Literals(STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS),
+  preventsHitPointRegain: Schema.optionalKey(Schema.Literal(true)),
+});
+
 const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   damage: SelectedStatBlockAttackDamageSchema,
   conditionRider: Schema.optionalKey(
@@ -414,6 +422,9 @@ const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
     StatBlockAttackStraightMovementRiderSchema,
   ),
   grappleRider: Schema.optionalKey(StatBlockAttackGrappleRiderSchema),
+  timedConditionRiders: Schema.optionalKey(
+    Schema.NonEmptyArray(StatBlockAttackTimedConditionRiderSchema),
+  ),
   hitPointMaximumDecrease: Schema.optionalKey(HitPointMaximumDecreaseSchema),
 });
 

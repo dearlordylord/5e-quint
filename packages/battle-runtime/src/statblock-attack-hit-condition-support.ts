@@ -81,12 +81,13 @@ export function creatureSizeIsAtMost(
   return SIZES.indexOf(creatureSize) <= SIZES.indexOf(maxCreatureSize);
 }
 
+/** A condition with a turn that ends it is a timed condition rider instead. */
 function statBlockAttackHitEffectIsConditionRider(
   effect: CreatureAttackRollMechanics["onHit"][number],
 ): boolean {
   return (
     effect.kind === "apply_condition_if_target_size_at_most" ||
-    effect.kind === "apply_condition" ||
+    (effect.kind === "apply_condition" && !("expiresAt" in effect)) ||
     effect.kind === "apply_condition_while_in_area_or_until_escape" ||
     effect.kind === "suppress_condition_self_end"
   );

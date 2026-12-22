@@ -331,9 +331,11 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
     ),
     Match.when({ kind: "apply_condition" }, ({ condition, expiresAt }) => {
       expect(condition.length).toBeGreaterThan(0);
-      expect(["source_next_turn_end", "target_next_turn_end"]).toContain(
-        expiresAt,
-      );
+      expect([
+        "source_next_turn_start",
+        "source_next_turn_end",
+        "target_next_turn_end",
+      ]).toContain(expiresAt);
     }),
     Match.when(
       { kind: "decrease_hit_point_maximum_by_damage_taken" },

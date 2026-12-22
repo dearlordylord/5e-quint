@@ -24,11 +24,24 @@
     },
     "actions": [
       {
-        "description": "The lich makes three attacks, using Eldritch Burst or Paralyzing Touch in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 3
+              },
+              "procedureOrdinals": [
+                2,
+                3
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -71,11 +84,41 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +12, reach 5 ft. Hit: 15 (3d6 + 5) Cold damage, and the target has the Paralyzed condition until the start of the lich's next turn.",
-        "kind": "textOnly",
-        "name": "Paralyzing Touch",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "int",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 12
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Paralyzing Touch",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 3,
+                  "dieSize": 6,
+                  "flat": 5
+                },
+                "kind": "fixed",
+                "static": 15
+              },
+              "damageType": "cold",
+              "kind": "damage"
+            },
+            {
+              "condition": "paralyzed",
+              "expiresAt": {
+                "kind": "source_next_turn_start"
+              },
+              "kind": "apply_condition"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

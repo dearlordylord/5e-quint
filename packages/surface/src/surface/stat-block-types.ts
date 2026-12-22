@@ -121,6 +121,7 @@ type StatBlockProcedureDamageAmount =
   | { readonly kind: "fixed"; readonly static: PositiveInteger };
 
 type StatBlockConditionExpiration =
+  | { readonly kind: "source_next_turn_start" }
   | { readonly kind: "source_next_turn_end" }
   | { readonly kind: "target_next_turn_end" };
 
@@ -145,6 +146,8 @@ type StatBlockProcedureApplyConditionEffect =
       readonly kind: "apply_condition";
       readonly condition: SurfaceCondition;
       readonly expiresAt: StatBlockConditionExpiration;
+      /** "Until this poison ends, the target can't regain Hit Points." */
+      readonly preventsHitPointRegain?: true;
     };
 
 type StatBlockProcedureEffect =

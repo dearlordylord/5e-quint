@@ -485,11 +485,19 @@ function familyIdForOccurrence(occurrence, missingMemberships) {
   return closedFamilyId(occurrence);
 }
 
+// Nothing shipped is malformed, and every authored attack's hit effects run.
+// The attacks #425 still covers are textOnly rows until their effects are
+// authored; an attack authored ahead of its runtime lands in this family again.
+const familyIdsThatMayBeEmpty = new Set([
+  "stat-block.malformed",
+  "stat-block.attack-additional-effect",
+]);
+
 function buildReconciliation(pressure, requirePopulatedFamilies = true) {
   if (
     pressure.kind !== "statBlockProcedurePressureReport" ||
     pressure.recordCount !== 330 ||
-    pressure.occurrenceCount !== 2659
+    pressure.occurrenceCount !== 2673
   ) {
     fail("#350 pressure inventory denominator or kind changed.");
   }
@@ -596,7 +604,8 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
   }
 
   const emptyFamilies = families.filter(
-    (family) => family.occurrenceCount === 0 && family.state !== "malformed",
+    (family) =>
+      family.occurrenceCount === 0 && !familyIdsThatMayBeEmpty.has(family.id),
   );
   if (requirePopulatedFamilies && emptyFamilies.length > 0) {
     fail(
@@ -1121,7 +1130,7 @@ async function runSelfTest() {
   const pressure = {
     kind: "statBlockProcedurePressureReport",
     recordCount: 330,
-    occurrenceCount: 2659,
+    occurrenceCount: 2673,
     dispositionCounts: {
       executable: 1,
       missingOwner: 1,
@@ -1136,14 +1145,14 @@ async function runSelfTest() {
   };
   pressure.occurrences = [
     ...occurrences,
-    ...Array.from({ length: 2656 }, (_, index) => ({
+    ...Array.from({ length: 2670 }, (_, index) => ({
       rowId: `synthetic-padding-${index}`,
       kind: "procedure",
       disposition: { kind: "textOnly" },
       witness: { recordOrdinal: 4 },
     })),
   ];
-  pressure.dispositionCounts.textOnly = 2657;
+  pressure.dispositionCounts.textOnly = 2671;
   assertThrowsWith(
     "superseded pressure denominator",
     () => buildReconciliation({ ...pressure, occurrenceCount: 2602 }, false),
@@ -1154,7 +1163,7 @@ async function runSelfTest() {
     reconciliation.assignments.find(
       ({ rowId }) => rowId === "synthetic-missing",
     ).familyId !== "stat-block.spell-invocation.unrestricted" ||
-    reconciliation.stateCounts.textOnly !== 2657
+    reconciliation.stateCounts.textOnly !== 2671
   ) {
     fail("Synthetic reconciliation did not preserve exact membership.");
   }

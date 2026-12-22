@@ -41546,11 +41546,41 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 4 (1d4 + 2) Piercing damage, and the target has the Poisoned condition until the start of the centipede's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -52178,21 +52208,76 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The assassin makes three attacks, using Shortsword or Light Crossbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Shortsword",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 7 (1d6 + 4) Piercing damage plus 17 (5d6) Poison damage, and the target has the Poisoned condition until the start of the assassin's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Shortsword"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -53912,11 +53997,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Beard",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage, and the target has the Poisoned condition until the start of the devil's next turn. Until this poison ends, the target can't regain Hit Points.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        },
+                        "preventsHitPointRegain": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beard"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -57167,11 +57283,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The devil makes two Claw attacks and one Infernal Sting attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -57210,11 +57343,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Infernal Sting",
-                  "description": "Melee Attack Roll: +8, reach 10 ft. Hit: 15 (2d10 + 4) Piercing damage plus 18 (4d8) Poison damage, and the target has the Poisoned condition until the start of the devil's next turn. While Poisoned, the target can't regain Hit Points.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 4
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        },
+                        "preventsHitPointRegain": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Infernal Sting"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -67570,21 +67746,80 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The ettercap makes one Bite attack and one Claw attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage plus 2 (1d4) Poison damage, and the target has the Poisoned condition until the start of the ettercap's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4
+                          },
+                          "static": 2
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -76228,11 +76463,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Tree Club or Trash Lob in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -79738,11 +79986,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The lich makes three attacks, using Eldritch Burst or Paralyzing Touch in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -79785,11 +80046,41 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Paralyzing Touch",
-                  "description": "Melee Attack Roll: +12, reach 5 ft. Hit: 15 (3d6 + 5) Cold damage, and the target has the Paralyzed condition until the start of the lich's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 12
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 5
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "paralyzed",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Paralyzing Touch"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -85017,11 +85308,44 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Nightmare Ray",
-                  "description": "Ranged Attack Roll: +5, range 60 ft. Hit: 9 (2d6 + 2) Psychic damage, and the target has the Frightened condition until the start of the oni's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "rangeFeet": {
+                      "normal": 60,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "psychic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 9
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "frightened",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Nightmare Ray"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -87771,11 +88095,41 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Rend",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Slashing damage, and the target has the Poisoned condition until the start of the quasit's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rend"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -94928,11 +95282,39 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Enchanting Bow",
-                  "description": "Ranged Attack Roll: +6, range 40/160 ft. Hit: 1 Piercing damage, and the target has the Charmed condition until the start of the sprite's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "rangeFeet": {
+                      "normal": 40,
+                      "long": 160
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "charmed",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Enchanting Bow"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -95912,11 +96294,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Storm Sword or Thunderbolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -95967,11 +96362,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Thunderbolt",
-                  "description": "Ranged Attack Roll: +14, range 500 ft. Hit: 22 (2d12 + 9) Lightning damage, and the target has the Blinded and Deafened conditions until the start of the giant's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "rangeFeet": {
+                      "normal": 500,
+                      "long": 500
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 9
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "blinded",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "deafened",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Thunderbolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -102615,11 +103050,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The wyvern makes one Bite attack and one Sting attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -102658,11 +103110,53 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Sting",
-                  "description": "Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Piercing damage plus 24 (7d6) Poison damage, and the target has the Poisoned condition until the start of the wyvern's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 7,
+                            "dieSize": 6
+                          },
+                          "static": 24
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Sting"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -129442,11 +129936,41 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 4 (1d4 + 2) Piercing damage, and the target has the Poisoned condition until the start of the centipede's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -138987,21 +139511,76 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The assassin makes three attacks, using Shortsword or Light Crossbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Shortsword",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 7 (1d6 + 4) Piercing damage plus 17 (5d6) Poison damage, and the target has the Poisoned condition until the start of the assassin's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Shortsword"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -140721,11 +141300,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Beard",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage, and the target has the Poisoned condition until the start of the devil's next turn. Until this poison ends, the target can't regain Hit Points.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        },
+                        "preventsHitPointRegain": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beard"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -143976,11 +144586,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The devil makes two Claw attacks and one Infernal Sting attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -144019,11 +144646,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Infernal Sting",
-                  "description": "Melee Attack Roll: +8, reach 10 ft. Hit: 15 (2d10 + 4) Piercing damage plus 18 (4d8) Poison damage, and the target has the Poisoned condition until the start of the devil's next turn. While Poisoned, the target can't regain Hit Points.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 4
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        },
+                        "preventsHitPointRegain": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Infernal Sting"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -154379,21 +155049,80 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The ettercap makes one Bite attack and one Claw attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage plus 2 (1d4) Poison damage, and the target has the Poisoned condition until the start of the ettercap's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4
+                          },
+                          "static": 2
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -163037,11 +163766,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Tree Club or Trash Lob in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -166547,11 +167289,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The lich makes three attacks, using Eldritch Burst or Paralyzing Touch in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -166594,11 +167349,41 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Paralyzing Touch",
-                  "description": "Melee Attack Roll: +12, reach 5 ft. Hit: 15 (3d6 + 5) Cold damage, and the target has the Paralyzed condition until the start of the lich's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 12
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 5
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "paralyzed",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Paralyzing Touch"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -171826,11 +172611,44 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Nightmare Ray",
-                  "description": "Ranged Attack Roll: +5, range 60 ft. Hit: 9 (2d6 + 2) Psychic damage, and the target has the Frightened condition until the start of the oni's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "rangeFeet": {
+                      "normal": 60,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "psychic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 9
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "frightened",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Nightmare Ray"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -174580,11 +175398,41 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Rend",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Slashing damage, and the target has the Poisoned condition until the start of the quasit's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rend"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -181737,11 +182585,39 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Enchanting Bow",
-                  "description": "Ranged Attack Roll: +6, range 40/160 ft. Hit: 1 Piercing damage, and the target has the Charmed condition until the start of the sprite's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "rangeFeet": {
+                      "normal": 40,
+                      "long": 160
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "charmed",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Enchanting Bow"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -182721,11 +183597,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Storm Sword or Thunderbolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -182776,11 +183665,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Thunderbolt",
-                  "description": "Ranged Attack Roll: +14, range 500 ft. Hit: 22 (2d12 + 9) Lightning damage, and the target has the Blinded and Deafened conditions until the start of the giant's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "rangeFeet": {
+                      "normal": 500,
+                      "long": 500
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 9
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "blinded",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "deafened",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Thunderbolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -189424,11 +190353,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The wyvern makes one Bite attack and one Sting attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -189467,11 +190413,53 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Sting",
-                  "description": "Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Piercing damage plus 24 (7d6) Poison damage, and the target has the Poisoned condition until the start of the wyvern's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 7,
+                            "dieSize": 6
+                          },
+                          "static": 24
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Sting"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -194286,11 +195274,41 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 4 (1d4 + 2) Piercing damage, and the target has the Poisoned condition until the start of the centipede's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -204918,21 +205936,76 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The assassin makes three attacks, using Shortsword or Light Crossbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Shortsword",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 7 (1d6 + 4) Piercing damage plus 17 (5d6) Poison damage, and the target has the Poisoned condition until the start of the assassin's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Shortsword"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -206652,11 +207725,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Beard",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage, and the target has the Poisoned condition until the start of the devil's next turn. Until this poison ends, the target can't regain Hit Points.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        },
+                        "preventsHitPointRegain": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beard"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -209907,11 +211011,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The devil makes two Claw attacks and one Infernal Sting attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -209950,11 +211071,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Infernal Sting",
-                  "description": "Melee Attack Roll: +8, reach 10 ft. Hit: 15 (2d10 + 4) Piercing damage plus 18 (4d8) Poison damage, and the target has the Poisoned condition until the start of the devil's next turn. While Poisoned, the target can't regain Hit Points.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 4
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        },
+                        "preventsHitPointRegain": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Infernal Sting"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -220310,21 +221474,80 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The ettercap makes one Bite attack and one Claw attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage plus 2 (1d4) Poison damage, and the target has the Poisoned condition until the start of the ettercap's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4
+                          },
+                          "static": 2
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -228968,11 +230191,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Tree Club or Trash Lob in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -232478,11 +233714,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The lich makes three attacks, using Eldritch Burst or Paralyzing Touch in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -232525,11 +233774,41 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Paralyzing Touch",
-                  "description": "Melee Attack Roll: +12, reach 5 ft. Hit: 15 (3d6 + 5) Cold damage, and the target has the Paralyzed condition until the start of the lich's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 12
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 5
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "paralyzed",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Paralyzing Touch"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -237757,11 +239036,44 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Nightmare Ray",
-                  "description": "Ranged Attack Roll: +5, range 60 ft. Hit: 9 (2d6 + 2) Psychic damage, and the target has the Frightened condition until the start of the oni's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "rangeFeet": {
+                      "normal": 60,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "psychic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 9
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "frightened",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Nightmare Ray"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -240511,11 +241823,41 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Rend",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Slashing damage, and the target has the Poisoned condition until the start of the quasit's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rend"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -247668,11 +249010,39 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Enchanting Bow",
-                  "description": "Ranged Attack Roll: +6, range 40/160 ft. Hit: 1 Piercing damage, and the target has the Charmed condition until the start of the sprite's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "rangeFeet": {
+                      "normal": 40,
+                      "long": 160
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "charmed",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Enchanting Bow"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -248652,11 +250022,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Storm Sword or Thunderbolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -248707,11 +250090,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Thunderbolt",
-                  "description": "Ranged Attack Roll: +14, range 500 ft. Hit: 22 (2d12 + 9) Lightning damage, and the target has the Blinded and Deafened conditions until the start of the giant's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "rangeFeet": {
+                      "normal": 500,
+                      "long": 500
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 9
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "blinded",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "deafened",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Thunderbolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -255355,11 +256778,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The wyvern makes one Bite attack and one Sting attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -255398,11 +256838,53 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Sting",
-                  "description": "Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Piercing damage plus 24 (7d6) Poison damage, and the target has the Poisoned condition until the start of the wyvern's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 7,
+                            "dieSize": 6
+                          },
+                          "static": 24
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Sting"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -261075,11 +262557,41 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 4 (1d4 + 2) Piercing damage, and the target has the Poisoned condition until the start of the centipede's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -271707,21 +273219,76 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The assassin makes three attacks, using Shortsword or Light Crossbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Shortsword",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 7 (1d6 + 4) Piercing damage plus 17 (5d6) Poison damage, and the target has the Poisoned condition until the start of the assassin's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Shortsword"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -273441,11 +275008,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Beard",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage, and the target has the Poisoned condition until the start of the devil's next turn. Until this poison ends, the target can't regain Hit Points.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        },
+                        "preventsHitPointRegain": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beard"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -276696,11 +278294,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The devil makes two Claw attacks and one Infernal Sting attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -276739,11 +278354,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Infernal Sting",
-                  "description": "Melee Attack Roll: +8, reach 10 ft. Hit: 15 (2d10 + 4) Piercing damage plus 18 (4d8) Poison damage, and the target has the Poisoned condition until the start of the devil's next turn. While Poisoned, the target can't regain Hit Points.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 4
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        },
+                        "preventsHitPointRegain": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Infernal Sting"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -287099,21 +288757,80 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The ettercap makes one Bite attack and one Claw attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage plus 2 (1d4) Poison damage, and the target has the Poisoned condition until the start of the ettercap's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4
+                          },
+                          "static": 2
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -295757,11 +297474,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Tree Club or Trash Lob in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -299267,11 +300997,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The lich makes three attacks, using Eldritch Burst or Paralyzing Touch in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -299314,11 +301057,41 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Paralyzing Touch",
-                  "description": "Melee Attack Roll: +12, reach 5 ft. Hit: 15 (3d6 + 5) Cold damage, and the target has the Paralyzed condition until the start of the lich's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 12
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 5
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "paralyzed",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Paralyzing Touch"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -304546,11 +306319,44 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Nightmare Ray",
-                  "description": "Ranged Attack Roll: +5, range 60 ft. Hit: 9 (2d6 + 2) Psychic damage, and the target has the Frightened condition until the start of the oni's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "rangeFeet": {
+                      "normal": 60,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "psychic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 9
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "frightened",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Nightmare Ray"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -307300,11 +309106,41 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Rend",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Slashing damage, and the target has the Poisoned condition until the start of the quasit's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rend"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -314269,11 +316105,39 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Enchanting Bow",
-                  "description": "Ranged Attack Roll: +6, range 40/160 ft. Hit: 1 Piercing damage, and the target has the Charmed condition until the start of the sprite's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "rangeFeet": {
+                      "normal": 40,
+                      "long": 160
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "charmed",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Enchanting Bow"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -315253,11 +317117,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Storm Sword or Thunderbolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -315308,11 +317185,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Thunderbolt",
-                  "description": "Ranged Attack Roll: +14, range 500 ft. Hit: 22 (2d12 + 9) Lightning damage, and the target has the Blinded and Deafened conditions until the start of the giant's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "rangeFeet": {
+                      "normal": 500,
+                      "long": 500
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 9
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "blinded",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "deafened",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Thunderbolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -321956,11 +323873,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The wyvern makes one Bite attack and one Sting attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -321999,11 +323933,53 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Sting",
-                  "description": "Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Piercing damage plus 24 (7d6) Poison damage, and the target has the Poisoned condition until the start of the wyvern's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 7,
+                            "dieSize": 6
+                          },
+                          "static": 24
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "poisoned",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Sting"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

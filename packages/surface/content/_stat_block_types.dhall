@@ -18,9 +18,15 @@ let defaultAmount : Amount =
       { kind = "", expr = None DiceExpr, static = None Natural }
 
 let ConditionExpiration : Type =
-      < source_next_turn_end | target_next_turn_end >
+      < source_next_turn_start
+      | source_next_turn_end
+      | target_next_turn_end
+      >
 
 let ConditionExpirationRecord : Type = { kind : Text }
+
+let sourceNextTurnStart : ConditionExpiration =
+      ConditionExpiration.source_next_turn_start
 
 let sourceNextTurnEnd : ConditionExpiration =
       ConditionExpiration.source_next_turn_end
@@ -32,7 +38,8 @@ let conditionExpirationRecord :
       ConditionExpiration -> ConditionExpirationRecord =
       λ(expiration : ConditionExpiration) ->
         merge
-          { source_next_turn_end = { kind = "source_next_turn_end" }
+          { source_next_turn_start = { kind = "source_next_turn_start" }
+          , source_next_turn_end = { kind = "source_next_turn_end" }
           , target_next_turn_end = { kind = "target_next_turn_end" }
           }
           expiration
@@ -45,6 +52,7 @@ let Effect : Type =
       , amount : Optional Amount
       , condition : Optional Text
       , expiresAt : Optional ConditionExpirationRecord
+      , preventsHitPointRegain : Optional Bool
       , maxCreatureSize : Optional Text
       , minimumMovementFeet : Optional Natural
       , extraDamage : Optional ExtraDamage
@@ -62,6 +70,7 @@ let defaultEffect : Effect =
       , amount = None Amount
       , condition = None Text
       , expiresAt = None ConditionExpirationRecord
+      , preventsHitPointRegain = None Bool
       , maxCreatureSize = None Text
       , minimumMovementFeet = None Natural
       , extraDamage = None ExtraDamage
@@ -261,6 +270,11 @@ let applyCondition :
             , expiresAt = Some (conditionExpirationRecord input.expiresAt)
             , kind = "apply_condition"
             }
+
+let applyConditionPreventingHitPointRegain :
+      { condition : Text, expiresAt : ConditionExpiration } -> Effect =
+      λ(input : { condition : Text, expiresAt : ConditionExpiration }) ->
+        applyCondition input // { preventsHitPointRegain = Some True }
 
 let conditionIfSize : { condition : Text, maxCreatureSize : Text } -> Effect =
       λ(input : { condition : Text, maxCreatureSize : Text }) ->
@@ -1197,6 +1211,7 @@ in  { Effect
     , atWill
     , beastOrHumanoidTransformationForms
     , applyCondition
+    , applyConditionPreventingHitPointRegain
     , conditionIfSize
     , straightMovementRider
     , grappleTarget
@@ -1236,6 +1251,7 @@ in  { Effect
      , gmSpeedChoice
     , staticDamage
     , twentyFourHourDuration
+    , sourceNextTurnStart
     , sourceNextTurnEnd
     , targetNextTurnEnd
     , textOnly

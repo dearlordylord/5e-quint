@@ -48,13 +48,7 @@ in  { challengeRating = 7
                     }
                   }
             }
-        , T.textOnly
-            { procedureOrdinal = 3
-            , name = "Nightmare Ray"
-            , description =
-                "Ranged Attack Roll: +5, range 60 ft. Hit: 9 (2d6 + 2) Psychic damage, and the target has the Frightened condition until the start of the oni's next turn."
-            , reason = "unsupported_action_shape"
-            }
+        , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Nightmare Ray", attackAbility = "cha", attackBonus = +5, rangeFeet = { normal = 60, long = 60 }, ammunition = None Text, onHit = { first = T.damage { damageType = "psychic", dice = 2, dieSize = 6, flat = Some +2, static = 9 }, rest = [ T.applyCondition { condition = "frightened", expiresAt = T.sourceNextTurnStart } ] } } }
         , T.textOnly
             { procedureOrdinal = 4
             , name = "Shape-Shift"

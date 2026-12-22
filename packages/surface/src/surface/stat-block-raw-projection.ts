@@ -438,6 +438,15 @@ const DamageProjectionSchema = Schema.Struct({
   amount: DamageAmountProjectionSchema,
 });
 
+const TurnConditionExpirationSchema = Schema.Literals([
+  "source_next_turn_start",
+  "source_next_turn_end",
+  "target_next_turn_end",
+]);
+type TurnConditionExpiration = Schema.Schema.Type<
+  typeof TurnConditionExpirationSchema
+>;
+
 const AttackEffectProjectionSchema = Schema.Union([
   DamageProjectionSchema,
   Schema.Struct({
@@ -478,10 +487,8 @@ const AttackEffectProjectionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("apply_condition"),
     condition: ConditionSchema,
-    expiresAt: Schema.Literals([
-      "source_next_turn_end",
-      "target_next_turn_end",
-    ]),
+    expiresAt: TurnConditionExpirationSchema,
+    preventsHitPointRegain: exactOptional(Schema.Literal(true)),
   }),
 ]);
 
@@ -3657,38 +3664,51 @@ const sizeConditionalAttackEffect = (
   ];
 };
 
-const turnConditionalAttackEffect = (
+/**
+ * The conditions a hit gives until a turn, as its last sentence or the one
+ * before "the target can't regain Hit Points".
+ */
+const TURN_CONDITION_TEXT =
+  /(?:, )?and the target has the (?<condition>[A-Z][a-z]+)(?: and (?<otherCondition>[A-Z][a-z]+))? conditions? until the (?<turn>end of its|(?:start|end) of the [a-z]+(?: [a-z]+)*'s) next turn(?<preventsHitPointRegain>\. (?:Until this poison ends|While Poisoned), the target can't regain Hit Points)?$/;
+
+/** Whose next turn ends the condition, and at which end of it. */
+const turnConditionExpiration = (
+  turn: string | undefined,
+): TurnConditionExpiration => {
+  if (turn === "end of its") return "target_next_turn_end";
+  return turn?.startsWith("start") === true
+    ? "source_next_turn_start"
+    : "source_next_turn_end";
+};
+
+/** The hit's conditions until a turn, one effect for each. */
+const turnConditionAttackEffects = (
   issueContext: ProjectionIssueContext,
   hit: string,
   entryName: string,
-  timing: "target_next_turn_end" | "source_next_turn_end",
 ): readonly AttackEffectProjection[] => {
-  const condition = Match.value(timing).pipe(
-    Match.when("target_next_turn_end", () =>
-      hit.match(
-        /(?:and )?the target has the ([A-Za-z]+) condition until the end of its next turn$/,
-      ),
-    ),
-    Match.when("source_next_turn_end", () =>
-      hit.match(
-        /, and the target has the ([A-Za-z]+) condition until the end of the [A-Za-z]+(?: [A-Za-z]+)*'s next turn$/,
-      ),
-    ),
-    Match.exhaustive,
+  const groups = hit.match(TURN_CONDITION_TEXT)?.groups;
+  if (groups === undefined) return [];
+  const expiresAt = turnConditionExpiration(groups.turn);
+  return [groups.condition, groups.otherCondition].flatMap((condition) =>
+    condition === undefined
+      ? []
+      : [
+          {
+            kind: "apply_condition" as const,
+            condition: parsedLiteral(
+              issueContext,
+              CONDITIONS,
+              condition.toLowerCase(),
+              `procedures.${entryName}.condition`,
+            ),
+            expiresAt,
+            ...(groups.preventsHitPointRegain === undefined
+              ? {}
+              : { preventsHitPointRegain: true as const }),
+          },
+        ],
   );
-  if (condition === null) return [];
-  return [
-    {
-      kind: "apply_condition",
-      condition: parsedLiteral(
-        issueContext,
-        CONDITIONS,
-        matchCapture(condition, 1).toLowerCase(),
-        `procedures.${entryName}.condition`,
-      ),
-      expiresAt: timing,
-    },
-  ];
 };
 
 const STRAIGHT_MOVEMENT_RIDER_TEXT =
@@ -3834,18 +3854,7 @@ const attackConditionEffects = (
   ...grappleTargetAttackEffect(issueContext, hit, entryName),
   ...hitPointMaximumDecreaseAttackEffect(hit),
   ...straightMovementAttackEffect(issueContext, hit, entryName),
-  ...turnConditionalAttackEffect(
-    issueContext,
-    hit,
-    entryName,
-    "target_next_turn_end",
-  ),
-  ...turnConditionalAttackEffect(
-    issueContext,
-    hit,
-    entryName,
-    "source_next_turn_end",
-  ),
+  ...turnConditionAttackEffects(issueContext, hit, entryName),
 ];
 
 const attackHitResidual = (hit: string): string =>
@@ -3861,14 +3870,7 @@ const attackHitResidual = (hit: string): string =>
       "",
     )
     .replace(HIT_POINT_MAXIMUM_DECREASE_TEXT, "")
-    .replace(
-      /(?:and )?the target has the [A-Za-z]+ condition until the end of its next turn/,
-      "",
-    )
-    .replace(
-      /, and the target has the [A-Za-z]+ condition until the end of the [A-Za-z]+(?: [A-Za-z]+)*'s next turn/,
-      "",
-    )
+    .replace(TURN_CONDITION_TEXT, "")
     .replace(
       /if (?:the attack roll|the [A-Za-z ]+) had Advantage(?: on the attack roll)?/i,
       "",
@@ -5327,17 +5329,10 @@ const projectAttackEffect = (
       (condition) => ({
         kind: "apply_condition" as const,
         condition: condition.condition,
-        expiresAt: Match.value(condition.expiresAt).pipe(
-          Match.when(
-            { kind: "source_next_turn_end" },
-            () => "source_next_turn_end" as const,
-          ),
-          Match.when(
-            { kind: "target_next_turn_end" },
-            () => "target_next_turn_end" as const,
-          ),
-          Match.exhaustive,
-        ),
+        expiresAt: condition.expiresAt.kind,
+        ...(condition.preventsHitPointRegain === undefined
+          ? {}
+          : { preventsHitPointRegain: condition.preventsHitPointRegain }),
       }),
     ),
     Match.when({ kind: "apply_condition" }, () => {

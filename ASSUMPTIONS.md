@@ -1455,3 +1455,26 @@ one creature. The Unarmed Strike's Grapple already refuses a Grappled target her
 [Holding and targets](packages/battle-runtime/src/battle-reducer/stat-block-grapple.ts) ·
 [Ending](packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt).
+
+## A112: How a Stat Block attack's condition until a turn works
+
+**Assumption:** An attack that gives a condition "until the start of the devil's
+next turn" (the Bone Devil's Infernal Sting) gives it once the hit's damage is
+dealt, so the target can still take a Reaction to that damage before it is
+Paralyzed or Incapacitated. "The end of its next turn" is never the turn the hit
+lands in. When the same creature hits again with the same attack, the new
+condition replaces the earlier one. "Until this poison ends" and "While
+Poisoned, the target can't regain Hit Points" both last as long as that attack's
+own Poisoned condition: when it ends early, or the target becomes immune to it,
+the target can regain Hit Points again. Poisoned from another source doesn't
+prevent that.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` gives the damage
+and the condition in one sentence, and doesn't say which Poisoned condition a
+"While Poisoned" clause means. `.references/srd-5.2.1/rules-glossary.md`,
+"Condition," says a condition doesn't stack with itself, but not what a second
+hit does to how long it lasts.
+
+[Giving and ending](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
+[After the damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt).

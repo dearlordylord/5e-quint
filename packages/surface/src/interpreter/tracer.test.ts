@@ -737,6 +737,17 @@ describe("Surface trace interpreter", () => {
                     },
                     { kind: "decrease_hit_point_maximum_by_damage_taken" },
                     {
+                      kind: "apply_condition",
+                      condition: "frightened",
+                      expiresAt: { kind: "source_next_turn_start" },
+                    },
+                    {
+                      kind: "apply_condition",
+                      condition: "poisoned",
+                      expiresAt: { kind: "target_next_turn_end" },
+                      preventsHitPointRegain: true,
+                    },
+                    {
                       kind: "straight_movement_rider",
                       minimumMovementFeet: 20,
                       maxCreatureSize: "large",
@@ -949,6 +960,10 @@ describe("Surface trace interpreter", () => {
     const fixedHitPointMaximumDecrease = requireNode(
       "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= damage taken",
     );
+    const timedConditions = [
+      "apply_condition\nfrightened\nuntil source_next_turn_start",
+      "apply_condition\npoisoned\nuntil target_next_turn_end\ncan't regain Hit Points",
+    ].map(requireNode);
     const straightMovementRiders = [
       "straight_movement_rider\nprone\nextra 1d6 piercing\ntarget size <= large, moved 20+ feet straight toward it",
       "straight_movement_rider\nprone\nextra 2 piercing\ntarget size <= huge, moved 10+ feet straight toward it",

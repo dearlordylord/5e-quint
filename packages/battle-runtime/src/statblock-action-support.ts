@@ -23,6 +23,7 @@ const WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES = [
   "attackHitTargetSizeConditionRider",
   "attackHitStraightMovementRider",
   "attackHitGrappleRider",
+  "attackHitTimedConditionRider",
 ] as const;
 
 const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
@@ -304,6 +305,8 @@ function addAttackHitEffectCategories(
       categories.add("attackHitStraightMovementRider");
     } else if (effect.kind === "grapple_target") {
       categories.add("attackHitGrappleRider");
+    } else if (effect.kind === "apply_condition" && "expiresAt" in effect) {
+      categories.add("attackHitTimedConditionRider");
     } else if (effect.kind !== "damage") {
       categories.add("attackHitOtherRider");
     }

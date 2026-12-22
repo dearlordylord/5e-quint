@@ -1,7 +1,8 @@
 import { statBlockId } from "@dnd/shared/game-facts";
-import { movementFeet } from "@dnd/shared/types";
+import { movementFeet, resourceCount } from "@dnd/shared/types";
 import type { Condition } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { Result, Schema } from "effect";
 
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
@@ -44,22 +45,49 @@ export const monster = (
   slug: string,
   combatantId: CombatantId,
   initiative: number,
+  onlyItsActions = false,
 ) => {
-  const statBlock = assertStatBlockForTest(
+  const authored = assertStatBlockForTest(
     statBlockCatalog,
     statBlockId(`stat_block_${slug}`),
   );
+  const statBlock = onlyItsActions ? withOnlyItsActions(authored) : authored;
   return {
     combatantId,
     statBlock,
     unitCatalog: unitLibrary,
     initiative: initiativeScore(initiative),
-    ammunitionStocks: [],
+    ammunitionStocks: ammunitionStocksFor(statBlock),
     conditions: [],
     ...(typeof statBlock.statBlock.size === "string"
       ? {}
       : { size: "medium" as const }),
   };
+};
+
+/** Twenty of each ammunition the monster's attacks use. */
+const ammunitionStocksFor = ({ statBlock }: StatBlockRecord) => {
+  const kinds = (statBlock.actions ?? []).flatMap((entry) =>
+    entry.kind === "executable" &&
+    entry.procedure.kind === "attack_roll" &&
+    entry.procedure.ammunition !== undefined
+      ? [entry.procedure.ammunition]
+      : [],
+  );
+  return [...new Set(kinds)].map((ammunition) => ({
+    ammunition,
+    remaining: resourceCount(20),
+  }));
+};
+
+/** For a monster whose other sections the battle can't start with yet. */
+const withOnlyItsActions = (statBlock: StatBlockRecord): StatBlockRecord => {
+  const {
+    bonusActions: _bonusActions,
+    legendaryActions: _legendaryActions,
+    ...rest
+  } = statBlock.statBlock;
+  return { ...statBlock, statBlock: rest };
 };
 
 /**
@@ -72,12 +100,18 @@ export const battleWith = (
     readonly target?: string;
     readonly initiative?: number;
     readonly others?: readonly ReturnType<typeof monster>[];
+    readonly onlyItsActions?: boolean;
   } = {},
 ) =>
   startBattleRight({
     battleId: battleId(`battle-attack-rider-${attacker}`),
     combatants: [
-      monster(attacker, goblinId, options.initiative ?? 20),
+      monster(
+        attacker,
+        goblinId,
+        options.initiative ?? 20,
+        options.onlyItsActions,
+      ),
       options.target === undefined
         ? characterSeed({ initiative: 10, currentHp: 200, maxHp: 200 })
         : monster(options.target, fighterId, 10),

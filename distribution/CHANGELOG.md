@@ -2,6 +2,24 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block attacks that give a condition until a turn run ("the target has the
+  Poisoned condition until the start of the devil's next turn"). 11 SRD attacks
+  become executable, and 5 that were authored but couldn't be used now can: the
+  Couatl's, Ettercap's, Giant Centipede's and Merrow's Bite, the Assassin's
+  Shortsword, the Bearded Devil's Beard, the Bone Devil's Infernal Sting, the
+  Cloud Giant's Thundercloud, the Giant Vulture's Gouge, the Hill Giant's Trash
+  Lob, the Lich's Paralyzing Touch, the Oni's Nightmare Ray, the Quasit's Rend,
+  the Sprite's Enchanting Bow, the Storm Giant's Thunderbolt and the Wyvern's
+  Sting. With them the Multiattacks of the Assassin, Bone Devil, Ettercap, Hill
+  Giant, Lich, Storm Giant and Wyvern run. The Giant Centipede, Giant Vulture,
+  Hill Giant and Wyvern now run in full; the Assassin and the Lich still can't
+  start a battle (a Bonus Action and lair-dependent Legendary Actions). The
+  target gets the condition once the damage is dealt, unless it is immune or a
+  spell like Protection from Evil and Good prevents it, and can't regain Hit
+  Points while a devil's poison that says so lasts (ASSUMPTIONS A112). Breaking:
+  an authored attack's `apply_condition` can carry `expiresAt`, now also
+  `source_next_turn_start`, and `preventsHitPointRegain`, and a battle's attack
+  option can carry `timedConditionRiders`.
 - Stat Block attacks that grapple on a hit run ("it has the Grappled condition
   (escape DC 15)"). 24 SRD attacks become executable, and with them the
   Multiattacks of the Giant Crocodile, Giant Scorpion, Grick, Griffon, Purple

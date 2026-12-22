@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 235,
-    "covered": 219,
+    "total": 236,
+    "covered": 220,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 190,
+      "battle": 191,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 219,
+      "covered": 220,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -5971,6 +5971,35 @@
         "ASSUMPTIONS.md#A111"
       ],
       "title": "A Stat Block attack that grapples on a hit holds a target within its size limit with the body parts it prints, gives it the printed condition while it holds, and limits what the grappler's attacks can target"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-timed-condition-on-hit.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt"
+      ],
+      "reason": "The QNT owner covers that only a hit nothing keeps from the target gives the condition, that it ends at the start of the attacker's next turn, the end of it, or the end of the target's next turn and not of the turn the hit lands in, that a later hit starts the time again, and that the target can't regain Hit Points while a condition that says so lasts. statblock-attack-timed-condition-support reads the authored conditions, stat-block-timed-condition gives them to the target, and damage-apply applies them after the hit's damage, ends Concentration and prevents healing. The runtime contract covers these plus immunity, Protection from Evil and Good, damage Reactions, Multiattack, Opportunity Attacks, readied attacks and the snapshot; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts",
+        "packages/battle-runtime/src/statblock-attack-timed-condition-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Bone Devil",
+        ".references/srd-5.2.1/monsters-A-Z.md#Couatl",
+        ".references/srd-5.2.1/animals.md#Giant Vulture",
+        "ASSUMPTIONS.md#A112"
+      ],
+      "title": "A Stat Block attack whose hit gives a condition until a turn starts or ends gives it to a target nothing keeps it from, ends it at that turn, and while it lasts can keep the target from regaining Hit Points"
     },
     {
       "bridgeOwners": [
@@ -14041,6 +14070,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns when a Stat Block attack's hit gives a condition until a turn, the turn boundary that ends it, and whether the target can regain Hit Points while it lasts.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for a hit, a miss and a blocked hit, each of the three endings, a hit during the target's own turn, a later hit, and Hit Points kept from returning.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Focused Bonus Action lifecycle run-block evidence.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle-examples.qnt",
@@ -19373,6 +19414,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-attack.qnt",
       "role": "semantic-core"
     },
@@ -24535,6 +24581,27 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt"
       ],
       "status": "generation-subset-clean"
     },

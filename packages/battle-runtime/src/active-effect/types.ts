@@ -506,6 +506,8 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
       | { readonly kind: "moveAwayFromSource" };
     /** The linked Incapacitated and Speed 0 consequences of Charmed. */
     readonly speed: null | { readonly kind: "zeroWhileCharmed" };
+    /** "While Poisoned, the target can't regain Hit Points." */
+    readonly preventsHitPointRegain?: true;
   };
 
 /**

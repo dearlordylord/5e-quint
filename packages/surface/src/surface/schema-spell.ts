@@ -5850,6 +5850,23 @@ const StatBlockGrappleTargetCommonFields = {
   escapeCheckRollMode: optionalExact(Schema.Literal("disadvantage")),
 } as const;
 
+const StatBlockConditionExpirationSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("source_next_turn_start") }),
+  Schema.Struct({ kind: Schema.Literal("source_next_turn_end") }),
+  Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
+]);
+
+/**
+ * Stat Block attacks name the creature whose next turn owns condition expiry.
+ * This is deliberately separate from spell-relative condition duration.
+ */
+const StatBlockApplyConditionEffectSchema = Schema.Struct({
+  kind: Schema.Literal("apply_condition"),
+  condition: ConditionSchema,
+  expiresAt: StatBlockConditionExpirationSchema,
+  preventsHitPointRegain: optionalExact(Schema.Literal(true)),
+});
+
 const CreatureAttackEffectAtomSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("damage"),
@@ -5893,6 +5910,7 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
     creatureLimit: Schema.Finite,
     barredProcedureOrdinal: optionalExact(Schema.Finite),
   }),
+  StatBlockApplyConditionEffectSchema,
   EffectAtomSchema,
 ]);
 
@@ -6183,24 +6201,9 @@ const StatBlockProcedureDamageAmountSchema = Schema.Union([
   }),
 ]);
 
-const StatBlockConditionExpirationSchema = Schema.Union([
-  Schema.Struct({ kind: Schema.Literal("source_next_turn_end") }),
-  Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
-]);
-
-/**
- * Stat Block attacks name the creature whose next turn owns condition expiry.
- * This is deliberately separate from spell-relative condition duration.
- */
-const StatBlockApplyConditionEffectSchema = Schema.Struct({
-  kind: Schema.Literal("apply_condition"),
-  condition: ConditionSchema,
-  expiresAt: StatBlockConditionExpirationSchema,
-});
-
 const AuthoredProcedureEffectAtomSchema = Schema.Union([
-  ApplyConditionEffectSchema,
   StatBlockApplyConditionEffectSchema,
+  ApplyConditionEffectSchema,
   Schema.Struct({
     kind: Schema.Literal("damage"),
     damageType: DamageTypeSchema,

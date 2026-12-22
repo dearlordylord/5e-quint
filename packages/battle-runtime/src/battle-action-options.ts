@@ -201,6 +201,27 @@ type SupportedStatBlockAttackStraightMovementRiderEffect = Extract<
   readonly condition: "prone";
 };
 
+/** The conditions stat block attacks give until a turn (ASSUMPTIONS A112). */
+export const STAT_BLOCK_ATTACK_TIMED_CONDITIONS = [
+  "blinded",
+  "charmed",
+  "deafened",
+  "frightened",
+  "incapacitated",
+  "paralyzed",
+  "poisoned",
+] as const;
+export type StatBlockAttackTimedCondition =
+  (typeof STAT_BLOCK_ATTACK_TIMED_CONDITIONS)[number];
+
+/** A condition the hit gives until a turn starts or ends. */
+export type StatBlockAttackTimedConditionEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "apply_condition"; readonly expiresAt: unknown }
+> & {
+  readonly condition: StatBlockAttackTimedCondition;
+};
+
 /** A grapple the hit starts (Constricting bites, claws and tentacles). */
 export type StatBlockAttackGrappleEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
@@ -239,6 +260,15 @@ type SupportedStatBlockAttackEffectList =
         | SupportedStatBlockAttackStraightMovementRiderEffect
         | StatBlockAttackGrappleEffect
       ),
+    ]
+  | readonly [
+      ...SupportedStatBlockBaseDamageEffectList,
+      StatBlockAttackTimedConditionEffect,
+    ]
+  | readonly [
+      ...SupportedStatBlockBaseDamageEffectList,
+      StatBlockAttackTimedConditionEffect,
+      StatBlockAttackTimedConditionEffect,
     ];
 
 export type SupportedCreatureAttackRollMechanics = Omit<
@@ -339,6 +369,23 @@ export type StatBlockAttackGrappleRider = StatBlockAttackGrappleHold & {
   readonly reachFeet: MovementFeet;
   readonly targetSizePredicate?: StatBlockAttackHitTargetSizePredicate;
   readonly creatureLimit: PositiveInteger;
+};
+
+/** Whose next turn ends a hit's condition, and at which end of it. */
+export const STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS = [
+  "source_next_turn_start",
+  "source_next_turn_end",
+  "target_next_turn_end",
+] as const satisfies readonly StatBlockAttackTimedConditionEffect["expiresAt"]["kind"][];
+
+/**
+ * "The target has the Poisoned condition until the start of the devil's next
+ * turn. While Poisoned, the target can't regain Hit Points."
+ */
+export type StatBlockAttackTimedConditionRider = {
+  readonly condition: StatBlockAttackTimedCondition;
+  readonly expiresAt: (typeof STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS)[number];
+  readonly preventsHitPointRegain?: true;
 };
 
 export const STAT_BLOCK_ATTACK_ROLL_ADVANTAGE_PREDICATES = [
@@ -618,6 +665,7 @@ export type SelectedStatBlockAttackHitEffects = {
   readonly conditionRider?: StatBlockAttackHitTargetSizeConditionRider;
   readonly straightMovementRider?: StatBlockAttackStraightMovementRider;
   readonly grappleRider?: StatBlockAttackGrappleRider;
+  readonly timedConditionRiders?: ReadonlyNonEmptyArray<StatBlockAttackTimedConditionRider>;
   /** The hit drains the target's Hit Point maximum by the damage it takes. */
   readonly hitPointMaximumDecrease?: HitPointMaximumDecrease;
 };
