@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-score
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-check-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-condition-immunity
 import assert from "node:assert/strict";
@@ -27,7 +28,11 @@ import {
   attunedWornItem,
   ownedWornItem,
 } from "../../character-creation-runtime/src/worn-item.test-support.ts";
-import { settleCharacterSheetFromBattle } from "./index.ts";
+import { wornItemAbilityCheckTerms } from "../../battle-runtime/src/battle-reducer/worn-items.ts";
+import {
+  characterBattleInitiativeItemBonus,
+  settleCharacterSheetFromBattle,
+} from "./index.ts";
 import {
   battleSessionFromSheets,
   characterSheet,
@@ -64,6 +69,10 @@ const headband = ownedWornItem(
   "headband:one",
   "magic_item_headband_of_intellect",
 );
+const luckstone = ownedWornItem(
+  "luckstone:one",
+  "magic_item_stone_of_good_luck_luckstone",
+);
 const scoreItems = [amulet, gauntlets, headband] as const;
 
 /** A Wizard who owns every item, wears these and is attuned to `attuned`. */
@@ -94,6 +103,7 @@ function wearing(
           fireRing,
           periapt,
           brooch,
+          luckstone,
           ...scoreItems,
         ],
         loadout: first === undefined ? {} : { wornItems: [first, ...rest] },
@@ -183,6 +193,28 @@ describe("a character's worn magic items in Battle", () => {
     expect(saveBonusSources(session)).toEqual([
       ["magic_item_ring_of_protection", 1],
     ]);
+  });
+
+  test("the published Stone of Good Luck reaches checks, saves and Initiative", () => {
+    const bonuses = ({ sheet, session }: ReturnType<typeof wearing>) => ({
+      saves: saveBonusSources(session),
+      checks: wornItemAbilityCheckTerms(
+        session.state,
+        requireCharacterCombatant(session.state, wearerId),
+      ).map(({ sourceUnitId, delta }) => [sourceUnitId, delta.amount]),
+      initiative: requireSuccess(
+        characterBattleInitiativeItemBonus({ build: sheet.build, unitLibrary }),
+      ),
+    });
+    const stone = [["magic_item_stone_of_good_luck_luckstone", 1]];
+    expect(bonuses(wearing([luckstone], [luckstone]))).toEqual({
+      saves: stone,
+      checks: stone,
+      initiative: 1,
+    });
+    const none = { saves: [], checks: [], initiative: 0 };
+    expect(bonuses(wearing([luckstone], []))).toEqual(none);
+    expect(bonuses(wearing([], [luckstone]))).toEqual(none);
   });
 
   test("the published Ring of Resistance, Periapt and Brooch defend their wearer", () => {

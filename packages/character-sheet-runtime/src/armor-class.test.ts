@@ -2,9 +2,11 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.critical-hit-suppression-template
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.initiative-perception-advantage-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-armor-class-bonus
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV91B barbarian_unarmored_defense monk_unarmored_defense
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L13UG-A15 sorcerer_draconic_resilience
+import assert from "node:assert/strict";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { baseArmorClassValue } from "@dnd/shared-algebras/armor-class-algebra";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -512,14 +514,64 @@ describe("Character Sheet runtime / armor class", () => {
     ).toBe(
       "Magic variant magic_item_mithral_armor of magic_item_mithral_armor doesn't apply to armor_hide_armor.",
     );
-    const sentinelShield = decodeUnitRecordSync(sentinelShieldInput);
-    expect(
-      failureOf(
-        { shield: ["equipment_shield", "magic_item_sentinel_shield"] },
-        [sentinelShield],
+    // A Sentinel Shield whose Advantage is on another check, or only on one of
+    // its two rolls.
+    const [sentinel] = sentinelShieldInput.variants;
+    assert(sentinel !== undefined);
+    const { mechanics } = sentinel.magic;
+    const [initiative, perception] = mechanics.grants;
+    const refusedGrants = [
+      [initiative],
+      [
+        initiative,
+        {
+          ...perception,
+          skillFilter: { kind: "fixed", skills: ["insight"] },
+        },
+      ],
+    ];
+    for (const grants of refusedGrants)
+      expect(
+        failureOf({ shield: ["equipment_shield", "synthetic_shield"] }, [
+          decodeUnitRecordSync({
+            ...sentinelShieldInput,
+            id: "synthetic_shield",
+            variants: [
+              {
+                ...sentinel,
+                id: "synthetic_shield",
+                magic: {
+                  ...sentinel.magic,
+                  mechanics: { ...mechanics, grants },
+                },
+              },
+            ],
+          }),
+        ]),
+      ).toBe(
+        "The mechanics of synthetic_shield variant synthetic_shield aren't supported on a Shield.",
+      );
+  });
+
+  test("a Sentinel Shield keeps its Advantage beside an ordinary Shield's bonus", () => {
+    const input = magicLoadoutInput({
+      shield: ["equipment_shield", "magic_item_sentinel_shield"],
+    });
+    expect(characterSheetArmorClass(input)).toEqual(
+      characterSheetArmorClass(
+        magicLoadoutInput({ shield: ["equipment_shield"] }),
       ),
-    ).toBe(
-      "The mechanics of magic_item_sentinel_shield variant magic_item_sentinel_shield aren't supported on a Shield.",
+    );
+    expect(characterSheetSelectedEquipmentFacts(input)).toEqual(
+      Result.succeed({
+        shield: {
+          magic: {
+            kind: "initiativePerceptionAdvantageTemplate",
+            templateUnitId: "magic_item_sentinel_shield",
+            variantId: "magic_item_sentinel_shield",
+          },
+        },
+      }),
     );
   });
 

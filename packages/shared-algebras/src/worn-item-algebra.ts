@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-check-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-score
@@ -51,6 +52,15 @@ export type WornItemBenefit =
     }
   | {
       /**
+       * SRD 5.2.1 magic-items.md "Stone of Good Luck (Luckstone)": "you gain a
+       * +1 bonus to ability checks and saving throws." Initiative is a
+       * Dexterity check, so the bonus reaches it too.
+       */
+      readonly kind: "abilityCheckBonus";
+      readonly bonus: WornItemBonus;
+    }
+  | {
+      /**
        * SRD 5.2.1 magic-items.md "Ring of Resistance": "You have Resistance to
        * one damage type while wearing this ring."
        */
@@ -90,7 +100,8 @@ export type WornItemBenefit =
     };
 
 /**
- * A magic item its owner wears. Its benefits are the item's own property, kept
+ * A magic item its owner wears, or has on their person if that is all it asks
+ * for (Stone of Good Luck). Its benefits are the item's own property, kept
  * apart from what it does now.
  */
 export type WornItem = {
@@ -135,6 +146,15 @@ export function wornItemSavingThrowBonuses(
 ): readonly WornItemBonus[] {
   return benefitsInEffect(item).flatMap((benefit) =>
     benefit.kind === "savingThrowBonus" ? [benefit.bonus] : [],
+  );
+}
+
+/** The bonuses a worn item gives its wearer's ability checks. */
+export function wornItemAbilityCheckBonuses(
+  item: WornItem,
+): readonly WornItemBonus[] {
+  return benefitsInEffect(item).flatMap((benefit) =>
+    benefit.kind === "abilityCheckBonus" ? [benefit.bonus] : [],
   );
 }
 

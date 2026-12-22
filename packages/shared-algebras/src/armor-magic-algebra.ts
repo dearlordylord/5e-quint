@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.initiative-perception-advantage-template
 import type { UnitId } from "@dnd/shared/game-facts";
 
 /**
@@ -46,6 +47,15 @@ export type CriticalHitSuppressionTemplateMagic = MagicTemplateVariantRef & {
 };
 
 /**
+ * SRD 5.2.1 magic-items.md "Sentinel Shield": "While holding this Shield, you
+ * have Advantage on Initiative rolls and Wisdom (Perception) checks."
+ */
+export type InitiativePerceptionAdvantageTemplateMagic =
+  MagicTemplateVariantRef & {
+    readonly kind: "initiativePerceptionAdvantageTemplate";
+  };
+
+/**
  * SRD 5.2.1 equipment.md "Attunement": "Without becoming attuned to an item
  * that requires Attunement, you gain only its nonmagical benefits". The item is
  * still magic, so it keeps its variant, but none of its magic has an effect.
@@ -54,14 +64,17 @@ export type UnattunedTemplateMagic = MagicTemplateVariantRef & {
   readonly kind: "unattunedTemplate";
 };
 
+/** The magic a suit of armor carries. */
 export type ArmorMagic =
   | ArmorClassBonusTemplateMagic
   | ArmorBurdenReliefTemplateMagic
   | CriticalHitSuppressionTemplateMagic
   | UnattunedTemplateMagic;
 
-export type ArmorClassMagic =
+/** The magic a Shield carries. */
+export type HeldArmorMagic =
   | ArmorClassBonusTemplateMagic
+  | InitiativePerceptionAdvantageTemplateMagic
   | UnattunedTemplateMagic;
 
 /** Whether the armor's Strength requirement and Stealth Disadvantage apply. */
@@ -76,4 +89,15 @@ export function criticalHitsOnWearerApply(
   magicInEffect: ArmorMagic | undefined,
 ): boolean {
   return magicInEffect?.kind !== "criticalHitSuppressionTemplate";
+}
+
+/**
+ * Whether the Shield gives its holder Advantage on Initiative rolls and Wisdom
+ * (Perception) checks. Unlike a Shield's bonus to Armor Class, that asks for no
+ * training with Shields.
+ */
+export function givesInitiativeAndPerceptionAdvantage(
+  magicInEffect: HeldArmorMagic | undefined,
+): boolean {
+  return magicInEffect?.kind === "initiativePerceptionAdvantageTemplate";
 }

@@ -11,6 +11,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.initiative-perception-advantage-template
 //
 // The ability checks a battle asks for, and Initiative, ask this collector
 // which Advantage and Disadvantage reach them. Each source is written once
@@ -26,7 +27,10 @@
 // "Initiative" ("they make a Dexterity check").
 import { combatantConditions } from "./combatant-conditions.ts";
 import { Match } from "effect";
-import { armorBurdensApply } from "@dnd/shared-algebras/armor-magic-algebra";
+import {
+  armorBurdensApply,
+  givesInitiativeAndPerceptionAdvantage,
+} from "@dnd/shared-algebras/armor-magic-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { Condition } from "@dnd/shared/types";
@@ -48,6 +52,7 @@ import {
 } from "./help-ability-check.ts";
 import {
   combatantArmorMagicInEffect,
+  combatantHeldArmorMagicInEffect,
   combatantWearingArmor,
 } from "./creature-state-leaves.ts";
 import { ongoingSpellEffectSuppressedByMagicSuppressionEmanation } from "./magic-suppression-ongoing-effect.ts";
@@ -62,6 +67,7 @@ import { activeOngoingFeatureAbilityCheckRollModes } from "./creature-state-quer
 export const ABILITY_CHECK_ROLL_MODE_SOURCES = [
   "rollerCondition",
   "wornArmor",
+  "heldShield",
   "sizeChangeEffect",
   "ongoingFeature",
   "activeEffect",
@@ -307,6 +313,21 @@ function wornArmorContributions(
   );
 }
 
+// A magic Shield's Advantage on Initiative and Wisdom (Perception) checks
+// (Sentinel Shield).
+function heldArmorContributions(
+  state: BattleState,
+  roller: BattleCreatureState,
+): readonly AbilityCheckRollModeContribution[] {
+  return contributionsWhen(
+    givesInitiativeAndPerceptionAdvantage(
+      combatantHeldArmorMagicInEffect(state, roller),
+    ),
+    "heldShield",
+    "advantage",
+  );
+}
+
 function skillContributions(
   state: BattleState,
   roller: BattleCreatureState,
@@ -317,6 +338,9 @@ function skillContributions(
   const check: SkillAbilityCheckContext = context;
   return [
     ...wornArmorContributions(state, roller, check),
+    ...(check.ability === "wis" && check.skill === "perception"
+      ? heldArmorContributions(state, roller)
+      : []),
     ...markedTargetFindingContributions(roller, rollerId, check),
     ...temporaryRollModeContributions(roller, rollerId, check),
     ...skillFeatureContributions(roller, check),
@@ -452,6 +476,7 @@ export function initiativeRollMode(
       ability: "dex",
     }),
     ...initiativeFeatureContributions(combatant),
+    ...heldArmorContributions(state, combatant),
   ]);
 }
 

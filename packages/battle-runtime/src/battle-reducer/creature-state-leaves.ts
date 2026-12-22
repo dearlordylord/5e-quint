@@ -5,13 +5,17 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.initiative-perception-advantage-template
 
 import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import type { ArmorMagic } from "@dnd/shared-algebras/armor-magic-algebra";
+import type {
+  ArmorMagic,
+  HeldArmorMagic,
+} from "@dnd/shared-algebras/armor-magic-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 export { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
@@ -193,6 +197,17 @@ export function combatantWieldingShield(
     combatant.armorClass.leftHandUse === "shield" ||
     combatant.armorClass.rightHandUse === "shield"
   );
+}
+
+/** The magic of the Shield the combatant holds now. */
+export function combatantHeldArmorMagicInEffect(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): HeldArmorMagic | undefined {
+  return combatant.origin.kind === "character" &&
+    combatantWieldingShield(state, combatant)
+    ? combatant.origin.selectedLoadout.shield?.magic
+    : undefined;
 }
 
 export function grappledBy(

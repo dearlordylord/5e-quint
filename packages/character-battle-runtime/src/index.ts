@@ -162,6 +162,7 @@ export function characterBattleRuntimeIssueMessage(
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.monk-focus-battle-options
 export {
   battleCreatureInitFromCharacterBuild,
+  characterBattleInitiativeItemBonus,
   characterBattleInitiativeRollMode,
   characterBattleInitiativeScore,
   characterBattleResourceInitsFromBuild,

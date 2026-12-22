@@ -2,17 +2,28 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.critical-hit-suppression-template
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.initiative-perception-advantage-template
 // RAW: .references/srd-5.2.1/magic-items.md, "Adamantine Armor" ("While you're
 // wearing it, any Critical Hit against you becomes a normal hit") and "Mithral
 // Armor" ("If the armor normally imposes Disadvantage on Dexterity (Stealth)
 // checks or has a Strength requirement, the mithral version of the armor
-// doesn't"); equipment.md, "Strength" and "Stealth".
+// doesn't") and "Sentinel Shield" ("While holding this Shield, you have
+// Advantage on Initiative rolls and Wisdom (Perception) checks"); equipment.md,
+// "Strength" and "Stealth"; rules-glossary.md, "Passive Perception" ("If the
+// creature has Advantage on such checks, increase the score by 5. If the
+// creature has Disadvantage on them, decrease the score by 5").
 import { abilityScore } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
-import type { ArmorMagic } from "@dnd/shared-algebras/armor-magic-algebra";
+import type {
+  ArmorMagic,
+  HeldArmorMagic,
+} from "@dnd/shared-algebras/armor-magic-algebra";
 import { describe, expect, test } from "vitest";
 
+import { combatantPerceptionCommunicationProjection } from "./creature-perception-communication.ts";
+import { battleStateWithGroundObjects } from "./battle-reducer/battle-object-lifecycle.ts";
+import { requiredInitiativeRollModeForCombatant } from "./battle-reducer/api-lifecycle.ts";
 import { abilityCheckRollModeContributions } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -21,6 +32,7 @@ import {
   battleId,
   battleObjectId,
   battleResolutionHolesForTest,
+  battleTablePositionId,
   cantripSpellInvocationRef,
   characterSeed,
   combatantId,
@@ -354,5 +366,114 @@ describe("worn armor's burdens and Mithral Armor in Battle", () => {
     expect(walkFeet({})).toBe(20);
     expect(walkFeet({ magic: adamantine })).toBe(20);
     expect(walkFeet({ magic: mithral })).toBe(30);
+  });
+});
+
+describe("the Sentinel Shield in Battle", () => {
+  const sentinel: HeldArmorMagic = {
+    kind: "initiativePerceptionAdvantageTemplate",
+    templateUnitId: unitId("magic_item_sentinel_shield"),
+    variantId: "magic_item_sentinel_shield",
+  };
+  const shieldId = battleObjectId("shield:equipment_shield");
+
+  function holderSession(
+    options: {
+      readonly magic?: HeldArmorMagic;
+      readonly conditions?: readonly ["poisoned"];
+    } = {},
+  ) {
+    return startBattleSessionRight({
+      battleId: battleId("sentinel-shield"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          attack: null,
+          // No training with Shields: only a bonus to Armor Class asks for it.
+          armorClass: { ...defaultArmorClassState(), leftHandUse: "shield" },
+          ...(options.conditions === undefined
+            ? {}
+            : { conditions: options.conditions }),
+          selectedLoadout: {
+            shield: {
+              itemId: shieldId,
+              unitId: unitId("equipment_shield"),
+              ...(options.magic === undefined ? {} : { magic: options.magic }),
+            },
+          },
+        }),
+      ],
+    });
+  }
+
+  function withDroppedShield(state: BattleState): BattleState {
+    const placed = battleStateWithGroundObjects(state, [
+      {
+        actorId: fighterId,
+        objectId: shieldId,
+        positionId: battleTablePositionId("shield-ground"),
+        source: { kind: "attackWeaponChange" },
+      },
+    ]);
+    if (placed.tag !== "applied") throw new Error("Expected a fallen Shield.");
+    return placed.state;
+  }
+
+  const contributionsTo = (
+    state: BattleState,
+    check: Parameters<typeof abilityCheckRollModeContributions>[2],
+  ) => abilityCheckRollModeContributions(state, fighterId, check);
+  const perception = { ability: "wis", skill: "perception" } as const;
+  const heldShield = [{ source: "heldShield", mode: "advantage" }];
+
+  test("gives Advantage on Wisdom (Perception) checks and no other", () => {
+    const { state } = holderSession({ magic: sentinel });
+    expect(contributionsTo(state, perception)).toEqual(heldShield);
+    for (const other of [
+      { ability: "wis", skill: "insight" },
+      { ability: "int", skill: "perception" },
+      { ability: "wis" },
+    ] as const)
+      expect(contributionsTo(state, other)).toEqual([]);
+  });
+
+  test("gives Advantage on Initiative, which Poisoned cancels", () => {
+    const initiative = (...options: Parameters<typeof holderSession>) =>
+      requiredInitiativeRollModeForCombatant(
+        holderSession(...options).state,
+        fighterId,
+      );
+    expect(initiative()).toBeUndefined();
+    expect(initiative({ magic: sentinel })).toBe("advantage");
+    expect(initiative({ magic: sentinel, conditions: ["poisoned"] })).toBe(
+      "normal",
+    );
+  });
+
+  test("does nothing once the Shield is dropped", () => {
+    const dropped = withDroppedShield(holderSession({ magic: sentinel }).state);
+    expect(contributionsTo(dropped, perception)).toEqual([]);
+    expect(
+      requiredInitiativeRollModeForCombatant(dropped, fighterId),
+    ).toBeUndefined();
+  });
+
+  test("raises Passive Perception by 5, as Poisoned lowers it by 5", () => {
+    const passivePerception = (
+      ...options: Parameters<typeof holderSession>
+    ) => {
+      const { state, context } = holderSession(...options);
+      return combatantPerceptionCommunicationProjection(
+        state,
+        requireCombatant(state, fighterId),
+        context,
+      ).passivePerception;
+    };
+    const own = passivePerception();
+    expect(passivePerception({ magic: sentinel })).toBe(own + 5);
+    expect(passivePerception({ conditions: ["poisoned"] })).toBe(own - 5);
+    expect(
+      passivePerception({ magic: sentinel, conditions: ["poisoned"] }),
+    ).toBe(own);
   });
 });

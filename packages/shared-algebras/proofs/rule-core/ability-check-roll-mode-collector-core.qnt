@@ -18,7 +18,11 @@
 //   ability", Hunter's Mark's Advantage on checks to find the target, a
 //   feature's Advantage on checks to end a condition) and worn armor's
 //   "Disadvantage on Dexterity (Stealth) checks" (equipment.md#Stealth) reach
-//   the check as counted Advantage and Disadvantage.
+//   the check as counted Advantage and Disadvantage. So does a held Sentinel
+//   Shield's Advantage on Wisdom (Perception) checks (magic-items.md).
+// - .references/srd-5.2.1/rules-glossary.md#Passive Perception: "If the
+//   creature has Advantage on such checks, increase the score by 5. If the
+//   creature has Disadvantage on them, decrease the score by 5."
 //
 // Scope: how the sources that reach one ability check combine. Which feature,
 // effect or procedure gives a source, and when a Help benefit is used up
@@ -46,4 +50,13 @@ module abilityCheckRollModeCollectorCore {
   // What the table rolls.
   pure def abilityCheckRollMode(c: AbilityCheckCircumstances): D20TestRollMode =
     d20TestRollModeFromSources(abilityCheckRollModeSources(c))
+
+  // `score` is 10 plus the creature's Wisdom (Perception) check bonus, and `c`
+  // is what reaches its Wisdom (Perception) checks.
+  pure def passivePerception(score: int, c: AbilityCheckCircumstances): int =
+    match abilityCheckRollMode(c) {
+      | AdvantageD20TestRoll => score + 5
+      | DisadvantageD20TestRoll => score - 5
+      | NormalD20TestRoll => score
+    }
 }

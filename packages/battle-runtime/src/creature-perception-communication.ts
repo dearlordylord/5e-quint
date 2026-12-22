@@ -1,9 +1,11 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.druid-wild-shape-known-form
 import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./battle-reducer/combatant-conditions.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { Language } from "@dnd/shared/game-facts";
 import type {
   CoverType,
@@ -13,7 +15,12 @@ import type {
 import type { CreatureSense } from "@dnd/surface/surface/types";
 import type { StatBlockCommunication } from "@dnd/surface/surface/types";
 
-import type { BattleCreatureState } from "./battle-state-execution.ts";
+import type {
+  BattleCreatureState,
+  BattleState,
+} from "./battle-state-execution.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
+import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
 import { combatantStateSenses } from "./battle-reducer/observer-senses.ts";
 import {
   blindsightPerceivesAt,
@@ -80,7 +87,7 @@ export type BattleCreaturePerceptionCommunicationProjection = {
 };
 
 export function combatantPerceptionCommunicationProjection(
-  state: CombatantConditionsBattle,
+  state: BattleState,
   combatant: BattleCreatureState,
   context: BattleRuntimeContext,
 ): BattleCreaturePerceptionCommunicationProjection {
@@ -91,14 +98,37 @@ export function combatantPerceptionCommunicationProjection(
   };
 }
 
+const PASSIVE_PERCEPTION_ROLL_MODE_DELTAS = {
+  advantage: 5,
+  normal: 0,
+  disadvantage: -5,
+} as const satisfies Record<AttackRollMode, number>;
+
+/**
+ * SRD 5.2.1 rules-glossary.md "Passive Perception": it "equals 10 plus the
+ * creature's Wisdom (Perception) check bonus. If the creature has Advantage on
+ * such checks, increase the score by 5. If the creature has Disadvantage on
+ * them, decrease the score by 5." A Stat Block prints the score its own
+ * modifier gives.
+ */
 function combatantPassivePerception(
-  state: CombatantConditionsBattle,
+  state: BattleState,
   combatant: BattleCreatureState,
 ): number {
-  if (combatant.origin.kind === "statBlock") {
-    return combatant.origin.mechanics.passivePerception;
-  }
-  return 10 + combatantSkillModifier(state, combatant, "perception");
+  const { combatantId, origin } = combatant;
+  const ownScore =
+    origin.kind === "statBlock"
+      ? origin.mechanics.passivePerception
+      : 10 + combatantSkillModifier(state, combatant, "perception");
+  const rollMode =
+    collectedAbilityCheckRollMode(state, combatantId, "wis", {
+      skill: "perception",
+    }) ?? "normal";
+  return (
+    ownScore +
+    passivePerceptionModifierDelta(state, combatantId) +
+    PASSIVE_PERCEPTION_ROLL_MODE_DELTAS[rollMode]
+  );
 }
 
 export function combatantCanSeeWithBlindsight(input: {

@@ -11,6 +11,7 @@ import {
 import {
   abilityScoreWithWornItems,
   abilityScoresWithWornItems,
+  wornItemAbilityCheckBonuses,
   wornItemArmorClassBonuses,
   wornItemConditionImmunities,
   wornItemDamageImmunities,
@@ -64,6 +65,23 @@ test("a worn item adds to Armor Class and saving throws", () => {
   expect(armorClassWearing([cloak])).toBe(11);
   expect(wornItemSavingThrowBonuses(cloak)).toEqual([1]);
   expect(wornItemSavingThrowBonuses(bracers)).toEqual([]);
+});
+
+test("a worn item adds to ability checks only if it says so", () => {
+  const stone: WornItem = {
+    instanceId: OwnedItemInstanceIdSchema.make("stone:one"),
+    unitId: unitId("synthetic_stone"),
+    benefits: [
+      { kind: "abilityCheckBonus", bonus: 1 },
+      { kind: "savingThrowBonus", bonus: 1 },
+    ],
+  };
+  expect(wornItemAbilityCheckBonuses(stone)).toEqual([1]);
+  expect(wornItemSavingThrowBonuses(stone)).toEqual([1]);
+  expect(wornItemAbilityCheckBonuses(cloak)).toEqual([]);
+  expect(wornItemAbilityCheckBonuses({ ...stone, unattuned: true })).toEqual(
+    [],
+  );
 });
 
 test("two worn items add their bonuses together", () => {

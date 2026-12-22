@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 576,
-      "numerator": 452,
-      "percent": "78.5%"
+      "numerator": 454,
+      "percent": "78.8%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 664,
-      "numerator": 539,
-      "percent": "81.2%"
+      "numerator": 541,
+      "percent": "81.5%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 540
+      "value": 542
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 289,
+      "denominator": 291,
       "numerator": 261,
-      "percent": "90.3%"
+      "percent": "89.7%"
     },
     "profileClassificationCoverage": {
-      "denominator": 540,
-      "numerator": 540,
+      "denominator": 542,
+      "numerator": 542,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 213,
-      "numerator": 208,
+      "denominator": 215,
+      "numerator": 210,
       "percent": "97.7%"
     },
     "qntProofCoverage": {
-      "denominator": 213,
-      "numerator": 202,
-      "percent": "94.8%"
+      "denominator": 215,
+      "numerator": 204,
+      "percent": "94.9%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 259,
-      "numerator": 234,
-      "percent": "90.3%"
+      "denominator": 261,
+      "numerator": 236,
+      "percent": "90.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 259,
-      "numerator": 257,
+      "denominator": 261,
+      "numerator": 259,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 275,
-      "numerator": 228,
-      "percent": "82.9%"
+      "denominator": 277,
+      "numerator": 230,
+      "percent": "83%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 213,
-      "numerator": 208,
+      "denominator": 215,
+      "numerator": 210,
       "percent": "97.7%"
     },
     "runtimeParityCoverage": {
-      "denominator": 213,
-      "numerator": 208,
+      "denominator": 215,
+      "numerator": 210,
       "percent": "97.7%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 246,
+      "denominator": 248,
       "numerator": 212,
-      "percent": "86.2%"
+      "percent": "85.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 453,
-      "numerator": 289,
-      "percent": "63.8%"
+      "denominator": 455,
+      "numerator": 291,
+      "percent": "64%"
     }
   },
   "profiles": [
@@ -9880,18 +9880,92 @@
           "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
         }
       ]
+    },
+    {
+      "id": "magic-item.worn-ability-check-bonus",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/worn-item-algebra.ts",
+        "packages/character-creation-runtime/src/character-build-worn-items.ts",
+        "packages/battle-runtime/src/battle-reducer/worn-items.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-roll-modifier-terms.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
+      ],
+      "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that, while on its owner's person, adds a bonus to ability checks, Initiative and saving throws. While the item is there and attuned, each ability check a battle asks its owner for shows the bonus as its own term for the table to add, a spellcasting ability check without a skill among them, and Passive Perception includes it. Before a battle, a query gives the bonus for the table to add to the Initiative roll. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-ROLL-MODIFIER-ITEMS"
+      ],
+      "title": "A magic item on its owner's person adds its bonus to every ability check",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.initiative-perception-advantage-template",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/armor-magic-algebra.ts",
+        "packages/character-sheet-runtime/src/armor-magic-template.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
+      ],
+      "sourceBoundary": "An owned Shield names a variant that gives Advantage on Initiative rolls and Wisdom (Perception) checks. While the Shield is held, with or without Shield training, both have Advantage, before a battle and in it, and Passive Perception is 5 higher; Disadvantage cancels it. The Shield's Armor Class is an ordinary Shield's. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-ROLL-MODIFIER-ITEMS"
+      ],
+      "title": "A magic Shield gives its holder Advantage on Initiative and Wisdom (Perception) checks",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 259,
-        "numerator": 234,
-        "percent": "90.3%"
+        "denominator": 261,
+        "numerator": 236,
+        "percent": "90.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 259,
-        "numerator": 257,
+        "denominator": 261,
+        "numerator": 259,
         "percent": "99.2%"
       }
     },
@@ -14292,7 +14366,7 @@
             "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+            "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor, Adamantine Armor and the Sentinel Shield: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, turns a Critical Hit on the wearer into a normal hit, or gives the holder Advantage on Initiative and Wisdom (Perception) checks"
           }
         ],
         "profileId": "magic-item.armor-class-bonus-template",
@@ -14308,7 +14382,7 @@
             "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+            "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor, Adamantine Armor and the Sentinel Shield: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, turns a Critical Hit on the wearer into a normal hit, or gives the holder Advantage on Initiative and Wisdom (Perception) checks"
           }
         ],
         "profileId": "magic-item.armor-burden-relief-template",
@@ -14324,7 +14398,7 @@
             "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+            "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor, Adamantine Armor and the Sentinel Shield: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, turns a Critical Hit on the wearer into a normal hit, or gives the holder Advantage on Initiative and Wisdom (Perception) checks"
           }
         ],
         "profileId": "magic-item.critical-hit-suppression-template",
@@ -14340,7 +14414,7 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-armor-class-bonus",
@@ -14356,7 +14430,7 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-saving-throw-bonus",
@@ -14372,7 +14446,7 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-damage-defense",
@@ -14388,7 +14462,7 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-condition-immunity",
@@ -14404,13 +14478,45 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-ability-score",
         "profileKind": "persistent-effect",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+          }
+        ],
+        "profileId": "magic-item.worn-ability-check-bonus",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor, Adamantine Armor and the Sentinel Shield: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, turns a Critical Hit on the wearer into a normal hit, or gives the holder Advantage on Initiative and Wisdom (Perception) checks"
+          }
+        ],
+        "profileId": "magic-item.initiative-perception-advantage-template",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
         ]
       }
     ],
@@ -14421,9 +14527,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 275,
-          "numerator": 228,
-          "percent": "82.9%"
+          "denominator": 277,
+          "numerator": 230,
+          "percent": "83%"
         }
       },
       "units": [
@@ -18196,7 +18302,7 @@
                   "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor, Adamantine Armor and the Sentinel Shield: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, turns a Critical Hit on the wearer into a normal hit, or gives the holder Advantage on Initiative and Wisdom (Perception) checks"
                 }
               ],
               "profileId": "magic-item.critical-hit-suppression-template",
@@ -18246,7 +18352,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-ability-score",
@@ -18268,7 +18374,7 @@
                   "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor, Adamantine Armor and the Sentinel Shield: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, turns a Critical Hit on the wearer into a normal hit, or gives the holder Advantage on Initiative and Wisdom (Perception) checks"
                 }
               ],
               "profileId": "magic-item.armor-class-bonus-template",
@@ -18290,7 +18396,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-armor-class-bonus",
@@ -18312,7 +18418,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-damage-defense",
@@ -18334,7 +18440,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-armor-class-bonus",
@@ -18350,7 +18456,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-saving-throw-bonus",
@@ -18372,7 +18478,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-ability-score",
@@ -18394,7 +18500,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-ability-score",
@@ -18416,7 +18522,7 @@
                   "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor, Adamantine Armor and the Sentinel Shield: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, turns a Critical Hit on the wearer into a normal hit, or gives the holder Advantage on Initiative and Wisdom (Perception) checks"
                 }
               ],
               "profileId": "magic-item.armor-burden-relief-template",
@@ -18438,7 +18544,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-damage-defense",
@@ -18454,7 +18560,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-condition-immunity",
@@ -18476,7 +18582,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-armor-class-bonus",
@@ -18492,7 +18598,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-saving-throw-bonus",
@@ -18514,7 +18620,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-damage-defense",
@@ -18536,7 +18642,29 @@
                   "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor, Adamantine Armor and the Sentinel Shield: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, turns a Critical Hit on the wearer into a normal hit, or gives the holder Advantage on Initiative and Wisdom (Perception) checks"
+                }
+              ],
+              "profileId": "magic-item.initiative-perception-advantage-template",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_sentinel_shield"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor, Adamantine Armor and the Sentinel Shield: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, turns a Critical Hit on the wearer into a normal hit, or gives the holder Advantage on Initiative and Wisdom (Perception) checks"
                 }
               ],
               "profileId": "magic-item.armor-class-bonus-template",
@@ -18547,6 +18675,44 @@
             }
           ],
           "unitId": "magic_item_shield_1_2_or_3"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-ability-check-bonus",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-saving-throw-bonus",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_stone_of_good_luck_luckstone"
         },
         {
           "joinStatus": "covered",
@@ -22224,7 +22390,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 37,
+    "rowCount": 39,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -22594,6 +22760,24 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_stone_of_good_luck_luckstone.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-ability-check-bonus",
+            "magic-item.worn-saving-throw-bonus"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_stone_of_good_luck_luckstone"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_potions_of_healing.json",
         "support": {
           "profileIds": [
@@ -22653,6 +22837,23 @@
           "tag": "supported-profile"
         },
         "unitId": "mastery_slow"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "shield_template",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_sentinel_shield.json",
+        "support": {
+          "profileIds": [
+            "magic-item.initiative-perception-advantage-template"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_sentinel_shield"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -28400,6 +28601,24 @@
         "magic-item.worn-ability-score"
       ],
       "taskId": "GH648-WORN-ITEM-ABILITY-SCORES"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Worn item rule-core examples cover the bonus to ability checks and saving throws, an unattuned owner, and an item merged with a form or on the ground. Armor magic template examples cover the Shield's Advantage held and not held, and its ordinary Armor Class bonus.",
+      "profileIds": [
+        "magic-item.worn-ability-check-bonus",
+        "magic-item.initiative-perception-advantage-template"
+      ],
+      "taskId": "GH648-ROLL-MODIFIER-ITEMS"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published record reaching Battle through a character's owned item; the stone's bonus on the Hide check, a check to escape a grapple, Dispel Magic's spellcasting ability check, saving throws, Passive Perception and Initiative, unattuned, on the ground, and in Wild Shape; and the Shield's Advantage on Initiative and Wisdom (Perception) checks only, held without training, dropped, cancelled by Poisoned, and in Passive Perception.",
+      "profileIds": [
+        "magic-item.worn-ability-check-bonus",
+        "magic-item.initiative-perception-advantage-template"
+      ],
+      "taskId": "GH648-ROLL-MODIFIER-ITEMS"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -64181,6 +64400,164 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "magic-item.worn-ability-check-bonus",
+          "magic-item.worn-saving-throw-bonus"
+        ],
+        "supportedMechanics": [
+          "On the person of its attuned owner, the stone adds 1 to every ability check, Initiative and Passive Perception included, and to every saving throw."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-ability-check-bonus",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-roll-modifier-terms.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that, while on its owner's person, adds a bonus to ability checks, Initiative and saving throws. While the item is there and attuned, each ability check a battle asks its owner for shows the bonus as its own term for the table to add, a spellcasting ability check without a skill among them, and Passive Perception includes it. Before a battle, a query gives the bonus for the table to add to the Initiative roll. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-ROLL-MODIFIER-ITEMS"
+          ],
+          "title": "A magic item on its owner's person adds its bonus to every ability check",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.worn-saving-throw-bonus",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item with a passive bonus to saving throws. While the item is worn and attuned, each saving throw its wearer makes, a Concentration save and a Death Saving Throw among them, shows the bonus as its own term for the table to add. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-BONUSES"
+          ],
+          "title": "A worn magic item adds its bonus to every saving throw",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_stone_of_good_luck_luckstone.json",
+      "unitId": "magic_item_stone_of_good_luck_luckstone"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.initiative-perception-advantage-template"
+        ],
+        "supportedMechanics": [
+          "Held by its owner, the Shield gives Advantage on Initiative rolls and Wisdom (Perception) checks, and 5 more Passive Perception."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "shield_template",
+      "profiles": [
+        {
+          "id": "magic-item.initiative-perception-advantage-template",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/armor-magic-algebra.ts",
+            "packages/character-sheet-runtime/src/armor-magic-template.ts",
+            "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "An owned Shield names a variant that gives Advantage on Initiative rolls and Wisdom (Perception) checks. While the Shield is held, with or without Shield training, both have Advantage, before a battle and in it, and Passive Perception is 5 higher; Disadvantage cancels it. The Shield's Armor Class is an ordinary Shield's. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-ROLL-MODIFIER-ITEMS"
+          ],
+          "title": "A magic Shield gives its holder Advantage on Initiative and Wisdom (Perception) checks",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_sentinel_shield.json",
+      "unitId": "magic_item_sentinel_shield"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
@@ -66372,24 +66749,6 @@
       },
       "evidence": [],
       "executableMechanics": true,
-      "kind": "shield_template",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_sentinel_shield.json",
-      "unitId": "magic_item_sentinel_shield"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
       "kind": "magic_item",
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_slippers_of_spider_climbing.json",
@@ -66502,24 +66861,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_stone_of_controlling_earth_elementals.json",
       "unitId": "magic_item_stone_of_controlling_earth_elementals"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_stone_of_good_luck_luckstone.json",
-      "unitId": "magic_item_stone_of_good_luck_luckstone"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

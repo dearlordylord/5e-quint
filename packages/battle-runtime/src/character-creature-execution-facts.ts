@@ -8,7 +8,7 @@ import type {
 import type { UnitId } from "@dnd/shared/game-facts";
 import type {
   ArmorMagic,
-  ArmorClassMagic,
+  HeldArmorMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
 import {
   abilityScoresWithWornItems,
@@ -50,8 +50,12 @@ export type CharacterBattleLoadoutRef = {
   readonly shield?: {
     readonly itemId: BattleObjectId;
     readonly unitId: UnitId;
-    /** The Shield's magic. Omission means a nonmagical Shield. */
-    readonly magic?: ArmorClassMagic;
+    /**
+     * The Shield's magic, whether or not it does anything now. Omission means
+     * a nonmagical Shield. Its Armor Class bonus is in the wearer's Armor Class
+     * state; `combatantHeldArmorMagicInEffect` says when the rest counts.
+     */
+    readonly magic?: HeldArmorMagic;
   };
   readonly weapon?: {
     readonly itemId: BattleObjectId;
@@ -63,8 +67,9 @@ export type CharacterBattleLoadoutRef = {
     readonly unitId: UnitId;
   };
   /**
-   * The magic items the character wears. Their Armor Class bonuses are in the
-   * wearer's Armor Class state; `wornItemsInEffect` says which items count.
+   * The magic items the character wears or has on their person. Their Armor
+   * Class bonuses are in the wearer's Armor Class state; `wornItemsInEffect`
+   * says which items count.
    */
   readonly wornItems?: ReadonlyNonEmptyArray<WornItem>;
 };

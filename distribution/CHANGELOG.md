@@ -33,6 +33,18 @@
   Points down to the lower maximum (ASSUMPTIONS A117). In Wild Shape such an
   item merges or is worn, and can't fall: the equipment hole lists it in the
   new optional `cannotFall`.
+- The Stone of Good Luck and the Sentinel Shield are published. The stone is
+  listed in `loadout.wornItems` like a worn item: while its attuned owner has it
+  on their person, every ability check hole and saving throw lists its +1. A
+  held Sentinel Shield, trained or not, gives Advantage on Wisdom (Perception)
+  checks and on Initiative, in `characterBattleInitiativeRollMode` and in the
+  battle. For the stone, the new `characterBattleInitiativeItemBonus` gives what
+  to add to the Initiative roll before calling `characterBattleInitiativeScore`.
+- `passivePerception` in a battle follows what reaches a creature's Wisdom
+  (Perception) checks, for characters and Stat Blocks: fixed bonuses and
+  penalties (the stone's +1, Enthrall's -10), 5 more for Advantage and 5 less
+  for Disadvantage, Poisoned included.
+- Surface: equipment predicates have the new kind `item_on_person`.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
   an Attunement can lower the Hit Point maximum. A host that changes worn items
   or Attunements itself calls the new `characterSheetAfterEquipmentChange`,

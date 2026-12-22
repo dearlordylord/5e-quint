@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-ability-check-bonus
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-condition-immunity
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-ability-score
@@ -25,6 +26,8 @@ module wornItemCore {
   //   It has no effect on you if your Constitution is 19 or higher without it."
   //   The Gauntlets of Ogre Power and the Headband of Intellect say the same of
   //   Strength and Intelligence.
+  // - "Stone of Good Luck (Luckstone)": "While this polished agate is on your
+  //   person, you gain a +1 bonus to ability checks and saving throws."
   //
   // .references/srd-5.2.1/rules-glossary.md:
   // - "Resistance": "If you have Resistance to a damage type, damage of that
@@ -53,6 +56,7 @@ module wornItemCore {
     // Bracers of Defense: the bonus asks for no armor and no Shield.
     needsNoArmorOrShield: bool,
     savingThrowBonus: int,
+    abilityCheckBonus: int,
     resistedDamage: Set[DamageType],
     preventedDamage: Set[DamageType],
     preventsMagicMissile: bool,
@@ -63,7 +67,8 @@ module wornItemCore {
   }
 
   // Where the item is: on the creature, merged with its Wild Shape form, or on
-  // the ground.
+  // the ground. An item that only asks to be on the creature's person counts as
+  // Worn there.
   type Place = Worn | Merged | OnGround
 
   type Wearer = {
@@ -94,6 +99,15 @@ module wornItemCore {
     wearer: Wearer
   ): int =
     if (benefitsInEffect(magicItem, place, wearer)) magicItem.savingThrowBonus else 0
+
+  // Any ability check, with or without a skill, and Initiative, which is a
+  // Dexterity check.
+  pure def abilityCheckBonusInEffect(
+    magicItem: WornItem,
+    place: Place,
+    wearer: Wearer
+  ): int =
+    if (benefitsInEffect(magicItem, place, wearer)) magicItem.abilityCheckBonus else 0
 
   pure def resistsDamageInEffect(
     magicItem: WornItem,

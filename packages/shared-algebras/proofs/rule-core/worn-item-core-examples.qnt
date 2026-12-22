@@ -2,6 +2,7 @@
 
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-ability-check-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-condition-immunity
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-ability-score
@@ -12,6 +13,7 @@ module wornItemCoreExamples {
     armorClassBonus: 0,
     needsNoArmorOrShield: false,
     savingThrowBonus: 0,
+    abilityCheckBonus: 0,
     resistedDamage: Set(),
     preventedDamage: Set(),
     preventsMagicMissile: false,
@@ -42,6 +44,9 @@ module wornItemCoreExamples {
   }
   pure val amuletOfHealth: WornItem =
     { ...itemWithoutBenefits, setsAbilityScoreTo: 19 }
+
+  pure val stoneOfGoodLuck: WornItem =
+    { ...itemWithoutBenefits, abilityCheckBonus: 1, savingThrowBonus: 1 }
 
   pure val unarmored: Wearer =
     { attuned: true, wearsArmor: false, usesShield: false }
@@ -75,6 +80,19 @@ module wornItemCoreExamples {
     assert(savingThrowBonusInEffect(cloakOfProtection, Merged, unarmored) == 0),
     assert(armorClassBonusInEffect(cloakOfProtection, OnGround, unarmored) == 0),
     assert(savingThrowBonusInEffect(cloakOfProtection, OnGround, unarmored) == 0),
+  }
+
+  run aStoneOnTheirPersonAddsToChecksAndSaves = all {
+    assert(abilityCheckBonusInEffect(stoneOfGoodLuck, Worn, armored) == 1),
+    assert(savingThrowBonusInEffect(stoneOfGoodLuck, Worn, armored) == 1),
+    assert(armorClassBonusInEffect(stoneOfGoodLuck, Worn, unarmored) == 0),
+    assert(abilityCheckBonusInEffect(cloakOfProtection, Worn, unarmored) == 0),
+  }
+
+  run theStoneNeedsAttunementAndToBeOnTheirPerson = all {
+    assert(abilityCheckBonusInEffect(stoneOfGoodLuck, Worn, unattuned) == 0),
+    assert(abilityCheckBonusInEffect(stoneOfGoodLuck, Merged, unarmored) == 0),
+    assert(abilityCheckBonusInEffect(stoneOfGoodLuck, OnGround, unarmored) == 0),
   }
 
   // What the wearer of this one item takes from 9 damage.

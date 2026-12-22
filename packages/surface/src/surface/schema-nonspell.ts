@@ -450,6 +450,7 @@ const baseEquipmentPredicateSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("holding_item") }),
   Schema.Struct({ kind: Schema.Literal("peering_through_item") }),
   Schema.Struct({ kind: Schema.Literal("wearing_item") }),
+  Schema.Struct({ kind: Schema.Literal("item_on_person") }),
   Schema.Struct({ kind: Schema.Literal("unarmored") }),
   Schema.Struct({ kind: Schema.Literal("unarmed_or_monk_weapons_only") }),
   Schema.Struct({

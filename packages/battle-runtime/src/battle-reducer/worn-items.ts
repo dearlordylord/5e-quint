@@ -1,12 +1,14 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-check-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-score
 import type { Ability, DamageType } from "@dnd/shared/types";
 import {
   abilityScoreWithWornItems,
+  wornItemAbilityCheckBonuses,
   wornItemConditionImmunities,
   wornItemDamageImmunities,
   wornItemDamageResistances,
@@ -14,6 +16,7 @@ import {
   wornItemSavingThrowBonuses,
   wornItemSetsAbilityScore,
   type WornItem,
+  type WornItemBonus,
   type WornItemImmuneCondition,
 } from "@dnd/shared-algebras/worn-item-algebra";
 import type { ArmorClassBonusSource } from "@dnd/shared-algebras/armor-class-algebra";
@@ -101,12 +104,29 @@ export function wornItemSavingThrowTerms(
   creature: BattleCreatureState,
 ): readonly BattleD20RollModifierWornItemTerm[] {
   return wornItemBenefitsInEffect(state, creature, (item) =>
-    wornItemSavingThrowBonuses(item).map((amount) => ({
-      source: "wornItem",
-      sourceUnitId: item.unitId,
-      delta: { kind: "fixedNumber", sign: "+", amount },
-    })),
+    wornItemRollModifierTerms(item, wornItemSavingThrowBonuses(item)),
   );
+}
+
+/** What the magic items the creature wears add to its ability checks. */
+export function wornItemAbilityCheckTerms(
+  state: CombatantConditionsBattle,
+  creature: BattleCreatureState,
+): readonly BattleD20RollModifierWornItemTerm[] {
+  return wornItemBenefitsInEffect(state, creature, (item) =>
+    wornItemRollModifierTerms(item, wornItemAbilityCheckBonuses(item)),
+  );
+}
+
+function wornItemRollModifierTerms(
+  item: WornItem,
+  bonuses: readonly WornItemBonus[],
+): readonly BattleD20RollModifierWornItemTerm[] {
+  return bonuses.map((amount) => ({
+    source: "wornItem",
+    sourceUnitId: item.unitId,
+    delta: { kind: "fixedNumber", sign: "+", amount },
+  }));
 }
 
 /** Whether a magic item the creature wears gives it Resistance to the damage. */

@@ -33,7 +33,7 @@ import {
 } from "@dnd/shared-algebras/armor-class-algebra";
 import type {
   ArmorMagic,
-  ArmorClassMagic,
+  HeldArmorMagic,
   UnattunedTemplateMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
 import { wornItemArmorClassBonuses } from "@dnd/shared-algebras/worn-item-algebra";
@@ -153,7 +153,7 @@ type SelectedShield = {
   readonly unitId: UnitRecord["id"];
   readonly facts: CharacterSheetShieldDefinitionFacts;
   /** Undefined for a nonmagical Shield. */
-  readonly magic: ArmorClassMagic | undefined;
+  readonly magic: HeldArmorMagic | undefined;
 };
 
 type SelectedLoadoutEquipment = {
@@ -271,7 +271,7 @@ function selectedEquipmentItem(
  * The item's magic, or undefined for an item that names no magic variant.
  * Magic that waits for Attunement does nothing, so its mechanics aren't read.
  */
-function selectedItemMagic<Magic extends ArmorMagic>(input: {
+function selectedItemMagic<Magic extends ArmorMagic | HeldArmorMagic>(input: {
   readonly item: MagicTemplateBaseItemRecord;
   readonly variantId: string | undefined;
   readonly unitCatalog: UnitCatalog;
@@ -397,7 +397,7 @@ export type CharacterSheetSelectedEquipmentFacts = {
   };
   readonly shield?: {
     /** Omission means a nonmagical Shield. */
-    readonly magic?: ArmorClassMagic;
+    readonly magic?: HeldArmorMagic;
   };
 };
 
@@ -625,6 +625,23 @@ function armorClassBaseCandidatesForClassFeatureComponent(
   });
 }
 
+const ITEM_PREDICATE_KINDS = [
+  "holding_item",
+  "item_on_person",
+  "peering_through_item",
+  "wearing_item",
+] as const satisfies readonly EquipmentPredicate["kind"][];
+type ItemPredicate = Extract<
+  EquipmentPredicate,
+  { readonly kind: (typeof ITEM_PREDICATE_KINDS)[number] }
+>;
+
+function isItemPredicate(
+  predicate: EquipmentPredicate,
+): predicate is ItemPredicate {
+  return ITEM_PREDICATE_KINDS.some((kind) => kind === predicate.kind);
+}
+
 function equipmentPredicateMatches(
   predicate: EquipmentPredicate | undefined,
   equipment: CharacterSheetArmorClassEquipmentState,
@@ -638,12 +655,8 @@ function equipmentPredicateMatches(
       equipmentPredicateMatches(part, equipment),
     );
   }
-  /* v8 ignore next -- @preserve -- Unsupported authored AC profile: holding-item predicates require item-specific state this base projector does not admit. */
-  if (predicate.kind === "holding_item") return false;
-  /* v8 ignore next -- @preserve -- Unsupported authored AC profile: peering predicates require item-specific state this base projector does not admit. */
-  if (predicate.kind === "peering_through_item") return false;
-  /* v8 ignore next -- @preserve -- Unsupported authored AC profile: wearing-item predicates require item-specific state this base projector does not admit. */
-  if (predicate.kind === "wearing_item") return false;
+  /* v8 ignore next -- @preserve -- Unsupported authored AC profile: these predicates require item-specific state this base projector does not admit. */
+  if (isItemPredicate(predicate)) return false;
   /* v8 ignore next -- @preserve -- Unsupported authored AC profile: Monk-weapon predicates require weapon qualification state this base projector does not admit. */
   if (predicate.kind === "unarmed_or_monk_weapons_only") return false;
   /* v8 ignore next -- @preserve -- Unsupported authored AC profile: wearing-armor predicates do not admit an unarmored base formula. */

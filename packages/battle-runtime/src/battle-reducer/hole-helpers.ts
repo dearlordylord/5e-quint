@@ -14,10 +14,11 @@ import {
   type SkillAbilityCheckContext,
 } from "./ability-check-roll-mode-collector.ts";
 import {
-  d20RollModifierHoleField,
+  abilityCheckD20RollModifierHoleField,
   d20RollModifierTermFixedNumber,
   d20RollModifierEffectTerms,
 } from "./d20-roll-modifier-terms.ts";
+import { wornItemAbilityCheckTerms } from "./worn-items.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
@@ -215,10 +216,11 @@ function skillCheck(
       skill: check.skill,
       dc: hole.dc,
       ...optionalProperty("rollMode", rollMode),
-      ...d20RollModifierHoleField(state.combatants.get(actorId), {
-        kind: "ability_check",
-        skill: check.skill,
-      }),
+      ...abilityCheckD20RollModifierHoleField(
+        state,
+        state.combatants.get(actorId),
+        check.skill,
+      ),
       ...optionalProperty(
         "requiresTableSpatialFact",
         hole.requiresTableSpatialFact,
@@ -340,9 +342,9 @@ export function passivePerceptionModifierDelta(
   });
 }
 
-// Passive Perception counts only an effect term's fixed number: there is no
-// roll to add a die to, and Exhaustion reduces the roll, not the score
-// (ASSUMPTIONS A80).
+// Passive Perception counts only the fixed numbers of effects and worn items:
+// there is no roll to add a die to, and Exhaustion reduces the roll, not the
+// score (ASSUMPTIONS A80).
 function activeFixedAbilityCheckModifierDelta(
   state: BattleState,
   actorId: CombatantId,
@@ -353,10 +355,13 @@ function activeFixedAbilityCheckModifierDelta(
   const actor = state.combatants.get(actorId);
   return actor === undefined
     ? 0
-    : d20RollModifierEffectTerms(actor, {
-        kind: "ability_check",
-        skill: context.skill,
-      }).reduce(
+    : [
+        ...d20RollModifierEffectTerms(actor, {
+          kind: "ability_check",
+          skill: context.skill,
+        }),
+        ...wornItemAbilityCheckTerms(state, actor),
+      ].reduce(
         (total, term) => total + (d20RollModifierTermFixedNumber(term) ?? 0),
         0,
       );
@@ -683,10 +688,11 @@ export function escapeGrappleCheck(
       dc: link.escapeDc,
       mode: "escapeCheck",
       ...optionalProperty("rollMode", rollMode),
-      ...d20RollModifierHoleField(state.combatants.get(actorId), {
-        kind: "ability_check",
+      ...abilityCheckD20RollModifierHoleField(
+        state,
+        state.combatants.get(actorId),
         skill,
-      }),
+      ),
     },
     stateAfterCheck,
   };

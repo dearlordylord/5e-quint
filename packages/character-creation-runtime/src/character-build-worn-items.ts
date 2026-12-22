@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-check-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-score
@@ -56,6 +57,16 @@ const WornSavingThrowGrantSchema = Schema.Struct({
   kind: Schema.Literal("modify_roll_numeric"),
   delta: WornItemBonusDeltaSchema,
   on: Schema.Tuple([Schema.Literal("saving_throw")]),
+});
+// Initiative is a Dexterity check, so the ability check bonus covers it.
+const AbilityCheckAndSavingThrowGrantSchema = Schema.Struct({
+  kind: Schema.Literal("modify_roll_numeric"),
+  delta: WornItemBonusDeltaSchema,
+  on: Schema.Tuple([
+    Schema.Literal("ability_check"),
+    Schema.Literal("initiative"),
+    Schema.Literal("saving_throw"),
+  ]),
 });
 const DamageTypeSchema = Schema.Literals(DAMAGE_TYPES);
 const WornDamageResistanceGrantSchema = Schema.Struct({
@@ -124,6 +135,11 @@ const WornItemMechanicsSchema = Schema.Union([
     }),
     grants: Schema.NonEmptyArray(WornArmorClassGrantSchema),
   }),
+  Schema.Struct({
+    family: Schema.Literal("passive"),
+    condition: Schema.Struct({ kind: Schema.Literal("item_on_person") }),
+    grants: Schema.NonEmptyArray(AbilityCheckAndSavingThrowGrantSchema),
+  }),
 ]);
 const decodeWornItemMechanics = Schema.decodeUnknownOption(
   WornItemMechanicsSchema,
@@ -162,18 +178,17 @@ export function wornItemDefinitionBenefits(
     mechanics.condition.kind === "all_of"
       ? { requires: "noArmorOrShield" as const }
       : {};
-  const benefit = (
-    grant: (typeof mechanics.grants)[number],
+  const benefitOf = (
+    grant: Exclude<
+      (typeof mechanics.grants)[number],
+      { readonly kind: "modify_roll_numeric" }
+    >,
   ): WornItemDefinitionBenefit =>
     Match.value(grant).pipe(
       Match.when({ kind: "modify_ac" }, ({ delta }) => ({
         kind: "armorClassBonus" as const,
         bonus: delta.dice,
         ...requires,
-      })),
-      Match.when({ kind: "modify_roll_numeric" }, ({ delta }) => ({
-        kind: "savingThrowBonus" as const,
-        bonus: delta.dice,
       })),
       Match.when({ kind: "grant_resistance" }, ({ damageType }) =>
         typeof damageType === "string"
@@ -201,8 +216,26 @@ export function wornItemDefinitionBenefits(
       })),
       Match.exhaustive,
     );
-  const [first, ...rest] = mechanics.grants;
-  return [benefit(first), ...rest.map(benefit)];
+  return nonEmptyReadonlyArray(
+    mechanics.grants.flatMap((grant) =>
+      grant.kind === "modify_roll_numeric"
+        ? wornRollBonuses(grant)
+        : [benefitOf(grant)],
+    ),
+  );
+}
+
+/** What a grant adds to rolls: saving throws, and ability checks if it says so. */
+function wornRollBonuses({
+  delta,
+  on,
+}:
+  | typeof WornSavingThrowGrantSchema.Type
+  | typeof AbilityCheckAndSavingThrowGrantSchema.Type): readonly WornItemDefinitionBenefit[] {
+  const savingThrows = { kind: "savingThrowBonus", bonus: delta.dice } as const;
+  return on[0] === "ability_check"
+    ? [{ kind: "abilityCheckBonus", bonus: delta.dice }, savingThrows]
+    : [savingThrows];
 }
 
 /** The damage types the GM chooses from for a copy of this item, if it has any. */

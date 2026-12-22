@@ -1716,7 +1716,10 @@ export type CharacterBuildLoadout = {
   readonly offHandWeapon?: {
     readonly itemId: CharacterEquipmentItemId<"off">;
   };
-  /** The owned magic items the character wears. Omission means none. */
+  /**
+   * The owned magic items the character wears, or has on their person if that
+   * is all they ask for (Stone of Good Luck). Omission means none.
+   */
   readonly wornItems?: NonEmptyReadonlyArray<OwnedItemInstanceId>;
 };
 

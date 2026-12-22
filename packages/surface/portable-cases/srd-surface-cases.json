@@ -38246,6 +38246,108 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Headband of Intellect\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nYour Intelligence is 19 while you wear this headband. It has no effect on you if your Intelligence is 19 or higher without it."
           },
           {
+            "id": "magic_item_stone_of_good_luck_luckstone",
+            "name": "Stone of Good Luck (Luckstone)",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "item_on_person"
+              },
+              "grants": [
+                {
+                  "kind": "modify_roll_numeric",
+                  "on": [
+                    "ability_check",
+                    "initiative",
+                    "saving_throw"
+                  ],
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 1,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Stone of Good Luck (Luckstone)"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Stone of Good Luck (Luckstone)\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nWhile this polished agate is on your person, you gain a +1 bonus to ability checks and saving throws."
+          },
+          {
+            "id": "magic_item_sentinel_shield",
+            "name": "Sentinel Shield",
+            "kind": "shield_template",
+            "template": "shield_magic",
+            "armorClassProjection": {
+              "kind": "trained_shield_bonus",
+              "handUse": "shield",
+              "trainingRequired": "shield",
+              "bonus": 2
+            },
+            "weightPounds": 6,
+            "costGp": 10,
+            "donDoff": {
+              "action": "utilize"
+            },
+            "variants": [
+              {
+                "id": "magic_item_sentinel_shield",
+                "name": "Sentinel Shield",
+                "magic": {
+                  "rarity": "uncommon",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "condition": {
+                      "kind": "holding_item"
+                    },
+                    "grants": [
+                      {
+                        "kind": "modify_roll_advantage",
+                        "mode": "advantage",
+                        "on": [
+                          "initiative"
+                        ]
+                      },
+                      {
+                        "kind": "modify_roll_advantage",
+                        "mode": "advantage",
+                        "on": [
+                          "ability_check"
+                        ],
+                        "skillFilter": {
+                          "kind": "fixed",
+                          "skills": [
+                            "perception"
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              }
+            ],
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Sentinel Shield"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Sentinel Shield\n\n_Armor (Shield), Uncommon_\n\nWhile holding this Shield, you have Advantage on Initiative rolls and Wisdom (Perception) checks. The Shield is emblazoned with a symbol of an eye."
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",

@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-check-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-condition-immunity
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-score
@@ -7,7 +8,8 @@
 // RAW: .references/srd-5.2.1/magic-items.md, "Cloak of Protection", "Ring of
 // Protection", "Bracers of Defense", "Ring of Resistance", "Periapt of Proof
 // against Poison", "Brooch of Shielding", "Amulet of Health", "Gauntlets of
-// Ogre Power" and "Headband of Intellect"; equipment.md, "Attunement".
+// Ogre Power", "Headband of Intellect" and "Stone of Good Luck (Luckstone)";
+// equipment.md, "Attunement".
 import { abilityScore } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -43,6 +45,7 @@ const resistanceRingId = "magic_item_ring_of_resistance";
 const amuletId = "magic_item_amulet_of_health";
 const gauntletsId = "magic_item_gauntlets_of_ogre_power";
 const headbandId = "magic_item_headband_of_intellect";
+const luckstoneId = "magic_item_stone_of_good_luck_luckstone";
 const { unitCatalog, first: chargedItem } =
   ownedChargedItemFixture(unitLibrary);
 const catalog = unitCatalogWith(unitCatalog, [
@@ -157,6 +160,13 @@ describe("what a worn magic item's record gives", () => {
     expect(benefitsOf(headbandId)).toEqual(sets("int"));
   });
 
+  test("the Stone of Good Luck adds 1 to ability checks and saves", () => {
+    expect(benefitsOf(luckstoneId)).toEqual([
+      { kind: "abilityCheckBonus", bonus: 1 },
+      { kind: "savingThrowBonus", bonus: 1 },
+    ]);
+  });
+
   test("a Unit that isn't worn for a benefit gives none", () => {
     expect(benefitsOf("weapon_longsword")).toBeUndefined();
     expect(benefitsOf("magic_item_mithral_armor")).toBeUndefined();
@@ -183,7 +193,20 @@ describe("what a worn magic item's record gives", () => {
     expect(passive(wearing, [saveBonus])).toEqual([
       { kind: "savingThrowBonus", bonus: 1 },
     ]);
-    // Ability checks as well, a bonus no item gives, a condition no item
+    // Initiative follows ability checks, so the record must name both, and only
+    // an item on its owner's person gives them.
+    const checksAndSaves = {
+      ...saveBonus,
+      on: ["ability_check", "initiative", "saving_throw"],
+    };
+    const onPerson = { kind: "item_on_person" };
+    expect(passive(onPerson, [checksAndSaves])).toEqual([
+      { kind: "abilityCheckBonus", bonus: 1 },
+      { kind: "savingThrowBonus", bonus: 1 },
+    ]);
+    expect(passive(wearing, [checksAndSaves])).toBeUndefined();
+    expect(passive(onPerson, [saveBonus])).toBeUndefined();
+    // Ability checks without Initiative, a bonus no item gives, a condition no item
     // prevents, another spell's damage, a score that could be lowered, and a
     // save bonus that depends on armor.
     expect(
@@ -250,6 +273,25 @@ describe("which magic items a character wears", () => {
       [cloakId, undefined],
       [ringId, true],
     ]);
+  });
+
+  test("a Stone of Good Luck on their person counts once they're attuned", () => {
+    const stone = ownedWornItem("luckstone:one", luckstoneId);
+    const listed = { owned: [stone], wornItems: [stone.instanceId] };
+    const item = {
+      instanceId: stone.instanceId,
+      unitId: luckstoneId,
+      benefits: [
+        { kind: "abilityCheckBonus", bonus: 1 },
+        { kind: "savingThrowBonus", bonus: 1 },
+      ],
+    };
+    const itemsOf = (worn: Worn) =>
+      wornItemsOf(Result.getOrThrow(restored(worn)).equipment);
+    expect(itemsOf(listed)).toStrictEqual([{ ...item, unattuned: true }]);
+    expect(
+      itemsOf({ ...listed, attunements: [attunedWornItem("luckstone:one")] }),
+    ).toStrictEqual([item]);
   });
 
   test("an item that asks for no Attunement works without it", () => {

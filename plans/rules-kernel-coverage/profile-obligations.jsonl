@@ -255,3 +255,5 @@
 {"profileId":"magic-item.worn-damage-defense","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
 {"profileId":"magic-item.worn-condition-immunity","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
 {"profileId":"magic-item.worn-ability-score","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
+{"profileId":"magic-item.worn-ability-check-bonus","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
+{"profileId":"magic-item.initiative-perception-advantage-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}

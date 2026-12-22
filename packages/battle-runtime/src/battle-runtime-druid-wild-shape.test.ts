@@ -184,7 +184,10 @@ import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle
 import { shillelaghUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import { bonusSpellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 
-import { wornItemSavingThrowTerms } from "./battle-reducer/worn-items.ts";
+import {
+  wornItemAbilityCheckTerms,
+  wornItemSavingThrowTerms,
+} from "./battle-reducer/worn-items.ts";
 import { stateWithOwnedWeaponChange } from "./battle-reducer/owned-weapon-custody.ts";
 
 const druidId = combatantId("wild-shape-druid");
@@ -1095,6 +1098,7 @@ test.each(["falls", "merges", "worn"] as const)(
       benefits: [
         { kind: "armorClassBonus", bonus: 1 },
         { kind: "savingThrowBonus", bonus: 1 },
+        { kind: "abilityCheckBonus", bonus: 1 },
         // No published item gives all of these; one item keeps the test short.
         { kind: "damageImmunity", damageType: "poison" },
         { kind: "conditionImmunity", condition: "poisoned" },
@@ -1152,6 +1156,8 @@ test.each(["falls", "merges", "worn"] as const)(
       ),
       saves: wornItemSavingThrowTerms(state, requireCharacter(state, druidId))
         .length,
+      checks: wornItemAbilityCheckTerms(state, requireCharacter(state, druidId))
+        .length,
       poisonDamage: damageAmountAfterTargetAdjustments(
         state,
         requireCharacter(state, druidId),
@@ -1164,8 +1170,18 @@ test.each(["falls", "merges", "worn"] as const)(
         "poisoned",
       ),
     });
-    const noDefense = { saves: 0, poisonDamage: 9, immuneToPoisoned: false };
-    const defense = { saves: 1, poisonDamage: 0, immuneToPoisoned: true };
+    const noDefense = {
+      saves: 0,
+      checks: 0,
+      poisonDamage: 9,
+      immuneToPoisoned: false,
+    };
+    const defense = {
+      saves: 1,
+      checks: 1,
+      poisonDamage: 0,
+      immuneToPoisoned: true,
+    };
     // The horse's Armor Class is 11.
     expect(benefits(assumed.state)).toEqual(
       disposition === "worn"

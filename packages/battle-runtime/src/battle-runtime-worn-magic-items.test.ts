@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-check-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-condition-immunity
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-score
@@ -13,9 +14,16 @@
 // damage") and "Brooch of Shielding" ("you have Resistance to Force damage, and
 // you have Immunity to damage from the Magic Missile spell"), "Gauntlets of Ogre
 // Power" ("Your Strength is 19 while you wear these gauntlets. They have no
-// effect on you if your Strength is 19 or higher without them").
+// effect on you if your Strength is 19 or higher without them") and "Stone of
+// Good Luck (Luckstone)" ("While this polished agate is on your person, you gain
+// a +1 bonus to ability checks and saving throws"); rules-glossary.md, "Passive
+// Perception" ("equals 10 plus the creature's Wisdom (Perception) check bonus").
 import { unitId } from "@dnd/shared/game-facts";
-import { OwnedItemInstanceIdSchema, abilityScore } from "@dnd/shared/types";
+import {
+  OwnedItemInstanceIdSchema,
+  abilityScore,
+  movementFeet,
+} from "@dnd/shared/types";
 import {
   armorClass,
   armorClassDelta,
@@ -27,9 +35,10 @@ import {
   wornItemArmorClassBonuses,
   type WornItem,
 } from "@dnd/shared-algebras/worn-item-algebra";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
+import { combatantPerceptionCommunicationProjection } from "./creature-perception-communication.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
   armorClassContributions,
@@ -44,11 +53,13 @@ import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
 import { combatantD20AbilityScore } from "./battle-reducer/druid-wild-shape.ts";
 import { characterAbilityScores } from "./character-creature-execution-facts.ts";
+import { escapeGrappleCheck } from "./battle-reducer/hole-helpers.ts";
 import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
 import type { BattleObjectId } from "./identity.ts";
 import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
+  BattleHoleSchema,
   abilityModifier,
   attackRollFill,
   battleId,
@@ -59,8 +70,10 @@ import {
   characterSeed,
   combatantId,
   damageRollFillWithGroups,
+  difficultyClass,
   findAct,
   heavyArmorClassState,
+  hidePrerequisites,
   magicSubject,
   requireElapsedHours,
   requireHole,
@@ -129,6 +142,15 @@ const gauntlets: WornItem = {
   unitId: unitId("magic_item_gauntlets_of_ogre_power"),
   benefits: [
     { kind: "abilityScoreFloor", ability: "str", score: abilityScore(19) },
+  ],
+};
+
+const luckstone: WornItem = {
+  instanceId: OwnedItemInstanceIdSchema.make("luckstone:one"),
+  unitId: unitId("magic_item_stone_of_good_luck_luckstone"),
+  benefits: [
+    { kind: "abilityCheckBonus", bonus: 1 },
+    { kind: "savingThrowBonus", bonus: 1 },
   ],
 };
 
@@ -388,6 +410,71 @@ describe("a worn magic item's saving throw bonus", () => {
     expect(
       deathSavingThrowHole(cloakless, wearerIn(cloakless)).d20RollModifiers,
     ).toEqual([wornTerm(ring)]);
+  });
+});
+
+describe("a worn magic item's ability check bonus", () => {
+  test("shows on the Hide action's check, and the hole keeps it when saved", () => {
+    const { state } = startBattleSessionRight({
+      battleId: battleId("worn-magic-items-hide"),
+      combatants: [
+        wearerSeed([cloak, luckstone]),
+        statBlockCreatureInit({ initiative: 5 }),
+      ],
+      hidePrerequisites: hidePrerequisites([
+        [wearerId, { kind: "heavilyObscuredOutOfEnemyLineOfSight" }],
+      ]),
+    });
+    const hole = requireHole(
+      resolveBattleSubject({
+        state,
+        subject: { tag: "action", actorId: wearerId, action: "hide" },
+        fills: [],
+      }),
+      "abilityCheck",
+    );
+    // The cloak adds to saves only.
+    expect(hole.d20RollModifiers).toEqual([wornTerm(luckstone)]);
+    expect(Schema.decodeUnknownSync(BattleHoleSchema)(hole)).toEqual(hole);
+  });
+
+  /** What the wearer's items add to a check to escape a grapple. */
+  const escapeTerms = (state: BattleState) => {
+    const { hole } = escapeGrappleCheck(
+      state,
+      {
+        grapplerId: wizardId,
+        targetId: wearerId,
+        escapeDc: difficultyClass(13),
+        reachFeet: movementFeet(5),
+        hand: "left",
+      },
+      wearerId,
+      "athletics",
+    );
+    if (hole.mode !== "escapeCheck") throw new Error("Expected a check.");
+    return hole.d20RollModifiers;
+  };
+
+  test("shows on a check to escape a grapple while the item is on its owner", () => {
+    const { state } = wearerSession([luckstone]);
+    expect(escapeTerms(state)).toEqual([wornTerm(luckstone)]);
+    expect(escapeTerms(withFallenItem(state, luckstone))).toBeUndefined();
+    expect(
+      escapeTerms(wearerSession([{ ...luckstone, unattuned: true }]).state),
+    ).toBeUndefined();
+  });
+
+  test("raises Passive Perception, and a bonus to saves alone doesn't", () => {
+    const passivePerception = (...wornItems: WornItems) => {
+      const { state, context } = wearerSession(wornItems);
+      return combatantPerceptionCommunicationProjection(
+        state,
+        wearerIn(state),
+        context,
+      ).passivePerception;
+    };
+    expect(passivePerception(luckstone)).toBe(passivePerception(cloak) + 1);
   });
 });
 

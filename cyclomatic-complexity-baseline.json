@@ -655,7 +655,7 @@
       "module/binding:arcaneHandInvocationFromSpell": 15
     },
     "packages/character-sheet-runtime/src/armor-class.ts": {
-      "module/binding:equipmentPredicateMatches": 13
+      "module/binding:equipmentPredicateMatches": 11
     },
     "packages/character-sheet-runtime/src/awaken.ts": {
       "module/binding:awakenInvocationFromSpell": 18
@@ -843,9 +843,6 @@
     },
     "packages/surface/src/interpreter/tracer-effect-scaling.ts": {
       "module/binding:traceOngoingChoiceEffectScaling": 16
-    },
-    "packages/surface/src/interpreter/tracer-equipment-predicates.ts": {
-      "module/binding:traceEquipmentPredicate": 11
     },
     "packages/surface/src/interpreter/tracer-equipment.ts": {
       "module/binding:describeWeaponProperty": 11

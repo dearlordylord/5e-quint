@@ -7362,10 +7362,11 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/ability-check-roll-mode-collector-core.qnt"
       ],
-      "reason": "The QNT owner models how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, and the other counted Advantage and Disadvantage sources, with one of each cancelling; when Help is used up stays with the Help core. The runtime collector names each source as a contribution (the roller's condition, a size change, an ongoing feature, an active effect, a creature's mark on the roller, the roller's mark on the creature it looks for, a temporary roll mode, a skill feature, worn armor's Disadvantage on Stealth, a feature on checks to end a condition, a feature's Advantage on Initiative, and Help). Every skill check hole, the escape check, the marked-damage Search route and Initiative ask it; Dispel Magic's spellcasting ability check doesn't yet, since its hole doesn't carry the ability. The contract tests pin Poisoned on Hide, escape and influence checks and on Initiative, worn armor on Stealth checks only, Help cancelling it and being used up, Help for another skill staying, an escape check's Help and Poisoned, and the marked-damage Search route following the rolled check.",
+      "reason": "The QNT owner models how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, and the other counted Advantage and Disadvantage sources, with one of each cancelling; when Help is used up stays with the Help core. The runtime collector names each source as a contribution (the roller's condition, a size change, an ongoing feature, an active effect, a creature's mark on the roller, the roller's mark on the creature it looks for, a temporary roll mode, a skill feature, worn armor's Disadvantage on Stealth, a held Shield's Advantage on Perception and Initiative, a feature on checks to end a condition, a feature's Advantage on Initiative, and Help). Every skill check hole, the escape check, the marked-damage Search route and Initiative ask it; Dispel Magic's spellcasting ability check doesn't yet, since its hole doesn't carry the ability. Passive Perception asks it too, Help apart: Advantage on Wisdom (Perception) checks adds 5 and Disadvantage takes 5 away. The contract tests pin Poisoned on Hide, escape and influence checks and on Initiative, worn armor on Stealth checks only, a held Shield on Perception checks and Initiative, Passive Perception with each, Help cancelling it and being used up, Help for another skill staying, an escape check's Help and Poisoned, and the marked-damage Search route following the rolled check.",
       "runtime": "battle",
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "packages/battle-runtime/src/creature-perception-communication.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -7373,6 +7374,7 @@
         ".references/srd-5.2.1/rules-glossary.md#Help [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Advantage",
         ".references/srd-5.2.1/rules-glossary.md#Disadvantage",
+        ".references/srd-5.2.1/rules-glossary.md#Passive Perception",
         ".references/srd-5.2.1/equipment.md#Stealth",
         ".references/srd-5.2.1/playing-the-game.md#Initiative",
         "UBIQUITOUS_LANGUAGE.md#D20-Rolls"
@@ -8639,12 +8641,13 @@
       "profiles": [
         "magic-item.armor-burden-relief-template",
         "magic-item.armor-class-bonus-template",
-        "magic-item.critical-hit-suppression-template"
+        "magic-item.critical-hit-suppression-template",
+        "magic-item.initiative-perception-advantage-template"
       ],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
       ],
-      "reason": "The QNT owner models the magic as a property of the armor or Shield that has an effect only while the armor is worn or the Shield is held: a bonus to Armor Class (a Shield's needs Shield training, like its normal bonus), relief from the armor's Strength requirement and Stealth Disadvantage, or a Critical Hit on the wearer becoming a normal hit. The Character Sheet admits the item's variant and adds the bonus to the Armor Class state; Battle carries the property on the loadout beside the base armor's burdens, and the Speed, ability check and Critical Hit readers ask for the worn armor's magic.",
+      "reason": "The QNT owner models the magic as a property of the armor or Shield that has an effect only while the armor is worn or the Shield is held: a bonus to Armor Class (a Shield's needs Shield training, like its normal bonus), relief from the armor's Strength requirement and Stealth Disadvantage, a Critical Hit on the wearer becoming a normal hit, or Advantage on Initiative and Wisdom (Perception) checks, which needs no Shield training. The Character Sheet admits the item's variant and adds the bonus to the Armor Class state; Battle carries the property on the loadout beside the base armor's burdens, and the Speed, ability check and Critical Hit readers ask for the magic of the worn armor or the held Shield.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/shared-algebras/src/armor-magic-algebra.ts",
@@ -8653,7 +8656,8 @@
         "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
         "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",
         "packages/battle-runtime/src/battle-reducer/speed-collector.ts",
-        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -8661,11 +8665,12 @@
         ".references/srd-5.2.1/magic-items.md#Shield, +1, +2, or +3",
         ".references/srd-5.2.1/magic-items.md#Mithral Armor",
         ".references/srd-5.2.1/magic-items.md#Adamantine Armor",
+        ".references/srd-5.2.1/magic-items.md#Sentinel Shield",
         ".references/srd-5.2.1/equipment.md#Strength",
         ".references/srd-5.2.1/equipment.md#Stealth",
         ".references/srd-5.2.1/rules-glossary.md#Armor Training"
       ],
-      "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+      "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor, Adamantine Armor and the Sentinel Shield: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, turns a Critical Hit on the wearer into a normal hit, or gives the holder Advantage on Initiative and Wisdom (Perception) checks"
     },
     {
       "id": "SHEET.ITEM.ATTUNEMENT",
@@ -8728,6 +8733,7 @@
         }
       ],
       "profiles": [
+        "magic-item.worn-ability-check-bonus",
         "magic-item.worn-ability-score",
         "magic-item.worn-armor-class-bonus",
         "magic-item.worn-condition-immunity",
@@ -8737,7 +8743,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
       ],
-      "reason": "The QNT owner models the benefits as a property of the item that has an effect only while the item is worn, not merged with a Wild Shape form or on the ground, by a creature attuned to it if it requires Attunement; the Bracers' bonus also asks for no armor and no Shield. Resistance from several sources halves damage once, and a condition the wearer already had is held off rather than ended. The character build admits the owned item's record, the Character Sheet adds the bonus to the Armor Class state under the item's own instance, and Battle keeps the items still worn when it reads Armor Class and lists each item's bonus on every saving throw. The Character Sheet lists the damage and conditions the items defend against, and Battle applies those defenses to each instance of damage and each condition. An item that sets an ability score raises it only while in effect and never replaces the character's own: the sheet and the facts Battle opens with read the score in effect, and current Hit Points follow the maximum down and not up.",
+      "reason": "The QNT owner models the benefits as a property of the item that has an effect only while the item is worn, not merged with a Wild Shape form or on the ground, by a creature attuned to it if it requires Attunement; the Bracers' bonus also asks for no armor and no Shield. Resistance from several sources halves damage once, and a condition the wearer already had is held off rather than ended. The character build admits the owned item's record, the Character Sheet adds the bonus to the Armor Class state under the item's own instance, and Battle keeps the items still worn when it reads Armor Class and lists each item's bonus on every saving throw. An item that only asks to be on its owner's person is kept on the same list; its bonus to ability checks is listed on every check, counts in Passive Perception, and is given to the table for Initiative before the battle. The Character Sheet lists the damage and conditions the items defend against, and Battle applies those defenses to each instance of damage and each condition. An item that sets an ability score raises it only while in effect and never replaces the character's own: the sheet and the facts Battle opens with read the score in effect, and current Hit Points follow the maximum down and not up.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/shared-algebras/src/worn-item-algebra.ts",
@@ -8745,7 +8751,9 @@
         "packages/character-sheet-runtime/src/attunement.ts",
         "packages/character-sheet-runtime/src/armor-class.ts",
         "packages/character-sheet-runtime/src/passive-defenses.ts",
-        "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+        "packages/battle-runtime/src/battle-reducer/worn-items.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-roll-modifier-terms.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -8758,13 +8766,15 @@
         ".references/srd-5.2.1/magic-items.md#Amulet of Health",
         ".references/srd-5.2.1/magic-items.md#Gauntlets of Ogre Power",
         ".references/srd-5.2.1/magic-items.md#Headband of Intellect",
+        ".references/srd-5.2.1/magic-items.md#Stone of Good Luck (Luckstone)",
         ".references/srd-5.2.1/equipment.md#Attunement",
         ".references/srd-5.2.1/classes.md#Level 2: Wild Shape",
         ".references/srd-5.2.1/rules-glossary.md#Resistance",
         ".references/srd-5.2.1/rules-glossary.md#Immunity",
-        ".references/srd-5.2.1/rules-glossary.md#Hit Points"
+        ".references/srd-5.2.1/rules-glossary.md#Hit Points",
+        ".references/srd-5.2.1/rules-glossary.md#Passive Perception"
       ],
-      "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+      "title": "Worn magic items: what an item adds to Armor Class, saving throws and ability checks, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
     }
   ],
   "battleHoleFrontier": [
@@ -12500,6 +12510,14 @@
     {
       "obligationIds": ["BATTLE.ITEM.WORN_ITEM_BENEFITS"],
       "profileId": "magic-item.worn-ability-score"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.WORN_ITEM_BENEFITS"],
+      "profileId": "magic-item.worn-ability-check-bonus"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
+      "profileId": "magic-item.initiative-perception-advantage-template"
     }
   ],
   "qntOwnerRoles": [
@@ -26869,8 +26887,10 @@
     "magic-item.critical-hit-suppression-template",
     "magic-item.held-charge-healing",
     "magic-item.held-last-charge-destruction",
+    "magic-item.initiative-perception-advantage-template",
     "magic-item.owned-consumable-healing",
     "magic-item.weapon-bonus-template",
+    "magic-item.worn-ability-check-bonus",
     "magic-item.worn-ability-score",
     "magic-item.worn-armor-class-bonus",
     "magic-item.worn-condition-immunity",
