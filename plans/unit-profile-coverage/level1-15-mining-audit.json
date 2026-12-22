@@ -29,8 +29,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 22,
-      "catalog-installed-owner-evidence-present": 57,
-      "catalog-only/dead-for-now": 66,
+      "catalog-installed-owner-evidence-present": 59,
+      "catalog-only/dead-for-now": 64,
       "missing-authored-record": 29,
       "missing-authored-runtime-closed": 8
     },
@@ -49,15 +49,15 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 677,
-      "accepted-no-battle-effect": 517,
+      "accepted": 684,
+      "accepted-no-battle-effect": 510,
       "battle-runtime-required": 60,
       "owner-evidence-required": 93,
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1111,
-      "not-installed": 240
+      "installed": 1116,
+      "not-installed": 235
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 268,
@@ -72,9 +72,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 51,
-      "catalog-installed-owner-evidence-present": 681,
+      "catalog-installed-owner-evidence-present": 688,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 326,
+      "catalog-only/dead-for-now": 319,
       "class-progression-follow-up-required": 39,
       "missing-authored-record": 60,
       "missing-authored-runtime-closed": 11,
@@ -122,9 +122,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 161,
-      "profile-subset-supported": 152,
+      "profile-subset-supported": 159,
       "supported-profile": 402,
-      "unsupported-profile": 636
+      "unsupported-profile": 629
     }
   },
   "rows": [
@@ -52644,22 +52644,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future charm condition and attitude Spell Effect owner plus hostility/fighting witness owner",
-          "reason": "A future owner must carry target selection, Wisdom save roll-mode from caller-supplied fighting witnesses, Charmed condition ownership, Friendly attitude projection, damage-triggered cleanup from caster or allies, post-effect awareness, one-hour duration, and slot-scaled extra targets. It must consume creature/ally/hostility facts and condition lifecycle owners without dispatching on Charm Monster or duplicating relationship state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "SRDINV41 social/knowledge owner",
+          "reason": "Friendly disposition, the Charmed condition's Social Advantage, social interaction adjudication, and target knowledge when the spell ends are social/knowledge facts outside promoted battle runtime state.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "charm_monster"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -53082,22 +53082,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target fear-illusion Spell Effect plus repeating save/damage owner",
-          "reason": "A future owner must carry the target-specific illusion, initial and end-turn Wisdom saves, slot-scaled Psychic damage, failed-save Ability Check and attack-roll Disadvantage, successful-save cleanup, and repeated damage timing. It must consume existing roll-mode, damage, condition/effect lifecycle, and turn-boundary owners without dispatching on the spell name.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime combining spell effects owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field; runtime-detached table presentation owner",
+          "reason": "That owner orders castings of area, modifier and condition spells. This spell's effects aren't among them yet, so each casting asks for its own save and deals its own damage.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.; What the target sees has no rules effect beyond the mechanics the runtime owns, so the table describes it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "phantasmal_killer"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -53740,22 +53740,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future charm condition and attitude Spell Effect owner plus hostility/fighting witness owner",
-          "reason": "A future owner must carry target selection, Wisdom save roll-mode from caller-supplied fighting witnesses, Charmed condition ownership, Friendly attitude projection, damage-triggered cleanup from caster or allies, post-effect awareness, one-hour duration, and slot-scaled extra targets. It must consume creature/ally/hostility facts and condition lifecycle owners without dispatching on Charm Monster or duplicating relationship state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "SRDINV41 social/knowledge owner",
+          "reason": "Friendly disposition, the Charmed condition's Social Advantage, social interaction adjudication, and target knowledge when the spell ends are social/knowledge facts outside promoted battle runtime state.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "charm_monster"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -55276,22 +55276,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future charm condition and attitude Spell Effect owner plus hostility/fighting witness owner",
-          "reason": "A future owner must carry target selection, Wisdom save roll-mode from caller-supplied fighting witnesses, Charmed condition ownership, Friendly attitude projection, damage-triggered cleanup from caster or allies, post-effect awareness, one-hour duration, and slot-scaled extra targets. It must consume creature/ally/hostility facts and condition lifecycle owners without dispatching on Charm Monster or duplicating relationship state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "SRDINV41 social/knowledge owner",
+          "reason": "Friendly disposition, the Charmed condition's Social Advantage, social interaction adjudication, and target knowledge when the spell ends are social/knowledge facts outside promoted battle runtime state.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "charm_monster"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -55991,22 +55991,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future charm condition and attitude Spell Effect owner plus hostility/fighting witness owner",
-          "reason": "A future owner must carry target selection, Wisdom save roll-mode from caller-supplied fighting witnesses, Charmed condition ownership, Friendly attitude projection, damage-triggered cleanup from caster or allies, post-effect awareness, one-hour duration, and slot-scaled extra targets. It must consume creature/ally/hostility facts and condition lifecycle owners without dispatching on Charm Monster or duplicating relationship state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "SRDINV41 social/knowledge owner",
+          "reason": "Friendly disposition, the Charmed condition's Social Advantage, social interaction adjudication, and target knowledge when the spell ends are social/knowledge facts outside promoted battle runtime state.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "charm_monster"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -56372,22 +56372,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future charm condition and attitude Spell Effect owner plus hostility/fighting witness owner",
-          "reason": "A future owner must carry target selection, Wisdom save roll-mode from caller-supplied fighting witnesses, Charmed condition ownership, Friendly attitude projection, damage-triggered cleanup from caster or allies, post-effect awareness, one-hour duration, and slot-scaled extra targets. It must consume creature/ally/hostility facts and condition lifecycle owners without dispatching on Charm Monster or duplicating relationship state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "SRDINV41 social/knowledge owner",
+          "reason": "Friendly disposition, the Charmed condition's Social Advantage, social interaction adjudication, and target knowledge when the spell ends are social/knowledge facts outside promoted battle runtime state.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "charm_monster"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -57083,22 +57083,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target fear-illusion Spell Effect plus repeating save/damage owner",
-          "reason": "A future owner must carry the target-specific illusion, initial and end-turn Wisdom saves, slot-scaled Psychic damage, failed-save Ability Check and attack-roll Disadvantage, successful-save cleanup, and repeated damage timing. It must consume existing roll-mode, damage, condition/effect lifecycle, and turn-boundary owners without dispatching on the spell name.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime combining spell effects owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field; runtime-detached table presentation owner",
+          "reason": "That owner orders castings of area, modifier and condition spells. This spell's effects aren't among them yet, so each casting asks for its own save and deals its own damage.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.; What the target sees has no rules effect beyond the mechanics the runtime owns, so the table describes it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "phantasmal_killer"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -73789,22 +73789,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future charm condition and attitude Spell Effect owner plus hostility/fighting witness owner",
-          "reason": "A future owner must carry target selection, Wisdom save roll-mode from caller-supplied fighting witnesses, Charmed condition ownership, Friendly attitude projection, damage-triggered cleanup from caster or allies, post-effect awareness, one-hour duration, and slot-scaled extra targets. It must consume creature/ally/hostility facts and condition lifecycle owners without dispatching on Charm Monster or duplicating relationship state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "SRDINV41 social/knowledge owner",
+          "reason": "Friendly disposition, the Charmed condition's Social Advantage, social interaction adjudication, and target knowledge when the spell ends are social/knowledge facts outside promoted battle runtime state.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "charm_monster"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -75071,22 +75071,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target fear-illusion Spell Effect plus repeating save/damage owner",
-          "reason": "A future owner must carry the target-specific illusion, initial and end-turn Wisdom saves, slot-scaled Psychic damage, failed-save Ability Check and attack-roll Disadvantage, successful-save cleanup, and repeated damage timing. It must consume existing roll-mode, damage, condition/effect lifecycle, and turn-boundary owners without dispatching on the spell name.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime combining spell effects owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field; runtime-detached table presentation owner",
+          "reason": "That owner orders castings of area, modifier and condition spells. This spell's effects aren't among them yet, so each casting asks for its own save and deals its own damage.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.; What the target sees has no rules effect beyond the mechanics the runtime owns, so the table describes it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "phantasmal_killer"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

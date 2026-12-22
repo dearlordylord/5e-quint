@@ -49,7 +49,7 @@ import {
   spellMechanicsHeaderPath,
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
-import { Result, Match, Schema } from "effect";
+import { Equal, Result, Match, Schema } from "effect";
 import { HIT_POINT_MAXIMUM_DECREASE_FLOORS } from "../../procedure-execution/spell-execution-vocabulary.ts";
 import {
   FAILED_SAVE_BLINDED_CONDITION as HIT_POINT_BUDGET_FAILED_SAVE_CONDITION,
@@ -1121,6 +1121,7 @@ const HUMANOID_PARALYSIS_TARGET_CREATURE_TYPES = [
 ] as const satisfies readonly [CreatureType, ...CreatureType[]];
 const CREATURE_PARALYSIS_BASE_SPELL_LEVEL = 5;
 const CREATURE_PARALYSIS_RANGE_FEET = 90;
+const ANY_CREATURE_CHARM_SPELL_LEVEL = 4;
 const AREA_RESTRAINT_RANGE_FEET = 90;
 const AREA_CONDITION_IMMUNITY_BASE_SPELL_LEVEL = 2;
 const AREA_CONDITION_IMMUNITY_RANGE_FEET = 60;
@@ -2142,8 +2143,6 @@ function saveGatedConditionVariantFacts(
       : targetSelectionTypeFilter(targetSelection);
   const humanoidTarget =
     targetTypeFilter?.length === 1 && targetTypeFilter[0] === "humanoid";
-  const beastTarget =
-    targetTypeFilter?.length === 1 && targetTypeFilter[0] === "beast";
   return Match.value(variant).pipe(
     Match.when(
       "sensory",
@@ -2196,26 +2195,34 @@ function saveGatedConditionVariantFacts(
         repeatCount: 1,
       }),
     ),
-    Match.when(
-      "charm",
-      (): SaveGatedConditionVariantFacts => ({
-        level: 1,
-        rangeFeet: 30,
-        ability: "wis",
-        duration: {
-          kind: "timed",
-          unit: "hour",
-          amount: beastTarget ? 24 : 1,
-        },
-        target: {
-          kind: "target",
-          creatureType: beastTarget ? "beast" : "humanoid",
-        },
-        repeatCount: 0,
-      }),
-    ),
+    Match.when("charm", () => charmVariantFacts(targetTypeFilter?.[0])),
     Match.exhaustive,
   );
+}
+
+/**
+ * Animal Friendship charms Beasts for 24 hours, Charm Person Humanoids for an
+ * hour, and Charm Monster, at level 4, any creature for an hour.
+ */
+function charmVariantFacts(
+  targetCreatureType: CreatureType | undefined,
+): SaveGatedConditionVariantFacts {
+  const creatureType =
+    targetCreatureType === undefined || targetCreatureType === "beast"
+      ? (targetCreatureType ?? null)
+      : "humanoid";
+  return {
+    level: creatureType === null ? ANY_CREATURE_CHARM_SPELL_LEVEL : 1,
+    rangeFeet: 30,
+    ability: "wis",
+    duration: {
+      kind: "timed",
+      unit: "hour",
+      amount: creatureType === "beast" ? 24 : 1,
+    },
+    target: { kind: "target", creatureType },
+    repeatCount: 0,
+  };
 }
 
 function saveGatedConditionDurationMatches(
@@ -5986,12 +5993,68 @@ function supportedFailedSavePostDamageRider(
       cost: "targetReactionIfAvailable",
     };
   }
+  const recurring = endTurnSaveOrDamageAgainRider(spell, phase, effect);
+  if (recurring !== null) return recurring;
   if (!isNextAttackDisadvantageRiderShape(spell, phase, effect)) return null;
   return {
     kind: "nextAttackRollByTarget",
     mode: "disadvantage",
     expiresAt: "endOfTargetNextTurn",
   };
+}
+
+// "has Disadvantage on ability checks and attack rolls for the duration ... the
+// target makes a Wisdom saving throw at the end of each of its turns. On a
+// failed save, it takes the Psychic damage again. On a successful save, the
+// spell ends" (Phantasmal Killer).
+function endTurnSaveOrDamageAgainRider(
+  spell: SpellMechanicsSource,
+  phase: SaveGatePhase,
+  effect: SaveGateFailureEffect,
+): SpellFailedSavePostDamageRider | null {
+  const { duration } = spell.mechanics;
+  if (
+    duration.kind !== "concentration" ||
+    !isEveryAttackAndAbilityCheckDisadvantage(effect) ||
+    !repeatsFailedSaveDamageAtTurnEnd(phase)
+  ) {
+    return null;
+  }
+  const durationTicks = elapsedTimeTicksFromTimeSpanDuration(duration.upTo);
+  return Result.isFailure(durationTicks)
+    ? null
+    : {
+        kind: "attackAndAbilityCheckRollModeEndTurnSave",
+        mode: "disadvantage",
+        durationTicks: durationTicks.success,
+      };
+}
+
+function isEveryAttackAndAbilityCheckDisadvantage(
+  effect: SaveGateFailureEffect,
+): boolean {
+  return Equal.equals(effect, {
+    kind: "modify_roll_advantage",
+    mode: "disadvantage",
+    on: ["ability_check", "attack_roll"],
+  });
+}
+
+function repeatsFailedSaveDamageAtTurnEnd(phase: SaveGatePhase): boolean {
+  const failedSaveDamage =
+    phase.onFail.kind === "composite"
+      ? phase.onFail.effects.filter(({ kind }) => kind === "damage")
+      : [];
+  return (
+    failedSaveDamage.length === 1 &&
+    Equal.equals(phase.repeatSaves, [
+      {
+        cadence: "end_of_target_turn",
+        onSuccess: "ends_on_target",
+        onFailAgain: failedSaveDamage[0],
+      },
+    ])
+  );
 }
 
 const isHitPointMaximumDecreaseFloor = Schema.is(

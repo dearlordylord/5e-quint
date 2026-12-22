@@ -38,6 +38,8 @@ import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-acid-arrow-attack-timing
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.combat-turn-start-heroic-inspiration
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-d20-lifecycle
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-end-turn-save-or-damage-again
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-levitated-creature
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties
@@ -1743,24 +1745,33 @@ function spellTurnEndDamageEffects(
   combatant: BattleCreatureState | undefined,
   actorId: CombatantId,
   round: RoundType,
-): readonly SpellTurnEndDamageEffect[] {
+): readonly SpellTurnEndDamageOnceEffect[] {
   /* v8 ignore start -- @preserve -- Defensive inconsistent-state guard: the dispatcher rejects a missing current actor before turn-end damage discovery. */
   if (combatant === undefined) {
     return [];
   }
   /* v8 ignore stop -- @preserve */
   return combatant.activeEffects.filter(
-    (effect): effect is SpellTurnEndDamageEffect =>
+    (effect): effect is SpellTurnEndDamageOnceEffect =>
       effect.kind === "spellTurnEndDamage" &&
       effect.expiresAt.combatantId === actorId &&
       effect.expiresAt.round === round,
   );
 }
 
-type SpellTurnEndDamageEffect = Extract<
+/** Damage due once, at the end of one turn (Acid Arrow). */
+type SpellTurnEndDamageOnceEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "spellTurnEndDamage" }
 >;
+
+/**
+ * An effect that deals spell damage at the end of its holder's turn: once, or
+ * after each failed end-turn save.
+ */
+type SpellTurnEndDamageEffect =
+  | SpellTurnEndDamageOnceEffect
+  | EndTurnSaveOrDamageEffect;
 
 function spellTurnEndDamageRollHole(
   state: BattleState,
@@ -2143,6 +2154,14 @@ type ConditionEndTurnSaveEffect = ConditionActiveEffectEndingBy<"endTurnSave">;
 type ConditionCountedEndTurnSaveEffect =
   ConditionActiveEffectEndingBy<"countedEndTurnSave">;
 
+type EndTurnSaveOrDamageEffect = Extract<
+  BattleActiveEffect,
+  { readonly kind: "attackAndAbilityCheckRollModeEndTurnSave" }
+>;
+/** A roll mode the creature can end with a save at the end of its turn. */
+type D20RollModeEndTurnSaveEffect =
+  | AbilityD20TestRollModeEndTurnSaveEffect
+  | EndTurnSaveOrDamageEffect;
 type AbilityD20TestRollModeEndTurnSaveEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "abilityD20TestRollModeEndTurnSave" }
@@ -2469,25 +2488,37 @@ function saveGatedTurnConstraintBundleEndTurnSavingThrowOutcomeFor(
 
 function abilityD20TestRollModeEndTurnSaveEffects(
   combatant: BattleCreatureState | undefined,
-): readonly AbilityD20TestRollModeEndTurnSaveEffect[] {
+): readonly D20RollModeEndTurnSaveEffect[] {
   return activeEffectsMatching(
     combatant,
-    (effect): effect is AbilityD20TestRollModeEndTurnSaveEffect =>
-      effect.kind === "abilityD20TestRollModeEndTurnSave",
+    (effect): effect is D20RollModeEndTurnSaveEffect =>
+      effect.kind === "abilityD20TestRollModeEndTurnSave" ||
+      effect.kind === "attackAndAbilityCheckRollModeEndTurnSave",
+  );
+}
+
+function endTurnSaveOrDamageEffects(
+  combatant: BattleCreatureState | undefined,
+): readonly EndTurnSaveOrDamageEffect[] {
+  return activeEffectsMatching(
+    combatant,
+    (effect): effect is EndTurnSaveOrDamageEffect =>
+      effect.kind === "attackAndAbilityCheckRollModeEndTurnSave",
   );
 }
 
 function abilityD20TestRollModeEndTurnSavingThrowOutcomeHole(
   targetId: CombatantId,
-  effect: AbilityD20TestRollModeEndTurnSaveEffect,
+  effect: D20RollModeEndTurnSaveEffect,
   state?: BattleState,
 ): BattleAbilityD20TestRollModeEndTurnSavingThrowOutcomeHole {
+  const affectedAbility = "ability" in effect ? effect.ability : "every";
   const key = [
     "battle:ability-d20-test-end-turn-save",
     targetId,
     effect.sourceCombatantId,
     effect.sourceProcedureRef,
-    effect.ability,
+    affectedAbility,
   ]
     .map(String)
     .join(":");
@@ -2495,12 +2526,12 @@ function abilityD20TestRollModeEndTurnSavingThrowOutcomeHole(
     kind: "savingThrowOutcome",
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
-    label: `${effect.ability.toUpperCase()} D20 Test end-turn save`,
+    label: `${affectedAbility.toUpperCase()} D20 Test end-turn save`,
     abilityD20TestRollModeEndTurnSave: {
       targetId,
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
-      affectedAbility: effect.ability,
+      affectedAbility,
       save: effect.save,
     },
     ability: effect.save.ability,
@@ -2857,7 +2888,7 @@ function applyAbilityD20TestRollModeEndTurnSaveFills(
 function applyAbilityD20TestRollModeEndTurnSaveOccurrence(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
   actorId: CombatantId,
-  effect: AbilityD20TestRollModeEndTurnSaveEffect,
+  effect: D20RollModeEndTurnSaveEffect,
   fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
   return fill.value.outcomes[0]?.succeeded === true
@@ -2872,7 +2903,7 @@ function applyAbilityD20TestRollModeEndTurnSaveOccurrence(
 function removeAbilityD20TestRollModeEffectFromCombatants(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
   targetId: CombatantId,
-  expiringEffect: AbilityD20TestRollModeEndTurnSaveEffect,
+  expiringEffect: D20RollModeEndTurnSaveEffect,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
   return afterActiveEffectOccurrenceUpdate(
     updateCombatantWithActiveEffectOccurrence(
@@ -3622,11 +3653,13 @@ function applyEndTurnSpellDamageFills(
   round: RoundType,
   fills: EndTurnDamageFills,
 ): BattleState {
-  const effects = spellTurnEndDamageEffects(
-    state.combatants.get(actorId),
-    actorId,
-    round,
-  );
+  const actor = state.combatants.get(actorId);
+  // The saves of this turn's end have ended the effects they succeeded
+  // against, so each end-turn save effect left deals its damage again.
+  const effects: readonly SpellTurnEndDamageEffect[] = [
+    ...spellTurnEndDamageEffects(actor, actorId, round),
+    ...endTurnSaveOrDamageEffects(actor),
+  ];
   return effects.reduce((nextState, effect) => {
     const hole = spellTurnEndDamageRollHole(nextState, actorId, effect);
     const roll = spellTurnEndDamageRollFor(fills.spellTurnEndDamageRolls, hole);
@@ -5346,8 +5379,8 @@ type SeededEndTurnResolution = {
   readonly repeatSaves: readonly ConditionEndTurnSaveEffect[];
   readonly countedRepeatSaves: readonly ConditionCountedEndTurnSaveEffect[];
   readonly turnConstraintRepeatSaves: readonly SaveGatedTurnConstraintBundleEffect[];
-  readonly abilityD20RollModeRepeatSaves: readonly AbilityD20TestRollModeEndTurnSaveEffect[];
-  readonly damageEffects: readonly SpellTurnEndDamageEffect[];
+  readonly abilityD20RollModeRepeatSaves: readonly D20RollModeEndTurnSaveEffect[];
+  readonly damageEffects: readonly SpellTurnEndDamageOnceEffect[];
 };
 
 function seededSelfRestorationChoice(
@@ -5790,7 +5823,7 @@ type SeededOutgoingEffectOccurrence =
   | {
       readonly kind: "abilityD20RollModeRepeatSave";
       readonly occurrenceId: BattleHoleId;
-      readonly effect: AbilityD20TestRollModeEndTurnSaveEffect;
+      readonly effect: D20RollModeEndTurnSaveEffect;
     }
   | {
       readonly kind: "conditionTurnEndExpiry";
@@ -5800,7 +5833,7 @@ type SeededOutgoingEffectOccurrence =
   | {
       readonly kind: "spellTurnEndDamage";
       readonly occurrenceId: BattleHoleId;
-      readonly effect: SpellTurnEndDamageEffect;
+      readonly effect: SpellTurnEndDamageOnceEffect;
     };
 
 function seededOutgoingEffectOccurrenceId(
@@ -5921,20 +5954,25 @@ function resolveSeededOutgoingEffectOccurrence(
     Match.when(
       { kind: "abilityD20RollModeRepeatSave" },
       ({ effect, occurrenceId }) =>
-        resolveSeededOutgoingRepeatSave(
-          state,
+        resolveSeededOutgoingDamageAfterFailedSave(
+          resolveSeededOutgoingRepeatSave(
+            state,
+            turn,
+            effect.effectRef,
+            occurrenceId,
+            fills,
+            {
+              discover: abilityD20TestRollModeEndTurnSaveEffects,
+              hole: abilityD20TestRollModeEndTurnSavingThrowOutcomeHole,
+              apply: applyOrderedRepeatSaveCombatants(
+                applyAbilityD20TestRollModeEndTurnSaveOccurrence,
+              ),
+              validate: validateConditionEndTurnSavingThrowOutcome,
+            },
+          ),
           turn,
           effect.effectRef,
-          occurrenceId,
           fills,
-          {
-            discover: abilityD20TestRollModeEndTurnSaveEffects,
-            hole: abilityD20TestRollModeEndTurnSavingThrowOutcomeHole,
-            apply: applyOrderedRepeatSaveCombatants(
-              applyAbilityD20TestRollModeEndTurnSaveOccurrence,
-            ),
-            validate: validateConditionEndTurnSavingThrowOutcome,
-          },
         ),
     ),
     Match.whenOr(
@@ -6098,6 +6136,44 @@ function resolveSeededOutgoingDamage(
   );
 }
 
+/**
+ * An end-turn save effect still on the creature after its save was resolved
+ * failed it, so its damage comes next. Any other save has none to deal.
+ */
+function resolveSeededOutgoingDamageAfterFailedSave(
+  save: SeededOutgoingEffectStep,
+  turn: ParticipantTurn,
+  effectRef: BattleEffectExecutionRef,
+  fills: readonly BattleFill[],
+): SeededOutgoingEffectStep {
+  if (save.kind !== "resolved") return save;
+  const target = save.state.combatants.get(turn.actorId);
+  const effect = endTurnSaveOrDamageEffects(target).find(
+    (candidate) => candidate.effectRef === effectRef,
+  );
+  if (target === undefined || effect === undefined) return save;
+  const play = admitSeededOutgoingDamageRoll(
+    save.state,
+    turn.actorId,
+    effect,
+    fills,
+  );
+  const damage =
+    play.kind === "admitted"
+      ? settleSeededOutgoingDamage(
+          save.state,
+          turn,
+          target,
+          effect,
+          play.roll,
+          fills,
+        )
+      : play;
+  return damage.kind === "invalid"
+    ? damage
+    : { ...damage, accepted: [...save.accepted, ...damage.accepted] };
+}
+
 function admitSeededOutgoingDamageRoll(
   state: BattleState,
   actorId: CombatantId,
@@ -6168,15 +6244,17 @@ function settleSeededOutgoingDamage(
     damageDispositions: disposition.accepted,
     endTurnSaveGatedConditionWithRepeatDamageRepeatSaves: repeatSave.accepted,
   });
-  return resolveTimedOutgoingEffectExpiry(
-    settled,
-    { actorId, round },
-    {
-      holderId: actorId,
-      effectRefs: [effect.effectRef],
-    },
-    accepted,
-  );
+  return effect.kind === "spellTurnEndDamage"
+    ? resolveTimedOutgoingEffectExpiry(
+        settled,
+        { actorId, round },
+        {
+          holderId: actorId,
+          effectRefs: [effect.effectRef],
+        },
+        accepted,
+      )
+    : { kind: "resolved", state: settled, accepted };
 }
 
 function admitSeededOutgoingDamageRepeatSave(
@@ -6787,6 +6865,23 @@ function discoverOutgoingTurnRequests(
   };
 }
 
+// The damage rolls that this turn's failed end-turn saves call for.
+function failedEndTurnSaveDamageRequests(
+  state: BattleState,
+  actorId: CombatantId,
+  saves: readonly {
+    readonly request: { readonly effect: D20RollModeEndTurnSaveEffect };
+    readonly fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>;
+  }[],
+) {
+  return saves.flatMap(({ request: { effect }, fill }) =>
+    effect.kind === "attackAndAbilityCheckRollModeEndTurnSave" &&
+    fill.value.outcomes[0]?.succeeded === false
+      ? [{ effect, hole: spellTurnEndDamageRollHole(state, actorId, effect) }]
+      : [],
+  );
+}
+
 function resolveEndTurnCommandForParent(
   input: EndTurnResolutionInput,
   parent: ReplayParentContinuation,
@@ -6975,6 +7070,14 @@ function resolveEndTurnCommandForParent(
   );
   const abilityD20TestEndTurnSaves =
     abilityD20TestEndTurnSaveCollection.resolved.map(({ fill }) => fill);
+  const dueEndTurnDamageRequests = [
+    ...endTurnDamageRequests,
+    ...failedEndTurnSaveDamageRequests(
+      input.state,
+      actorId,
+      abilityD20TestEndTurnSaveCollection.resolved,
+    ),
+  ];
   const missingEndTurnSaveHoles = firstMissingEndTurnSaveHoleFrontier({
     hitPointBudgetConditionRepeat:
       hitPointBudgetConditionRepeatSaveCollection.missingHoles,
@@ -6995,7 +7098,7 @@ function resolveEndTurnCommandForParent(
     });
   }
   const endTurnDamageRollCollection = collectTurnBoundaryHoleFills(
-    endTurnDamageRequests,
+    dueEndTurnDamageRequests,
     (hole) => spellTurnEndDamageRollFor(input.fills, hole),
   );
   const endTurnDamageRolls = endTurnDamageRollCollection.resolved.map(
@@ -7020,7 +7123,7 @@ function resolveEndTurnCommandForParent(
     });
   }
   const turnBoundaryDamageHoleIds = new Set<BattleHoleId>(
-    endTurnDamageHoles.map((hole) => hole.holeId),
+    dueEndTurnDamageRequests.map(({ hole }) => hole.holeId),
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (

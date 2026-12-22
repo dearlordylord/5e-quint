@@ -175,6 +175,9 @@ function activeEffectContributions(
           effect.mode,
         );
       }
+      if (effect.kind === "attackAndAbilityCheckRollModeEndTurnSave") {
+        return contributionsWhen(true, "activeEffect", effect.mode);
+      }
       return effect.kind === "selfAttackRollAndAbilityCheckRollMode"
         ? contributionsWhen(
             !ongoingSpellEffectSuppressedByMagicSuppressionEmanation(state, {

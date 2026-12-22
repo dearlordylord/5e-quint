@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 232,
-    "covered": 216,
+    "total": 233,
+    "covered": 217,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 187,
+      "battle": 188,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 216,
+      "covered": 217,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8575,6 +8575,32 @@
         ".references/srd-5.2.1/spells.md#Insect Plague"
       ],
       "title": "Of the castings of one damage-area spell whose areas hold a creature at the same moment, only the most potent makes it save, or the most recent of equally potent castings, once per turn; the table's membership facts for every other casting are required, and different spells still each apply"
+    },
+    {
+      "id": "BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-end-turn-save-or-damage-again"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Phantasmal Killer",
+        ".references/srd-5.2.1/rules-glossary.md#Concentration",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's failed save gives its target Disadvantage on attack rolls and ability checks and, at the end of each of its turns, a save that deals the damage again on a failure and ends the spell on a success"
     }
   ],
   "battleHoleFrontier": [
@@ -12267,6 +12293,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
       "profileId": "unit-feature.spell-slot-feature-use-exchange"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN"],
+      "profileId": "spell.invocation-end-turn-save-or-damage-again"
     }
   ],
   "qntOwnerRoles": [
@@ -16854,6 +16884,18 @@
       "obligationIds": ["BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP"],
       "ownerPath": "packages/battle-runtime/battle-runtime-same-spell-area-overlap.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Models one casting on one target: the save against the cast, the save and damage at each end of the target's turn, how long the spell lasts, and which D20 Tests it hinders.",
+      "obligationIds": ["BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for slot-scaled dice, both outcomes of each save, the hindered D20 Tests, and the spell's end with Concentration or time.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18887,6 +18929,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
       "role": "semantic-core"
     },
     {
@@ -26209,6 +26261,31 @@
         "packages/shared-algebras/proofs/rule-core/same-spell-area-overlap.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26480,6 +26557,7 @@
     "spell.invocation-direct-condition-removal",
     "spell.invocation-dragons-breath-granted-action",
     "spell.invocation-dragons-breath-initial",
+    "spell.invocation-end-turn-save-or-damage-again",
     "spell.invocation-expeditious-retreat-dash",
     "spell.invocation-failed-save-hit-point-maximum-decrease",
     "spell.invocation-feather-fall-mitigation",

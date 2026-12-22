@@ -17063,7 +17063,7 @@
               "family": "activation",
               "phases": [
                 {
-                  "kind": "direct",
+                  "kind": "save_gate",
                   "attachment": {
                     "kind": "hole",
                     "holeId": "phantasmal_killer_target",
@@ -17075,9 +17075,62 @@
                     },
                     "label": "one creature you can see"
                   },
-                  "effects": [
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "damage",
+                        "damageType": "psychic",
+                        "amount": {
+                          "kind": "linear_per_level",
+                          "axis": "slot",
+                          "base": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "perLevel": {
+                            "dice": 1
+                          },
+                          "startingAtLevel": 4
+                        }
+                      },
+                      {
+                        "kind": "modify_roll_advantage",
+                        "mode": "disadvantage",
+                        "on": [
+                          "ability_check",
+                          "attack_roll"
+                        ]
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "half_damage"
+                  },
+                  "repeatSaves": [
                     {
-                      "kind": "none"
+                      "cadence": "end_of_target_turn",
+                      "onSuccess": "ends_on_target",
+                      "onFailAgain": {
+                        "kind": "damage",
+                        "damageType": "psychic",
+                        "amount": {
+                          "kind": "linear_per_level",
+                          "axis": "slot",
+                          "base": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "perLevel": {
+                            "dice": 1
+                          },
+                          "startingAtLevel": 4
+                        }
+                      }
                     }
                   ]
                 }
@@ -34899,6 +34952,78 @@
               "section": "spells.md#Minor Illusion"
             },
             "rulesExcerpt": "## Giant Insect\n#### Minor Illusion\n\n_Illusion Cantrip (Bard, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** S, M (a bit of fleece)\n**Duration:** 1 minute\n\nYou create a sound or an image of an object within range that lasts for the duration. See the descriptions below for the effects of each. The illusion ends if you cast this spell again.\n\nIf a creature takes a Study action to examine the sound or image, the creature can determine that it is an illusion with a successful Intelligence (Investigation) check against your spell save DC. If a creature discerns the illusion for what it is, the illusion becomes faint to the creature.\n\n_Sound._ If you create a sound, its volume can range from a whisper to a scream. It can be your voice, someone else's voice, a lion's roar, a beating of drums, or any other sound you choose. The sound continues unabated throughout the duration, or you can make discrete sounds at different times before the spell ends.\n\n_Image._ If you create an image of an object—such as a chair, muddy footprints, or a small chest—it must be no larger than a 5-foot Cube. The image can't create sound, light, smell, or any other sensory effect. Physical interaction with the image reveals it to be an illusion, since things can pass through it."
+          },
+          {
+            "id": "charm_monster",
+            "name": "Charm Monster",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "enchantment",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                },
+                "earlyEnd": [
+                  {
+                    "kind": "target_damaged_by_caster_or_ally"
+                  }
+                ]
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "charm_monster_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "choose_up_to",
+                        "count": {
+                          "kind": "linear",
+                          "base": 1,
+                          "perSlotAboveBase": 1,
+                          "baseLevel": 4
+                        }
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "apply_condition",
+                    "condition": "charmed"
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Charm Monster"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Charm Monster\n\n_Level 4 Enchantment (Bard, Druid, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** 1 hour\nOne creature you can see within range makes a Wisdom saving throw. It does so with Advantage if you or your allies are fighting it. On a failed save, the target has the Charmed condition until the spell ends or until you or your allies damage it. The Charmed creature is Friendly to you. When the spell ends, the target knows it was Charmed by you.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 4."
           },
           {
             "id": "charm_person",

@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 437,
-      "percent": "75.7%"
+      "numerator": 438,
+      "percent": "75.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 524,
-      "percent": "78.8%"
+      "numerator": 525,
+      "percent": "78.9%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 525
+      "value": 526
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 274,
@@ -143,28 +143,28 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 525,
-      "numerator": 525,
+      "denominator": 526,
+      "numerator": 526,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 203,
-      "numerator": 192,
+      "denominator": 204,
+      "numerator": 193,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 249,
-      "numerator": 224,
+      "denominator": 250,
+      "numerator": 225,
       "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 249,
-      "numerator": 247,
+      "denominator": 250,
+      "numerator": 248,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "91.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 438,
+      "denominator": 439,
       "numerator": 274,
-      "percent": "62.6%"
+      "percent": "62.4%"
     }
   },
   "profiles": [
@@ -3271,7 +3271,8 @@
         "SRDINV30C",
         "SRDINV60A",
         "SRDINV61",
-        "L19E-02-L5-SAVE-CONDITION-CONTROL"
+        "L19E-02-L5-SAVE-CONDITION-CONTROL",
+        "SPELLS-L4-CHARM-MONSTER"
       ],
       "title": "Spell invocation applies creature-type-scoped Charmed or attack-roll protection active effects",
       "verificationOwners": [
@@ -9513,18 +9514,45 @@
           "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-end-turn-save-or-damage-again",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits a save-gated damage spell with Concentration by shape: its failed-save composite adds Disadvantage on ability checks and attack rolls, and its one repeat save, at the end of the target's turn, ends the spell on a success and deals the same damage on a failure. The damage-again roll uses the casting's slot-scaled dice (ASSUMPTIONS A114). Only a failed save against the cast starts the active effect and the caster's Concentration.",
+      "taskRefs": [
+        "SPELLS-L4-PHANTASMAL-KILLER-QNT",
+        "SPELLS-L4-PHANTASMAL-KILLER"
+      ],
+      "title": "Spell invocation's failed save gives a creature Disadvantage on attack rolls and ability checks, and a save at the end of each of its turns that deals the damage again on a failure and ends the spell on a success",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 249,
-        "numerator": 224,
+        "denominator": 250,
+        "numerator": 225,
         "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 249,
-        "numerator": 247,
+        "denominator": 250,
+        "numerator": 248,
         "percent": "99.2%"
       }
     },
@@ -13878,6 +13906,22 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's failed save gives its target Disadvantage on attack rolls and ability checks and, at the end of each of its turns, a save that deals the damage again on a failure and ends the spell on a success"
+          }
+        ],
+        "profileId": "spell.invocation-end-turn-save-or-damage-again",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt"
         ]
       }
     ],
@@ -27121,6 +27165,30 @@
         "unit-feature.spell-slot-feature-use-exchange"
       ],
       "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Charm Monster from its Surface record through the save-gated condition procedure, offer creatures of any type with one more target for a level 5 slot, give a hostile target Advantage on the save, charm a Dragon for an hour without Concentration, and end the charm when the caster's ally damages it.",
+      "profileIds": [
+        "spell.creature-type-protection-and-charm"
+      ],
+      "taskId": "SPELLS-L4-CHARM-MONSTER"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model scales the casting's dice with the slot, halves the damage and ends the spell on a successful save against the cast, deals the new roll in full on a failed end-of-turn save, ends the spell on a successful one, with Concentration or after its rounds, and hinders attack rolls and ability checks but not saving throws.",
+      "profileIds": [
+        "spell.invocation-end-turn-save-or-damage-again"
+      ],
+      "taskId": "SPELLS-L4-PHANTASMAL-KILLER-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Phantasmal Killer from its Surface record, cast it at levels 4 and 6, run its end-of-turn save both ways, its damage against a concentrating target and one it drops to 0 Hit Points, its order with a Monk's Self-Restoration, and its end with Concentration or after a minute, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-end-turn-save-or-damage-again"
+      ],
+      "taskId": "SPELLS-L4-PHANTASMAL-KILLER"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27167,18 +27235,18 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 235,
-        "installedUnitDenominator": 235,
+        "executableUnitDenominator": 236,
+        "installedUnitDenominator": 236,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 57,
+        "profileFactDenominator": 220,
+        "profileSubsetSupportedUnits": 59,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 151,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 150,
         "supportedProfileUnits": 101,
-        "unsupportedOrOtherUnits": 77
+        "unsupportedOrOtherUnits": 76
       },
       {
         "executableUnitDenominator": 150,
@@ -44794,18 +44862,95 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future single-target fear-illusion Spell Effect plus repeating save/damage owner",
-          "reason": "A future owner must carry the target-specific illusion, initial and end-turn Wisdom saves, slot-scaled Psychic damage, failed-save Ability Check and attack-roll Disadvantage, successful-save cleanup, and repeated damage timing. It must consume existing roll-mode, damage, condition/effect lifecycle, and turn-boundary owners without dispatching on the spell name."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime end-turn save or damage owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active effect, the saves and the damage. Whether the caster sees the target within range remains a table-reported fact."
         },
-        "reason": "Phantasmal Killer is an authored SRD Surface Spell Definition installed in this corpus. It makes an initial Wisdom save, deals Psychic damage, applies Ability Check and attack-roll Disadvantage on failed saves, repeats end-turn Wisdom saves, repeats damage on failed repeat saves, and ends on successful saves. No promoted profile is claimed until a fear-illusion repeating-save owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime combining spell effects owner",
+              "reason": "That owner orders castings of area, modifier and condition spells. This spell's effects aren't among them yet, so each casting asks for its own save and deals its own damage."
+            },
+            "mechanic": "Castings by different casters on one creature: only the most potent applies (Combining Spell Effects)"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+              "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both."
+            },
+            "mechanic": "Dispel Magic ending the spell and Antimagic Field suppressing it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-runtime-presentation-exploration",
+              "owner": "runtime-detached table presentation owner",
+              "reason": "What the target sees has no rules effect beyond the mechanics the runtime owns, so the table describes it."
+            },
+            "mechanic": "The illusion of the target's deepest fears, visible only to it"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-end-turn-save-or-damage-again"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Phantasmal Killer admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Phantasmal Killer Unit on one creature within 120 feet",
+          "Wisdom save against the cast: a failure deals 4d10 Psychic damage plus 1d10 for each slot level above 4 and starts the spell on the target, a success deals half and the caster doesn't concentrate",
+          "Disadvantage on the target's attack rolls and ability checks, not its saving throws, while the spell lasts",
+          "a Wisdom save at the end of each of the target's turns: a failure deals a new roll of the casting's damage in full, a success ends the spell and the caster's Concentration (ASSUMPTIONS A114)",
+          "the spell ends with the caster's Concentration, or after 1 minute"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-PHANTASMAL-KILLER"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-end-turn-save-or-damage-again",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits a save-gated damage spell with Concentration by shape: its failed-save composite adds Disadvantage on ability checks and attack rolls, and its one repeat save, at the end of the target's turn, ends the spell on a success and deals the same damage on a failure. The damage-again roll uses the casting's slot-scaled dice (ASSUMPTIONS A114). Only a failed save against the cast starts the active effect and the caster's Concentration.",
+          "taskRefs": [
+            "SPELLS-L4-PHANTASMAL-KILLER-QNT",
+            "SPELLS-L4-PHANTASMAL-KILLER"
+          ],
+          "title": "Spell invocation's failed save gives a creature Disadvantage on attack rolls and ability checks, and a save at the end of each of its turns that deals the damage again on a failure and ends the spell on a success",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/phantasmal_killer.json",
       "unitId": "phantasmal_killer"
     },
@@ -45594,7 +45739,8 @@
             "SRDINV30C",
             "SRDINV60A",
             "SRDINV61",
-            "L19E-02-L5-SAVE-CONDITION-CONTROL"
+            "L19E-02-L5-SAVE-CONDITION-CONTROL",
+            "SPELLS-L4-CHARM-MONSTER"
           ],
           "title": "Spell invocation applies creature-type-scoped Charmed or attack-roll protection active effects",
           "verificationOwners": [
@@ -48876,7 +49022,8 @@
             "SRDINV30C",
             "SRDINV60A",
             "SRDINV61",
-            "L19E-02-L5-SAVE-CONDITION-CONTROL"
+            "L19E-02-L5-SAVE-CONDITION-CONTROL",
+            "SPELLS-L4-CHARM-MONSTER"
           ],
           "title": "Spell invocation applies creature-type-scoped Charmed or attack-roll protection active effects",
           "verificationOwners": [
@@ -54441,7 +54588,8 @@
             "SRDINV30C",
             "SRDINV60A",
             "SRDINV61",
-            "L19E-02-L5-SAVE-CONDITION-CONTROL"
+            "L19E-02-L5-SAVE-CONDITION-CONTROL",
+            "SPELLS-L4-CHARM-MONSTER"
           ],
           "title": "Spell invocation applies creature-type-scoped Charmed or attack-roll protection active effects",
           "verificationOwners": [
@@ -59962,6 +60110,105 @@
         "rawRequirementIds": [
           "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
         ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Charm Monster admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Charm Monster Unit on one creature of any type within 30 feet, and on one more for each slot level above 4",
+          "Wisdom save-gated battle-visible Charmed condition application and cleanup",
+          "hostile-target Wisdom save Advantage",
+          "1-hour spell-owned condition duration without Concentration",
+          "spell ends on a target the caster or one of the caster's allies damages"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-creature-charm-spells.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-CHARM-MONSTER"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.creature-type-protection-and-charm",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-creature-type-protection.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-state-execution.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-protection.ts"
+          ],
+          "sourceBoundary": "The runtime consumes authored creature-type filters and roll/condition protection mechanics from typed Surface spell shapes. It owns spell admission, resource spend, Concentration cleanup, attack-roll Disadvantage projection, Protection from Evil and Good condition/possession prevention, and relevant-effect save advantage where represented. Dispel Evil and Good's ongoing attack-roll protection is supported through the same mechanics-shaped owner; its Break Enchantment hostile-effect cleanup and Dismissal planar banishment are deferred to future generic hostile-effect ending and planar-exile owners.",
+          "taskRefs": [
+            "SRDINV30C",
+            "SRDINV60A",
+            "SRDINV61",
+            "L19E-02-L5-SAVE-CONDITION-CONTROL",
+            "SPELLS-L4-CHARM-MONSTER"
+          ],
+          "title": "Spell invocation applies creature-type-scoped Charmed or attack-roll protection active effects",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-calm-emotions-tests.qnt"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-target-list-tests.qnt"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-hypnotic-pattern-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-creature-charm-spells.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-protection-from-evil-and-good.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dispel-evil-and-good.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/charm_monster.json",
+      "unitId": "charm_monster"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "social-knowledge-effect",
+              "owner": "SRDINV41 social/knowledge owner",
+              "reason": "Friendly disposition, the Charmed condition's Social Advantage, social interaction adjudication, and target knowledge when the spell ends are social/knowledge facts outside promoted battle runtime state."
+            },
+            "followUpTaskId": "SRDINV41",
+            "mechanic": "Friendly disposition, the Charmed condition's Social Advantage, social interaction adjudication, and target knowledge when the spell ends remain runtime-detached social/knowledge state"
+          }
+        ],
+        "profileIds": [
+          "spell.creature-type-protection-and-charm"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
         "supportedMechanics": [
           "Humanoid creature-type target filter",
           "Wisdom save-gated battle-visible Charmed condition application and cleanup",
@@ -60003,7 +60250,8 @@
             "SRDINV30C",
             "SRDINV60A",
             "SRDINV61",
-            "L19E-02-L5-SAVE-CONDITION-CONTROL"
+            "L19E-02-L5-SAVE-CONDITION-CONTROL",
+            "SPELLS-L4-CHARM-MONSTER"
           ],
           "title": "Spell invocation applies creature-type-scoped Charmed or attack-roll protection active effects",
           "verificationOwners": [
@@ -62551,34 +62799,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/call_lightning.json",
       "unitId": "call_lightning"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future charm condition and attitude Spell Effect owner plus hostility/fighting witness owner",
-          "reason": "A future owner must carry target selection, Wisdom save roll-mode from caller-supplied fighting witnesses, Charmed condition ownership, Friendly attitude projection, damage-triggered cleanup from caster or allies, post-effect awareness, one-hour duration, and slot-scaled extra targets. It must consume creature/ally/hostility facts and condition lifecycle owners without dispatching on Charm Monster or duplicating relationship state."
-        },
-        "reason": "Charm Monster is an SRD level-4 Spell Definition whose local SRD text targets one or more visible creatures, grants save Advantage if the caster or allies are fighting the target, applies Charmed plus Friendly attitude on failed Wisdom saves, ends on caster/allied damage, and reveals the charm afterward. No promoted profile is claimed until a generic charm-attitude owner exists.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/charm_monster.json",
-      "unitId": "charm_monster"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

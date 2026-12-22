@@ -560,11 +560,14 @@ function turnConstraintBundlePhaseWitnesses(
       (effect) =>
         turnConstraintBundleFailedEffectAdmission(effect) !== undefined,
     );
+  // A repeat save that deals something on a failure (Phantasmal Killer's
+  // damage) isn't this bundle's: Slow's only ends the spell.
   const repeatSaveWitness =
     phase.repeatSaves?.some(
       (repeatSave) =>
         repeatSave.cadence === "end_of_target_turn" &&
-        repeatSave.onSuccess === "ends_on_target",
+        repeatSave.onSuccess === "ends_on_target" &&
+        repeatSave.onFailAgain === undefined,
     ) === true;
   return {
     cubeMultiTargetAttachment: turnConstraintBundleAttachmentSupported(

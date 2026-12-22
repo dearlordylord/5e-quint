@@ -1374,3 +1374,31 @@ reading.
 [Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).
+
+## A114: Phantasmal Killer's "Psychic damage again" is a new full roll of the casting's dice
+
+**Assumption:** When a target of Phantasmal Killer fails the save at the end of
+its turn, it takes the casting's damage from a new roll: 4d10 plus 1d10 for
+each slot level above 4, not halved and not the number rolled at the cast. The
+save the spell asks for as it is cast halves the damage on a success; a
+success at the end of a turn deals nothing and ends the spell. The damage is
+dealt after that save fails, so it comes at the end of the turn with the
+creature's other end-of-turn effects, and a creature that orders those (a Monk
+with Self-Restoration) orders the save and its damage as one effect. The
+Disadvantage covers attack rolls and ability checks of every ability, not
+saving throws.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Phantasmal Killer":
+"On a failed save, the target takes 4d10 Psychic damage and has Disadvantage
+on ability checks and attack rolls for the duration ... the target makes a
+Wisdom saving throw at the end of each of its turns. On a failed save, it
+takes the Psychic damage again. On a successful save, the spell ends." The
+rules don't say whether "the Psychic damage" is the dice or the number they
+came to.
+
+Two castings by different casters on one creature each ask for their save and
+deal their damage. "Combining Spell Effects" would let only the most potent
+apply; that isn't run for this spell yet.
+
+[Effect and end-of-turn save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
+[Admission](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts).

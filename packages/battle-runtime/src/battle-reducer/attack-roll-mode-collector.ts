@@ -806,6 +806,7 @@ function attackerEffectsGrantAttackRollMode(
     effects.some(
       (effect) =>
         (effect.kind === "nextAttackRollBySelf" ||
+          effect.kind === "attackAndAbilityCheckRollModeEndTurnSave" ||
           (effect.kind === "abilityD20TestRollModeEndTurnSave" &&
             attackUsesAbility(attack, effect.ability)) ||
           (effect.kind === "selfAttackRollAndAbilityCheckRollMode" &&

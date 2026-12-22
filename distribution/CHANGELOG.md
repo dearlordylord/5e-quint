@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Phantasmal Killer runs in battle, through `saveGatedDamage`. A failed Wisdom
+  save deals the Psychic damage and leaves the new active effect
+  `attackAndAbilityCheckRollModeEndTurnSave`: Disadvantage on attack rolls and
+  ability checks while the caster concentrates, up to 1 minute. At the end of
+  each of its turns the creature saves again (the `savingThrowOutcome` hole's
+  `abilityD20TestRollModeEndTurnSave`, whose `affectedAbility` is now an
+  ability or `"every"`). A success ends the spell; a failure asks for a new
+  `rolledDice` roll of the casting's dice (`spellTurnEndDamage`) and deals it
+  in full (ASSUMPTIONS A114). A successful save against the cast deals half
+  the damage and the caster doesn't concentrate.
+
+- Charm Monster joins the SRD unit catalog and runs in battle, through
+  `saveGatedCondition` as Charm Person does: any creature within 30 feet, one
+  more for each slot level above 4, Charmed for 1 hour or until the caster or
+  its allies damage it.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

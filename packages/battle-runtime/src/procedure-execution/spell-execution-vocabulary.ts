@@ -159,6 +159,16 @@ export type SpellFailedSavePostDamageRider =
       readonly expiresAt: "endOfTargetNextTurn";
     }
   | {
+      /**
+       * The creature's attack rolls and ability checks take the mode, and it
+       * repeats the save at the end of each of its turns, taking the spell's
+       * damage again on a failure.
+       */
+      readonly kind: "attackAndAbilityCheckRollModeEndTurnSave";
+      readonly mode: "disadvantage";
+      readonly durationTicks: ElapsedTimeTicks;
+    }
+  | {
       readonly kind: "forcedReactionMovement";
       readonly direction: "awayFromCaster";
       readonly route: "safest";

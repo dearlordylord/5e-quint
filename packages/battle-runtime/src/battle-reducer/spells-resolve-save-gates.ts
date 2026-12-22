@@ -1,6 +1,9 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
-import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
+import type {
+  HitPointMaximumDecrease,
+  SpellFailedSavePostDamageRider,
+} from "../procedure-execution/spell-execution-vocabulary.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import {
   admitSpellAreaOrigin,
@@ -1228,6 +1231,22 @@ export function resolveSaveGateDamageSpellRelease(input: {
   };
 }
 
+/**
+ * Whether the caster's own active effect times the spell. A rider that lasts
+ * with Concentration carries the spell's duration itself, on its target.
+ */
+function casterCarriesSpellDuration(
+  spellLasts: boolean,
+  riders: readonly SpellFailedSavePostDamageRider[],
+): boolean {
+  return (
+    spellLasts &&
+    !riders.some(
+      (rider) => rider.kind === "attackAndAbilityCheckRollModeEndTurnSave",
+    )
+  );
+}
+
 export function resolveSaveGateDamageSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -1519,14 +1538,18 @@ export function resolveSaveGateDamageSpellAct(input: {
     saveGatedDamageSpellRequiresConcentration && failedTargets.length > 0;
   const startFailedSaveConcentration =
     startsOrdinaryConcentration && shouldCreateDurationEffect;
-  const failedSaveConcentrationDuration = shouldCreateDurationEffect
+  const durationOnCaster = casterCarriesSpellDuration(
+    shouldCreateDurationEffect,
+    input.invocation.failedSavePostDamageRiders,
+  );
+  const failedSaveConcentrationDuration = durationOnCaster
     ? failedSaveConcentrationDurationEffect({
         actorId: input.actorId,
         invocation: input.invocation,
       })
     : null;
   /* v8 ignore start -- @preserve -- Save-gate admission validates Concentration up-to durations as supported TimeSpan values; when a failed target requires the effect, this null result is only a defensive guard for a future profile-contract drift. */
-  if (shouldCreateDurationEffect && failedSaveConcentrationDuration === null) {
+  if (durationOnCaster && failedSaveConcentrationDuration === null) {
     return invalidResult(
       input.input.state,
       "unsupportedSubject",

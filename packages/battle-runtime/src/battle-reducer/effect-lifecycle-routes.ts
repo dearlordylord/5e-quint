@@ -905,6 +905,7 @@ function isTurnBoundaryLifecycleEffect(effect: BattleActiveEffect): boolean {
   return (
     effect.kind === "spellTurnStartDamageAndSave" ||
     effect.kind === "spellTurnEndDamage" ||
+    effect.kind === "attackAndAbilityCheckRollModeEndTurnSave" ||
     (effect.kind === "condition" && effect.turnStartDamage !== null)
   );
 }

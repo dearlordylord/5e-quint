@@ -312,6 +312,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   ),
   abilityCheckRollMode: nonSpatialActiveEffectOccurrence,
   abilityD20TestRollModeEndTurnSave: nonSpatialActiveEffectOccurrence,
+  attackAndAbilityCheckRollModeEndTurnSave: nonSpatialActiveEffectOccurrence,
   bardicInspirationDie: nonSpatialActiveEffectOccurrence,
   perceptionGatedAttackRollDefense: nonSpatialActiveEffectOccurrence,
   compelledNextTurnBehavior: nonSpatialActiveEffectOccurrence,
