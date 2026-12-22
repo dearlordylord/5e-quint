@@ -25,11 +25,14 @@ import {
 
 const druidId = combatantId("druid:circle-land-spells");
 
-/** Spell ids the Druid can cast on its first turn in battle. */
+/** The Druid's prepared spells in battle, and the ones its first turn offers. */
 function landDruidBattleSpellIds(
   land: "temperate" | "tropical",
   level: 5 | 7,
-): ReadonlySet<string> {
+): {
+  readonly prepared: readonly string[];
+  readonly offered: ReadonlySet<string>;
+} {
   const draft = completeSupportedProgressionDraft({
     draftId: `draft:circle-land-spells-${land}-${level}`,
     unitLibrary,
@@ -62,12 +65,20 @@ function landDruidBattleSpellIds(
       ),
     ],
   });
-  return new Set(
+  const spellcasting =
+    session.context.characters.get(druidId)?.spellcastingPresentationSource;
+  if (spellcasting === undefined)
+    throw new Error("Expected Druid spellcasting.");
+  const offered = new Set(
     discoverBattleActs(session).flatMap((act) => {
       const spellId = battleActSpellPresentation(act)?.invocation.spellId;
       return spellId === undefined ? [] : [spellId];
     }),
   );
+  return {
+    prepared: spellcasting.preparedSpells.map(({ spell }) => spell.id),
+    offered,
+  };
 }
 
 // These circle spells had no installed Unit, so the Druid couldn't enter
@@ -95,11 +106,12 @@ test.each([
 ] as const)(
   "a $land Circle of the Land Druid $level enters battle without an act for $withoutProcedure",
   ({ land, level, castable, withoutProcedure }) => {
-    const spellIds = landDruidBattleSpellIds(land, level);
+    const { prepared, offered } = landDruidBattleSpellIds(land, level);
 
-    expect(spellIds).toContain(castable);
+    expect(offered).toContain(castable);
     for (const spellId of withoutProcedure) {
-      expect(spellIds).not.toContain(spellId);
+      expect(prepared).toContain(spellId);
+      expect(offered).not.toContain(spellId);
       const spell = unitLibrary.requireUnit(unitId(spellId));
       if (spell.kind !== "spell") throw new Error(`Expected ${spellId} spell.`);
       expect(spellBattleSupport(spell.mechanics)).toEqual({
