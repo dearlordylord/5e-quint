@@ -30,7 +30,7 @@ type StatBlockAttackHit = {
 
 /**
  * The target's saving throw, always after the attack's damage (ASSUMPTIONS
- * A117), or none when the attack calls for none or the target isn't affected.
+ * A118), or none when the attack calls for none or the target isn't affected.
  */
 export function statBlockAttackHitSaveEntry(
   hit: StatBlockAttackHit,

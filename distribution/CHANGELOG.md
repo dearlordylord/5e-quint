@@ -8,7 +8,7 @@
   Ghoul's Claw, which Paralyze a target that fails until the end of its next
   turn. The hit asks for the saving throw after its damage, and after a Reaction
   to that damage; an Undead target and one the damage killed make none
-  (ASSUMPTIONS A117). The `savingThrowOutcome` hole names the attack in
+  (ASSUMPTIONS A118). The `savingThrowOutcome` hole names the attack in
   `statBlockAttackHitSave`; with `elvesAreUnaffected` there, the table answers
   for an elf with an empty `outcomes`. Breaking: an authored attack's `onHit` can
   hold a `target_saving_throw`, a battle's attack option can carry a

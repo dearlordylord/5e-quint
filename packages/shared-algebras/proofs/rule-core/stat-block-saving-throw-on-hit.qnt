@@ -8,7 +8,7 @@
 //   of its next turn."
 // - monsters-A-Z.md, Ghast, Claw: "If the target is a non-Undead creature".
 // - rules-glossary.md, Dead.
-// - ASSUMPTIONS.md A117: the saving throw comes after the hit's damage, and
+// - ASSUMPTIONS.md A118: the saving throw comes after the hit's damage, and
 //   the table says who is an elf.
 module statBlockSavingThrowOnHit {
   type AttackOutcome = AttackMissed | AttackHit

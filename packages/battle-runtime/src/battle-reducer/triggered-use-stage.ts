@@ -66,7 +66,7 @@ import {
  * procedure, which makes the attack, with its own questions and Reaction
  * windows, and then resumes the run after it. A use can come after the damage
  * too: the saving throw a Stat Block attack's hit calls for (ASSUMPTIONS.md
- * A117).
+ * A118).
  *
  * A step of a use can trigger a Reaction ("Playing the Game", Reactions: "A
  * Reaction is an instant response to a trigger of some kind"): the creature it

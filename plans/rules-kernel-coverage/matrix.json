@@ -6086,7 +6086,7 @@
       "surfaceEvidence": [
         ".references/srd-5.2.1/monsters-A-Z.md#Ghast",
         ".references/srd-5.2.1/monsters-A-Z.md#Ghoul",
-        "ASSUMPTIONS.md#A117"
+        "ASSUMPTIONS.md#A118"
       ],
       "title": "A Stat Block attack whose hit calls for a saving throw asks for it after the hit's damage, from a target the effect affects and the damage didn't kill, and gives the condition to one that fails"
     },

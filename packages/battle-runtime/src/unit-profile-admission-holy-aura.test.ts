@@ -542,7 +542,7 @@ describe("Holy Aura's saving throw for a Fiend or Undead that hits a chosen crea
       ).toBe(true);
     });
 
-    test("the target's can't come before the damage (A117)", () => {
+    test("the target's can't come before the damage (A118)", () => {
       expect(
         clawAt([
           STAT_BLOCK_ATTACK_HIT_SAVE_LABEL,

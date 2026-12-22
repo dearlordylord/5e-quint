@@ -811,7 +811,7 @@ Breaker's extra attack is one of the things too: it always comes after the
 damage, with the uses ordered there, and a hit offering both asks for their
 order. An extra attack whose owner is dead by its turn is skipped; the
 creature it attacks is chosen when its turn comes. The saving throw a Stat
-Block attack's hit calls for always comes after the damage too (A117). Slow,
+Block attack's hit calls for always comes after the damage too (A118). Slow,
 whose trigger needs the damage dealt, comes after the whole set.
 
 **Rules basis / gap:** [Simultaneous Effects](.references/srd-5.2.1/rules-glossary.md#simultaneous-effects)
@@ -870,7 +870,7 @@ the next thing in the hit's order (A88). The damage is one such step: a
 Reaction to it (for example Hellish Rebuke) comes before the uses the order put
 after the damage and before Slow. A use is another: a creature failing the
 saving throw of Stunning Strike, Topple, Open Hand Technique or Punch and
-Grab's grapple, or one a Stat Block attack's hit calls for (A117), is the trigger
+Grab's grapple, or one a Stat Block attack's hit calls for (A118), is the trigger
 of a Reaction readied for a failed save, which comes before the next thing in the order, the damage too when the use was
 ordered before it. A Cunning Strike effect "occurs immediately after the
 attack's damage is dealt" (`.references/srd-5.2.1/classes.md`, "Cunning
@@ -1528,7 +1528,7 @@ to measure the line on.
 [Pushing and pulling](packages/battle-runtime/src/battle-reducer/stat-block-forced-movement.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt).
 
-## A117: When a Stat Block attack's hit calls for a saving throw, and who is an elf
+## A118: When a Stat Block attack's hit calls for a saving throw, and who is an elf
 
 **Assumption:** When an attack's hit says the target "is subjected to the
 following effect" and gives a saving throw (the Ghoul's Claw), the saving throw

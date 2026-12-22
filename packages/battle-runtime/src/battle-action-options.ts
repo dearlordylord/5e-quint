@@ -479,7 +479,7 @@ export type StatBlockAttackSavingThrowRider = {
   readonly unaffectedCreatureTypes?: NonNullable<
     StatBlockAttackSavingThrowEffect["unaffectedCreatureTypes"]
   >;
-  /** The table says who is an elf (ASSUMPTIONS A117). */
+  /** The table says who is an elf (ASSUMPTIONS A118). */
   readonly elvesAreUnaffected?: true;
   readonly onFailure: StatBlockAttackTimedConditionRider;
 };
