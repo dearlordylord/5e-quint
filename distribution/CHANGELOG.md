@@ -16,6 +16,8 @@
   `thrownWeapon`; a battle's attack selection for one carries
   `statBlockAttackType`, and its counted weapons are a `thrownWeapon` resource
   pool.
+- A readied attack made with the last piece of ammunition now deals its damage
+  on a hit, instead of being refused once the ammunition is spent.
 
 - A Stat Block attack whose printed bonus fits more than one ability now
   uses Strength in melee and Dexterity at range, or the spellcasting ability

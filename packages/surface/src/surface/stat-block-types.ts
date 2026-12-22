@@ -13,15 +13,15 @@ import type {
   SurfaceSkill,
   UnitId,
 } from "@dnd/shared/game-facts";
-import type {
-  AbilityScore,
-  DamageDieSize,
-  DamageType,
-  Integer,
-  NonNegativeInteger,
+import {
   PositiveInteger,
-  ReadonlyNonEmptyArray,
-  Size,
+  type AbilityScore,
+  type DamageDieSize,
+  type DamageType,
+  type Integer,
+  type NonNegativeInteger,
+  type ReadonlyNonEmptyArray,
+  type Size,
 } from "@dnd/shared/types";
 import {
   type SurfaceReactionTrigger,
@@ -303,6 +303,38 @@ export type StatBlockThrownWeapon =
       readonly kind: "returns";
       readonly to: (typeof STAT_BLOCK_THROWN_WEAPON_RETURNS)[number];
     };
+
+type StatBlockGearEntry = {
+  readonly item: string;
+  readonly quantity?: PositiveInteger;
+};
+
+/** The weapon an attack throws: its Gear entry with how many, or one that returns. */
+export type ResolvedStatBlockThrownWeapon =
+  | {
+      readonly kind: "gear";
+      readonly gearOrdinal: PositiveInteger;
+      readonly item: string;
+      readonly quantity: PositiveInteger;
+    }
+  | Extract<StatBlockThrownWeapon, { readonly kind: "returns" }>;
+
+/** Looks up a thrown weapon in the Stat Block's Gear. No quantity means one. */
+export function resolvedStatBlockThrownWeapon(
+  gear: readonly StatBlockGearEntry[] | undefined,
+  thrownWeapon: StatBlockThrownWeapon | undefined,
+): ResolvedStatBlockThrownWeapon | undefined {
+  if (thrownWeapon?.kind !== "gear") return thrownWeapon;
+  const entry = statBlockGearEntry(gear, thrownWeapon.gearOrdinal);
+  /* v8 ignore next -- @preserve -- StandaloneStatBlockSchema admits only thrown Gear that names one of its Gear entries */
+  if (entry === undefined) return undefined;
+  return {
+    kind: "gear",
+    gearOrdinal: thrownWeapon.gearOrdinal,
+    item: entry.item,
+    quantity: entry.quantity ?? PositiveInteger(1),
+  };
+}
 
 /**
  * A "Melee or Ranged Attack Roll": each use is a melee or a ranged attack. With

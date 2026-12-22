@@ -1,4 +1,7 @@
-import { statBlockGearEntry } from "@dnd/surface/surface/stat-block-types";
+import {
+  resolvedStatBlockThrownWeapon,
+  type StatBlockThrownWeapon,
+} from "@dnd/surface/surface/stat-block-types";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { Match } from "effect";
 
@@ -122,30 +125,17 @@ function procedureSummary(
   };
 }
 
-type StatBlockThrownWeapon = NonNullable<
-  Extract<
-    StatBlockAttack,
-    { readonly attackType: "melee_or_ranged" }
-  >["thrownWeapon"]
->;
-
 /** What a "Melee or Ranged" attack throws, with how many the Gear lists. */
 function thrownWeaponSummary(
   gear: StatBlockRecord["statBlock"]["gear"],
   thrownWeapon: StatBlockThrownWeapon | undefined,
 ) {
-  if (thrownWeapon === undefined) return {};
-  if (thrownWeapon.kind === "returns") return { thrownWeapon };
-  const entry = statBlockGearEntry(gear, thrownWeapon.gearOrdinal);
-  /* v8 ignore next -- @preserve -- StandaloneStatBlockSchema admits only thrown Gear that names one of its Gear entries */
-  if (entry === undefined) return {};
-  return {
-    thrownWeapon: {
-      kind: "gear" as const,
-      item: entry.item,
-      quantity: entry.quantity ?? 1,
-    },
-  };
+  const resolved = resolvedStatBlockThrownWeapon(gear, thrownWeapon);
+  if (resolved?.kind !== "gear") {
+    return resolved === undefined ? {} : { thrownWeapon: resolved };
+  }
+  const { kind, item, quantity } = resolved;
+  return { thrownWeapon: { kind, item, quantity } };
 }
 
 function attackSummary(

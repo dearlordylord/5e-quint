@@ -499,13 +499,11 @@ export function attackActionOptionForSubject(
     { readonly tag: "action"; readonly action: "attack" }
   >,
 ): BoundSupportedAttackActionOption | undefined {
-  const phase = state.subjectResolutionPhase;
-  const sameContinuation =
-    phase.kind === "subjectContinuation" &&
-    sameBattleSubject(phase.subject, subject);
-  const wasAlreadyFired = (attack: BoundSupportedAttackActionOption) =>
-    sameContinuation &&
-    acceptedAttackAmmunitionWasSpent(state, subject.actorId, attack);
+  const wasAlreadyFired = attackWasAlreadyFired(
+    state,
+    subject,
+    subject.actorId,
+  );
   return attackActionOptions(state, subject.actorId, wasAlreadyFired).find(
     (attack) =>
       boundAttackExecutionSelectionMatchesOption(subject, attack) &&
@@ -515,6 +513,37 @@ export function attackActionOptionForSubject(
           subject.actorId,
           attack,
         )),
+  );
+}
+
+/**
+ * Whether the subject being continued already spent what the attack uses up:
+ * the attack goes on to its damage, even with its last ammunition or weapon.
+ */
+function attackWasAlreadyFired(
+  state: BattleState,
+  subject: BattleSubject,
+  attackerId: CombatantId,
+): (attack: BoundSupportedAttackActionOption) => boolean {
+  const phase = state.subjectResolutionPhase;
+  const sameContinuation =
+    phase.kind === "subjectContinuation" &&
+    sameBattleSubject(phase.subject, subject);
+  return (attack) =>
+    sameContinuation &&
+    acceptedAttackAmmunitionWasSpent(state, attackerId, attack);
+}
+
+/** The reactor's attacks, with the one this reaction has already made. */
+export function attackActionOptionsForReaction(
+  state: BattleState,
+  subject: BattleSubject,
+  reactorId: CombatantId,
+): readonly BoundSupportedAttackActionOption[] {
+  return attackActionOptions(
+    state,
+    reactorId,
+    attackWasAlreadyFired(state, subject, reactorId),
   );
 }
 

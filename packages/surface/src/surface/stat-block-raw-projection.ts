@@ -85,7 +85,7 @@ import type {
 import {
   multiattackDispatchProcedureOrdinals,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
-  statBlockGearEntry,
+  resolvedStatBlockThrownWeapon,
 } from "./stat-block-types.ts";
 
 /**
@@ -845,17 +845,18 @@ const rawAttackAbilityCandidates = (
       attackBonus,
   );
 
-/**
- * The ability a Stat Block attack uses when its printed bonus fits two or more
- * abilities (ASSUMPTIONS.md A108): a melee attack, or a "Melee or Ranged" one, uses
- * Strength, else Dexterity; a ranged attack uses Dexterity, else the one fitting ability other than Strength (in
- * the SRD, always the spellcasting ability). Undefined when that picks none.
- */
 type AuthoredAttackType = Extract<
   ProcedureProjection,
   { readonly kind: "attack_roll" }
 >["attackType"];
 
+/**
+ * The ability a Stat Block attack uses when its printed bonus fits two or more
+ * abilities (ASSUMPTIONS.md A108): a melee attack, or a "Melee or Ranged" one,
+ * uses Strength, else Dexterity; a ranged attack uses Dexterity, else the one
+ * fitting ability other than Strength (in the SRD, always the spellcasting
+ * ability). Undefined when that picks none.
+ */
 const tiedAttackAbility = (
   attackType: AuthoredAttackType,
   candidates: readonly AttackAbility[],
@@ -5280,15 +5281,14 @@ const projectAuthoredThrownWeapon = (
   record: SrdStatBlockRecord,
   thrownWeapon: StatBlockThrownWeapon | undefined,
 ): { readonly thrownWeapon?: ThrownWeaponProjection } => {
-  if (thrownWeapon === undefined) return {};
-  if (thrownWeapon.kind === "returns") return { thrownWeapon };
-  const entry = statBlockGearEntry(
+  const resolved = resolvedStatBlockThrownWeapon(
     record.statBlock.gear,
-    thrownWeapon.gearOrdinal,
+    thrownWeapon,
   );
-  /* v8 ignore next -- @preserve -- StandaloneStatBlockSchema admits only thrown Gear that names one of its Gear entries */
-  if (entry === undefined) return {};
-  return { thrownWeapon: { kind: "gear", item: entry.item } };
+  if (resolved?.kind !== "gear") {
+    return resolved === undefined ? {} : { thrownWeapon: resolved };
+  }
+  return { thrownWeapon: { kind: "gear", item: resolved.item } };
 };
 
 const projectExecutableProcedure = (

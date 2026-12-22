@@ -23,14 +23,18 @@ import {
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   attackTargetFill,
+  battleFrontierInterruptDecisionForState,
   battleId,
   characterSeed,
   damageRollFillWithGroups,
   fighterId,
   goblinId,
+  interruptDecisionFill,
   movementFill,
+  readyTriggerDescriptionForTest,
   requireHole,
   requireResolved,
+  resolveBattleInterrupt,
   resolveBattleSubject,
   startBattleRight,
   startBattleSessionRight,
@@ -43,6 +47,7 @@ import {
   discoverBattleActs,
   initiativeScore,
   snapshotBattle,
+  type BattleFill,
   type BattleState,
   type BattleSubject,
 } from "./index.ts";
@@ -199,6 +204,9 @@ const withActionRestored = (before: BattleState, after: BattleState) => ({
   ...after,
   currentTurnResources: before.currentTurnResources,
 });
+
+const fighterHp = (state: BattleState) =>
+  Number(state.combatants.get(fighterId)?.hp);
 
 const thrownWeaponPools = (state: BattleState) => {
   const monster = state.combatants.get(goblinId);
@@ -378,6 +386,118 @@ describe("battle runtime: Stat Block Melee or Ranged attacks", () => {
     expect(offeredTypes(withActionRestored(state, thrown), "Spear")).toEqual(
       [],
     );
+  });
+
+  test("the last weapon thrown still deals its damage on a hit", () => {
+    const state = startBattleRight(monsterBattle("guard"));
+    const subject = attackSubject(state, "Spear", "ranged");
+    const { target, result } = attackAt(state, subject, movementFeet(20));
+    const roll = attackRollFill(requireHole(result, "attackRoll"), {
+      total: 25,
+      naturalD20: 15,
+    });
+    const hit = resolveBattleSubject({ state, subject, fills: [target, roll] });
+    if (hit.tag !== "needsHoles") throw new Error("Expected the damage roll.");
+    expect(thrownWeaponPools(hit.state)).toEqual(weaponsLeft(0, 1));
+
+    const damaged = requireResolved(
+      resolveBattleSubject({
+        state: hit.state,
+        subject,
+        fills: [
+          target,
+          roll,
+          damageRollFillWithGroups(requireHole(hit, "rolledDice"), [[3]]),
+        ],
+      }),
+    ).state;
+    expect(thrownWeaponPools(damaged)).toEqual(weaponsLeft(0, 1));
+    expect(fighterHp(damaged)).toBeLessThan(fighterHp(state));
+  });
+
+  test("a readied throw of the last weapon still deals its damage on a hit", () => {
+    const start = startBattleRight(monsterBattle("guard", 5));
+    const { selection } = attackNamed(start, "Spear", "ranged");
+    const state: BattleState = {
+      ...start,
+      readiedResponses: new Map(start.readiedResponses).set(goblinId, {
+        trigger: readyTriggerDescriptionForTest("the fighter moves"),
+        response: { kind: "attack", selection },
+        expiresAt: { kind: "startOfTurn", combatantId: goblinId },
+      }),
+    };
+    const triggered = resolveBattleSubject({
+      state,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: fighterId,
+        command: "reportReadyTrigger",
+        readiedActorId: goblinId,
+      },
+      fills: [],
+    });
+    if (triggered.tag !== "needsHoles") {
+      throw new Error("Expected the readied attack's trigger.");
+    }
+    const pending = battleFrontierInterruptDecisionForState(triggered.state);
+    if (pending === null) throw new Error("Expected the release decision.");
+    const subject = {
+      tag: "runtimeCommand",
+      actorId: fighterId,
+      command: "releaseReadiedAttack",
+      reactorId: goblinId,
+      targetId: fighterId,
+      procedureRef: selection.procedureRef,
+    } as const;
+    const released = (fills: readonly BattleFill[]) =>
+      resolveBattleInterrupt({
+        state: triggered.state,
+        fill: interruptDecisionFill(pending.decisionHole, {
+          kind: "resolve",
+          responderId: goblinId,
+          choice: {
+            kind: "releaseReadiedAttack",
+            targetId: fighterId,
+            procedureRef: selection.procedureRef,
+            fills,
+          },
+        }),
+      });
+    const target = attackTargetFill(
+      requireHole(released([]), "targetChoice"),
+      goblinId,
+      fighterId,
+      undefined,
+      [],
+      movementFeet(20),
+    );
+    const rolling = released([target]);
+    if (rolling.tag !== "needsHoles") throw new Error("Expected the roll.");
+    const roll = attackRollFill(requireHole(rolling, "attackRoll"), {
+      total: 25,
+      naturalD20: 15,
+    });
+    const hit = resolveBattleSubject({
+      state: rolling.state,
+      subject,
+      fills: [target, roll],
+    });
+    if (hit.tag !== "needsHoles") throw new Error("Expected the damage roll.");
+    expect(thrownWeaponPools(hit.state)).toEqual(weaponsLeft(0, 1));
+
+    const damaged = requireResolved(
+      resolveBattleSubject({
+        state: hit.state,
+        subject,
+        fills: [
+          target,
+          roll,
+          damageRollFillWithGroups(requireHole(hit, "rolledDice"), [[3]]),
+        ],
+      }),
+    ).state;
+    expect(thrownWeaponPools(damaged)).toEqual(weaponsLeft(0, 1));
+    expect(fighterHp(damaged)).toBeLessThan(fighterHp(state));
   });
 
   test.each([

@@ -23,7 +23,7 @@ import type {
 } from "@dnd/surface/surface/stat-block-types";
 import {
   multiattackDispatchProcedureOrdinals,
-  statBlockGearEntry,
+  resolvedStatBlockThrownWeapon,
 } from "@dnd/surface/surface/stat-block-types";
 
 import { supportedStatBlockTraitAttackRollModes } from "../statblock-action-execution-support.ts";
@@ -642,22 +642,14 @@ function thrownGear(
   source: StandaloneStatBlock,
   procedure: AuthoredAttackProcedure,
 ): { readonly thrownGear?: BattleStatBlockRuntimeThrownGear } {
-  if (
-    procedure.attackType !== "melee_or_ranged" ||
-    procedure.thrownWeapon?.kind !== "gear"
-  ) {
-    return {};
-  }
-  const { gearOrdinal } = procedure.thrownWeapon;
-  const entry = statBlockGearEntry(source.gear, gearOrdinal);
-  /* v8 ignore next -- @preserve -- StandaloneStatBlockSchema admits only thrown Gear that names one of its Gear entries */
-  if (entry === undefined) return {};
-  return {
-    thrownGear: {
-      gearOrdinal,
-      quantity: entry.quantity ?? PositiveInteger(1),
-    },
-  };
+  if (procedure.attackType !== "melee_or_ranged") return {};
+  const thrown = resolvedStatBlockThrownWeapon(
+    source.gear,
+    procedure.thrownWeapon,
+  );
+  if (thrown?.kind !== "gear") return {};
+  const { gearOrdinal, quantity } = thrown;
+  return { thrownGear: { gearOrdinal, quantity } };
 }
 
 function traitModes(source: StandaloneStatBlock): {
