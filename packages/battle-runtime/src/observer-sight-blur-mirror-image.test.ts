@@ -37,7 +37,6 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { senseFeature } from "./conjure-woodland-beings-caster-sight.test-support.ts";
 import type {
-  BattleFill,
   BattleRuntimeSession,
   BattleState,
   BattleSubject,
