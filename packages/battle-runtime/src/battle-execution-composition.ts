@@ -1,4 +1,5 @@
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
+import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -501,7 +502,9 @@ export function completeBattleResolution(
   result: BattleResolutionResult,
 ): BattleResolutionResult {
   if (result.tag !== "resolved") return result;
-  const state = stateAfterCompletedProcedure(result.state);
+  const state = stateAfterCompletedProcedure(
+    stateWithDueMeleeHitRetaliatoryDamage(result.state),
+  );
   return { ...result, state, snapshot: snapshotBattleFromState(state) };
 }
 

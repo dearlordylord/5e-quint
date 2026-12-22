@@ -164,11 +164,27 @@ export type SpellFailedSavePostDamageRider =
       readonly route: "safest";
       readonly distance: "asFarAsPossible";
       readonly cost: "targetReactionIfAvailable";
+    }
+  | {
+      // "another 5d4 Acid damage at the end of its next turn" (Vitriolic
+      // Sphere): damage the failed-save target takes when its next turn ends.
+      readonly kind: "targetTurnEndDamage";
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: DamageType;
+      };
     };
 
 export type SpellPostSaveAreaEffect =
   | {
       readonly kind: "areaObjectIgnition";
+    }
+  | {
+      // The area's ground is Difficult Terrain until the end of the caster's
+      // next turn (Ice Storm). The table owns the ground, so it prices moves
+      // across it as tableTerrain; battle keeps no area state for it.
+      readonly kind: "areaDifficultTerrain";
+      readonly until: "endOfCasterNextTurn";
     }
   | {
       readonly kind: "areaObjectDamage";
@@ -268,6 +284,12 @@ export type SaveGatedConditionSpellEffect =
   | SpellFailedSaveConditionEffect
   | SpellFailedSaveDropAndDashAwayEffect;
 
+/**
+ * What a spell's own text says about its saving throw for some targets:
+ * Advantage for a hostile target (Charm Person), Disadvantage for a creature
+ * type (Shatter's Constructs), or an automatic failure for a creature type
+ * (Blight's Plants).
+ */
 export type SpellSavingThrowRollModeRule =
   | {
       readonly kind: "hostileTarget";
@@ -276,13 +298,33 @@ export type SpellSavingThrowRollModeRule =
   | {
       readonly kind: "creatureType";
       readonly creatureType: CreatureType;
-      readonly mode: "disadvantage";
+      readonly mode: "disadvantage" | "automaticFailure";
     };
 
 export type SpellTargetListTargeting = {
   readonly kind: "targetList";
   readonly minTargets: 1;
   readonly maxTargets: number;
+};
+
+/** "Choose any number of creatures within range" (Beacon of Hope). */
+export type SpellAnyNumberOfTargetsTargeting = {
+  readonly kind: "targetList";
+  readonly minTargets: 1;
+  readonly maxTargets: "allLegalTargets";
+};
+
+/** What each target of the spell gets while the caster concentrates. */
+export type SavingThrowAdvantageAndMaximizedHealingEffectTemplates = {
+  readonly savingThrowAdvantage: BattleSpellActiveEffectTemplate<
+    Extract<BattleActiveEffect, { readonly kind: "savingThrowRollMode" }>
+  >;
+  readonly deathSavingThrowAdvantage: BattleSpellActiveEffectTemplate<
+    Extract<BattleActiveEffect, { readonly kind: "deathSavingThrowAdvantage" }>
+  >;
+  readonly maximizedHealing: BattleSpellActiveEffectTemplate<
+    Extract<BattleActiveEffect, { readonly kind: "hitPointRegainMaximized" }>
+  >;
 };
 
 export type CreatureTypeProtectionSpellTargeting =

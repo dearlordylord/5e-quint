@@ -196,6 +196,49 @@ describe("Battle area input guidance", () => {
     );
   });
 
+  it("pins the attacker's distance answer to the two creatures asked about", () => {
+    const meleeAttackerDistanceRequest = {
+      kind: "meleeAttackerDistance",
+      attackerId: actorId,
+      targetId: combatantId("synthetic-hit-creature"),
+    } as const;
+    const hole = {
+      kind: "targetSpatialFacts",
+      holeId: holeBase.holeId,
+      holeInstanceKey: holeBase.holeInstanceKey,
+      label: "Synthetic attacker distance",
+      requiresTableSpatialFact: true,
+      meleeAttackerDistanceRequest,
+    } satisfies BattleHole;
+    expect(
+      Result.isSuccess(Schema.decodeUnknownResult(BattleHoleSchema)(hole)),
+    ).toBe(true);
+    const [guidance] = battleInputGuidance(hole);
+    if (guidance === undefined)
+      throw new Error("Expected attacker distance guidance.");
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(guidance.fillSchema, "Attacker distance fill"),
+    );
+    const fact = { ...meleeAttackerDistanceRequest, distanceFeet: 5 };
+    const fill = {
+      kind: "targetSpatialFacts",
+      holeId: hole.holeId,
+      spatialFacts: [fact],
+    };
+    expect(validate(fill).valid).toBe(true);
+    expect(validate({ ...fill, spatialFacts: [] }).valid).toBe(false);
+    expect(validate({ ...fill, spatialFacts: [fact, fact] }).valid).toBe(false);
+    expect(
+      validate({
+        ...fill,
+        spatialFacts: [{ ...fact, attackerId: "another-actor" }],
+      }).valid,
+    ).toBe(false);
+    expect(guidance.instructions.join(" ")).toContain(
+      "matching meleeAttackerDistanceRequest",
+    );
+  });
+
   it("requires the requested visibility witness and excludes unrelated spatial families", () => {
     const targetSpatialFactRequest = {
       kind: "unitFeatureVisibleTargetWithinRange",

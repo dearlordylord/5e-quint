@@ -21,6 +21,52 @@ const installedByName = new Map(
 const decodeSrdStatBlockRecord = Schema.decodeUnknownSync(
   SrdStatBlockRecordSchema,
 );
+const authoredAttack = (statBlock: string, attack: string) => {
+  const procedure = installedByName
+    .get(statBlock)
+    ?.statBlock.actions?.flatMap((entry) =>
+      entry.kind === "executable" &&
+      entry.procedure.kind === "attack_roll" &&
+      entry.procedure.name === attack
+        ? [entry.procedure]
+        : [],
+    )[0];
+  if (procedure === undefined) {
+    throw new Error(`requires the executable ${statBlock} ${attack} fixture`);
+  }
+  return procedure;
+};
+const withAttackAbilities = (
+  statBlock: string,
+  abilities: Readonly<Record<string, string>>,
+  abilityScores: Readonly<Record<string, number>> = {},
+) => {
+  const record = installedByName.get(statBlock);
+  if (record === undefined)
+    throw new Error(`requires the ${statBlock} fixture`);
+  const changed = decodeSrdStatBlockRecord({
+    ...record,
+    statBlock: {
+      ...record.statBlock,
+      abilityScores: { ...record.statBlock.abilityScores, ...abilityScores },
+      actions: record.statBlock.actions?.map((entry) => {
+        const ability =
+          entry.kind === "executable" && entry.procedure.kind === "attack_roll"
+            ? abilities[entry.procedure.name]
+            : undefined;
+        return ability === undefined || entry.kind !== "executable"
+          ? entry
+          : {
+              ...entry,
+              procedure: { ...entry.procedure, attackAbility: ability },
+            };
+      }),
+    },
+  });
+  return INSTALLED.map((installed) =>
+    installed === record ? changed : installed,
+  );
+};
 const rawGoblinShortbow = (equipmentSource: string) => {
   const occurrence = OCCURRENCES.find(({ name }) => name === "Goblin Warrior");
   if (occurrence === undefined) {
@@ -52,89 +98,11 @@ describe("E–G independent RAW fidelity", () => {
     });
   });
 
-  test("rejects an authored ability outside the unresolved RAW candidates", () => {
-    const ghast = installedByName.get("Ghast");
-    const bite = ghast?.statBlock.actions?.find(
-      (entry) => entry.kind === "textOnly" && entry.name === "Bite",
-    );
-    if (ghast === undefined || bite?.kind !== "textOnly") {
-      throw new Error("E–G ambiguity probe requires the Ghast Bite fixture");
-    }
-    const ghastWithClaimedAbility = decodeSrdStatBlockRecord({
-      ...ghast,
-      statBlock: {
-        ...ghast.statBlock,
-        actions: ghast.statBlock.actions?.map((entry) =>
-          entry === bite
-            ? {
-                kind: "executable",
-                procedureOrdinal: entry.procedureOrdinal,
-                resourceRefs: entry.resourceRefs,
-                procedure: {
-                  kind: "attack_roll",
-                  name: "Bite",
-                  attackType: "melee",
-                  attackAbility: "int",
-                  attackBonus: { kind: "literal", value: 5 },
-                  reachFeet: 5,
-                  onHit: [
-                    {
-                      kind: "damage",
-                      damageType: "piercing",
-                      amount: {
-                        kind: "fixed",
-                        expr: { dice: 1, dieSize: 8, flat: 3 },
-                        static: 7,
-                      },
-                    },
-                    {
-                      kind: "damage",
-                      damageType: "necrotic",
-                      amount: {
-                        kind: "fixed",
-                        expr: { dice: 2, dieSize: 8 },
-                        static: 9,
-                      },
-                    },
-                  ],
-                },
-              }
-            : entry,
-        ),
-      },
-    });
+  test("projects tied RAW candidates and authors the ruled ability", () => {
+    const rawBite = projectRawStatBlocks(SOURCE, OCCURRENCES, EQUIPMENT_SOURCE)
+      .find((projection) => projection.name === "Ghast")
+      ?.procedures.find((procedure) => procedure.name === "Bite");
 
-    expect(() =>
-      projectAuthoredStatBlocks(
-        INSTALLED.map((record) =>
-          record === ghast ? ghastWithClaimedAbility : record,
-        ),
-        EQUIPMENT_SOURCE,
-      ),
-    ).toThrow(/unsupported-evidence.*int.*supported.*str, dex/);
-  });
-
-  test("retains ambiguous RAW candidates without executable admission", () => {
-    const ghast = installedByName.get("Ghast");
-    const authoredBite = ghast?.statBlock.actions?.find(
-      (entry) => entry.kind === "textOnly" && entry.name === "Bite",
-    );
-    const rawGhast = projectRawStatBlocks(
-      SOURCE,
-      OCCURRENCES,
-      EQUIPMENT_SOURCE,
-    ).find((projection) => projection.name === "Ghast");
-    const rawBite = rawGhast?.procedures.find(
-      (procedure) => procedure.name === "Bite",
-    );
-
-    expect(authoredBite).toMatchObject({
-      kind: "textOnly",
-      reason: "unsupported_action_shape",
-    });
-    expect(rawGhast?.textOnlyProcedures).not.toContainEqual(
-      expect.objectContaining({ section: "Actions", name: "Bite" }),
-    );
     expect(rawBite).toMatchObject({
       kind: "attack_roll",
       attackAbilityEvidence: {
@@ -142,6 +110,80 @@ describe("E–G independent RAW fidelity", () => {
         candidates: ["str", "dex"],
       },
     });
+    expect(authoredAttack("Ghast", "Bite").attackAbility).toBe("str");
+  });
+
+  test.each([
+    ["Harpy", "Claw", "str"],
+    ["Couatl", "Bite", "dex"],
+    ["Noble", "Rapier", "dex"],
+    ["Hobgoblin Warrior", "Longbow", "dex"],
+    ["Spirit Naga", "Necrotic Ray", "dex"],
+    ["Priest", "Radiant Flame", "wis"],
+    ["Djinni", "Storm Bolt", "cha"],
+  ] as const)(
+    "authors %s %s with the tied-ability ruling's %s",
+    (statBlock, attack, ability) => {
+      expect(authoredAttack(statBlock, attack).attackAbility).toBe(ability);
+    },
+  );
+
+  test("rejects a tied candidate the ruling doesn't pick", () => {
+    expect(() =>
+      projectAuthoredStatBlocks(
+        withAttackAbilities("Ghast", { Bite: "dex" }),
+        EQUIPMENT_SOURCE,
+      ),
+    ).toThrow(/"evidence":"dex","supported":"str"}/);
+    expect(() =>
+      projectAuthoredStatBlocks(
+        withAttackAbilities("Ghast", { Bite: "int" }),
+        EQUIPMENT_SOURCE,
+      ),
+    ).toThrow(/"evidence":"int","supported":"str"}/);
+  });
+
+  test("accepts any tied candidate where the ruling picks none", () => {
+    // Bite's +5 then fits only Intelligence and Wisdom: no Strength or Dexterity.
+    const mentalGhast = withAttackAbilities(
+      "Ghast",
+      { Bite: "wis" },
+      { str: 10, dex: 10, int: 16, wis: 16 },
+    );
+    // Hand Crossbow's +4 then fits Strength, Intelligence and Wisdom: no Dexterity
+    // and two abilities besides Strength.
+    const mentalSpy = withAttackAbilities(
+      "Spy",
+      { Shortsword: "str", "Hand Crossbow": "int" },
+      { str: 14, dex: 10, int: 14, wis: 14 },
+    );
+
+    expect(() =>
+      projectAuthoredStatBlocks(mentalGhast, EQUIPMENT_SOURCE),
+    ).not.toThrow();
+    expect(() =>
+      projectAuthoredStatBlocks(mentalSpy, EQUIPMENT_SOURCE),
+    ).not.toThrow();
+    expect(() =>
+      projectAuthoredStatBlocks(
+        withAttackAbilities(
+          "Ghast",
+          { Bite: "str" },
+          { str: 10, dex: 10, int: 16, wis: 16 },
+        ),
+        EQUIPMENT_SOURCE,
+      ),
+    ).toThrow(/"evidence":"str","supported":"int, wis"}/);
+    expect(() =>
+      projectAuthoredStatBlocks(
+        withAttackAbilities(
+          "Spy",
+          { Shortsword: "str", "Hand Crossbow": "cha" },
+          { str: 14, dex: 10, int: 14, wis: 14 },
+        ),
+        EQUIPMENT_SOURCE,
+      ),
+    ).toThrow(/"evidence":"cha","supported":"str, int, wis"}/);
   });
 
   test("rejects executable demotion and declared-resource mutations", () => {
