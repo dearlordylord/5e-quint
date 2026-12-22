@@ -88,6 +88,7 @@ describe("reconstructReplayContinuationFills", () => {
 
 describe("a recorded target that a ward moved", () => {
   const wardedId = combatantId("warded");
+  const wardCasterId = combatantId("ward-caster");
   const movedToId = combatantId("moved-to");
   const targetHoleId = holeId("replay-target");
   const target = (value: CombatantId, answeredHoleId = targetHoleId) =>
@@ -107,7 +108,7 @@ describe("a recorded target that a ward moved", () => {
     }) satisfies BattleFill;
   const outcomeHoleId = (warded: CombatantId) =>
     holeId(
-      `battle:targeting-save-interdiction:ward:ward-caster:${warded}:attacker:${targetHoleId}:attackRoll`,
+      `battle:targeting-save-interdiction:ward:${wardCasterId}:attacker:${warded}:${targetHoleId}:attackRoll`,
     );
   const moved = (from: CombatantId, to: CombatantId) =>
     ({
@@ -139,6 +140,12 @@ describe("a recorded target that a ward moved", () => {
       outcomes: [moved(wardedId, movedToId), moved(movedToId, other)],
     },
     {
+      name: "the original allocation, which also names the ward's caster",
+      recorded: allocation([wardCasterId, 1], [movedToId, 2]),
+      submitted: allocation([wardCasterId, 1], [wardedId, 2]),
+      outcomes: [moved(wardedId, movedToId)],
+    },
+    {
       name: "the original allocation, merged with the new target's",
       recorded: allocation([movedToId, 3]),
       submitted: allocation([wardedId, 2], [movedToId, 1]),
@@ -161,6 +168,12 @@ describe("a recorded target that a ward moved", () => {
       name: "a target the ward isn't on",
       recorded: target(movedToId),
       submitted: target(other),
+      outcomes: [moved(wardedId, movedToId)],
+    },
+    {
+      name: "the ward's caster",
+      recorded: target(movedToId),
+      submitted: target(wardCasterId),
       outcomes: [moved(wardedId, movedToId)],
     },
     {

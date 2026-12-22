@@ -153,23 +153,26 @@ export function targetFillMovedByWard(
   return false;
 }
 
-/** Null when the outcome moves none of these targets. */
+/**
+ * Null when the outcome moves none of these targets. An outcome fill names its
+ * ward only at the end of its hole id, which
+ * `targetingSaveInterdictionOutcomeHole` builds.
+ */
 function allocationsMovedByOutcome(
   allocations: readonly TargetAllocation[],
   { holeId: outcomeHoleId, value }: TargetingSaveInterdictionOutcomeFill,
   targetEventId: BattleHoleId,
 ): readonly TargetAllocation[] | null {
   if (value.saveSucceeded || value.outcome.kind !== "newTarget") return null;
+  const { replacementTargetKind, targetId: replacementId } = value.outcome;
   const warded = allocations.find(({ targetId }) =>
-    outcomeIsForWardedTarget(outcomeHoleId, targetId, targetEventId),
+    outcomeHoleId.endsWith(
+      `:${targetId}:${targetEventId}:${replacementTargetKind}`,
+    ),
   );
   return warded === undefined
     ? null
-    : allocationsWithMovedTarget(
-        allocations,
-        warded.targetId,
-        value.outcome.targetId,
-      );
+    : allocationsWithMovedTarget(allocations, warded.targetId, replacementId);
 }
 
 type TargetAllocation = {
@@ -209,23 +212,6 @@ function sameAllocations(
           allocation.targetId === targetId && allocation.count === count,
       ),
     )
-  );
-}
-
-/**
- * An outcome fill names its ward only in its hole id, which
- * `targetingSaveInterdictionOutcomeHole` builds. The creature that cast the
- * ward is in there too, so it passes for the warded one here.
- */
-function outcomeIsForWardedTarget(
-  outcomeHoleId: BattleHoleId,
-  targetId: CombatantId,
-  targetEventId: BattleHoleId,
-): boolean {
-  const targetEventAt = outcomeHoleId.lastIndexOf(`:${targetEventId}:`);
-  return (
-    targetEventAt !== -1 &&
-    outcomeHoleId.slice(0, targetEventAt).includes(`:${targetId}:`)
   );
 }
 
@@ -479,8 +465,8 @@ function targetingSaveInterdictionOutcomeHole(
     "targeting-save-interdiction",
     input.effect.sourceProcedureRef,
     input.effect.sourceCombatantId,
-    input.wardedCombatantId,
     input.triggeringCombatantId,
+    input.wardedCombatantId,
     input.triggeringTargetEventId,
     input.replacementTargetKind,
   ].join(":");

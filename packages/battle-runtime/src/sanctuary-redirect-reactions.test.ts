@@ -66,13 +66,19 @@ const watcherId = combatantId("sanctuary-redirect-watcher");
 
 const SACRED_FLAME = "sacred_flame";
 
+type Ward = {
+  readonly casterId: typeof wardedId | typeof replacementId;
+  readonly targetId: CombatantId;
+};
+const OWN_WARD: Ward = { casterId: wardedId, targetId: wardedId };
+
 /** The attacker's second turn, with the wards up. */
 function wardedBattle({
-  wards = [wardedId],
+  wards = [OWN_WARD],
   shield = true,
   watchedTrigger,
 }: {
-  readonly wards?: readonly (typeof wardedId | typeof replacementId)[];
+  readonly wards?: readonly Ward[];
   /** Whether the replacement has Shield. */
   readonly shield?: boolean;
   readonly watchedTrigger?: BattleReadiedSpellTrigger;
@@ -106,7 +112,8 @@ function wardedBattle({
   const pass = (state: BattleState, actorId: CombatantId) =>
     requireResolved(endTurn({ state, actorId })).state;
   const ward = (state: BattleState, actorId: CombatantId) => {
-    if (!wards.some((id) => id === actorId)) return state;
+    const cast = wards.find(({ casterId }) => casterId === actorId);
+    if (cast === undefined) return state;
     const { subject, initialHoles } = bonusSpellAct({
       session: battleRuntimeSessionForTest({ ...session, state }),
       spellId: "sanctuary",
@@ -119,7 +126,7 @@ function wardedBattle({
           spellTargetListFillForTest(
             requireHole(initialHoles, "spellTargetList"),
             actorId,
-            actorId,
+            cast.targetId,
           ),
         ],
       }),
@@ -159,11 +166,15 @@ type TargetHole = Extract<
   { readonly kind: "targetChoice" | "spellTargetAllocation" }
 >;
 
-function aim(hole: TargetHole, targetId: CombatantId) {
+/** `alsoAtReplacement` is how many of an allocation's parts go there first. */
+function aim(hole: TargetHole, targetId: CombatantId, alsoAtReplacement = 0) {
   if (hole.kind === "spellTargetAllocation") {
     return spellTargetAllocationFill(
       hole,
-      [{ targetId, count: hole.allocationCount }],
+      [
+        { targetId: replacementId, count: alsoAtReplacement },
+        { targetId, count: hole.allocationCount - alsoAtReplacement },
+      ].filter(({ count }) => count > 0),
       attackerId,
     );
   }
@@ -185,7 +196,10 @@ function aim(hole: TargetHole, targetId: CombatantId) {
  * Sanctuary asks. The replacement's own ward, if it has one, lets it through.
  * Each attack hits, and a save against the spell fails.
  */
-function redirected(damageDice: readonly (readonly number[])[]) {
+function redirected(
+  damageDice: readonly (readonly number[])[],
+  alsoAtReplacement: number,
+) {
   const dice = damageDice.values();
   let latestAim: TargetHole | undefined;
   return (asked: BattleHole): BattleFill =>
@@ -200,7 +214,7 @@ function redirected(damageDice: readonly (readonly number[])[]) {
         },
         spellTargetAllocation: (hole) => {
           latestAim = hole;
-          return aim(hole, wardedId);
+          return aim(hole, wardedId, alsoAtReplacement);
         },
         targetingSaveInterdictionOutcome: (hole) => {
           if (latestAim === undefined) throw new Error("Expected a target.");
@@ -272,15 +286,17 @@ function redirect({
   session,
   subject,
   damageDice,
+  alsoAtReplacement = 0,
 }: {
   readonly session: BattleRuntimeSession;
   readonly subject: (session: BattleRuntimeSession) => BattleSubject;
   readonly damageDice: readonly (readonly number[])[];
+  readonly alsoAtReplacement?: number;
 }) {
   const { state, ...finished } = castThroughReactions({
     session,
     subject: subject(session),
-    answer: redirected(damageDice),
+    answer: redirected(damageDice, alsoAtReplacement),
   });
   const damageTo = (id: CombatantId) =>
     Number(requireCombatant(session.state, id).hp) -
@@ -392,7 +408,12 @@ describe("an attack or spell that Sanctuary moves to a new target", () => {
   test("asks once for the save against a new target that has a ward too", () => {
     expect(
       redirect({
-        session: wardedBattle({ wards: [wardedId, replacementId] }),
+        session: wardedBattle({
+          wards: [
+            OWN_WARD,
+            { casterId: replacementId, targetId: replacementId },
+          ],
+        }),
         subject: spell(fireBoltUnitId),
         damageDice: [[2]],
       }),
@@ -400,6 +421,25 @@ describe("an attack or spell that Sanctuary moves to a new target", () => {
       outcome: "settled",
       windows: [replacementId],
       damage: { warded: 0, replacement: 2 },
+    });
+  });
+
+  test("moves only the warded creature's darts when Magic Missile is also aimed at the ward's caster", () => {
+    const session = wardedBattle({
+      wards: [{ casterId: replacementId, targetId: wardedId }],
+    });
+
+    expect(
+      redirect({
+        session,
+        subject: spell(magicMissileUnitId, 1),
+        damageDice: [[1, 1, 1]],
+        alsoAtReplacement: 1,
+      }),
+    ).toEqual({
+      outcome: "settled",
+      windows: [replacementId],
+      damage: { warded: 0, replacement: 6 },
     });
   });
 });
