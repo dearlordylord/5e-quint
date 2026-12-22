@@ -3,7 +3,14 @@
 // makes a weapon attack asks for that roll, once for each hit.
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-mirror-image-hit-interception
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, test } from "vitest";
+import {
+  ATTACK_ROLL_HOLE_ID,
+  FRENZY_DAMAGE_TYPE_HOLE_ID,
+} from "./battle-reducer/battle-runtime-protocol.ts";
+import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
+import { CUNNING_STRIKE_OPTION_HOLE_ID } from "./battle-reducer/domain-constants.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   attackRollFill,
@@ -21,6 +28,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { hordeBreakerWeaponAttack } from "./horde-breaker-weapon-mastery.test-support.ts";
 import type {
+  BattleFill,
   BattleHole,
   BattleState,
   BattleSubject,
@@ -296,8 +304,40 @@ test("a Horde Breaker hit on a duplicate doesn't set off Cleave", () => {
   expect(defender(after, skeletonId).duplicates).toBe(2);
   expect(
     defended(duplicateHit, unitFeatureDecisionFill(cleave, "use")),
-  ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+  ).toMatchObject({
+    tag: "invalid",
+    message: expect.stringContaining("redirects the hit to a duplicate"),
+  });
 });
+
+/** Answers that only a hit on the target itself asks for. */
+const TARGET_HIT_FILLS: readonly BattleFill[] = [
+  {
+    kind: "damageTypeChoice",
+    holeId: FRENZY_DAMAGE_TYPE_HOLE_ID,
+    value: "slashing",
+  },
+  {
+    kind: "cunningStrikeOption",
+    holeId: CUNNING_STRIKE_OPTION_HOLE_ID,
+    value: { kind: "decline" },
+  },
+  {
+    kind: "damageRelationshipDecisions",
+    holeId: holeId(`${ATTACK_ROLL_HOLE_ID}:relationships`),
+    answers: [
+      {
+        questionId: damageRelationshipQuestionId([
+          "targetDamagedByCasterOrAlly",
+          fighterId,
+          goblinId,
+          wizardId,
+        ]),
+        answer: true,
+      },
+    ],
+  },
+];
 
 describe.each([
   "opportunityAttack",
@@ -337,6 +377,22 @@ describe.each([
     expect(state.readiedResponses.has(fighterId)).toBe(false);
     expect(state.interruptStack).toEqual([]);
   });
+
+  test.each(TARGET_HIT_FILLS)(
+    "a hit on a duplicate takes no $kind fill",
+    (targetHitFill) => {
+      const { answer, duplicates } = throughDuplicateRoll();
+      expect(
+        answer(
+          damageRollFillWithGroups(duplicates, DUPLICATE_HIT),
+          targetHitFill,
+        ),
+      ).toMatchObject({
+        tag: "invalid",
+        message: expect.stringContaining("redirects the hit to a duplicate"),
+      });
+    },
+  );
 
   test("the hit goes on to its damage when no duplicate takes it", () => {
     const { answer, duplicates } = throughDuplicateRoll();

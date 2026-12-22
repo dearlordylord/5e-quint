@@ -167,8 +167,13 @@ export function attackTargetHitFillsArePresent(
       attackRollHoleId: ATTACK_ROLL_HOLE_ID,
       outcome: "attackHit",
     }),
+    fillSet.frenzyDamageTypeChoice !== undefined,
+    fillSet.cunningStrikeOption !== undefined,
     fillSet.damageRoll !== undefined,
     fillSet.damageDispositionFilled,
+    fillSet.damageRelationshipDecisions.unexpectedFillForAbsentEvent(
+      ATTACK_ROLL_HOLE_ID,
+    ) !== null,
     fillSet.spellDamageReductionRoll !== undefined,
     fillSet.sourceDamageRollPenaltyRolls.length > 0,
     [
