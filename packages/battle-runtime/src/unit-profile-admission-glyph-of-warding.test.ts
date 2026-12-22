@@ -175,6 +175,7 @@ import {
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { spellDamageRollAbilityModifierBindings } from "./character-execution-queries.ts";
 import {
+  ELEMENTAL_AFFINITY_CLASS_LEVELS,
   elementalAffinityUnitRef,
   syntheticElementalAffinityRecord,
 } from "./elemental-affinity.test-support.ts";
@@ -192,10 +193,6 @@ import {
 } from "./spell-attack-rider-modifier.test-support.ts";
 import { damageRollFillWithGroups } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
-import {
-  ELEMENTAL_AFFINITY_CLASS_LEVELS,
-  elementalAffinityUnitRef,
-} from "./elemental-affinity.test-support.ts";
 import {
   empoweredEvocationUnitRef,
   WIZARD_CLASS_LEVELS,
