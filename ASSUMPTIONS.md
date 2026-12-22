@@ -1417,3 +1417,46 @@ quantity, and the attuned one is the one in use.
 
 [Attunement](packages/character-creation-runtime/src/character-build-attunement.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/attunement-core.qnt).
+
+## A117: A magic item that sets an ability score lends it, and Hit Points follow
+
+**Assumption:** An Amulet of Health, Gauntlets of Ogre Power or a Headband of
+Intellect lends its wearer a score of 19 for as long as they wear it:
+
+- What a level gain or a prerequisite asks for (multiclassing, a feat, the
+  Constitution modifier recorded for each rolled level) reads the character's
+  own score. Everything else reads the score the item sets.
+- The Hit Point maximum changes with Constitution for every level the character
+  has. Putting the amulet on raises the maximum and heals nothing. Taking it
+  off lowers the maximum and brings current Hit Points down to it; a drain on
+  the maximum stays, and a creature whose maximum reaches 0 that way dies.
+- In a Wild Shape form, an item that the form wears sets the form's Strength or
+  Constitution too. That reaches D20 Tests and the attacks made with worn
+  weapons, but not the attack and damage bonuses printed in the form's Stat
+  Block. An item that merges with the form sets nothing, and the character
+  keeps the Hit Point maximum they had.
+
+The engine works out attack bonuses, spell save DCs, resource capacities and
+the Hit Point maximum when a battle begins. So it doesn't let such an item fall
+when its wearer assumes a form: it must merge or be worn. The spell save DC and
+spell attack bonus also stay as they were while a Headband of Intellect is
+merged.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Amulet of
+Health": "Your Constitution is 19 while you wear this amulet. It has no effect
+on you if your Constitution is 19 or higher without it." `rules-glossary.md`,
+"Hit Points": "You can't have more Hit Points than your Hit Point maximum".
+`playing-the-game.md`, "Hit Point Maximum of 0": "A creature dies if its Hit
+Point maximum reaches 0." `character-creation.md`, "Gaining a Level": "When
+your Constitution modifier increases by 1, your Hit Point maximum increases by
+1 for each level you have attained." The rules don't say what happens to current Hit
+Points when a maximum rises, or whether a prerequisite counts a borrowed score.
+`classes.md`, "Wild Shape": "Worn equipment functions as normal", and
+equipment "that merges with the form has no effect while you're in that form",
+but the character keeps their "Hit Points" and "Hit Point Dice"; the rules
+don't say how a merged amulet and the retained Hit Points fit together.
+
+[Worn items](packages/character-creation-runtime/src/character-build-worn-items.ts) ·
+[Hit Points](packages/character-sheet-runtime/src/attunement.ts) ·
+[Wild Shape equipment](packages/battle-runtime/src/battle-reducer/wild-shape-equipment.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/worn-item-core.qnt).

@@ -20,6 +20,7 @@ import {
   battleRuntimeSessionForTest,
 } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.druid-wild-shape-known-form
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-score
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WILD_SHAPE_FORM_LIFECYCLE
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-D20-STAT-PROJECTION druid_wild_shape
@@ -56,6 +57,7 @@ import {
   movementFeet,
   OwnedItemInstanceIdSchema,
   PositiveInteger,
+  abilityScore,
 } from "@dnd/shared/types";
 import type { SpellRecord, StatBlockRecord } from "@dnd/surface/surface/types";
 import {
@@ -1181,6 +1183,126 @@ test.each(["falls", "merges", "worn"] as const)(
       disposition === "falls"
         ? { armorClass: 10, ...noDefense }
         : { armorClass: 11, ...defense },
+    );
+  },
+);
+
+// RAW: .references/srd-5.2.1/magic-items.md, "Gauntlets of Ogre Power" ("Your
+// Strength is 19 while you wear these gauntlets") and "Headband of Intellect";
+// classes.md, Druid, Wild Shape, "Objects." The gauntlets can't fall: the
+// Druid's attack bonuses were worked out with them (ASSUMPTIONS.md A117).
+test.each(["merges", "worn"] as const)(
+  "worn items that set ability scores and %s with a Wild Shape form",
+  (disposition) => {
+    const settingScore = (
+      id: string,
+      ability: "str" | "int",
+      unattuned?: true,
+    ): WornItem => ({
+      instanceId: OwnedItemInstanceIdSchema.make(id),
+      unitId: parseSharedUnitId(`synthetic_${ability}_item`),
+      benefits: [
+        { kind: "abilityScoreFloor", ability, score: abilityScore(19) },
+      ],
+      ...(unattuned === undefined ? {} : { unattuned }),
+    });
+    const gauntlets = settingScore("gauntlets:one", "str");
+    const headband = settingScore("headband:one", "int");
+    const unattuned = settingScore("gauntlets:two", "str", true);
+    const quarterstaff = {
+      itemId: battleObjectId("main:weapon_quarterstaff"),
+      unitId: parseSharedUnitId("weapon_quarterstaff"),
+      grip: "one_handed",
+    } as const;
+    const initial = druidWildShapeBattle({
+      attack: weakTrueFormWeaponAttack("weapon_quarterstaff", "canonical"),
+      selectedLoadout: {
+        weapon: quarterstaff,
+        wornItems: [gauntlets, headband, unattuned],
+      },
+    });
+    const subject = wildShapeSubject(initial, {
+      action: "assumeForm",
+      formStatBlockId: ridingHorseId,
+    });
+    const requested = resolveDruidWildShape(initial, subject);
+    if (requested.tag !== "needsHoles")
+      throw new Error("Expected Wild Shape equipment choice.");
+    const hole = requireWildShapeEquipmentDispositionHole(
+      battleResolutionHolesForTest(requested),
+    );
+    const { scopeRef } = requireCharacter(initial, druidId).origin.execution;
+    const keptIds = [gauntlets, headband].map(({ instanceId }) =>
+      heldItemBattleObjectId(scopeRef, instanceId),
+    );
+    expect(hole.cannotFall).toEqual(
+      keptIds.map((objectId) => ({ kind: "ownedItem", objectId })),
+    );
+    const practicalToWear = {
+      disposition: "worn",
+      practicality: { kind: "practicalToWear" },
+    } as const;
+    const falls = {
+      disposition: "falls",
+      fallInActorSpace: {
+        kind: "actorSpace",
+        positionId: druidGroundPositionId,
+      },
+    } as const;
+    const notPracticalToWear = {
+      disposition: "worn",
+      practicality: { kind: "notPracticalToWear", fallback: falls },
+    } as const;
+    const assumeWith = (
+      kept:
+        | typeof falls
+        | typeof notPracticalToWear
+        | typeof practicalToWear
+        | { readonly disposition: "merges" },
+    ) =>
+      resolveDruidWildShape(initial, subject, [
+        wildShapeDispositionFill(
+          hole,
+          hole.candidates.map((item) => ({
+            item,
+            // The staff stays in hand, and the unattuned pair may fall.
+            ...(keptIds.includes(item.objectId)
+              ? kept
+              : item.objectId === quarterstaff.itemId
+                ? practicalToWear
+                : falls),
+          })),
+        ),
+      ]);
+    for (const refused of [falls, notPracticalToWear])
+      expect(assumeWith(refused)).toMatchObject({
+        tag: "invalid",
+        message: expect.stringContaining(
+          "can't drop a worn item that sets an ability score",
+        ),
+      });
+
+    const { state } = requireResolved(
+      assumeWith(
+        disposition === "worn" ? practicalToWear : { disposition: "merges" },
+      ),
+    );
+    const druid = requireCharacter(state, druidId);
+    const ownIntelligence = druid.origin.d20Statistics.abilityScores.int;
+    expect(ownIntelligence).toBeLessThan(19);
+    const { str, int, weaponAttackBonus } = {
+      str: combatantD20AbilityScore(state, druid, "str"),
+      int: combatantD20AbilityScore(state, druid, "int"),
+      weaponAttackBonus: attackActionOptionsForActor(state, druidId).flatMap(
+        (attack) =>
+          attack.kind === "weapon" ? [Number(attack.attackBonus)] : [],
+      )[0],
+    };
+    // The horse's Strength is 16. The Druid's Proficiency Bonus is 2.
+    expect({ str, int, weaponAttackBonus }).toEqual(
+      disposition === "worn"
+        ? { str: 19, int: 19, weaponAttackBonus: 2 + 4 }
+        : { str: 16, int: ownIntelligence, weaponAttackBonus: 2 + 3 },
     );
   },
 );

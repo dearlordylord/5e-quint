@@ -4,6 +4,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
+  characterBuildAbilityScoresInEffect,
   characterBuildFeatureUnitIds,
   characterBuildWornItemIssueMessage,
   characterBuildWornItems,
@@ -365,7 +366,12 @@ export function empoweredEvocationDamageRollModifier(input: {
     damageRollAbility: mechanics.ability,
     damageRollCount: mechanics.damageRollCount,
     damageRollModifier: abilityModifier(
-      abilityScoreToMod(input.sheet.build.abilityScores[mechanics.ability]),
+      abilityScoreToMod(
+        characterBuildAbilityScoresInEffect(
+          input.sheet.build,
+          input.unitLibrary,
+        )[mechanics.ability],
+      ),
     ) as AbilityModifier,
   });
 }

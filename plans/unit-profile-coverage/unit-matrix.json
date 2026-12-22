@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 576,
-      "numerator": 449,
-      "percent": "78%"
+      "numerator": 452,
+      "percent": "78.5%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 664,
-      "numerator": 536,
-      "percent": "80.7%"
+      "numerator": 539,
+      "percent": "81.2%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 537
+      "value": 540
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 286,
+      "denominator": 289,
       "numerator": 261,
-      "percent": "91.3%"
+      "percent": "90.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 537,
-      "numerator": 537,
+      "denominator": 540,
+      "numerator": 540,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 212,
-      "numerator": 207,
-      "percent": "97.6%"
+      "denominator": 213,
+      "numerator": 208,
+      "percent": "97.7%"
     },
     "qntProofCoverage": {
-      "denominator": 212,
-      "numerator": 201,
+      "denominator": 213,
+      "numerator": 202,
       "percent": "94.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 258,
-      "numerator": 233,
+      "denominator": 259,
+      "numerator": 234,
       "percent": "90.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 258,
-      "numerator": 256,
+      "denominator": 259,
+      "numerator": 257,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 272,
-      "numerator": 225,
-      "percent": "82.7%"
+      "denominator": 275,
+      "numerator": 228,
+      "percent": "82.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 212,
-      "numerator": 207,
-      "percent": "97.6%"
+      "denominator": 213,
+      "numerator": 208,
+      "percent": "97.7%"
     },
     "runtimeParityCoverage": {
-      "denominator": 212,
-      "numerator": 207,
-      "percent": "97.6%"
+      "denominator": 213,
+      "numerator": 208,
+      "percent": "97.7%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 243,
+      "denominator": 246,
       "numerator": 212,
-      "percent": "87.2%"
+      "percent": "86.2%"
     },
     "supportedProfileCoverage": {
-      "denominator": 450,
-      "numerator": 286,
-      "percent": "63.6%"
+      "denominator": 453,
+      "numerator": 289,
+      "percent": "63.8%"
     }
   },
   "profiles": [
@@ -9836,18 +9836,62 @@
           "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
         }
       ]
+    },
+    {
+      "id": "magic-item.worn-ability-score",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/worn-item-algebra.ts",
+        "packages/character-creation-runtime/src/character-build-worn-items.ts",
+        "packages/character-sheet-runtime/src/attunement.ts",
+        "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+      ],
+      "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that sets an ability score to a number unless it is that high already. The build keeps the character's own scores, which level gains and prerequisites read; while the item is worn and attuned, everything else reads the score it sets. The Hit Point maximum follows Constitution: current Hit Points come down to a lower maximum and don't rise with a higher one. Attack bonuses, spell save DCs, resource capacities and the Hit Point maximum are worked out when a battle begins, so in Wild Shape the item is worn or merges and can't fall. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-WORN-ITEM-ABILITY-SCORES"
+      ],
+      "title": "A worn magic item sets one of its wearer's ability scores",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/worn-ability-score.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 258,
-        "numerator": 233,
+        "denominator": 259,
+        "numerator": 234,
         "percent": "90.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 258,
-        "numerator": 256,
+        "denominator": 259,
+        "numerator": 257,
         "percent": "99.2%"
       }
     },
@@ -14296,7 +14340,7 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-armor-class-bonus",
@@ -14312,7 +14356,7 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-saving-throw-bonus",
@@ -14328,7 +14372,7 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-damage-defense",
@@ -14344,10 +14388,26 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-condition-immunity",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+          }
+        ],
+        "profileId": "magic-item.worn-ability-score",
         "profileKind": "persistent-effect",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
@@ -14361,9 +14421,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 272,
-          "numerator": 225,
-          "percent": "82.7%"
+          "denominator": 275,
+          "numerator": 228,
+          "percent": "82.9%"
         }
       },
       "units": [
@@ -18183,6 +18243,28 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-ability-score",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_amulet_of_health"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
                   "runtime": "battle",
                   "status": "covered",
@@ -18208,7 +18290,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-armor-class-bonus",
@@ -18230,7 +18312,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-damage-defense",
@@ -18252,7 +18334,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-armor-class-bonus",
@@ -18268,7 +18350,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-saving-throw-bonus",
@@ -18279,6 +18361,50 @@
             }
           ],
           "unitId": "magic_item_cloak_of_protection"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-ability-score",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_gauntlets_of_ogre_power"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-ability-score",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_headband_of_intellect"
         },
         {
           "joinStatus": "covered",
@@ -18312,7 +18438,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-damage-defense",
@@ -18328,7 +18454,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-condition-immunity",
@@ -18350,7 +18476,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-armor-class-bonus",
@@ -18366,7 +18492,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-saving-throw-bonus",
@@ -18388,7 +18514,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, the damage and conditions it defends against, and the ability score it sets, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-damage-defense",
@@ -22098,7 +22224,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 34,
+    "rowCount": 37,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -22312,6 +22438,23 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_amulet_of_health.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-ability-score"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_amulet_of_health"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_bracers_of_defense.json",
         "support": {
           "profileIds": [
@@ -22355,6 +22498,40 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_cloak_of_protection"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_gauntlets_of_ogre_power.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-ability-score"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_gauntlets_of_ogre_power"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_headband_of_intellect.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-ability-score"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_headband_of_intellect"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -28207,6 +28384,22 @@
         "magic-item.worn-condition-immunity"
       ],
       "taskId": "GH648-WORN-ITEM-DEFENSES"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Worn item rule-core examples cover a score the item raises, one that is 19 or higher already, an unattuned wearer, an item merged with a form or on the ground, and current Hit Points under a higher and a lower maximum.",
+      "profileIds": [
+        "magic-item.worn-ability-score"
+      ],
+      "taskId": "GH648-WORN-ITEM-ABILITY-SCORES"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published record reaching the Character Sheet and Battle through a character's owned item, the Hit Point maximum when the amulet is put on, taken off or no longer attuned, with and without a drained maximum, Hit Point Dice, Armor Class formulas, unarmed strikes and spell save DCs, D20 Tests, Wild Shape equipment that merges or is worn, and settlement back to the Character Sheet.",
+      "profileIds": [
+        "magic-item.worn-ability-score"
+      ],
+      "taskId": "GH648-WORN-ITEM-ABILITY-SCORES"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -63784,6 +63977,210 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "magic-item.worn-ability-score"
+        ],
+        "supportedMechanics": [
+          "Worn by its attuned owner, the amulet sets their Constitution to 19 unless it is 19 or higher without it."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-ability-score",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/character-sheet-runtime/src/attunement.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that sets an ability score to a number unless it is that high already. The build keeps the character's own scores, which level gains and prerequisites read; while the item is worn and attuned, everything else reads the score it sets. The Hit Point maximum follows Constitution: current Hit Points come down to a lower maximum and don't rise with a higher one. Attack bonuses, spell save DCs, resource capacities and the Hit Point maximum are worked out when a battle begins, so in Wild Shape the item is worn or merges and can't fall. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-ABILITY-SCORES"
+          ],
+          "title": "A worn magic item sets one of its wearer's ability scores",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/worn-ability-score.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_amulet_of_health.json",
+      "unitId": "magic_item_amulet_of_health"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.worn-ability-score"
+        ],
+        "supportedMechanics": [
+          "Worn by their attuned owner, the gauntlets set their Strength to 19 unless it is 19 or higher without them."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-ability-score",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/character-sheet-runtime/src/attunement.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that sets an ability score to a number unless it is that high already. The build keeps the character's own scores, which level gains and prerequisites read; while the item is worn and attuned, everything else reads the score it sets. The Hit Point maximum follows Constitution: current Hit Points come down to a lower maximum and don't rise with a higher one. Attack bonuses, spell save DCs, resource capacities and the Hit Point maximum are worked out when a battle begins, so in Wild Shape the item is worn or merges and can't fall. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-ABILITY-SCORES"
+          ],
+          "title": "A worn magic item sets one of its wearer's ability scores",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/worn-ability-score.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_gauntlets_of_ogre_power.json",
+      "unitId": "magic_item_gauntlets_of_ogre_power"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.worn-ability-score"
+        ],
+        "supportedMechanics": [
+          "Worn by its attuned owner, the headband sets their Intelligence to 19 unless it is 19 or higher without it."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-ability-score",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/character-sheet-runtime/src/attunement.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that sets an ability score to a number unless it is that high already. The build keeps the character's own scores, which level gains and prerequisites read; while the item is worn and attuned, everything else reads the score it sets. The Hit Point maximum follows Constitution: current Hit Points come down to a lower maximum and don't rise with a higher one. Attack bonuses, spell save DCs, resource capacities and the Hit Point maximum are worked out when a battle begins, so in Wild Shape the item is worn or merges and can't fall. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-ABILITY-SCORES"
+          ],
+          "title": "A worn magic item sets one of its wearer's ability scores",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/worn-ability-score.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-druid-wild-shape.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_headband_of_intellect.json",
+      "unitId": "magic_item_headband_of_intellect"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
@@ -65221,24 +65618,6 @@
       "executableMechanics": true,
       "kind": "magic_item",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_amulet_of_health.json",
-      "unitId": "magic_item_amulet_of_health"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_bag_of_holding.json",
       "unitId": "magic_item_bag_of_holding"
     },
@@ -65419,24 +65798,6 @@
       "executableMechanics": true,
       "kind": "magic_item",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_gauntlets_of_ogre_power.json",
-      "unitId": "magic_item_gauntlets_of_ogre_power"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_gem_of_seeing.json",
       "unitId": "magic_item_gem_of_seeing"
     },
@@ -65475,24 +65836,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_hat_of_disguise.json",
       "unitId": "magic_item_hat_of_disguise"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_headband_of_intellect.json",
-      "unitId": "magic_item_headband_of_intellect"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

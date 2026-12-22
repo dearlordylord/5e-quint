@@ -3,13 +3,17 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-saving-throw-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-score
 import {
   WORN_ITEM_BONUSES,
   WORN_ITEM_IMMUNE_CONDITIONS,
+  abilityScoresWithWornItems,
   type WornItem,
   type WornItemBenefit,
 } from "@dnd/shared-algebras/worn-item-algebra";
 import {
+  ABILITIES,
+  AbilityScore,
   DAMAGE_TYPES,
   type DamageType,
   type ReadonlyNonEmptyArray,
@@ -21,7 +25,9 @@ import { itemInstanceLacksAttunement } from "./character-build-attunement.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
   nonEmptyReadonlyArray,
+  type CharacterBuildAbilityScores,
   type CharacterBuildOwnedItemInstance,
+  type CharacterBuildProjection,
   type NonEmptyReadonlyArray,
   type UnitCatalog,
 } from "./types.ts";
@@ -84,6 +90,12 @@ const WornSpellDamageImmunityGrantSchema = Schema.Struct({
   spellId: Schema.Literal(NEGATED_DAMAGE_SPELL_ID),
   scope: Schema.Literal("damage_only"),
 });
+const WornAbilityScoreGrantSchema = Schema.Struct({
+  kind: Schema.Literal("set_ability_score"),
+  ability: Schema.Literals(ABILITIES),
+  value: AbilityScore,
+  mode: Schema.Literal("floor"),
+});
 const WornItemMechanicsSchema = Schema.Union([
   Schema.Struct({
     family: Schema.Literal("passive"),
@@ -96,6 +108,7 @@ const WornItemMechanicsSchema = Schema.Union([
         WornDamageImmunityGrantSchema,
         WornConditionImmunityGrantSchema,
         WornSpellDamageImmunityGrantSchema,
+        WornAbilityScoreGrantSchema,
       ]),
     ),
   }),
@@ -181,6 +194,11 @@ export function wornItemDefinitionBenefits(
       Match.when({ kind: "negate_named_effect" }, () => ({
         kind: "repeatedDamageAllocationImmunity" as const,
       })),
+      Match.when({ kind: "set_ability_score" }, ({ ability, value }) => ({
+        kind: "abilityScoreFloor" as const,
+        ability,
+        score: value,
+      })),
       Match.exhaustive,
     );
   const [first, ...rest] = mechanics.grants;
@@ -239,6 +257,26 @@ export function characterBuildWornItems(input: {
   }
   const failures = nonEmptyReadonlyArray(issues);
   return failures === undefined ? Result.succeed(worn) : Result.fail(failures);
+}
+
+/**
+ * The character's ability scores while they wear their magic items. The build
+ * keeps their own, which hold again once an item is off. Whatever uses a score
+ * or its modifier in play reads this; what a level gain asks for reads the
+ * build's own (ASSUMPTIONS.md A117). A build whose worn items are refused gets
+ * nothing from them.
+ */
+export function characterBuildAbilityScoresInEffect(
+  build: Pick<CharacterBuildProjection, "abilityScores" | "equipment">,
+  unitLibrary: UnitCatalog,
+): CharacterBuildAbilityScores {
+  return abilityScoresWithWornItems(
+    build.abilityScores,
+    Result.getOrElse(
+      characterBuildWornItems({ equipment: build.equipment, unitLibrary }),
+      () => [],
+    ),
+  );
 }
 
 function wornItem(input: {

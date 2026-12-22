@@ -3,8 +3,11 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-saving-throw-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-score
 import type { UnitId } from "@dnd/shared/game-facts";
 import type {
+  Ability,
+  AbilityScore,
   DamageType,
   OwnedItemInstanceId,
   ReadonlyNonEmptyArray,
@@ -74,6 +77,16 @@ export type WornItemBenefit =
        * the damage procedure and not the spell.
        */
       readonly kind: "repeatedDamageAllocationImmunity";
+    }
+  | {
+      /**
+       * SRD 5.2.1 magic-items.md "Amulet of Health": "Your Constitution is 19
+       * while you wear this amulet. It has no effect on you if your
+       * Constitution is 19 or higher without it."
+       */
+      readonly kind: "abilityScoreFloor";
+      readonly ability: Ability;
+      readonly score: AbilityScore;
     };
 
 /**
@@ -159,4 +172,44 @@ export function wornItemNegatesRepeatedDamageAllocation(
   return benefitsInEffect(item).some(
     ({ kind }) => kind === "repeatedDamageAllocationImmunity",
   );
+}
+
+/** Whether a worn item sets one of its wearer's ability scores. */
+export function wornItemSetsAbilityScore(item: WornItem): boolean {
+  return benefitsInEffect(item).some(
+    ({ kind }) => kind === "abilityScoreFloor",
+  );
+}
+
+/**
+ * A creature's score in one ability with these items worn. An item sets the
+ * score only when that raises it, so the highest one counts.
+ */
+export function abilityScoreWithWornItems<Score extends number>(
+  ability: Ability,
+  score: Score,
+  items: readonly WornItem[],
+): Score | AbilityScore {
+  return items
+    .flatMap(benefitsInEffect)
+    .reduce<
+      Score | AbilityScore
+    >((highest, benefit) => (benefit.kind === "abilityScoreFloor" && benefit.ability === ability && benefit.score > highest ? benefit.score : highest), score);
+}
+
+/** A creature's own ability scores with these items worn. */
+export function abilityScoresWithWornItems<Score extends number>(
+  scores: Readonly<Record<Ability, Score>>,
+  items: readonly WornItem[],
+): Readonly<Record<Ability, Score | AbilityScore>> {
+  const withItems = (ability: Ability) =>
+    abilityScoreWithWornItems(ability, scores[ability], items);
+  return {
+    str: withItems("str"),
+    dex: withItems("dex"),
+    con: withItems("con"),
+    int: withItems("int"),
+    wis: withItems("wis"),
+    cha: withItems("cha"),
+  };
 }

@@ -10,7 +10,10 @@ import type {
   ArmorMagic,
   ArmorClassMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
-import type { WornItem } from "@dnd/shared-algebras/worn-item-algebra";
+import {
+  abilityScoresWithWornItems,
+  type WornItem,
+} from "@dnd/shared-algebras/worn-item-algebra";
 import type {
   Ability,
   SixAbilityScores,
@@ -80,10 +83,30 @@ export function weaponMasteryIsSelectedForWeapon(
 }
 
 export type CharacterBattleD20Statistics = {
+  /**
+   * The character's own scores, without what a magic item they wear sets.
+   * `characterAbilityScores` adds the items.
+   */
   readonly abilityScores: SixAbilityScores;
   readonly savingThrowProficiencies: readonly Ability[];
   readonly skillProficiencies: readonly Skill[];
   readonly skillExpertise: readonly Skill[];
 };
+
+/**
+ * The character's ability scores with the magic items they wore into the
+ * battle. Attack bonuses, spell save DCs and the Hit Point maximum were worked
+ * out from these when it began. In a Wild Shape form,
+ * `combatantD20AbilityScore` says which score counts.
+ */
+export function characterAbilityScores(character: {
+  readonly d20Statistics: CharacterBattleD20Statistics;
+  readonly selectedLoadout: CharacterBattleLoadoutRef;
+}): SixAbilityScores {
+  return abilityScoresWithWornItems(
+    character.d20Statistics.abilityScores,
+    character.selectedLoadout.wornItems ?? [],
+  );
+}
 
 export type BattleWalkSpeed = { readonly walkFeet: MovementFeet };

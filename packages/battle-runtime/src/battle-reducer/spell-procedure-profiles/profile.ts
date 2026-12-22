@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.class-cantrip-damage-modifier
+import { characterAbilityScores } from "../../character-creature-execution-facts.ts";
 import type { CombatantConditionsBattle } from "../combatant-conditions.ts";
 import {
   admittedCantripCastingFacts,
@@ -214,7 +215,7 @@ function classCantripModifiersFor(
 function classCantripDamageBonus(ctx: CharacterSpellAdmissionContext): number {
   const source = ctx.castingSource;
   if (source.tag !== "classSpellcasting") return 0;
-  const abilityScores = ctx.actor.origin.d20Statistics.abilityScores;
+  const abilityScores = characterAbilityScores(ctx.actor.origin);
   return classCantripModifiersFor(ctx.actor, source.className).reduce(
     (bonus, modifier) => bonus + scoreModifier(abilityScores[modifier.ability]),
     0,

@@ -36,6 +36,7 @@ import {
 } from "@dnd/shared/types";
 
 import {
+  copperPieceAmount,
   characterDraftId,
   characterEquipmentItemId,
   characterEquipmentItemUnitId,
@@ -11896,6 +11897,11 @@ describe("character creation finalization", () => {
         wis: 10,
         cha: 15,
       }),
+      equipment: {
+        startingEquipmentCurrencyRemainderCp: copperPieceAmount(0),
+        owned: [],
+        loadout: {},
+      },
       features: [],
     } as const;
     const build = {

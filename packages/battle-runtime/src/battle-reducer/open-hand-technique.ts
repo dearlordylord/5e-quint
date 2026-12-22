@@ -5,6 +5,7 @@
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.open-hand-technique
 
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { difficultyClass } from "@dnd/shared/types";
@@ -241,7 +242,7 @@ function openHandTechniqueSavingThrowHole(
       : hit.execution.technique.effects.applyConditionOnFailedSave.save.ability;
   const actor = hit.actor;
   const wisdomModifier = scoreModifier(
-    actor.origin.d20Statistics.abilityScores.wis,
+    characterAbilityScores(actor.origin).wis,
   );
   return {
     kind: "savingThrowOutcome",

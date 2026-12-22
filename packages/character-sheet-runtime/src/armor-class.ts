@@ -6,6 +6,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
 import {
+  characterBuildAbilityScoresInEffect,
   characterBuildArmorTraining,
   characterBuildFeatureUnitIds,
   characterBuildWornItemIssueMessage,
@@ -124,7 +125,9 @@ export function characterSheetArmorClassState(
 
   return Result.succeed({
     ...defaultState,
-    abilityModifiers: characterSheetAbilityModifiers(build),
+    abilityModifiers: characterSheetAbilityModifiers(
+      characterBuildAbilityScoresInEffect(build, unitLibrary),
+    ),
     base: base.success,
     bonuses: [
       ...selectedArmorMagicBonuses(armor),
@@ -708,16 +711,16 @@ function armorBaseSource(
 }
 
 function characterSheetAbilityModifiers(
-  build: Pick<CharacterBuildProjection, "abilityScores">,
+  abilityScores: CharacterBuildProjection["abilityScores"],
 ): ArmorClassState["abilityModifiers"] {
   return {
     ...zeroAbilityModifiers(),
-    str: abilityModifier(abilityScoreToMod(build.abilityScores.str)),
-    dex: abilityModifier(abilityScoreToMod(build.abilityScores.dex)),
-    con: abilityModifier(abilityScoreToMod(build.abilityScores.con)),
-    int: abilityModifier(abilityScoreToMod(build.abilityScores.int)),
-    wis: abilityModifier(abilityScoreToMod(build.abilityScores.wis)),
-    cha: abilityModifier(abilityScoreToMod(build.abilityScores.cha)),
+    str: abilityModifier(abilityScoreToMod(abilityScores.str)),
+    dex: abilityModifier(abilityScoreToMod(abilityScores.dex)),
+    con: abilityModifier(abilityScoreToMod(abilityScores.con)),
+    int: abilityModifier(abilityScoreToMod(abilityScores.int)),
+    wis: abilityModifier(abilityScoreToMod(abilityScores.wis)),
+    cha: abilityModifier(abilityScoreToMod(abilityScores.cha)),
   };
 }
 

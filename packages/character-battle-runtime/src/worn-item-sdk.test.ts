@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-score
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-saving-throw-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
@@ -9,9 +10,10 @@ import {
   combatantId,
   heldItemBattleObjectId,
   snapshotBattle,
+  spellSaveDcForCaster,
   type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
-import type { OwnedItemInstanceId } from "@dnd/shared/types";
+import { Hp, abilityScore, type OwnedItemInstanceId } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import { Result } from "effect";
@@ -53,6 +55,16 @@ const periapt = ownedWornItem(
   "magic_item_periapt_of_proof_against_poison",
 );
 const brooch = ownedWornItem("brooch:one", "magic_item_brooch_of_shielding");
+const amulet = ownedWornItem("amulet:one", "magic_item_amulet_of_health");
+const gauntlets = ownedWornItem(
+  "gauntlets:one",
+  "magic_item_gauntlets_of_ogre_power",
+);
+const headband = ownedWornItem(
+  "headband:one",
+  "magic_item_headband_of_intellect",
+);
+const scoreItems = [amulet, gauntlets, headband] as const;
 
 /** A Wizard who owns every item, wears these and is attuned to `attuned`. */
 function wearing(
@@ -72,6 +84,8 @@ function wearing(
     combatantId: wearerId,
     build: {
       ...build,
+      // Low enough for the Headband of Intellect to raise the modifier.
+      abilityScores: { ...build.abilityScores, int: abilityScore(16) },
       equipment: {
         ...build.equipment,
         owned: [
@@ -80,6 +94,7 @@ function wearing(
           fireRing,
           periapt,
           brooch,
+          ...scoreItems,
         ],
         loadout: first === undefined ? {} : { wornItems: [first, ...rest] },
         ...(firstAttuned === undefined
@@ -214,6 +229,59 @@ describe("a character's worn magic items in Battle", () => {
     expect(requireSuccess(settled(sheet, afterBoth)).build.equipment).toEqual({
       ...equipment,
       loadout: {},
+    });
+  });
+
+  test("the published Amulet, Gauntlets and Headband reach Hit Points, attacks and spells", () => {
+    const facts = ({ session: { state } }: ReturnType<typeof wearing>) => {
+      const { hp, maxHp, origin } = requireCharacterCombatant(state, wearerId);
+      assert(origin.unarmedStrike !== undefined);
+      return {
+        hp: Number(hp),
+        maxHp: Number(maxHp),
+        strengthAttackBonus: Number(origin.unarmedStrike.attackBonus),
+        spellSaveDc: Number(spellSaveDcForCaster(state, wearerId)),
+        ownScores: origin.d20Statistics.abilityScores,
+      };
+    };
+    const plain = facts(wearing(scoreItems, []));
+    const { str, con, int } = plain.ownScores;
+    const gained = (score: number) => 4 - Math.floor((score - 10) / 2);
+    expect(Math.min(...[str, con, int].map(gained))).toBeGreaterThan(0);
+    const withItems = facts(wearing(scoreItems, scoreItems));
+    expect(withItems).toEqual({
+      hp: plain.hp + 5 * gained(con),
+      maxHp: plain.maxHp + 5 * gained(con),
+      strengthAttackBonus: plain.strengthAttackBonus + gained(str),
+      spellSaveDc: plain.spellSaveDc + gained(int),
+      ownScores: plain.ownScores,
+    });
+  });
+
+  test("the Amulet's Hit Points last until the battle kills its wearer", () => {
+    const { sheet, session } = wearing([amulet], [amulet]);
+    const wearer = requireCharacterCombatant(session.state, wearerId);
+    const after = requireSuccess(settled(sheet, session));
+    expect(after.hitPoints).toMatchObject({ currentHp: wearer.maxHp });
+    expect(after.build).toEqual(sheet.build);
+
+    const killed = battleRuntimeSessionWithState(session, {
+      ...session.state,
+      combatants: new Map(session.state.combatants).set(wearerId, {
+        ...wearer,
+        hp: Hp(0),
+        positiveHpUnconscious: null,
+        zeroHpLifecycle: {
+          policy: "usesDeathSavingThrows",
+          deathSaves: { tag: "dead" },
+        },
+      }),
+    });
+    const dead = requireSuccess(settled(sheet, killed));
+    expect(dead.hitPoints).toMatchObject({ lifecycle: { tag: "dead" } });
+    expect(dead.build.equipment).not.toHaveProperty("attunements");
+    expect(dead.build.equipment.loadout).toEqual({
+      wornItems: [amulet.instanceId],
     });
   });
 

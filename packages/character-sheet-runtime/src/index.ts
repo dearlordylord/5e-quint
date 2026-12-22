@@ -340,7 +340,7 @@ export {
 
 export { characterSheetWithEquipment } from "./equipment-loadout.ts";
 export {
-  characterSheetWithoutAttunementsIfDead,
+  characterSheetAfterEquipmentChange,
   endCharacterSheetAttunement,
   type CharacterSheetAttunementFocus,
 } from "./attunement.ts";

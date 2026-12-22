@@ -534,6 +534,9 @@
     "magic_item_ring_of_resistance",
     "magic_item_periapt_of_proof_against_poison",
     "magic_item_brooch_of_shielding",
+    "magic_item_amulet_of_health",
+    "magic_item_gauntlets_of_ogre_power",
+    "magic_item_headband_of_intellect",
     "death_ward",
     "aura_of_life",
     "holy_aura"

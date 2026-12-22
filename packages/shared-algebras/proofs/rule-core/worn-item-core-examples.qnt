@@ -4,6 +4,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-saving-throw-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-condition-immunity
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-ability-score
 module wornItemCoreExamples {
   import wornItemCore.* from "./worn-item-core"
 
@@ -15,6 +16,7 @@ module wornItemCoreExamples {
     preventedDamage: Set(),
     preventsMagicMissile: false,
     preventsPoisoned: false,
+    setsAbilityScoreTo: 0,
     requiresAttunement: true,
   }
   pure val cloakOfProtection: WornItem =
@@ -38,6 +40,8 @@ module wornItemCoreExamples {
     resistedDamage: Set(Force),
     preventsMagicMissile: true,
   }
+  pure val amuletOfHealth: WornItem =
+    { ...itemWithoutBenefits, setsAbilityScoreTo: 19 }
 
   pure val unarmored: Wearer =
     { attuned: true, wearsArmor: false, usesShield: false }
@@ -137,5 +141,26 @@ module wornItemCoreExamples {
     assert(hasPoisonedAfterEffect(true, periaptPreventsPoisoned(Worn, unarmored))),
     assert(affectedByPoisoned(true, periaptPreventsPoisoned(OnGround, unarmored))),
     assert(affectedByPoisoned(true, periaptPreventsPoisoned(Merged, unarmored))),
+  }
+
+  run theAmuletSetsAScoreOnlyToRaiseIt = all {
+    assert(abilityScoreInEffect(amuletOfHealth, Worn, armored, 8) == 19),
+    assert(abilityScoreInEffect(amuletOfHealth, Worn, armored, 19) == 19),
+    assert(abilityScoreInEffect(amuletOfHealth, Worn, armored, 20) == 20),
+    assert(abilityScoreInEffect(cloakOfProtection, Worn, armored, 8) == 8),
+  }
+
+  run theScoreIsItsOwnWithoutTheAmulet = all {
+    assert(abilityScoreInEffect(amuletOfHealth, Worn, unattuned, 8) == 8),
+    assert(abilityScoreInEffect(amuletOfHealth, Merged, unarmored, 8) == 8),
+    assert(abilityScoreInEffect(amuletOfHealth, OnGround, unarmored, 8) == 8),
+  }
+
+  // A Fighter of level 5 with Constitution 15 has 44 Hit Points, or 54 with the
+  // amulet.
+  run hitPointsFollowTheMaximumDownAndNotUp = all {
+    assert(hitPointsUnderMaximum(44, 54) == 44),
+    assert(hitPointsUnderMaximum(54, 44) == 44),
+    assert(hitPointsUnderMaximum(30, 44) == 30),
   }
 }

@@ -5,6 +5,7 @@
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-saving-throw-bonus
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-condition-immunity
+// UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-ability-score
 module wornItemCore {
   // .references/srd-5.2.1/magic-items.md:
   // - "Cloak of Protection": "You gain a +1 bonus to Armor Class and saving
@@ -20,6 +21,10 @@ module wornItemCore {
   // - "Brooch of Shielding": "While wearing this brooch, you have Resistance to
   //   Force damage, and you have Immunity to damage from the Magic Missile
   //   spell."
+  // - "Amulet of Health": "Your Constitution is 19 while you wear this amulet.
+  //   It has no effect on you if your Constitution is 19 or higher without it."
+  //   The Gauntlets of Ogre Power and the Headband of Intellect say the same of
+  //   Strength and Intelligence.
   //
   // .references/srd-5.2.1/rules-glossary.md:
   // - "Resistance": "If you have Resistance to a damage type, damage of that
@@ -27,6 +32,8 @@ module wornItemCore {
   //   to an instance of damage."
   // - "Immunity": "If you have Immunity to a damage type or a condition, it
   //   doesn't affect you in any way."
+  // - "Hit Points": "You can't have more Hit Points than your Hit Point
+  //   maximum, and you can't have less than 0."
   //
   // .references/srd-5.2.1/equipment.md "Attunement": "Without becoming attuned
   // to an item that requires Attunement, you gain only its nonmagical benefits
@@ -50,6 +57,8 @@ module wornItemCore {
     preventedDamage: Set[DamageType],
     preventsMagicMissile: bool,
     preventsPoisoned: bool,
+    // What the item sets the score in its ability to, or 0 if it sets none.
+    setsAbilityScoreTo: int,
     requiresAttunement: bool,
   }
 
@@ -127,4 +136,23 @@ module wornItemCore {
   // One it already had stays, without affecting it, until the Immunity ends.
   pure def affectedByPoisoned(hasPoisoned: bool, immune: bool): bool =
     hasPoisoned and not(immune)
+
+  // The creature's score in the item's ability. It is its own again without the
+  // item, so `score` is never replaced.
+  pure def abilityScoreInEffect(
+    magicItem: WornItem,
+    place: Place,
+    wearer: Wearer,
+    score: int
+  ): int =
+    if (
+      benefitsInEffect(magicItem, place, wearer) and
+      magicItem.setsAbilityScoreTo > score
+    ) magicItem.setsAbilityScoreTo
+    else score
+
+  // Current Hit Points once an item that sets Constitution moves the maximum: a
+  // higher maximum heals nothing (ASSUMPTIONS.md A117).
+  pure def hitPointsUnderMaximum(hitPoints: int, maximum: int): int =
+    if (hitPoints > maximum) maximum else hitPoints
 }

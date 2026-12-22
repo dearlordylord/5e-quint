@@ -1,6 +1,6 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
 import { unitId } from "@dnd/shared/game-facts";
-import { OwnedItemInstanceIdSchema } from "@dnd/shared/types";
+import { OwnedItemInstanceIdSchema, abilityScore } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 
 import {
@@ -9,12 +9,15 @@ import {
   type ArmorClassState,
 } from "./armor-class-algebra.ts";
 import {
+  abilityScoreWithWornItems,
+  abilityScoresWithWornItems,
   wornItemArmorClassBonuses,
   wornItemConditionImmunities,
   wornItemDamageImmunities,
   wornItemDamageResistances,
   wornItemNegatesRepeatedDamageAllocation,
   wornItemSavingThrowBonuses,
+  wornItemSetsAbilityScore,
   type WornItem,
 } from "./worn-item-algebra.ts";
 
@@ -114,4 +117,48 @@ test("an item its wearer isn't attuned to does nothing", () => {
   const unattuned = { ...cloak, unattuned: true } as const;
   expect(wornItemArmorClassBonuses(unattuned)).toEqual([]);
   expect(wornItemSavingThrowBonuses(unattuned)).toEqual([]);
+});
+
+// RAW: .references/srd-5.2.1/magic-items.md, "Amulet of Health": "Your
+// Constitution is 19 while you wear this amulet. It has no effect on you if
+// your Constitution is 19 or higher without it."
+const amulet: WornItem = {
+  instanceId: OwnedItemInstanceIdSchema.make("amulet:one"),
+  unitId: unitId("synthetic_amulet"),
+  benefits: [
+    { kind: "abilityScoreFloor", ability: "con", score: abilityScore(19) },
+  ],
+};
+
+test("a worn item sets its own ability's score, and only to raise it", () => {
+  const con = (score: number, ...items: readonly WornItem[]) =>
+    abilityScoreWithWornItems("con", score, items);
+  expect(con(8, amulet)).toBe(19);
+  expect(con(19, amulet)).toBe(19);
+  expect(con(20, amulet)).toBe(20);
+  expect(con(8, cloak)).toBe(8);
+  expect(con(8, { ...amulet, unattuned: true })).toBe(8);
+  expect(abilityScoreWithWornItems("str", 8, [amulet])).toBe(8);
+  const own = { str: 8, dex: 14, con: 12, int: 10, wis: 16, cha: 13 };
+  expect(abilityScoresWithWornItems(own, [cloak, amulet])).toEqual({
+    ...own,
+    con: 19,
+  });
+});
+
+test("the highest of two scores set for an ability counts, in either order", () => {
+  const stronger: WornItem = {
+    ...amulet,
+    benefits: [
+      { kind: "abilityScoreFloor", ability: "con", score: abilityScore(21) },
+    ],
+  };
+  expect(abilityScoreWithWornItems("con", 8, [amulet, stronger])).toBe(21);
+  expect(abilityScoreWithWornItems("con", 8, [stronger, amulet])).toBe(21);
+});
+
+test("only an item in effect sets a score", () => {
+  expect(wornItemSetsAbilityScore(amulet)).toBe(true);
+  expect(wornItemSetsAbilityScore({ ...amulet, unattuned: true })).toBe(false);
+  expect(wornItemSetsAbilityScore(cloak)).toBe(false);
 });

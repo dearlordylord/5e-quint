@@ -69,7 +69,10 @@ import type {
   WildShapeFormLimbObjectHandlingWitness,
 } from "./wild-shape-equipment.ts";
 import { wildShapeEquipmentDispositionWearsKind } from "./wild-shape-equipment.ts";
-import { wornItemArmorClassBonusesInEffect } from "./worn-items.ts";
+import {
+  abilityScoreWithWornItemsInEffect,
+  wornItemArmorClassBonusesInEffect,
+} from "./worn-items.ts";
 import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 import { SKILL_ABILITIES } from "../skill-abilities.ts";
 import { activeOngoingFeatureSizeSetting } from "./creature-state-queries.ts";
@@ -241,16 +244,25 @@ export function combatantD20ProficiencyBonus(
   );
 }
 
+/**
+ * The combatant's score in one ability: its Wild Shape form's Strength,
+ * Dexterity or Constitution, or its own, with the magic items it wears. SRD
+ * 5.2.1 classes.md "Wild Shape": "Worn equipment functions as normal".
+ */
 export function combatantD20AbilityScore(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   ability: Ability,
 ): number {
   const activeForm = activeDruidWildShapeForm(state, combatant);
-  if (activeForm !== null && isWildShapeBeastAbilityScoreAbility(ability)) {
-    return activeForm.statBlock.abilityScores[ability];
-  }
-  return trueFormD20AbilityScore(combatant, ability);
+  return abilityScoreWithWornItemsInEffect(
+    state,
+    combatant,
+    ability,
+    activeForm !== null && isWildShapeBeastAbilityScoreAbility(ability)
+      ? activeForm.statBlock.abilityScores[ability]
+      : trueFormD20AbilityScore(combatant, ability),
+  );
 }
 
 export function combatantD20AbilityModifier(

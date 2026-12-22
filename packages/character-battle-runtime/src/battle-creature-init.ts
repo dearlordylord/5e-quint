@@ -38,6 +38,7 @@ import {
   type CharacterBattleResourceExecutionFacts,
 } from "@dnd/battle-runtime/consumer-protocol";
 import {
+  characterBuildAbilityScoresInEffect,
   characterBuildDruidWildShapeFacts,
   characterBuildFeatureUnitIds,
   characterBuildHitPoints,
@@ -432,11 +433,24 @@ function characterBattleAmmunitionStocks(input: {
 }
 
 export function battleCreatureInitFromCharacterBuild(
-  input: CharacterBuildCreatureInput & {
+  creature: CharacterBuildCreatureInput & {
     readonly unitLibrary: UnitCatalog;
   },
 ): Result.Result<CharacterBattleCreatureInitResult, BattleCreatureInitIssue> {
-  const hitPoints = characterBuildHitPoints(input.build, input.unitLibrary);
+  // Every bonus, DC and capacity below comes from the scores with the magic
+  // items the character wears. Battle keeps the character's own scores beside
+  // the items, since an item that merges with a Wild Shape form sets nothing.
+  const input = {
+    ...creature,
+    build: {
+      ...creature.build,
+      abilityScores: characterBuildAbilityScoresInEffect(
+        creature.build,
+        creature.unitLibrary,
+      ),
+    },
+  };
+  const hitPoints = characterBuildHitPoints(creature.build, input.unitLibrary);
   if (Result.isFailure(hitPoints)) {
     return battleCreatureInitIssuesFromCharacterBuildProjection(
       hitPoints.failure,
@@ -639,7 +653,7 @@ export function battleCreatureInitFromCharacterBuild(
         classLevels,
         knownLanguages: characterBattleKnownLanguages(input.build),
         d20Statistics: {
-          abilityScores: input.build.abilityScores,
+          abilityScores: creature.build.abilityScores,
           savingThrowProficiencies: proficiencies.success.savingThrows,
           skillProficiencies: proficiencies.success.skills,
           skillExpertise: proficiencies.success.expertise,

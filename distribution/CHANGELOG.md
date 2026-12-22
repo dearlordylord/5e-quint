@@ -23,6 +23,23 @@
   they already had doesn't affect them until the Periapt is off. The Brooch
   halves Force damage and stops Magic Missile's. The Character Sheet's passive
   defenses list what worn items give, with the new `damageImmunities`.
+- The Amulet of Health, Gauntlets of Ogre Power and the Headband of Intellect
+  are published and worn the same way. While its attuned owner wears one, their
+  Constitution, Strength or Intelligence is 19, unless it is that high without
+  the item. `build.abilityScores` stays the character's own scores, which level
+  gains and prerequisites read; the new `characterBuildAbilityScoresInEffect`
+  gives the ones to play with. The Hit Point maximum follows Constitution:
+  putting the amulet on heals nothing, and taking it off brings current Hit
+  Points down to the lower maximum (ASSUMPTIONS A117). In Wild Shape such an
+  item merges or is worn, and can't fall: the equipment hole lists it in the
+  new optional `cannotFall`.
+- Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
+  an Attunement can lower the Hit Point maximum. A host that changes worn items
+  or Attunements itself calls the new `characterSheetAfterEquipmentChange`,
+  which replaces `characterSheetWithoutAttunementsIfDead`. In a battle,
+  `origin.d20Statistics.abilityScores` are the character's own scores;
+  `characterAbilityScores(origin)` adds the worn items. `characterBuildHitPoints`
+  reads the build's `equipment` too.
 - `@dnd/battle-runtime` exports `combatantOwnConditions`, a creature's
   conditions without the Immunity an aura or a worn item gives it. A sheet
   settled from a battle keeps those.

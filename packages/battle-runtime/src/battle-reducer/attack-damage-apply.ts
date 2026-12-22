@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
 import { loadoutWeaponSlot } from "./battle-object-lifecycle.ts";
@@ -1316,7 +1317,7 @@ function weaponAttackWithActiveSacredWeapon(
   }
   const sacredWeaponAttackBonus = Math.max(
     profile.sacredWeapon.attackRollBonus.minimum,
-    scoreModifier(actor.origin.d20Statistics.abilityScores.cha),
+    scoreModifier(characterAbilityScores(actor.origin).cha),
   );
   return {
     ...attack,

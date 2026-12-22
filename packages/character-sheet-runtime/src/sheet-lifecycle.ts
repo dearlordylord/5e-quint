@@ -246,12 +246,10 @@ export function rebuildCharacterSheet<History extends SheetBuildHistory>(
       );
     }
     /* v8 ignore stop -- @preserve */
-    return Result.succeed(
-      characterSheetWithoutAttunementsIfDead<History>({
-        ...commonState,
-        build: input.build,
-      }),
-    );
+    return characterSheetWithoutAttunementsIfDead<History>({
+      sheet: { ...commonState, build: input.build },
+      unitLibrary: input.unitLibrary,
+    });
   }
 
   if (!isSpellcastingBuild(input.build)) {
@@ -285,8 +283,8 @@ export function rebuildCharacterSheet<History extends SheetBuildHistory>(
   }
   /* v8 ignore stop -- @preserve */
 
-  return Result.succeed(
-    characterSheetWithoutAttunementsIfDead<History>({
+  return characterSheetWithoutAttunementsIfDead<History>({
+    sheet: {
       ...commonState,
       build,
       bookOfShadowsPresence: bookOfShadowsPresence.success,
@@ -294,8 +292,9 @@ export function rebuildCharacterSheet<History extends SheetBuildHistory>(
         spellSlotState.success.ordinarySpellSlotExpenditures,
       createdSpellSlots: spellSlotState.success.createdSpellSlots,
       pactSlotExpenditure: pactSlotExpenditure.success,
-    }),
-  );
+    },
+    unitLibrary: input.unitLibrary,
+  });
 }
 
 type AvailableSheetCommonState = Pick<

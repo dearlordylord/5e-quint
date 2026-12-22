@@ -3,13 +3,16 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-saving-throw-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
-import type { DamageType } from "@dnd/shared/types";
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-score
+import type { Ability, DamageType } from "@dnd/shared/types";
 import {
+  abilityScoreWithWornItems,
   wornItemConditionImmunities,
   wornItemDamageImmunities,
   wornItemDamageResistances,
   wornItemNegatesRepeatedDamageAllocation,
   wornItemSavingThrowBonuses,
+  wornItemSetsAbilityScore,
   type WornItem,
   type WornItemImmuneCondition,
 } from "@dnd/shared-algebras/worn-item-algebra";
@@ -148,4 +151,25 @@ export function wornItemsNegateRepeatedDamageAllocation(
   return wornItemsInEffect(state, creature).some(
     wornItemNegatesRepeatedDamageAllocation,
   );
+}
+
+/**
+ * A creature's score in one ability with the magic items it wears now. `score`
+ * is its own, or its Wild Shape form's.
+ */
+export function abilityScoreWithWornItemsInEffect(
+  state: CombatantConditionsBattle,
+  creature: BattleCreatureState,
+  ability: Ability,
+  score: number,
+): number {
+  const { origin } = creature;
+  return origin.kind === "character" &&
+    origin.selectedLoadout.wornItems?.some(wornItemSetsAbilityScore) === true
+    ? abilityScoreWithWornItems(
+        ability,
+        score,
+        wornItemsInEffect(state, creature),
+      )
+    : score;
 }

@@ -2,19 +2,24 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-saving-throw-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-condition-immunity
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-score
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
 // RAW: .references/srd-5.2.1/magic-items.md, "Cloak of Protection", "Ring of
 // Protection", "Bracers of Defense", "Ring of Resistance", "Periapt of Proof
-// against Poison" and "Brooch of Shielding"; equipment.md, "Attunement".
+// against Poison", "Brooch of Shielding", "Amulet of Health", "Gauntlets of
+// Ogre Power" and "Headband of Intellect"; equipment.md, "Attunement".
+import { abilityScore } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { characterBuildEquipmentIssueMessage } from "./character-build-equipment.ts";
 import {
+  characterBuildAbilityScoresInEffect,
   characterBuildWornItems,
   wornItemDefinitionBenefits,
 } from "./character-build-worn-items.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
+import { characterBuildHitPoints } from "./finalization.ts";
 import {
   decodeStoredCharacterBuild,
   restoreCharacterBuild,
@@ -35,6 +40,9 @@ const cloakId = "magic_item_cloak_of_protection";
 const ringId = "magic_item_ring_of_protection";
 const bracersId = "magic_item_bracers_of_defense";
 const resistanceRingId = "magic_item_ring_of_resistance";
+const amuletId = "magic_item_amulet_of_health";
+const gauntletsId = "magic_item_gauntlets_of_ogre_power";
+const headbandId = "magic_item_headband_of_intellect";
 const { unitCatalog, first: chargedItem } =
   ownedChargedItemFixture(unitLibrary);
 const catalog = unitCatalogWith(unitCatalog, [
@@ -140,6 +148,15 @@ describe("what a worn magic item's record gives", () => {
     ]);
   });
 
+  test("the Amulet, Gauntlets and Headband each set one score to 19", () => {
+    const sets = (ability: string) => [
+      { kind: "abilityScoreFloor", ability, score: 19 },
+    ];
+    expect(benefitsOf(amuletId)).toEqual(sets("con"));
+    expect(benefitsOf(gauntletsId)).toEqual(sets("str"));
+    expect(benefitsOf(headbandId)).toEqual(sets("int"));
+  });
+
   test("a Unit that isn't worn for a benefit gives none", () => {
     expect(benefitsOf("weapon_longsword")).toBeUndefined();
     expect(benefitsOf("magic_item_mithral_armor")).toBeUndefined();
@@ -167,7 +184,8 @@ describe("what a worn magic item's record gives", () => {
       { kind: "savingThrowBonus", bonus: 1 },
     ]);
     // Ability checks as well, a bonus no item gives, a condition no item
-    // prevents, another spell's damage, and a save bonus that depends on armor.
+    // prevents, another spell's damage, a score that could be lowered, and a
+    // save bonus that depends on armor.
     expect(
       passive(wearing, [
         { ...saveBonus, on: ["saving_throw", "ability_check"] },
@@ -188,6 +206,11 @@ describe("what a worn magic item's record gives", () => {
           spellId: "fireball",
           scope: "damage_only",
         },
+      ]),
+    ).toBeUndefined();
+    expect(
+      passive(wearing, [
+        { kind: "set_ability_score", ability: "con", value: 19, mode: "set" },
       ]),
     ).toBeUndefined();
     expect(
@@ -401,5 +424,111 @@ describe("which magic items a character wears", () => {
         poolId: "synthetic_pool",
       },
     ]);
+  });
+});
+
+describe("a character's ability scores with their worn items", () => {
+  const allIds = [amuletId, gauntletsId, headbandId];
+  /** A Fighter who wears all three, attuned to these. */
+  function wearingAll(level: number, attuned: readonly string[]) {
+    const build = buildFor("fighter", level);
+    const [first, ...rest] = attuned.map(attunedWornItem);
+    return {
+      ...build,
+      equipment: {
+        ...build.equipment,
+        owned: [
+          ...build.equipment.owned,
+          ...allIds.map((id) => ownedWornItem(id, id)),
+        ],
+        loadout: {
+          ...build.equipment.loadout,
+          wornItems: [
+            wornItemInstanceId(amuletId),
+            wornItemInstanceId(gauntletsId),
+            wornItemInstanceId(headbandId),
+          ] as const,
+        },
+        ...(first === undefined
+          ? {}
+          : { attunements: [first, ...rest] as const }),
+      },
+    };
+  }
+  const inEffect = (build: ReturnType<typeof wearingAll>) =>
+    characterBuildAbilityScoresInEffect(build, unitLibrary);
+  const hitPointMaximum = (build: ReturnType<typeof wearingAll>) =>
+    Result.getOrThrow(characterBuildHitPoints(build, unitLibrary)).maximum;
+
+  test("each item sets its score while its wearer is attuned to it", () => {
+    const build = wearingAll(1, allIds);
+    const own = buildFor("fighter", 1).abilityScores;
+    expect(inEffect(build)).toEqual({ ...own, str: 19, con: 19, int: 19 });
+    expect(inEffect(wearingAll(1, [gauntletsId]))).toEqual({ ...own, str: 19 });
+    expect(inEffect(wearingAll(1, []))).toEqual(own);
+    // The build keeps the character's own scores.
+    expect(build.abilityScores).toEqual(own);
+  });
+
+  test("a score of 19 or higher is left alone", () => {
+    const build = wearingAll(1, allIds);
+    const abilityScores = {
+      ...build.abilityScores,
+      str: abilityScore(20),
+      con: abilityScore(19),
+    };
+    expect(inEffect({ ...build, abilityScores })).toEqual({
+      ...abilityScores,
+      int: 19,
+    });
+  });
+
+  test("the Amulet of Health raises the Hit Point maximum at every level", () => {
+    // Constitution 15, or 19 with the amulet: 2 more for each of 5 levels.
+    expect(hitPointMaximum(wearingAll(5, []))).toBe(44);
+    expect(hitPointMaximum(wearingAll(5, allIds))).toBe(54);
+  });
+
+  test("a level gain is still checked against the character's own Constitution", () => {
+    const build = wearingAll(5, allIds);
+    const [gain, ...later] = build.progression.advancements;
+    if (gain === undefined) throw new Error("Expected a level gain.");
+    const result = characterBuildHitPoints(
+      {
+        ...build,
+        progression: {
+          ...build.progression,
+          advancements: [
+            { ...gain, constitutionModifierAtGain: 4 } as typeof gain,
+            ...later,
+          ],
+        },
+      },
+      unitLibrary,
+    );
+    if (Result.isSuccess(result)) throw new Error("Expected a refused gain.");
+    expect(result.failure).toMatchObject([
+      { cause: { tag: "constitutionModifierAtGainAboveCurrent" } },
+      { cause: { tag: "constitutionModifierAtGainBelowEarlier" } },
+    ]);
+  });
+
+  test("worn items that are refused set nothing", () => {
+    const build = wearingAll(1, allIds);
+    const twice = {
+      ...build,
+      equipment: {
+        ...build.equipment,
+        loadout: {
+          wornItems: [
+            wornItemInstanceId(amuletId),
+            wornItemInstanceId(amuletId),
+          ] as const,
+        },
+      },
+    };
+    expect(characterBuildAbilityScoresInEffect(twice, unitLibrary)).toEqual(
+      build.abilityScores,
+    );
   });
 });

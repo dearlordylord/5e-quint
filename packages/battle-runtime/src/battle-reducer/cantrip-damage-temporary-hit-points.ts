@@ -9,6 +9,7 @@
 // One grant per cast, whatever the number of creatures damaged; no grant when
 // the cast deals no damage to a creature (ASSUMPTIONS.md A92).
 
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import {
   holeId,
   holeInstanceKey,
@@ -201,7 +202,7 @@ function castGrants(
   }
   const classLevel =
     findCharacterClassLevel(caster.origin.classLevels, source.className) ?? 0;
-  const abilityScores = caster.origin.d20Statistics.abilityScores;
+  const abilityScores = characterAbilityScores(caster.origin);
   return classCantripModifierBindings(
     caster.origin.execution,
     source.className,

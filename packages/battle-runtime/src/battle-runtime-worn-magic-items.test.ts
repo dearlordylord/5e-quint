@@ -3,6 +3,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-saving-throw-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-condition-immunity
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-score
 // RAW: .references/srd-5.2.1/magic-items.md, "Cloak of Protection" ("You gain a
 // +1 bonus to Armor Class and saving throws while you wear this cloak") and
 // "Bracers of Defense" ("you gain a +2 bonus to Armor Class if you are wearing
@@ -10,9 +11,11 @@
 // one damage type while wearing this ring"), "Periapt of Proof against Poison"
 // ("While you wear it, you have Immunity to the Poisoned condition and Poison
 // damage") and "Brooch of Shielding" ("you have Resistance to Force damage, and
-// you have Immunity to damage from the Magic Missile spell").
+// you have Immunity to damage from the Magic Missile spell"), "Gauntlets of Ogre
+// Power" ("Your Strength is 19 while you wear these gauntlets. They have no
+// effect on you if your Strength is 19 or higher without them").
 import { unitId } from "@dnd/shared/game-facts";
-import { OwnedItemInstanceIdSchema } from "@dnd/shared/types";
+import { OwnedItemInstanceIdSchema, abilityScore } from "@dnd/shared/types";
 import {
   armorClass,
   armorClassDelta,
@@ -39,6 +42,8 @@ import {
 import { battleStateWithGroundObjects } from "./battle-reducer/battle-object-lifecycle.ts";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
+import { combatantD20AbilityScore } from "./battle-reducer/druid-wild-shape.ts";
+import { characterAbilityScores } from "./character-creature-execution-facts.ts";
 import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
 import type { BattleObjectId } from "./identity.ts";
 import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
@@ -117,6 +122,13 @@ const brooch: WornItem = {
   benefits: [
     { kind: "damageResistance", damageType: "force" },
     { kind: "repeatedDamageAllocationImmunity" },
+  ],
+};
+const gauntlets: WornItem = {
+  instanceId: OwnedItemInstanceIdSchema.make("gauntlets:one"),
+  unitId: unitId("magic_item_gauntlets_of_ogre_power"),
+  benefits: [
+    { kind: "abilityScoreFloor", ability: "str", score: abilityScore(19) },
   ],
 };
 
@@ -511,6 +523,40 @@ describe("a worn magic item's Immunity to a condition", () => {
     };
     expect(poisoned(alreadyPoisoned)).toBe(false);
     expect(poisoned(withFallenItem(alreadyPoisoned, periapt))).toBe(true);
+  });
+});
+
+describe("a worn magic item that sets an ability score", () => {
+  /** The wearer's own Strength, and what the items make of it in Battle. */
+  function strengthWearing(...wornItems: WornItems) {
+    const { state } = wearerSession(wornItems);
+    const wearer = wearerIn(state);
+    if (wearer.origin.kind !== "character")
+      throw new Error("Expected a character.");
+    return {
+      own: wearer.origin.d20Statistics.abilityScores.str,
+      d20: combatantD20AbilityScore(state, wearer, "str"),
+      dexterity: combatantD20AbilityScore(state, wearer, "dex"),
+      facts: characterAbilityScores(wearer.origin).str,
+    };
+  }
+
+  test("sets its own score for D20 Tests and for everything else that reads one", () => {
+    const plain = strengthWearing(cloak);
+    expect(plain.d20).toBe(plain.own);
+    expect(plain.facts).toBe(plain.own);
+    expect(plain.own).toBeLessThan(19);
+    expect(strengthWearing(gauntlets)).toEqual({
+      ...plain,
+      d20: 19,
+      facts: 19,
+    });
+  });
+
+  test("does nothing while its wearer isn't attuned to it", () => {
+    expect(strengthWearing({ ...gauntlets, unattuned: true })).toEqual(
+      strengthWearing(cloak),
+    );
   });
 });
 

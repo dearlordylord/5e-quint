@@ -8811,6 +8811,11 @@ export type BattleWildShapeEquipmentDispositionHole = {
   readonly actorId: CombatantId;
   readonly formExecutionRef: BattleStatBlockExecutionScopeRef;
   readonly candidates: readonly WildShapeEquipmentObjectRef[];
+  /**
+   * The candidates whose disposition can't be "falls": worn magic items that
+   * set an ability score. Omission means that any of them can fall.
+   */
+  readonly cannotFall?: readonly WildShapeEquipmentObjectRef[];
 };
 export type BattleReadyDeclarationHole = {
   readonly holeInstanceKey: HoleInstanceKey;

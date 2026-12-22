@@ -209,6 +209,7 @@ export {
 
 export {
   characterBuildWornItemIssueMessage,
+  characterBuildAbilityScoresInEffect,
   characterBuildWornItems,
 } from "./character-build-worn-items.ts";
 

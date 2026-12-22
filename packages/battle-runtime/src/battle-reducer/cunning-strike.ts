@@ -3,6 +3,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import {
   battleCreatureWithActiveEffects,
   givesCondition,
@@ -1047,7 +1048,7 @@ function requireCunningStrikeSaveDc(
     throw new Error("Cunning Strike save DC requires a character actor.");
   }
   const abilityModifier = scoreModifier(
-    actor.origin.d20Statistics.abilityScores[
+    characterAbilityScores(actor.origin)[
       context.support.cunningStrike.effectSaveDc.ability
     ],
   );

@@ -15,7 +15,7 @@ const baseRef = process.argv[2] ?? null;
 const EXPECTED_EXPORTS = [
   "CharacterSheetAttunementFocus",
   "characterSheetWithEquipment",
-  "characterSheetWithoutAttunementsIfDead",
+  "characterSheetAfterEquipmentChange",
   "endCharacterSheetAttunement",
   "applyCharacterSheetOwnedItemDawnRecharge",
   "discoverCharacterSheetOwnedItemDawnRecharge",
@@ -343,9 +343,9 @@ const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
       "Sheet keeps a character's build and spell state paired; battle settlement reuses it when an owned item changed in the battle.",
   },
   {
-    name: "characterSheetWithoutAttunementsIfDead",
+    name: "characterSheetAfterEquipmentChange",
     reason:
-      "Sheet owns that death ends every Attunement; battle settlement reuses it for a character the battle killed.",
+      "Sheet owns what follows when worn or attuned items change: its Hit Points under the new maximum, and that death ends every Attunement. Battle settlement and loadout operations reuse it.",
   },
   {
     name: "endCharacterSheetAttunement",

@@ -344,7 +344,11 @@ describe("a held item that requires Attunement", () => {
   test("settles after the sheet's Attunement ended during the battle", () => {
     const { sheet, session } = holding([heldCoil]);
     const ended = requireSuccess(
-      endCharacterSheetAttunement({ sheet, item: heldCoil }),
+      endCharacterSheetAttunement({
+        sheet,
+        unitLibrary: catalog,
+        item: heldCoil,
+      }),
     );
     expect(settledEquipment(ended, session)).toEqual(ended.build.equipment);
   });

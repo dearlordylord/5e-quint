@@ -18,6 +18,7 @@ import {
   ownedWeaponObjectIds,
 } from "./object-custody-queries.ts";
 import type { BattleObjectId } from "../identity.ts";
+import { wornItemSetsAbilityScore } from "@dnd/shared-algebras/worn-item-algebra";
 import {
   type ActiveWildShapeEquipmentDisposition,
   type ResolvedWildShapeEquipmentDisposition,
@@ -123,6 +124,25 @@ export function wildShapeEquipmentObjectRefs(
   ];
 }
 
+/**
+ * The worn magic items that can't fall when the character assumes a form: an
+ * item that sets an ability score merges with the form or stays worn. The
+ * character's attack bonuses, spell save DCs and Hit Point maximum were worked
+ * out with it when the battle began (ASSUMPTIONS.md A117).
+ */
+export function wildShapeEquipmentThatCannotFall(
+  actor: CharacterBattleCreatureState,
+  candidates: readonly WildShapeEquipmentObjectRef[],
+): readonly WildShapeEquipmentObjectRef[] {
+  const { execution, selectedLoadout } = actor.origin;
+  const kept = (selectedLoadout.wornItems ?? [])
+    .filter(wornItemSetsAbilityScore)
+    .map(({ instanceId }) =>
+      heldItemBattleObjectId(execution.scopeRef, instanceId),
+    );
+  return candidates.filter(({ objectId }) => kept.includes(objectId));
+}
+
 export type WildShapeEquipmentDispositionValidation =
   | {
       readonly tag: "valid";
@@ -132,6 +152,7 @@ export type WildShapeEquipmentDispositionValidation =
 
 export function validateWildShapeEquipmentDispositionFill(input: {
   readonly candidates: readonly WildShapeEquipmentObjectRef[];
+  readonly cannotFall?: readonly WildShapeEquipmentObjectRef[];
   readonly value: WildShapeEquipmentDispositionFillValue;
 }): WildShapeEquipmentDispositionValidation {
   const choicesByKey = new Map<string, WildShapeEquipmentDispositionChoice>();
@@ -189,10 +210,25 @@ export function validateWildShapeEquipmentDispositionFill(input: {
     dispositions.push(disposition);
   }
 
-  return {
-    tag: "valid",
-    dispositions,
-  };
+  return dispositions.some((disposition) =>
+    wildShapeDispositionDropsAnyOf(disposition, input.cannotFall ?? []),
+  )
+    ? {
+        tag: "invalid",
+        message:
+          "Druid Wild Shape can't drop a worn item that sets an ability score: it must merge with the form or be worn.",
+      }
+    : { tag: "valid", dispositions };
+}
+
+function wildShapeDispositionDropsAnyOf(
+  disposition: ResolvedWildShapeEquipmentDisposition,
+  items: readonly WildShapeEquipmentObjectRef[],
+): boolean {
+  return (
+    disposition.disposition === "falls" &&
+    items.some((item) => sameEquipmentObject(item, disposition.item))
+  );
 }
 
 function resolvedDispositionForChoice(

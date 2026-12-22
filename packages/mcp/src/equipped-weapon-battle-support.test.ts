@@ -26,6 +26,7 @@ import {
   completeSupportedProgressionDraft,
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
+import { characterSheetHitPointMaximum } from "@dnd/character-sheet-runtime";
 import { unitId } from "@dnd/shared/game-facts";
 import {
   createMcpApplicationServices,
@@ -1041,6 +1042,60 @@ test("worn items are chosen by loadout and must match the saved Battle", () => {
         "Battle worn items do not match the Character Sheet loadout.",
       ),
     });
+});
+
+test("taking off the Amulet of Health brings Hit Points down to the new maximum", () => {
+  const { root, characterId, equip } = fixture();
+  const sheet = root.sessionStore.characters.get(characterId);
+  assert(sheet?.tag === "available");
+  const amulet = ownedWornItem("amulet:one", "magic_item_amulet_of_health");
+  const wearing = rebuildCharacterSheetForOperation(root, {
+    sheet,
+    build: {
+      ...sheet.build,
+      equipment: {
+        ...sheet.build.equipment,
+        owned: [...sheet.build.equipment.owned, amulet],
+        attunements: [attunedWornItem(amulet.instanceId)],
+        loadout: {
+          ...sheet.build.equipment.loadout,
+          wornItems: [amulet.instanceId],
+        },
+      },
+    },
+  });
+  assert(Result.isSuccess(wearing));
+  const session = wearing.success;
+  const maximum = (at: typeof session) =>
+    Number(
+      Result.getOrThrow(
+        characterSheetHitPointMaximum({
+          sheet: at,
+          unitLibrary: root.unitLibrary,
+        }),
+      ),
+    );
+  const withAmulet = maximum(session);
+  assert(session.hitPoints.tag === "positive");
+  root.sessionStore.characters.set({
+    ...session,
+    hitPoints: { ...session.hitPoints, currentHp: Hp(withAmulet) },
+  });
+
+  expect(equip({ wornItems: null })).not.toHaveProperty("isError", true);
+  const without = root.sessionStore.characters.get(characterId);
+  assert(without?.tag === "available");
+  expect(maximum(without)).toBeLessThan(withAmulet);
+  expect(without.hitPoints).toMatchObject({ currentHp: maximum(without) });
+
+  expect(equip({ wornItems: [amulet.instanceId] })).not.toHaveProperty(
+    "isError",
+    true,
+  );
+  const again = root.sessionStore.characters.get(characterId);
+  assert(again?.tag === "available");
+  expect(maximum(again)).toBe(withAmulet);
+  expect(again.hitPoints).toEqual(without.hitPoints);
 });
 
 function replayHeldItemActivation(

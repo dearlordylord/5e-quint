@@ -17,6 +17,7 @@ import type { BattleSheetHistory } from "./battle-creature-init.ts";
 import {
   combatantKnockedOutUnconscious,
   battleObjectIsOnGround,
+  characterAbilityScores,
   characterEffectiveLoadoutFromOrigin,
   heldItemBattleObjectId,
   admitCharacterBattleResourceForUnit,
@@ -50,8 +51,8 @@ import {
   characterSheetSpellSlotSourceState,
   characterSheetSpellSlots,
   characterSheetHitPoints,
+  characterSheetAfterEquipmentChange,
   characterSheetWithEquipment,
-  characterSheetWithoutAttunementsIfDead,
   isCharacterSheetPointPoolResourceUnitId,
   isCharacterSheetUseCountResourceUnitId,
   replaceCharacterSheetSpellSlotSourceState,
@@ -389,7 +390,7 @@ export function settleCharacterSheetFromBattle<
   );
   if (Result.isFailure(settledItems)) return settledItems;
   return settleCompanionFromBattle({
-    sheet: characterSheetWithoutAttunementsIfDead(settledItems.success),
+    sheet: settledItems.success,
     state,
     ownerCombatantId: combatant.combatantId,
     unitLibrary: input.unitLibrary,
@@ -500,7 +501,10 @@ export function validateCharacterBattleWornItems(input: {
       );
 }
 
-/** An item that fell to the ground in the battle is still owned, not worn. */
+/**
+ * An item that fell to the ground in the battle is still owned, not worn. A
+ * character the battle killed is no longer attuned to anything.
+ */
 function settleWornItemsFromBattle<History extends BattleSheetHistory>(input: {
   readonly sheet: CharacterSheet<History>;
   readonly state: BattleRuntimeSession["state"];
@@ -510,7 +514,7 @@ function settleWornItemsFromBattle<History extends BattleSheetHistory>(input: {
   const { sheet, state, combatant, unitLibrary } = input;
   const { origin, combatantId } = combatant;
   const { equipment } = sheet.build;
-  return Result.map(
+  return Result.flatMap(
     validateCharacterBattleWornItems({ origin, equipment, unitLibrary }),
     () => {
       const { wornItems: _opening, ...loadout } = equipment.loadout;
@@ -518,12 +522,16 @@ function settleWornItemsFromBattle<History extends BattleSheetHistory>(input: {
         characterEffectiveLoadoutFromOrigin(state, combatantId, origin)
           .wornItems ?? []
       ).map(({ instanceId }) => instanceId);
-      return characterSheetWithEquipment(sheet, {
-        ...equipment,
-        loadout:
-          first === undefined
-            ? loadout
-            : { ...loadout, wornItems: [first, ...rest] },
+      return characterSheetAfterEquipmentChange({
+        sheet,
+        unitLibrary,
+        equipment: {
+          ...equipment,
+          loadout:
+            first === undefined
+              ? loadout
+              : { ...loadout, wornItems: [first, ...rest] },
+        },
       });
     },
   );
@@ -1102,7 +1110,7 @@ function characterResourceExpendituresFromBattle(input: {
     {
       resources: battleResources,
       classLevels: input.combatant.origin.classLevels,
-      abilityScores: input.combatant.origin.d20Statistics.abilityScores,
+      abilityScores: characterAbilityScores(input.combatant.origin),
       sheetResources: sheetResources.success,
     },
   );

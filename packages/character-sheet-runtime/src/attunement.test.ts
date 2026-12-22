@@ -237,11 +237,21 @@ describe("a Short Rest focused on an item", () => {
 describe("Attunement on the Character Sheet", () => {
   test("ends when the table says the item was lost to the character", () => {
     const ended = requireSuccess(
-      endCharacterSheetAttunement({ sheet: attunedSheet(coil), item: coil }),
+      endCharacterSheetAttunement({
+        sheet: attunedSheet(coil),
+        unitLibrary: catalog,
+        item: coil,
+      }),
     );
     expect(ended.build.equipment).not.toHaveProperty("attunements");
     expect(
-      refusal(endCharacterSheetAttunement({ sheet: ended, item: coil })),
+      refusal(
+        endCharacterSheetAttunement({
+          sheet: ended,
+          unitLibrary: catalog,
+          item: coil,
+        }),
+      ),
     ).toBe("Ending Attunement requires an item the character is attuned to.");
   });
 
