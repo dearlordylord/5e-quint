@@ -10,22 +10,17 @@ import type {
   BattleReactionSightRequirement,
   BattleState,
 } from "../battle-state-execution.ts";
-import { movementFeet, type MovementFeet } from "@dnd/shared/types";
+import type { MovementFeet } from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
-import { resolveCombatantSight } from "./observer-senses.ts";
-import {
-  type BattleObserverSenses,
-  type ObserverSightSpatialFacts,
+import type {
+  BattleObserverSenses,
+  ObserverSightSpatialFacts,
 } from "./observer-sight.ts";
-
-/** A creature's place relative to itself: nothing comes between. */
-const OWN_PLACE: ObserverSightSpatialFacts = {
-  distanceFeet: movementFeet(0),
-  cover: "none",
-  hasSightLine: true,
-  illumination: "brightLight",
-};
+import {
+  creatureChoiceSight,
+  creatureChoiceSightIssue,
+} from "./visible-creature-choice.ts";
 
 /** A reduction's offer as far as sight goes: none, or what the table must answer. */
 export type ReactionReductionSight =
@@ -44,23 +39,22 @@ export function reactionReductionSight(input: {
   readonly withinFeet?: MovementFeet;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): ReactionReductionSight {
-  const { responderId, targetId } = input;
-  const isSelf = responderId === targetId;
-  const sight = resolveCombatantSight({
-    ...input,
+  const { state, responderId, targetId, battleObserverSenses } = input;
+  const sight = creatureChoiceSight({
+    state,
     observerId: responderId,
-    spatial: isSelf ? OWN_PLACE : undefined,
+    targetId,
+    battleObserverSenses,
   });
-  if (sight.tag === "doesNotSee") return { tag: "cannotSee" };
-  return isSelf
+  if (sight.tag === "cannotSee") return sight;
+  return sight.tag === "seesSelf"
     ? { tag: "maySee" }
     : {
         tag: "maySee",
         sightRequirement: {
           targetId,
           ...optionalProperty("withinFeet", input.withinFeet),
-          sightFacts:
-            sight.tag === "needsSpatialFacts" ? "required" : "optional",
+          sightFacts: sight.sightFacts,
         },
       };
 }
@@ -79,25 +73,21 @@ export function reactionSightIssue(input: {
       ? null
       : "This Reaction doesn't turn on seeing another creature, so it takes no sightFacts.";
   }
-  if (sightFacts === undefined) {
-    return requirement.sightFacts === "required"
-      ? "Whether the responder sees the creature depends on a special sense: supply the choice's sightFacts."
-      : null;
-  }
-  if (
-    requirement.withinFeet !== undefined &&
-    sightFacts.distanceFeet > requirement.withinFeet
-  ) {
-    return `The sightFacts put the creature beyond this Reaction's ${requirement.withinFeet} feet.`;
-  }
-  const sight = resolveCombatantSight({
+  const issue = creatureChoiceSightIssue({
     state: input.state,
     observerId: choice.responderId,
     targetId: requirement.targetId,
-    spatial: sightFacts,
     battleObserverSenses: input.battleObserverSenses,
+    sightFacts,
+    ...optionalProperty("withinFeet", requirement.withinFeet),
   });
-  return sight.tag === "sees"
+  if (issue === "factsMissing") {
+    return "Whether the responder sees the creature depends on a special sense: supply the choice's sightFacts.";
+  }
+  if (issue === "beyondRange") {
+    return `The sightFacts put the creature beyond this Reaction's ${requirement.withinFeet} feet.`;
+  }
+  return issue === null
     ? null
     : "The responder can't see the creature this Reaction answers.";
 }

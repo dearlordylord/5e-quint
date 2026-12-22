@@ -16,12 +16,10 @@ export function battleTable(initial: BattleRuntimeSession) {
   type Operation = Parameters<
     typeof settleBattleRuntimeTransaction
   >[0]["operation"];
+  const attempt = (operation: Operation) =>
+    settleBattleRuntimeTransaction({ session, transaction, operation });
   const settle = (operation: Operation) => {
-    const result = settleBattleRuntimeTransaction({
-      session,
-      transaction,
-      operation,
-    });
+    const result = attempt(operation);
     if (result.tag !== "needsHoles")
       throw new Error(`Expected more holes, got ${JSON.stringify(result)}`);
     session = result.resolution.session;
@@ -36,15 +34,14 @@ export function battleTable(initial: BattleRuntimeSession) {
     decide: (
       fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>,
     ) => settle({ kind: "interruptDecision", fill }),
+    /** What the answer would do, which leaves the battle where it was. */
+    tryAnswer: (subject: BattleSubject, ...fills: readonly BattleFill[]) =>
+      attempt({ kind: "ordinarySubject", subject, fills }),
     /** Why the table refuses a decision, which leaves the battle where it was. */
     refusal: (
       fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>,
     ) => {
-      const result = settleBattleRuntimeTransaction({
-        session,
-        transaction,
-        operation: { kind: "interruptDecision", fill },
-      });
+      const result = attempt({ kind: "interruptDecision", fill });
       if (result.tag !== "invalid")
         throw new Error(`Expected a refusal, got ${result.tag}.`);
       return result.resolution.message;

@@ -648,7 +648,10 @@ export function resolveReady(
   const responseChoices = readyResponseChoices(
     input.state,
     input.subject.actorId,
-    discoverBattleActCandidatesWithoutReady(input.state),
+    discoverBattleActCandidatesWithoutReady(
+      input.state,
+      input.battleObserverSenses,
+    ),
   );
   if (input.fills.length === 0) {
     return needsHolesResult(input.state, input.subject, [

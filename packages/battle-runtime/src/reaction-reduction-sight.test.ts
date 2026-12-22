@@ -4,7 +4,6 @@
 // that you can see hits you with an attack roll, you can take a Reaction".
 import { classLevel, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
-import type { ObserverSightLineFacts } from "./battle-reducer/observer-sight.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import {
@@ -41,7 +40,15 @@ import {
   unitFeatureDecisionFill,
 } from "./battle-runtime.test-support.ts";
 import { battleTable } from "./battle-table.test-support.ts";
-import { senseFeature } from "./conjure-woodland-beings-caster-sight.test-support.ts";
+import {
+  at,
+  LIT,
+  senseUnitRefs,
+  SIGHT_CASES,
+  withSightConditions,
+  type Sense,
+  type SightCase,
+} from "./creature-sight-cases.test-support.ts";
 import {
   combatantId,
   type BattleFill,
@@ -50,10 +57,7 @@ import {
   type BattleSubject,
   type ObserverSightSpatialFacts,
 } from "./index.ts";
-import {
-  withBlindedCombatant,
-  withInvisibleCombatant,
-} from "./opportunity-attack-sight.test-support.ts";
+import { withBlindedCombatant } from "./opportunity-attack-sight.test-support.ts";
 import {
   chromaticOrbUnitId,
   fireBoltUnitId,
@@ -70,8 +74,6 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
-type Sense = Parameters<typeof senseFeature>[0];
-const SENSE_RANGE_FEET = 30;
 const bardId = combatantId("lore-bard");
 
 /** Cutting Words, and the sense a class feature grants, on a level 3 Bard. */
@@ -84,17 +86,6 @@ function bardFeatures(sense: Sense | undefined) {
       ...senseUnitRefs(sense, "bard"),
     ],
   };
-}
-
-function senseUnitRefs(sense: Sense | undefined, className: "bard" | "rogue") {
-  return sense === undefined
-    ? []
-    : [
-        {
-          unit: senseFeature(sense, SENSE_RANGE_FEET, className),
-          supportProfiles: [],
-        },
-      ];
 }
 
 function rogueFeatures(sense: Sense | undefined) {
@@ -112,134 +103,17 @@ function rogueFeatures(sense: Sense | undefined) {
   };
 }
 
-const LIT = {
-  hasSightLine: true,
-  illumination: "brightLight",
-} satisfies ObserverSightLineFacts;
-const DARK = {
-  hasSightLine: true,
-  illumination: "darkness",
-} satisfies ObserverSightLineFacts;
-
-function at(
-  distanceFeet: number,
-  line: ObserverSightLineFacts,
-  cover: ObserverSightSpatialFacts["cover"] = "none",
-): ObserverSightSpatialFacts {
-  return { distanceFeet: movementFeet(distanceFeet), cover, ...line };
-}
-
 const ASKS =
   "Whether the responder sees the creature depends on a special sense: supply the choice's sightFacts.";
 const UNSEEN = "The responder can't see the creature this Reaction answers.";
 const OUT_OF_RANGE =
   "The sightFacts put the creature beyond this Reaction's 60 feet.";
-
-type SightCase = {
-  readonly name: string;
-  readonly blinded?: true;
-  readonly attackerInvisible?: true;
-  readonly sense?: Sense;
-  readonly sightFacts?: ObserverSightSpatialFacts;
-  /** Whether the choice is offered, and whether it says it needs the facts. */
-  readonly offered: "required" | "optional" | false;
-  /** Why the choice is refused; absent when it goes through. */
-  readonly refused?: string;
-};
-
-const SIGHT_CASES: readonly SightCase[] = [
-  { name: "plain sight, no facts", offered: "optional" },
-  { name: "plain sight, lit", sightFacts: at(5, LIT), offered: "optional" },
-  {
-    name: "Darkness",
-    sightFacts: at(5, DARK),
-    offered: "optional",
-    refused: UNSEEN,
-  },
-  {
-    name: "Darkness with Darkvision",
-    sense: "darkvision",
-    sightFacts: at(30, DARK),
-    offered: "optional",
-  },
-  {
-    name: "fog",
-    sightFacts: at(5, { ...LIT, obscuredBy: "heavyObscurement" }),
-    offered: "optional",
-    refused: UNSEEN,
-  },
-  { name: "Blinded", blinded: true, offered: false },
-  {
-    name: "Blinded with Blindsight, place not stated",
-    blinded: true,
-    sense: "blindsight",
-    offered: "required",
-    refused: ASKS,
-  },
-  {
-    name: "Blinded with Blindsight at its range, in the dark",
-    blinded: true,
-    sense: "blindsight",
-    sightFacts: at(30, DARK),
-    offered: "required",
-  },
-  {
-    name: "Blinded with Blindsight past its range",
-    blinded: true,
-    sense: "blindsight",
-    sightFacts: at(35, LIT),
-    offered: "required",
-    refused: UNSEEN,
-  },
-  {
-    name: "Blinded with Blindsight, attacker behind Total Cover",
-    blinded: true,
-    sense: "blindsight",
-    sightFacts: at(5, LIT, "total"),
-    offered: "required",
-    refused: UNSEEN,
-  },
-  {
-    name: "Blinded with Truesight, which needs working eyes",
-    blinded: true,
-    sense: "truesight",
-    offered: false,
-  },
-  {
-    name: "Blinded with Tremorsense, which isn't sight",
-    blinded: true,
-    sense: "tremorsense",
-    offered: false,
-  },
-  { name: "Invisible attacker", attackerInvisible: true, offered: false },
-  {
-    name: "Invisible attacker with Truesight, place not stated",
-    attackerInvisible: true,
-    sense: "truesight",
-    offered: "required",
-    refused: ASKS,
-  },
-  {
-    name: "Invisible attacker with Truesight at its range",
-    attackerInvisible: true,
-    sense: "truesight",
-    sightFacts: at(30, LIT),
-    offered: "required",
-  },
-  {
-    name: "Invisible attacker with Truesight, no line",
-    attackerInvisible: true,
-    sense: "truesight",
-    sightFacts: at(5, { ...LIT, hasSightLine: false }),
-    offered: "required",
-    refused: UNSEEN,
-  },
-];
+const REFUSALS = { factsMissing: ASKS, notSeen: UNSEEN };
 
 /** The Goblin hits the character, who holds one of the two Reactions. */
 function goblinHits(
   reaction: "Cutting Words" | "Uncanny Dodge",
-  sightCase: Omit<SightCase, "name" | "offered">,
+  sightCase: Omit<SightCase, "name" | "needs">,
 ) {
   const started = startBattleSessionRight({
     battleId: battleId("battle:reaction-reduction-sight"),
@@ -253,17 +127,10 @@ function goblinHits(
       }),
     ],
   });
-  const blinded =
-    sightCase.blinded === true
-      ? withBlindedCombatant(started.state, fighterId)
-      : started.state;
   const table = battleTable(
-    battleRuntimeSessionForTest({
-      ...started,
-      state:
-        sightCase.attackerInvisible === true
-          ? withInvisibleCombatant(blinded, goblinId)
-          : blinded,
+    withSightConditions(started, sightCase, {
+      observerId: fighterId,
+      targetId: goblinId,
     }),
   );
   const subject = goblinAttackSubject(table.state(), "Scimitar");
@@ -326,15 +193,15 @@ describe.each([
     const table = goblinHits(row.reaction, sightCase);
     const reduction = pendingReduction(table, sightCase.sightFacts);
     expect(reduction?.choice.sightRequirement).toEqual(
-      sightCase.offered === false
+      sightCase.needs === false
         ? undefined
-        : { targetId: goblinId, ...row.range, sightFacts: sightCase.offered },
+        : { targetId: goblinId, ...row.range, sightFacts: sightCase.needs },
     );
     if (reduction === undefined) return;
     if (sightCase.refused === undefined) {
       table.hole(table.decide(reduction.take), "rolledDice");
     } else {
-      expect(table.refusal(reduction.take)).toBe(sightCase.refused);
+      expect(table.refusal(reduction.take)).toBe(REFUSALS[sightCase.refused]);
     }
     expect(table.state().combatants.get(fighterId)?.reactionAvailable).toBe(
       sightCase.refused !== undefined,

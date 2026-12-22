@@ -2000,6 +2000,7 @@ export function resolveSpellAttackDamageAct(
         application,
         { kind: "attackDamage", damageRollId },
         [...answers, ...relationships],
+        cast.battleObserverSenses,
         "afterPrimaryReaction",
       );
       if (resolved.tag === "settled") {

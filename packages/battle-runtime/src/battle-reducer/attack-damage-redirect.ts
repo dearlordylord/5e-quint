@@ -7,7 +7,9 @@ import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   DamageAmount,
+  movementFeet,
   type DamageType,
+  type MovementFeet,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 
@@ -21,8 +23,6 @@ import {
 } from "../character-battle-resource-execution.ts";
 
 import { CombatantId } from "../identity.ts";
-
-import { combatantCanSee } from "./creature-state-leaves.ts";
 
 import {
   attackHitPointDamageApplication,
@@ -89,6 +89,13 @@ import {
   ongoingFeatureEnemyRelationshipDecisionRequired,
 } from "./attack-roll.ts";
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import {
+  creatureChoiceSight,
+  creatureChoiceSightIssue,
+  targetSightIssueMessage,
+  targetSightRequest,
+} from "./visible-creature-choice.ts";
 
 type RedirectPending =
   | { readonly next: "decision" }
@@ -131,6 +138,7 @@ export function attackDamageReductionZeroDamageRedirectSelection(input: {
   readonly state: BattleState;
   readonly reactorId: CombatantId;
   readonly offer: AttackDamageReductionZeroDamageRedirectOffer;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
   readonly realizedDamage: RealizedRedirectDamage;
   readonly target:
     | Extract<BattleFill, { readonly kind: "targetChoice" }>
@@ -162,26 +170,8 @@ export function attackDamageReductionZeroDamageRedirectSelection(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !attackDamageReductionZeroDamageRedirectTargetChoices(
-      state,
-      reactorId,
-    ).includes(target.value) ||
-    !hasAttackDamageReductionRedirectTargetSpatialFact(
-      target.spatialFacts ?? [],
-      reactorId,
-      target.value,
-      offer.attackKind,
-      offer.targetGate,
-    )
-  ) {
-    return {
-      tag: "invalid",
-      message: "Attack damage reduction redirect target is not eligible.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
+  const targetIssue = redirectTargetIssue(input, target);
+  if (targetIssue !== null) return { tag: "invalid", message: targetIssue };
   if (input.realizedDamage.kind === "missing")
     return {
       tag: "unsupported",
@@ -204,6 +194,75 @@ export function attackDamageReductionZeroDamageRedirectSelection(input: {
     realizedDamage: input.realizedDamage,
     damageType,
   });
+}
+
+/** The feature's range for each kind of attack it redirects. */
+const REDIRECT_RANGE_FEET = {
+  melee: movementFeet(5),
+  ranged: movementFeet(60),
+} as const satisfies Record<BattleAttackKindForRedirect, MovementFeet>;
+
+type RedirectTargetInput = {
+  readonly state: BattleState;
+  readonly reactorId: CombatantId;
+  readonly offer: AttackDamageReductionZeroDamageRedirectOffer;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+};
+
+/** Whether the target was offered and the table places it within reach. */
+function redirectTargetIsEligible(
+  input: RedirectTargetInput,
+  target: Extract<BattleFill, { readonly kind: "targetChoice" }>,
+): boolean {
+  const { state, reactorId, offer, battleObserverSenses } = input;
+  return (
+    attackDamageReductionZeroDamageRedirectTargetChoices(
+      state,
+      reactorId,
+      battleObserverSenses,
+    ).includes(target.value) &&
+    hasAttackDamageReductionRedirectTargetSpatialFact(
+      target.spatialFacts ?? [],
+      reactorId,
+      target.value,
+      offer.attackKind,
+      offer.targetGate,
+    )
+  );
+}
+
+/** Why the reactor can't redirect the attack to the target. */
+function redirectTargetIssue(
+  input: RedirectTargetInput,
+  target: Extract<BattleFill, { readonly kind: "targetChoice" }>,
+): string | null {
+  const { state, reactorId, offer, battleObserverSenses } = input;
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (!redirectTargetIsEligible(input, target)) {
+    return "Attack damage reduction redirect target is not eligible.";
+  }
+  /* v8 ignore stop -- @preserve */
+  const facts = redirectTargetFacts(
+    target.spatialFacts ?? [],
+    reactorId,
+    target.value,
+    offer.attackKind,
+  );
+  for (const { sightFacts } of facts) {
+    const issue = creatureChoiceSightIssue({
+      state,
+      observerId: reactorId,
+      targetId: target.value,
+      battleObserverSenses,
+      sightFacts,
+      withinFeet: REDIRECT_RANGE_FEET[offer.attackKind],
+    });
+    if (issue !== null) return targetSightIssueMessage(issue);
+    if (offer.attackKind === "ranged" && sightFacts?.cover === "total") {
+      return "The sightFacts put the redirect target behind Total Cover.";
+    }
+  }
+  return null;
 }
 
 function redirectSavingThrowResult(input: {
@@ -349,6 +408,7 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
     { readonly kind: "savingThrowOutcome" }
   >[];
   readonly damageRelationshipDecisions: DamageRelationshipDecisionsByHole;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }):
   | {
       readonly tag: "ok";
@@ -445,6 +505,7 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
           state: input.state,
           reactorId: offer.reactorId,
           offer: offer.redirect,
+          battleObserverSenses: input.battleObserverSenses,
           target: input.redirectTarget,
           save: input.redirectSave,
           damage: input.redirectDamage,
@@ -459,6 +520,7 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
       offer,
       selection.pending,
       realizedDamage,
+      input.battleObserverSenses,
     );
     if (!isReadonlyArrayNonEmpty(holes)) {
       return { tag: "ok", state: input.state, damageRepeatSaveHoleIds: [] };
@@ -684,6 +746,7 @@ export function attackDamageReductionZeroDamageRedirectHoles(
   offer: AttackDamageReductionZeroDamageRedirectAvailableOffer,
   pending: RedirectPending,
   realizedDamage: RealizedRedirectDamage,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleOrdinaryHole[] {
   if (
     attackDamageReductionRedirectResourceAvailable(
@@ -733,6 +796,11 @@ export function attackDamageReductionZeroDamageRedirectHoles(
     ];
   }
   if (pending.next === "target") {
+    const choices = attackDamageReductionZeroDamageRedirectTargetChoices(
+      state,
+      offer.reactorId,
+      battleObserverSenses,
+    );
     return [
       {
         kind: "targetChoice",
@@ -740,11 +808,15 @@ export function attackDamageReductionZeroDamageRedirectHoles(
         holeInstanceKey:
           ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_INSTANCE,
         label: "Attack damage reduction redirect target",
-        choices: attackDamageReductionZeroDamageRedirectTargetChoices(
-          state,
-          offer.reactorId,
-        ),
+        choices,
         requiresTableSpatialFact: true,
+        targetSightRequest: targetSightRequest({
+          kind: "actorSeesTarget",
+          state,
+          actorId: offer.reactorId,
+          targetIds: choices,
+          battleObserverSenses,
+        }),
       },
     ];
   }
@@ -782,12 +854,18 @@ export function attackDamageReductionZeroDamageRedirectHoles(
 export function attackDamageReductionZeroDamageRedirectTargetChoices(
   state: BattleState,
   reactorId: CombatantId,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly CombatantId[] {
   return [...state.combatants]
     .filter(
       ([targetId, target]) =>
         !zeroHpLifecycleIsTerminal(target) &&
-        combatantCanSee(state, reactorId, targetId),
+        creatureChoiceSight({
+          state,
+          observerId: reactorId,
+          targetId,
+          battleObserverSenses,
+        }).tag !== "cannotSee",
     )
     .map(([targetId]) => targetId);
 }
@@ -841,6 +919,28 @@ export function attackDamageReductionRedirectResource(
   );
 }
 
+/** The table's facts that place the target within reach of this kind of attack's redirect. */
+function redirectTargetFacts(
+  facts: readonly BattleTargetSpatialFact[],
+  sourceId: CombatantId,
+  targetId: CombatantId,
+  attackKind: BattleAttackKindForRedirect,
+) {
+  const kind =
+    attackKind === "melee"
+      ? "meleeRedirectTargetWithin5Feet"
+      : "rangedRedirectTargetWithin60FeetWithoutTotalCover";
+  return facts.flatMap((fact) =>
+    (fact.kind === "meleeRedirectTargetWithin5Feet" ||
+      fact.kind === "rangedRedirectTargetWithin60FeetWithoutTotalCover") &&
+    fact.kind === kind &&
+    fact.sourceId === sourceId &&
+    fact.targetId === targetId
+      ? [fact]
+      : [],
+  );
+}
+
 export function hasAttackDamageReductionRedirectTargetSpatialFact(
   facts: readonly BattleTargetSpatialFact[],
   sourceId: CombatantId,
@@ -853,23 +953,13 @@ export function hasAttackDamageReductionRedirectTargetSpatialFact(
       "melee",
       () =>
         targetGate.melee === "visibleWithin5Feet" &&
-        facts.some(
-          (fact) =>
-            fact.kind === "meleeRedirectTargetWithin5Feet" &&
-            fact.sourceId === sourceId &&
-            fact.targetId === targetId,
-        ),
+        redirectTargetFacts(facts, sourceId, targetId, attackKind).length > 0,
     ),
     Match.when(
       "ranged",
       () =>
         targetGate.ranged === "visibleWithin60FeetWithoutTotalCover" &&
-        facts.some(
-          (fact) =>
-            fact.kind === "rangedRedirectTargetWithin60FeetWithoutTotalCover" &&
-            fact.sourceId === sourceId &&
-            fact.targetId === targetId,
-        ),
+        redirectTargetFacts(facts, sourceId, targetId, attackKind).length > 0,
     ),
     Match.exhaustive,
   );

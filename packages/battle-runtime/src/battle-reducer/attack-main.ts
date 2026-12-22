@@ -2901,6 +2901,7 @@ function resolveSelectedAttackBeforeDamage<
         saveGatedConditionWithRepeatDamageRepeatSaves:
           fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
         damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
+        battleObserverSenses: input.battleObserverSenses,
       });
     if ("message" in redirectState) {
       return invalidResult(
@@ -3408,6 +3409,7 @@ function resolveSelectedAttackBeforeDamage<
         saveGatedConditionWithRepeatDamageRepeatSaves:
           fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
         damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
+        battleObserverSenses: input.battleObserverSenses,
       });
     if ("message" in redirectState) {
       return invalidResult(

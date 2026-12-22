@@ -46,7 +46,7 @@
       "module/binding:weaponAttackWithActiveSacredWeapon": 13
     },
     "packages/battle-runtime/src/battle-reducer/attack-damage-redirect.ts": {
-      "module/binding:attackDamageReductionZeroDamageRedirectSelection": 11,
+      "module/binding:attackDamageReductionZeroDamageRedirectSelection": 9,
       "module/binding:resolveAttackDamageReductionZeroDamageRedirectAfterReduction": 17
     },
     "packages/battle-runtime/src/battle-reducer/attack-main.ts": {
@@ -468,7 +468,7 @@
       "module/binding:attackActionAreaSaveDamageReplacementFills": 9,
       "module/binding:magicActionAreaSaveDamageHealingFills": 14,
       "module/binding:resolveAttackActionAreaSaveDamageReplacementUnitFeature": 14,
-      "module/binding:resolveBardicInspirationGrantUnitFeature": 17,
+      "module/binding:resolveBardicInspirationGrantUnitFeature": 12,
       "module/binding:resolveDruidWildShapeUnitFeature": 15,
       "module/binding:resolveMagicActionAreaSaveDamageHealingUnitFeature": 13,
       "module/binding:resolveMagicActionHealingPoolUnitFeature": 9,

@@ -2,7 +2,7 @@
 // senses come through the supported character `grant_sense` route and, for
 // normal sight in Darkness, the Eldritch Invocation route; See
 // Invisibility and Faerie Fire are constructed effect-state controls.
-import { unitId } from "@dnd/shared/game-facts";
+import { unitId, type ClassName } from "@dnd/shared/game-facts";
 import { elapsedTimeTicksFromHours } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { movementFeet, PositiveInteger } from "@dnd/shared/types";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -54,7 +54,7 @@ export const NEAR: ObserverSightSpatialFacts = {
 export function senseFeature(
   sense: Sense,
   rangeFeet: number,
-  className: "wizard" | "fighter" | "bard" | "rogue" = "wizard",
+  className: ClassName = "wizard",
 ): UnitRecord {
   return {
     kind: "class_feature",

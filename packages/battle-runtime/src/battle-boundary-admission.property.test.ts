@@ -1791,7 +1791,11 @@ describe("battle boundary admission owners", () => {
   test("redirect target/spatial/resource boundaries preserve state and classify malformed selections", () => {
     const state = fighterVsGoblinBattle();
     expect(
-      attackDamageReductionZeroDamageRedirectTargetChoices(state, fighterId),
+      attackDamageReductionZeroDamageRedirectTargetChoices(
+        state,
+        fighterId,
+        undefined,
+      ),
     ).toContain(goblinId);
     const redirect = {
       spends: { resourcePoolRef: "missing" as never, amount: 1 as never },
@@ -1834,6 +1838,7 @@ describe("battle boundary admission owners", () => {
         offer,
         { next: "target" },
         { kind: "single", damageType: "bludgeoning" },
+        undefined,
       ),
     ).toEqual([]);
     expect(
@@ -1859,6 +1864,7 @@ describe("battle boundary admission owners", () => {
     expect(
       attackDamageReductionZeroDamageRedirectSelection({
         state,
+        battleObserverSenses: undefined,
         reactorId: fighterId,
         offer: redirect,
         realizedDamage: { kind: "single", damageType: "bludgeoning" },
@@ -1926,6 +1932,7 @@ describe("battle boundary admission owners", () => {
         monkOffer,
         pending,
         { kind: "single", damageType: "slashing" },
+        undefined,
       );
     const redirectDecisionHole = findHole(
       redirectHoles({ next: "decision" }),
@@ -1957,6 +1964,7 @@ describe("battle boundary admission owners", () => {
     expect(
       attackDamageReductionZeroDamageRedirectSelection({
         state: monkSetup.result.state,
+        battleObserverSenses: undefined,
         reactorId: fighterId,
         offer: monkRedirect,
         realizedDamage: { kind: "single", damageType: "slashing" },
@@ -1978,6 +1986,7 @@ describe("battle boundary admission owners", () => {
       throw new Error("Expected empty redirect relationship decisions.");
     }
     const redirectInput = {
+      battleObserverSenses: undefined,
       state: monkSetup.result.state,
       reductions: [
         {
@@ -2119,6 +2128,7 @@ describe("battle boundary admission owners", () => {
     expect(
       resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
         state: monkSetup.result.state,
+        battleObserverSenses: undefined,
         reductions: [],
         originalDamageEvent: {
           kind: "aggregateDamage",

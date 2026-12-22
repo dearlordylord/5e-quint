@@ -2344,6 +2344,11 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
+      /**
+       * What the user's sight of the target turns on. Without it, eyesight assumes an
+       * open line in good light, and a special sense can't be decided.
+       */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
   | {
       /**
@@ -2363,6 +2368,11 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly distanceFromOriginalTargetFeet: MovementFeet;
+      /**
+       * What the observer's sight of the target turns on. Without it, eyesight assumes an
+       * open line in good light, and a special sense can't be decided.
+       */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
   | {
       readonly kind: "spawnedCompanionTouchSpellTarget";
@@ -2554,11 +2564,21 @@ export type BattleTargetSpatialFact =
       readonly kind: "meleeRedirectTargetWithin5Feet";
       readonly sourceId: CombatantId;
       readonly targetId: CombatantId;
+      /**
+       * What the user's sight of the target turns on. Without it, eyesight assumes an
+       * open line in good light, and a special sense can't be decided.
+       */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
   | {
       readonly kind: "rangedRedirectTargetWithin60FeetWithoutTotalCover";
       readonly sourceId: CombatantId;
       readonly targetId: CombatantId;
+      /**
+       * What the user's sight of the target turns on. Without it, eyesight assumes an
+       * open line in good light, and a special sense can't be decided.
+       */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
   | {
       readonly kind: "bardicInspirationTargetWithinRange";
@@ -2566,6 +2586,11 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
+      /**
+       * What the target's sight of the Bard turns on. Without it, eyesight assumes an
+       * open line in good light, and a special sense can't be decided.
+       */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
   | {
       readonly kind: "bardicInspirationTargetCanHear";
@@ -5810,6 +5835,22 @@ export type BattleAttackTargetRequest = {
   readonly selection: BattleAttackExecutionSelection;
   readonly targetConstraint: AttackTargetConstraint;
 };
+/**
+ * The sight a feature's targets turn on. The engine has no positions, so the
+ * table answers with `sightFacts` on the chosen target's spatial fact.
+ */
+export type BattleTargetSightRequest = {
+  readonly kind: /** The user must see the target. */
+    | "actorSeesTarget"
+    /** The target must see or hear the user; the table's word that it hears is enough. */
+    | "targetSeesOrHearsActor";
+  readonly actorId: CombatantId;
+  /**
+   * The targets whose sight only the table's facts can settle. For the others
+   * eyesight assumes an open line in good light without them.
+   */
+  readonly sightFactsRequiredFor: readonly CombatantId[];
+};
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
@@ -5820,6 +5861,7 @@ export type BattleTargetChoiceHole = Extract<
   readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  readonly targetSightRequest?: BattleTargetSightRequest;
   readonly visibleSecondaryDamageTargetRequest?: {
     readonly observerId: CombatantId;
     readonly originalTargetId: CombatantId;
@@ -8044,6 +8086,8 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
   | {
       readonly areaInput?: never;
       readonly targetSpatialFactRequest: BattleUnitFeatureTargetSpatialFactRequest;
+      /** Present when the feature's targets are creatures its user sees. */
+      readonly targetSightRequest?: BattleTargetSightRequest;
     }
   | { readonly areaInput?: never; readonly targetSpatialFactRequest?: never }
 );
@@ -8057,7 +8101,7 @@ export type BattleUnitFeatureTargetSpatialFactRequest =
         BattleTargetSpatialFact,
         { readonly kind: "unitFeatureVisibleTargetWithinRange" }
       >,
-      "targetId"
+      "targetId" | "sightFacts"
     >
   | Omit<
       Extract<

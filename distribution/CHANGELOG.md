@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Deflect Attacks' redirect, Abjure Foes and Superior Hunter's Prey count every
+  means by which their user sees the target, its own senses included, and Bardic
+  Inspiration every means by which its target sees the Bard. A Blinded Monk
+  can now redirect an attack to a creature its Blindsight reaches. The request
+  for the target carries a `targetSightRequest`: whose sight the choice needs and,
+  in `sightFactsRequiredFor`, the targets only a special sense could show. Answer
+  it with `sightFacts` (distance, cover, sight line, light and obscurement) on the
+  target's own spatial fact, or for Bardic Inspiration with the fact that the
+  target hears the Bard. A choice is refused as `invalidFill` when it lacks
+  required facts, or when its facts put the target out of sight or out of the
+  feature's range. Without optional facts eyesight assumes an open line in good
+  light, so an ordinary choice needs no change. `discoverBattleActCandidates`
+  takes the session's senses as an optional last argument, from
+  `battleObserverSensesForContext`; pass them so that a character's class and
+  species senses count.
+
 - Cutting Words and Uncanny Dodge count every means by which their user sees the
   creature, its own senses included. A Blinded Rogue whose Blindsight reaches the
   attacker can now use Uncanny Dodge. A `reactionModifier` choice that needs its

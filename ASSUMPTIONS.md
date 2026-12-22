@@ -1373,7 +1373,17 @@ that creature. The table's facts come with the choice: optional while eyesight
 could show it, required where only a special sense could. Facts that show the
 responder can't see the creature, or that it is beyond Cutting Words' 60 feet,
 refuse the choice, and the responder can still decline. The Bard answering their
-own check is at their own place, with nothing between. The runtime doesn't apply
+own check is at their own place, with nothing between.
+
+A feature that chooses a creature its user can see (Deflect Attacks' redirect,
+Abjure Foes, Superior Hunter's Prey) works the same way: it offers every creature
+the user could see from some place, the request names the ones that need the
+table's facts, and the facts come with the chosen creature. Facts that put the
+creature out of the user's sight or beyond the feature's own range from the user
+refuse it, as does Total Cover for a redirected ranged attack. A user that sees
+itself is at its own place and takes no facts. Bardic Inspiration asks the same
+question the other way round, whether its target sees the Bard, and a target
+that hears the Bard within 60 feet doesn't need to. The runtime doesn't apply
 Frightened's line-of-sight Disadvantage itself.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
@@ -1384,7 +1394,11 @@ Sight". `character-origins.md`, "Elven Lineage": "The range of your Darkvision
 increases to 120 feet". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
 opaque"; "Opportunity Attacks": "a creature that you can see". `classes.md`, "Cutting
 Words": "a creature that you can see within 60 feet of yourself"; "Uncanny
-Dodge": "an attacker that you can see". `spells.md`,
+Dodge": "an attacker that you can see"; "Deflect Attacks": "a creature you can
+see within 60 feet of yourself that isn't behind Total Cover"; "Abjure Foes":
+"that you can see within 60 feet of yourself"; "Superior Hunter's Prey": "a
+different creature that you can see"; "Bardic Inspiration": "who can see or hear
+you". `spells.md`,
 "Conjure Woodland Beings": "a creature you can see";
 "Blur": "perceives you with Blindsight or Truesight"; "Mirror Image": "has the
 Blinded condition, Blindsight, or Truesight". The runtime owns no
@@ -1400,6 +1414,7 @@ not replace the independent range, path, cover or area-membership checks.
 [Conjure Woodland Beings](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Opportunity Attacks](packages/battle-runtime/src/battle-reducer/opportunity-attack-sight.ts) ·
 [Reaction reductions](packages/battle-runtime/src/battle-reducer/reaction-reduction-sight.ts) ·
+[Chosen creatures](packages/battle-runtime/src/battle-reducer/visible-creature-choice.ts) ·
 [Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
 
 ## A107: Castings of one damage-area spell that hold a creature at once act as one

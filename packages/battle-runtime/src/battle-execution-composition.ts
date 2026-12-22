@@ -1,4 +1,5 @@
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
+import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -387,13 +388,21 @@ function replayContinuationExecution(
   );
 }
 
+/**
+ * The acts the current actor can take. A caller with a runtime session passes
+ * its `battleObserverSenses` (`battleObserverSensesForContext`), so that
+ * choices of a creature the actor sees count every sense; without them only the
+ * senses the battle state records count.
+ */
 export function discoverBattleActCandidates(
   state: BattleState,
+  battleObserverSenses?: BattleObserverSenses,
 ): readonly BattleActDiscoveryCandidate[] {
   const executionRegistry = spellProcedureExecutionRegistry();
   const candidates = discoverBattleActCandidatesWithExecutionRegistry(
     state,
     executionRegistry,
+    battleObserverSenses,
   );
   return [
     ...candidates,

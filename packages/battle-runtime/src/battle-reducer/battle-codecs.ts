@@ -901,6 +901,11 @@ const UnitFeatureTargetWithinRangeFactRequestFields = {
   ...UnitFeatureVisibleTargetFactRequestFields,
   kind: Schema.Literal("unitFeatureTargetWithinRange"),
 };
+const BattleTargetSightRequestSchema = Schema.Struct({
+  kind: Schema.Literals(["actorSeesTarget", "targetSeesOrHearsActor"]),
+  actorId: CombatantId,
+  sightFactsRequiredFor: Schema.Array(CombatantId),
+});
 const VisibleSecondaryDamageTargetRequest = Schema.Struct({
   observerId: CombatantId,
   originalTargetId: CombatantId,
@@ -1024,6 +1029,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
   Schema.Struct({
     ...UnitFeatureVisibleTargetFactRequestFields,
     targetId: CombatantId,
+    sightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
   }),
   Schema.Struct({
     ...UnitFeatureTargetWithinRangeFactRequestFields,
@@ -1036,6 +1042,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     distanceFromOriginalTargetFeet: MovementFeet,
+    sightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("spawnedCompanionTouchSpellTarget"),
@@ -1223,11 +1230,13 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     kind: Schema.Literal("meleeRedirectTargetWithin5Feet"),
     sourceId: CombatantId,
     targetId: CombatantId,
+    sightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("rangedRedirectTargetWithin60FeetWithoutTotalCover"),
     sourceId: CombatantId,
     targetId: CombatantId,
+    sightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("bardicInspirationTargetWithinRange"),
@@ -1235,6 +1244,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     rangeFeet: MovementFeet,
+    sightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("bardicInspirationTargetCanHear"),
@@ -3111,6 +3121,7 @@ const BattleHolePayloadMembers = [
         ),
       }),
     ),
+    targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
     visibleSecondaryDamageTargetRequest: Schema.optionalKey(
       VisibleSecondaryDamageTargetRequest,
     ),
@@ -4221,6 +4232,7 @@ const BattleHolePayloadMembers = [
         Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
         Schema.Struct(UnitFeatureTargetWithinRangeFactRequestFields),
       ]),
+      targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
       targetIds: Schema.Array(CombatantId),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
