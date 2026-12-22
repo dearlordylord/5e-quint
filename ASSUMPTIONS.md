@@ -1440,7 +1440,8 @@ movement it recorded, and with no stated distance the attack counts as made with
 no such move. The extra damage and the Prone condition both need the distance and
 the target's size, judged when the attack is made. A target immune to Prone still
 takes the extra damage. A readied attack or an Opportunity Attack can carry a
-stated distance too.
+stated distance too. The same statement decides which of two printed amounts the
+Goat's and Giant Seahorse's Ram deal.
 
 **Rules basis / gap:** `.references/srd-5.2.1/animals.md`, "Elk," gives the
 distance, the size limit and the two effects in one sentence. Nothing in the
@@ -1448,6 +1449,7 @@ rules says what still counts as straight, or how close to the hit the move must
 be, and the engine records only how far a creature moved, not along which line.
 
 [Settling](packages/battle-runtime/src/battle-reducer/stat-block-straight-movement-rider.ts) ·
+[Other damage](packages/battle-runtime/src/battle-reducer/stat-block-alternative-damage.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt).
 
 ## A111: What a Stat Block attack's grapple holds

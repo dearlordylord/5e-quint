@@ -6,7 +6,7 @@ import { explicitThrownWeaponDelivery } from "../weapon-attack-delivery.ts";
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.attack-procedure
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hunters-prey
-// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE BATTLE.STAT_BLOCK.ALTERNATIVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.THROWN_WEAPON_ATTACK
 
 import { Match } from "effect";
@@ -1342,17 +1342,22 @@ export function attackDamageComponents(
 }
 
 /**
- * The components a hit deals: the base damage, the Advantage bonus when the
- * roll had Advantage, and the straight-movement bonus when its rider applies.
+ * The components a hit deals: the base damage (its first component replaced by
+ * the alternative when that applies), the Advantage bonus when the roll had
+ * Advantage, and the straight-movement bonus when its rider applies.
  */
 export function activeStatBlockDamageComponents(
   attack: StatBlockAttackActionOption,
   attackRoll: AttackRollResult | undefined,
 ): readonly SelectedStatBlockAttackDamageComponent[] {
-  const { baseComponents, advantageBonus, straightMovementBonus } =
+  const { baseComponents, advantageBonus, straightMovementBonus, alternative } =
     statBlockAttackDamage(attack);
+  const [printed, ...otherComponents] = baseComponents;
   return [
-    ...baseComponents,
+    attack.alternativeDamageApplies === true && alternative !== undefined
+      ? alternative.component
+      : printed,
+    ...otherComponents,
     ...(attackRoll !== undefined &&
     d20TestRollMode(attackRoll.d20TestRoll) === "advantage" &&
     advantageBonus !== undefined

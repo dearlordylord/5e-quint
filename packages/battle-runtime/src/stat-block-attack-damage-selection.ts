@@ -45,6 +45,9 @@ export const StatBlockAttackDamageComponentRef = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("straightMovementBonusDamageComponent"),
   }),
+  Schema.Struct({
+    kind: Schema.Literal("alternativeDamageComponent"),
+  }),
 ]);
 export type StatBlockAttackDamageComponentRef =
   typeof StatBlockAttackDamageComponentRef.Type;
@@ -61,6 +64,10 @@ export const statBlockAdvantageBonusDamageComponentRef = {
 
 export const statBlockStraightMovementBonusDamageComponentRef = {
   kind: "straightMovementBonusDamageComponent",
+} as const satisfies StatBlockAttackDamageComponentRef;
+
+export const statBlockAlternativeDamageComponentRef = {
+  kind: "alternativeDamageComponent",
 } as const satisfies StatBlockAttackDamageComponentRef;
 
 export const StatBlockAttackDamageComponentSelection = Schema.Struct({
@@ -80,7 +87,7 @@ export const StatBlockAttackDamageSelection = Schema.NonEmptyArray(
         {
           ...semanticRefinement("statBlockDamageComponentRoleCorrelation"),
           message:
-            "Stat Block Attack damage selection must list base component refs 1 through N in order, followed by at most one bonus component ref (Advantage or straight movement).",
+            "Stat Block Attack damage selection must list base component refs 1 through N in order, followed by at most one conditional component ref (Advantage bonus, straight-movement bonus or alternative).",
         },
       ),
     ),
@@ -112,6 +119,7 @@ export function statBlockAttackDamageComponentRefKey(
       baseDamageComponent: ({ ordinal }) => `base:${String(ordinal)}`,
       advantageBonusDamageComponent: () => "advantageBonus",
       straightMovementBonusDamageComponent: () => "straightMovementBonus",
+      alternativeDamageComponent: () => "alternative",
     }),
   );
 }
@@ -171,6 +179,7 @@ export function statBlockAttackDamageComponentRefsMatchSelectionRoles(
             index === componentRefs.length - 1,
           straightMovementBonusDamageComponent: () =>
             index === componentRefs.length - 1,
+          alternativeDamageComponent: () => index === componentRefs.length - 1,
         }),
       ),
     )

@@ -20,6 +20,7 @@ import {
   parseStatBlockBaseDamageComponentOrdinal,
   parseStatBlockAttackDamageSelection,
   statBlockAdvantageBonusDamageComponentRef,
+  statBlockAlternativeDamageComponentRef,
   statBlockAttackDamageSelection,
   statBlockAttackDamageSelectionKey,
   statBlockAttackDamageSelectionsEqual,
@@ -38,20 +39,22 @@ const componentShapeArbitrary = fc.constantFrom(
   "rollable" as const,
 );
 
-const bonusShapeArbitrary = fc.constantFrom(
+const conditionalShapeArbitrary = fc.constantFrom(
   "none" as const,
   "intrinsicStatic" as const,
   "rollable" as const,
 );
 
-const BONUS_COMPONENT_REFS = {
+const CONDITIONAL_COMPONENT_REFS = {
   advantageBonus: statBlockAdvantageBonusDamageComponentRef,
   straightMovementBonus: statBlockStraightMovementBonusDamageComponentRef,
+  alternative: statBlockAlternativeDamageComponentRef,
 } as const;
-type BonusRole = keyof typeof BONUS_COMPONENT_REFS;
-const bonusRoleArbitrary = fc.constantFrom<BonusRole>(
+type ConditionalRole = keyof typeof CONDITIONAL_COMPONENT_REFS;
+const conditionalRoleArbitrary = fc.constantFrom<ConditionalRole>(
   "advantageBonus",
   "straightMovementBonus",
+  "alternative",
 );
 
 const INVALID_COMPONENT_ROLE_SELECTIONS = [
@@ -158,13 +161,13 @@ describe("Stat Block per-component damage selection properties", () => {
     fc.assert(
       fc.property(
         fc.array(notationArbitrary, { minLength: 1, maxLength: 6 }),
-        bonusRoleArbitrary,
+        conditionalRoleArbitrary,
         fc.option(notationArbitrary, { nil: undefined }),
-        (baseNotations, bonusRole, bonusNotation) => {
+        (baseNotations, conditionalRole, conditionalNotation) => {
           const selections = componentSelections(
             baseNotations,
-            bonusRole,
-            bonusNotation,
+            conditionalRole,
+            conditionalNotation,
           );
           const parsedSelection = statBlockAttackDamageSelection(selections);
           expect(Result.isSuccess(parsedSelection)).toBe(true);
@@ -279,6 +282,32 @@ describe("Stat Block per-component damage selection properties", () => {
     ).toEqual(Result.fail({ kind: "nonCanonicalStatBlockAttackDamageRoles" }));
   });
 
+  it("rejects an alternative that names a bonus role", () => {
+    expect(
+      parseSelectedStatBlockAttackDamage({
+        baseComponents: [
+          {
+            kind: "fixed",
+            componentRef: statBlockBaseDamageComponentRef(
+              statBlockBaseDamageComponentOrdinal(PositiveInteger(1)),
+            ),
+            amount: 5,
+            damageType: "piercing",
+          },
+        ],
+        alternative: {
+          when: { kind: "sourceIsBloodied" },
+          component: {
+            kind: "fixed",
+            componentRef: statBlockAdvantageBonusDamageComponentRef,
+            amount: 2,
+            damageType: "piercing",
+          },
+        },
+      }),
+    ).toEqual(Result.fail({ kind: "nonCanonicalStatBlockAttackDamageRoles" }));
+  });
+
   it("omits a projected damage component with no admitted notation", () => {
     expect(
       selectedStatBlockAttackDamageOptions({
@@ -355,7 +384,7 @@ describe("Stat Block per-component damage selection properties", () => {
             statBlockBaseDamageComponentOrdinal(PositiveInteger(ordinal)),
           ),
         ),
-      bonusRoleArbitrary.map((role) => BONUS_COMPONENT_REFS[role]),
+      conditionalRoleArbitrary.map((role) => CONDITIONAL_COMPONENT_REFS[role]),
     );
 
     fc.assert(
@@ -379,14 +408,18 @@ describe("Stat Block per-component damage selection properties", () => {
     fc.assert(
       fc.property(
         fc.array(componentShapeArbitrary, { minLength: 1, maxLength: 5 }),
-        bonusRoleArbitrary,
-        bonusShapeArbitrary,
-        (baseShapes, bonusRole, bonusShape) => {
-          const damage = projectedDamage(baseShapes, bonusRole, bonusShape);
+        conditionalRoleArbitrary,
+        conditionalShapeArbitrary,
+        (baseShapes, conditionalRole, conditionalShape) => {
+          const damage = projectedDamage(
+            baseShapes,
+            conditionalRole,
+            conditionalShape,
+          );
           const options = selectedStatBlockAttackDamageOptions(damage);
           const rollableComponentCount =
             baseShapes.filter((shape) => shape === "rollable").length +
-            (bonusShape === "rollable" ? 1 : 0);
+            (conditionalShape === "rollable" ? 1 : 0);
           const expectedOptionCount = 2 ** rollableComponentCount;
           const selectionKeys = options.map((option) =>
             statBlockAttackDamageSelectionKey(
@@ -405,7 +438,7 @@ describe("Stat Block per-component damage selection properties", () => {
             options.every(
               (option) =>
                 statBlockAttackDamageSelectionForDamage(option).length ===
-                baseShapes.length + (bonusShape === "none" ? 0 : 1),
+                baseShapes.length + (conditionalShape === "none" ? 0 : 1),
             ),
           ).toBe(true);
         },
@@ -417,8 +450,8 @@ describe("Stat Block per-component damage selection properties", () => {
 
 function componentSelections(
   baseNotations: readonly StatBlockDamageComponentNotation[],
-  bonusRole: BonusRole,
-  bonusNotation: StatBlockDamageComponentNotation | undefined,
+  conditionalRole: ConditionalRole,
+  conditionalNotation: StatBlockDamageComponentNotation | undefined,
 ): ReadonlyNonEmptyArray<StatBlockAttackDamageComponentSelection> {
   const baseSelections = baseNotations.map(
     (notation, index): StatBlockAttackDamageComponentSelection => ({
@@ -435,12 +468,12 @@ function componentSelections(
   return [
     first,
     ...remaining,
-    ...(bonusNotation === undefined
+    ...(conditionalNotation === undefined
       ? []
       : [
           {
-            componentRef: BONUS_COMPONENT_REFS[bonusRole],
-            notation: bonusNotation,
+            componentRef: CONDITIONAL_COMPONENT_REFS[conditionalRole],
+            notation: conditionalNotation,
           },
         ]),
   ];
@@ -448,8 +481,8 @@ function componentSelections(
 
 function projectedDamage(
   baseShapes: readonly ("intrinsicStatic" | "rollable")[],
-  bonusRole: BonusRole,
-  bonusShape: "none" | "intrinsicStatic" | "rollable",
+  conditionalRole: ConditionalRole,
+  conditionalShape: "none" | "intrinsicStatic" | "rollable",
 ): StatBlockAttackDamage {
   const baseComponents = baseShapes.map((shape, index) =>
     projectedDamageComponent(
@@ -463,17 +496,18 @@ function projectedDamage(
   if (first === undefined) {
     throw new Error("Property generator must supply one base component.");
   }
-  return {
-    baseComponents: [first, ...remaining],
-    ...(bonusShape === "none"
-      ? {}
-      : {
-          [bonusRole]: projectedDamageComponent(
-            BONUS_COMPONENT_REFS[bonusRole],
-            bonusShape,
-          ),
-        }),
-  };
+  const damage = { baseComponents: [first, ...remaining] } as const;
+  if (conditionalShape === "none") return damage;
+  const component = projectedDamageComponent(
+    CONDITIONAL_COMPONENT_REFS[conditionalRole],
+    conditionalShape,
+  );
+  return conditionalRole === "alternative"
+    ? {
+        ...damage,
+        alternative: { when: { kind: "sourceIsBloodied" }, component },
+      }
+    : { ...damage, [conditionalRole]: component };
 }
 
 function statBlockBaseDamageComponentOrdinalAtIndex(index: number) {

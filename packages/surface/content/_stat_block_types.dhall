@@ -46,10 +46,52 @@ let conditionExpirationRecord :
 
 let ExtraDamage : Type = { damageType : Text, amount : Amount }
 
+let AlternativeDamageCondition : Type =
+      < source_is_bloodied
+      | target_is_bloodied
+      | source_moved_straight_toward_target : { minimumMovementFeet : Natural }
+      >
+
+let AlternativeDamageConditionRecord : Type =
+      { kind : Text, minimumMovementFeet : Optional Natural }
+
+let sourceIsBloodied : AlternativeDamageCondition =
+      AlternativeDamageCondition.source_is_bloodied
+
+let targetIsBloodied : AlternativeDamageCondition =
+      AlternativeDamageCondition.target_is_bloodied
+
+let sourceMovedStraightTowardTarget =
+      AlternativeDamageCondition.source_moved_straight_toward_target
+
+let alternativeDamageConditionRecord :
+      AlternativeDamageCondition -> AlternativeDamageConditionRecord =
+      λ(condition : AlternativeDamageCondition) ->
+        merge
+          { source_is_bloodied =
+              { kind = "source_is_bloodied"
+              , minimumMovementFeet = None Natural
+              }
+          , target_is_bloodied =
+              { kind = "target_is_bloodied"
+              , minimumMovementFeet = None Natural
+              }
+          , source_moved_straight_toward_target =
+              λ(move : { minimumMovementFeet : Natural }) ->
+                { kind = "source_moved_straight_toward_target"
+                , minimumMovementFeet = Some move.minimumMovementFeet
+                }
+          }
+          condition
+
+let AlternativeDamage : Type =
+      { when : AlternativeDamageConditionRecord, amount : Amount }
+
 let Effect : Type =
       { kind : Text
       , damageType : Optional Text
       , amount : Optional Amount
+      , alternative : Optional AlternativeDamage
       , condition : Optional Text
       , expiresAt : Optional ConditionExpirationRecord
       , preventsHitPointRegain : Optional Bool
@@ -68,6 +110,7 @@ let defaultEffect : Effect =
       { kind = ""
       , damageType = None Text
       , amount = None Amount
+      , alternative = None AlternativeDamage
       , condition = None Text
       , expiresAt = None ConditionExpirationRecord
       , preventsHitPointRegain = None Bool
@@ -260,6 +303,48 @@ let advantageDamage : DamageInput -> Effect =
                 { kind = "attack_roll_had_advantage"
                 , types = None (List Text)
                 }
+            }
+
+let rolledAmount :
+      { dice : Natural
+      , dieSize : Natural
+      , flat : Optional Integer
+      , static : Natural
+      } ->
+        Amount =
+      λ ( input
+        : { dice : Natural
+          , dieSize : Natural
+          , flat : Optional Integer
+          , static : Natural
+          }
+        ) ->
+        { kind = "fixed"
+        , expr = Some input.{ dice, dieSize, flat }
+        , static = Some input.static
+        }
+
+let staticAmount : Natural -> Amount =
+      λ(static : Natural) ->
+        { kind = "fixed", expr = None DiceExpr, static = Some static }
+
+let DamageWithAlternativeInput : Type =
+      { damageType : Text
+      , printed : Amount
+      , alternative : Amount
+      , when : AlternativeDamageCondition
+      }
+
+let damageWithAlternative : DamageWithAlternativeInput -> Effect =
+      λ(input : DamageWithAlternativeInput) ->
+        defaultEffect
+        //  { alternative = Some
+                { when = alternativeDamageConditionRecord input.when
+                , amount = input.alternative
+                }
+            , amount = Some input.printed
+            , damageType = Some input.damageType
+            , kind = "damage_with_alternative"
             }
 
 let applyCondition :
@@ -1213,6 +1298,12 @@ in  { Effect
     , applyCondition
     , applyConditionPreventingHitPointRegain
     , conditionIfSize
+    , damageWithAlternative
+    , rolledAmount
+    , staticAmount
+    , sourceIsBloodied
+    , targetIsBloodied
+    , sourceMovedStraightTowardTarget
     , straightMovementRider
     , grappleTarget
     , defaultGrappleTarget

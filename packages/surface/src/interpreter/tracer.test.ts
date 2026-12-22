@@ -737,6 +737,33 @@ describe("Surface trace interpreter", () => {
                     },
                     { kind: "decrease_hit_point_maximum_by_damage_taken" },
                     {
+                      kind: "damage_with_alternative",
+                      damageType: "piercing",
+                      amount: {
+                        kind: "fixed",
+                        expr: { dice: 2, dieSize: 4 },
+                      },
+                      alternative: {
+                        when: { kind: "source_is_bloodied" },
+                        amount: {
+                          kind: "fixed",
+                          expr: { dice: 1, dieSize: 4 },
+                        },
+                      },
+                    },
+                    {
+                      kind: "damage_with_alternative",
+                      damageType: "bludgeoning",
+                      amount: { kind: "fixed", static: 1 },
+                      alternative: {
+                        when: {
+                          kind: "source_moved_straight_toward_target",
+                          minimumMovementFeet: 20,
+                        },
+                        amount: { kind: "fixed", static: 2 },
+                      },
+                    },
+                    {
                       kind: "apply_condition",
                       condition: "frightened",
                       expiresAt: { kind: "source_next_turn_start" },
@@ -964,6 +991,10 @@ describe("Surface trace interpreter", () => {
       "apply_condition\nfrightened\nuntil source_next_turn_start",
       "apply_condition\npoisoned\nuntil target_next_turn_end\ncan't regain Hit Points",
     ].map(requireNode);
+    const alternativeDamages = [
+      "damage_with_alternative\n2d4 piercing\nor 1d4 if source_is_bloodied",
+      "damage_with_alternative\n1 bludgeoning\nor 2 if source_moved_straight_toward_target 20+ feet",
+    ].map(requireNode);
     const straightMovementRiders = [
       "straight_movement_rider\nprone\nextra 1d6 piercing\ntarget size <= large, moved 20+ feet straight toward it",
       "straight_movement_rider\nprone\nextra 2 piercing\ntarget size <= huge, moved 10+ feet straight toward it",
@@ -994,6 +1025,7 @@ describe("Surface trace interpreter", () => {
       fixedDeferredThunder,
       fixedProne,
       fixedHitPointMaximumDecrease,
+      ...alternativeDamages,
       ...timedConditions,
       ...straightMovementRiders,
       ...grapples,
@@ -1099,6 +1131,18 @@ describe("Surface trace interpreter", () => {
         atomKind: "decrease_hit_point_maximum_by_damage_taken",
         label:
           "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= damage taken",
+      },
+      {
+        category: "effect",
+        atomKind: "damage_with_alternative",
+        label:
+          "damage_with_alternative\n2d4 piercing\nor 1d4 if source_is_bloodied",
+      },
+      {
+        category: "effect",
+        atomKind: "damage_with_alternative",
+        label:
+          "damage_with_alternative\n1 bludgeoning\nor 2 if source_moved_straight_toward_target 20+ feet",
       },
       {
         category: "effect",

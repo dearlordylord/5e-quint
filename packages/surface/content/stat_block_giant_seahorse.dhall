@@ -10,12 +10,25 @@ in  { challengeRating = 0.5
         { cha = 5, con = 11, dex = 12, int = 2, str = 15, wis = 12 }
       , ac.value = { kind = "literal", value = 14 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Ram"
-            , description =
-                "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 9 (2d6 + 2) Bludgeoning damage, or 11 (2d8 + 2) Bludgeoning damage if the seahorse moved 20+ feet straight toward the target immediately before the hit."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Ram"
+                  , attackAbility = "str"
+                  , attackBonus = +4
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damageWithAlternative
+                          { damageType = "bludgeoning"
+                          , printed = S.rolledAmount { dice = 2, dieSize = 6, flat = Some +2, static = 9 }
+                          , alternative = S.rolledAmount { dice = 2, dieSize = 8, flat = Some +2, static = 11 }
+                          , when = (S.sourceMovedStraightTowardTarget { minimumMovementFeet = 20 })
+                          }
+                    , rest = [] : List S.Effect
+                    }
+                  }
             }
         ]
       , alignment = "unaligned"

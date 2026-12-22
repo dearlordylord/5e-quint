@@ -106,11 +106,8 @@ describe("straight-movement hit rider RAW fidelity", () => {
   });
 
   test("a printed extra effect that doesn't fit the rider stays text-only", () => {
-    // The Allosaurus also gets a Bite attack; the Goat's damage is replaced.
+    // The Allosaurus also gets a Bite attack.
     expect(rawProcedure(ANIMALS, "Allosaurus", "Claws")).toMatchObject({
-      kind: "textOnly",
-    });
-    expect(rawProcedure(ANIMALS, "Goat", "Ram")).toMatchObject({
       kind: "textOnly",
     });
   });

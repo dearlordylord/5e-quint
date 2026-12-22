@@ -2,6 +2,19 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block attacks that deal a second printed amount in one circumstance run
+  ("5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is
+  Bloodied"). 9 SRD attacks become executable: those of the Swarms of Bats,
+  Crawling Claws, Insects, Rats, Ravens and Venomous Snakes, the Blood Hawk's
+  Beak (more damage to a Bloodied target), and the Goat's and Giant Seahorse's
+  Ram (other damage after a straight move of 20 feet, which the table states as
+  for the Elk's, ASSUMPTIONS A110). The Blood Hawk and the Goat now run in full;
+  the Swarm of Insects still can't start a battle (the GM chooses one of its
+  Speeds). A hit deals one amount or the other, judged before its own damage.
+  The Swarm of Piranhas' Bites and the Mimic's Bite stay text-only: their
+  attack rolls can also have Advantage. Breaking: an authored attack's `onHit`
+  can hold a `damage_with_alternative`, and a battle's
+  `statBlockDamageSelection` an `alternativeDamageComponent`.
 - Stat Block attacks that give a condition until a turn run ("the target has the
   Poisoned condition until the start of the devil's next turn"). 11 SRD attacks
   become executable, and 5 that were authored but couldn't be used now can: the

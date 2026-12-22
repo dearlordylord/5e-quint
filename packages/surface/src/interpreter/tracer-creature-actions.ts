@@ -346,6 +346,7 @@ function traceCreatureAttackEffect(
 
 function traceDamageOrScalingAttackEffect(
   effect:
+    | Parameters<typeof traceDamageWithAlternative>[0]
     | Parameters<typeof traceCreatureAttackDamage>[0]
     | Parameters<typeof traceConditionalBonusDamage>[0]
     | Parameters<typeof traceScalingAttackEffect>[0],
@@ -353,6 +354,9 @@ function traceDamageOrScalingAttackEffect(
   edges: TraceEdge[],
   ids: IdGen,
 ): AttackEffectEntry | null {
+  if (effect.kind === "damage_with_alternative") {
+    return traceDamageWithAlternative(effect, nodes, ids);
+  }
   if (effect.kind === "damage") {
     return traceCreatureAttackDamage(effect, nodes, edges, ids);
   }
@@ -360,6 +364,39 @@ function traceDamageOrScalingAttackEffect(
     return traceConditionalBonusDamage(effect, nodes, edges, ids);
   }
   return traceScalingAttackEffect(effect, nodes, edges, ids);
+}
+
+/** A Stat Block's printed dice, or its printed number when it has no dice. */
+function describePrintedAmount(
+  amount: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "damage_with_alternative" }
+  >["amount"],
+): string {
+  return "expr" in amount ? describeDiceAmount(amount) : String(amount.static);
+}
+
+function traceDamageWithAlternative(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "damage_with_alternative" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const { when, amount } = effect.alternative;
+  const circumstance =
+    when.kind === "source_moved_straight_toward_target"
+      ? `${when.kind} ${when.minimumMovementFeet}+ feet`
+      : when.kind;
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: `${effect.kind}\n${describePrintedAmount(effect.amount)} ${effect.damageType}\nor ${describePrintedAmount(amount)} if ${circumstance}`,
+  });
+  return { effectId, scalingEffect: null };
 }
 
 function traceTargetSizeCondition(
@@ -432,11 +469,7 @@ function traceStraightMovementRider(
   const extraDamage =
     effect.extraDamage === undefined
       ? ""
-      : `\nextra ${
-          "expr" in effect.extraDamage.amount
-            ? describeDiceAmount(effect.extraDamage.amount)
-            : effect.extraDamage.amount.static
-        } ${effect.extraDamage.damageType}`;
+      : `\nextra ${describePrintedAmount(effect.extraDamage.amount)} ${effect.extraDamage.damageType}`;
   nodes.push({
     id: effectId,
     category: "effect",

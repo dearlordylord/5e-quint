@@ -447,8 +447,29 @@ type TurnConditionExpiration = Schema.Schema.Type<
   typeof TurnConditionExpirationSchema
 >;
 
+const AlternativeDamageConditionSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("source_is_bloodied") }),
+  Schema.Struct({ kind: Schema.Literal("target_is_bloodied") }),
+  Schema.Struct({
+    kind: Schema.Literal("source_moved_straight_toward_target"),
+    minimumMovementFeet: PositiveIntegerSchema,
+  }),
+]);
+type AlternativeDamageCondition = Schema.Schema.Type<
+  typeof AlternativeDamageConditionSchema
+>;
+
 const AttackEffectProjectionSchema = Schema.Union([
   DamageProjectionSchema,
+  Schema.Struct({
+    kind: Schema.Literal("damage_with_alternative"),
+    damageType: DamageTypeSchema,
+    amount: DamageAmountProjectionSchema,
+    alternative: Schema.Struct({
+      when: AlternativeDamageConditionSchema,
+      amount: DamageAmountProjectionSchema,
+    }),
+  }),
   Schema.Struct({
     kind: Schema.Literal("conditional_bonus_damage"),
     when: Schema.Literal("attack_roll_had_advantage"),
@@ -3612,10 +3633,63 @@ const parsedAttackDamages = (
   return first === undefined ? undefined : [first, ...rest];
 };
 
+/**
+ * The second amount of a hit's first damage and when the hit deals it: ", or 2
+ * (1d4) Piercing damage if the swarm is Bloodied", or the same between dashes
+ * when more damage follows.
+ */
+const ALTERNATIVE_DAMAGE_TEXT =
+  /(?<=^\d+(?: \([^)]+\))? [A-Z][a-z]+ damage)(?:, |—)or \d+(?: \([^)]+\))? [A-Z][a-z]+ damage if the (?:(?<bloodied>[a-z]+) is Bloodied|[a-z]+ moved (?<movedFeet>\d+)\+ feet straight toward the target immediately before the hit)(?:—(?=plus )|(?=\.|$))/;
+
+const alternativeDamageCondition = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): AlternativeDamageCondition | undefined => {
+  const groups = hit.match(ALTERNATIVE_DAMAGE_TEXT)?.groups;
+  if (groups === undefined) return undefined;
+  if (groups.movedFeet !== undefined) {
+    return {
+      kind: "source_moved_straight_toward_target",
+      minimumMovementFeet: positiveIntegerEvidence(
+        issueContext,
+        groups.movedFeet,
+        `procedures.${entryName}.alternativeDamage.minimumMovementFeet`,
+      ),
+    };
+  }
+  return {
+    kind:
+      groups.bloodied === "target"
+        ? "target_is_bloodied"
+        : "source_is_bloodied",
+  };
+};
+
 const projectedAttackOnHit = (
+  issueContext: ProjectionIssueContext,
   hit: string,
   damages: ReadonlyNonEmptyArray<DamageProjection>,
+  entryName: string,
 ): readonly AttackEffectProjection[] | undefined => {
+  const alternativeWhen = alternativeDamageCondition(
+    issueContext,
+    hit,
+    entryName,
+  );
+  if (alternativeWhen !== undefined) {
+    const [printed, alternative, ...rest] = damages;
+    return alternative?.damageType === printed.damageType
+      ? [
+          {
+            ...printed,
+            kind: "damage_with_alternative",
+            alternative: { when: alternativeWhen, amount: alternative.amount },
+          },
+          ...rest,
+        ]
+      : undefined;
+  }
   const advantageConditional =
     /if (?:the attack roll|the [A-Za-z ]+) had Advantage(?: on the attack roll)?$/i.test(
       hit,
@@ -3859,6 +3933,7 @@ const attackConditionEffects = (
 
 const attackHitResidual = (hit: string): string =>
   hit
+    .replace(ALTERNATIVE_DAMAGE_TEXT, "")
     .replace(STRAIGHT_MOVEMENT_RIDER_TEXT, "")
     .replace(GRAPPLE_TARGET_TEXT, "")
     .replace(
@@ -4001,7 +4076,12 @@ const parseSimpleAttack = (
     entry.name,
   );
   if (parsedDamages === undefined) return undefined;
-  const projectedOnHit = projectedAttackOnHit(hit, parsedDamages);
+  const projectedOnHit = projectedAttackOnHit(
+    issueContext,
+    hit,
+    parsedDamages,
+    entry.name,
+  );
   if (projectedOnHit === undefined) return undefined;
   const onHit = [
     ...projectedOnHit,
@@ -5263,6 +5343,21 @@ const projectAttackEffect = (
     Match.when({ kind: "damage" }, (damage) =>
       projectDamage(issueContext, damage, field),
     ),
+    Match.when(
+      { kind: "damage_with_alternative" },
+      ({ damageType, amount, alternative }) => ({
+        kind: "damage_with_alternative" as const,
+        ...projectDamageFields(issueContext, { damageType, amount }, field),
+        alternative: {
+          when: alternative.when,
+          amount: projectDamageFields(
+            issueContext,
+            { damageType, amount: alternative.amount },
+            `${field}.alternative`,
+          ).amount,
+        },
+      }),
+    ),
     Match.when({ kind: "conditional_bonus_damage" }, (conditional) => ({
       kind: "conditional_bonus_damage" as const,
       ...projectDamageFields(issueContext, conditional, field),
@@ -5603,6 +5698,7 @@ const projectExecutableProcedure = (
           projectDamage(issueContext, damage, `procedures.${save.name}.onFail`),
         ),
         Match.whenOr(
+          { kind: "damage_with_alternative" },
           { kind: "conditional_bonus_damage" },
           { kind: "apply_condition_if_target_size_at_most" },
           { kind: "decrease_hit_point_maximum_by_damage_taken" },
@@ -5617,6 +5713,7 @@ const projectExecutableProcedure = (
         Match.when({ kind: "half_damage" }, () => "half_damage" as const),
         Match.whenOr(
           { kind: "damage" },
+          { kind: "damage_with_alternative" },
           { kind: "conditional_bonus_damage" },
           { kind: "apply_condition_if_target_size_at_most" },
           { kind: "decrease_hit_point_maximum_by_damage_taken" },

@@ -299,6 +299,7 @@ import {
   cunningStrikeFailedSave,
   resolveCunningStrikeAfterAttackDamage,
 } from "./cunning-strike.ts";
+import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
@@ -726,6 +727,13 @@ function resolveOrdinaryObjectAttack<
   }
   return resolveOrdinaryObjectAttackHit({
     ...input,
+    attack: attackWithSettledAlternativeDamage({
+      state: rollOutcome.state,
+      attackerId,
+      target: null,
+      attack,
+      targetSpatialFacts: [],
+    }),
     objectFact,
     attackRolledState: rollOutcome.state,
     effectiveAttackRoll: rollOutcome.effectiveAttackRoll,
@@ -2393,12 +2401,18 @@ function resolveSelectedAttackBeforeDamage<
     );
   }
   /* v8 ignore stop -- @preserve */
-  attack = attackWithSettledStraightMovementRider({
+  const attackCircumstances = {
     state: input.state,
     attackerId,
     target,
-    attack: tacticalMasterAttack.attack,
     targetSpatialFacts: fillSet.targetSpatialFacts,
+  };
+  attack = attackWithSettledAlternativeDamage({
+    ...attackCircumstances,
+    attack: attackWithSettledStraightMovementRider({
+      ...attackCircumstances,
+      attack: tacticalMasterAttack.attack,
+    }),
   });
 
   const initialRequiredRollMode = requiredAttackRollMode(

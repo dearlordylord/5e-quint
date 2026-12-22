@@ -10,12 +10,25 @@ in  { challengeRating = 0
         { cha = 5, con = 11, dex = 10, int = 2, str = 11, wis = 10 }
       , ac.value = { kind = "literal", value = 10 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Ram"
-            , description =
-                "*Melee Attack Roll:* +2, reach 5 ft. *Hit:* 1 Bludgeoning damage, or 2 (1d4) Bludgeoning damage if the goat moved 20+ feet straight toward the target immediately before the hit."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Ram"
+                  , attackAbility = "str"
+                  , attackBonus = +2
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damageWithAlternative
+                          { damageType = "bludgeoning"
+                          , printed = S.staticAmount 1
+                          , alternative = S.rolledAmount { dice = 1, dieSize = 4, flat = None Integer, static = 2 }
+                          , when = (S.sourceMovedStraightTowardTarget { minimumMovementFeet = 20 })
+                          }
+                    , rest = [] : List S.Effect
+                    }
+                  }
             }
         ]
       , alignment = "unaligned"

@@ -38766,11 +38766,48 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Beak",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 4 (1d4 + 2) Piercing damage, or 6 (1d8 + 2) Piercing damage if the target is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "target_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 6
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beak"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -43945,11 +43982,49 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 9 (2d6 + 2) Bludgeoning damage, or 11 (2d8 + 2) Bludgeoning damage if the seahorse moved 20+ feet straight toward the target immediately before the hit.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 9
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_moved_straight_toward_target",
+                            "minimumMovementFeet": 20
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 11
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -45276,11 +45351,43 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +2, reach 5 ft. *Hit:* 1 Bludgeoning damage, or 2 (1d4) Bludgeoning damage if the goat moved 20+ feet straight toward the target immediately before the hit.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_moved_straight_toward_target",
+                            "minimumMovementFeet": 20
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -49176,11 +49283,46 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -49319,11 +49461,48 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 6 (2d4 + 1) Poison damage, or 3 (1d4 + 1) Poison damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 1
+                          },
+                          "static": 6
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 1
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -49589,11 +49768,46 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +2, reach 5 ft. *Hit:* 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -49730,11 +49944,47 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Beaks",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (1d6 + 2) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beaks"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -49874,11 +50124,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 8 (1d8 + 4) Piercing damage—or 6 (1d4 + 4) Piercing damage if the swarm is Bloodied—plus 10 (3d6) Poison damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 8
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 4
+                            },
+                            "static": 6
+                          }
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6
+                          },
+                          "static": 10
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -64025,11 +64324,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Swarm of Grasping Hands",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 20 (4d8 + 2) Necrotic damage, or 11 (2d8 + 2) Necrotic damage if the swarm is Bloodied. If the target is a Medium or smaller creature, it has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "necrotic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 8,
+                            "flat": 2
+                          },
+                          "static": 20
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 11
+                          }
+                        }
+                      },
+                      {
+                        "kind": "apply_condition_if_target_size_at_most",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Swarm of Grasping Hands"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -127432,11 +127773,48 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Beak",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 4 (1d4 + 2) Piercing damage, or 6 (1d8 + 2) Piercing damage if the target is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "target_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 6
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beak"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -132335,11 +132713,49 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 9 (2d6 + 2) Bludgeoning damage, or 11 (2d8 + 2) Bludgeoning damage if the seahorse moved 20+ feet straight toward the target immediately before the hit.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 9
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_moved_straight_toward_target",
+                            "minimumMovementFeet": 20
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 11
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -133666,11 +134082,43 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +2, reach 5 ft. *Hit:* 1 Bludgeoning damage, or 2 (1d4) Bludgeoning damage if the goat moved 20+ feet straight toward the target immediately before the hit.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_moved_straight_toward_target",
+                            "minimumMovementFeet": 20
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -136613,11 +137061,46 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -136756,11 +137239,48 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 6 (2d4 + 1) Poison damage, or 3 (1d4 + 1) Poison damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 1
+                          },
+                          "static": 6
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 1
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -137026,11 +137546,46 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +2, reach 5 ft. *Hit:* 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -137167,11 +137722,47 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Beaks",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (1d6 + 2) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beaks"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -137311,11 +137902,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 8 (1d8 + 4) Piercing damage—or 6 (1d4 + 4) Piercing damage if the swarm is Bloodied—plus 10 (3d6) Poison damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 8
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 4
+                            },
+                            "static": 6
+                          }
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6
+                          },
+                          "static": 10
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -151328,11 +151968,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Swarm of Grasping Hands",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 20 (4d8 + 2) Necrotic damage, or 11 (2d8 + 2) Necrotic damage if the swarm is Bloodied. If the target is a Medium or smaller creature, it has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "necrotic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 8,
+                            "flat": 2
+                          },
+                          "static": 20
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 11
+                          }
+                        }
+                      },
+                      {
+                        "kind": "apply_condition_if_target_size_at_most",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Swarm of Grasping Hands"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -192494,11 +193176,48 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Beak",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 4 (1d4 + 2) Piercing damage, or 6 (1d8 + 2) Piercing damage if the target is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "target_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 6
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beak"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -197673,11 +198392,49 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 9 (2d6 + 2) Bludgeoning damage, or 11 (2d8 + 2) Bludgeoning damage if the seahorse moved 20+ feet straight toward the target immediately before the hit.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 9
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_moved_straight_toward_target",
+                            "minimumMovementFeet": 20
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 11
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -199004,11 +199761,43 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +2, reach 5 ft. *Hit:* 1 Bludgeoning damage, or 2 (1d4) Bludgeoning damage if the goat moved 20+ feet straight toward the target immediately before the hit.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_moved_straight_toward_target",
+                            "minimumMovementFeet": 20
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -202904,11 +203693,46 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -203047,11 +203871,48 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 6 (2d4 + 1) Poison damage, or 3 (1d4 + 1) Poison damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 1
+                          },
+                          "static": 6
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 1
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -203317,11 +204178,46 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +2, reach 5 ft. *Hit:* 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -203458,11 +204354,47 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Beaks",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (1d6 + 2) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beaks"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -203602,11 +204534,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 8 (1d8 + 4) Piercing damage—or 6 (1d4 + 4) Piercing damage if the swarm is Bloodied—plus 10 (3d6) Poison damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 8
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 4
+                            },
+                            "static": 6
+                          }
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6
+                          },
+                          "static": 10
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -217753,11 +218734,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Swarm of Grasping Hands",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 20 (4d8 + 2) Necrotic damage, or 11 (2d8 + 2) Necrotic damage if the swarm is Bloodied. If the target is a Medium or smaller creature, it has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "necrotic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 8,
+                            "flat": 2
+                          },
+                          "static": 20
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 11
+                          }
+                        }
+                      },
+                      {
+                        "kind": "apply_condition_if_target_size_at_most",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Swarm of Grasping Hands"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -259777,11 +260800,48 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Beak",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 4 (1d4 + 2) Piercing damage, or 6 (1d8 + 2) Piercing damage if the target is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "target_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 6
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beak"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -264956,11 +266016,49 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 9 (2d6 + 2) Bludgeoning damage, or 11 (2d8 + 2) Bludgeoning damage if the seahorse moved 20+ feet straight toward the target immediately before the hit.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 9
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_moved_straight_toward_target",
+                            "minimumMovementFeet": 20
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 11
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -266287,11 +267385,43 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +2, reach 5 ft. *Hit:* 1 Bludgeoning damage, or 2 (1d4) Bludgeoning damage if the goat moved 20+ feet straight toward the target immediately before the hit.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_moved_straight_toward_target",
+                            "minimumMovementFeet": 20
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -270187,11 +271317,46 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -270330,11 +271495,48 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 6 (2d4 + 1) Poison damage, or 3 (1d4 + 1) Poison damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 1
+                          },
+                          "static": 6
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 1
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -270600,11 +271802,46 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +2, reach 5 ft. *Hit:* 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -270741,11 +271978,47 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Beaks",
-                  "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (1d6 + 2) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 2
+                          },
+                          "static": 5
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "static": 2
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Beaks"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -270885,11 +272158,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 8 (1d8 + 4) Piercing damage—or 6 (1d4 + 4) Piercing damage if the swarm is Bloodied—plus 10 (3d6) Poison damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 8
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 4
+                            },
+                            "static": 6
+                          }
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "poison",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6
+                          },
+                          "static": 10
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -285036,11 +286358,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Swarm of Grasping Hands",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 20 (4d8 + 2) Necrotic damage, or 11 (2d8 + 2) Necrotic damage if the swarm is Bloodied. If the target is a Medium or smaller creature, it has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "necrotic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 8,
+                            "flat": 2
+                          },
+                          "static": 20
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 2
+                            },
+                            "static": 11
+                          }
+                        }
+                      },
+                      {
+                        "kind": "apply_condition_if_target_size_at_most",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Swarm of Grasping Hands"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

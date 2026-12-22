@@ -351,6 +351,15 @@ const SelectedStatBlockAttackDamageComponentSchema = Schema.Union([
   }),
 ]);
 
+const StatBlockAttackAlternativeDamageConditionSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("sourceIsBloodied") }),
+  Schema.Struct({ kind: Schema.Literal("targetIsBloodied") }),
+  Schema.Struct({
+    kind: Schema.Literal("sourceMovedStraightTowardTarget"),
+    minimumMovementFeet: MovementFeet,
+  }),
+]);
+
 const SelectedStatBlockAttackDamageSchema = Schema.Struct({
   baseComponents: Schema.NonEmptyArray(
     SelectedStatBlockAttackDamageComponentSchema,
@@ -360,6 +369,12 @@ const SelectedStatBlockAttackDamageSchema = Schema.Struct({
   ),
   straightMovementBonus: Schema.optionalKey(
     SelectedStatBlockAttackDamageComponentSchema,
+  ),
+  alternative: Schema.optionalKey(
+    Schema.Struct({
+      when: StatBlockAttackAlternativeDamageConditionSchema,
+      component: SelectedStatBlockAttackDamageComponentSchema,
+    }),
   ),
 })
   .pipe(
@@ -472,6 +487,7 @@ const StatBlockAttackActionOptionSchema = Schema.Struct({
     Schema.NonEmptyArray(StatBlockTraitAttackRollModeSchema),
   ),
   straightMovementRiderApplies: Schema.optionalKey(Schema.Literal(true)),
+  alternativeDamageApplies: Schema.optionalKey(Schema.Literal(true)),
 });
 
 export const SupportedAttackActionOptionSchema = Schema.Union([
@@ -522,6 +538,7 @@ const MechanicalStatBlockAttackActionOptionSchema = Schema.Struct({
     Schema.NonEmptyArray(StatBlockTraitAttackRollModeSchema),
   ),
   straightMovementRiderApplies: Schema.optionalKey(Schema.Literal(true)),
+  alternativeDamageApplies: Schema.optionalKey(Schema.Literal(true)),
 });
 
 const MechanicalCharacterWeaponAttackActionOptionSchema = Schema.Struct({

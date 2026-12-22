@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 236,
-    "covered": 220,
+    "total": 237,
+    "covered": 221,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 191,
+      "battle": 192,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 220,
+      "covered": 221,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -6000,6 +6000,38 @@
         "ASSUMPTIONS.md#A112"
       ],
       "title": "A Stat Block attack whose hit gives a condition until a turn starts or ends gives it to a target nothing keeps it from, ends it at that turn, and while it lasts can keep the target from regaining Hit Points"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.ALTERNATIVE_DAMAGE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-alternative-damage.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt"
+      ],
+      "reason": "The QNT owner covers when the alternative applies (a source or target creature with half its Hit Points or fewer, or the stated straight move), that a hit deals exactly one of the two amounts, that a Critical Hit doubles the dice of the one it deals, and that a miss deals neither. statblock-attack-alternative-damage-support and statblock-attack-damage-support read the authored alternative, stat-block-alternative-damage settles it once the attack has its target, and statblock-attacks puts it in the first damage component's place. The runtime contract covers the SRD's attacks, both sides of half Hit Points, the hit's own damage, short and missing moves, a Critical Hit, a second damage type, Prone after either amount, an object target, Opportunity Attacks, readied attacks, a Reaction to the damage and the snapshot; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/stat-block-alternative-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts",
+        "packages/battle-runtime/src/statblock-attack-alternative-damage-support.ts",
+        "packages/battle-runtime/src/statblock-attack-damage-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/animals.md#Swarm of Bats",
+        ".references/srd-5.2.1/animals.md#Blood Hawk",
+        ".references/srd-5.2.1/animals.md#Goat",
+        ".references/srd-5.2.1/rules-glossary.md#Bloodied",
+        ".references/srd-5.2.1/playing-the-game.md#Critical Hits",
+        "ASSUMPTIONS.md#A110"
+      ],
+      "title": "A Stat Block attack printed with a second damage amount deals that amount in place of the first when the attacker is Bloodied, the target is Bloodied, or the attacker moved far enough straight toward the target"
     },
     {
       "bridgeOwners": [
@@ -14082,6 +14114,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns when a Stat Block attack's hit deals its alternative damage amount in place of the printed one, and the dice and flat damage it deals.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.ALTERNATIVE_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for a Bloodied source, both sides of half Hit Points, a Bloodied target creature and an object, a long enough and a short move, a Critical Hit, and a miss.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage-tests.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Focused Bonus Action lifecycle run-block evidence.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle-examples.qnt",
@@ -19265,6 +19309,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-action-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt",
       "role": "semantic-core"
     },
     {
@@ -24602,6 +24651,28 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.ALTERNATIVE_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt"
       ],
       "status": "generation-subset-clean"
     },

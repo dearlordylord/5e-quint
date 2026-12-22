@@ -32,6 +32,7 @@ import {
   difficultyClass,
   type DifficultyClass,
   type ReadonlyNonEmptyArray,
+  type MovementFeet,
 } from "@dnd/shared/types";
 import type { Skill } from "@dnd/surface/surface/types";
 import { isPresentSpawnedCompanionCombatant } from "../spawned-companion-state.ts";
@@ -60,6 +61,7 @@ import {
   type BoundCharacterWeaponAttackActionOption,
   type BoundSupportedAttackActionOption,
   type SupportedAttackActionOption,
+  type StatBlockAttackActionOption,
 } from "../battle-action-options.ts";
 import {
   resourceHasUsesRemaining,
@@ -410,12 +412,22 @@ export function attackTargetHole(
       ...optionalProperty(
         "straightMovementRiderMinimumFeet",
         attack.kind === "statBlockAttack"
-          ? attack.attack.onHit.straightMovementRider?.minimumMovementFeet
+          ? statBlockAttackStraightMovementMinimumFeet(attack)
           : undefined,
       ),
     },
     choices: attackTargetChoices(state, actorId, attack),
   };
+}
+
+/** How far a straight move must go to change what the attack's hit does. */
+function statBlockAttackStraightMovementMinimumFeet({
+  attack,
+}: StatBlockAttackActionOption): MovementFeet | undefined {
+  const { straightMovementRider, damage } = attack.onHit;
+  return damage.alternative?.when.kind === "sourceMovedStraightTowardTarget"
+    ? damage.alternative.when.minimumMovementFeet
+    : straightMovementRider?.minimumMovementFeet;
 }
 
 export function ordinaryAttackTargetHole(
@@ -491,8 +503,11 @@ function statBlockAttackSupportsOrdinaryObjectTarget(
     { readonly kind: "statBlockAttack" }
   >,
 ): boolean {
+  const { alternative } = attack.attack.onHit.damage;
   return (
     attack.traitAttackRollModes === undefined &&
+    (alternative === undefined ||
+      alternative.when.kind === "sourceIsBloodied") &&
     attack.attack.onHit.conditionRider === undefined &&
     attack.attack.onHit.straightMovementRider === undefined &&
     attack.attack.onHit.grappleRider === undefined

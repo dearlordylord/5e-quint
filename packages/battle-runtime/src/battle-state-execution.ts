@@ -5842,8 +5842,8 @@ export type BattleTargetChoiceHole = Extract<
     /** The attack throws its weapon: the fill needs a thrownWeaponLanding fact. */
     readonly requiresThrownWeaponLanding?: true;
     /**
-     * The attack's hit does more after this many feet moved straight toward the
-     * target: the fill states such a move in an attackerMovedStraightTowardTarget
+     * The attack's hit does something else after this many feet moved straight
+     * toward the target: the fill states such a move in an attackerMovedStraightTowardTarget
      * fact.
      */
     readonly straightMovementRiderMinimumFeet?: MovementFeet;

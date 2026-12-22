@@ -29,6 +29,7 @@ const WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES = [
 const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
   "simpleLiteralAttackSingleDamage",
   "multiDamageComponentsOnHit",
+  "alternativeDamageOnHit",
   "traitDerivedConditionalAttackRollAdvantage",
   ...WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES,
 ] as const;
@@ -284,7 +285,8 @@ function addAttackRollActionSurfaceCategories(
   procedure: CreatureNamedAttackRoll,
 ): void {
   const damageCount = procedure.onHit.filter(
-    (effect) => effect.kind === "damage",
+    (effect) =>
+      effect.kind === "damage" || effect.kind === "damage_with_alternative",
   ).length;
   if (damageCount === 1) {
     categories.add("simpleLiteralAttackSingleDamage");
@@ -299,16 +301,27 @@ function addAttackHitEffectCategories(
   procedure: CreatureNamedAttackRoll,
 ): void {
   for (const effect of procedure.onHit) {
-    if (effect.kind === "apply_condition_if_target_size_at_most") {
-      categories.add("attackHitTargetSizeConditionRider");
-    } else if (effect.kind === "straight_movement_rider") {
-      categories.add("attackHitStraightMovementRider");
-    } else if (effect.kind === "grapple_target") {
-      categories.add("attackHitGrappleRider");
-    } else if (effect.kind === "apply_condition" && "expiresAt" in effect) {
-      categories.add("attackHitTimedConditionRider");
-    } else if (effect.kind !== "damage") {
-      categories.add("attackHitOtherRider");
-    }
+    if (effect.kind === "damage") continue;
+    categories.add(attackHitEffectCategory(effect));
   }
+}
+
+const attackHitEffectCategories: Partial<
+  Record<
+    CreatureNamedAttackRoll["onHit"][number]["kind"],
+    WildShapeFormActionSurfaceCategory
+  >
+> = {
+  damage_with_alternative: "alternativeDamageOnHit",
+  apply_condition_if_target_size_at_most: "attackHitTargetSizeConditionRider",
+  straight_movement_rider: "attackHitStraightMovementRider",
+  grapple_target: "attackHitGrappleRider",
+};
+
+function attackHitEffectCategory(
+  effect: CreatureNamedAttackRoll["onHit"][number],
+): WildShapeFormActionSurfaceCategory {
+  return effect.kind === "apply_condition" && "expiresAt" in effect
+    ? "attackHitTimedConditionRider"
+    : (attackHitEffectCategories[effect.kind] ?? "attackHitOtherRider");
 }

@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.STRAIGHT_MOVEMENT_RIDER
+import type { MovementFeet } from "@dnd/shared/types";
 import type {
   BoundSupportedAttackActionOption,
   StatBlockAttackStraightMovementRider,
@@ -49,12 +50,27 @@ function straightMovementRiderApplies(
       combatantEffectiveSize(input.state, input.target),
       rider.targetSizePredicate.maxCreatureSize,
     ) &&
-    input.targetSpatialFacts.some(
-      (fact) =>
-        fact.kind === "attackerMovedStraightTowardTarget" &&
-        fact.attackerId === input.attackerId &&
-        fact.targetId === input.target.combatantId &&
-        fact.movedFeet >= rider.minimumMovementFeet,
+    attackerMovedStraightTowardTarget(
+      { ...input, targetId: input.target.combatantId },
+      rider.minimumMovementFeet,
     )
+  );
+}
+
+/** Whether the table states a long enough move (ASSUMPTIONS A110). */
+export function attackerMovedStraightTowardTarget(
+  input: {
+    readonly attackerId: CombatantId;
+    readonly targetId: CombatantId;
+    readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  },
+  minimumMovementFeet: MovementFeet,
+): boolean {
+  return input.targetSpatialFacts.some(
+    (fact) =>
+      fact.kind === "attackerMovedStraightTowardTarget" &&
+      fact.attackerId === input.attackerId &&
+      fact.targetId === input.targetId &&
+      fact.movedFeet >= minimumMovementFeet,
   );
 }

@@ -171,6 +171,12 @@ type SupportedStatBlockBaseDamageEffect = Extract<
   readonly damageType: DamageType;
 };
 
+/** Damage with another amount in one circumstance (a Bloodied swarm's Bites). */
+type SupportedStatBlockDamageWithAlternativeEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "damage_with_alternative" }
+>;
+
 type SupportedStatBlockAdvantageBonusDamageEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "conditional_bonus_damage" }
@@ -235,6 +241,10 @@ type SupportedStatBlockBaseDamageEffectList =
 
 type SupportedStatBlockAttackDamageEffectList =
   | SupportedStatBlockBaseDamageEffectList
+  | readonly [
+      SupportedStatBlockDamageWithAlternativeEffect,
+      ...SupportedStatBlockBaseDamageEffect[],
+    ]
   | readonly [
       SupportedStatBlockAdvantageBonusDamageEffect,
       ...SupportedStatBlockBaseDamageEffectList,
@@ -429,6 +439,11 @@ export type StatBlockAttackActionOption = {
    * and applies its condition. An offered option never has it.
    */
   readonly straightMovementRiderApplies?: true;
+  /**
+   * Set once the attack has its target: a hit deals the alternative to the
+   * attack's first damage component. An offered option never has it.
+   */
+  readonly alternativeDamageApplies?: true;
 };
 
 export type SupportedAttackActionOption =
@@ -633,10 +648,29 @@ export type StatBlockAttackDamageComponent =
       readonly damageType: DamageType;
     };
 
+/** When a hit deals the alternative to its first damage component. */
+export type StatBlockAttackAlternativeDamageCondition =
+  | { readonly kind: "sourceIsBloodied" }
+  | { readonly kind: "targetIsBloodied" }
+  | {
+      readonly kind: "sourceMovedStraightTowardTarget";
+      readonly minimumMovementFeet: MovementFeet;
+    };
+
+/**
+ * "5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is
+ * Bloodied": the component a hit deals in place of its first one.
+ */
+type StatBlockAttackAlternativeDamage<Component> = {
+  readonly when: StatBlockAttackAlternativeDamageCondition;
+  readonly component: Component;
+};
+
 export type StatBlockAttackDamage = {
   readonly baseComponents: ReadonlyNonEmptyArray<StatBlockAttackDamageComponent>;
   readonly advantageBonus?: StatBlockAttackDamageComponent;
   readonly straightMovementBonus?: StatBlockAttackDamageComponent;
+  readonly alternative?: StatBlockAttackAlternativeDamage<StatBlockAttackDamageComponent>;
 };
 
 export type SelectedStatBlockAttackDamageComponent =
@@ -657,6 +691,7 @@ export type SelectedStatBlockAttackDamageComponents = {
   readonly baseComponents: ReadonlyNonEmptyArray<SelectedStatBlockAttackDamageComponent>;
   readonly advantageBonus?: SelectedStatBlockAttackDamageComponent;
   readonly straightMovementBonus?: SelectedStatBlockAttackDamageComponent;
+  readonly alternative?: StatBlockAttackAlternativeDamage<SelectedStatBlockAttackDamageComponent>;
 };
 
 export type SelectedStatBlockAttackDamage =
@@ -698,6 +733,11 @@ export function statBlockAttackDamageSelectionForDamage(
       ? []
       : [
           statBlockAttackDamageComponentSelection(damage.straightMovementBonus),
+        ]),
+    ...(damage.alternative === undefined
+      ? []
+      : [
+          statBlockAttackDamageComponentSelection(damage.alternative.component),
         ]),
   ]);
 }

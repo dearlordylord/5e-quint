@@ -319,6 +319,18 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
     Match.when({ kind: "damage" }, ({ amount }) =>
       expectIndependentDamageAmount(amount),
     ),
+    Match.when(
+      { kind: "damage_with_alternative" },
+      ({ amount, alternative }) => {
+        expectIndependentDamageAmount(amount);
+        expectIndependentDamageAmount(alternative.amount);
+        expect([
+          "source_is_bloodied",
+          "target_is_bloodied",
+          "source_moved_straight_toward_target",
+        ]).toContain(alternative.when.kind);
+      },
+    ),
     Match.when({ kind: "conditional_bonus_damage" }, ({ amount }) =>
       expectIndependentDamageAmount(amount),
     ),

@@ -150,12 +150,34 @@ type StatBlockProcedureApplyConditionEffect =
       readonly preventsHitPointRegain?: true;
     };
 
+/** When a hit deals its damage's alternative amount. */
+type StatBlockAlternativeDamageCondition =
+  | { readonly kind: "source_is_bloodied" }
+  | { readonly kind: "target_is_bloodied" }
+  | {
+      readonly kind: "source_moved_straight_toward_target";
+      readonly minimumMovementFeet: PositiveInteger;
+    };
+
 type StatBlockProcedureEffect =
   | StatBlockProcedureApplyConditionEffect
   | {
       readonly kind: "damage";
       readonly damageType: DamageType;
       readonly amount: StatBlockProcedureDamageAmount;
+    }
+  /**
+   * "5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is
+   * Bloodied": the alternative amount replaces the printed one.
+   */
+  | {
+      readonly kind: "damage_with_alternative";
+      readonly damageType: DamageType;
+      readonly amount: StatBlockProcedureDamageAmount;
+      readonly alternative: {
+        readonly when: StatBlockAlternativeDamageCondition;
+        readonly amount: StatBlockProcedureDamageAmount;
+      };
     }
   | {
       readonly kind: "conditional_bonus_damage";

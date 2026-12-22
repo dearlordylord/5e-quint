@@ -12,6 +12,7 @@ import {
 import { spendAmmunitionForAcceptedAttackPendingContinuation } from "../battle-ammunition.ts";
 import { stateWithThrownWeaponReleasedPendingContinuation } from "./thrown-weapon-release.ts";
 import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
+import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
@@ -570,17 +571,23 @@ function resolveReactionAttackCommand(
       targetSpatialFacts.message,
     );
   }
+  const attackCircumstances = {
+    state: input.state,
+    attackerId: subject.reactorId,
+    target,
+    targetSpatialFacts: targetSpatialFacts.facts,
+  };
   const context: ReactionAttackCommandContext = {
     input,
     commandLabel,
     reactor,
     target,
-    attack: attackWithSettledStraightMovementRider({
-      state: input.state,
-      attackerId: subject.reactorId,
-      target,
-      attack,
-      targetSpatialFacts: targetSpatialFacts.facts,
+    attack: attackWithSettledAlternativeDamage({
+      ...attackCircumstances,
+      attack: attackWithSettledStraightMovementRider({
+        ...attackCircumstances,
+        attack,
+      }),
     }),
     fillSet,
     targetSpatialFacts: targetSpatialFacts.facts,

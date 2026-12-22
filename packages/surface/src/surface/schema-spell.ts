@@ -5840,6 +5840,33 @@ const StatBlockStraightMovementRiderCommonFields = {
 } as const;
 
 /**
+ * Damage that is another amount of the same type in one circumstance: "5 (2d4)
+ * Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied."
+ */
+const statBlockDamageWithAlternativeFields = <
+  Amount extends Schema.Top,
+  Feet extends Schema.Top,
+>(
+  amount: Amount,
+  feet: Feet,
+) => ({
+  kind: Schema.Literal("damage_with_alternative"),
+  damageType: DamageTypeSchema,
+  amount,
+  alternative: Schema.Struct({
+    when: Schema.Union([
+      Schema.Struct({ kind: Schema.Literal("source_is_bloodied") }),
+      Schema.Struct({ kind: Schema.Literal("target_is_bloodied") }),
+      Schema.Struct({
+        kind: Schema.Literal("source_moved_straight_toward_target"),
+        minimumMovementFeet: feet,
+      }),
+    ]),
+    amount,
+  }),
+});
+
+/**
  * An attack that grapples on a hit. `creatureLimit` is how many creatures the
  * body parts the attack uses can hold at once.
  */
@@ -5874,6 +5901,12 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
     amount: StatBlockPrintedOrRolledDamageAmountSchema,
     timing: optionalExact(Schema.Literal("end_of_next_turn")),
   }),
+  Schema.Struct(
+    statBlockDamageWithAlternativeFields(
+      StatBlockPrintedOrRolledDamageAmountSchema,
+      Schema.Finite,
+    ),
+  ),
   Schema.Struct({
     kind: Schema.Literal("conditional_bonus_damage"),
     when: Schema.Union([
@@ -6209,6 +6242,12 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
     damageType: DamageTypeSchema,
     amount: StatBlockProcedureDamageAmountSchema,
   }),
+  Schema.Struct(
+    statBlockDamageWithAlternativeFields(
+      StatBlockProcedureDamageAmountSchema,
+      StatBlockProcedurePositiveIntegerSchema,
+    ),
+  ),
   Schema.Struct({
     kind: Schema.Literal("conditional_bonus_damage"),
     when: Schema.Union([
