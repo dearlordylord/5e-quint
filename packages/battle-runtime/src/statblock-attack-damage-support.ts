@@ -38,6 +38,10 @@ import {
   supportedStatBlockAttackStraightMovementRiderEffects,
 } from "./statblock-attack-straight-movement-support.ts";
 import {
+  statBlockAttackHitEffectIsForcedMovementRider,
+  supportedStatBlockAttackForcedMovementRiders,
+} from "./statblock-attack-forced-movement-support.ts";
+import {
   statBlockAttackHitEffectIsTimedCondition,
   supportedStatBlockAttackTimedConditionRiders,
 } from "./statblock-attack-timed-condition-support.ts";
@@ -185,8 +189,9 @@ function supportedStatBlockStraightMovementBonusDamage(
 
 /**
  * A supported hit effect that follows the damage: a size-gated condition, a
- * drain, a straight-movement rider, a grapple or a condition until a turn. The
- * attack's damage walk skips it, and attack admission accepts it.
+ * drain, a straight-movement rider, a grapple, a condition until a turn, a push
+ * or pull, or Disadvantage on the next attack roll. The attack's damage walk
+ * skips it, and attack admission accepts it.
  */
 export function statBlockAttackHitEffectIsRider(
   effect: CreatureAttackRollMechanics["onHit"][number],
@@ -196,7 +201,8 @@ export function statBlockAttackHitEffectIsRider(
     statBlockAttackHitEffectIsHitPointMaximumDecrease(effect) ||
     statBlockAttackHitEffectIsStraightMovementRider(effect) ||
     statBlockAttackHitEffectIsGrapple(effect) ||
-    statBlockAttackHitEffectIsTimedCondition(effect)
+    statBlockAttackHitEffectIsTimedCondition(effect) ||
+    statBlockAttackHitEffectIsForcedMovementRider(effect)
   );
 }
 
@@ -349,6 +355,8 @@ export function selectedStatBlockAttackRollOptions(
   const timedConditionRiders = nonEmpty(
     supportedStatBlockAttackTimedConditionRiders(attack),
   );
+  const forcedMovementRiders =
+    supportedStatBlockAttackForcedMovementRiders(attack);
   return selectedStatBlockAttackDamageOptions(damage).flatMap(
     (selectedDamage): readonly SelectedStatBlockAttackRollMechanics[] => {
       const onHit = {
@@ -360,6 +368,7 @@ export function selectedStatBlockAttackRollOptions(
           "timedConditionRiders",
           timedConditionRiders ?? undefined,
         ),
+        ...forcedMovementRiders,
         ...optionalProperty("hitPointMaximumDecrease", hitPointMaximumDecrease),
       };
       const common = {

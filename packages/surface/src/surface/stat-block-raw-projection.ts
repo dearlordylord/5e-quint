@@ -506,6 +506,22 @@ const AttackEffectProjectionSchema = Schema.Union([
     escapeCheckRollMode: exactOptional(Schema.Literal("disadvantage")),
   }),
   Schema.Struct({
+    kind: Schema.Literal("forced_movement"),
+    direction: Schema.Literals([
+      "straight_away_from_source",
+      "straight_toward_source",
+    ]),
+    distance: Schema.Struct({
+      kind: Schema.Literals(["up_to", "exactly"]),
+      feet: PositiveIntegerSchema,
+    }),
+    maxCreatureSize: exactOptional(SizeSchema),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("next_attack_roll_disadvantage"),
+    expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("apply_condition"),
     condition: ConditionSchema,
     expiresAt: TurnConditionExpirationSchema,
@@ -3904,6 +3920,111 @@ const grappleTargetAttackEffect = (
   ];
 };
 
+/**
+ * "If the target is a Medium or smaller creature, the satyr pushes the target
+ * up to 10 feet straight away from itself", a pull "straight toward itself", or
+ * either with "and the target has the Prone condition".
+ */
+const SIZED_FORCED_MOVEMENT_TEXT =
+  /If the target is a (?<size>Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller creature, the [a-z]+(?: [a-z]+)* (?:pushes|pulls) the target (?<upTo>up to )?(?<feet>\d+) feet straight (?<bearing>away from|toward) itself(?:, and the target has the (?<condition>[A-Z][a-z]+) condition)?$/;
+
+/**
+ * "The target is pushed up to 15 feet straight away from the giant", at the end
+ * of the hit or before its Disadvantage.
+ */
+const PUSHED_TARGET_TEXT =
+  /, and the target is pushed (?<upTo>up to )?(?<feet>\d+) feet straight away from the [a-z]+(?: [a-z]+)*?(?= and has Disadvantage|$)/;
+
+const forcedMovementDistance = (
+  issueContext: ProjectionIssueContext,
+  { upTo, feet = "" }: { readonly upTo?: string; readonly feet?: string },
+  field: string,
+) => ({
+  kind: upTo === undefined ? ("exactly" as const) : ("up_to" as const),
+  feet: positiveIntegerEvidence(issueContext, feet, `${field}.feet`),
+});
+
+/** A push or pull with a size limit, then the condition its sentence gives. */
+const sizedForcedMovementAttackEffects = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const groups = hit.match(SIZED_FORCED_MOVEMENT_TEXT)?.groups;
+  if (groups === undefined) return [];
+  const field = `procedures.${entryName}.forcedMovement`;
+  const { size = "", bearing, condition } = groups;
+  const maxCreatureSize = parsedLiteral(
+    issueContext,
+    SIZES,
+    size.toLowerCase(),
+    `${field}.targetSize`,
+  );
+  return [
+    {
+      kind: "forced_movement",
+      direction:
+        bearing === "toward"
+          ? "straight_toward_source"
+          : "straight_away_from_source",
+      distance: forcedMovementDistance(issueContext, groups, field),
+      maxCreatureSize,
+    },
+    ...(condition === undefined
+      ? []
+      : [
+          {
+            kind: "apply_condition_if_target_size_at_most" as const,
+            maxCreatureSize,
+            condition: parsedLiteral(
+              issueContext,
+              CONDITIONS,
+              condition.toLowerCase(),
+              `${field}.condition`,
+            ),
+          },
+        ]),
+  ];
+};
+
+/** A push of any target, whatever its size. */
+const pushedTargetAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const groups = hit.match(PUSHED_TARGET_TEXT)?.groups;
+  return groups === undefined
+    ? []
+    : [
+        {
+          kind: "forced_movement",
+          direction: "straight_away_from_source",
+          distance: forcedMovementDistance(
+            issueContext,
+            groups,
+            `procedures.${entryName}.forcedMovement`,
+          ),
+        },
+      ];
+};
+
+const NEXT_ATTACK_ROLL_DISADVANTAGE_TEXT =
+  /(?:, and the target| and) has Disadvantage on the next attack roll it makes before the end of its next turn$/;
+
+/** The Disadvantage a hit gives its target's next attack roll. */
+const nextAttackRollDisadvantageEffect = (
+  hit: string,
+): readonly AttackEffectProjection[] =>
+  NEXT_ATTACK_ROLL_DISADVANTAGE_TEXT.test(hit)
+    ? [
+        {
+          kind: "next_attack_roll_disadvantage",
+          expiresAt: { kind: "target_next_turn_end" },
+        },
+      ]
+    : [];
+
 const HIT_POINT_MAXIMUM_DECREASE_TEXT =
   /If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken/;
 
@@ -3929,6 +4050,9 @@ const attackConditionEffects = (
   ...hitPointMaximumDecreaseAttackEffect(hit),
   ...straightMovementAttackEffect(issueContext, hit, entryName),
   ...turnConditionAttackEffects(issueContext, hit, entryName),
+  ...sizedForcedMovementAttackEffects(issueContext, hit, entryName),
+  ...pushedTargetAttackEffect(issueContext, hit, entryName),
+  ...nextAttackRollDisadvantageEffect(hit),
 ];
 
 const attackHitResidual = (hit: string): string =>
@@ -3946,6 +4070,9 @@ const attackHitResidual = (hit: string): string =>
     )
     .replace(HIT_POINT_MAXIMUM_DECREASE_TEXT, "")
     .replace(TURN_CONDITION_TEXT, "")
+    .replace(SIZED_FORCED_MOVEMENT_TEXT, "")
+    .replace(PUSHED_TARGET_TEXT, "")
+    .replace(NEXT_ATTACK_ROLL_DISADVANTAGE_TEXT, "")
     .replace(
       /if (?:the attack roll|the [A-Za-z ]+) had Advantage(?: on the attack roll)?/i,
       "",
@@ -5419,6 +5546,11 @@ const projectAttackEffect = (
             };
       },
     ),
+    Match.when({ kind: "forced_movement" }, (movement) => movement),
+    Match.when(
+      { kind: "next_attack_roll_disadvantage" },
+      (disadvantage) => disadvantage,
+    ),
     Match.when(
       { kind: "apply_condition", expiresAt: Match.defined },
       (condition) => ({
@@ -5704,6 +5836,8 @@ const projectExecutableProcedure = (
           { kind: "decrease_hit_point_maximum_by_damage_taken" },
           { kind: "straight_movement_rider" },
           { kind: "grapple_target" },
+          { kind: "forced_movement" },
+          { kind: "next_attack_roll_disadvantage" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onFail", kind),
         ),
@@ -5719,6 +5853,8 @@ const projectExecutableProcedure = (
           { kind: "decrease_hit_point_maximum_by_damage_taken" },
           { kind: "straight_movement_rider" },
           { kind: "grapple_target" },
+          { kind: "forced_movement" },
+          { kind: "next_attack_roll_disadvantage" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onSuccess", kind),
         ),

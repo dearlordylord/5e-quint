@@ -5877,6 +5877,35 @@ const StatBlockGrappleTargetCommonFields = {
   escapeCheckRollMode: optionalExact(Schema.Literal("disadvantage")),
 } as const;
 
+/**
+ * An attack that moves its target on a hit: "pushes the target up to 10 feet
+ * straight away from itself", or "pulls the target 5 feet straight toward
+ * itself".
+ */
+const statBlockForcedMovementFields = <Feet extends Schema.Top>(
+  feet: Feet,
+) => ({
+  kind: Schema.Literal("forced_movement"),
+  direction: Schema.Literals([
+    "straight_away_from_source",
+    "straight_toward_source",
+  ]),
+  distance: Schema.Struct({
+    kind: Schema.Literals(["up_to", "exactly"]),
+    feet,
+  }),
+  maxCreatureSize: optionalExact(SizeSchema),
+});
+
+/**
+ * "The target has Disadvantage on the next attack roll it makes before the end
+ * of its next turn."
+ */
+const StatBlockNextAttackRollDisadvantageEffectSchema = Schema.Struct({
+  kind: Schema.Literal("next_attack_roll_disadvantage"),
+  expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
+});
+
 const StatBlockConditionExpirationSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("source_next_turn_start") }),
   Schema.Struct({ kind: Schema.Literal("source_next_turn_end") }),
@@ -5943,6 +5972,8 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
     creatureLimit: Schema.Finite,
     barredProcedureOrdinal: optionalExact(Schema.Finite),
   }),
+  Schema.Struct(statBlockForcedMovementFields(Schema.Finite)),
+  StatBlockNextAttackRollDisadvantageEffectSchema,
   StatBlockApplyConditionEffectSchema,
   EffectAtomSchema,
 ]);
@@ -6282,6 +6313,10 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
     creatureLimit: StatBlockProcedurePositiveIntegerSchema,
     barredProcedureOrdinal: optionalExact(StatBlockProcedureOrdinalSchema),
   }),
+  Schema.Struct(
+    statBlockForcedMovementFields(StatBlockProcedurePositiveIntegerSchema),
+  ),
+  StatBlockNextAttackRollDisadvantageEffectSchema,
 ]);
 
 const AuthoredSaveSuccessOutcomeSchema = Schema.Union([

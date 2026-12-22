@@ -301,7 +301,7 @@ import {
 } from "./cunning-strike.ts";
 import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
-import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
+import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
 import type {
@@ -2810,7 +2810,7 @@ function resolveSelectedAttackBeforeDamage<
   if (hitUses.tag === "needsHoles") {
     return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
   }
-  const shovePushes = hitOrderShovePushesSoFar(
+  const hitOrderShovePushes = hitOrderShovePushesSoFar(
     input.attackHitOrderProgress,
     hitUses.shovePushes,
   );
@@ -2822,7 +2822,7 @@ function resolveSelectedAttackBeforeDamage<
     target: requireCurrentAttackParticipant(hitUses.state, target),
     settled,
     damageSpellUse: hitUses.damageSpellUse,
-    shovePushes,
+    shovePushes: hitOrderShovePushes,
     relocatedCreatureIds: [...hitUses.afterDamage.earlier.relocatedCreatureIds],
     targetSpatialFacts: fillSet.targetSpatialFacts,
     reactionFacts: fillSet.hitSpellCastReactionFacts,
@@ -2849,18 +2849,19 @@ function resolveSelectedAttackBeforeDamage<
   /** The hit's damage riders, the Sneak Attack less any Cunning Strike cost. */
   const hitDamageRiders = cunningStrikeOption.attackDamageRiders;
   const weaponHitAppliedState = damageSpellCast.state;
-  const hitAppliedState =
-    hit && attack.kind === "statBlockAttack"
-      ? applyStatBlockAttackHitConditionRiders({
-          state: weaponHitAppliedState,
-          attackerId,
-          target: requireCurrentAttackParticipant(
-            weaponHitAppliedState,
-            target,
-          ),
-          attack,
-        })
-      : weaponHitAppliedState;
+  const hitRiders = attackHitRiders({
+    state: weaponHitAppliedState,
+    attackerId,
+    targetId: target.combatantId,
+    attack,
+    hit,
+    targetSpatialFacts: fillSet.targetSpatialFacts,
+  });
+  if (hitRiders.tag === "invalid") {
+    return invalidResult(input.state, "invalidFill", hitRiders.message);
+  }
+  const hitAppliedState = hitRiders.state;
+  const shovePushes = [...hitOrderShovePushes, ...hitRiders.shovePushes];
   const damageTarget = requireCurrentAttackParticipant(hitAppliedState, target);
   if (
     fixedDamageAmount !== null &&

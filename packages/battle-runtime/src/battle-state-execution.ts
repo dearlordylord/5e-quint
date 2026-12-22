@@ -2,7 +2,10 @@ import type { DamageDiePosition } from "./battle-reducer/heroic-inspiration-dama
 import type { HeldConsumableHealing } from "./held-consumable-healing.ts";
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
-import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
+import type {
+  BoundSupportedAttackActionOption,
+  StatBlockAttackForcedMovementRider,
+} from "./battle-action-options.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 import type { AttackPresentationJoinIssue } from "./attack-presentation-contract.ts";
@@ -2687,6 +2690,16 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
       readonly movedFeet: MovementFeet;
     }
+  /**
+   * Where the attack's hit pushes or pulls its target (SRD Satyr, Hooves;
+   * Merrow, Harpoon). Without it the hit doesn't move the target.
+   */
+  | {
+      readonly kind: "attackForcedMovement";
+      readonly attackerId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly disposition: BattleForcedMovementDisposition;
+    }
   | {
       readonly kind: "hordeBreakerSecondTargetEligible";
       readonly attackerId: CombatantId;
@@ -2892,9 +2905,24 @@ export type BattleShovePushDisposition =
       readonly reason: "blocked" | "noLegalDestination";
       readonly provokesOpportunityAttacks: false;
     };
-export type BattleShovePushOutcome = {
+/** A push, or a pull the same way, as the table places the creature. */
+export type BattleForcedMovementDisposition =
+  | BattleShovePushDisposition
+  | {
+      readonly kind: "pulled";
+      readonly distanceFeet: MovementFeet;
+      readonly destinationId: BattleTablePositionId;
+      readonly provokesOpportunityAttacks: false;
+    };
+/** A creature pushed away, as Open Hand Technique's push states it. */
+export type BattlePushOutcome = {
   readonly targetId: CombatantId;
   readonly disposition: BattleShovePushDisposition;
+};
+/** A creature an attack or a Shove pushed or pulled. */
+export type BattleShovePushOutcome = {
+  readonly targetId: CombatantId;
+  readonly disposition: BattleForcedMovementDisposition;
 };
 export type BattleTeleportOutcome = {
   readonly kind: "selfTeleport";
@@ -5847,6 +5875,11 @@ export type BattleTargetChoiceHole = Extract<
      * fact.
      */
     readonly straightMovementRiderMinimumFeet?: MovementFeet;
+    /**
+     * The attack's hit pushes or pulls the target this way: the fill states
+     * where the target ends in an attackForcedMovement fact.
+     */
+    readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
   };
 };
 export type BattleHelpAttackAllyDecisionHole = {
@@ -6260,21 +6293,35 @@ export type BattleObjectIgnitionOutcome = {
   readonly sourceCombatantId: CombatantId;
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
 };
+/**
+ * What finished work did that the state does not record: damaged, ignited and
+ * dropped objects, and the creatures its hits pushed or pulled. Interrupted
+ * work keeps a Reaction's outcomes until it resolves.
+ */
 export type BattleObjectOutcomeAccumulation =
   | {
       readonly objectDamages: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
       readonly objectIgnitions?: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
       readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
+      readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
     }
   | {
       readonly objectDamages?: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
       readonly objectIgnitions: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
       readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
+      readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
     }
   | {
       readonly objectDamages?: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
       readonly objectIgnitions?: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
       readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
+      readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
+    }
+  | {
+      readonly objectDamages?: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
+      readonly objectIgnitions?: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
+      readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
+      readonly shovePushes: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
     };
 export type BattleAreaDamageObjectIgnitionFact = {
   readonly objectId: BattleObjectId;
@@ -7743,7 +7790,7 @@ export type BattleSpellSavingThrowOutcomeValue =
   | BattleSpellTargetSavingThrowOutcomeValue;
 export type BattleUnitFeatureSavingThrowOutcomeValue = {
   readonly outcomes: readonly BattleSavingThrowOutcome[];
-  readonly openHandTechniquePush?: BattleShovePushOutcome;
+  readonly openHandTechniquePush?: BattlePushOutcome;
 };
 export type BattleSavingThrowOutcomeValue =
   | BattleSpellSavingThrowOutcomeValue

@@ -464,8 +464,8 @@ describe("E–G independent RAW fidelity", () => {
     const earthGlide = earthElemental?.statBlock.traits?.find(
       (trait) => trait.name === "Earth Glide",
     );
-    const ettin = installedByName.get("Ettin");
-    const multiattack = ettin?.statBlock.actions?.find(
+    const erinyes = installedByName.get("Erinyes");
+    const multiattack = erinyes?.statBlock.actions?.find(
       (entry) => entry.kind === "textOnly" && entry.name === "Multiattack",
     );
     const javelin = guardCaptain?.statBlock.gear?.find(
@@ -475,7 +475,7 @@ describe("E–G independent RAW fidelity", () => {
       earthElemental === undefined ||
       guardCaptain === undefined ||
       earthGlide === undefined ||
-      ettin === undefined ||
+      erinyes === undefined ||
       multiattack?.kind !== "textOnly" ||
       javelin === undefined
     ) {
@@ -528,10 +528,10 @@ describe("E–G independent RAW fidelity", () => {
         },
       }),
       decodeSrdStatBlockRecord({
-        ...ettin,
+        ...erinyes,
         statBlock: {
-          ...ettin.statBlock,
-          actions: ettin.statBlock.actions?.map((entry) =>
+          ...erinyes.statBlock,
+          actions: erinyes.statBlock.actions?.map((entry) =>
             entry === multiattack
               ? { ...entry, reason: "unparsed_prose" }
               : entry,

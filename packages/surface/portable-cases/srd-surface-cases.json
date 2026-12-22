@@ -53324,11 +53324,60 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flame Whip",
-                  "description": "Melee Attack Roll: +14, reach 30 ft. Hit: 18 (3d6 + 8) Force damage plus 17 (5d6) Fire damage. If the target is a Huge or smaller creature, the balor pulls the target up to 25 feet straight toward itself, and the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 30,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 25
+                        },
+                        "maxCreatureSize": "huge"
+                      },
+                      {
+                        "kind": "apply_condition_if_target_size_at_most",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Flame Whip"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -68352,11 +68401,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The ettin makes one Battleaxe attack and one Morningstar attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -68400,11 +68466,40 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Morningstar",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 14 (2d8 + 5) Piercing damage, and the target has Disadvantage on the next attack roll it makes before the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 5
+                          },
+                          "static": 14
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_disadvantage",
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Morningstar"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -68669,11 +68764,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Flame Sword or Hammer Throw in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -68724,11 +68832,63 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Hammer Throw",
-                  "description": "Ranged Attack Roll: +11, range 60/240 ft. Hit: 23 (3d10 + 7) Bludgeoning damage plus 4 (1d8) Fire damage, and the target is pushed up to 15 feet straight away from the giant and has Disadvantage on the next attack roll it makes before the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 11
+                    },
+                    "rangeFeet": {
+                      "normal": 60,
+                      "long": 240
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 10,
+                            "flat": 7
+                          },
+                          "static": 23
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 15
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_disadvantage",
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hammer Throw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -83252,11 +83412,25 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The merrow makes two attacks, using Bite, Claw, or Harpoon in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -83335,11 +83509,47 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Harpoon",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 20/60 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature, the merrow pulls the target up to 15 feet straight toward itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 15
+                        },
+                        "maxCreatureSize": "large"
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Harpoon"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -91151,11 +91361,43 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the satyr pushes the target up to 10 feet straight away from itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 10
+                        },
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -91863,11 +92105,55 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Charged Tendril",
-                  "description": "Melee Attack Roll: +7, reach 10 ft. Hit: 7 (1d6 + 4) Bludgeoning damage plus 5 (2d4) Lightning damage. If the target is a Medium or smaller creature, the shambling mound pulls the target 5 feet straight toward itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "exactly",
+                          "feet": 5
+                        },
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Charged Tendril"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -97638,21 +97924,66 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The tough makes two attacks, using Warhammer or Heavy Crossbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Warhammer",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 12 (2d8 + 3) Bludgeoning damage. If the target is a Large or smaller creature, the tough pushes the target up to 10 feet straight away from itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 12
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 10
+                        },
+                        "maxCreatureSize": "large"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Warhammer"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -140968,11 +141299,60 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flame Whip",
-                  "description": "Melee Attack Roll: +14, reach 30 ft. Hit: 18 (3d6 + 8) Force damage plus 17 (5d6) Fire damage. If the target is a Huge or smaller creature, the balor pulls the target up to 25 feet straight toward itself, and the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 30,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 25
+                        },
+                        "maxCreatureSize": "huge"
+                      },
+                      {
+                        "kind": "apply_condition_if_target_size_at_most",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Flame Whip"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -155996,11 +156376,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The ettin makes one Battleaxe attack and one Morningstar attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -156044,11 +156441,40 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Morningstar",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 14 (2d8 + 5) Piercing damage, and the target has Disadvantage on the next attack roll it makes before the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 5
+                          },
+                          "static": 14
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_disadvantage",
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Morningstar"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -156313,11 +156739,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Flame Sword or Hammer Throw in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -156368,11 +156807,63 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Hammer Throw",
-                  "description": "Ranged Attack Roll: +11, range 60/240 ft. Hit: 23 (3d10 + 7) Bludgeoning damage plus 4 (1d8) Fire damage, and the target is pushed up to 15 feet straight away from the giant and has Disadvantage on the next attack roll it makes before the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 11
+                    },
+                    "rangeFeet": {
+                      "normal": 60,
+                      "long": 240
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 10,
+                            "flat": 7
+                          },
+                          "static": 23
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 15
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_disadvantage",
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hammer Throw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -170896,11 +171387,25 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The merrow makes two attacks, using Bite, Claw, or Harpoon in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -170979,11 +171484,47 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Harpoon",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 20/60 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature, the merrow pulls the target up to 15 feet straight toward itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 15
+                        },
+                        "maxCreatureSize": "large"
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Harpoon"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -178795,11 +179336,43 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the satyr pushes the target up to 10 feet straight away from itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 10
+                        },
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -179507,11 +180080,55 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Charged Tendril",
-                  "description": "Melee Attack Roll: +7, reach 10 ft. Hit: 7 (1d6 + 4) Bludgeoning damage plus 5 (2d4) Lightning damage. If the target is a Medium or smaller creature, the shambling mound pulls the target 5 feet straight toward itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "exactly",
+                          "feet": 5
+                        },
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Charged Tendril"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -185282,21 +185899,66 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The tough makes two attacks, using Warhammer or Heavy Crossbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Warhammer",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 12 (2d8 + 3) Bludgeoning damage. If the target is a Large or smaller creature, the tough pushes the target up to 10 feet straight away from itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 12
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 10
+                        },
+                        "maxCreatureSize": "large"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Warhammer"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -207734,11 +208396,60 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flame Whip",
-                  "description": "Melee Attack Roll: +14, reach 30 ft. Hit: 18 (3d6 + 8) Force damage plus 17 (5d6) Fire damage. If the target is a Huge or smaller creature, the balor pulls the target up to 25 feet straight toward itself, and the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 30,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 25
+                        },
+                        "maxCreatureSize": "huge"
+                      },
+                      {
+                        "kind": "apply_condition_if_target_size_at_most",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Flame Whip"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -222762,11 +223473,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The ettin makes one Battleaxe attack and one Morningstar attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -222810,11 +223538,40 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Morningstar",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 14 (2d8 + 5) Piercing damage, and the target has Disadvantage on the next attack roll it makes before the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 5
+                          },
+                          "static": 14
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_disadvantage",
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Morningstar"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -223079,11 +223836,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Flame Sword or Hammer Throw in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -223134,11 +223904,63 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Hammer Throw",
-                  "description": "Ranged Attack Roll: +11, range 60/240 ft. Hit: 23 (3d10 + 7) Bludgeoning damage plus 4 (1d8) Fire damage, and the target is pushed up to 15 feet straight away from the giant and has Disadvantage on the next attack roll it makes before the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 11
+                    },
+                    "rangeFeet": {
+                      "normal": 60,
+                      "long": 240
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 10,
+                            "flat": 7
+                          },
+                          "static": 23
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 15
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_disadvantage",
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hammer Throw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -237662,11 +238484,25 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The merrow makes two attacks, using Bite, Claw, or Harpoon in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -237745,11 +238581,47 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Harpoon",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 20/60 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature, the merrow pulls the target up to 15 feet straight toward itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 15
+                        },
+                        "maxCreatureSize": "large"
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Harpoon"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -245561,11 +246433,43 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the satyr pushes the target up to 10 feet straight away from itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 10
+                        },
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -246273,11 +247177,55 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Charged Tendril",
-                  "description": "Melee Attack Roll: +7, reach 10 ft. Hit: 7 (1d6 + 4) Bludgeoning damage plus 5 (2d4) Lightning damage. If the target is a Medium or smaller creature, the shambling mound pulls the target 5 feet straight toward itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "exactly",
+                          "feet": 5
+                        },
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Charged Tendril"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -252048,21 +252996,66 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The tough makes two attacks, using Warhammer or Heavy Crossbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Warhammer",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 12 (2d8 + 3) Bludgeoning damage. If the target is a Large or smaller creature, the tough pushes the target up to 10 feet straight away from itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 12
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 10
+                        },
+                        "maxCreatureSize": "large"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Warhammer"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -275358,11 +276351,60 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flame Whip",
-                  "description": "Melee Attack Roll: +14, reach 30 ft. Hit: 18 (3d6 + 8) Force damage plus 17 (5d6) Fire damage. If the target is a Huge or smaller creature, the balor pulls the target up to 25 feet straight toward itself, and the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 30,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 25
+                        },
+                        "maxCreatureSize": "huge"
+                      },
+                      {
+                        "kind": "apply_condition_if_target_size_at_most",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Flame Whip"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -290386,11 +291428,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The ettin makes one Battleaxe attack and one Morningstar attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -290434,11 +291493,40 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Morningstar",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 14 (2d8 + 5) Piercing damage, and the target has Disadvantage on the next attack roll it makes before the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 5
+                          },
+                          "static": 14
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_disadvantage",
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Morningstar"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -290703,11 +291791,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Flame Sword or Hammer Throw in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -290758,11 +291859,63 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Hammer Throw",
-                  "description": "Ranged Attack Roll: +11, range 60/240 ft. Hit: 23 (3d10 + 7) Bludgeoning damage plus 4 (1d8) Fire damage, and the target is pushed up to 15 feet straight away from the giant and has Disadvantage on the next attack roll it makes before the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 11
+                    },
+                    "rangeFeet": {
+                      "normal": 60,
+                      "long": 240
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 10,
+                            "flat": 7
+                          },
+                          "static": 23
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 15
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_disadvantage",
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hammer Throw"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -305286,11 +306439,25 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The merrow makes two attacks, using Bite, Claw, or Harpoon in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -305369,11 +306536,47 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Harpoon",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 20/60 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature, the merrow pulls the target up to 15 feet straight toward itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 15
+                        },
+                        "maxCreatureSize": "large"
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Harpoon"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -313185,11 +314388,43 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the satyr pushes the target up to 10 feet straight away from itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 10
+                        },
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -313897,11 +315132,55 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Charged Tendril",
-                  "description": "Melee Attack Roll: +7, reach 10 ft. Hit: 7 (1d6 + 4) Bludgeoning damage plus 5 (2d4) Lightning damage. If the target is a Medium or smaller creature, the shambling mound pulls the target 5 feet straight toward itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_toward_source",
+                        "distance": {
+                          "kind": "exactly",
+                          "feet": 5
+                        },
+                        "maxCreatureSize": "medium"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Charged Tendril"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -319484,21 +320763,66 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The tough makes two attacks, using Warhammer or Heavy Crossbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Warhammer",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 12 (2d8 + 3) Bludgeoning damage. If the target is a Large or smaller creature, the tough pushes the target up to 10 feet straight away from itself.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 12
+                        }
+                      },
+                      {
+                        "kind": "forced_movement",
+                        "direction": "straight_away_from_source",
+                        "distance": {
+                          "kind": "up_to",
+                          "feet": 10
+                        },
+                        "maxCreatureSize": "large"
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Warhammer"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

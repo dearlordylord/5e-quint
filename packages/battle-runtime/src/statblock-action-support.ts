@@ -24,6 +24,8 @@ const WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES = [
   "attackHitStraightMovementRider",
   "attackHitGrappleRider",
   "attackHitTimedConditionRider",
+  "attackHitForcedMovementRider",
+  "attackHitNextAttackRollRider",
 ] as const;
 
 const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
@@ -36,7 +38,6 @@ const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
 
 const WILD_SHAPE_FORM_CLOSED_ATTACK_HIT_RIDER_CATEGORIES = [
   "attackHitConditionRider",
-  "attackHitForcedMovementRider",
   "attackHitOtherRider",
 ] as const;
 
@@ -93,12 +94,6 @@ const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_BOUNDARIES = {
     owner: "battle-runtime generic Stat Block attack-hit condition rider owner",
     reason:
       "Attack-hit condition rider shapes outside the typed target Size Prone payload remain closed so the host attack cannot drop required condition-specific facts or over-apply the condition.",
-  },
-  attackHitForcedMovementRider: {
-    owner:
-      "battle-runtime generic Stat Block attack-hit forced-movement rider owner",
-    reason:
-      "Attack-hit forced movement must carry a typed movement payload and target-position owner before Wild Shape admits the host attack.",
   },
   attackHitOtherRider: {
     owner: "battle-runtime generic Stat Block attack-hit rider owner",
@@ -316,6 +311,8 @@ const attackHitEffectCategories: Partial<
   apply_condition_if_target_size_at_most: "attackHitTargetSizeConditionRider",
   straight_movement_rider: "attackHitStraightMovementRider",
   grapple_target: "attackHitGrappleRider",
+  forced_movement: "attackHitForcedMovementRider",
+  next_attack_roll_disadvantage: "attackHitNextAttackRollRider",
 };
 
 function attackHitEffectCategory(

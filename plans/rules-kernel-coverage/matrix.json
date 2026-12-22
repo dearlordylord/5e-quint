@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 237,
-    "covered": 221,
+    "total": 238,
+    "covered": 222,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 192,
+      "battle": 193,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 221,
+      "covered": 222,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -6032,6 +6032,36 @@
         "ASSUMPTIONS.md#A110"
       ],
       "title": "A Stat Block attack printed with a second damage amount deals that amount in place of the first when the attacker is Bloodied, the target is Bloodied, or the attacker moved far enough straight toward the target"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-forced-movement-on-hit.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt"
+      ],
+      "reason": "The QNT owner covers which stated movements a push or pull accepts (its direction, a distance up to or exactly the printed one, or a target blocked on the way), the size limit, that nothing stated leaves the target in place, that the Disadvantage comes with any hit, and that a miss does nothing. statblock-attack-forced-movement-support reads the authored riders, stat-block-forced-movement settles them, and stat-block-attack-hit-riders applies them with a hit's other riders. The runtime contract covers the SRD's attacks, refused statements, size limits, a grapple the push breaks, object targets, Prone after a pull, the next attack roll's Disadvantage and when it ends, Opportunity Attacks, readied attacks, Reactions to the damage roll and the damage, Multiattacks and the snapshot; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/stat-block-attack-hit-riders.ts",
+        "packages/battle-runtime/src/battle-reducer/stat-block-forced-movement.ts",
+        "packages/battle-runtime/src/statblock-attack-forced-movement-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Satyr",
+        ".references/srd-5.2.1/monsters-A-Z.md#Merrow",
+        ".references/srd-5.2.1/monsters-A-Z.md#Shambling Mound",
+        ".references/srd-5.2.1/monsters-A-Z.md#Fire Giant",
+        "ASSUMPTIONS.md#A115"
+      ],
+      "title": "A Stat Block attack that hits pushes a target within its size limit straight away from the attacker or pulls it straight toward the attacker, as far as the table states within the printed distance, and can give the target Disadvantage on its next attack roll"
     },
     {
       "bridgeOwners": [
@@ -14126,6 +14156,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns where a Stat Block attack's push or pull leaves its target, which stated movements it accepts, and the Disadvantage the hit gives the target's next attack roll.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for shorter, full and too long pushes, an exact pull, a blocked target, the wrong direction, no stated movement, the size limit, the Disadvantage, and a miss.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Focused Bonus Action lifecycle run-block evidence.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle-examples.qnt",
@@ -19354,6 +19396,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt",
       "role": "semantic-core"
     },
     {
@@ -24673,6 +24720,27 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt"
       ],
       "status": "generation-subset-clean"
     },

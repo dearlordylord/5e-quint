@@ -87,6 +87,8 @@ let alternativeDamageConditionRecord :
 let AlternativeDamage : Type =
       { when : AlternativeDamageConditionRecord, amount : Amount }
 
+let ForcedMovementDistance : Type = { kind : Text, feet : Natural }
+
 let Effect : Type =
       { kind : Text
       , damageType : Optional Text
@@ -103,6 +105,8 @@ let Effect : Type =
       , conditionWhileGrappled : Optional Text
       , barredProcedureOrdinal : Optional Natural
       , escapeCheckRollMode : Optional Text
+      , direction : Optional Text
+      , distance : Optional ForcedMovementDistance
       , when : Optional { kind : Text, types : Optional (List Text) }
       }
 
@@ -122,6 +126,8 @@ let defaultEffect : Effect =
       , conditionWhileGrappled = None Text
       , barredProcedureOrdinal = None Natural
       , escapeCheckRollMode = None Text
+      , direction = None Text
+      , distance = None ForcedMovementDistance
       , when = None { kind : Text, types : Optional (List Text) }
       }
 
@@ -403,6 +409,38 @@ let grappleTarget : GrappleTargetInput -> Effect =
             , conditionWhileGrappled = input.conditionWhileGrappled
             , barredProcedureOrdinal = input.barredProcedureOrdinal
             , escapeCheckRollMode = input.escapeCheckRollMode
+            }
+
+let upToFeet : Natural -> ForcedMovementDistance =
+      λ(feet : Natural) -> { kind = "up_to", feet }
+
+let exactlyFeet : Natural -> ForcedMovementDistance =
+      λ(feet : Natural) -> { kind = "exactly", feet }
+
+let ForcedMovementInput : Type =
+      { distance : ForcedMovementDistance, maxCreatureSize : Optional Text }
+
+let forcedMovement : Text -> ForcedMovementInput -> Effect =
+      λ(direction : Text) ->
+      λ(input : ForcedMovementInput) ->
+        defaultEffect
+        //  { kind = "forced_movement"
+            , direction = Some direction
+            , distance = Some input.distance
+            , maxCreatureSize = input.maxCreatureSize
+            }
+
+let pushTarget : ForcedMovementInput -> Effect =
+      forcedMovement "straight_away_from_source"
+
+let pullTarget : ForcedMovementInput -> Effect =
+      forcedMovement "straight_toward_source"
+
+let nextAttackRollDisadvantage : { expiresAt : ConditionExpiration } -> Effect =
+      λ(input : { expiresAt : ConditionExpiration }) ->
+        defaultEffect
+        //  { kind = "next_attack_roll_disadvantage"
+            , expiresAt = Some (conditionExpirationRecord input.expiresAt)
             }
 
 let Range : Type = { normal : Natural, long : Natural }
@@ -1279,6 +1317,11 @@ in  { Effect
     , straightMovementRider
     , grappleTarget
     , defaultGrappleTarget
+    , upToFeet
+    , exactlyFeet
+    , pushTarget
+    , pullTarget
+    , nextAttackRollDisadvantage
     , DamageInput
     , cone
     , daily

@@ -2,6 +2,26 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block attacks that push or pull their target on a hit run ("the satyr
+  pushes the target up to 10 feet straight away from itself"). 7 SRD attacks
+  become executable: the Satyr's Hooves, the Tough Boss's Warhammer and the Fire
+  Giant's Hammer Throw push, the Merrow's Harpoon, the Shambling Mound's Charged
+  Tendril and the Balor's Flame Whip pull, and the Ettin's Morningstar gives its
+  target Disadvantage on its next attack roll, as the Hammer Throw does. With
+  them the Multiattacks of the Ettin, Fire Giant, Merrow and Tough Boss run.
+  The table states where the target ends up in an `attackForcedMovement` fact
+  with the attack's target, and the target hole says which way and how far with
+  `forcedMovementRider`; with no fact the target stays where it is (ASSUMPTIONS
+  A115). The result reports the movement in `shovePushes`. The Ettin and the Fire
+  Giant now run in full, and the Merrow all but a trait. The Shambling Mound's
+  and the Balor's Multiattacks stay text-only. Breaking: an authored attack's
+  `onHit` can hold a `forced_movement` or a `next_attack_roll_disadvantage`, a
+  battle's attack option can carry a `forcedMovementRider` and a
+  `nextAttackRollRider`, and a `shovePushes` disposition can be `pulled`.
+- A result's `shovePushes` now include the pushes of a Reaction attack (an
+  Opportunity Attack or a readied attack), as with the Push mastery property.
+  They used to be lost when the interrupted turn went on.
+
 - Stat Block attacks that deal a second printed amount in one circumstance run
   ("5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is
   Bloodied"). 9 SRD attacks become executable: those of the Swarms of Bats,

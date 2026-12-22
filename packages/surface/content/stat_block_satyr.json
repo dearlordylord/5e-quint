@@ -24,11 +24,43 @@
     },
     "actions": [
       {
-        "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the satyr pushes the target up to 10 feet straight away from itself.",
-        "kind": "textOnly",
-        "name": "Hooves",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "dex",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Hooves",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 4,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 5
+              },
+              "damageType": "bludgeoning",
+              "kind": "damage"
+            },
+            {
+              "direction": "straight_away_from_source",
+              "distance": {
+                "feet": 10,
+                "kind": "up_to"
+              },
+              "kind": "forced_movement",
+              "maxCreatureSize": "medium"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

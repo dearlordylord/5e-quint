@@ -1443,7 +1443,7 @@ function relocatedCreatureIds(
   return new Set([
     ...movedCreatureIds,
     ...shovePushes.flatMap((push) =>
-      push.disposition.kind === "pushed" ? [push.targetId] : [],
+      push.disposition.kind !== "blocked" ? [push.targetId] : [],
     ),
   ]);
 }

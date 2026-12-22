@@ -157,7 +157,6 @@ describe("Melee or Ranged Attack Roll RAW fidelity", () => {
     ["Bugbear Warrior", "Light Hammer"],
     ["Ice Devil", "Ice Spear"],
     ["Merfolk Skirmisher", "Ocean Spear"],
-    ["Merrow", "Harpoon"],
     ["Vampire Familiar", "Umbral Dagger"],
   ])("%s's %s stays text-only for its extra effect", (name, attack) => {
     expect(authoredAttacks(name)).toEqual([]);

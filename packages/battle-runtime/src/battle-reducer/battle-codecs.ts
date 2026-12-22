@@ -236,6 +236,7 @@ import {
   MovementFeet,
   MechanicalSupportedAttackActionOptionSchema,
   SpellSlotLevel,
+  StatBlockAttackForcedMovementRiderSchema,
   SupportedAttackActionOptionSchema,
   PositiveIntegerSchema,
 } from "./codec-building-blocks.ts";
@@ -650,6 +651,15 @@ const BattleImmediateAreaPushDispositionSchema = Schema.Union([
     kind: Schema.Literal("blocked"),
     distanceFeet: MovementFeet,
     reason: Schema.Literals(["blocked", "noLegalDestination"]),
+    provokesOpportunityAttacks: Schema.Literal(false),
+  }),
+]);
+const BattleForcedMovementDispositionSchema = Schema.Union([
+  ...BattleImmediateAreaPushDispositionSchema.members,
+  Schema.Struct({
+    kind: Schema.Literal("pulled"),
+    distanceFeet: MovementFeet,
+    destinationId: BattleTablePositionId,
     provokesOpportunityAttacks: Schema.Literal(false),
   }),
 ]);
@@ -1338,6 +1348,12 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     movedFeet: MovementFeet,
   }),
   Schema.Struct({
+    kind: Schema.Literal("attackForcedMovement"),
+    attackerId: CombatantId,
+    targetId: CombatantId,
+    disposition: BattleForcedMovementDispositionSchema,
+  }),
+  Schema.Struct({
     kind: Schema.Literal("hordeBreakerSecondTargetEligible"),
     attackerId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
@@ -1545,20 +1561,7 @@ export const BattleDroppedObjectOutcomeSchema = Schema.Struct({
 
 export const BattleShovePushOutcomeSchema = Schema.Struct({
   targetId: CombatantId,
-  disposition: Schema.Union([
-    Schema.Struct({
-      kind: Schema.Literal("pushed"),
-      distanceFeet: MovementFeet,
-      destinationId: BattleTablePositionId,
-      provokesOpportunityAttacks: Schema.Literal(false),
-    }),
-    Schema.Struct({
-      kind: Schema.Literal("blocked"),
-      distanceFeet: MovementFeet,
-      reason: Schema.Literals(["blocked", "noLegalDestination"]),
-      provokesOpportunityAttacks: Schema.Literal(false),
-    }),
-  ]),
+  disposition: BattleForcedMovementDispositionSchema,
 });
 
 const BattleSavingThrowRollModeProjectionSchema = Schema.Struct({
@@ -3145,6 +3148,9 @@ const BattleHolePayloadMembers = [
         acceptsObjectTarget: Schema.optionalKey(Schema.Literal(true)),
         requiresThrownWeaponLanding: Schema.optionalKey(Schema.Literal(true)),
         straightMovementRiderMinimumFeet: Schema.optionalKey(MovementFeet),
+        forcedMovementRider: Schema.optionalKey(
+          StatBlockAttackForcedMovementRiderSchema,
+        ),
       }),
     ),
   }),
@@ -7083,7 +7089,10 @@ export const BattleFillSchema: Schema.Codec<
           area: Schema.optionalKey(Schema.Never),
           outcomes: Schema.Array(BattleSavingThrowOutcomeSchema),
           openHandTechniquePush: Schema.optionalKey(
-            BattleShovePushOutcomeSchema,
+            Schema.Struct({
+              targetId: CombatantId,
+              disposition: BattleImmediateAreaPushDispositionSchema,
+            }),
           ),
         }),
       ]),

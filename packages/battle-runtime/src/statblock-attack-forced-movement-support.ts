@@ -1,0 +1,123 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT
+// RAW: .references/srd-5.2.1/monsters-A-Z.md, Fire Giant, "Hammer Throw": "the
+// target is pushed up to 15 feet straight away from the giant and has
+// Disadvantage on the next attack roll it makes before the end of its next
+// turn."
+import { movementFeet } from "@dnd/shared/types";
+import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
+import type {
+  StatBlockAttackForcedMovementEffect,
+  StatBlockAttackForcedMovementRider,
+  StatBlockAttackNextAttackRollEffect,
+  StatBlockAttackNextAttackRollRider,
+  SupportedCreatureAttackRollMechanics,
+} from "./battle-action-options.ts";
+import { optionalProperty } from "./optional-property.ts";
+
+type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
+type CreatureAttackHitEffects = Pick<CreatureAttackRollMechanics, "onHit">;
+
+/** What a hit does to where its target is and how it attacks next. */
+type StatBlockAttackForcedMovementRiders = {
+  readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
+  readonly nextAttackRollRider?: StatBlockAttackNextAttackRollRider;
+};
+
+/** The riders a push, a pull or the Disadvantage can stand in, after damage. */
+const SUPPORTED_RIDER_SEQUENCES: readonly (readonly CreatureAttackHitEffect["kind"][])[] =
+  [
+    ["forced_movement"],
+    ["forced_movement", "next_attack_roll_disadvantage"],
+    ["forced_movement", "apply_condition_if_target_size_at_most"],
+    ["next_attack_roll_disadvantage"],
+  ];
+
+const isForcedMovement = (
+  effect: CreatureAttackHitEffect,
+): effect is StatBlockAttackForcedMovementEffect =>
+  effect.kind === "forced_movement";
+
+const isNextAttackRollDisadvantage = (
+  effect: CreatureAttackHitEffect,
+): effect is StatBlockAttackNextAttackRollEffect =>
+  effect.kind === "next_attack_roll_disadvantage";
+
+export function statBlockAttackHitEffectIsForcedMovementRider(
+  effect: CreatureAttackHitEffect,
+): effect is
+  | StatBlockAttackForcedMovementEffect
+  | StatBlockAttackNextAttackRollEffect {
+  return isForcedMovement(effect) || isNextAttackRollDisadvantage(effect);
+}
+
+/**
+ * The push or pull of an attack's hit and the Disadvantage it gives, after base
+ * damage alone. A hit with neither has no riders; `null` is one the battle
+ * can't place.
+ */
+export function supportedStatBlockAttackForcedMovementRiders(
+  attack: SupportedCreatureAttackRollMechanics,
+): StatBlockAttackForcedMovementRiders;
+export function supportedStatBlockAttackForcedMovementRiders(
+  attack: CreatureAttackHitEffects,
+): StatBlockAttackForcedMovementRiders | null;
+export function supportedStatBlockAttackForcedMovementRiders(
+  attack: CreatureAttackHitEffects,
+): StatBlockAttackForcedMovementRiders | null {
+  const effects: readonly CreatureAttackHitEffect[] = attack.onHit;
+  if (!effects.some(statBlockAttackHitEffectIsForcedMovementRider)) return {};
+  if (!ridersAreInSupportedSequence(effects)) return null;
+  return {
+    ...optionalProperty(
+      "forcedMovementRider",
+      effects.filter(isForcedMovement).map(forcedMovementRider)[0],
+    ),
+    ...optionalProperty(
+      "nextAttackRollRider",
+      effects.filter(isNextAttackRollDisadvantage).map(nextAttackRollRider)[0],
+    ),
+  };
+}
+
+function ridersAreInSupportedSequence(
+  effects: readonly CreatureAttackHitEffect[],
+): boolean {
+  const riders = effects.slice(
+    effects.findIndex((effect) => effect.kind !== "damage"),
+  );
+  return SUPPORTED_RIDER_SEQUENCES.some(
+    (sequence) =>
+      sequence.length === riders.length &&
+      sequence.every((kind, index) => riders[index]?.kind === kind),
+  );
+}
+
+function forcedMovementRider(
+  effect: StatBlockAttackForcedMovementEffect,
+): StatBlockAttackForcedMovementRider {
+  return {
+    direction:
+      effect.direction === "straight_toward_source"
+        ? "towardAttacker"
+        : "awayFromAttacker",
+    distance: {
+      kind: effect.distance.kind === "up_to" ? "upTo" : "exactly",
+      feet: movementFeet(effect.distance.feet),
+    },
+    ...optionalProperty(
+      "targetSizePredicate",
+      effect.maxCreatureSize === undefined
+        ? undefined
+        : {
+            kind: "targetCreatureSizeAtMost" as const,
+            maxCreatureSize: effect.maxCreatureSize,
+          },
+    ),
+  };
+}
+
+function nextAttackRollRider(
+  effect: StatBlockAttackNextAttackRollEffect,
+): StatBlockAttackNextAttackRollRider {
+  return { mode: "disadvantage", expiresAt: effect.expiresAt.kind };
+}

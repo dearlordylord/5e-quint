@@ -14,6 +14,7 @@ import {
 } from "./statblock-attack-hit-condition-support.ts";
 import { supportedStatBlockAttackHitPointMaximumDecreases } from "./statblock-attack-hit-point-maximum-support.ts";
 import { supportedStatBlockAttackGrappleRiders } from "./statblock-attack-grapple-support.ts";
+import { supportedStatBlockAttackForcedMovementRiders } from "./statblock-attack-forced-movement-support.ts";
 import { supportedStatBlockAttackTimedConditionRiders } from "./statblock-attack-timed-condition-support.ts";
 import { supportedStatBlockAttackStraightMovementRiderEffects } from "./statblock-attack-straight-movement-support.ts";
 
@@ -44,8 +45,9 @@ export function statBlockProcedureEffectIsSupported(
 
 /**
  * An attack roll's hit effect the battle applies: its damage or a rider after
- * it. A drain, a straight-movement rider, a grapple and a condition until a
- * turn are hit riders only: no save or support runtime applies one.
+ * it. A drain, a straight-movement rider, a grapple, a condition until a turn,
+ * a push or pull and Disadvantage on the next attack roll are hit riders only:
+ * no save or support runtime applies one.
  */
 function statBlockAttackHitEffectIsSupported(
   effect: CreatureAttackRollMechanics["onHit"][number],
@@ -58,7 +60,8 @@ function statBlockAttackHitEffectIsSupported(
 
 /**
  * The hit's riders after its damage: a size-gated condition, a drain, a
- * straight-movement rider, a grapple or conditions until a turn.
+ * straight-movement rider, a grapple, conditions until a turn, a push or pull,
+ * or Disadvantage on the next attack roll.
  */
 function statBlockAttackHitRidersAreSupported(
   attack: CreatureAttackRollMechanics,
@@ -68,7 +71,8 @@ function statBlockAttackHitRidersAreSupported(
     supportedStatBlockAttackHitPointMaximumDecreases(attack) !== null &&
     supportedStatBlockAttackStraightMovementRiderEffects(attack) !== null &&
     supportedStatBlockAttackGrappleRiders(attack) !== null &&
-    supportedStatBlockAttackTimedConditionRiders(attack) !== null
+    supportedStatBlockAttackTimedConditionRiders(attack) !== null &&
+    supportedStatBlockAttackForcedMovementRiders(attack) !== null
   );
 }
 

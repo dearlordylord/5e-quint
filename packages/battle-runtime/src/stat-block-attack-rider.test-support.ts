@@ -12,6 +12,7 @@ import {
   attackRollFill,
   attackTargetFill,
   battleFrontierInterruptDecisionForState,
+  battleResolutionHolesForTest,
   battleId,
   characterSeed,
   fighterId,
@@ -32,6 +33,7 @@ import {
   initiativeScore,
   snapshotBattle,
   type BattleFill,
+  type BattleResolutionResult,
   type BattleState,
   type BattleSubject,
   type CombatantId,
@@ -255,6 +257,7 @@ export const snapshotRoundTrip = (state: BattleState) =>
 export const provokingMove = (
   state: BattleState,
   attackName: string,
+  notation: StatBlockDamageComponentNotation = "static",
 ): ReturnType<typeof resolveBattleSubject> => {
   const subject = {
     tag: "runtimeCommand",
@@ -276,7 +279,7 @@ export const provokingMove = (
             {
               reactorId: goblinId,
               distanceFeet: movementFeet(5),
-              ...attackSelection(state, attackName, "static"),
+              ...attackSelection(state, attackName, notation),
             },
           ],
         },
@@ -290,9 +293,30 @@ export const battleAfterOpportunityAttack = (
   state: BattleState,
   attackName: string,
   roll: TestAttackRoll = HIT,
-): BattleState => {
-  const selection = attackSelection(state, attackName, "static");
-  const provoked = provokingMove(state, attackName);
+): BattleState =>
+  requireResolved(rolledOpportunityAttack({ state, attackName, roll })).state;
+
+/**
+ * The monster's Opportunity Attack on the leaving fighter, up to and with its
+ * attack roll, or its `damageRoll`. An attack that moves its target asks for
+ * `facts` first.
+ */
+export const rolledOpportunityAttack = ({
+  state,
+  attackName,
+  roll = HIT,
+  facts = [],
+  damageRoll,
+}: {
+  readonly state: BattleState;
+  readonly attackName: string;
+  readonly roll?: TestAttackRoll;
+  readonly facts?: readonly TargetFact[];
+  readonly damageRoll?: (asked: BattleResolutionResult) => BattleFill;
+}): ReturnType<typeof resolveBattleInterrupt> => {
+  const notation = damageRoll === undefined ? "static" : "rolled";
+  const selection = attackSelection(state, attackName, notation);
+  const provoked = provokingMove(state, attackName, notation);
   if (provoked.tag !== "needsHoles") throw new Error("Expected the Reaction.");
   const pending = battleFrontierInterruptDecisionForState(provoked.state);
   if (pending === null) throw new Error("Expected the Reaction's decision.");
@@ -305,9 +329,29 @@ export const battleAfterOpportunityAttack = (
         choice: { kind: "opportunityAttack", selection, fills },
       }),
     });
-  return requireResolved(
-    taken([attackRollFill(requireHole(taken([]), "attackRoll"), roll)]),
-  ).state;
+  const asked = taken([]);
+  const target =
+    asked.tag === "needsHoles" &&
+    battleResolutionHolesForTest(asked).some(
+      ({ kind }) => kind === "targetChoice",
+    )
+      ? [
+          attackTargetFill(
+            requireHole(asked, "targetChoice"),
+            goblinId,
+            fighterId,
+            undefined,
+            facts,
+          ),
+        ]
+      : [];
+  const rolled = [
+    ...target,
+    attackRollFill(requireHole(taken(target), "attackRoll"), roll),
+  ];
+  return taken(
+    damageRoll === undefined ? rolled : [...rolled, damageRoll(taken(rolled))],
+  );
 };
 
 /** The battle after the monster's readied attack, on the fighter's turn. */
@@ -315,7 +359,15 @@ export const battleAfterReadiedAttack = (
   start: BattleState,
   attackName: string,
   facts: readonly TargetFact[] = [],
-): BattleState => {
+): BattleState =>
+  requireResolved(rolledReadiedAttack(start, attackName, facts)).state;
+
+/** The monster's readied attack, up to and with its attack roll. */
+export const rolledReadiedAttack = (
+  start: BattleState,
+  attackName: string,
+  facts: readonly TargetFact[] = [],
+): ReturnType<typeof resolveBattleInterrupt> => {
   const selection = attackSelection(start, attackName, "static");
   const state: BattleState = {
     ...start,
@@ -359,10 +411,8 @@ export const battleAfterReadiedAttack = (
     undefined,
     facts,
   );
-  return requireResolved(
-    released([
-      target,
-      attackRollFill(requireHole(released([target]), "attackRoll"), HIT),
-    ]),
-  ).state;
+  return released([
+    target,
+    attackRollFill(requireHole(released([target]), "attackRoll"), HIT),
+  ]);
 };

@@ -341,14 +341,15 @@ function traceCreatureAttackEffect(
   if (effect.kind === "apply_condition" && "expiresAt" in effect) {
     return traceTimedCondition(effect, nodes, ids);
   }
-  return traceDamageOrScalingAttackEffect(effect, nodes, edges, ids);
+  return traceDamageMovementOrScalingEffect(effect, nodes, edges, ids);
 }
 
-function traceDamageOrScalingAttackEffect(
+function traceDamageMovementOrScalingEffect(
   effect:
     | Parameters<typeof traceDamageWithAlternative>[0]
     | Parameters<typeof traceCreatureAttackDamage>[0]
     | Parameters<typeof traceConditionalBonusDamage>[0]
+    | Parameters<typeof traceForcedMovementOrDisadvantage>[0]
     | Parameters<typeof traceScalingAttackEffect>[0],
   nodes: TraceNode[],
   edges: TraceEdge[],
@@ -362,6 +363,12 @@ function traceDamageOrScalingAttackEffect(
   }
   if (effect.kind === "conditional_bonus_damage") {
     return traceConditionalBonusDamage(effect, nodes, edges, ids);
+  }
+  if (
+    effect.kind === "forced_movement" ||
+    effect.kind === "next_attack_roll_disadvantage"
+  ) {
+    return traceForcedMovementOrDisadvantage(effect, nodes, ids);
   }
   return traceScalingAttackEffect(effect, nodes, edges, ids);
 }
@@ -498,6 +505,33 @@ function traceGrappleTarget(
       ? []
       : [`not targetable by procedure ${effect.barredProcedureOrdinal}`]),
   ];
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [effect.kind, ...facts].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceForcedMovementOrDisadvantage(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "forced_movement" | "next_attack_roll_disadvantage" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const facts =
+    effect.kind === "forced_movement"
+      ? [
+          `${effect.distance.kind} ${effect.distance.feet} feet ${effect.direction}`,
+          ...(effect.maxCreatureSize === undefined
+            ? []
+            : [`target size <= ${effect.maxCreatureSize}`]),
+        ]
+      : [`until ${effect.expiresAt.kind}`];
   nodes.push({
     id: effectId,
     category: "effect",

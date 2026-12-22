@@ -374,6 +374,12 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
         expect(barredAttackName).not.toBe("");
       },
     ),
+    Match.when({ kind: "forced_movement" }, ({ distance }) => {
+      expect(distance.feet).toBeGreaterThan(0);
+    }),
+    Match.when({ kind: "next_attack_roll_disadvantage" }, ({ expiresAt }) => {
+      expect(expiresAt).toEqual({ kind: "target_next_turn_end" });
+    }),
     Match.exhaustive,
   );
 }

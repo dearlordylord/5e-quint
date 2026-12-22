@@ -236,6 +236,18 @@ export type StatBlockAttackGrappleEffect = Extract<
   readonly conditionWhileGrappled?: StatBlockAttackGrappleCondition;
 };
 
+/** A push or pull the hit gives its target (Hooves, Harpoon). */
+export type StatBlockAttackForcedMovementEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "forced_movement" }
+>;
+
+/** Disadvantage the hit gives its target's next attack roll (Morningstar). */
+export type StatBlockAttackNextAttackRollEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "next_attack_roll_disadvantage" }
+>;
+
 type SupportedStatBlockBaseDamageEffectList =
   ReadonlyNonEmptyArray<SupportedStatBlockBaseDamageEffect>;
 
@@ -279,6 +291,18 @@ type SupportedStatBlockAttackEffectList =
       ...SupportedStatBlockBaseDamageEffectList,
       StatBlockAttackTimedConditionEffect,
       StatBlockAttackTimedConditionEffect,
+    ]
+  | readonly [
+      ...SupportedStatBlockBaseDamageEffectList,
+      StatBlockAttackForcedMovementEffect | StatBlockAttackNextAttackRollEffect,
+    ]
+  | readonly [
+      ...SupportedStatBlockBaseDamageEffectList,
+      StatBlockAttackForcedMovementEffect,
+      (
+        | StatBlockAttackNextAttackRollEffect
+        | SupportedStatBlockAttackHitTargetSizeConditionEffect
+      ),
     ];
 
 export type SupportedCreatureAttackRollMechanics = Omit<
@@ -396,6 +420,40 @@ export type StatBlockAttackTimedConditionRider = {
   readonly condition: StatBlockAttackTimedCondition;
   readonly expiresAt: (typeof STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS)[number];
   readonly preventsHitPointRegain?: true;
+};
+
+/** Which way a hit moves its target, along a line through the attacker. */
+export const STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS = [
+  "awayFromAttacker",
+  "towardAttacker",
+] as const;
+
+/** "Up to 10 feet", which the attacker may shorten, or exactly "5 feet". */
+export const STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DISTANCES = [
+  "upTo",
+  "exactly",
+] as const;
+
+/**
+ * "If the target is a Medium or smaller creature, the satyr pushes the target
+ * up to 10 feet straight away from itself."
+ */
+export type StatBlockAttackForcedMovementRider = {
+  readonly direction: (typeof STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS)[number];
+  readonly distance: {
+    readonly kind: (typeof STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DISTANCES)[number];
+    readonly feet: MovementFeet;
+  };
+  readonly targetSizePredicate?: StatBlockAttackHitTargetSizePredicate;
+};
+
+/**
+ * "The target has Disadvantage on the next attack roll it makes before the end
+ * of its next turn."
+ */
+export type StatBlockAttackNextAttackRollRider = {
+  readonly mode: "disadvantage";
+  readonly expiresAt: StatBlockAttackNextAttackRollEffect["expiresAt"]["kind"];
 };
 
 /** The timed conditions a hit gives, and the attack that gives them. */
@@ -707,6 +765,8 @@ export type SelectedStatBlockAttackHitEffects = {
   readonly straightMovementRider?: StatBlockAttackStraightMovementRider;
   readonly grappleRider?: StatBlockAttackGrappleRider;
   readonly timedConditionRiders?: ReadonlyNonEmptyArray<StatBlockAttackTimedConditionRider>;
+  readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
+  readonly nextAttackRollRider?: StatBlockAttackNextAttackRollRider;
   /** The hit drains the target's Hit Point maximum by the damage it takes. */
   readonly hitPointMaximumDecrease?: HitPointMaximumDecrease;
 };

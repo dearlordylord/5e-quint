@@ -415,6 +415,12 @@ export function attackTargetHole(
           ? statBlockAttackStraightMovementMinimumFeet(attack)
           : undefined,
       ),
+      ...optionalProperty(
+        "forcedMovementRider",
+        attack.kind === "statBlockAttack"
+          ? attack.attack.onHit.forcedMovementRider
+          : undefined,
+      ),
     },
     choices: attackTargetChoices(state, actorId, attack),
   };
@@ -510,7 +516,8 @@ function statBlockAttackSupportsOrdinaryObjectTarget(
       alternative.when.kind === "sourceIsBloodied") &&
     attack.attack.onHit.conditionRider === undefined &&
     attack.attack.onHit.straightMovementRider === undefined &&
-    attack.attack.onHit.grappleRider === undefined
+    attack.attack.onHit.grappleRider === undefined &&
+    attack.attack.onHit.forcedMovementRider === undefined
   );
 }
 

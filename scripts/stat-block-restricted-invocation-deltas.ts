@@ -22,7 +22,7 @@ const EXECUTABLE_RESTRICTED_INVOCATION_FAMILY_ID =
 const EXECUTABLE_ONI_ROW_ID =
   'stat-block-248:{"kind":"spellReference","section":"bonusActions","procedureOrdinal":1,"groupOrdinal":1,"spellOrdinal":1}';
 
-const EXPECTED_RECONCILIATION_OCCURRENCE_COUNT = 2673;
+const EXPECTED_RECONCILIATION_OCCURRENCE_COUNT = 2682;
 const INITIALIZATION_RESTRICTED_INVOCATION_FAMILY_ID =
   "stat-block.spell-invocation.armor-class-included";
 
@@ -71,7 +71,7 @@ export type RestrictedInvocationClassificationRow = {
 export type RestrictedInvocationDeltaEvidence = {
   readonly kind: "statBlockRestrictedInvocationDeltaEvidence";
   readonly reconciliation: {
-    readonly occurrenceCount: 2673;
+    readonly occurrenceCount: 2682;
     readonly familyCount: typeof EXPECTED_RECONCILIATION_FAMILY_COUNT;
     readonly residualRowCount: typeof EXPECTED_RESIDUAL_ROW_COUNT;
     readonly residualRecordCount: typeof EXPECTED_RESIDUAL_RECORD_COUNT;

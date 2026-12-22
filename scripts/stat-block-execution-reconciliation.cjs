@@ -496,7 +496,7 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
   if (
     pressure.kind !== "statBlockProcedurePressureReport" ||
     pressure.recordCount !== 330 ||
-    pressure.occurrenceCount !== 2673
+    pressure.occurrenceCount !== 2682
   ) {
     fail("#350 pressure inventory denominator or kind changed.");
   }
@@ -1129,7 +1129,7 @@ async function runSelfTest() {
   const pressure = {
     kind: "statBlockProcedurePressureReport",
     recordCount: 330,
-    occurrenceCount: 2673,
+    occurrenceCount: 2682,
     dispositionCounts: {
       executable: 1,
       missingOwner: 1,

@@ -16,7 +16,7 @@ import type {
   BattleFill,
   BattleCreatureState,
   BattleShovePushDisposition,
-  BattleShovePushOutcome,
+  BattlePushOutcome,
   BattleState,
   BattleUnitFeatureSavingThrowOutcomeHole,
   CharacterBattleCreatureState,
@@ -302,7 +302,7 @@ function applyOpenHandTechniqueOpportunityAttackDenial(
 function applyOpenHandTechniquePushAway(
   state: BattleState,
   hit: OpenHandTechniqueHit,
-  push: BattleShovePushOutcome | undefined,
+  push: BattlePushOutcome | undefined,
 ): TriggeredUseBodyResult {
   const distanceFeet =
     hit.execution.technique.effects.pushAwayOnFailedSave.distanceFeet;
@@ -445,7 +445,7 @@ function openHandTechniqueFiringFor(
 
 function openHandTechniquePush(
   fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
-): BattleShovePushOutcome | undefined {
+): BattlePushOutcome | undefined {
   return "openHandTechniquePush" in fill.value
     ? fill.value.openHandTechniquePush
     : undefined;

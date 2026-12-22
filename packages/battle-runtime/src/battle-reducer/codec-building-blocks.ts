@@ -50,6 +50,8 @@ import {
   CombatantId,
 } from "../identity.ts";
 import {
+  STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS,
+  STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DISTANCES,
   STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS,
   STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS,
   STAT_BLOCK_ATTACK_TIMED_CONDITIONS,
@@ -428,6 +430,22 @@ const StatBlockAttackTimedConditionRiderSchema = Schema.Struct({
   preventsHitPointRegain: Schema.optionalKey(Schema.Literal(true)),
 });
 
+export const StatBlockAttackForcedMovementRiderSchema = Schema.Struct({
+  direction: Schema.Literals(STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS),
+  distance: Schema.Struct({
+    kind: Schema.Literals(STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DISTANCES),
+    feet: MovementFeet,
+  }),
+  targetSizePredicate: Schema.optionalKey(
+    StatBlockAttackHitTargetSizePredicateSchema,
+  ),
+});
+
+const StatBlockAttackNextAttackRollRiderSchema = Schema.Struct({
+  mode: Schema.Literal("disadvantage"),
+  expiresAt: Schema.Literal("target_next_turn_end"),
+});
+
 const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   damage: SelectedStatBlockAttackDamageSchema,
   conditionRider: Schema.optionalKey(
@@ -439,6 +457,12 @@ const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   grappleRider: Schema.optionalKey(StatBlockAttackGrappleRiderSchema),
   timedConditionRiders: Schema.optionalKey(
     Schema.NonEmptyArray(StatBlockAttackTimedConditionRiderSchema),
+  ),
+  forcedMovementRider: Schema.optionalKey(
+    StatBlockAttackForcedMovementRiderSchema,
+  ),
+  nextAttackRollRider: Schema.optionalKey(
+    StatBlockAttackNextAttackRollRiderSchema,
   ),
   hitPointMaximumDecrease: Schema.optionalKey(HitPointMaximumDecreaseSchema),
 });

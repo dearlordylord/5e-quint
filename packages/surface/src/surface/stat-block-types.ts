@@ -234,6 +234,29 @@ type StatBlockProcedureEffect =
       readonly barredProcedureOrdinal?: StatBlockProcedureOrdinal;
       /** "Ability checks made to escape this grapple have Disadvantage." */
       readonly escapeCheckRollMode?: "disadvantage";
+    }
+  /**
+   * "If the target is a Medium or smaller creature, the satyr pushes the
+   * target up to 10 feet straight away from itself."
+   */
+  | {
+      readonly kind: "forced_movement";
+      readonly direction:
+        | "straight_away_from_source"
+        | "straight_toward_source";
+      readonly distance: {
+        readonly kind: "up_to" | "exactly";
+        readonly feet: PositiveInteger;
+      };
+      readonly maxCreatureSize?: Size;
+    }
+  /**
+   * "The target has Disadvantage on the next attack roll it makes before the
+   * end of its next turn."
+   */
+  | {
+      readonly kind: "next_attack_roll_disadvantage";
+      readonly expiresAt: { readonly kind: "target_next_turn_end" };
     };
 
 type StatBlockSaveSuccessOutcome =
