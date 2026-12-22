@@ -193,6 +193,26 @@ describe("Conjure Woodland Beings sight goes through the shared decision", () =>
     ).toEqual({ tag: "notLocated" });
   });
 
+  test("an Unconscious creature sees nobody, and can still be seen", () => {
+    const session = castSession({ targetUnconscious: true });
+    expect(
+      combatantSightOfTarget({
+        session,
+        observerId: spellTargetId,
+        targetId: spellCasterId,
+        spatial: NEAR,
+      }),
+    ).toEqual({ tag: "notLocated" });
+    expect(
+      combatantSightOfTarget({
+        session,
+        observerId: spellCasterId,
+        targetId: spellTargetId,
+        spatial: NEAR,
+      }),
+    ).toEqual({ tag: "bySight", means: ["vision"] });
+  });
+
   test("the caster's sight facts survive the subject codec", () => {
     const session = castSession({
       casterBlinded: true,
