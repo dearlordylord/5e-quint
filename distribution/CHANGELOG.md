@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- Horde Breaker's second attack with an Ammunition weapon spends its own piece
+  of ammunition, on a hit or a miss. The battle offers it only while the
+  attacker has a piece left after the first attack's, and never with a Loading
+  weapon, which the first attack has already fired. Otherwise, using it is
+  rejected as `invalidFill`.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental
