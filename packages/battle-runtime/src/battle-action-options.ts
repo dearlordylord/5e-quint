@@ -21,6 +21,7 @@ import type {
   WeaponDamage,
 } from "@dnd/surface/surface/types";
 import { Brand, Match } from "effect";
+import { optionalProperty } from "./optional-property.ts";
 import type { AttackRollAbility } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { CharacterWeaponAttackExecutionWeapon } from "./character-weapon-execution-schema.ts";
 import type { AttackDamageAbilityModifierChoice } from "./battle-reducer/attack-damage-ability-modifier-choice.ts";
@@ -248,16 +249,31 @@ export type SupportedCreatureAttackRollMechanics = Omit<
         readonly rangeFeet: { readonly normal: number; readonly long: number };
         readonly ammunition?: import("@dnd/shared/game-facts").AmmunitionKind;
       }
+    | {
+        readonly attackType: "melee_or_ranged";
+        readonly reachFeet: number;
+        readonly rangeFeet: { readonly normal: number; readonly long: number };
+        readonly ammunition?: never;
+      }
   );
 
 type OmitEach<T, K extends PropertyKey> = T extends unknown
   ? Omit<T, K>
   : never;
 
+/** An attack as one attack roll makes it: melee or ranged, never both. */
 export type SupportedStatBlockAttackRollMechanics = OmitEach<
-  SupportedCreatureAttackRollMechanics,
+  Exclude<
+    SupportedCreatureAttackRollMechanics,
+    { readonly attackType: "melee_or_ranged" }
+  >,
   "onHit"
 >;
+
+/** The attack types a printed "Melee or Ranged Attack Roll" offers. */
+export const STAT_BLOCK_CHOSEN_ATTACK_TYPES = ["melee", "ranged"] as const;
+export type StatBlockChosenAttackType =
+  (typeof STAT_BLOCK_CHOSEN_ATTACK_TYPES)[number];
 
 export type StatBlockAttackHitTargetSizePredicate = {
   readonly kind: "targetCreatureSizeAtMost";
@@ -292,6 +308,11 @@ export type StatBlockAttackActionOption = {
   readonly kind: "statBlockAttack";
   readonly procedureRef: BattleStatBlockProcedureExecutionRef;
   readonly attack: SelectedStatBlockAttackRollMechanics;
+  /**
+   * Present when the stat block prints "Melee or Ranged Attack Roll": this
+   * option is one of its two attack types, so its selection names the type.
+   */
+  readonly meleeOrRanged?: true;
   readonly traitAttackRollModes?: ReadonlyNonEmptyArray<StatBlockTraitAttackRollMode>;
 };
 
@@ -340,6 +361,8 @@ type StatBlockAttackExecutionSelectionBase = {
 export type StatBlockAttackExecutionSelection =
   StatBlockAttackExecutionSelectionBase & {
     readonly statBlockDamageSelection: StatBlockAttackDamageSelection;
+    /** The chosen type of a "Melee or Ranged" attack; absent for any other. */
+    readonly statBlockAttackType?: StatBlockChosenAttackType;
   };
 export type BoundAttackExecutionSelection =
   | CharacterAttackExecutionSelection
@@ -359,6 +382,12 @@ export function attackExecutionWeaponDelivery(
   attack: SupportedAttackActionOption,
 ): WeaponAttackDelivery | undefined {
   return attack.kind === "weapon" ? attack.weaponDelivery?.kind : undefined;
+}
+
+function statBlockChosenAttackType(
+  attack: StatBlockAttackActionOption,
+): StatBlockChosenAttackType | undefined {
+  return attack.meleeOrRanged === true ? attack.attack.attackType : undefined;
 }
 
 export function attackExecutionDamageType(
@@ -387,6 +416,10 @@ export function attackExecutionSelectionForOption(
       statBlockDamageSelection: statBlockAttackDamageSelectionForDamage(
         attack.attack.onHit.damage,
       ),
+      ...optionalProperty(
+        "statBlockAttackType",
+        statBlockChosenAttackType(attack),
+      ),
     };
   }
   return {
@@ -403,19 +436,29 @@ export function attackExecutionSelectionForOption(
   };
 }
 
+function statBlockAttackSelectionMatchesOption(
+  selection: BoundAttackExecutionSelection,
+  attack: StatBlockAttackActionOption,
+): boolean {
+  return (
+    selection.attackAbility === undefined &&
+    selection.attackDamageType === undefined &&
+    "statBlockDamageSelection" in selection &&
+    selection.statBlockAttackType === statBlockChosenAttackType(attack) &&
+    statBlockAttackDamageSelectionsEqual(
+      selection.statBlockDamageSelection,
+      statBlockAttackDamageSelectionForDamage(attack.attack.onHit.damage),
+    )
+  );
+}
+
 export function boundAttackExecutionSelectionMatchesOption(
   selection: BoundAttackExecutionSelection,
   attack: BoundSupportedAttackActionOption,
 ): boolean {
   if (selection.procedureRef !== attack.procedureRef) return false;
   return attack.kind === "statBlockAttack"
-    ? selection.attackAbility === undefined &&
-        selection.attackDamageType === undefined &&
-        "statBlockDamageSelection" in selection &&
-        statBlockAttackDamageSelectionsEqual(
-          selection.statBlockDamageSelection,
-          statBlockAttackDamageSelectionForDamage(attack.attack.onHit.damage),
-        )
+    ? statBlockAttackSelectionMatchesOption(selection, attack)
     : selection.attackAbility === attackExecutionAbility(attack) &&
         selection.attackDamageType === attackExecutionDamageType(attack) &&
         selection.weaponDelivery === attackExecutionWeaponDelivery(attack);
@@ -444,6 +487,9 @@ export function attackExecutionSelectionKey(
       ? [
           ...identity,
           statBlockAttackDamageSelectionKey(selection.statBlockDamageSelection),
+          ...(selection.statBlockAttackType === undefined
+            ? []
+            : [selection.statBlockAttackType]),
         ]
       : identity,
   );

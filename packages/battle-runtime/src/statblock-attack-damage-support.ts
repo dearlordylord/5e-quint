@@ -1,7 +1,7 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.attack-procedure
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.druid-wild-shape-known-form
-// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE BATTLE.STAT_BLOCK.MELEE_OR_RANGED_ATTACK
 import { optionalProperty } from "./optional-property.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
@@ -291,8 +291,8 @@ export function selectedStatBlockAttackRollOptions(
   const [conditionRider] = supportedStatBlockAttackHitConditionRiders(attack);
   const [hitPointMaximumDecrease] =
     supportedStatBlockAttackHitPointMaximumDecreases(attack);
-  return selectedStatBlockAttackDamageOptions(damage).map(
-    (selectedDamage): SelectedStatBlockAttackRollMechanics => {
+  return selectedStatBlockAttackDamageOptions(damage).flatMap(
+    (selectedDamage): readonly SelectedStatBlockAttackRollMechanics[] => {
       const onHit = {
         damage: selectedDamage,
         ...optionalProperty("conditionRider", conditionRider),
@@ -304,17 +304,33 @@ export function selectedStatBlockAttackRollOptions(
         onHit,
       };
       return Match.value(attack).pipe(
-        Match.when({ attackType: "melee" }, (meleeAttack) => ({
-          ...common,
-          attackType: meleeAttack.attackType,
-          reachFeet: meleeAttack.reachFeet,
-        })),
-        Match.when({ attackType: "ranged" }, (rangedAttack) => ({
-          ...common,
-          attackType: rangedAttack.attackType,
-          rangeFeet: rangedAttack.rangeFeet,
-          ...optionalProperty("ammunition", rangedAttack.ammunition),
-        })),
+        Match.when({ attackType: "melee" }, (meleeAttack) => [
+          {
+            ...common,
+            attackType: meleeAttack.attackType,
+            reachFeet: meleeAttack.reachFeet,
+          },
+        ]),
+        Match.when({ attackType: "ranged" }, (rangedAttack) => [
+          {
+            ...common,
+            attackType: rangedAttack.attackType,
+            rangeFeet: rangedAttack.rangeFeet,
+            ...optionalProperty("ammunition", rangedAttack.ammunition),
+          },
+        ]),
+        Match.when({ attackType: "melee_or_ranged" }, (eitherAttack) => [
+          {
+            ...common,
+            attackType: "melee" as const,
+            reachFeet: eitherAttack.reachFeet,
+          },
+          {
+            ...common,
+            attackType: "ranged" as const,
+            rangeFeet: eitherAttack.rangeFeet,
+          },
+        ]),
         Match.exhaustive,
       );
     },

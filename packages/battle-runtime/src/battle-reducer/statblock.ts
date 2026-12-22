@@ -26,6 +26,8 @@ import {
   statBlockMultiattackListedProcedureRefs,
   statBlockProcedureBinding,
   spendStatBlockProcedureResources,
+  spendStatBlockThrownWeapon,
+  type StatBlockExecutionState,
   type StatBlockMultiattackDispatchResourceDemand,
   type StatBlockMultiattackProcedure,
   type StatBlockProcedureBindingFor,
@@ -33,7 +35,7 @@ import {
 export { statBlockAttackActionOptions } from "../stat-block-execution-state.ts";
 import {
   activeDruidWildShape,
-  spendActiveDruidWildShapeProcedureResources,
+  mapActiveDruidWildShapeExecution,
 } from "./druid-wild-shape.ts";
 import { combatantHasSaveGatedTurnConstraintAttackCap } from "./save-gated-turn-constraint-turn-resources.ts";
 
@@ -79,7 +81,7 @@ export function statBlockAttackProcedureSection(
   return statBlockAttackBindingSection(binding);
 }
 
-function statBlockExecutionForActor(
+export function statBlockExecutionForActor(
   state: CombatantConditionsBattle,
   actor: BattleCreatureState | undefined,
 ) {
@@ -102,34 +104,46 @@ export function spendStatBlockAttackResources(input: {
   readonly actorId: CombatantId;
   readonly attack: SupportedAttackActionOption;
 }): BattleState {
-  if (input.attack.kind !== "statBlockAttack") return input.state;
-  const actor = input.state.combatants.get(input.actorId);
-  const wildShape = activeDruidWildShape(input.state, actor);
-  if (actor?.origin.kind === "character" && wildShape !== null) {
-    return {
-      ...input.state,
-      combatants: new Map(input.state.combatants).set(
-        input.actorId,
-        spendActiveDruidWildShapeProcedureResources(
-          input.state,
-          actor,
-          input.attack.procedureRef,
-        ),
-      ),
-    };
-  }
-  if (actor?.origin.kind !== "statBlock") return input.state;
-
-  const execution = spendStatBlockProcedureResources(
-    actor.origin.execution,
-    input.attack.procedureRef,
+  const { attack } = input;
+  if (attack.kind !== "statBlockAttack") return input.state;
+  return mapStatBlockExecutionForActor(
+    input.state,
+    input.actorId,
+    (execution) =>
+      spendStatBlockProcedureResources(execution, attack.procedureRef),
   );
+}
+
+/** Uses up the weapon an accepted stat block throw sends away. */
+export function spendStatBlockThrownWeaponForActor(
+  state: BattleState,
+  actorId: CombatantId,
+  procedureRef: BattleStatBlockProcedureExecutionRef,
+): BattleState {
+  return mapStatBlockExecutionForActor(state, actorId, (execution) =>
+    spendStatBlockThrownWeapon(execution, procedureRef),
+  );
+}
+
+/** Updates the actor's own stat block execution, or its Wild Shape form's. */
+function mapStatBlockExecutionForActor(
+  state: BattleState,
+  actorId: CombatantId,
+  update: (execution: StatBlockExecutionState) => StatBlockExecutionState,
+): BattleState {
+  const actor = state.combatants.get(actorId);
+  const execution = statBlockExecutionForActor(state, actor);
+  if (actor === undefined || execution === undefined) return state;
+  const updated = update(execution);
+  if (updated === execution) return state;
   return {
-    ...input.state,
-    combatants: new Map(input.state.combatants).set(input.actorId, {
-      ...actor,
-      origin: { ...actor.origin, execution },
-    }),
+    ...state,
+    combatants: new Map(state.combatants).set(
+      actorId,
+      actor.origin.kind === "statBlock"
+        ? { ...actor, origin: { ...actor.origin, execution: updated } }
+        : mapActiveDruidWildShapeExecution(state, actor, () => updated),
+    ),
   };
 }
 

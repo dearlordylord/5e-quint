@@ -1,5 +1,9 @@
 import { AttackHitTriggerSchema } from "./schema-attack-outcome.ts";
-import { multiattackDispatchProcedureOrdinals } from "./stat-block-types.ts";
+import {
+  multiattackDispatchProcedureOrdinals,
+  statBlockGearEntry,
+  STAT_BLOCK_THROWN_WEAPON_RETURNS,
+} from "./stat-block-types.ts";
 import { Effect, Schema, Tuple } from "effect";
 import {
   AbilityScore,
@@ -5879,6 +5883,10 @@ export const CreatureAttackRollMechanicsSchema = Schema.Union([
     attackType: Schema.Literal("ranged"),
     ammunition: optionalExact(AmmunitionKindSchema),
   }),
+  Schema.Struct({
+    ...CreatureAttackRollMechanicsCommonFields,
+    attackType: Schema.Literal("melee_or_ranged"),
+  }),
 ]);
 
 export const CreatureNamedAttackRollSchema =
@@ -6237,6 +6245,17 @@ export const StatBlockProcedureAreaShapeSchema = Schema.Union([
   }),
 ]);
 
+const StatBlockThrownWeaponSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("gear"),
+    gearOrdinal: StatBlockProcedurePositiveIntegerSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("returns"),
+    to: Schema.Literals(STAT_BLOCK_THROWN_WEAPON_RETURNS),
+  }),
+]);
+
 const AuthoredAttackRollProcedureSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("attack_roll"),
@@ -6260,6 +6279,21 @@ const AuthoredAttackRollProcedureSchema = Schema.Union([
     multiattackCount: optionalExact(StatBlockProcedurePositiveValueSchema),
     attackType: Schema.Literal("ranged"),
     ammunition: optionalExact(AmmunitionKindSchema),
+    name: surfaceIdentity(NonEmptyTrimmedStringSchema, "name"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attack_roll"),
+    attackAbility: AbilitySchema,
+    attackBonus: StatBlockProcedureSignedValueSchema,
+    reachFeet: StatBlockProcedurePositiveIntegerSchema,
+    rangeFeet: Schema.Struct({
+      normal: StatBlockProcedurePositiveIntegerSchema,
+      long: StatBlockProcedurePositiveIntegerSchema,
+    }),
+    onHit: nonEmpty(AuthoredProcedureEffectAtomSchema),
+    multiattackCount: optionalExact(StatBlockProcedurePositiveValueSchema),
+    attackType: Schema.Literal("melee_or_ranged"),
+    thrownWeapon: optionalExact(StatBlockThrownWeaponSchema),
     name: surfaceIdentity(NonEmptyTrimmedStringSchema, "name"),
   }),
 ]);
@@ -7853,6 +7887,19 @@ const hasKnownResourceRefs = (block: StandaloneStatBlockBase): boolean => {
   });
 };
 
+const hasKnownThrownGear = (block: StandaloneStatBlockBase): boolean =>
+  allProcedureEntries(block).every(
+    (entry) =>
+      entry.kind !== "executable" ||
+      entry.procedure.kind !== "attack_roll" ||
+      entry.procedure.attackType !== "melee_or_ranged" ||
+      entry.procedure.thrownWeapon?.kind !== "gear" ||
+      statBlockGearEntry(
+        block.gear,
+        entry.procedure.thrownWeapon.gearOrdinal,
+      ) !== undefined,
+  );
+
 export const StandaloneStatBlockSchema: Schema.Codec<
   StandaloneStatBlock,
   StandaloneStatBlockEncoded,
@@ -7863,6 +7910,10 @@ export const StandaloneStatBlockSchema: Schema.Codec<
     Schema.makeFilter(hasKnownResourceRefs, {
       message:
         "Every authored Stat Block procedure resource reference must resolve to a declared resource.",
+    }),
+    Schema.makeFilter(hasKnownThrownGear, {
+      message:
+        "Every weapon a Stat Block attack throws from its Gear must name one of its Gear entries.",
     }),
   ),
 );

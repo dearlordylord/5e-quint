@@ -53,6 +53,10 @@ export function readyResponseChoices(
               ? {
                   procedureRef: subject.procedureRef,
                   statBlockDamageSelection: subject.statBlockDamageSelection,
+                  ...optionalProperty(
+                    "statBlockAttackType",
+                    subject.statBlockAttackType,
+                  ),
                 }
               : {
                   procedureRef: subject.procedureRef,

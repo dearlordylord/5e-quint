@@ -44,6 +44,7 @@ const resourcePoolRefs = {
   recharge: resourcePoolRef(5),
   rest: resourcePoolRef(6),
   legendary: resourcePoolRef(7),
+  thrownWeapon: resourcePoolRef(8),
 } as const;
 
 const beforeSession = {
@@ -339,6 +340,12 @@ describe("player current-turn projection", () => {
             usesMax: 3,
             usesRemaining: 3,
           },
+          {
+            resourcePoolRef: resourcePoolRefs.thrownWeapon,
+            kind: "thrownWeapon",
+            usesMax: 3,
+            usesRemaining: 3,
+          },
         ],
       },
     };
@@ -366,6 +373,12 @@ describe("player current-turn projection", () => {
           {
             resourcePoolRef: resourcePoolRefs.legendary,
             kind: "legendaryActions",
+            usesMax: 3,
+            usesRemaining: 2,
+          },
+          {
+            resourcePoolRef: resourcePoolRefs.thrownWeapon,
+            kind: "thrownWeapon",
             usesMax: 3,
             usesRemaining: 2,
           },
@@ -413,6 +426,12 @@ describe("player current-turn projection", () => {
                   usesMax: 3,
                   usesRemaining: 2,
                 },
+                {
+                  ref: resourcePoolRefs.thrownWeapon,
+                  kind: "thrownWeapon",
+                  usesMax: 3,
+                  usesRemaining: 2,
+                },
               ],
             },
           },
@@ -430,6 +449,12 @@ describe("player current-turn projection", () => {
       {
         resourcePoolRef: resourcePoolRefs.daily,
         kind: "daily",
+        usesMax: 1,
+        usesRemaining: 2,
+      },
+      {
+        resourcePoolRef: resourcePoolRefs.thrownWeapon,
+        kind: "thrownWeapon",
         usesMax: 1,
         usesRemaining: 2,
       },

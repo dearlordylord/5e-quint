@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 232,
-    "covered": 216,
+    "total": 233,
+    "covered": 217,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 187,
+      "battle": 188,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 216,
+      "covered": 217,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -5881,6 +5881,36 @@
         "UBIQUITOUS_LANGUAGE.md#Creatures-and-Stat-Blocks"
       ],
       "title": "Battle Stat Block attack, damage, and typed hit-rider procedure"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.MELEE_OR_RANGED_ATTACK",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-melee-or-ranged-attack.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack.qnt"
+      ],
+      "reason": "The QNT owner covers the attack types each printed attack roll offers, that a counted Gear weapon must be left for either type, that only an accepted ranged attack uses one up, and that a returning weapon or an attack without one never runs out. statblock-attack-damage-support splits the printed attack into its two options, stat-block-execution allocates one pool per thrown Gear entry, and battle-ammunition checks and spends it where ammunition is spent. The runtime contract covers both offers and their reach and range, a hit, a miss and a melee attack, the pending continuation, the last weapon, returning and weaponless attacks, a Multiattack without weapons left, Opportunity Attacks, Ready, and the snapshot; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-ammunition.ts",
+        "packages/battle-runtime/src/stat-block-execution-state.ts",
+        "packages/battle-runtime/src/stat-block-execution.ts",
+        "packages/battle-runtime/src/statblock-attack-damage-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters.md#Attack Notation",
+        ".references/srd-5.2.1/monsters.md#Gear",
+        ".references/srd-5.2.1/equipment.md#Thrown",
+        "ASSUMPTIONS.md#A109"
+      ],
+      "title": "A Stat Block's Melee or Ranged Attack Roll is offered as a melee attack and as a ranged one, and an accepted ranged attack uses up one weapon from the Gear entry it throws from, until none is left for either"
     },
     {
       "bridgeOwners": [
@@ -13915,6 +13945,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns the attack types a printed Stat Block attack roll offers and the count of the Gear weapons a Melee or Ranged attack throws.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.MELEE_OR_RANGED_ATTACK"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for both attack types, a throw using up one Gear weapon, the last weapon ending the attack in melee too, and returning or unthrown attacks never running out.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack-tests.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Focused Bonus Action lifecycle run-block evidence.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle-examples.qnt",
@@ -19162,6 +19204,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-multiattack-examples.qnt",
       "role": "proof-only"
     },
@@ -24323,6 +24370,29 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-attack-resolution.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "set",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.MELEE_OR_RANGED_ATTACK",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack.qnt"
       ],
       "status": "generation-subset-clean"
     },

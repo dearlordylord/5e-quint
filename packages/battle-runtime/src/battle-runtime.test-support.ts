@@ -1927,6 +1927,9 @@ export function attackExecutionSelectionForSubjectForTest(
     ? {
         procedureRef: subject.procedureRef,
         statBlockDamageSelection: subject.statBlockDamageSelection,
+        ...(subject.statBlockAttackType === undefined
+          ? {}
+          : { statBlockAttackType: subject.statBlockAttackType }),
       }
     : {
         procedureRef: subject.procedureRef,

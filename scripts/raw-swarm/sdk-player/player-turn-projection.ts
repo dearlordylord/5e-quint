@@ -259,6 +259,12 @@ const StatBlockResourceStateSchema = Schema.Union([
     usesMax: ResourceCount,
     usesRemaining: ResourceCount,
   }),
+  Schema.Struct({
+    resourcePoolRef: BattleResourcePoolExecutionRef,
+    kind: Schema.Literal("thrownWeapon"),
+    usesMax: ResourceCount,
+    usesRemaining: ResourceCount,
+  }),
 ]);
 
 export type PlayerActProjection = {
@@ -382,7 +388,7 @@ export type PlayerCombatantResourceProjection =
     }
   | {
       readonly ref: string;
-      readonly kind: "daily" | "legendaryActions";
+      readonly kind: "daily" | "legendaryActions" | "thrownWeapon";
       readonly usesMax: number;
       readonly usesRemaining: number;
     }
@@ -710,6 +716,11 @@ function statBlockResourceProjection(
           usesMax,
           usesRemaining,
         } as const;
+      }),
+      Match.when({ kind: "thrownWeapon" }, (entry) => {
+        const { usesMax, usesRemaining } = entry;
+        if (usesRemaining > usesMax) return undefined;
+        return { ref, kind: "thrownWeapon", usesMax, usesRemaining } as const;
       }),
       Match.when({ kind: "recharge" }, (entry) => {
         const { minimumRoll, available } = entry;

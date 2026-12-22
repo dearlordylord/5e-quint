@@ -62,6 +62,16 @@ function statBlockAttackHitRidersAreSupported(
   );
 }
 
+/** A melee attack states its reach, a ranged one its range, "Melee or Ranged" both. */
+function attackStatesItsDistances(
+  attack: CreatureAttackRollMechanics,
+): boolean {
+  return (
+    (attack.attackType === "ranged" || attack.reachFeet !== undefined) &&
+    (attack.attackType === "melee" || attack.rangeFeet !== undefined)
+  );
+}
+
 /**
  * The single path-bearing attack support profile shared by authored admission
  * and runtime projection.  Callers translate effect ordinals into their own
@@ -84,8 +94,7 @@ export function statBlockAttackMechanicsSupport(
     attack.attackBonus.kind === "literal" &&
     supportedStatBlockAttackDamage(attack) !== null &&
     statBlockAttackHitRidersAreSupported(attack) &&
-    ((attack.attackType === "melee" && attack.reachFeet !== undefined) ||
-      (attack.attackType === "ranged" && attack.rangeFeet !== undefined));
+    attackStatesItsDistances(attack);
   if (!mechanicsSupported) issues.push({ kind: "unsupportedMechanics" });
 
   const [first, ...rest] = issues;

@@ -67,7 +67,10 @@ import {
   spendCharacterResourceUse,
 } from "./character-battle-resource-execution.ts";
 import type { CharacterBattleClassLevel } from "./character-class-level.ts";
-import { isNonSpellStatBlockProcedureBinding } from "./stat-block-execution-state.ts";
+import {
+  isNonSpellStatBlockProcedureBinding,
+  spendStatBlockProcedureResources,
+} from "./stat-block-execution-state.ts";
 import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
 import {
   statBlockProcedurePresentationsForActor,
@@ -80,7 +83,7 @@ type CharacterSeedInput = Parameters<typeof characterSeed>[0];
 import {
   activeDruidWildShape,
   combatantSkillProficiencies,
-  spendActiveDruidWildShapeProcedureResources,
+  mapActiveDruidWildShapeExecution,
 } from "./battle-reducer/druid-wild-shape.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { sacredWeaponHeldMeleeWeapons } from "./battle-reducer/unit-feature-discovery.ts";
@@ -674,10 +677,11 @@ test("re-assuming a Wild Shape form preserves its committed Stat Block resources
   ) {
     throw new Error("Expected the active limited-use form procedure.");
   }
-  const spentDruid = spendActiveDruidWildShapeProcedureResources(
+  const spentDruid = mapActiveDruidWildShapeExecution(
     BATTLE_WITHOUT_AURAS,
     assumedDruid,
-    limitedBinding.procedureRef,
+    (execution) =>
+      spendStatBlockProcedureResources(execution, limitedBinding.procedureRef),
   );
   const spentActive = activeDruidWildShape(BATTLE_WITHOUT_AURAS, spentDruid);
   expect(

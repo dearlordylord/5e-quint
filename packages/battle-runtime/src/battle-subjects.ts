@@ -68,6 +68,7 @@ import {
 } from "./battle-reducer/metamagic-transmuted-facts.ts";
 import {
   attackExecutionSelectionKey,
+  STAT_BLOCK_CHOSEN_ATTACK_TYPES,
   WEAPON_ATTACK_DELIVERIES,
 } from "./battle-action-options.ts";
 import {
@@ -746,12 +747,18 @@ export const CharacterAttackExecutionSelectionSchema = Schema.Struct({
   statBlockDamageSelection: Schema.optionalKey(Schema.Never),
 });
 
+/** The chosen type of a printed "Melee or Ranged Attack Roll". */
+export const StatBlockChosenAttackTypeSchema = Schema.Literals(
+  STAT_BLOCK_CHOSEN_ATTACK_TYPES,
+);
+
 const StatBlockAttackExecutionSelectionSchema = Schema.Struct({
   procedureRef: BattleStatBlockProcedureExecutionRef,
   attackAbility: Schema.optionalKey(Schema.Never),
   attackDamageType: Schema.optionalKey(Schema.Never),
   attackName: Schema.optionalKey(Schema.Never),
   statBlockDamageSelection: StatBlockAttackDamageSelection,
+  statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
 });
 
 export const BattleAttackExecutionSelectionSchema = Schema.Union([
@@ -1086,6 +1093,7 @@ export const BattleSubjectSchema = Schema.Union([
     attackName: Schema.optionalKey(Schema.Never),
     statBlockSection: Schema.optionalKey(Schema.Never),
     statBlockDamageSelection: StatBlockAttackDamageSelection,
+    statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
   }),
   Schema.Struct({
     tag: Schema.Literal("companionAttack"),
@@ -1093,6 +1101,7 @@ export const BattleSubjectSchema = Schema.Union([
     familiarId: CombatantId,
     procedureRef: BattleStatBlockProcedureExecutionRef,
     statBlockDamageSelection: StatBlockAttackDamageSelection,
+    statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
   }),
   BattleReadyActionSubjectSchema,
   BattleUnarmedStrikeOptionWithWeaponChangeSubjectSchema,
@@ -2436,6 +2445,7 @@ function battleSubjectKey(subject: BattleSubject): string {
         attack.familiarId,
         attack.procedureRef,
         statBlockAttackDamageSelectionKey(attack.statBlockDamageSelection),
+        attack.statBlockAttackType ?? null,
       ]),
     ),
     Match.orElse((remainingSubject) =>

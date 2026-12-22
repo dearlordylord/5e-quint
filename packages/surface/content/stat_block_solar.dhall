@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 21
 , id = "stat_block_solar"
 , kind = "statBlock"
@@ -9,104 +11,10 @@
     { cha = 30, con = 26, dex = 22, int = 25, str = 26, wis = 25 }
   , ac.value = { kind = "literal", value = 21 }
   , actions =
-    [ { description = Some
-          "The solar makes two Flying Sword attacks. It can replace one attack with a use of Slaying Bow."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Melee or Ranged Attack Roll: +15, reach 10 ft. or range 120 ft. Hit: 22 (4d6 + 8) Slashing damage plus 36 (8d8) Radiant damage. Hit or Miss: The sword magically returns to the solar's hand or hovers within 5 feet of the solar immediately after a ranged attack."
-      , kind = "textOnly"
-      , name = Some "Flying Sword"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 2
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Dexterity Saving Throw: DC 21, one creature the solar can see within 600 feet. Failure: If the creature has 100 Hit Points or fewer, it dies. It otherwise takes 24 (4d8 + 6) Piercing damage plus 36 (8d8) Radiant damage."
-      , kind = "textOnly"
-      , name = Some "Slaying Bow"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 3
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { ability = "cha"
-        , components = { m = False, s = True, v = True }
-        , groups =
-          [ { kind = "at_will"
-            , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-            , spells = [ { spellId = "detect_evil_and_good" } ]
-            }
-          , { kind = "limited"
-            , resourceRefs = { kind = "some", ordinals = Some [ 1 ] }
-            , spells =
-              [ { spellId = "commune" }
-              , { spellId = "control_weather" }
-              , { spellId = "dispel_evil_and_good" }
-              , { spellId = "resurrection" }
-              ]
-            }
-          ]
-        , kind = "spellcasting"
-        , name = "Spellcasting"
-        , spellSaveDc = { dc = 25, kind = "fixed" }
-        }
-      , procedureOrdinal = 4
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
+    [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The solar makes two Flying Sword attacks. It can replace one attack with a use of Slaying Bow.", reason = "unsupported_action_shape" }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeOrRangedAttack { name = "Flying Sword", attackAbility = "str", attackBonus = +15, reachFeet = 10, rangeFeet = { normal = 120, long = 120 }, thrownWeapon = Some (T.thrownAndReturnsTo "hand_or_hovering_within_5_feet"), onHit = { first = T.damage { damageType = "slashing", dice = 4, dieSize = 6, flat = Some +8, static = 22 }, rest = [ T.damage { damageType = "radiant", dice = 8, dieSize = 8, flat = None Integer, static = 36 } ] } } }
+    , T.textOnly { procedureOrdinal = 3, name = "Slaying Bow", description = "Dexterity Saving Throw: DC 21, one creature the solar can see within 600 feet. Failure: If the creature has 100 Hit Points or fewer, it dies. It otherwise takes 24 (4d8 + 6) Piercing damage plus 36 (8d8) Radiant damage.", reason = "unsupported_action_shape" }
+    , T.executable { procedureOrdinal = 4, procedure = T.spellcasting { name = "Spellcasting", ability = "cha", spellSaveDc = Some { kind = "fixed", dc = 25 }, spellAttackBonus = None { kind : Text, value : Integer }, components = Some { v = True, s = True, m = False }, groups = { first = T.atWill { spells = { first = T.spellRef { spellId = "detect_evil_and_good", count = None Natural, castAtLevel = None Natural }, rest = [] : List T.SpellRef } }, rest = [ T.limited { resourceOrdinals = { first = 1, rest = [] : List Natural }, spells = { first = T.spellRef { spellId = "commune", count = None Natural, castAtLevel = None Natural }, rest = [ T.spellRef { spellId = "control_weather", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "dispel_evil_and_good", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "resurrection", count = None Natural, castAtLevel = None Natural } ] } } ] } } }
     ]
   , alignment = { morality = "good", order = "lawful" }
   , bonusActions =

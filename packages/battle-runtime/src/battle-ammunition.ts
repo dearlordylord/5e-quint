@@ -1,6 +1,6 @@
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state-queries.ts";
 import { subjectContinuationPhaseFor } from "./battle-reducer/subject-continuation-phase.ts";
-// KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE
+// KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE BATTLE.STAT_BLOCK.MELEE_OR_RANGED_ATTACK
 import { resourceCount } from "@dnd/shared/types";
 import { Match } from "effect";
 
@@ -15,6 +15,11 @@ import {
   weaponIsHeldWithTwoHands,
 } from "./battle-reducer/creature-state-leaves.ts";
 import type { BattleEquipmentQuery } from "./battle-reducer/object-custody-queries.ts";
+import {
+  spendStatBlockThrownWeaponForActor,
+  statBlockExecutionForActor,
+} from "./battle-reducer/statblock.ts";
+import { statBlockThrownWeaponIsReady } from "./stat-block-execution-state.ts";
 import { characterEffectiveLoadoutFromOrigin } from "./battle-reducer/character-effective-loadout.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import type {
@@ -57,21 +62,36 @@ export function ammunitionStockIsAvailable(
 }
 
 /**
- * Whether the attacker can fire the attack's ammunition: it carries matching
- * stock, and it can draw a piece. Drawing is part of the attack, and a
- * one-handed weapon needs a free hand to load (SRD "Ammunition").
+ * Whether the attacker has what the attack expends. For ammunition, it carries
+ * matching stock, and it can draw a piece: drawing is part of the attack, and a
+ * one-handed weapon needs a free hand to load (SRD "Ammunition"). A stat block
+ * attack that throws a weapon from its Gear needs one left, in melee too.
  */
 export function ammunitionForAttackIsReady(
   state: BattleEquipmentQuery,
   combatant: BattleCreatureState | undefined,
   attack: SupportedAttackActionOption,
 ): boolean {
+  if (!statBlockWeaponForAttackIsReady(state, combatant, attack)) return false;
   const ammunition = ammunitionRequirementForAttack(attack);
   return (
     ammunition === null ||
     (combatant !== undefined &&
       ammunitionStockIsAvailable(combatant, ammunition) &&
       ammunitionCanBeDrawn(state, combatant, attack))
+  );
+}
+
+function statBlockWeaponForAttackIsReady(
+  state: BattleEquipmentQuery,
+  combatant: BattleCreatureState | undefined,
+  attack: SupportedAttackActionOption,
+): boolean {
+  if (attack.kind !== "statBlockAttack") return true;
+  const execution = statBlockExecutionForActor(state, combatant);
+  return (
+    execution === undefined ||
+    statBlockThrownWeaponIsReady(execution, attack.procedureRef)
   );
 }
 
@@ -144,7 +164,7 @@ export function ammunitionStockIssues(
 
 export function requiredAmmunitionKinds(
   attacks: readonly (
-    | { readonly attackType: "melee" }
+    | { readonly attackType: "melee" | "melee_or_ranged" }
     | {
         readonly attackType: "ranged";
         readonly ammunition?: BattleAmmunitionKind;
@@ -154,9 +174,9 @@ export function requiredAmmunitionKinds(
   return [
     ...new Set(
       attacks.flatMap((attack) =>
-        attack.attackType === "melee" || attack.ammunition === undefined
-          ? []
-          : [attack.ammunition],
+        attack.attackType === "ranged" && attack.ammunition !== undefined
+          ? [attack.ammunition]
+          : [],
       ),
     ),
   ];
@@ -164,7 +184,7 @@ export function requiredAmmunitionKinds(
 
 export function missingRequiredAmmunitionKinds(
   attacks: readonly (
-    | { readonly attackType: "melee" }
+    | { readonly attackType: "melee" | "melee_or_ranged" }
     | {
         readonly attackType: "ranged";
         readonly ammunition?: BattleAmmunitionKind;
@@ -174,6 +194,20 @@ export function missingRequiredAmmunitionKinds(
 ): readonly BattleAmmunitionKind[] {
   return requiredAmmunitionKinds(attacks).filter(
     (ammunition) => !stocks.some((stock) => stock.ammunition === ammunition),
+  );
+}
+
+/** Whether a "Melee or Ranged" stat block attack is made at range. */
+function statBlockAttackIsChosenRanged(
+  attack: BoundSupportedAttackActionOption,
+): attack is Extract<
+  BoundSupportedAttackActionOption,
+  { readonly kind: "statBlockAttack" }
+> {
+  return (
+    attack.kind === "statBlockAttack" &&
+    attack.meleeOrRanged === true &&
+    attack.attack.attackType === "ranged"
   );
 }
 
@@ -193,6 +227,10 @@ export function acceptedAttackAmmunitionWasSpent(
   );
 }
 
+/**
+ * Expends what an accepted attack uses up, once per attack: its ammunition, or
+ * the Gear weapon a stat block throws.
+ */
 export function spendAmmunitionForAcceptedAttack(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
@@ -206,6 +244,13 @@ export function spendAmmunitionForAcceptedAttack(input: {
     const { acceptedAttackAmmunitionSpend: _consumed, ...remainingPhase } =
       phase;
     return { ...input.state, subjectResolutionPhase: remainingPhase };
+  }
+  if (statBlockAttackIsChosenRanged(input.attack)) {
+    return spendStatBlockThrownWeaponForActor(
+      input.state,
+      input.actorId,
+      input.attack.procedureRef,
+    );
   }
   const ammunition = ammunitionRequirementForAttack(input.attack);
   if (ammunition === null) return input.state;
@@ -235,8 +280,12 @@ export function spendAmmunitionForAcceptedAttackPendingContinuation(input: {
   readonly attack: BoundSupportedAttackActionOption;
   readonly subject: BattleSubject;
 }): BattleState {
-  const ammunition = ammunitionRequirementForAttack(input.attack);
-  if (ammunition === null) return input.state;
+  if (
+    ammunitionRequirementForAttack(input.attack) === null &&
+    !statBlockAttackIsChosenRanged(input.attack)
+  ) {
+    return input.state;
+  }
   const spent = spendAmmunitionForAcceptedAttack(input);
   if (spent === input.state) return input.state;
   return {
