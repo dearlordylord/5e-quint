@@ -3,6 +3,10 @@
 import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import {
+  spellCurseDamageRidersForTargets,
+  spellCurseDamageTo,
+} from "./spell-curse-damage.ts";
+import {
   admitSpellAreaOrigin,
   spellAreaOriginMatchesCombatant,
 } from "./spell-area-origin.ts";
@@ -58,6 +62,7 @@ import {
   sourceDamageRollPenaltyRollForDamageRoll,
   type SpellDamageReductionConsumption,
   unexpectedSourceDamageRollPenaltyRoll,
+  damageByTypeWithCurseDamage,
 } from "./damage-helpers.ts";
 import {
   breakBattleConcentration,
@@ -1585,6 +1590,11 @@ export function resolveSaveGateDamageSpellAct(input: {
   const damageTargets = damagingTargetOutcomes.map(
     ({ target }) => target.combatantId,
   );
+  const curseRiders = spellCurseDamageRidersForTargets(
+    stateAfterCastConcentrationBreak,
+    input.actorId,
+    damageTargets,
+  );
   const objectDamageFacts = postSaveAreaObjectDamageFacts({
     area: savingThrowArea,
     invocation: damageInvocation,
@@ -1662,6 +1672,7 @@ export function resolveSaveGateDamageSpellAct(input: {
       saveGatedDamageRollHole(
         stateAfterCastConcentrationBreak.combatants.get(input.actorId),
         damageInvocation,
+        curseRiders,
       ),
     ]);
   }
@@ -1673,6 +1684,7 @@ export function resolveSaveGateDamageSpellAct(input: {
     sourceCombatant,
     damageInvocation,
     damageRoll,
+    curseRiders,
   );
   if (damageRollResolution.tag === "invalid") {
     return invalidResult(
@@ -1684,15 +1696,18 @@ export function resolveSaveGateDamageSpellAct(input: {
   const objectDamageByType =
     objectDamageFacts.length === 0
       ? undefined
-      : spellObjectDamageByType(damageRollResolution.invocation, damageRoll);
+      : spellObjectDamageByType(
+          damageRollResolution.invocation,
+          damageRollResolution.ownRoll,
+        );
   const targetDamageInputs = damagingTargetOutcomes.map(
     ({ target, saveDamageResult }) => ({
       target,
       saveDamageResult,
       damageByType: spellDamageByTypeForTarget(
-        target,
+        stateAfterCastConcentrationBreak,
         damageRollResolution.invocation,
-        damageRoll,
+        damageRollResolution.ownRoll,
         "full",
       ),
     }),
@@ -1822,9 +1837,16 @@ export function resolveSaveGateDamageSpellAct(input: {
   }> = [];
   const missingSpellReductionHoles: BattleOrdinaryHole[] = [];
   for (const sourceAdjusted of sourceAdjustedTargets) {
-    const damageAfterSave = damageAmountByTypeAfterSaveDamageResult(
-      sourceAdjusted.damageByType,
-      sourceAdjusted.saveDamageResult,
+    const damageAfterSave = damageByTypeWithCurseDamage(
+      stateAfterCastConcentrationBreak,
+      damageAmountByTypeAfterSaveDamageResult(
+        sourceAdjusted.damageByType,
+        sourceAdjusted.saveDamageResult,
+      ),
+      spellCurseDamageTo(
+        damageRollResolution.curseDamage,
+        sourceAdjusted.target.combatantId,
+      ),
     );
     const check = applyAvailableSpellDamageReduction(
       sourceAdjusted.target,

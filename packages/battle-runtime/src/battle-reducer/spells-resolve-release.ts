@@ -1,4 +1,5 @@
 import { spellDamageApplication } from "./spells-damage-fills.ts";
+import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 import {
   SINGLE_ATTACK_KEY,
   spellHitTargetDamageRiders,
@@ -1344,7 +1345,11 @@ function resolveTargetedSpellAttackPreparation(
         }
       : {
           tag: "ready",
-          spellTargetDamageRiders: [],
+          spellTargetDamageRiders: spellCurseDamageRiders(
+            input.input.state,
+            input.input.subject.actorId,
+            input.target.combatantId,
+          ),
           releaseResolutionStateAfterHitUses: null,
         };
   }
@@ -1699,7 +1704,7 @@ function prepareTargetedSpellDamageWithRoll(
     withRollOptions.additions,
   );
   const spellDamageByType = spellDamageByTypeForTarget(
-    input.target,
+    releaseDamageBaseState,
     invocation,
     input.damageRoll,
     "full",

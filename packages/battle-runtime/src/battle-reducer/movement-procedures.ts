@@ -15,7 +15,6 @@ import {
   isIncapacitated,
   removeCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
   holeInstanceKey,
@@ -79,18 +78,17 @@ import {
   concentrationSavingThrowHole,
   resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
-import { damageAmountAfterTargetAdjustments } from "./damage-helpers.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
+import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
-  laterSpellDamageRollAbilityModifierAmount,
-  laterSpellDamageRollAbilityModifierOptions,
-  stateWithLaterSpellDamageRollAbilityModifierUses,
-  validateLaterSpellDamageRollFill,
-} from "./spell-damage-roll-ability-modifier-uses.ts";
-import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
+  laterSpellDamageAmount,
+  type LaterSpellDamageRoll,
+  laterSpellDamageRollHole,
+  laterSpellDamageRollIssue,
+} from "./later-spell-damage.ts";
 import {
   boundAreaMovementDistanceDamageEffect,
   type BoundAreaMovementDistanceDamageEffect,
@@ -1070,13 +1068,25 @@ function movementDistanceDamageRequestsForTarget(
   });
 }
 
+function areaMovementDistanceDamageRoll(
+  request: AreaMovementDistanceDamageRequest,
+): LaterSpellDamageRoll {
+  return {
+    source: request.effect,
+    damage: request.damage,
+    targetIds: [request.targetId],
+  };
+}
+
 function areaMovementDistanceDamageRollHole(
   state: BattleState,
   targetId: CombatantId,
   request: AreaMovementDistanceDamageRequest,
 ): BattleAreaMovementDistanceDamageRollHole {
   const key = `battle:area-movement-distance-damage-movement-damage:${targetId}:${request.effect.effectRef}:${request.distanceFeet}`;
-  return withSpellDamageRollAbilityModifierOptions<BattleAreaMovementDistanceDamageRollHole>(
+  return laterSpellDamageRollHole<BattleAreaMovementDistanceDamageRollHole>(
+    state,
+    areaMovementDistanceDamageRoll(request),
     {
       kind: "rolledDice",
       holeId: holeId(key),
@@ -1093,11 +1103,6 @@ function areaMovementDistanceDamageRollHole(
       },
       critical: false,
     },
-    laterSpellDamageRollAbilityModifierOptions(
-      state,
-      request.effect,
-      request.damage.damageType,
-    ),
   );
 }
 
@@ -1112,10 +1117,9 @@ function validateAreaMovementDistanceDamageRoll(
     return "area movement-distance damage movement damage must use the selected damage hole.";
   }
   /* v8 ignore stop -- @preserve */
-  return validateLaterSpellDamageRollFill(
+  return laterSpellDamageRollIssue(
     state,
-    request.effect,
-    request.damage,
+    areaMovementDistanceDamageRoll(request),
     fill,
   );
 }
@@ -1126,19 +1130,12 @@ function areaMovementDistanceDamageAmount(
   request: AreaMovementDistanceDamageRequest,
   fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
 ): number {
-  return damageAmountAfterTargetAdjustments(
+  return laterSpellDamageAmount({
     state,
     target,
-    rolledDiceTotal(fill.value) +
-      (request.damage.expr.flat ?? 0) +
-      laterSpellDamageRollAbilityModifierAmount(
-        state,
-        request.effect,
-        request.damage.damageType,
-        fill,
-      ),
-    request.damage.damageType,
-  );
+    damageRoll: areaMovementDistanceDamageRoll(request),
+    fill,
+  });
 }
 
 type MovementEffectsAfterMovementResult =

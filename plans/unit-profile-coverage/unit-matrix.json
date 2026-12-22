@@ -9522,9 +9522,11 @@
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts",
-        "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-curse.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/later-spell-damage.ts"
       ],
-      "sourceBoundary": "The runtime consumes an Action spell with Touch range on one creature, a Wisdom save, a curse occurrence whose options give Disadvantage on one ability's checks and saves, Disadvantage on attack rolls against the caster, or a save at the start of each turn to avoid the Dodge action, and a duration that changes with the slot. It owns the target, the save, the curse choice, the Magic action and Spell Slot, the slot's duration and whether it needs Concentration, the rolls each curse reaches, the turn-start save and the forced Dodge. Of one spell's castings on a creature only the most recent curse applies (ASSUMPTIONS A121). The curse that adds damage to the caster's own damage isn't offered, and nothing in battle ends curses early other than lost Concentration. The table says who is within reach.",
+      "sourceBoundary": "The runtime consumes an Action spell with Touch range on one creature, a Wisdom save, a curse occurrence whose options give Disadvantage on one ability's checks and saves, Disadvantage on attack rolls against the caster, a save at the start of each turn to avoid the Dodge action, or extra damage of a fixed roll when the caster damages it with an attack roll or a spell, and a duration that changes with the slot. It owns the target, the save, the curse choice, the Magic action and Spell Slot, the slot's duration and whether it needs Concentration, the rolls each curse reaches, the turn-start save and the forced Dodge, and the extra damage in every damage roll of the caster's attacks and spells that damages the creature (ASSUMPTIONS A124). Of one spell's castings on a creature only the most recent curse applies (ASSUMPTIONS A121). Nothing in battle ends curses early other than lost Concentration. The table says who is within reach.",
       "taskRefs": [
         "SPELLS-L3-BESTOW-CURSE"
       ],
@@ -9541,6 +9543,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/bestow-curse-damage.test.ts"
         }
       ]
     }
@@ -27170,7 +27176,7 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "The core gives each curse its own rolls and turns, asks the turn-start save only of a creature that can take the action, applies the most recent of one spell's castings, and drops Concentration from level 5 slots up.",
+      "note": "The core gives each curse its own rolls and turns, adds the damage curse's roll only to damage above 0 from the curse's caster, asks the turn-start save only of a creature that can take the action, applies the most recent of one spell's castings, and drops Concentration from level 5 slots up.",
       "profileIds": [
         "spell.invocation-bestow-curse"
       ],
@@ -27178,7 +27184,7 @@
     },
     {
       "claimKind": "completed-runtime-parity",
-      "note": "The focused replay casts Bestow Curse from its Surface record with slots of each duration tier, and compares save and attack roll modes, the forced Dodge, Concentration and duration with the core.",
+      "note": "The focused replay casts Bestow Curse from its Surface record with slots of each duration tier, and compares save and attack roll modes, the forced Dodge, the damage of the caster's weapon hit and of its spell halved by a save, Concentration and duration with the core.",
       "profileIds": [
         "spell.invocation-bestow-curse"
       ],
@@ -46690,14 +46696,6 @@
           {
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
-              "owner": "future caster-damage rider owner across attack and spell damage",
-              "reason": "Every place that rolls attack or spell damage against the target would have to ask for the extra dice. The caster isn't offered this curse, so a battle never holds one whose damage is missing."
-            },
-            "mechanic": "the curse that adds 1d8 Necrotic damage when the caster damages the target with an attack roll or a spell"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
               "owner": "future curse and spell effect removal owner",
               "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration."
             },
@@ -46717,6 +46715,7 @@
           "Disadvantage on Ability Checks and Saving Throws with one chosen ability",
           "Disadvantage on Attack Rolls against the caster",
           "a Wisdom Saving Throw at the start of each of the target's turns, whose failure makes it take the Dodge action",
+          "1d8 extra Necrotic damage when the caster damages the target with an attack roll or a spell",
           "Concentration up to 1 minute, or 10 minutes with a level 4 slot, and no Concentration for 8 hours, 24 hours or until dispelled with a level 5, 7 or 9 slot",
           "only the most recent casting's curse applies to a creature cursed twice"
         ],
@@ -46746,9 +46745,11 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts",
-            "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+            "packages/battle-runtime/src/battle-reducer/spell-curse.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/later-spell-damage.ts"
           ],
-          "sourceBoundary": "The runtime consumes an Action spell with Touch range on one creature, a Wisdom save, a curse occurrence whose options give Disadvantage on one ability's checks and saves, Disadvantage on attack rolls against the caster, or a save at the start of each turn to avoid the Dodge action, and a duration that changes with the slot. It owns the target, the save, the curse choice, the Magic action and Spell Slot, the slot's duration and whether it needs Concentration, the rolls each curse reaches, the turn-start save and the forced Dodge. Of one spell's castings on a creature only the most recent curse applies (ASSUMPTIONS A121). The curse that adds damage to the caster's own damage isn't offered, and nothing in battle ends curses early other than lost Concentration. The table says who is within reach.",
+          "sourceBoundary": "The runtime consumes an Action spell with Touch range on one creature, a Wisdom save, a curse occurrence whose options give Disadvantage on one ability's checks and saves, Disadvantage on attack rolls against the caster, a save at the start of each turn to avoid the Dodge action, or extra damage of a fixed roll when the caster damages it with an attack roll or a spell, and a duration that changes with the slot. It owns the target, the save, the curse choice, the Magic action and Spell Slot, the slot's duration and whether it needs Concentration, the rolls each curse reaches, the turn-start save and the forced Dodge, and the extra damage in every damage roll of the caster's attacks and spells that damages the creature (ASSUMPTIONS A124). Of one spell's castings on a creature only the most recent curse applies (ASSUMPTIONS A121). Nothing in battle ends curses early other than lost Concentration. The table says who is within reach.",
           "taskRefs": [
             "SPELLS-L3-BESTOW-CURSE"
           ],
@@ -46765,6 +46766,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/bestow-curse-damage.test.ts"
             }
           ]
         }

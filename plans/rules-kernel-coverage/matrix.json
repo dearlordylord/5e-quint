@@ -8581,7 +8581,7 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "deterministicReplayRationale": "One casting of each curse and a second casting over a first, from slots in each duration tier, cover which rolls and turns a curse reaches, how long it lasts and which casting applies.",
+          "deterministicReplayRationale": "One casting of each curse and a second casting over a first, from slots in each duration tier, cover which rolls, damage and turns a curse reaches, how long it lasts and which casting applies.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/spell-curse.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/spell-curse.mbt.qnt",
@@ -8590,6 +8590,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/bestow-curse-damage.test.ts"
         }
       ],
       "profiles": ["spell.invocation-bestow-curse"],
@@ -8599,7 +8603,9 @@
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts",
-        "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-curse.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/later-spell-damage.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [

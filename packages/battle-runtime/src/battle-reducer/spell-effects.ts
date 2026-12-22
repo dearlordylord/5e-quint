@@ -121,6 +121,9 @@ export function spellDamageComponents(
       damageType: rider.damage.damageType,
       // A rider's flat bonus is a modifier its casting's roll took.
       flat: rider.damage.expr.flat ?? 0,
+      ...(rider.kind === "spellCurseDamageRider"
+        ? { curseDamageTo: rider.targetCombatantId }
+        : {}),
     })),
   ];
 }

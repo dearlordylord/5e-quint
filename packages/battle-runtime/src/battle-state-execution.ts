@@ -444,6 +444,7 @@ import type {
   SpellObjectContactDamageActiveEffect,
   BattleTurnAnchor,
   SpellBonusActionStandardAction,
+  SpellCurseDamageRider,
   SpellTargetDamageRider,
   SpellTurnEndDamage,
   SpellTurnStartDamage,
@@ -5080,6 +5081,7 @@ export type AttackSpellDamageAddition = SpellAttackDamageComponent & {
 export type {
   MarkedDamageRiderAbilityCheckBehavior,
   MarkedDamageRiderFindingAdvantage,
+  SpellCurseDamageRider,
   SpellEmanationTargetDamageRider,
   SpellMarkedDamageRider,
   SpellTargetDamageRider,
@@ -6901,6 +6903,8 @@ export type BattleAllocatedSpellDamageRollHole =
      * roll (one Magic Missile dart), by the target's group index.
      */
     readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+    /** The extra dice of the caster's curses on the creatures it damages. */
+    readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
   };
 export type BattleGrantedAreaSaveDamageActionDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -6917,6 +6921,8 @@ export type BattleGrantedAreaSaveDamageActionDamageRollHole = Extract<
   };
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleGlyphExplosiveRuneDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -6932,6 +6938,8 @@ export type BattleGlyphExplosiveRuneDamageRollHole = Extract<
   };
   /** The modifiers the glyph's caster can add to the rune's damage roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleSpellDamageReductionRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -6981,6 +6989,8 @@ export type BattleSpellTurnStartDamageRollHole = Extract<
   };
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleSpellTurnEndDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -6995,6 +7005,8 @@ export type BattleSpellTurnEndDamageRollHole = Extract<
   };
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleSpellTurnStartSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7242,6 +7254,8 @@ export type BattleStationaryPersistentAreaSaveDamageRollHole = Extract<
   readonly critical: false;
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleTranslatingPersistentAreaSaveDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -7263,6 +7277,8 @@ export type BattleTranslatingPersistentAreaSaveDamageRollHole = Extract<
   readonly critical: false;
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 /**
  * The occurrences that make a creature save against a persistent area attached
@@ -7314,6 +7330,8 @@ export type BattleOriginAttachedPersistentAreaSaveDamageRollHole = Extract<
   readonly critical: false;
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleDirectionalPersistentAreaTrigger = "endsTurnInLine";
 export type BattleDirectionalPersistentAreaSavingThrowOutcomeHole = {
@@ -7486,6 +7504,8 @@ export type BattleCollisionRepositionPersistentAreaSaveDamageRollHole = Extract<
   readonly critical: false;
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleDirectedRepositionPersistentAreaSaveDamageTrigger =
   | "appearsInArea"
@@ -7533,6 +7553,8 @@ export type BattleDirectedRepositionPersistentAreaSaveDamageRollHole = Extract<
   readonly critical: false;
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleAreaMovementDistanceDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -7553,6 +7575,8 @@ export type BattleAreaMovementDistanceDamageRollHole = Extract<
   readonly critical: false;
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  /** The extra dice of the caster's curses on the creatures it damages. */
+  readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
 export type BattleProtectionRelevantEffectSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;

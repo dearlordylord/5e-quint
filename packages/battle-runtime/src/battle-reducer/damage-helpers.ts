@@ -87,6 +87,7 @@ import {
   statBlockAttackDamage,
 } from "./statblock-attacks.ts";
 import type { ResolvedAttackDamageAbilityModifierChoice } from "./attack-damage-ability-modifier-choice.ts";
+import type { SpellCurseDamage } from "./spell-curse-damage.ts";
 import { attackSpellDamageRollAbilityModifierAdditions } from "./attack-spell-damage-roll-ability-modifier.ts";
 import { additionAmountForGroup } from "./spell-damage-roll-ability-modifier.ts";
 import {
@@ -336,6 +337,7 @@ export function attackDamageByType(
       components,
       damageRoll,
     );
+  const curseDamage: SpellCurseDamage[] = [];
   const damageByType = damageRoll.value.reduce<ReadonlyMap<DamageType, number>>(
     (totals, group, index) => {
       const component = components[index];
@@ -367,6 +369,14 @@ export function attackDamageByType(
         (component.expr.flat ?? 0) +
         modifier +
         additionAmountForGroup(spellDamageRollAdditions, index);
+      if (component.curseDamageTo !== undefined) {
+        const _added: number = curseDamage.push({
+          targetId: component.curseDamageTo,
+          damageType: component.damageType,
+          amount: unadjusted,
+        });
+        return totals;
+      }
       return addDamageAmountForType(totals, component.damageType, unadjusted);
     },
     damageAmountByTypeEntriesToMap(
@@ -391,7 +401,11 @@ export function attackDamageByType(
       minimumDamageTotal: component.minimumDamageTotal ?? 0,
     });
   }, damageByType);
-  return clampMinimumDamageTotal(reducedDamageByType, components);
+  return damageByTypeWithCurseDamage(
+    state,
+    clampMinimumDamageTotal(reducedDamageByType, components),
+    curseDamage,
+  );
 }
 
 function selectedAttackDamageAbilityModifier(
@@ -1090,6 +1104,25 @@ export function damageAmountByTypeAfterTargetAdjustments(
   damageByType: ReadonlyMap<DamageType, number>,
 ): number {
   return adjustedDamageAmounts(state, target, damageByType).total;
+}
+
+/**
+ * The damage with each curse's extra damage added to it, for a creature the
+ * rest of the damage damages: a creature immune to all of it takes no extra
+ * damage either (ASSUMPTIONS.md A124).
+ */
+export function damageByTypeWithCurseDamage(
+  state: BattleState,
+  damageByType: ReadonlyMap<DamageType, number>,
+  curseDamage: readonly SpellCurseDamage[],
+): ReadonlyMap<DamageType, number> {
+  return curseDamage.reduce((totals, { targetId, damageType, amount }) => {
+    const target = state.combatants.get(targetId);
+    return target !== undefined &&
+      damageAmountByTypeAfterTargetAdjustments(state, target, damageByType) > 0
+      ? addDamageAmountForType(totals, damageType, amount)
+      : totals;
+  }, damageByType);
 }
 
 /** The same adjusted components supply both HP damage and a hit's linked effects. */

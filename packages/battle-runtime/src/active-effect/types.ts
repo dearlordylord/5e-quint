@@ -254,6 +254,14 @@ export type SpellCurse =
   | {
       readonly kind: "turnStartDodge";
       readonly save: SpellTurnStartDodgeSave;
+    }
+  /** Extra damage when the caster's attack roll or spell damages it. */
+  | {
+      readonly kind: "extraDamageFromCaster";
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: DamageType;
+      };
     };
 /** How long a curse lasts; the casting's level decides which. */
 export type SpellCurseExpiration = Extract<
@@ -1291,13 +1299,29 @@ export type SpellEmanationTargetDamageRider = {
 };
 
 /**
+ * The extra damage a creature's curse makes it take when the curse's caster
+ * damages it with an attack roll or a spell (Bestow Curse).
+ */
+export type SpellCurseDamageRider = {
+  readonly kind: "spellCurseDamageRider";
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly sourceCombatantId: CombatantId;
+  readonly targetCombatantId: CombatantId;
+  readonly damage: {
+    readonly expr: DiceExpr;
+    readonly damageType: DamageType;
+  };
+};
+
+/**
  * A spell's extra damage on its caster's hit on one creature: the creature
- * the spell marks (Hunter's Mark, Hex), or a creature in the spell's
- * Emanation (Conjure Minor Elementals).
+ * the spell marks (Hunter's Mark, Hex) or curses (Bestow Curse), or a creature
+ * in the spell's Emanation (Conjure Minor Elementals).
  */
 export type SpellTargetDamageRider =
   | SpellMarkedDamageRider
-  | SpellEmanationTargetDamageRider;
+  | SpellEmanationTargetDamageRider
+  | SpellCurseDamageRider;
 
 export type DirectConditionSpellActiveEffectTemplate =
   BattleSpellActiveEffectTemplate<

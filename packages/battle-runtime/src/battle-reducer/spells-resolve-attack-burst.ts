@@ -3,6 +3,14 @@ import {
   SINGLE_ATTACK_KEY,
   spellHitTargetDamageRiders,
 } from "./spell-emanation-target-damage.ts";
+import type { SpellCurseDamageRider } from "../active-effect/types.ts";
+import {
+  resolveSpellDamageRollWithCurses,
+  type SpellCurseDamage,
+  spellCurseDamageRidersForTargets,
+  spellCurseDamageTo,
+  withSpellCurseDamageRiders,
+} from "./spell-curse-damage.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import * as Result from "effect/Result";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
@@ -81,6 +89,7 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
+  damageByTypeWithCurseDamage,
 } from "./damage-helpers.ts";
 import {
   spellAttackRollAfterRollDecisions,
@@ -344,6 +353,7 @@ function attackBurstBurstDamageHole(input: {
   readonly caster: BattleCreatureState | undefined;
   readonly invocation: AttackBurstInvocation;
   readonly attackDamageRoll: BattleRolledDiceFill | undefined;
+  readonly curseRiders: readonly SpellCurseDamageRider[];
 }): ReturnType<typeof spellBurstDamageHole> {
   const hole = spellBurstDamageHole(input.invocation);
   const modifiers = attackBurstBurstRollAbilityModifierOptions(
@@ -351,7 +361,10 @@ function attackBurstBurstDamageHole(input: {
     input.invocation,
     input.attackDamageRoll,
   );
-  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
+  return withSpellCurseDamageRiders(
+    withSpellDamageRollAbilityModifierOptions(hole, modifiers),
+    input.curseRiders,
+  );
 }
 
 /**
@@ -411,23 +424,40 @@ function attackBurstBurstDamageRollResolution(input: {
   readonly invocation: AttackBurstInvocation;
   readonly attackDamageRoll: BattleRolledDiceFill | undefined;
   readonly damageRoll: BattleRolledDiceFill | undefined;
-}): AttackBurstDamageRollResolution {
+  readonly curseRiders: readonly SpellCurseDamageRider[];
+}):
+  | Extract<AttackBurstDamageRollResolution, { readonly tag: "invalid" }>
+  | (Extract<AttackBurstDamageRollResolution, { readonly tag: "resolved" }> & {
+      readonly ownRoll: BattleRolledDiceFill | undefined;
+      readonly curseDamage: readonly SpellCurseDamage[];
+    }) {
   if (input.damageRoll === undefined) {
-    return { tag: "resolved", invocation: input.invocation, additions: [] };
+    return {
+      tag: "resolved",
+      invocation: input.invocation,
+      additions: [],
+      ownRoll: undefined,
+      curseDamage: [],
+    };
   }
-  return spellDamageRollAbilityModifierResolution({
-    offered:
-      attackBurstBurstRollAbilityModifierOptions(
-        input.caster,
-        input.invocation,
-        input.attackDamageRoll,
-      ) ?? [],
-    damageRoll: input.damageRoll,
-    invocation: input.invocation,
-    validateRolledDamage: (rolledDamage) =>
-      validateSpellBurstDamageFill(rolledDamage, input.invocation),
-    applyAdditions: attackBurstWithBurstRollAbilityModifiers,
-  });
+  return resolveSpellDamageRollWithCurses(
+    input.damageRoll,
+    input.curseRiders,
+    (ownRoll) =>
+      spellDamageRollAbilityModifierResolution({
+        offered:
+          attackBurstBurstRollAbilityModifierOptions(
+            input.caster,
+            input.invocation,
+            input.attackDamageRoll,
+          ) ?? [],
+        damageRoll: ownRoll,
+        invocation: input.invocation,
+        validateRolledDamage: (rolledDamage) =>
+          validateSpellBurstDamageFill(rolledDamage, input.invocation),
+        applyAdditions: attackBurstWithBurstRollAbilityModifiers,
+      }),
+  );
 }
 
 /**
@@ -960,7 +990,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   const attackDamageByType =
     hitTarget && input.fillSet.attackBurstDamageRoll !== undefined
       ? spellDamageByTypeForTarget(
-          target,
+          postAttackHitUsesState,
           attackDamageInvocation,
           input.fillSet.attackBurstDamageRoll,
           "full",
@@ -1141,7 +1171,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
                 input.fillSet.sourceDamageRollPenaltyRolls,
                 postAttackHitUsesState.combatants.get(input.actorId),
                 spellDamageByTypeForTarget(
-                  target,
+                  postAttackHitUsesState,
                   attackDamageInvocation,
                   input.fillSet.attackBurstDamageRoll,
                   "full",
@@ -1208,6 +1238,13 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     }
   }
 
+  // The burst is a second damage roll of the spell, so a creature the attack
+  // and the burst both damage takes the curse's extra damage from each.
+  const burstCurseRiders = spellCurseDamageRidersForTargets(
+    damagedByAttack,
+    input.actorId,
+    failedTargets,
+  );
   if (failedTargets.length > 0 && input.fillSet.damageRoll === undefined) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
@@ -1231,6 +1268,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         caster,
         invocation: input.invocation,
         attackDamageRoll: input.fillSet.attackBurstDamageRoll,
+        curseRiders: burstCurseRiders,
       }),
     ]);
   }
@@ -1249,6 +1287,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     invocation: input.invocation,
     attackDamageRoll: input.fillSet.attackBurstDamageRoll,
     damageRoll: input.fillSet.damageRoll,
+    curseRiders: burstCurseRiders,
   });
   if (burstDamageRollResolution.tag === "invalid") {
     return invalidResult(
@@ -1258,11 +1297,11 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     );
   }
   const burstDamageByType =
-    failedTargets.length > 0 && input.fillSet.damageRoll !== undefined
+    failedTargets.length > 0 && burstDamageRollResolution.ownRoll !== undefined
       ? spellBurstDamageByTypeForTarget(
           target,
           burstDamageRollResolution.invocation,
-          input.fillSet.damageRoll,
+          burstDamageRollResolution.ownRoll,
           "full",
         )
       : undefined;
@@ -1341,7 +1380,14 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
           damageAmountByTypeAfterTargetAdjustments(
             damagedByAttack,
             burstTarget,
-            burstSourcePenalty.damageByType,
+            damageByTypeWithCurseDamage(
+              damagedByAttack,
+              burstSourcePenalty.damageByType,
+              spellCurseDamageTo(
+                burstDamageRollResolution.curseDamage,
+                targetId,
+              ),
+            ),
           ),
         ],
       ];
@@ -1584,7 +1630,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
                 input.fillSet.sourceDamageRollPenaltyRolls,
                 postAttackHitUsesState.combatants.get(input.actorId),
                 spellDamageByTypeForTarget(
-                  target,
+                  postAttackHitUsesState,
                   attackDamageInvocation,
                   input.fillSet.attackBurstDamageRoll,
                   "full",

@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { spellDamageApplication } from "./spells-damage-fills.ts";
+import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { damageAmount as toDamageAmount } from "@dnd/shared/types";
@@ -40,6 +41,7 @@ import {
   sourceDamageRollPenaltyRollForDamageRoll,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
+  damageByTypeWithCurseDamage,
 } from "./damage-helpers.ts";
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import {
@@ -525,6 +527,11 @@ export function resolveTriggeredReactionSaveGatedDamage(
     input.invocation,
     savingThrowOutcome.succeeded,
   );
+  const curseRiders = spellCurseDamageRiders(
+    input.state,
+    input.subject.reactorId,
+    input.frame.damageSourceId,
+  );
   if (fillSet.damageRoll === undefined) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (fillSet.sourceDamageRollPenaltyRolls.length > 0) {
@@ -540,6 +547,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
       saveGatedDamageRollHole(
         input.state.combatants.get(input.subject.reactorId),
         input.invocation,
+        curseRiders,
       ),
     ]);
   }
@@ -547,6 +555,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
     input.state.combatants.get(input.subject.reactorId),
     input.invocation,
     fillSet.damageRoll,
+    curseRiders,
   );
   if (damageResolution.tag === "invalid") {
     return invalidResult(input.state, "invalidFill", damageResolution.message);
@@ -562,9 +571,9 @@ export function resolveTriggeredReactionSaveGatedDamage(
   }
   /* v8 ignore stop -- @preserve */
   const spellDamageByType = spellDamageByTypeForTarget(
-    target,
+    input.state,
     damageResolution.invocation,
-    fillSet.damageRoll,
+    damageResolution.ownRoll,
     "full",
   );
   const damageSource = input.state.combatants.get(input.subject.reactorId);
@@ -619,9 +628,13 @@ export function resolveTriggeredReactionSaveGatedDamage(
   const damageAmount = damageAmountByTypeAfterTargetAdjustments(
     input.state,
     target,
-    damageAmountByTypeAfterSaveDamageResult(
-      sourcePenalty.damageByType,
-      saveDamageResult,
+    damageByTypeWithCurseDamage(
+      input.state,
+      damageAmountByTypeAfterSaveDamageResult(
+        sourcePenalty.damageByType,
+        saveDamageResult,
+      ),
+      damageResolution.curseDamage,
     ),
   );
   const concentrationSave = concentrationSavingThrowHole(
@@ -743,9 +756,10 @@ export function resolveTriggeredReactionSaveGatedDamage(
     castingState,
     input.frame.damageSourceId,
     damageResolution.invocation,
-    fillSet.damageRoll,
+    damageResolution.ownRoll,
     false,
     {
+      curseDamage: damageResolution.curseDamage,
       concentrationSavingThrow: concentrationFill,
       linkedDefenseResistanceDamageShareConcentrationSavingThrows:
         concentrationLifecycleFills,

@@ -1074,7 +1074,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       damageRollResolution.additions,
     );
   const spellDamageByType = spellDamageByTypeForTarget(
-    target,
+    postAttackHitUsesState,
     damageRollResolution.invocation,
     input.partFill.damageRoll,
     damageScale,

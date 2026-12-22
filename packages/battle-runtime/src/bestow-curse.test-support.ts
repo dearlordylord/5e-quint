@@ -1,10 +1,12 @@
 import {
   combatantId,
   type BattleFill,
+  type BattleProcedureExecutionRef,
   type BattleResolutionResult,
   type BattleState,
   type CombatantId,
 } from "./index.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import type { SpellCurse } from "./active-effect/types.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -16,7 +18,10 @@ import {
   savingThrowContributions,
   savingThrowRollModeFromContributions,
 } from "./battle-reducer/saving-throw-modifier-collector.ts";
-import { requireResolved } from "./battle-runtime.test-support.ts";
+import {
+  battleStateWithAllocatedEffectForTest,
+  requireResolved,
+} from "./battle-runtime.test-support.ts";
 import {
   spellCasterId,
   spellTargetId,
@@ -57,6 +62,11 @@ export const dodgeCurse: SpellCurse = {
     dc: { kind: "caster_spell_save_dc" },
     failureForces: "dodge",
   },
+};
+
+export const damageCurse: SpellCurse = {
+  kind: "extraDamageFromCaster",
+  damage: { expr: { dice: 1, dieSize: 8 }, damageType: "necrotic" },
 };
 
 export const curseBystanderId = combatantId(
@@ -125,6 +135,29 @@ export function curse(
     casting.resolve([casting.save(false), casting.choice(value)]),
   );
   return battleRuntimeSessionForTest({ ...session, state });
+}
+
+/** The state with a caster's damage curse on a creature, not cast in battle. */
+export function withDamageCurse(
+  state: BattleState,
+  curseOn: {
+    readonly casterId: CombatantId;
+    readonly targetId: CombatantId;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  },
+): BattleState {
+  return battleStateWithAllocatedEffectForTest({
+    state,
+    ownerId: curseOn.targetId,
+    effect: {
+      kind: "spellCurse",
+      sourceCombatantId: curseOn.casterId,
+      sourceProcedureRef: curseOn.sourceProcedureRef,
+      spellCombiningKey: SpellCombiningKeySchema.make(bestowCurseUnitId),
+      curse: damageCurse,
+      expiresAt: { kind: "untilDispelled" },
+    },
+  });
 }
 
 /** The same battle with the caster's turn resources back. */

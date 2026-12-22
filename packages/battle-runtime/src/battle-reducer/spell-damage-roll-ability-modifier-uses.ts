@@ -359,40 +359,6 @@ export function validateLaterSpellDamageRollFill(
   return validateRolledDiceFillForDiceExpr(rolledDice, damage.expr);
 }
 
-/**
- * Why one of a turn's later damage rolls doesn't match its hole, checked in
- * order with each earlier roll's modifiers recorded for its casting, so two
- * rolls of one casting can't both take a feature's modifier.
- */
-export function laterSpellDamageRollsIssue(
-  state: BattleState,
-  rolls: readonly {
-    readonly source: LaterSpellDamageRollSource;
-    readonly damage: {
-      readonly expr: DiceExpr;
-      readonly damageType: DamageType;
-    };
-    readonly roll: BattleRolledDiceFill;
-  }[],
-): string | null {
-  let checked = state;
-  for (const { source, damage, roll } of rolls) {
-    const issue = validateLaterSpellDamageRollFill(
-      checked,
-      source,
-      damage,
-      roll,
-    );
-    if (issue !== null) return issue;
-    checked = stateWithLaterSpellDamageRollAbilityModifierUses(
-      checked,
-      source,
-      roll,
-    );
-  }
-  return null;
-}
-
 /** The state with a later damage roll's modifiers recorded for its casting. */
 export function stateWithLaterSpellDamageRollAbilityModifierUses(
   state: BattleState,

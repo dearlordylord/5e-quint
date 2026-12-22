@@ -13,8 +13,20 @@
   10 minutes at level 4, then 8 hours, 24 hours or until dispelled without
   Concentration at levels 5, 7 and 9. The curse is the new active effect
   `spellCurse`, and of several castings on one creature only the most recent
-  applies (ASSUMPTIONS A121). The fourth curse, 1d8 extra Necrotic damage, isn't
-  offered yet.
+  applies (ASSUMPTIONS A121).
+
+- Bestow Curse offers its fourth curse, `extraDamageFromCaster`: 1d8 extra
+  Necrotic damage when the caster damages the target with an attack roll or a
+  spell. A `rolledDice` hole for such damage lists the curse in
+  `spellTargetDamageRiders`, as the new kind `spellCurseDamageRider`, with one
+  entry for each cursed creature the roll can damage. The fill gives one more
+  roll group for each entry, after the roll's other groups. The field is new on
+  the damage rolls of spells without an attack roll, of Chromatic Orb, of lasting
+  areas, of turn-start and turn-end spell damage and of Glyph of Warding's
+  explosive rune.
+  Without the curse no hole changes. A successful save doesn't halve the extra
+  damage, and a creature immune to the rest of the damage doesn't take it
+  (ASSUMPTIONS A124).
 
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers

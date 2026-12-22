@@ -33,11 +33,21 @@ import { spellDamageComponents } from "./spell-effects.ts";
 type SpellAttackRiderDamageRoll = {
   readonly groupIndex: Index;
   readonly source: LaterSpellDamageRollSource;
-  readonly rider: SpellTargetDamageRider;
+  readonly rider: CastingDamageRider;
 };
 
+/**
+ * A rider whose roll a modifier can go on. A curse's extra damage isn't one:
+ * it is no damage the curse's casting rolls for, and neither feature's filter
+ * admits Bestow Curse, a Necromancy spell that deals Necrotic damage.
+ */
+type CastingDamageRider = Exclude<
+  SpellTargetDamageRider,
+  { readonly kind: "spellCurseDamageRider" }
+>;
+
 function riderDamageRollSource(
-  rider: SpellTargetDamageRider,
+  rider: CastingDamageRider,
 ): LaterSpellDamageRollSource {
   return {
     sourceCombatantId: rider.sourceCombatantId,
@@ -61,11 +71,17 @@ function spellAttackRiderDamageRolls(
   ownGroupCount: number,
   riders: readonly SpellTargetDamageRider[],
 ): readonly SpellAttackRiderDamageRoll[] {
-  return riders.map((rider, index) => ({
-    groupIndex: Index(ownGroupCount + index),
-    source: riderDamageRollSource(rider),
-    rider,
-  }));
+  return riders.flatMap((rider, index) =>
+    rider.kind === "spellCurseDamageRider"
+      ? []
+      : [
+          {
+            groupIndex: Index(ownGroupCount + index),
+            source: riderDamageRollSource(rider),
+            rider,
+          },
+        ],
+  );
 }
 
 /**
@@ -114,9 +130,11 @@ export function spellTargetDamageRidersWithAbilityModifiers(
   riders: readonly SpellTargetDamageRider[],
   additions: readonly SpellDamageRollAbilityModifierAddition[],
 ): readonly SpellTargetDamageRider[] {
-  return spellAttackRiderDamageRolls(ownGroupCount, riders).map((roll) => {
-    const { rider } = roll;
-    const bonus = additionAmountForGroup(additions, roll.groupIndex);
+  return riders.map((rider, index) => {
+    const bonus = additionAmountForGroup(
+      additions,
+      Index(ownGroupCount + index),
+    );
     return bonus === 0
       ? rider
       : {

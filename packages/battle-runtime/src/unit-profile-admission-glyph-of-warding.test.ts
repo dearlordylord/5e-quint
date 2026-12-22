@@ -1,3 +1,4 @@
+import { withDamageCurse } from "./bestow-curse.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -7161,8 +7162,10 @@ describe("Glyph of Warding explosive rune: spell damage roll ability modifiers",
     readonly caster: RuneCaster;
     readonly damageType: DamageType;
     readonly profile?: GlyphExplosiveRuneReleaseProfile;
+    /** Who has the caster's Bestow Curse damage curse. */
+    readonly cursedTargetIds?: readonly CombatantId[];
   }) {
-    const state = stateWithGlyphEffect(
+    const glyphState = stateWithGlyphEffect(
       requireCompletedGlyphEffect({
         anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
         release: { kind: "explosiveRune", damageType: input.damageType },
@@ -7176,8 +7179,17 @@ describe("Glyph of Warding explosive rune: spell damage roll ability modifiers",
         extraTargetMaxHp: RUNE_TARGET_HP,
       }),
     );
-    const [effect] = glyphEffects(state);
+    const [effect] = glyphEffects(glyphState);
     if (effect === undefined) throw new Error("Expected the glyph.");
+    const state = (input.cursedTargetIds ?? []).reduce(
+      (cursed, targetId) =>
+        withDamageCurse(cursed, {
+          casterId: spellCasterId,
+          targetId,
+          sourceProcedureRef: effect.sourceProcedureRef,
+        }),
+      glyphState,
+    );
     const profile = input.profile ?? requireGlyphExplosiveRuneProfile();
     const targetIds = [spellTargetId, thunderwaveSecondTargetId] as const;
     const release = (
@@ -7282,6 +7294,32 @@ describe("Glyph of Warding explosive rune: spell damage roll ability modifiers",
     expect(hpAfter(declined, thunderwaveSecondTargetId)).toBe(
       RUNE_TARGET_HP - 10,
     );
+  });
+
+  test("adds the caster's Bestow Curse damage to each cursed creature, not halved by its save", () => {
+    const { hole, release } = triggeredRune({
+      caster: evokerCaster(),
+      damageType: "fire",
+      cursedTargetIds: [spellTargetId, thunderwaveSecondTargetId],
+    });
+    expect(hole.spellTargetDamageRiders).toMatchObject([
+      { kind: "spellCurseDamageRider", targetCombatantId: spellTargetId },
+      {
+        kind: "spellCurseDamageRider",
+        targetCombatantId: thunderwaveSecondTargetId,
+      },
+    ]);
+    const released = release(
+      glyphDamageRollFill(hole, [[4, 4, 4, 4, 4], [7], [3]]),
+    );
+    // 5d8 rolled as 4s is 20, halved to 10 for the second creature.
+    expect(hpAfter(released, spellTargetId)).toBe(RUNE_TARGET_HP - 20 - 7);
+    expect(hpAfter(released, thunderwaveSecondTargetId)).toBe(
+      RUNE_TARGET_HP - 10 - 3,
+    );
+    expect(
+      release(glyphDamageRollFill(hole, [[4, 4, 4, 4, 4], [7]])),
+    ).toMatchObject({ tag: "invalidWitness" });
   });
 
   test("rejects the modifier named twice on the rune's roll", () => {

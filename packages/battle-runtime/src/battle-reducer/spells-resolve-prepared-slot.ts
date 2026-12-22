@@ -3,6 +3,13 @@ import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 
+import type { SpellCurseDamageRider } from "../active-effect/types.ts";
+import {
+  resolveSpellDamageRollWithCurses,
+  spellCurseDamageRidersForTargets,
+  spellCurseDamageTo,
+  withSpellCurseDamageRiders,
+} from "./spell-curse-damage.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { damageAmount as toDamageAmount } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
@@ -54,6 +61,7 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
+  damageByTypeWithCurseDamage,
 } from "./damage-helpers.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -331,6 +339,11 @@ export function resolvePreparedSlotSpellAct(input: {
     targetAllocation.allocations,
     input.invocation.damage.expr,
   );
+  const curseRiders = spellCurseDamageRidersForTargets(
+    input.input.state,
+    input.actorId,
+    targetAllocation.allocations.map(({ targetId }) => targetId),
+  );
   if (input.fillSet.damageRoll == null) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (input.fillSet.sourceDamageRollPenaltyRolls.length > 0) {
@@ -346,6 +359,7 @@ export function resolvePreparedSlotSpellAct(input: {
         input.input.state.combatants.get(input.actorId),
         input.invocation,
         allocatedDamageDice,
+        curseRiders,
       ),
     ]);
   }
@@ -355,6 +369,7 @@ export function resolvePreparedSlotSpellAct(input: {
     invocation: input.invocation,
     damageRoll,
     allocatedDamageDice,
+    curseRiders,
   });
   if (damageRollResolution.tag === "invalid") {
     return invalidResult(
@@ -377,7 +392,7 @@ export function resolvePreparedSlotSpellAct(input: {
       const damageByType = repeatedDamageAllocationSpellDamageByType(
         target,
         input.invocation,
-        damageRoll,
+        damageRollResolution.ownRoll,
         allocationIndex,
         allocation.count,
         abilityModifierAdditions,
@@ -421,7 +436,7 @@ export function resolvePreparedSlotSpellAct(input: {
     const damageByType = repeatedDamageAllocationSpellDamageByType(
       target,
       input.invocation,
-      damageRoll,
+      damageRollResolution.ownRoll,
       allocationIndex,
       allocation.count,
       abilityModifierAdditions,
@@ -461,7 +476,14 @@ export function resolvePreparedSlotSpellAct(input: {
       damageAmountByTypeAfterTargetAdjustments(
         input.input.state,
         target,
-        sourcePenalty.damageByType,
+        damageByTypeWithCurseDamage(
+          input.input.state,
+          sourcePenalty.damageByType,
+          spellCurseDamageTo(
+            damageRollResolution.curseDamage,
+            allocation.targetId,
+          ),
+        ),
       ),
     );
   }
@@ -887,19 +909,28 @@ function repeatedDamageAllocationAbilityModifierOptions(
   return isReadonlyArrayNonEmpty(labeled) ? labeled : null;
 }
 
-/** The allocated damage roll hole, with the modifiers it offers. */
+/**
+ * The allocated damage roll hole, with the modifiers it offers and the
+ * caster's curses on the darts' targets.
+ */
 function repeatedDamageAllocationDamageRollHole(
   caster: BattleCreatureState | undefined,
   invocation: RepeatedDamageAllocationInvocation,
   allocatedDamageDice: AllocatedDamageDice,
+  curseRiders: readonly SpellCurseDamageRider[],
 ): BattleAllocatedSpellDamageRollHole {
-  const hole = { ...spellDamageHole(invocation), allocatedDamageDice };
+  const { spellTargetDamageRiders: _hitRiders, ...damageHole } =
+    spellDamageHole(invocation);
+  const hole = { ...damageHole, allocatedDamageDice };
   const modifiers = repeatedDamageAllocationAbilityModifierOptions(
     caster,
     invocation,
     allocatedDamageDice,
   );
-  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
+  return withSpellCurseDamageRiders(
+    withSpellDamageRollAbilityModifierOptions(hole, modifiers),
+    curseRiders,
+  );
 }
 
 /**
@@ -911,20 +942,26 @@ function repeatedDamageAllocationDamageRollResolution(input: {
   readonly invocation: RepeatedDamageAllocationInvocation;
   readonly damageRoll: BattleRolledDiceFill;
   readonly allocatedDamageDice: AllocatedDamageDice;
-}): ReturnType<typeof spellDamageRollAbilityModifierAdditionsResolution> {
-  return spellDamageRollAbilityModifierAdditionsResolution({
-    offered:
-      repeatedDamageAllocationAbilityModifierOptions(
-        input.caster,
-        input.invocation,
-        input.allocatedDamageDice,
-      ) ?? [],
-    damageRoll: input.damageRoll,
-    validateRolledDamage: (rolledDamage) =>
-      validateSpellDamageFill(rolledDamage, input.invocation, false) ??
-      validatePreparedSlotSpellDamageGroups(
-        rolledDamage,
-        input.allocatedDamageDice,
-      ),
-  });
+  readonly curseRiders: readonly SpellCurseDamageRider[];
+}) {
+  return resolveSpellDamageRollWithCurses(
+    input.damageRoll,
+    input.curseRiders,
+    (ownRoll) =>
+      spellDamageRollAbilityModifierAdditionsResolution({
+        offered:
+          repeatedDamageAllocationAbilityModifierOptions(
+            input.caster,
+            input.invocation,
+            input.allocatedDamageDice,
+          ) ?? [],
+        damageRoll: ownRoll,
+        validateRolledDamage: (rolledDamage) =>
+          validateSpellDamageFill(rolledDamage, input.invocation, false) ??
+          validatePreparedSlotSpellDamageGroups(
+            rolledDamage,
+            input.allocatedDamageDice,
+          ),
+      }),
+  );
 }

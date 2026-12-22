@@ -70,8 +70,10 @@ import {
   damageAmountByTypeEntriesToMap,
   damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeMapEntries,
+  damageByTypeWithCurseDamage,
   type SpellDamageReductionConsumption,
 } from "./damage-helpers.ts";
+import type { SpellCurseDamage } from "./spell-curse-damage.ts";
 import {
   applyBattleHitPointDamage,
   applyHpHealing,
@@ -2173,6 +2175,8 @@ type SpellDamageContext = ResolvedSpellDamageContext & {
   readonly spellTargetDamageRiders?:
     | readonly SpellTargetDamageRider[]
     | undefined;
+  /** The target's curse damage, read apart from a roll without a hit. */
+  readonly curseDamage?: readonly SpellCurseDamage[] | undefined;
   readonly spellDamageReductionRoll?:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
@@ -2285,6 +2289,36 @@ export function applySpellDamage(
     : applyBattleHitPointDamage(application);
 }
 
+/** The spell's damage after a penalty on its caster's damage rolls. */
+function sourcePenalizedSpellDamage(
+  state: BattleState,
+  spellDamageByType: ReturnType<typeof spellDamageByTypeForTarget>,
+  damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+  {
+    saveDamageResult = "full",
+    sourceDamageRollPenaltyRoll,
+    sourcePenaltyDamageByType,
+    damageSourceId,
+  }: SpellDamageContext,
+) {
+  return sourcePenaltyDamageByType === undefined
+    ? applyAvailableSourceDamageRollPenalty(
+        damageSourceId === undefined
+          ? undefined
+          : state.combatants.get(damageSourceId),
+        spellDamageByType,
+        damageRoll.holeId,
+        sourceDamageRollPenaltyRoll,
+      )
+    : {
+        tag: "ok" as const,
+        damageByType: damageAmountByTypeAfterSaveDamageResult(
+          sourcePenaltyDamageByType,
+          saveDamageResult,
+        ),
+      };
+}
+
 export function spellDamageApplication(
   state: BattleState,
   targetId: CombatantId,
@@ -2300,41 +2334,28 @@ export function spellDamageApplication(
   const {
     saveDamageResult = "full",
     spellTargetDamageRiders = [],
+    curseDamage = [],
     spellDamageReductionRoll,
     spellDamageReductionRollHoleForReduction,
-    sourceDamageRollPenaltyRoll,
-    sourcePenaltyDamageByType,
-    damageSourceId,
   } = context;
   const spellDamageByType = spellDamageByTypeForTarget(
-    target,
+    state,
     invocation,
     damageRoll,
     saveDamageResult,
     spellTargetDamageRiders,
     critical,
   );
-  const sourcePenalty =
-    sourcePenaltyDamageByType === undefined
-      ? applyAvailableSourceDamageRollPenalty(
-          damageSourceId === undefined
-            ? undefined
-            : state.combatants.get(damageSourceId),
-          spellDamageByType,
-          damageRoll.holeId,
-          sourceDamageRollPenaltyRoll,
-        )
-      : {
-          tag: "ok" as const,
-          damageByType: damageAmountByTypeAfterSaveDamageResult(
-            sourcePenaltyDamageByType,
-            saveDamageResult,
-          ),
-        };
+  const sourcePenalty = sourcePenalizedSpellDamage(
+    state,
+    spellDamageByType,
+    damageRoll,
+    context,
+  );
   if (sourcePenalty.tag !== "ok") return undefined;
   const reduction = applyAvailableSpellDamageReduction(
     target,
-    sourcePenalty.damageByType,
+    damageByTypeWithCurseDamage(state, sourcePenalty.damageByType, curseDamage),
     spellDamageReductionRoll,
     spellDamageReductionRollHoleForReduction,
   );
@@ -2383,7 +2404,7 @@ export function applyPreparedSlotSpellDamage(
 }
 
 export function spellDamageByTypeForTarget(
-  _target: BattleCreatureState,
+  state: BattleState,
   invocation: RuntimeDamageSpellProcedure,
   damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   saveDamageResult: SaveDamageResult = "full",
@@ -2400,6 +2421,7 @@ export function spellDamageByTypeForTarget(
       critical,
       spellTargetDamageRiders,
     );
+    const curseDamage: SpellCurseDamage[] = [];
     const damageByType = damageRoll.value.reduce<
       ReadonlyMap<DamageType, number>
     >((totals, group, index) => {
@@ -2413,13 +2435,21 @@ export function spellDamageByTypeForTarget(
         0,
       );
       const unadjusted = diceTotal + component.flat;
+      if (component.curseDamageTo !== undefined) {
+        curseDamage.push({
+          targetId: component.curseDamageTo,
+          damageType: component.damageType,
+          amount: unadjusted,
+        });
+        return totals;
+      }
       return addDamageAmountForType(
         totals,
         component.damageType,
         applySaveDamageResult(unadjusted, saveDamageResult),
       );
     }, new Map());
-    return damageByType;
+    return damageByTypeWithCurseDamage(state, damageByType, curseDamage);
   }
   const diceTotal = damageRoll.value.reduce(
     (total: number, group: RolledDiceGroup): number =>
