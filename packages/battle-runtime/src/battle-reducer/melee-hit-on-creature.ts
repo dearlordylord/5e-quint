@@ -45,7 +45,7 @@ export function weaponAttackMeleeHit(input: {
 
 /**
  * A spell's attack roll's hit, if the spell's attack is a melee one. The caster
- * is the attacker, wherever the attack comes from (ASSUMPTIONS.md A111), and
+ * is the attacker, wherever the attack comes from (ASSUMPTIONS.md A112), and
  * the spell's range doesn't bound how far the caster is.
  */
 export function spellAttackMeleeHit(input: {

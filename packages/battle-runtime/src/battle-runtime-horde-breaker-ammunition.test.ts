@@ -61,6 +61,7 @@ const LIGHT_CROSSBOW: RangedWeapon = {
  */
 function hordeBreakerShot(input: {
   readonly pieces: number;
+  readonly magic?: true;
   readonly weapon?: RangedWeapon;
   readonly secondTargetReacts?: true;
 }) {
@@ -76,7 +77,17 @@ function hordeBreakerShot(input: {
         d20Statistics: testCharacterD20Statistics({ str: 16, dex: 16 }),
         attack: testCharacterWeaponAttackForUnit(unitId(weapon.weaponId)),
         ammunitionStocks: [
-          battleAmmunitionStock(weapon.ammunition, input.pieces),
+          ...(input.magic
+            ? [
+                battleAmmunitionStock(weapon.ammunition, 7),
+                battleAmmunitionStock(weapon.ammunition, input.pieces, {
+                  kind: "bonusTemplate",
+                  templateUnitId: unitId("magic_item_ammunition_1_2_or_3"),
+                  variantId: "magic_item_ammunition_plus_1",
+                  bonus: 1,
+                }),
+              ]
+            : [battleAmmunitionStock(weapon.ammunition, input.pieces)]),
         ],
       }),
       statBlockCreatureInit({ initiative: 10 }),
@@ -97,7 +108,10 @@ function hordeBreakerShot(input: {
         : statBlockCreatureInit({ combatantId: skeletonId, initiative: 9 }),
     ],
   });
-  const subject = fighterAttackSubject(state, weapon.name);
+  const subject = {
+    ...fighterAttackSubject(state, weapon.name),
+    ...(input.magic ? { ammunitionMagicBonus: 1 as const } : {}),
+  };
   const selection = attackExecutionSelectionForSubjectForTest(subject);
   const resolve = (fills: readonly BattleFill[], from: BattleState = state) =>
     resolveBattleSubject({ state: from, subject, fills });
@@ -156,6 +170,33 @@ function piecesLeft(state: BattleState): readonly number[] {
 }
 
 describe("Horde Breaker's ammunition", () => {
+  test.each(["hit", "miss"] as const)(
+    "a +1 arrow on the second %s spends the last magic piece and leaves plain arrows alone",
+    (outcome) => {
+      const { resolve, primaryHit, damaged, aimed } = hordeBreakerShot({
+        pieces: 2,
+        magic: true,
+      });
+      const pending = resolve(primaryHit);
+      if (pending.tag !== "needsHoles")
+        throw new Error("Expected first damage.");
+      expect(piecesLeft(pending.state)).toEqual([7, 1]);
+      const second = aimed(damaged(), pending.state)[outcome];
+      const fills =
+        outcome === "hit"
+          ? [
+              ...second,
+              damageRollFillWithGroups(
+                requireHole(resolve(second, pending.state), "rolledDice"),
+                [[1]],
+              ),
+            ]
+          : second;
+      const { state } = requireResolved(resolve(fills, pending.state));
+      expect(piecesLeft(state)).toEqual([7, 0]);
+    },
+  );
+
   test("a hit after a hit spends a second arrow", () => {
     const { resolve, damaged, aimed } = hordeBreakerShot({ pieces: 20 });
     const hit = aimed(damaged()).hit;

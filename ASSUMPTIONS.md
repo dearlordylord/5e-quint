@@ -1421,7 +1421,7 @@ damage has already been dealt, and half of it is the only amount possible.
 [Healing dice](packages/battle-runtime/src/battle-reducer/healing-dice.ts) ·
 [Spell](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts).
 
-## A111: Fire Shield's damage comes once the attack is over, whatever the hit did
+## A112: Fire Shield's damage comes once the attack is over, whatever the hit did
 
 **Assumption:** When a creature within 5 feet hits the caster of Fire Shield
 with a melee attack roll, the attacker takes the shield's damage once the

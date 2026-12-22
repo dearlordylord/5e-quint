@@ -485,7 +485,7 @@ describe("Fire Shield", () => {
     expect(hp(state, attackerId) - hp(after, attackerId)).toBe(4);
   });
 
-  test.each([0, 3])(
+  test.each([0, 3, -3, -10])(
     "a renamed record preserves flat retaliation damage %i",
     (flat) => {
       const original = spellRecord(fireShieldUnitId);
@@ -545,7 +545,9 @@ describe("Fire Shield", () => {
       );
       const hit = requireResolvedState(attackerSwings(session, state).result);
       const after = requireResolvedState(retaliate(hit, 2).result);
-      expect(hp(state, attackerId) - hp(after, attackerId)).toBe(4 + flat);
+      expect(hp(state, attackerId) - hp(after, attackerId)).toBe(
+        Math.max(0, 4 + flat),
+      );
     },
   );
 

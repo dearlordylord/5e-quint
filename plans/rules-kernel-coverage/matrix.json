@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 234,
-    "covered": 218,
+    "total": 236,
+    "covered": 220,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 189,
+      "battle": 191,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 218,
+      "covered": 220,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8697,6 +8697,33 @@
         ".references/srd-5.2.1/rules-glossary.md#Armor Training"
       ],
       "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+    },
+    {
+      "id": "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-melee-hit-retaliatory-damage"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/melee-hit-retaliatory-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Fire Shield",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/rules-glossary.md#Resistance",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell on its caster grants Resistance to one damage type and, once an attack is over, deals damage of the paired type back to a creature whose melee attack roll hit the caster from within the spell's distance, once per attack roll"
     }
   ],
   "battleHoleFrontier": [
@@ -12441,6 +12468,10 @@
     {
       "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
       "profileId": "magic-item.critical-hit-suppression-template"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"],
+      "profileId": "spell.invocation-melee-hit-retaliatory-damage"
     }
   ],
   "qntOwnerRoles": [
@@ -17064,6 +17095,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models which hits make a retaliating spell deal damage back (a melee attack roll that hits its caster from within the spell's distance, or a question to the table when the hit leaves the distance open), once per attack roll and after the attack, and castings of one spell not combining.",
+      "obligationIds": ["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for each mode's Resistance, a second casting replacing the first, no damage for a ranged hit, a hit on another creature or an attacker too far away, the distance asked only when the hit leaves it open, one eruption per attack roll, and eruptions waiting for the attack, in the hits' order, whatever happened to the caster.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -19157,6 +19200,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
       "role": "semantic-core"
     },
     {
@@ -26514,6 +26567,37 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "exists",
+        "filter",
+        "if-expression",
+        "import",
+        "int",
+        "list",
+        "membership",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "set",
+        "set-operators",
+        "variant",
+        "constant-val",
+        "let-binding"
+      ],
+      "obligationId": "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
       ],
       "status": "generation-subset-clean"
     }

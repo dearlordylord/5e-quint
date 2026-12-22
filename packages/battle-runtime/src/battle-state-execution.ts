@@ -1740,7 +1740,7 @@ export type BattleFallDamageLandingMitigationFrame = {
 /**
  * The damage a spell deals back to a creature whose melee attack roll hit the
  * spell's caster. The hit triggered it, so it keeps what it needs from the
- * spell, which can end before it is dealt (ASSUMPTIONS.md A111).
+ * spell, which can end before it is dealt (ASSUMPTIONS.md A112).
  */
 export type BattleMeleeHitRetaliatoryDamageFrame = {
   readonly kind: "meleeHitRetaliatoryDamage";

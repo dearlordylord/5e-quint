@@ -22,7 +22,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
 import { recordLoadingWeaponFireInAttackAction } from "./loading-weapon.ts";
-import { combatantConditions } from "./combatant-conditions.ts";
+import {
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
 import {
   stateWithWeaponChangeAfterAttackAllowance,
   stateWithWeaponChangeAfterUnarmedStrikeOption,

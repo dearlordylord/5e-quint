@@ -83,7 +83,7 @@
   minutes without Concentration, and a new casting replaces it. Once an attack
   whose melee attack roll hit the caster from within 5 feet is over, the only
   thing the battle offers is the new `resolveMeleeHitRetaliatoryDamage`
-  subject, which rolls 2d8 against the attacker (ASSUMPTIONS A111). When the
+  subject, which rolls 2d8 against the attacker (ASSUMPTIONS A112). When the
   hit doesn't say how far the attacker is, that subject first asks for a
   `meleeAttackerDistance` fact. Breaking: `BattleState` gains
   `pendingMeleeHitRetaliatoryDamage`, so battles saved before this change no
