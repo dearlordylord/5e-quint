@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- "Ammunition, +1, +2, or +3" is published and runs in battles. A character
+  carries one stock per kind of ammunition and magic bonus: a stock given to
+  `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
+  `magicVariantId`, such as `magic_item_ammunition_plus_1`. A bow then offers
+  one attack per stock ("Longbow", "Longbow (+1 arrow)"), and the selection
+  carries `ammunitionMagicBonus`. The shot adds the bonus to its attack and
+  damage rolls, beside a +N weapon's or Magic Weapon's own bonus (ASSUMPTIONS
+  A111), and spends that piece, hit or miss. True Strike offers each stock
+  too. Stat Block creatures can't carry magic ammunition. A battle's
+  `ammunitionStocks` entry carries the piece's `magic` property.
+- A readied attack that fires the last piece of ammunition now deals its
+  damage; before, the attack was refused once the piece was spent.
 - "Armor, +1, +2, or +3", "Shield, +1, +2, or +3", Mithral Armor and
   Adamantine Armor are published and run in battles, owned like a +N weapon:
   `armor:armor_chain_mail+magic_item_mithral_armor`. +N armor and Shields add

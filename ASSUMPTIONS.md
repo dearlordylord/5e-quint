@@ -1277,6 +1277,7 @@ either route.
 [Off-hand attacks](packages/battle-runtime/src/battle-reducer/attack-offhand.ts) ·
 [Nick lookup](packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core.qnt).
+
 ## A106: Sight is one decision; the table gives the geometry it turns on
 
 **Assumption:** Whether a creature sees another is one shared decision. It reads
@@ -1358,3 +1359,25 @@ reading.
 [Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).
+
+## A111: A magic weapon's bonus and its magic ammunition's bonus add together
+
+**Assumption:** A shot adds the bonus of the weapon that fires it (its own +1,
++2 or +3, or Magic Weapon's) and the bonus of the piece of ammunition fired: a
++2 Longbow firing a +1 arrow adds 3 to the attack roll and 3 to the damage
+roll. The piece is expended by the attack, hit or miss, so a battle never
+fires it twice. Which spent pieces a creature gets back after the fight, and
+that one that hit is no longer magical, stay with the table.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Weapon, +1,
++2, or +3": "You have a bonus to attack rolls and damage rolls made with this
+magic weapon." "Ammunition, +1, +2, or +3": "You have a bonus to attack rolls
+and damage rolls made with this piece of magic ammunition ... Once it hits a
+target, the ammunition is no longer magical." A shot is made with both, and
+they are different items, so each bonus applies by its own words; the rules
+don't say whether they add up or the higher one counts. `equipment.md`,
+"Ammunition": "Each attack expends one piece of ammunition."
+
+[Attack options](packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts) ·
+[Ammunition](packages/battle-runtime/src/battle-ammunition.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt).

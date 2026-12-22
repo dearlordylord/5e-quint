@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WEAPON_BONUS_TEMPLATE
-// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.weapon-bonus-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.weapon-bonus-template magic-item.ammunition-bonus-template
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
@@ -130,6 +130,8 @@ import { statBlockProcedureResourcesAvailable } from "../stat-block-execution-st
 import {
   acceptedAttackAmmunitionWasSpent,
   ammunitionForAttackIsReady,
+  ammunitionMagicBonusInEffect,
+  weaponAttackAmmunitionOptions,
 } from "../battle-ammunition.ts";
 import { sameBattleSubject } from "../battle-subjects.ts";
 import {
@@ -502,13 +504,11 @@ export function attackActionOptionForSubject(
     { readonly tag: "action"; readonly action: "attack" }
   >,
 ): BoundSupportedAttackActionOption | undefined {
-  const phase = state.subjectResolutionPhase;
-  const sameContinuation =
-    phase.kind === "subjectContinuation" &&
-    sameBattleSubject(phase.subject, subject);
-  const wasAlreadyFired = (attack: BoundSupportedAttackActionOption) =>
-    sameContinuation &&
-    acceptedAttackAmmunitionWasSpent(state, subject.actorId, attack);
+  const wasAlreadyFired = attackWasAlreadyFired(
+    state,
+    subject,
+    subject.actorId,
+  );
   return attackActionOptions(state, subject.actorId, wasAlreadyFired).find(
     (attack) =>
       boundAttackExecutionSelectionMatchesOption(subject, attack) &&
@@ -518,6 +518,37 @@ export function attackActionOptionForSubject(
           subject.actorId,
           attack,
         )),
+  );
+}
+
+/**
+ * Whether the subject being continued already spent what the attack uses up:
+ * the attack goes on to its damage, even with its last ammunition or weapon.
+ */
+function attackWasAlreadyFired(
+  state: BattleState,
+  subject: BattleSubject,
+  attackerId: CombatantId,
+): (attack: BoundSupportedAttackActionOption) => boolean {
+  const phase = state.subjectResolutionPhase;
+  const sameContinuation =
+    phase.kind === "subjectContinuation" &&
+    sameBattleSubject(phase.subject, subject);
+  return (attack) =>
+    sameContinuation &&
+    acceptedAttackAmmunitionWasSpent(state, attackerId, attack);
+}
+
+/** The reactor's attacks, with the one this reaction has already made. */
+export function attackActionOptionsForReaction(
+  state: BattleState,
+  subject: BattleSubject,
+  reactorId: CombatantId,
+): readonly BoundSupportedAttackActionOption[] {
+  return attackActionOptions(
+    state,
+    reactorId,
+    attackWasAlreadyFired(state, subject, reactorId),
   );
 }
 
@@ -1016,6 +1047,9 @@ function weaponAttackOptionsForActor(
     .filter((delivery) =>
       weaponAttackHasRequiredHands(equipment, actor, delivery),
     )
+    .flatMap((delivery) =>
+      weaponAttackAmmunitionOptions(delivery, actor.ammunitionStocks),
+    )
     .flatMap((delivery) => {
       const projected = weaponAttackWithActiveSpellEffects(
         state,
@@ -1459,8 +1493,9 @@ function activeSpellWeaponAttackOverrideEffectForWeapon(
 
 /**
  * Adds the bonus the weapon has now, from its own magic or from Magic Weapon,
- * to its attack and damage rolls. Every attack made with a weapon goes through
- * here, an attack a spell hosts (True Strike) included.
+ * and the bonus of the magic ammunition it fires, to its attack and damage
+ * rolls. Every attack made with a weapon goes through here, an attack a spell
+ * hosts (True Strike) included.
  */
 export function weaponAttackWithWeaponAttackDamageEnhancement(
   state: BattleState,
@@ -1480,17 +1515,14 @@ export function weaponAttackWithWeaponAttackDamageEnhancement(
   attack: CharacterWeaponAttackActionOption,
   attachedWeaponItemId: BattleObjectId | undefined,
 ): CharacterWeaponAttackActionOption {
-  // Magic Weapon refuses a magic weapon, so at most one of these applies.
   const bonus =
-    weaponMagicBonusInEffect(attack.weapon) ??
-    (attachedWeaponItemId === undefined
-      ? null
-      : battleWeaponItemWeaponAttackDamageEnhancementBonus(
-          state,
-          holderCombatantId,
-          attachedWeaponItemId,
-        ));
-  if (bonus === null) {
+    weaponBonusInEffect(
+      state,
+      holderCombatantId,
+      attack,
+      attachedWeaponItemId,
+    ) + (ammunitionMagicBonusInEffect(attack) ?? 0);
+  if (bonus === 0) {
     return attack;
   }
   return {
@@ -1512,6 +1544,25 @@ export function weaponAttackWithWeaponAttackDamageEnhancement(
   };
 }
 
+function weaponBonusInEffect(
+  state: BattleState,
+  holderCombatantId: CombatantId,
+  attack: CharacterWeaponAttackActionOption,
+  attachedWeaponItemId: BattleObjectId | undefined,
+): number {
+  // Magic Weapon refuses a magic weapon, so at most one of these applies.
+  const bonus =
+    weaponMagicBonusInEffect(attack.weapon) ??
+    (attachedWeaponItemId === undefined
+      ? null
+      : battleWeaponItemWeaponAttackDamageEnhancementBonus(
+          state,
+          holderCombatantId,
+          attachedWeaponItemId,
+        ));
+  return bonus ?? 0;
+}
+
 /**
  * The bonus a magic weapon's template adds to its attack and damage rolls
  * now. SRD 5.2.1 magic-items.md "Weapon, +1, +2, or +3": "You have a bonus to
@@ -1526,7 +1577,7 @@ export function weaponMagicBonusInEffect(
 
 function enhancedWeaponAlternateAbilityChoices(
   choices: ReadonlyNonEmptyArray<CharacterWeaponAttackAbilityChoice>,
-  bonus: WeaponAttackDamageEnhancementBonus,
+  bonus: number,
 ): ReadonlyNonEmptyArray<CharacterWeaponAttackAbilityChoice> {
   const [first, ...rest] = choices;
   return [
@@ -1537,7 +1588,7 @@ function enhancedWeaponAlternateAbilityChoices(
 
 function enhancedWeaponAbilityChoice(
   choice: CharacterWeaponAttackAbilityChoice,
-  bonus: WeaponAttackDamageEnhancementBonus,
+  bonus: number,
 ): CharacterWeaponAttackAbilityChoice {
   return {
     ...choice,

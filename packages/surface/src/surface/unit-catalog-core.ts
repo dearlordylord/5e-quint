@@ -141,24 +141,26 @@ export type MagicTemplateVariantResolution = {
   readonly variant: MagicEquipmentVariant;
 };
 
-export type MagicTemplateVariantIssue =
+/** Why a variant id names no single magic template that applies. */
+export type MagicVariantIssue =
   | {
       readonly tag: "missing";
       readonly variantId: string;
-      readonly itemUnitId: UnitId;
     }
   | {
       readonly tag: "ambiguous";
       readonly variantId: string;
-      readonly itemUnitId: UnitId;
       readonly matchCount: number;
     }
   | {
       readonly tag: "notApplicable";
       readonly variantId: string;
-      readonly itemUnitId: UnitId;
       readonly templateUnitId: UnitId;
     };
+
+export type MagicTemplateVariantIssue = MagicVariantIssue & {
+  readonly itemUnitId: UnitId;
+};
 
 /**
  * Find the template variant a variant id names, and check that its template
@@ -166,15 +168,43 @@ export type MagicTemplateVariantIssue =
  * "Weapon, +1, +2, or +3" is "Weapon (Any Simple or Martial)", "Mithral
  * Armor" is "Armor (Any Medium or Heavy, Except Hide Armor)", "Shield, +1,
  * +2, or +3" is "Armor (Shield)". A template for ammunition applies to no
- * weapon.
+ * weapon; `resolveAmmunitionMagicTemplateVariant` finds its variants.
  */
 export function resolveMagicTemplateVariant(input: {
   readonly item: MagicTemplateBaseItemRecord;
   readonly variantId: string;
   readonly unitCatalog: UnitCatalog;
 }): Result.Result<MagicTemplateVariantResolution, MagicTemplateVariantIssue> {
-  const { item, variantId } = input;
-  const named = { variantId, itemUnitId: item.id };
+  return Result.mapError(
+    resolveMagicVariant(input, (template) =>
+      magicTemplateApplies(template, input.item),
+    ),
+    (issue) => ({ ...issue, itemUnitId: input.item.id }),
+  );
+}
+
+/**
+ * Find the ammunition template variant a variant id names. SRD 5.2.1
+ * magic-items.md: "Ammunition, +1, +2, or +3" is "Weapon (Any Ammunition)", so
+ * its template applies to every kind of ammunition and to no weapon.
+ */
+export function resolveAmmunitionMagicTemplateVariant(input: {
+  readonly variantId: string;
+  readonly unitCatalog: UnitCatalog;
+}): Result.Result<MagicTemplateVariantResolution, MagicVariantIssue> {
+  return resolveMagicVariant(
+    input,
+    (template) =>
+      template.kind === "weapon_template" &&
+      template.weaponApplicability.kind === "ammunition",
+  );
+}
+
+function resolveMagicVariant(
+  input: { readonly variantId: string; readonly unitCatalog: UnitCatalog },
+  applies: (template: MagicTemplateRecord) => boolean,
+): Result.Result<MagicTemplateVariantResolution, MagicVariantIssue> {
+  const { variantId } = input;
   const matches = input.unitCatalog
     .listUnits()
     .flatMap((unit): MagicTemplateVariantResolution[] =>
@@ -187,18 +217,18 @@ export function resolveMagicTemplateVariant(input: {
         : [],
     );
   const match = matches[0];
-  if (match === undefined) return Result.fail({ tag: "missing", ...named });
+  if (match === undefined) return Result.fail({ tag: "missing", variantId });
   if (matches.length > 1)
     return Result.fail({
       tag: "ambiguous",
-      ...named,
+      variantId,
       matchCount: matches.length,
     });
-  return magicTemplateApplies(match.template, item)
+  return applies(match.template)
     ? Result.succeed(match)
     : Result.fail({
         tag: "notApplicable",
-        ...named,
+        variantId,
         templateUnitId: match.template.id,
       });
 }
@@ -209,6 +239,14 @@ export function magicTemplateVariantIssueMessage(
   return issue.tag === "notApplicable"
     ? `Magic variant ${issue.variantId} of ${issue.templateUnitId} doesn't apply to ${issue.itemUnitId}.`
     : `Magic variant ${issue.variantId} on ${issue.itemUnitId} names no single magic template in the Unit catalog.`;
+}
+
+export function ammunitionMagicVariantIssueMessage(
+  issue: MagicVariantIssue,
+): string {
+  return issue.tag === "notApplicable"
+    ? `Magic variant ${issue.variantId} of ${issue.templateUnitId} doesn't apply to ammunition.`
+    : `Magic variant ${issue.variantId} on ammunition names no single magic template in the Unit catalog.`;
 }
 
 function magicTemplateApplies(

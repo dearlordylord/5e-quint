@@ -246,6 +246,7 @@
 {"profileId":"spell.invocation-failed-save-hit-point-maximum-decrease","obligationIds":["BATTLE.HIT_POINTS.MAXIMUM_DECREASE"]}
 {"profileId":"unit-feature.spell-slot-feature-use-exchange","obligationIds":["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"]}
 {"profileId":"magic-item.weapon-bonus-template","obligationIds":["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"]}
+{"profileId":"magic-item.ammunition-bonus-template","obligationIds":["BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE","BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"]}
 {"profileId":"magic-item.armor-class-bonus-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}
 {"profileId":"magic-item.armor-burden-relief-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}
 {"profileId":"magic-item.critical-hit-suppression-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}

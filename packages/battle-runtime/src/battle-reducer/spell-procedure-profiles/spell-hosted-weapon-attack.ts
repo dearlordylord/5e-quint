@@ -11,9 +11,10 @@ import { optionalProperty } from "../../optional-property.ts";
 import {
   ammunitionForAttackIsReady,
   spendAmmunitionForAcceptedAttack,
+  weaponAttackAmmunitionOptions,
 } from "../../battle-ammunition.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-hosted-weapon-attack
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-hosted-weapon-attack magic-item.ammunition-bonus-template
 import { DiceExprSchema } from "@dnd/surface/surface/schema";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS
 //
@@ -45,7 +46,11 @@ import type {
   SpellMechanics,
 } from "@dnd/surface/surface/types";
 import { Match } from "effect";
-import type { BoundCharacterWeaponAttackActionOption } from "../../battle-action-options.ts";
+import {
+  attackExecutionAmmunitionMagicBonus,
+  type BoundCharacterWeaponAttackActionOption,
+} from "../../battle-action-options.ts";
+import { WeaponMagicBonusSchema } from "../../character-weapon-execution-schema.ts";
 import {
   type AttackSpellDamageAddition,
   type BattleActDiscoveryCandidate,
@@ -913,7 +918,13 @@ function spellHostedWeaponAttacks(
             attack: origin.offHandAttack,
           },
         ]),
-  ].filter(({ attack }) => attack.weapon.costGp >= 0.01);
+  ]
+    .filter(({ attack }) => attack.weapon.costGp >= 0.01)
+    .flatMap(({ objectId, attack }) =>
+      weaponAttackAmmunitionOptions(attack, actor.ammunitionStocks).map(
+        (option) => ({ objectId, attack: option }),
+      ),
+    );
 }
 
 const byKind = Match.discriminator("kind");
@@ -926,7 +937,7 @@ function discoverSpellHostedWeaponAttackCastAct(
   const componentWeapon = spellHostedWeaponAttackForExecution(
     state,
     actorId,
-    invocation.componentWeaponObjectId,
+    invocation,
   );
   if (componentWeapon === undefined) {
     return [];
@@ -962,7 +973,7 @@ function resolveSpellHostedWeaponAttack(
   const componentWeapon = spellHostedWeaponAttackForExecution(
     input.input.state,
     input.actorId,
-    input.invocation.componentWeaponObjectId,
+    input.invocation,
   );
   if (componentWeapon === undefined) {
     return invalidResult(
@@ -1101,7 +1112,10 @@ function spellHostedWeaponAttack(
 function spellHostedWeaponAttackForExecution(
   state: BattleState,
   actorId: CombatantId,
-  componentWeaponObjectId: BattleObjectId,
+  {
+    componentWeaponObjectId,
+    ammunitionMagicBonus,
+  }: BattleExecutableSpellInvocation<SpellHostedWeaponAttackInvocation>,
 ):
   | {
       readonly objectId: BattleObjectId;
@@ -1114,7 +1128,9 @@ function spellHostedWeaponAttackForExecution(
   }
   return loadoutWeaponIsHeld(state, actorId, componentWeaponObjectId)
     ? spellHostedWeaponAttacks(state, actor).find(
-        ({ objectId }) => objectId === componentWeaponObjectId,
+        ({ objectId, attack }) =>
+          objectId === componentWeaponObjectId &&
+          attackExecutionAmmunitionMagicBonus(attack) === ammunitionMagicBonus,
       )
     : undefined;
 }
@@ -1152,6 +1168,7 @@ export const SpellHostedWeaponAttackInvocationSchema =
       spellRuleFacts: SpellRuleExecutionFactsSchema,
       actionCost: Schema.Literal("magicAction"),
       componentWeaponObjectId: BattleObjectId,
+      ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
       spellcastingAbilityModifier: AbilityModifier,
       attackBonus: AttackBonus,
       damageTypeChoices: Schema.Array(DamageTypeSchema),

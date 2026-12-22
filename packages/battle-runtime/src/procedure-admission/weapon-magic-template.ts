@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WEAPON_BONUS_TEMPLATE
-// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.weapon-bonus-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.weapon-bonus-template magic-item.ammunition-bonus-template
 import { Result, Schema } from "effect";
 
 import type { UnitMechanicsAdmissionIssueDraft } from "@dnd/surface/surface/mechanics-admission";
@@ -17,6 +17,11 @@ import {
 type WeaponMagicTemplateAdmissionIssue =
   UnitMechanicsAdmissionIssueDraft<UnitMechanicsPath>;
 
+type WeaponMagicTemplateAdmission = Result.Result<
+  CharacterWeaponMagic,
+  readonly [WeaponMagicTemplateAdmissionIssue]
+>;
+
 const WEAPON_MAGIC_TEMPLATE_VARIANT_PATH = unitMechanicsPath([
   { kind: "singleton", role: "recordMechanics" },
 ]);
@@ -32,12 +37,11 @@ const SourceItemFilterSchema = Schema.Struct({
 });
 
 /**
- * The one variant shape Battle runs: a nonattuned passive bonus to the attack
- * rolls and the damage rolls made with this weapon, the same number on both.
- * SRD 5.2.1 magic-items.md "Weapon, +1, +2, or +3": "You have a bonus to
- * attack rolls and damage rolls made with this magic weapon."
+ * The one mechanics shape Battle runs: a nonattuned passive bonus to the
+ * attack rolls and the damage rolls made with this item, the same number on
+ * both.
  */
-const WeaponBonusTemplateVariantMagicSchema = Schema.Struct({
+const BonusTemplateVariantMagicFields = {
   rarity: Schema.String,
   attunement: Schema.Struct({ requiresAttunement: Schema.Literal(false) }),
   mechanics: Schema.Struct({
@@ -56,11 +60,35 @@ const WeaponBonusTemplateVariantMagicSchema = Schema.Struct({
       }),
     ]),
   }),
+} as const;
+
+/**
+ * SRD 5.2.1 magic-items.md "Weapon, +1, +2, or +3": "You have a bonus to
+ * attack rolls and damage rolls made with this magic weapon."
+ */
+const WeaponBonusTemplateVariantMagicSchema = Schema.Struct({
+  ...BonusTemplateVariantMagicFields,
   destruction: Schema.Struct({ kind: Schema.Literal("none") }),
+});
+
+/**
+ * SRD 5.2.1 magic-items.md "Ammunition, +1, +2, or +3": "Once it hits a target,
+ * the ammunition is no longer magical." Battle expends the piece with the
+ * attack that fires it, hit or miss, so no later roll in the battle can use it.
+ */
+const AmmunitionBonusTemplateVariantMagicSchema = Schema.Struct({
+  ...BonusTemplateVariantMagicFields,
+  destruction: Schema.Struct({
+    kind: Schema.Literal("becomes_nonmagical_on_hit"),
+  }),
 });
 
 const decodeWeaponBonusTemplateVariantMagic = Schema.decodeUnknownResult(
   WeaponBonusTemplateVariantMagicSchema,
+  { onExcessProperty: "error" },
+);
+const decodeAmmunitionBonusTemplateVariantMagic = Schema.decodeUnknownResult(
+  AmmunitionBonusTemplateVariantMagicSchema,
   { onExcessProperty: "error" },
 );
 
@@ -71,21 +99,52 @@ const decodeWeaponBonusTemplateVariantMagic = Schema.decodeUnknownResult(
  */
 export function admitWeaponMagicTemplateVariant(
   resolution: MagicTemplateVariantResolution,
-): Result.Result<
-  CharacterWeaponMagic,
-  readonly [WeaponMagicTemplateAdmissionIssue]
-> {
-  const { template, variant } = resolution;
-  const magic = decodeWeaponBonusTemplateVariantMagic(variant.magic);
-  if (Result.isFailure(magic))
+): WeaponMagicTemplateAdmission {
+  return admitBonusTemplateVariant(
+    resolution,
+    "a weapon",
+    Result.map(
+      decodeWeaponBonusTemplateVariantMagic(resolution.variant.magic),
+      ({ mechanics }) => mechanics,
+    ),
+  );
+}
+
+/**
+ * Admit a magic ammunition template variant the catalog resolved. Only a +1,
+ * +2 or +3 bonus to attack and damage rolls runs in Battle; Ammunition of
+ * Slaying's save and extra damage are refused.
+ */
+export function admitAmmunitionMagicTemplateVariant(
+  resolution: MagicTemplateVariantResolution,
+): WeaponMagicTemplateAdmission {
+  return admitBonusTemplateVariant(
+    resolution,
+    "ammunition",
+    Result.map(
+      decodeAmmunitionBonusTemplateVariantMagic(resolution.variant.magic),
+      ({ mechanics }) => mechanics,
+    ),
+  );
+}
+
+function admitBonusTemplateVariant(
+  { template, variant }: MagicTemplateVariantResolution,
+  item: "a weapon" | "ammunition",
+  mechanics: Result.Result<
+    typeof BonusTemplateVariantMagicFields.mechanics.Type,
+    unknown
+  >,
+): WeaponMagicTemplateAdmission {
+  if (Result.isFailure(mechanics))
     return Result.fail([
       {
         reason: "unsupported_mechanics",
         mechanicsPath: WEAPON_MAGIC_TEMPLATE_VARIANT_PATH,
-        message: `Battle runs only a nonattuned +1, +2 or +3 bonus to a weapon's attack and damage rolls, not the mechanics of ${template.id} variant ${variant.id}.`,
+        message: `Battle runs only a nonattuned +1, +2 or +3 bonus to ${item}'s attack and damage rolls, not the mechanics of ${template.id} variant ${variant.id}.`,
       },
     ]);
-  const [attackRoll, damageRoll] = magic.success.mechanics.grants;
+  const [attackRoll, damageRoll] = mechanics.success.grants;
   if (attackRoll.delta.dice !== damageRoll.delta.dice)
     return Result.fail([
       {

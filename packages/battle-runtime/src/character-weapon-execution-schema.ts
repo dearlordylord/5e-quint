@@ -33,17 +33,21 @@ export const WeaponExecutionFactsSchema = Schema.Union([
 ]);
 
 export const WEAPON_MAGIC_BONUSES = [1, 2, 3] as const;
+export const WeaponMagicBonusSchema = Schema.Literals(WEAPON_MAGIC_BONUSES);
+export type WeaponMagicBonus = typeof WeaponMagicBonusSchema.Type;
 
 /**
- * The magic a weapon item carries: a +1, +2 or +3 template variant (SRD 5.2.1
- * magic-items.md "Weapon, +1, +2, or +3"). This is the item's magical
- * property; `weaponMagicBonusInEffect` decides what it adds to a roll.
+ * The magic a weapon item or a piece of ammunition carries: a +1, +2 or +3
+ * template variant (SRD 5.2.1 magic-items.md "Weapon, +1, +2, or +3" and
+ * "Ammunition, +1, +2, or +3"). This is the item's magical property;
+ * `weaponMagicBonusInEffect` and `ammunitionMagicBonusInEffect` decide what it
+ * adds to a roll.
  */
 export const CharacterWeaponMagicSchema = Schema.Struct({
   kind: Schema.Literal("bonusTemplate"),
   templateUnitId: UnitId,
   variantId: Schema.NonEmptyString,
-  bonus: Schema.Literals(WEAPON_MAGIC_BONUSES),
+  bonus: WeaponMagicBonusSchema,
 });
 export type CharacterWeaponMagic = typeof CharacterWeaponMagicSchema.Type;
 

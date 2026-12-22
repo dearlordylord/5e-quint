@@ -89,6 +89,7 @@ export {
 export type {
   AttackTargetConstraint,
   AvailableBattleAct,
+  BattleAmmunitionStock,
   BattleFill,
   BattleHole,
   BattleInputFrontier,

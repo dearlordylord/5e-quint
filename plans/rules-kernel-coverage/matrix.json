@@ -5265,15 +5265,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/ammunition-lifecycle.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-ammunition-bonus-template.test.ts"
         }
       ],
-      "profiles": [],
+      "profiles": ["magic-item.ammunition-bonus-template"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/ammunition-lifecycle.qnt"
       ],
-      "reason": "The QNT owner covers positive matching stock, a genuine free loading hand for a one-handed weapon, and operating hands holding the same Two-Handed weapon without foreign occupancy, while retaining the A64 unstated Stat Block boundary. Accepted attacks decrement exactly one piece and preserve unrelated kinds. The runtime contract covers one- and two-handed discovery, a public two-handed bow miss and exact stock spend, shield/grapple/other-weapon/spell-created-object conflicts, custody of the same weapon, ordinary and readied hit/miss continuations, per-combatant isolation, and snapshot/codec persistence; it does not claim model-based sequencing parity for every attack host.",
+      "reason": "The QNT owner covers positive matching stock, a genuine free loading hand for a one-handed weapon, and operating hands holding the same Two-Handed weapon without foreign occupancy, while retaining the A64 unstated Stat Block boundary. Each kind of ammunition with each magic bonus is its own stock; accepted attacks decrement exactly one piece of the stock they name and preserve the others. The runtime contract covers one- and two-handed discovery, a public two-handed bow miss and exact stock spend, shield/grapple/other-weapon/spell-created-object conflicts, custody of the same weapon, ordinary and readied hit/miss continuations, one attack option per stock, the last magic piece keeping its damage, Stat Block creatures refusing magic stock, per-combatant isolation, and snapshot/codec persistence; it does not claim model-based sequencing parity for every attack host.",
       "runtime": "battle",
       "runtimeOwners": [
+        "packages/battle-runtime/src/ammunition-stock.ts",
         "packages/battle-runtime/src/battle-ammunition.ts",
         "packages/battle-runtime/src/battle-init.ts",
         "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
@@ -5286,10 +5291,11 @@
         ".references/srd-5.2.1/equipment.md#Ammunition",
         ".references/srd-5.2.1/equipment.md#Two-Handed",
         ".references/srd-5.2.1/monsters.md#Ammunition and Ranged Attacks",
+        ".references/srd-5.2.1/magic-items.md#Ammunition, +1, +2, or +3",
         "UBIQUITOUS_LANGUAGE.md#Equipment",
         "UBIQUITOUS_LANGUAGE.md#Resource"
       ],
-      "title": "Battle ammunition attacks require positive matching stock and the hands needed to operate the attacking weapon, and expend one piece per accepted attack"
+      "title": "Battle ammunition attacks require positive stock of the kind and magic bonus they fire and the hands needed to operate the attacking weapon, and expend one piece per accepted attack"
     },
     {
       "id": "CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION",
@@ -8588,25 +8594,34 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-bonus-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-ammunition-bonus-template.test.ts"
         }
       ],
-      "profiles": ["magic-item.weapon-bonus-template"],
+      "profiles": [
+        "magic-item.ammunition-bonus-template",
+        "magic-item.weapon-bonus-template"
+      ],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
       ],
-      "reason": "The QNT owner models a weapon item's template bonus as a property of the item: the bonus in effect adds to the attack and damage rolls made with it, a nonmagical item adds nothing unless Magic Weapon is on it, and Magic Weapon refuses a magic weapon. Battle carries the admitted variant on the weapon item's attack facts, adds the bonus where it adds Magic Weapon's, and refuses Magic Weapon on that item.",
+      "reason": "The QNT owner models a weapon item's template bonus as a property of the item: the bonus in effect adds to the attack and damage rolls made with it, a nonmagical item adds nothing unless Magic Weapon is on it, Magic Weapon refuses a magic weapon, and a fired piece's bonus adds to the weapon's (ASSUMPTIONS A111). Battle carries the admitted variant on the weapon item's attack facts, adds the bonus where it adds Magic Weapon's, adds the fired stock's bonus beside it, and refuses Magic Weapon on that item.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
+        "packages/battle-runtime/src/battle-ammunition.ts",
         "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-enhancement.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/magic-items.md#Weapon, +1, +2, or +3",
+        ".references/srd-5.2.1/magic-items.md#Ammunition, +1, +2, or +3",
         ".references/srd-5.2.1/spells.md#Magic Weapon"
       ],
-      "title": "Weapon, +1, +2, or +3: a magic weapon item adds its template bonus to the attack and damage rolls made with it"
+      "title": "Weapon, +1, +2, or +3 and Ammunition, +1, +2, or +3: a magic weapon and a piece of magic ammunition each add their template bonus to the attack and damage rolls made with them"
     },
     {
       "id": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
@@ -12349,6 +12364,13 @@
       "profileId": "magic-item.weapon-bonus-template"
     },
     {
+      "obligationIds": [
+        "BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE",
+        "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"
+      ],
+      "profileId": "magic-item.ammunition-bonus-template"
+    },
+    {
       "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
       "profileId": "magic-item.armor-class-bonus-template"
     },
@@ -15611,13 +15633,13 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns matching-ammunition availability, free one-handed loading hands versus same-weapon two-handed operating hands and foreign occupancy, nonnegative stock, exact one-piece accepted-attack expenditure, and per-kind stock independence.",
+      "evidence": "Owns matching-ammunition availability, free one-handed loading hands versus same-weapon two-handed operating hands and foreign occupancy, nonnegative stock, exact one-piece accepted-attack expenditure, and the independence of each kind and magic bonus's stock.",
       "obligationIds": ["BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ammunition-lifecycle.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Focused run-block evidence for matching stock, free loading hand, same-weapon two-handed operation, foreign occupancy and unavailable grip rejection, exact decrement, and unrelated-stock preservation.",
+      "evidence": "Focused run-block evidence for matching stock, free loading hand, same-weapon two-handed operation, foreign occupancy and unavailable grip rejection, exact decrement, and preservation of stock of another kind or magic bonus.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ammunition-lifecycle-tests.qnt",
       "role": "proof-only"
@@ -16948,13 +16970,13 @@
       "role": "mbt-fixture"
     },
     {
-      "evidence": "Owns the bonus a weapon item's +1, +2 or +3 template adds to attack and damage rolls made with that item, and Magic Weapon's refusal of a magic weapon, independently of battle or authored identity.",
+      "evidence": "Owns the bonus a weapon item's +1, +2 or +3 template adds to attack and damage rolls made with that item, the fired ammunition's bonus beside it, and Magic Weapon's refusal of a magic weapon, independently of battle or authored identity.",
       "obligationIds": ["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Executable closed examples cover the +1 and +3 bonuses on attack and damage rolls, a nonmagical weapon adding nothing, and Magic Weapon targeting only a nonmagical weapon.",
+      "evidence": "Executable closed examples cover the +1 and +3 bonuses on attack and damage rolls, a nonmagical weapon adding nothing, a fired piece's bonus adding to the weapon's, and Magic Weapon targeting only a nonmagical weapon.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt",
       "role": "proof-only"
@@ -26624,6 +26646,7 @@
     "character-sheet.wall-of-stone-session-invocation",
     "character-sheet.weapon-mastery-class-level-reselection",
     "character-sheet.weapon-mastery-reselection",
+    "magic-item.ammunition-bonus-template",
     "magic-item.armor-burden-relief-template",
     "magic-item.armor-class-bonus-template",
     "magic-item.critical-hit-suppression-template",

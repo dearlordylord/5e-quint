@@ -59,6 +59,7 @@ import {
   battleAmmunitionStock,
   requiredAmmunitionKinds,
 } from "./battle-ammunition.ts";
+import type { BattleAmmunitionStock } from "./battle-state-execution.ts";
 import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
 import { statBlockAttackDamageSelectionUsesOnlyComponentNotation } from "./stat-block-attack-damage-selection.ts";
 import {
@@ -129,6 +130,8 @@ export function characterCreature(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["d20Statistics"];
+  /** Defaults to 20 nonmagical pieces of each kind the weapons fire. */
+  readonly ammunitionStocks?: readonly BattleAmmunitionStock[];
   readonly weaponProficiencies?: readonly WeaponProficiency[];
   readonly weaponMasteries?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
@@ -214,9 +217,11 @@ export function characterCreature(input: {
     initiative: initiativeScore(input.initiative),
     creatureInit: {
       kind: "character",
-      ammunitionStocks: [...ammunitionKinds].map((ammunition) =>
-        battleAmmunitionStock(ammunition, 20),
-      ),
+      ammunitionStocks:
+        input.ammunitionStocks ??
+        [...ammunitionKinds].map((ammunition) =>
+          battleAmmunitionStock(ammunition, 20),
+        ),
       characterId: characterId(`${input.combatantId}-character`),
       ...(input.heroicInspiration === undefined
         ? {}

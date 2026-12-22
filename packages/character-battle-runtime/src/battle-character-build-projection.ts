@@ -38,7 +38,10 @@ import {
   admitWeaponDefinition,
   type AdmittedWeaponDefinition,
 } from "@dnd/battle-runtime/weapon-definition-admission";
-import { admitWeaponMagicTemplateVariant } from "@dnd/battle-runtime/weapon-magic-template-admission";
+import {
+  admitAmmunitionMagicTemplateVariant,
+  admitWeaponMagicTemplateVariant,
+} from "@dnd/battle-runtime/weapon-magic-template-admission";
 import type { CharacterBuildProficiencies } from "@dnd/character-creation-runtime";
 
 import {
@@ -110,8 +113,10 @@ import { spellHasTopLevelRitualTag } from "@dnd/surface/surface/types";
 import {
   allCantripsFromAnyClassSpellList,
   allLeveledSpellsFromAnyClassSpellList,
+  ammunitionMagicVariantIssueMessage,
   classSpellListForSpellcastingClassRecord,
   magicTemplateVariantIssueMessage,
+  resolveAmmunitionMagicTemplateVariant,
   resolveMagicTemplateVariant,
   spellcastingClassRecordForClassName,
 } from "@dnd/surface/surface/unit-catalog-core";
@@ -1306,6 +1311,30 @@ function characterWeaponMagicForBattle(input: {
         ),
       )
     : Result.succeed(admitted.success);
+}
+
+/** The magic template variant a stock of ammunition carries, admitted for Battle. */
+export function ammunitionMagicForBattle(
+  variantId: string | undefined,
+  unitCatalog: UnitCatalog,
+): Result.Result<CharacterWeaponMagic | undefined, BattleCreatureInitIssue> {
+  if (variantId === undefined) return Result.succeed(undefined);
+  const resolved = resolveAmmunitionMagicTemplateVariant({
+    variantId,
+    unitCatalog,
+  });
+  if (Result.isFailure(resolved))
+    return battleCreatureInitIssue(
+      ammunitionMagicVariantIssueMessage(resolved.failure),
+    );
+  const { template } = resolved.success;
+  return Result.match(admitAmmunitionMagicTemplateVariant(resolved.success), {
+    onFailure: (issues) =>
+      battleCreatureInitIssueFromLeaves(
+        battleWeaponDefinitionAdmissionIssues(template.id, issues),
+      ),
+    onSuccess: (magic) => Result.succeed(magic),
+  });
 }
 
 type CharacterEquippedWeaponBattleBlocker = {

@@ -37424,6 +37424,168 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Weapon, +1, +2, or +3\n\n_Weapon (Any Simple or Martial), Uncommon (+1), Rare (+2), or Very Rare (+3)_\n\nYou have a bonus to attack rolls and damage rolls made with this magic weapon. The bonus is determined by the weapon's rarity."
           },
           {
+            "id": "magic_item_ammunition_1_2_or_3",
+            "name": "Ammunition, +1, +2, or +3",
+            "kind": "weapon_template",
+            "template": "ammunition_magic",
+            "ammunitionQuantity": {
+              "kind": "typically_found_or_sold",
+              "counts": [
+                10,
+                20
+              ],
+              "valueEquivalence": {
+                "count": 10,
+                "item": "potion_of_same_rarity"
+              }
+            },
+            "weaponApplicability": {
+              "kind": "ammunition"
+            },
+            "variants": [
+              {
+                "id": "magic_item_ammunition_plus_1",
+                "name": "Ammunition, +1",
+                "magic": {
+                  "rarity": "uncommon",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 1,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 1,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "becomes_nonmagical_on_hit"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_ammunition_plus_2",
+                "name": "Ammunition, +2",
+                "magic": {
+                  "rarity": "rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 2,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 2,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "becomes_nonmagical_on_hit"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_ammunition_plus_3",
+                "name": "Ammunition, +3",
+                "magic": {
+                  "rarity": "very_rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 3,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 3,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "becomes_nonmagical_on_hit"
+                  }
+                }
+              }
+            ],
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Ammunition, +1, +2, or +3"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Ammunition, +1, +2, or +3\n\n_Weapon (Any Ammunition), Uncommon (+1), Rare (+2), or Very Rare (+3)_\n\nYou have a bonus to attack rolls and damage rolls made with this piece of magic ammunition. The bonus is determined by the rarity of the ammunition. Once it hits a target, the ammunition is no longer magical.\n\nThis ammunition is typically found or sold in quantities of ten or twenty pieces. Ten pieces of this ammunition are equivalent in value to a potion of the same rarity."
+          },
+          {
             "id": "magic_item_armor_1_2_or_3",
             "name": "Armor, +1, +2, or +3",
             "kind": "armor_template",

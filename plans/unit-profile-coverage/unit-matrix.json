@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 442,
-      "percent": "76.6%"
+      "numerator": 443,
+      "percent": "76.8%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 529,
-      "percent": "79.5%"
+      "numerator": 530,
+      "percent": "79.7%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 530
+      "value": 531
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 279,
+      "denominator": 280,
       "numerator": 261,
-      "percent": "93.5%"
+      "percent": "93.2%"
     },
     "profileClassificationCoverage": {
-      "denominator": 530,
-      "numerator": 530,
+      "denominator": 531,
+      "numerator": 531,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 207,
-      "numerator": 202,
+      "denominator": 208,
+      "numerator": 203,
       "percent": "97.6%"
     },
     "qntProofCoverage": {
-      "denominator": 207,
-      "numerator": 196,
+      "denominator": 208,
+      "numerator": 197,
       "percent": "94.7%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 253,
-      "numerator": 228,
-      "percent": "90.1%"
+      "denominator": 254,
+      "numerator": 229,
+      "percent": "90.2%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 253,
-      "numerator": 251,
+      "denominator": 254,
+      "numerator": 252,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 265,
-      "numerator": 218,
+      "denominator": 266,
+      "numerator": 219,
       "percent": "82.3%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 207,
-      "numerator": 202,
+      "denominator": 208,
+      "numerator": 203,
       "percent": "97.6%"
     },
     "runtimeParityCoverage": {
-      "denominator": 207,
-      "numerator": 202,
+      "denominator": 208,
+      "numerator": 203,
       "percent": "97.6%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 236,
+      "denominator": 237,
       "numerator": 212,
-      "percent": "89.8%"
+      "percent": "89.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 443,
-      "numerator": 279,
-      "percent": "63%"
+      "denominator": 444,
+      "numerator": 280,
+      "percent": "63.1%"
     }
   },
   "profiles": [
@@ -9546,6 +9546,38 @@
       ]
     },
     {
+      "id": "magic-item.ammunition-bonus-template",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
+        "packages/battle-runtime/src/battle-ammunition.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-hosted-weapon-attack.ts"
+      ],
+      "sourceBoundary": "A character carries one stock per kind of ammunition and magic bonus, and names the Ammunition, +1, +2, or +3 variant when the battle starts. Battle offers a weapon's attack once per stock, adds the fired piece's bonus to the attack and damage rolls beside the weapon's own, and expends the piece, hit or miss. Recovering spent ammunition after a fight, magic ammunition on Stat Block creatures and suppression by Antimagic Field are not modelled.",
+      "taskRefs": [
+        "GH648-AMMUNITION-BONUS-TEMPLATE"
+      ],
+      "title": "A +1, +2 or +3 piece of ammunition adds its bonus to the attack roll and damage roll of the shot that fires it",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-ammunition-bonus-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/ammunition-bonus-template-sdk.test.ts"
+        }
+      ]
+    },
+    {
       "id": "magic-item.armor-class-bonus-template",
       "profileKind": "persistent-effect",
       "qntOwners": [
@@ -9654,13 +9686,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 253,
-        "numerator": 228,
-        "percent": "90.1%"
+        "denominator": 254,
+        "numerator": 229,
+        "percent": "90.2%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 253,
-        "numerator": 251,
+        "denominator": 254,
+        "numerator": 252,
         "percent": "99.2%"
       }
     },
@@ -14023,10 +14055,32 @@
             "obligationId": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
             "runtime": "battle",
             "status": "covered",
-            "title": "Weapon, +1, +2, or +3: a magic weapon item adds its template bonus to the attack and damage rolls made with it"
+            "title": "Weapon, +1, +2, or +3 and Ammunition, +1, +2, or +3: a magic weapon and a piece of magic ammunition each add their template bonus to the attack and damage rolls made with them"
           }
         ],
         "profileId": "magic-item.weapon-bonus-template",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle ammunition attacks require positive stock of the kind and magic bonus they fire and the hands needed to operate the attacking weapon, and expend one piece per accepted attack"
+          },
+          {
+            "obligationId": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Weapon, +1, +2, or +3 and Ammunition, +1, +2, or +3: a magic weapon and a piece of magic ammunition each add their template bonus to the attack and damage rolls made with them"
+          }
+        ],
+        "profileId": "magic-item.ammunition-bonus-template",
         "profileKind": "persistent-effect",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
@@ -14088,8 +14142,8 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 265,
-          "numerator": 218,
+          "denominator": 266,
+          "numerator": 219,
           "percent": "82.3%"
         }
       },
@@ -17882,6 +17936,34 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle ammunition attacks require positive stock of the kind and magic bonus they fire and the hands needed to operate the attacking weapon, and expend one piece per accepted attack"
+                },
+                {
+                  "obligationId": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Weapon, +1, +2, or +3 and Ammunition, +1, +2, or +3: a magic weapon and a piece of magic ammunition each add their template bonus to the attack and damage rolls made with them"
+                }
+              ],
+              "profileId": "magic-item.ammunition-bonus-template",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_ammunition_1_2_or_3"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
                   "runtime": "battle",
                   "status": "covered",
@@ -17951,7 +18033,7 @@
                   "obligationId": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Weapon, +1, +2, or +3: a magic weapon item adds its template bonus to the attack and damage rolls made with it"
+                  "title": "Weapon, +1, +2, or +3 and Ammunition, +1, +2, or +3: a magic weapon and a piece of magic ammunition each add their template bonus to the attack and damage rolls made with them"
                 }
               ],
               "profileId": "magic-item.weapon-bonus-template",
@@ -21617,7 +21699,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 27,
+    "rowCount": 28,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -22068,6 +22150,23 @@
           "tag": "supported-profile"
         },
         "unitId": "harm"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "weapon_template",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_ammunition_1_2_or_3.json",
+        "support": {
+          "profileIds": [
+            "magic-item.ammunition-bonus-template"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_ammunition_1_2_or_3"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -27532,6 +27631,22 @@
         "magic-item.weapon-bonus-template"
       ],
       "taskId": "GH648-WEAPON-BONUS-TEMPLATE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Weapon bonus template rule-core examples cover a fired piece's bonus with a nonmagical weapon, a +3 weapon and a weapon under Magic Weapon; the ammunition lifecycle examples cover a stock per kind and bonus.",
+      "profileIds": [
+        "magic-item.ammunition-bonus-template"
+      ],
+      "taskId": "GH648-AMMUNITION-BONUS-TEMPLATE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover one attack per stock, the bonus on attack and damage rolls, stacking with a +N weapon and Magic Weapon, spending the named stock on a hit and a miss, a readied shot with the last piece, True Strike with each stock, and the published record reaching Battle through a character's carried ammunition.",
+      "profileIds": [
+        "magic-item.ammunition-bonus-template"
+      ],
+      "taskId": "GH648-AMMUNITION-BONUS-TEMPLATE"
     },
     {
       "claimKind": "qnt-proof",
@@ -62345,6 +62460,62 @@
       },
       "claim": {
         "profileIds": [
+          "magic-item.ammunition-bonus-template"
+        ],
+        "supportedMechanics": [
+          "A character's stock of any kind of ammunition names an Ammunition, +1, +2, or +3 variant; a shot that fires a piece of it adds the bonus to its attack roll and damage roll and expends the piece."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "weapon_template",
+      "profiles": [
+        {
+          "id": "magic-item.ammunition-bonus-template",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
+            "packages/battle-runtime/src/battle-ammunition.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-hosted-weapon-attack.ts"
+          ],
+          "sourceBoundary": "A character carries one stock per kind of ammunition and magic bonus, and names the Ammunition, +1, +2, or +3 variant when the battle starts. Battle offers a weapon's attack once per stock, adds the fired piece's bonus to the attack and damage rolls beside the weapon's own, and expends the piece, hit or miss. Recovering spent ammunition after a fight, magic ammunition on Stat Block creatures and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-AMMUNITION-BONUS-TEMPLATE"
+          ],
+          "title": "A +1, +2 or +3 piece of ammunition adds its bonus to the attack roll and damage roll of the shot that fires it",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-ammunition-bonus-template.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/ammunition-bonus-template-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_ammunition_1_2_or_3.json",
+      "unitId": "magic_item_ammunition_1_2_or_3"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
           "magic-item.armor-class-bonus-template"
         ],
         "supportedMechanics": [
@@ -64015,24 +64186,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/incendiary_cloud.json",
       "unitId": "incendiary_cloud"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "weapon_template",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_ammunition_1_2_or_3.json",
-      "unitId": "magic_item_ammunition_1_2_or_3"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

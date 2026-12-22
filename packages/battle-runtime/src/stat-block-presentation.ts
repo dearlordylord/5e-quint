@@ -4,6 +4,7 @@ import type {
   SupportedAttackActionOption,
 } from "./battle-action-options.ts";
 import { UNARMED_STRIKE_NAME } from "./battle-action-options.ts";
+import { ammunitionRequirementForAttack } from "./battle-ammunition.ts";
 import type {
   AttackPresentationJoinIssue,
   BattleState,
@@ -545,7 +546,18 @@ function characterWeaponPresentationSuffixes(
   return [
     ...abilitySuffix,
     ...characterWeaponDamageTypeSuffix(attack, baseAttack, source),
+    ...magicAmmunitionSuffix(attack),
   ];
+}
+
+/** An attack firing magic ammunition names the piece: "Longbow (+1 arrow)". */
+function magicAmmunitionSuffix(
+  attack: CharacterWeaponAttackActionOption,
+): readonly string[] {
+  const ammunition = ammunitionRequirementForAttack(attack);
+  return attack.ammunitionMagic === undefined || ammunition === null
+    ? []
+    : [`+${attack.ammunitionMagic.bonus} ${ammunition.replaceAll("_", " ")}`];
 }
 
 function characterWeaponDamageTypeSuffix(

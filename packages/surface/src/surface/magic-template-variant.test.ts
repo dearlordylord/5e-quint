@@ -19,7 +19,9 @@ import longswordInput from "../../content/weapon_longsword.json";
 import { decodeUnitRecordSync } from "./schema.ts";
 import type { UnitRecord } from "./types.ts";
 import {
+  ammunitionMagicVariantIssueMessage,
   magicTemplateVariantIssueMessage,
+  resolveAmmunitionMagicTemplateVariant,
   resolveMagicTemplateVariant,
   type UnitCatalog,
 } from "./unit-catalog-core.ts";
@@ -195,6 +197,38 @@ describe("resolveMagicTemplateVariant", () => {
     );
     expect(messageFor(shield, "magic_item_shield_plus_9")).toBe(
       "Magic variant magic_item_shield_plus_9 on equipment_shield names no single magic template in the Unit catalog.",
+    );
+  });
+});
+
+describe("resolveAmmunitionMagicTemplateVariant", () => {
+  test("finds the +3 variant of Ammunition, +1, +2, or +3", () => {
+    const resolved = resolveAmmunitionMagicTemplateVariant({
+      variantId: "magic_item_ammunition_plus_3",
+      unitCatalog,
+    });
+    assert(Result.isSuccess(resolved));
+    expect(resolved.success.template.id).toBe("magic_item_ammunition_1_2_or_3");
+    expect(resolved.success.variant.id).toBe("magic_item_ammunition_plus_3");
+  });
+
+  test("says why a variant is refused", () => {
+    const messageFor = (variantId: string) => {
+      const resolved = resolveAmmunitionMagicTemplateVariant({
+        variantId,
+        unitCatalog,
+      });
+      assert(Result.isFailure(resolved));
+      return ammunitionMagicVariantIssueMessage(resolved.failure);
+    };
+    expect(messageFor("magic_item_weapon_plus_1")).toBe(
+      "Magic variant magic_item_weapon_plus_1 of magic_item_weapon_1_2_or_3 doesn't apply to ammunition.",
+    );
+    expect(messageFor("magic_item_shield_plus_1")).toBe(
+      "Magic variant magic_item_shield_plus_1 of magic_item_shield_1_2_or_3 doesn't apply to ammunition.",
+    );
+    expect(messageFor("magic_item_ammunition_plus_9")).toBe(
+      "Magic variant magic_item_ammunition_plus_9 on ammunition names no single magic template in the Unit catalog.",
     );
   });
 });

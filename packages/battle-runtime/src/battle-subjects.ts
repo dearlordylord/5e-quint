@@ -70,6 +70,7 @@ import {
   attackExecutionSelectionKey,
   WEAPON_ATTACK_DELIVERIES,
 } from "./battle-action-options.ts";
+import { WeaponMagicBonusSchema } from "./character-weapon-execution-schema.ts";
 import {
   StatBlockAttackDamageSelection,
   statBlockAttackDamageSelectionKey,
@@ -742,6 +743,7 @@ export const CharacterAttackExecutionSelectionSchema = Schema.Struct({
   attackAbility: BattleAttackExecutionAbilitySchema,
   attackDamageType: DamageTypeSchema,
   weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
+  ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
   attackName: Schema.optionalKey(Schema.Never),
   statBlockDamageSelection: Schema.optionalKey(Schema.Never),
 });
@@ -1071,6 +1073,7 @@ export const BattleSubjectSchema = Schema.Union([
     attackAbility: BattleAttackExecutionAbilitySchema,
     attackDamageType: DamageTypeSchema,
     weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
+    ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
     attackName: Schema.optionalKey(Schema.Never),
     statBlockSection: Schema.optionalKey(Schema.Never),
     statBlockDamageSelection: Schema.optionalKey(Schema.Never),
