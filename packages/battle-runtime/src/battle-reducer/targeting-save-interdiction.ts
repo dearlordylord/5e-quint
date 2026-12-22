@@ -36,6 +36,11 @@ type TargetingSaveInterdictionCheckCommon =
   | { readonly tag: "saveSucceeded" }
   | { readonly tag: "lost" };
 
+type TargetingSaveInterdictionOutcomeFill = Extract<
+  BattleFill,
+  { readonly kind: "targetingSaveInterdictionOutcome" }
+>;
+
 type AttackRollTargetingSaveInterdictionCheck =
   | TargetingSaveInterdictionCheckCommon
   | {
@@ -47,6 +52,7 @@ type AttackRollTargetingSaveInterdictionCheck =
     }
   | {
       readonly tag: "newTarget";
+      readonly outcomeFill: TargetingSaveInterdictionOutcomeFill;
       readonly targetId: CombatantId;
       readonly spatialFacts: Extract<
         Exclude<
@@ -77,7 +83,10 @@ type AttackRollInterdictionNewTargetOutcome = Extract<
 
 export function targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement(input: {
   readonly fill: Extract<BattleFill, { readonly kind: "targetChoice" }>;
-  readonly replacement: AttackRollInterdictionReplacementTarget;
+  readonly replacement: Omit<
+    AttackRollInterdictionReplacementTarget,
+    "outcomeFill"
+  >;
 }): Extract<BattleFill, { readonly kind: "targetChoice" }> {
   const replacementFill = {
     ...input.fill,
@@ -100,6 +109,55 @@ export function targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement(
       };
 }
 
+/**
+ * The answers to a spell or attack once a ward moved one of its targets. Only
+ * the outcome that moved it is done with: another part of the spell can have
+ * its own, against the same creature or another.
+ */
+export function fillsWithMovedTarget<Moved extends BattleFill>(input: {
+  readonly fills: readonly BattleFill[];
+  readonly outcomeFill: TargetingSaveInterdictionOutcomeFill;
+  readonly originalFill: Moved;
+  readonly movedFill: Moved;
+}): readonly BattleFill[] {
+  return input.fills
+    .filter((fill) => fill !== input.outcomeFill)
+    .map((fill) => (fill === input.originalFill ? input.movedFill : fill));
+}
+
+/**
+ * Whether a submitted target answer is the one a ward moved to the recorded
+ * answer. An interrupted procedure records its answers with the target moved,
+ * and the original arrives again with the outcome that moved it.
+ */
+export function targetFillMovedByWard(
+  recorded: BattleFill,
+  submitted: BattleFill,
+  submittedFills: readonly BattleFill[],
+): boolean {
+  if (
+    recorded.kind !== submitted.kind ||
+    recorded.holeId !== submitted.holeId
+  ) {
+    return false;
+  }
+  const recordedTargetIds = targetIdsAWardCanMove(recorded);
+  return submittedFills.some(
+    (fill) =>
+      fill.kind === "targetingSaveInterdictionOutcome" &&
+      !fill.value.saveSucceeded &&
+      fill.value.outcome.kind === "newTarget" &&
+      recordedTargetIds.includes(fill.value.outcome.targetId),
+  );
+}
+
+function targetIdsAWardCanMove(fill: BattleFill): readonly CombatantId[] {
+  if (fill.kind === "targetChoice") return [fill.value];
+  return fill.kind === "spellTargetAllocation"
+    ? fill.value.allocations.map(({ targetId }) => targetId)
+    : [];
+}
+
 type NonAttackTargetingSaveInterdictionCheck =
   | TargetingSaveInterdictionCheckCommon
   | {
@@ -111,6 +169,7 @@ type NonAttackTargetingSaveInterdictionCheck =
     }
   | {
       readonly tag: "newTarget";
+      readonly outcomeFill: TargetingSaveInterdictionOutcomeFill;
       readonly targetId: CombatantId;
       readonly spatialFacts: Extract<
         Exclude<
@@ -182,12 +241,7 @@ export function targetingSaveInterdictionCheck(
     effect,
   });
   const matchingFills = input.fills.filter(
-    (
-      fill,
-    ): fill is Extract<
-      BattleFill,
-      { readonly kind: "targetingSaveInterdictionOutcome" }
-    > =>
+    (fill): fill is TargetingSaveInterdictionOutcomeFill =>
       fill.kind === "targetingSaveInterdictionOutcome" &&
       fill.holeId === hole.holeId,
   );
@@ -204,7 +258,7 @@ export function targetingSaveInterdictionCheck(
     };
   }
   /* v8 ignore stop -- @preserve */
-  return targetingSaveInterdictionOutcomeCheck(input, matchingFills[0]!.value);
+  return targetingSaveInterdictionOutcomeCheck(input, matchingFills[0]!);
 }
 
 function activeTargetingSaveInterdictionEffect(
@@ -225,13 +279,11 @@ function targetingSaveInterdictionOutcomeCheck(
   input: TargetingSaveInterdictionInput & {
     readonly replacementTargetKind: "attackRoll" | "nonAttack";
   },
-  value: Extract<
-    BattleFill,
-    { readonly kind: "targetingSaveInterdictionOutcome" }
-  >["value"],
+  outcomeFill: TargetingSaveInterdictionOutcomeFill,
 ):
   | AttackRollTargetingSaveInterdictionCheck
   | NonAttackTargetingSaveInterdictionCheck {
+  const { value } = outcomeFill;
   if (value.saveSucceeded) {
     return { tag: "saveSucceeded" };
   }
@@ -268,15 +320,21 @@ function targetingSaveInterdictionOutcomeCheck(
   if (value.outcome.replacementTargetKind === "nonAttack") {
     return {
       tag: "newTarget",
+      outcomeFill,
       targetId: value.outcome.targetId,
       spatialFacts: value.outcome.spatialFacts,
     };
   }
-  return attackRollTargetingSaveInterdictionOutcomeCheck(input, value.outcome);
+  return attackRollTargetingSaveInterdictionOutcomeCheck(
+    input,
+    outcomeFill,
+    value.outcome,
+  );
 }
 
 function attackRollTargetingSaveInterdictionOutcomeCheck(
   input: TargetingSaveInterdictionInput,
+  outcomeFill: TargetingSaveInterdictionOutcomeFill,
   outcome: AttackRollInterdictionNewTargetOutcome,
 ): AttackRollTargetingSaveInterdictionCheck {
   const relationshipFacts = parseAttackRollRelationshipFacts(
@@ -300,6 +358,7 @@ function attackRollTargetingSaveInterdictionOutcomeCheck(
   /* v8 ignore stop -- @preserve */
   return {
     tag: "newTarget",
+    outcomeFill,
     targetId: outcome.targetId,
     spatialFacts: outcome.spatialFacts,
     relationshipFacts,

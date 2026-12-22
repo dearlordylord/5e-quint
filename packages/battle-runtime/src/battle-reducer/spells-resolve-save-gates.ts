@@ -76,7 +76,10 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import { targetingSaveInterdictionCheck } from "./targeting-save-interdiction.ts";
+import {
+  fillsWithMovedTarget,
+  targetingSaveInterdictionCheck,
+} from "./targeting-save-interdiction.ts";
 import {
   spellCastInterruptFrame,
   spellCastMetamagicApplicationsInput,
@@ -1358,17 +1361,16 @@ export function resolveSaveGateDamageSpellAct(input: {
         );
       }
       /* v8 ignore stop -- @preserve */
-      const rewrittenFills = input.input.fills
-        .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-        .map((fill) =>
-          fill === originalTargetFill
-            ? {
-                ...fill,
-                value: replacementTarget.combatantId,
-                spatialFacts: interdictionCheck.spatialFacts,
-              }
-            : fill,
-        );
+      const rewrittenFills = fillsWithMovedTarget({
+        fills: input.input.fills,
+        outcomeFill: interdictionCheck.outcomeFill,
+        originalFill: originalTargetFill,
+        movedFill: {
+          ...originalTargetFill,
+          value: replacementTarget.combatantId,
+          spatialFacts: interdictionCheck.spatialFacts,
+        },
+      });
       const rewrittenFillSet = spellFillSet(
         rewrittenFills,
         input.invocation,

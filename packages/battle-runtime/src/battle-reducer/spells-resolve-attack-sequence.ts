@@ -74,6 +74,7 @@ import {
 } from "./attack-hit-uses.ts";
 import {
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import {
@@ -788,12 +789,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         replacement: interdictionCheck,
       });
 
-    const fills = input.input.fills
-      .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-      .map(
-        (fill): BattleFill =>
-          fill === originalTargetFill ? replacementTargetFill : fill,
-      );
+    const fills = fillsWithMovedTarget({
+      fills: input.input.fills,
+      outcomeFill: interdictionCheck.outcomeFill,
+      originalFill: originalTargetFill,
+      movedFill: replacementTargetFill,
+    });
     const fillSet = spellFillSet(
       fills,
       input.invocation,

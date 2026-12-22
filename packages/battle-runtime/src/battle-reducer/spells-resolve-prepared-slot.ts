@@ -61,6 +61,7 @@ import { invalidResult } from "./result-helpers.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
+  fillsWithMovedTarget,
   battleStateAfterTargetActionEarlyEndForActor,
   targetingSaveInterdictionCheck,
 } from "./targeting-save-interdiction.ts";
@@ -274,18 +275,16 @@ export function resolvePreparedSlotSpellAct(input: {
       ),
       ...replacementFacts,
     ];
-    const fills = input.input.fills
-      .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-      .map(
-        (fill): BattleFill =>
-          fill === originalAllocationFill
-            ? {
-                ...fill,
-                value: { allocations },
-                spatialFacts,
-              }
-            : fill,
-      );
+    const fills = fillsWithMovedTarget({
+      fills: input.input.fills,
+      outcomeFill: interdictionCheck.outcomeFill,
+      originalFill: originalAllocationFill,
+      movedFill: {
+        ...originalAllocationFill,
+        value: { allocations },
+        spatialFacts,
+      },
+    });
     const fillSet = spellFillSet(
       fills,
       input.invocation,

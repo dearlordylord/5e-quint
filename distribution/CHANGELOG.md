@@ -46,6 +46,14 @@
   where the damage before it is already dealt. A leap's window saved before this
   change carries no progress, so it still resumes from the first attack.
 
+- An attack or spell that Sanctuary moves to a new target goes on after a
+  Reaction. After a Reaction window, even a declined one, the next answer was
+  refused because the target "was filled twice", for weapon attacks, spell
+  attacks, Magic Missile and spells with a saving throw. Sanctuary can also move
+  more than one of a spell's attacks, or move one to a creature that has a ward
+  of its own: the outcome of one targeting save no longer erases the others, so
+  the same save isn't asked for without end.
+
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll
   hole, on the attack made as it is cast and on each later turn's attack,

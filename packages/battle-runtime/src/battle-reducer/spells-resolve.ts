@@ -350,6 +350,7 @@ import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spe
 import {
   battleStateAfterTargetActionEarlyEndForActor,
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import {
@@ -2862,15 +2863,12 @@ function resolveSpellActInternal(
       return resolveSpellActInternal(
         {
           ...input,
-          fills: [
-            ...input.fills
-              .filter(
-                (fill) => fill.kind !== "targetingSaveInterdictionOutcome",
-              )
-              .map((fill) =>
-                fill === originalTargetFill ? replacementTargetFill : fill,
-              ),
-          ],
+          fills: fillsWithMovedTarget({
+            fills: input.fills,
+            outcomeFill: interdictionCheck.outcomeFill,
+            originalFill: originalTargetFill,
+            movedFill: replacementTargetFill,
+          }),
         },
         executionRegistry,
         options,

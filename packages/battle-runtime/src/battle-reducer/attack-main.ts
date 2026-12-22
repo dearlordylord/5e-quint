@@ -270,6 +270,7 @@ import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.t
 import {
   battleStateAfterTargetActionEarlyEndForActor,
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
@@ -2329,13 +2330,12 @@ function resolveSelectedAttackBeforeDamage<
     return resolveSelectedAttackProcedure(
       {
         ...input,
-        fills: [
-          ...input.fills
-            .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-            .map((fill) =>
-              fill === originalTargetFill ? replacementTargetFill : fill,
-            ),
-        ],
+        fills: fillsWithMovedTarget({
+          fills: input.fills,
+          outcomeFill: interdictionCheck.outcomeFill,
+          originalFill: originalTargetFill,
+          movedFill: replacementTargetFill,
+        }),
       },
       attack,
       spendSelectedAttackProcedure,
