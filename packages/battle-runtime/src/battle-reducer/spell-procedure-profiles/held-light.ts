@@ -207,6 +207,13 @@ function heldLightRepresentation(
 ): mechanics is HeldLightMechanics {
   if (mechanics.family !== "ongoing_effect") return false;
   const occurrences = spellOngoingOperationOccurrences(mechanics);
+  // Light around a caster that deals damage back is no light held in a hand.
+  if (
+    occurrences.some(
+      ({ operation }) => operation.effect.kind === "retaliatory_damage",
+    )
+  )
+    return false;
   const hasLightOperation = occurrences.some((occurrence) =>
     heldLightLightOperation(occurrence),
   );
