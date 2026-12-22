@@ -497,6 +497,7 @@ function snapshotBattleProcedureResolution(
   }
   if (result.tag === "resolved") return completeBattleResolution(result);
   return resultWithCommittedState(
+    inputState,
     { ...result, snapshot: snapshotBattleFromState(result.state) },
     normalizeBattleGrapples,
   );
