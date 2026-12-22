@@ -8,7 +8,7 @@ in  { challengeRating = 5
         { abilityScores = { str = 20, dex = 8, con = 20, int = 5, wis = 10, cha = 5 }
         , ac = { value = { kind = "literal", value = 17 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The elemental makes two attacks, using Slam or Rock Launch in any combination.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +2 } }, rest = [] : List T.DispatchChoice } } }
             , T.executable
                 { procedureOrdinal = 2
                 , procedure = T.meleeAttack

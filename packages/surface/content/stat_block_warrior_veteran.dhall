@@ -1,4 +1,5 @@
-{ challengeRating = 3
+let T = ./_stat_block_types.dhall
+in  { challengeRating = 3
 , id = "stat_block_warrior_veteran"
 , kind = "statBlock"
 , name = "Warrior Veteran"
@@ -9,90 +10,9 @@
     { cha = 10, con = 14, dex = 13, int = 10, str = 16, wis = 11 }
   , ac.value = { kind = "literal", value = 17 }
   , actions =
-    [ { description = Some
-          "The warrior makes two Greatsword or Heavy Crossbow attacks."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { ammunition : Optional Text
-            , attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural, dieSize : Natural, flat : Natural }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , rangeFeet : Optional { long : Natural, normal : Natural }
-            , reachFeet : Optional Natural
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { ammunition = None Text
-        , attackAbility = "str"
-        , attackBonus = { kind = "literal", value = 5 }
-        , attackType = "melee"
-        , kind = "attack_roll"
-        , name = "Greatsword"
-        , onHit =
-          [ { amount =
-              { expr = { dice = 2, dieSize = 6, flat = 3 }
-              , kind = "fixed"
-              , static = 10
-              }
-            , damageType = "slashing"
-            , kind = "damage"
-            }
-          ]
-        , rangeFeet = None { long : Natural, normal : Natural }
-        , reachFeet = Some 5
-        }
-      , procedureOrdinal = 2
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { ammunition = Some "bolt"
-        , attackAbility = "dex"
-        , attackBonus = { kind = "literal", value = 3 }
-        , attackType = "ranged"
-        , kind = "attack_roll"
-        , name = "Heavy Crossbow"
-        , onHit =
-          [ { amount =
-              { expr = { dice = 2, dieSize = 10, flat = 1 }
-              , kind = "fixed"
-              , static = 12
-              }
-            , damageType = "piercing"
-            , kind = "damage"
-            }
-          ]
-        , rangeFeet = Some { long = 400, normal = 100 }
-        , reachFeet = None Natural
-        }
-      , procedureOrdinal = 3
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
+    [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +2 } }, rest = [] : List T.DispatchChoice } } }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Greatsword", attackAbility = "str", attackBonus = +5, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 2, dieSize = 6, flat = Some +3, static = 10 }, rest = [] : List T.Effect } } }
+    , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Heavy Crossbow", attackAbility = "dex", attackBonus = +3, rangeFeet = { normal = 100, long = 400 }, ammunition = Some "bolt", onHit = { first = T.damage { damageType = "piercing", dice = 2, dieSize = 10, flat = Some +1, static = 12 }, rest = [] : List T.Effect } } }
     ]
   , alignment = { morality = "neutral", order = "neutral" }
   , communication =
