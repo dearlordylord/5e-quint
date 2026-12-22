@@ -7,6 +7,13 @@ import type {
   BattleRolledDiceFill,
 } from "../battle-state-execution.ts";
 
+/** Whether an effect makes every healing die count as its highest number. */
+export function healingIsMaximized(creature: BattleCreatureState): boolean {
+  return creature.activeEffects.some(
+    (effect) => effect.kind === "hitPointRegainMaximized",
+  );
+}
+
 /**
  * What the dice of a roll for the Hit Points a creature regains add up to: the
  * highest number of each die while an effect maximizes the creature's healing
@@ -17,9 +24,7 @@ export function healingDiceTotal(
   roll: BattleRolledDiceFill,
   dice: Pick<DiceExpr, "dice" | "dieSize">,
 ): number {
-  return creature.activeEffects.some(
-    (effect) => effect.kind === "hitPointRegainMaximized",
-  )
+  return healingIsMaximized(creature)
     ? dice.dice * dice.dieSize
     : rolledDiceTotal(roll.value);
 }

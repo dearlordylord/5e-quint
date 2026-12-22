@@ -611,7 +611,7 @@ describe("battle runtime: class action features", () => {
     ).toBe(false);
   });
 
-  test("Second Wind heals the most its die can roll while the Fighter's healing is maximized", () => {
+  test("Second Wind heals the most its die can roll, with no reroll to offer, while the Fighter's healing is maximized", () => {
     const session = startBattleSessionRight({
       battleId: battleId("battle-second-wind-maximized-healing"),
       combatants: [
@@ -621,6 +621,7 @@ describe("battle runtime: class action features", () => {
           currentHp: 4,
           maxHp: 30,
           resources: [resource()],
+          heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
         }),
         statBlockCreatureInit({ initiative: 10 }),
       ],
@@ -637,7 +638,10 @@ describe("battle runtime: class action features", () => {
         fills: [damageRollFill(findHole(act.initialHoles, "rolledDice"), 1)],
       }),
     );
-    expect(healed.state.combatants.get(fighterId)?.hp).toBe(4 + 10 + 2);
+    expect(healed.state.combatants.get(fighterId)).toMatchObject({
+      hp: 4 + 10 + 2,
+      origin: { heroicInspiration: { tag: "available" } },
+    });
   });
 
   test.each([

@@ -364,10 +364,12 @@ function resolve(input: SpellProcedureProfileResolveInput<Invocation>) {
       actorId,
       invocation,
       fillSet,
+      // The two single-target messages are unreachable: the spell always takes
+      // any number of targets.
       singleTargetListMessage:
-        "Maximized healing spells require a target list.",
+        "Maximized healing spells take one list of any number of targets.",
       invalidSingleTargetMessage:
-        "Maximized healing spells require a target list.",
+        "A maximized healing spell's target must be a creature within range.",
       multiTargetChoiceMessage:
         "Maximized healing spells require a target list.",
     }),
