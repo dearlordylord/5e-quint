@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "3c86803ded90f2e5d94256d4a772cfc9d76b5d56",
+    "registryCommit": "78a6f8edd9d391a00539a342a14eae7f54bc160a",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "cfa461f45d8e303f9f61e0092f56dda4ac9cc7757919a25dd00e6b7a92516e52"
+        "sha256": "fb5c3656e90bf046cc830cd7c6f02ec6ad0d4d4a76be200b0a4c8ac35912a50e"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "c81e957f63d011e272711f4c504c86eb47c08b6e8109aca2ec55052af608940b"
+        "sha256": "bf5302b5884af1f8a72744f65c205f302fe861acedc95acbcb2e84778eb9fa13"
       }
     ]
   },
@@ -90,6 +90,7 @@
     "BATTLE.SPELL.GLYPH_DURABLE_OCCURRENCE_LIFECYCLE",
     "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION",
     "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
+    "BATTLE.SPELL.MAXIMIZED_HEALING",
     "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
     "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"
   ],
@@ -145,6 +146,7 @@
       "BATTLE.SPELL.GLYPH_DURABLE_OCCURRENCE_LIFECYCLE",
       "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION",
       "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
+      "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"
     ],
@@ -199,6 +201,7 @@
       "BATTLE.SPELL.GLYPH_DURABLE_OCCURRENCE_LIFECYCLE",
       "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION",
       "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
+      "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"
     ],
@@ -253,6 +256,7 @@
       "BATTLE.SPELL.GLYPH_DURABLE_OCCURRENCE_LIFECYCLE",
       "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION",
       "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
+      "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"
     ],
@@ -341,6 +345,7 @@
       "BATTLE.SPELL.GLYPH_DURABLE_OCCURRENCE_LIFECYCLE",
       "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION",
       "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
+      "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"
     ]
@@ -501,6 +506,7 @@
     "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
     "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts",
     "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts",
+    "packages/battle-runtime/src/battle-reducer/healing-dice.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-checkpoint-identity.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts",
@@ -551,6 +557,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-armor-effect.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/roll-modifier.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/see-invisible-observer-sight.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/self-transformation-mode.ts",
@@ -599,6 +606,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
@@ -683,11 +691,13 @@
     "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts",
     "packages/battle-runtime/src/spell-created-held-object-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts",
+    "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts",
     "packages/battle-runtime/src/spike-growth-movement-hazard.mbt.test.ts",
     "packages/battle-runtime/src/stat-block-persistent-area.test.ts",
     "packages/battle-runtime/src/thaumaturgy-booming-voice.test.ts",
     "packages/battle-runtime/src/turn-boundary-effect-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-alter-self.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-blur.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-cloudkill-area-hazard.test.ts",
@@ -770,18 +780,19 @@
     "packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt",
     "packages/battle-runtime/rule-core-reactions.mbt.qnt",
     "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
-    "packages/battle-runtime/spell-damage-zero-hit-point-protection.mbt.qnt"
+    "packages/battle-runtime/spell-damage-zero-hit-point-protection.mbt.qnt",
+    "packages/battle-runtime/spell-maximized-healing.mbt.qnt"
   ],
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 136,
+      "semanticCore": 137,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 155
+      "totalResolvedOwnerPaths": 156
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -914,6 +925,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
@@ -994,10 +1006,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 61,
-    "sourceOrPure": 261,
-    "parityOrFixture": 112,
-    "qntFixtureSpec": 48,
+    "obligationCount": 62,
+    "sourceOrPure": 264,
+    "parityOrFixture": 114,
+    "qntFixtureSpec": 49,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
