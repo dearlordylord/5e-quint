@@ -5,11 +5,11 @@
 // Paralyzed condition until the end of its next turn." Ghast, "Claw": "If the
 // target is a non-Undead creature".
 import { Hp, movementFeet } from "@dnd/shared/types";
-import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
+import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
   attackDamageDispositionFill,
   battleFrontierInterruptDecisionForState,
@@ -18,6 +18,7 @@ import {
   cantripSpellInvocationRef,
   characterSeed,
   concentrationSavingThrowFill,
+  damageRollFillWithGroups,
   endTurn,
   fighterId,
   goblinId,
@@ -54,6 +55,7 @@ import {
   snapshotRoundTrip,
   type TargetFact,
 } from "./stat-block-attack-rider.test-support.ts";
+import { requireHole as requireChoiceHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 type Outcomes = Parameters<typeof savingThrowOutcomeFill>[1];
@@ -174,11 +176,14 @@ describe("battle runtime: a Stat Block attack's hit calls for a saving throw", (
 
   test("nobody decides the saving throw: a decision for it is refused", () => {
     const state = battleWith("ghoul");
-    const { subject, fills, result } = claw(state);
+    const { subject, fills } = claw(state);
+    const attackRoll = fills.find(({ kind }) => kind === "attackRoll");
+    if (attackRoll === undefined) throw new Error("Expected an attack roll.");
     const decision: BattleFill = {
       kind: "triggeredUseDecision",
-      holeId: holeId(
-        String(saveHole(result).holeId).replace(/:save$/u, ":decision"),
+      holeId: triggeredUseDecisionHoleId(
+        { attackRollHoleId: attackRoll.holeId, outcome: "attackHit" },
+        attackSubject(state, "Claw").procedureRef,
       ),
       value: "decline",
     };
@@ -205,16 +210,16 @@ describe("battle runtime: a Stat Block attack's hit calls for a saving throw", (
 });
 
 describe("battle runtime: whom a hit's saving throw doesn't affect", () => {
-  test.each(["ghast", "ghoul"])(
-    "an Undead a %s hits makes none",
-    (attacker) => {
-      const state = battleWith(attacker, { target: "zombie" });
-      const after = requireResolved(claw(state).result).state;
+  test.each([
+    ["ghast", 10],
+    ["ghoul", 4],
+  ])("an Undead a %s hits makes none", (attacker, damage) => {
+    const state = battleWith(attacker, { target: "zombie" });
+    const after = requireResolved(claw(state).result).state;
 
-      expect(hpLost(state, after)).toBeGreaterThan(0);
-      expect(paralyzed(after)).toBe(false);
-    },
-  );
+    expect(hpLost(state, after)).toBe(damage);
+    expect(paralyzed(after)).toBe(false);
+  });
 
   test("the table answers for an elf the Ghoul hits with no outcome", () => {
     const state = battleWith("ghoul");
@@ -356,9 +361,12 @@ describe("battle runtime: what comes between a hit's damage and its saving throw
       ],
     });
 
-  test("a Reaction to the damage comes first, while the target can still take it", () => {
-    const start = rebukeBattle();
-    const { result } = claw(start.state, [
+  /** The Claw, up to the Fighter's Reaction to its damage. */
+  const rebukedClaw = (
+    start: ReturnType<typeof rebukeBattle>,
+    state: BattleState,
+  ) =>
+    claw(state, [
       {
         kind: "damageSourceWithinReactionRange",
         reactorId: fighterId,
@@ -371,23 +379,83 @@ describe("battle runtime: what comes between a hit's damage and its saving throw
         rangeFeet: movementFeet(60),
         reactorCanSeeSource: true,
       },
-    ]);
-    const { state } = pendingReaction(result);
-    const asked = declined(result, fighterId);
+    ]).result;
+
+  /** The attack once the target fails the saving throw it asks for. */
+  const failedOnceAsked = (asked: BattleResolutionResult) => {
     if (asked.tag !== "needsHoles" || asked.frontier.kind !== "holes") {
       throw new Error("Expected the saving throw.");
     }
-    const after = requireResolved(
+    return requireResolved(
       resolveBattleSubject({
         state: asked.state,
         subject: asked.frontier.replaySubject,
         fills: [saves(FAILED)(asked)],
       }),
     ).state;
+  };
+
+  test("a Reaction to the damage comes first, while the target can still take it", () => {
+    const start = rebukeBattle();
+    const result = rebukedClaw(start, start.state);
+    const { state } = pendingReaction(result);
+    const after = failedOnceAsked(declined(result, fighterId));
 
     expect(hpLost(start.state, state)).toBe(4);
     expect(paralyzed(state)).toBe(false);
     expect(hpLost(start.state, after)).toBe(4);
+    expect(paralyzed(after)).toBe(true);
+  });
+
+  test("the target still makes it when its Reaction kills the attacker", () => {
+    const start = rebukeBattle();
+    const ghoul = start.state.combatants.get(goblinId);
+    if (ghoul === undefined) throw new Error("Expected the Ghoul.");
+    const { state, decision } = pendingReaction(
+      rebukedClaw(start, {
+        ...start.state,
+        combatants: new Map(start.state.combatants).set(goblinId, {
+          ...ghoul,
+          hp: Hp(1),
+          positiveHpUnconscious: null,
+        }),
+      }),
+    );
+    const rebuke = decision.choices.find(
+      ({ kind }) => kind === "nestedProcedure",
+    );
+    if (
+      rebuke?.kind !== "nestedProcedure" ||
+      rebuke.subject.tag !== "runtimeCommand" ||
+      rebuke.subject.command !== "castTriggeredReactionSpell"
+    ) {
+      throw new Error("Expected Hellish Rebuke.");
+    }
+    const after = failedOnceAsked(
+      resolveBattleInterrupt({
+        state,
+        fill: interruptDecisionFill(decision.decisionHole, {
+          kind: "resolve",
+          responderId: fighterId,
+          choice: {
+            kind: "castTriggeredReactionSpell",
+            procedureRef: rebuke.subject.procedureRef,
+            fills: [
+              savingThrowOutcomeFill(
+                requireChoiceHole(rebuke.initialHoles, "savingThrowOutcome"),
+                [{ targetId: goblinId, succeeded: false }],
+              ),
+              damageRollFillWithGroups(
+                requireChoiceHole(rebuke.initialHoles, "rolledDice"),
+                [[3, 3, 3]],
+              ),
+            ],
+          },
+        }),
+      }),
+    );
+
+    expect(after.combatants.get(goblinId)?.hp).toBe(0);
     expect(paralyzed(after)).toBe(true);
   });
 

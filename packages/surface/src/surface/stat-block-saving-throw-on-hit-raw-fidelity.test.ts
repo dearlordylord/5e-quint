@@ -31,21 +31,16 @@ describe("a hit's saving throw RAW fidelity", () => {
     (statBlock, savingThrow) => {
       const raw = rawProcedureProjection(MONSTERS, statBlock, "Claw");
 
-      expect(raw).toMatchObject({
-        kind: "attack_roll",
-        onHit: [{ kind: "damage", damageType: "slashing" }, savingThrow],
-      });
+      if (raw?.kind !== "attack_roll") throw new Error("Expected an attack.");
+      expect(raw.onHit).toEqual([
+        expect.objectContaining({ kind: "damage", damageType: "slashing" }),
+        savingThrow,
+      ]);
       expect(authoredProcedureProjection(MONSTERS, statBlock, "Claw")).toEqual(
         raw,
       );
     },
   );
-
-  test("only the Ghoul's Claw spares elves", () => {
-    expect(
-      JSON.stringify(rawProcedureProjection(MONSTERS, "Ghast", "Claw")),
-    ).not.toContain("elvesAreUnaffected");
-  });
 
   test.each([
     [

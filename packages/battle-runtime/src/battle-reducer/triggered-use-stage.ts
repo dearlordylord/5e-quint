@@ -122,7 +122,10 @@ export type OfferedTriggeredUse<
   readonly actsOn: readonly CombatantId[];
   readonly label: string;
   readonly choices: Choices;
-  /** Set for a use that always comes after the attack's damage. */
+  /**
+   * Set for a use that always comes after the attack's damage. It is asked even
+   * if its actor is dead by then.
+   */
   readonly afterAttackDamage?: true;
 };
 
@@ -1026,8 +1029,8 @@ export function resolveTriggeredUsesAfterAttackDamage<
 }
 
 /**
- * Whether a thing in a hit's order still happens when its turn comes: its
- * owner, and each creature it acts on, is in the battle and not dead.
+ * Whether a thing in a hit's order still happens when its turn comes: each
+ * creature it needs is in the battle and not dead.
  */
 function entryInPlay(
   state: BattleState,
@@ -1063,11 +1066,18 @@ export function resolveTriggeredUseBodiesAfterAttackDamage(
     : result;
 }
 
-/** The creatures that must be alive for a thing after the damage to happen. */
+/**
+ * The creatures that must be alive for a thing after the damage to happen. A
+ * use that always comes there is the hit's own effect, so it doesn't need the
+ * attacker any more (ASSUMPTIONS.md A118).
+ */
 function creaturesOfEntry(entry: TriggeredUseEntry): readonly CombatantId[] {
   return Match.value(entry).pipe(
     Match.discriminatorsExhaustive("kind")({
-      body: ({ offered }) => [offered.actorId, ...offered.actsOn],
+      body: ({ offered }) =>
+        offered.afterAttackDamage === true
+          ? offered.actsOn
+          : [offered.actorId, ...offered.actsOn],
       followUpAttack: ({ offered }) => [offered.actorId],
     }),
   );

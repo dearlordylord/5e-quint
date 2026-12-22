@@ -1537,7 +1537,9 @@ the turn's creature can't put it before the damage; other things after the
 damage are ordered with it. A Reaction to the damage (Hellish Rebuke) comes
 before the saving throw, so the target can still take one that the failed save
 would prevent. A target the damage kills makes no saving throw; one at 0 Hit
-Points that isn't dead does. The condition of a failed save works as in A112.
+Points that isn't dead does. An attacker that such a Reaction kills has already
+hit, so the target still makes it. The condition of a failed save works as in
+A112.
 
 The engine knows the target's creature type, so an Undead target of the Ghast's
 or Ghoul's Claw is never asked for the saving throw. It doesn't know who is an
