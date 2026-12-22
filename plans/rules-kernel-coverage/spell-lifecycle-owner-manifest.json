@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "2bbc91231a8a1da04d01ce26a8ba2b6afbac9676",
+    "registryCommit": "b283c58ab981962bc598bc7c3c1e0f4d9d966c9f",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "82dc7473e4393c327de090805013cafbc88e599af4415fc3c2f7170c416ae266"
+        "sha256": "f70ac063f16e4549fb9adf187c76623fad7c5c3437ba2b01bb447088b537f8c0"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "fc416fd4cc677b7047ad7f3a47ba7be28efde1ff4cf5af050ab4c4bf0f9db844"
+        "sha256": "35df4ffec14c728110d6b799e56b27fa404cb5b2f7d71c9697b0843753a18c29"
       }
     ]
   },
@@ -93,6 +93,7 @@
     "BATTLE.SPELL.MAXIMIZED_HEALING",
     "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
     "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+    "BATTLE.SPELL.UNHINDERED_MOVEMENT",
     "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
   ],
   "obligationGroups": {
@@ -150,6 +151,7 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "BATTLE.SPELL.UNHINDERED_MOVEMENT",
       "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
     ],
     "ongoingPersistentAndActiveEffects": [
@@ -206,6 +208,7 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "BATTLE.SPELL.UNHINDERED_MOVEMENT",
       "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
     ],
     "activeEffects": [
@@ -262,6 +265,7 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "BATTLE.SPELL.UNHINDERED_MOVEMENT",
       "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
     ],
     "spatialHazards": [
@@ -352,6 +356,7 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "BATTLE.SPELL.UNHINDERED_MOVEMENT",
       "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
     ]
   },
@@ -481,6 +486,7 @@
     "packages/battle-runtime/battle-runtime-web-restraint-area-hazard.qnt",
     "packages/battle-runtime/src/active-effect/creature-type-protection.ts",
     "packages/battle-runtime/src/active-effect/types.ts",
+    "packages/battle-runtime/src/active-effect/unhindered-movement.ts",
     "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
     "packages/battle-runtime/src/battle-reducer/action-eligibility.ts",
     "packages/battle-runtime/src/battle-reducer/action-resource-kinds.ts",
@@ -511,6 +517,7 @@
     "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
     "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts",
     "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts",
+    "packages/battle-runtime/src/battle-reducer/grapple-movement-escape.ts",
     "packages/battle-runtime/src/battle-reducer/healing-dice.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-checkpoint-identity.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts",
@@ -573,6 +580,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-hosted-weapon-attack.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-damage-rider.ts",
     "packages/battle-runtime/src/battle-reducer/spell-turn-resources.ts",
     "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
@@ -620,6 +628,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
     "packages/shared-algebras/proofs/rule-core/triggered-armor-defense.qnt",
     "packages/shared-algebras/src/action-economy-algebra.ts",
     "packages/shared-algebras/src/speed-algebra.ts"
@@ -718,6 +727,7 @@
     "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-flame-blade.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-flaming-sphere.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-glyph-of-warding.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts",
@@ -795,13 +805,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 138,
+      "semanticCore": 139,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 157
+      "totalResolvedOwnerPaths": 158
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -941,6 +951,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
       "packages/shared-algebras/proofs/rule-core/triggered-armor-defense.qnt"
     ],
     "nonAuthorityPaths": {
@@ -1016,9 +1027,9 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 63,
-    "sourceOrPure": 267,
-    "parityOrFixture": 115,
+    "obligationCount": 64,
+    "sourceOrPure": 271,
+    "parityOrFixture": 116,
     "qntFixtureSpec": 49,
     "deferredLaterIssue": 2
   },
