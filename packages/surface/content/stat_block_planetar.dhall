@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 16
 , id = "stat_block_planetar"
 , kind = "statBlock"
@@ -9,104 +11,10 @@
     { cha = 25, con = 24, dex = 20, int = 19, str = 24, wis = 22 }
   , ac.value = { kind = "literal", value = 19 }
   , actions =
-    [ { description = Some
-          "The planetar makes three Radiant Sword attacks or uses Holy Burst twice."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Melee Attack Roll: +12, reach 10 ft. Hit: 14 (2d6 + 7) Slashing damage plus 18 (4d8) Radiant damage."
-      , kind = "textOnly"
-      , name = Some "Radiant Sword"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 2
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Dexterity Saving Throw: DC 20, each enemy in a 20-foot-radius Sphere centered on a point the planetar can see within 120 feet. Failure: 24 (7d6) Radiant damage. Success: Half damage."
-      , kind = "textOnly"
-      , name = Some "Holy Burst"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 3
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { ability = "cha"
-        , components = { m = False, s = True, v = True }
-        , groups =
-          [ { kind = "at_will"
-            , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-            , spells = [ { spellId = "detect_evil_and_good" } ]
-            }
-          , { kind = "limited"
-            , resourceRefs = { kind = "some", ordinals = Some [ 1 ] }
-            , spells =
-              [ { spellId = "commune" }
-              , { spellId = "control_weather" }
-              , { spellId = "dispel_evil_and_good" }
-              , { spellId = "raise_dead" }
-              ]
-            }
-          ]
-        , kind = "spellcasting"
-        , name = "Spellcasting"
-        , spellSaveDc = { dc = 20, kind = "fixed" }
-        }
-      , procedureOrdinal = 4
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
+    [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The planetar makes three Radiant Sword attacks or uses Holy Burst twice.", reason = "unsupported_action_shape" }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Radiant Sword", attackAbility = "str", attackBonus = +12, reachFeet = 10, onHit = { first = T.damage { damageType = "slashing", dice = 2, dieSize = 6, flat = Some +7, static = 14 }, rest = [ T.damage { damageType = "radiant", dice = 4, dieSize = 8, flat = None Integer, static = 18 } ] } } }
+    , T.textOnly { procedureOrdinal = 3, name = "Holy Burst", description = "Dexterity Saving Throw: DC 20, each enemy in a 20-foot-radius Sphere centered on a point the planetar can see within 120 feet. Failure: 24 (7d6) Radiant damage. Success: Half damage.", reason = "unsupported_action_shape" }
+    , T.executable { procedureOrdinal = 4, procedure = T.spellcasting { name = "Spellcasting", ability = "cha", spellSaveDc = Some { kind = "fixed", dc = 20 }, spellAttackBonus = None { kind : Text, value : Integer }, components = Some { v = True, s = True, m = False }, groups = { first = T.atWill { spells = { first = T.spellRef { spellId = "detect_evil_and_good", count = None Natural, castAtLevel = None Natural }, rest = [] : List T.SpellRef } }, rest = [ T.limited { resourceOrdinals = { first = 1, rest = [] : List Natural }, spells = { first = T.spellRef { spellId = "commune", count = None Natural, castAtLevel = None Natural }, rest = [ T.spellRef { spellId = "control_weather", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "dispel_evil_and_good", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "raise_dead", count = None Natural, castAtLevel = None Natural } ] } } ] } } }
     ]
   , alignment = { morality = "good", order = "lawful" }
   , bonusActions =

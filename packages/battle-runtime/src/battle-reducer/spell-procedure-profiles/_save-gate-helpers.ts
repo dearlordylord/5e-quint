@@ -55,7 +55,6 @@ import {
   FAILED_SAVE_BLINDED_CONDITION as HIT_POINT_BUDGET_FAILED_SAVE_CONDITION,
   FAILED_SAVE_RESTRAINED_CONDITION as AREA_RESTRAINT_FAILED_SAVE_CONDITION,
   SUPPORTED_POINT_CUBE_SAVE_GATE_SIDE_FEET,
-  SUPPORTED_POINT_SPHERE_SAVE_GATE_RADIUS_FEET,
   SUPPORTED_SELF_CONE_SAVE_GATE_LENGTH_FEET,
   type DimIlluminationEmissionFacts,
   type SaveGateFailureEffect,
@@ -5441,12 +5440,11 @@ function pointOriginSphereSaveGateTargeting(
   if (value.kind !== "area") return null;
   if (value.origin.kind !== "point_within_range") return null;
   if (value.shape.kind !== "sphere") return null;
-  return value.shape.radiusFeet ===
-    Number(SUPPORTED_POINT_SPHERE_SAVE_GATE_RADIUS_FEET)
-    ? {
-        kind: "pointOriginSphere",
-        radiusFeet: movementFeet(value.shape.radiusFeet),
-      }
+  const { radiusFeet } = value.shape;
+  return typeof radiusFeet === "number" &&
+    Number.isInteger(radiusFeet) &&
+    radiusFeet > 0
+    ? { kind: "pointOriginSphere", radiusFeet: movementFeet(radiusFeet) }
     : null;
 }
 
@@ -5544,9 +5542,7 @@ function saveGatedDamageTargeting(
 ): SaveGatedDamageSpellTargeting | null {
   return (
     saveGateTargeting(attachment) ??
-    level5SelfOriginConeTargeting(spell, attachment) ??
-    largeFireSphereTargeting(spell, attachment) ??
-    smallThunderSphereTargeting(spell, attachment)
+    level5SelfOriginConeTargeting(spell, attachment)
   );
 }
 
@@ -5567,48 +5563,6 @@ function level5SelfOriginConeTargeting(
     ? {
         kind: "selfOriginCone",
         lengthFeet: movementFeet(value.shape.lengthFeet),
-      }
-    : null;
-}
-
-function largeFireSphereTargeting(
-  spell: SpellMechanicsSource,
-  attachment: Attachment,
-): Extract<SpellTargeting, { readonly kind: "pointOriginSphere" }> | null {
-  const value = attachment.kind === "hole" ? attachment.value : attachment;
-  if (
-    spell.mechanics.level === LARGE_FIRE_SPHERE_BASE_SPELL_LEVEL &&
-    spellHasActionCastingTime(spell) &&
-    value.kind === "area" &&
-    value.origin.kind === "point_within_range" &&
-    value.shape.kind === "sphere" &&
-    value.shape.radiusFeet === LARGE_FIRE_SPHERE_RADIUS_FEET
-  ) {
-    return {
-      kind: "pointOriginSphere",
-      radiusFeet: movementFeet(value.shape.radiusFeet),
-    };
-  }
-  return null;
-}
-
-function smallThunderSphereTargeting(
-  spell: SpellMechanicsSource,
-  attachment: Attachment,
-): Extract<SpellTargeting, { readonly kind: "pointOriginSphere" }> | null {
-  const value = attachment.kind === "hole" ? attachment.value : attachment;
-  if (value.kind !== "area") return null;
-  if (value.origin.kind !== "point_within_range") return null;
-  if (value.shape.kind !== "sphere") return null;
-  if (value.shape.radiusFeet !== SMALL_THUNDER_SPHERE_RADIUS_FEET) return null;
-  return allAdmissionFactsHold(
-    spell.mechanics.level === SMALL_THUNDER_SPHERE_BASE_SPELL_LEVEL,
-    spellHasActionCastingTime(spell),
-    hasPointRangeFeet(spell, SMALL_THUNDER_SPHERE_RANGE_FEET),
-  )
-    ? {
-        kind: "pointOriginSphere",
-        radiusFeet: movementFeet(value.shape.radiusFeet),
       }
     : null;
 }
@@ -5709,7 +5663,7 @@ function supportedCompositeSaveGateFailedSaveEffects(
   postSaveAreaEffect: SpellPostSaveAreaEffect | null,
 ): SaveGateFailedSaveEffects | null {
   const [damage, ...remainingEffects] = effect.effects;
-  if (damage?.kind !== "damage") {
+  if (damage?.kind !== "damage" || damage.timing !== undefined) {
     return null;
   }
   const additionalDamageComponents = remainingEffects.filter(
@@ -5718,10 +5672,13 @@ function supportedCompositeSaveGateFailedSaveEffects(
     ): component is Extract<
       SaveGateFailureEffect,
       { readonly kind: "damage" }
-    > => component.kind === "damage",
+    > => component.kind === "damage" && component.timing === undefined,
   );
+  // A timed damage atom ("at the end of its next turn") is a rider, not a
+  // component of the failed save's damage roll.
   const riders = remainingEffects.filter(
-    (component) => component.kind !== "damage",
+    (component) =>
+      component.kind !== "damage" || component.timing !== undefined,
   );
   if (
     !allAdmissionFactsHold(
@@ -5977,6 +5934,8 @@ function supportedFailedSavePostDamageRider(
   }
   const hitPointMaximumDecrease = failedSaveHitPointMaximumDecrease(effect);
   if (hitPointMaximumDecrease !== undefined) return hitPointMaximumDecrease;
+  const targetTurnEndDamage = failedSaveTargetTurnEndDamage(effect);
+  if (targetTurnEndDamage !== undefined) return targetTurnEndDamage;
   if (isFailedSaveForcedReactionMovementShape(spell, phase, effect)) {
     return {
       kind: "forcedReactionMovement",
@@ -5992,6 +5951,36 @@ function supportedFailedSavePostDamageRider(
     mode: "disadvantage",
     expiresAt: "endOfTargetNextTurn",
   };
+}
+
+// "another 5d4 Acid damage at the end of its next turn" (Vitriolic Sphere):
+// fixed damage dice timed for the end of the target's next turn.
+function failedSaveTargetTurnEndDamage(
+  effect: SaveGateFailureEffect,
+): SpellFailedSavePostDamageRider | undefined {
+  if (
+    effect.kind !== "damage" ||
+    effect.timing !== "end_of_next_turn" ||
+    effect.amount.kind !== "fixed" ||
+    typeof effect.damageType !== "string"
+  ) {
+    return undefined;
+  }
+  const { expr } = effect.amount;
+  return allAdmissionFactsHold(
+    expr.dice > 0,
+    expr.flat === undefined,
+    expr.spellcastingMod === undefined,
+    expr.abilityModifier === undefined,
+  )
+    ? {
+        kind: "targetTurnEndDamage",
+        damage: {
+          expr: { dice: expr.dice, dieSize: expr.dieSize },
+          damageType: effect.damageType,
+        },
+      }
+    : undefined;
 }
 
 const isHitPointMaximumDecreaseFloor = Schema.is(
@@ -6080,6 +6069,7 @@ function saveGatedDamagePostSaveAreaEffect(
   directPhase: SpellActivationPhase | undefined,
 ): SpellPostSaveAreaEffect | null {
   return (
+    areaDifficultTerrainPostSaveAreaEffect(phase, directPhase) ??
     objectIgnitingSphericalBurstPostSaveAreaEffect(spell, phase, directPhase) ??
     objectAffectingThunderBurstPostSaveAreaEffect(spell, phase, directPhase) ??
     forcedMovementCubeBurstPostSaveAreaEffect(spell, phase, directPhase)
@@ -6094,6 +6084,7 @@ function saveGatedDamagePhaseCount(
   }
   return Match.value(postSaveAreaEffect).pipe(
     Match.when({ kind: "areaObjectIgnition" }, () => 2),
+    Match.when({ kind: "areaDifficultTerrain" }, () => 2),
     Match.when({ kind: "selfOriginCubePush" }, () => 2),
     Match.when({ kind: "areaObjectDamage" }, () => 1),
     Match.exhaustive,
@@ -6104,9 +6095,40 @@ function saveGatedDamageSaveRollModeRule(
   spell: SpellMechanicsSource,
   phase: Extract<SpellActivationPhase, { readonly kind: "save_gate" }>,
 ): SpellSavingThrowRollModeRule | null {
+  if ("autoFailIfTarget" in phase && phase.autoFailIfTarget !== undefined) {
+    return {
+      kind: "creatureType",
+      creatureType: phase.autoFailIfTarget.creatureType,
+      mode: "automaticFailure",
+    };
+  }
   return isSmallThunderSphereSaveGateDamageShape(spell, phase)
     ? { kind: "creatureType", creatureType: "construct", mode: "disadvantage" }
     : null;
+}
+
+// "Hailstones turn ground in the Cylinder into Difficult Terrain until the end
+// of your next turn" (Ice Storm): a direct phase on the save's own area whose
+// only effect makes the area Difficult Terrain.
+function areaDifficultTerrainPostSaveAreaEffect(
+  phase: Extract<SpellActivationPhase, { readonly kind: "save_gate" }>,
+  directPhase: SpellActivationPhase | undefined,
+): SpellPostSaveAreaEffect | null {
+  const { attachment } = phase;
+  if (attachment.kind !== "hole" || directPhase?.kind !== "direct") return null;
+  const [effect, ...rest] = directPhase.effects ?? [];
+  return allAdmissionFactsHold(
+    attachment.value.kind === "area",
+    sameHoleAttachment(directPhase.attachment, attachment.holeId),
+    effect?.kind === "area_is_difficult_terrain",
+    rest.length === 0,
+  )
+    ? { kind: "areaDifficultTerrain", until: "endOfCasterNextTurn" }
+    : null;
+}
+
+function sameHoleAttachment(attachment: Attachment, holeId: string): boolean {
+  return attachment.kind === "hole" && attachment.holeId === holeId;
 }
 
 function objectIgnitingSphericalBurstPostSaveAreaEffect(
