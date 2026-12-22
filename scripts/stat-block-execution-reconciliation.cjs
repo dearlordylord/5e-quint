@@ -1144,14 +1144,14 @@ async function runSelfTest() {
   };
   pressure.occurrences = [
     ...occurrences,
-    ...Array.from({ length: 2670 }, (_, index) => ({
+    ...Array.from({ length: 2679 }, (_, index) => ({
       rowId: `synthetic-padding-${index}`,
       kind: "procedure",
       disposition: { kind: "textOnly" },
       witness: { recordOrdinal: 4 },
     })),
   ];
-  pressure.dispositionCounts.textOnly = 2671;
+  pressure.dispositionCounts.textOnly = 2680;
   assertThrowsWith(
     "superseded pressure denominator",
     () => buildReconciliation({ ...pressure, occurrenceCount: 2602 }, false),
@@ -1162,7 +1162,7 @@ async function runSelfTest() {
     reconciliation.assignments.find(
       ({ rowId }) => rowId === "synthetic-missing",
     ).familyId !== "stat-block.spell-invocation.unrestricted" ||
-    reconciliation.stateCounts.textOnly !== 2671
+    reconciliation.stateCounts.textOnly !== 2680
   ) {
     fail("Synthetic reconciliation did not preserve exact membership.");
   }
