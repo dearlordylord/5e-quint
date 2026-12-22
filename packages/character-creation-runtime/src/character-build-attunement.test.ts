@@ -1,7 +1,8 @@
 // KERNEL-COVERAGE: parity-witness SHEET.ITEM.ATTUNEMENT
 import { unitId } from "@dnd/shared/game-facts";
-import { OwnedItemInstanceIdSchema } from "@dnd/shared/types";
-import { Result, Schema } from "effect";
+import { OwnedItemInstanceIdSchema, resourceCount } from "@dnd/shared/types";
+import { resolveMagicTemplateVariant } from "@dnd/surface/surface/unit-catalog-core";
+import { Option, Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -20,8 +21,10 @@ import {
   equipmentWithoutAttunement,
   loadoutItemIsAttuned,
   spareWeaponIsAttuned,
+  unattunedTemplateMagic,
   type CharacterItemAttunement,
 } from "./character-build-attunement.ts";
+import { progressionClassUnitIds } from "./character-progression-types.ts";
 import { ownedItemChargePoolInHand } from "./character-build-equipment.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
@@ -61,6 +64,14 @@ const instance = (
 });
 const blade = (variantId: string, baseUnitId = "weapon_longsword") =>
   equipmentItemIdForTest("main", baseUnitId, variantId);
+
+const forestGnome = {
+  speciesLineage: {
+    kind: "speciesLineage",
+    lineageId: "forest_gnome",
+    spellcastingAbility: "int",
+  },
+} as const;
 
 /** The fighter's or wizard's build with these items owned and attuned. */
 function attunedStored(
@@ -236,15 +247,81 @@ describe("which items a character can be attuned to", () => {
       casts({
         ...fighter,
         species: unitId("species_gnome"),
-        speciesChoiceFacts: {
-          speciesLineage: {
-            kind: "speciesLineage",
-            lineageId: "forest_gnome",
-            spellcastingAbility: "int",
-          },
-        },
+        speciesChoiceFacts: forestGnome,
       }),
     ).toBe(true);
+  });
+
+  test("no prerequisite is met by a class or species that can't be read", () => {
+    const itemId = blade("synthetic_wizard_blade");
+    const casterItemId = blade("synthetic_caster_blade");
+    const wizard = buildFor("wizard", 1);
+    const [wizardClassId] = progressionClassUnitIds(wizard.progression);
+    expect(
+      characterBuildAttunementIssues({
+        build: wizard,
+        equipment: {
+          owned: [ownedWeapon(itemId)],
+          loadout: {},
+          attunements: [attunedWeapon(itemId)],
+        },
+        unitLibrary: {
+          ...catalog,
+          getUnit: (id) =>
+            id === wizardClassId ? Option.none() : catalog.getUnit(id),
+        },
+      }),
+    ).toMatchObject([{ tag: "attunementPrerequisiteUnmet" }]);
+    // A gnome's lineage on a species that has none.
+    expect(
+      characterBuildAttunementIssues({
+        build: {
+          ...buildFor("fighter", 1),
+          speciesChoiceFacts: forestGnome,
+        },
+        equipment: {
+          owned: [ownedWeapon(casterItemId)],
+          loadout: {},
+          attunements: [attunedWeapon(casterItemId)],
+        },
+        unitLibrary: catalog,
+      }),
+    ).toMatchObject([{ tag: "attunementPrerequisiteUnmet" }]);
+  });
+
+  test("an item the catalog can't describe asks for no Attunement", () => {
+    const variantUnknown = blade("synthetic_absent_blade");
+    const baseUnknown = blade("synthetic_attuned_blade", "weapon_absent");
+    const attunements = [
+      attunedWeapon(variantUnknown),
+      attunedWeapon(baseUnknown),
+      instance(first.instanceId),
+    ] as const;
+    expect(
+      characterBuildAttunementIssues({
+        build: buildFor("fighter", 1),
+        equipment: {
+          owned: [
+            ownedWeapon(variantUnknown),
+            ownedWeapon(baseUnknown),
+            {
+              kind: "itemInstance",
+              instanceId: copyId(first.instanceId),
+              definitionId: unitId("magic_item_absent"),
+              remaining: resourceCount(1),
+            },
+          ],
+          loadout: {},
+          attunements,
+        },
+        unitLibrary: catalog,
+      }),
+    ).toEqual(
+      attunements.map((item) => ({
+        tag: "attunedItemRequiresNoAttunement",
+        item,
+      })),
+    );
   });
 
   test("each refusal has a message", () => {
@@ -389,6 +466,26 @@ describe("the charge pool an owned item brings into its holder's hand", () => {
       }),
     ).toBeUndefined();
   });
+});
+
+test("a template's magic does nothing only while it lacks an Attunement it requires", () => {
+  const magicOf = (variantId: string, attuned: boolean) => {
+    const item = catalog.requireUnit("weapon_longsword");
+    if (item.kind !== "weapon") throw new Error("Expected a weapon.");
+    return unattunedTemplateMagic(
+      Result.getOrThrow(
+        resolveMagicTemplateVariant({ item, variantId, unitCatalog: catalog }),
+      ),
+      attuned,
+    );
+  };
+  expect(magicOf("synthetic_attuned_blade", false)).toEqual({
+    kind: "unattunedTemplate",
+    templateUnitId: "synthetic_attuned_blade",
+    variantId: "synthetic_attuned_blade",
+  });
+  expect(magicOf("synthetic_attuned_blade", true)).toBeUndefined();
+  expect(magicOf("magic_item_weapon_plus_1", false)).toBeUndefined();
 });
 
 test("a build with nothing attuned has no Attunement issue", () => {
