@@ -1795,7 +1795,13 @@ export function applyFailedSaveSpellConditionEffects(
             appliedEffect.escape === null
               ? { kind: "expiry" as const }
               : { kind: "escape" as const, escape: appliedEffect.escape },
-          turnStartDamage: appliedEffect.turnStartDamage,
+          turnStartDamage:
+            appliedEffect.turnStartDamage === null
+              ? null
+              : {
+                  ...appliedEffect.turnStartDamage,
+                  castOn: currentTurnAnchor(state),
+                },
         };
       }
       return {

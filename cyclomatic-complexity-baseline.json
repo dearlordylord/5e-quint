@@ -356,7 +356,7 @@
       "module/binding:spellDamageByTypeForTarget": 9,
       "module/binding:spellSavingThrowOutcomeHole": 12,
       "module/binding:validateSpellAttackSequencePartDamageFill": 14,
-      "module/binding:validateSpellDamageFill": 31
+      "module/binding:validateSpellDamageFill": 30
     },
     "packages/battle-runtime/src/battle-reducer/spells-discovery.ts": {
       "module/binding:discoverSupportedSpellInvocations/call:invocations.flatMap:argument-0": 10,
