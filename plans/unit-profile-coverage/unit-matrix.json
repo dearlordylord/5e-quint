@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 437,
-      "percent": "75.7%"
+      "numerator": 438,
+      "percent": "75.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 524,
-      "percent": "78.8%"
+      "numerator": 525,
+      "percent": "78.9%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,61 +135,61 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 525
+      "value": 526
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 274,
+      "denominator": 275,
       "numerator": 261,
-      "percent": "95.3%"
+      "percent": "94.9%"
     },
     "profileClassificationCoverage": {
-      "denominator": 525,
-      "numerator": 525,
+      "denominator": 526,
+      "numerator": 526,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 203,
-      "numerator": 192,
+      "denominator": 204,
+      "numerator": 193,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 249,
-      "numerator": 224,
+      "denominator": 250,
+      "numerator": 225,
       "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 249,
-      "numerator": 247,
+      "denominator": 250,
+      "numerator": 248,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 260,
-      "numerator": 213,
-      "percent": "81.9%"
+      "denominator": 261,
+      "numerator": 214,
+      "percent": "82%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 231,
+      "denominator": 232,
       "numerator": 212,
-      "percent": "91.8%"
+      "percent": "91.4%"
     },
     "supportedProfileCoverage": {
-      "denominator": 438,
-      "numerator": 274,
+      "denominator": 439,
+      "numerator": 275,
       "percent": "62.6%"
     }
   },
@@ -9513,18 +9513,49 @@
           "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "magic-item.weapon-bonus-template",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-enhancement.ts"
+      ],
+      "sourceBoundary": "An owned weapon item names a Weapon, +1, +2, or +3 variant on its base weapon. Character Battle projection admits the variant's nonattuned passive bonus and binds it to that weapon item's attack facts. Every attack made with the item adds the bonus to its attack roll and damage roll, and Magic Weapon refuses the item because it is already a magic weapon. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-WEAPON-BONUS-TEMPLATE"
+      ],
+      "title": "A +1, +2 or +3 weapon adds its bonus to the attack rolls and damage rolls made with it",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-bonus-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/weapon-bonus-template-sdk.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 249,
-        "numerator": 224,
+        "denominator": 250,
+        "numerator": 225,
         "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 249,
-        "numerator": 247,
+        "denominator": 250,
+        "numerator": 248,
         "percent": "99.2%"
       }
     },
@@ -13879,6 +13910,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Weapon, +1, +2, or +3: a magic weapon item adds its template bonus to the attack and damage rolls made with it"
+          }
+        ],
+        "profileId": "magic-item.weapon-bonus-template",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -13888,9 +13935,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 260,
-          "numerator": 213,
-          "percent": "81.9%"
+          "denominator": 261,
+          "numerator": 214,
+          "percent": "82%"
         }
       },
       "units": [
@@ -17660,6 +17707,28 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Weapon, +1, +2, or +3: a magic weapon item adds its template bonus to the attack and damage rolls made with it"
+                }
+              ],
+              "profileId": "magic-item.weapon-bonus-template",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_weapon_1_2_or_3"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
                   "runtime": "battle",
                   "status": "covered",
@@ -21307,7 +21376,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 22,
+    "rowCount": 23,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -21690,6 +21759,23 @@
           "tag": "supported-profile"
         },
         "unitId": "harm"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "weapon_template",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_weapon_1_2_or_3.json",
+        "support": {
+          "profileIds": [
+            "magic-item.weapon-bonus-template"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_weapon_1_2_or_3"
       }
     ]
   },
@@ -27121,6 +27207,22 @@
         "unit-feature.spell-slot-feature-use-exchange"
       ],
       "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Weapon bonus template rule-core examples cover the +1 and +3 attack and damage bonuses, a nonmagical weapon, and Magic Weapon refusing a magic weapon.",
+      "profileIds": [
+        "magic-item.weapon-bonus-template"
+      ],
+      "taskId": "GH648-WEAPON-BONUS-TEMPLATE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover a +N weapon's bonus on the attack roll and damage roll, Magic Weapon refusing the magic item, and the published Weapon, +1 record reaching Battle through a character's owned item.",
+      "profileIds": [
+        "magic-item.weapon-bonus-template"
+      ],
+      "taskId": "GH648-WEAPON-BONUS-TEMPLATE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -61858,6 +61960,61 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "magic-item.weapon-bonus-template"
+        ],
+        "supportedMechanics": [
+          "A character's owned weapon item names a Weapon, +1, +2, or +3 variant; each attack made with it adds the bonus to its attack roll and damage roll, and Magic Weapon refuses it."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "weapon_template",
+      "profiles": [
+        {
+          "id": "magic-item.weapon-bonus-template",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-enhancement.ts"
+          ],
+          "sourceBoundary": "An owned weapon item names a Weapon, +1, +2, or +3 variant on its base weapon. Character Battle projection admits the variant's nonattuned passive bonus and binds it to that weapon item's attack facts. Every attack made with the item adds the bonus to its attack roll and damage roll, and Magic Weapon refuses the item because it is already a magic weapon. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WEAPON-BONUS-TEMPLATE"
+          ],
+          "title": "A +1, +2 or +3 weapon adds its bonus to the attack rolls and damage rolls made with it",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-bonus-template.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/weapon-bonus-template-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_weapon_1_2_or_3.json",
+      "unitId": "magic_item_weapon_1_2_or_3"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
@@ -64647,24 +64804,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_wand_of_polymorph.json",
       "unitId": "magic_item_wand_of_polymorph"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "weapon_template",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_weapon_1_2_or_3.json",
-      "unitId": "magic_item_weapon_1_2_or_3"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

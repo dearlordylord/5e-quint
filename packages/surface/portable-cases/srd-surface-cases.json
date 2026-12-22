@@ -37269,6 +37269,161 @@
             "rulesExcerpt": "This potion is a magic item. As a Bonus Action, you can drink it or administer it to another creature within 5 feet of yourself. The creature that drinks the magical red fluid in this vial regains 2d4 + 2 Hit Points.\n\nSome items are consumed—used up, in other words—when they are activated. A _Potion of Healing_ must be swallowed, for example, while the writing vanishes from a scroll when it is read. Once used, a consumable item loses its magic."
           },
           {
+            "id": "magic_item_weapon_1_2_or_3",
+            "name": "Weapon, +1, +2, or +3",
+            "kind": "weapon_template",
+            "template": "any_weapon_magic",
+            "weaponApplicability": {
+              "kind": "any_weapon",
+              "categories": [
+                "simple",
+                "martial"
+              ]
+            },
+            "variants": [
+              {
+                "id": "magic_item_weapon_plus_1",
+                "name": "Weapon, +1",
+                "magic": {
+                  "rarity": "uncommon",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 1,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 1,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_weapon_plus_2",
+                "name": "Weapon, +2",
+                "magic": {
+                  "rarity": "rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 2,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 2,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_weapon_plus_3",
+                "name": "Weapon, +3",
+                "magic": {
+                  "rarity": "very_rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 3,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 3,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              }
+            ],
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Weapon, +1, +2, or +3"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Weapon, +1, +2, or +3\n\n_Weapon (Any Simple or Martial), Uncommon (+1), Rare (+2), or Very Rare (+3)_\n\nYou have a bonus to attack rolls and damage rolls made with this magic weapon. The bonus is determined by the weapon's rarity."
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",

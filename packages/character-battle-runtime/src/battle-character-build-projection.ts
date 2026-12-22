@@ -32,11 +32,13 @@ import {
   admitVersatileMeleeDamage,
   battleObjectId,
   characterBattleCreatureInitWeaponAttack,
+  type CharacterWeaponMagic,
 } from "@dnd/battle-runtime/consumer-protocol";
 import {
   admitWeaponDefinition,
   type AdmittedWeaponDefinition,
 } from "@dnd/battle-runtime/weapon-definition-admission";
+import { admitWeaponMagicTemplateVariant } from "@dnd/battle-runtime/weapon-magic-template-admission";
 import type { CharacterBuildProficiencies } from "@dnd/character-creation-runtime";
 
 import {
@@ -110,6 +112,7 @@ import {
   allCantripsFromAnyClassSpellList,
   allLeveledSpellsFromAnyClassSpellList,
   classSpellListForSpellcastingClassRecord,
+  resolveWeaponMagicTemplateVariant,
   spellcastingClassRecordForClassName,
 } from "@dnd/surface/surface/unit-catalog-core";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
@@ -1058,11 +1061,12 @@ function projectCharacterWeaponLoadoutRequest(
     > => {
       if (admitted.definition === null)
         return Result.succeed({ slot: "main", attack: null });
-      const { weapon, definition } = admitted.definition;
+      const { weapon, definition, magic } = admitted.definition;
       const boundWeapon = bindCharacterWeaponExecutionWeapon({
         weaponUnitId: weapon.id,
         definition,
         weaponMasteries: input.weaponMasteries,
+        magic,
       });
       if (Result.isFailure(boundWeapon)) {
         return battleCreatureInitIssueFromLeaves(
@@ -1215,6 +1219,8 @@ function characterWeaponAttackAbilityChoice(
 type CharacterBattleWeaponDefinition = {
   readonly weapon: WeaponRecord;
   readonly definition: AdmittedWeaponDefinition;
+  /** Undefined for a nonmagical weapon. */
+  readonly magic?: CharacterWeaponMagic | undefined;
 };
 
 type CharacterWeaponDefinitionProjection =
@@ -1255,6 +1261,12 @@ function characterWeaponDefinitionForBattle(input: {
     );
   }
   const weapon = unit.success;
+  const magic = characterWeaponMagicForBattle({
+    weapon,
+    magicVariantId: source.magicVariantId,
+    unitLibrary: input.unitLibrary,
+  });
+  if (Result.isFailure(magic)) return Result.fail(magic.failure);
   return Match.value(
     admitWeaponDefinition({
       weapon,
@@ -1269,11 +1281,44 @@ function characterWeaponDefinitionForBattle(input: {
     Match.when({ tag: "admitted" }, (definition) =>
       Result.succeed({
         slot: input.request.slot,
-        definition: { weapon, definition },
+        definition: {
+          weapon,
+          definition,
+          magic: magic.success,
+        },
       }),
     ),
     Match.exhaustive,
   );
+}
+
+/** The magic template variant an owned weapon item carries, admitted for Battle. */
+function characterWeaponMagicForBattle(input: {
+  readonly weapon: WeaponRecord;
+  readonly magicVariantId: string | undefined;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<CharacterWeaponMagic | undefined, BattleCreatureInitIssue> {
+  if (input.magicVariantId === undefined) return Result.succeed(undefined);
+  const resolved = resolveWeaponMagicTemplateVariant({
+    weapon: input.weapon,
+    variantId: input.magicVariantId,
+    unitCatalog: input.unitLibrary,
+  });
+  if (Result.isFailure(resolved))
+    return battleCreatureInitIssue(
+      resolved.failure.tag === "notApplicable"
+        ? `Magic variant ${input.magicVariantId} of ${resolved.failure.templateUnitId} doesn't apply to weapon ${input.weapon.id}.`
+        : `Magic variant ${input.magicVariantId} on weapon ${input.weapon.id} names no single weapon template in the Unit catalog.`,
+    );
+  const admitted = admitWeaponMagicTemplateVariant(resolved.success);
+  return Result.isFailure(admitted)
+    ? battleCreatureInitIssueFromLeaves(
+        battleWeaponDefinitionAdmissionIssues(
+          input.weapon.id,
+          admitted.failure,
+        ),
+      )
+    : Result.succeed(admitted.success);
 }
 
 type CharacterEquippedWeaponBattleBlocker = {
@@ -1327,11 +1372,12 @@ function characterWeaponBattleUse(input: {
   if (Result.isFailure(admitted) || admitted.success.definition === null) {
     return admitted;
   }
-  const { weapon, definition } = admitted.success.definition;
+  const { weapon, definition, magic } = admitted.success.definition;
   const bound = bindCharacterWeaponExecutionWeapon({
     weaponUnitId: weapon.id,
     definition,
     weaponMasteries: input.weaponMasteries,
+    magic,
   });
   return Result.isFailure(bound)
     ? battleCreatureInitIssueFromLeaves(

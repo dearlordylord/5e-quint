@@ -181,6 +181,7 @@ export {
   type BattleUnitSupportProfileSourceFacts,
 } from "./unit-feature-support.ts";
 export { bindCharacterWeaponExecutionWeapon } from "./character-weapon-execution-admission.ts";
+export type { CharacterWeaponMagic } from "./character-weapon-execution-schema.ts";
 export { projectDruidWildShapeAtClassLevels } from "./procedure-admission/druid-wild-shape.ts";
 export {
   admitResourceFeature,

@@ -1,6 +1,7 @@
-import { Option, Result } from "effect";
+import { Match, Option, Result } from "effect";
 import { UnitId as UnitIdSchema } from "@dnd/shared/game-facts";
 import type {
+  MagicEquipmentVariant,
   MasteryRecord,
   SpellcastingClassRecord,
   Provenance,
@@ -9,6 +10,7 @@ import type {
   StartingEquipmentChoice,
   UnitRecord,
   WeaponRecord,
+  WeaponTemplateRecord,
 } from "./types.ts";
 import {
   unitMechanicsPath,
@@ -115,6 +117,82 @@ export function resolveWeaponMasteryReference(
         ...weaponMasteryReferenceIssueFields(weapon),
         actualKind: referenced.kind,
       });
+}
+
+/** A magic weapon template's variant, such as "Weapon, +1", applied to a weapon. */
+export type WeaponMagicTemplateVariantResolution = {
+  readonly template: WeaponTemplateRecord;
+  readonly variant: MagicEquipmentVariant;
+};
+
+export type WeaponMagicTemplateVariantIssue =
+  | { readonly tag: "missing"; readonly variantId: string }
+  | {
+      readonly tag: "ambiguous";
+      readonly variantId: string;
+      readonly matchCount: number;
+    }
+  | {
+      readonly tag: "notApplicable";
+      readonly variantId: string;
+      readonly templateUnitId: UnitId;
+      readonly weaponUnitId: UnitId;
+    };
+
+/**
+ * Find the weapon template variant a variant id names, and check that its
+ * template applies to the weapon. SRD 5.2.1 magic-items.md "Weapon, +1, +2,
+ * or +3" is "Weapon (Any Simple or Martial)"; a template for ammunition
+ * applies to no weapon.
+ */
+export function resolveWeaponMagicTemplateVariant(input: {
+  readonly weapon: WeaponRecord;
+  readonly variantId: string;
+  readonly unitCatalog: UnitCatalog;
+}): Result.Result<
+  WeaponMagicTemplateVariantResolution,
+  WeaponMagicTemplateVariantIssue
+> {
+  const { variantId, weapon } = input;
+  const matches = input.unitCatalog
+    .listUnits()
+    .flatMap((unit) =>
+      unit.kind === "weapon_template"
+        ? unit.variants
+            .filter((variant) => variant.id === variantId)
+            .map((variant) => ({ template: unit, variant }))
+        : [],
+    );
+  const match = matches[0];
+  if (match === undefined) return Result.fail({ tag: "missing", variantId });
+  if (matches.length > 1)
+    return Result.fail({
+      tag: "ambiguous",
+      variantId,
+      matchCount: matches.length,
+    });
+  return weaponMagicTemplateApplies(match.template, weapon)
+    ? Result.succeed(match)
+    : Result.fail({
+        tag: "notApplicable",
+        variantId,
+        templateUnitId: match.template.id,
+        weaponUnitId: weapon.id,
+      });
+}
+
+function weaponMagicTemplateApplies(
+  template: WeaponTemplateRecord,
+  weapon: WeaponRecord,
+): boolean {
+  return Match.value(template.weaponApplicability).pipe(
+    Match.when({ kind: "any_weapon" }, ({ categories }) =>
+      categories.includes(weapon.category),
+    ),
+    Match.when({ kind: "any_melee_weapon" }, () => weapon.usage === "melee"),
+    Match.when({ kind: "ammunition" }, () => false),
+    Match.exhaustive,
+  );
 }
 
 export function inspectWeaponMasteryReferenceGraph(input: {

@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- "Weapon, +1, +2, or +3" is published and runs in battles. A character owns
+  one as a base weapon with the template's variant, named in the equipment
+  item id after a `+`: `main:weapon_longsword+magic_item_weapon_plus_1`. The
+  loadout, quantities and spare copies count it apart from the plain weapon.
+  In battle the weapon carries the item's `magic` property, and the attack
+  roll and damage roll made with it add the bonus; its attack is presented as
+  "Longsword +1". Magic Weapon refuses a weapon that already carries its own
+  magic. The sheet's loadout refuses a variant no single weapon template
+  defines, a template that doesn't apply to the weapon, and a variant on
+  armor. Breaking: an equipment item Unit id can no longer hold a `+`.
+
 - Castings of one damage-area spell no longer add up on a creature that is
   in more than one of their areas at once ("Combining Spell Effects",
   ASSUMPTIONS A107): of Conjure Woodland Beings, Spirit Guardians, Cloudkill

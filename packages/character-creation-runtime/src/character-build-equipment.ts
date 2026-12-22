@@ -26,9 +26,11 @@ import {
   characterBuildArmorTraining,
   characterCreationIssueMessage,
 } from "./finalization.ts";
+import { resolveWeaponMagicTemplateVariant } from "@dnd/surface/surface/unit-catalog-core";
 import {
   CHARACTER_EQUIPMENT_ITEM_SLOTS,
   characterEquipmentItemSourceFromId,
+  characterEquipmentItemStockKey,
   nonEmptyReadonlyArray,
   type CharacterBuildEquipment,
   type CharacterBuildLoadout,
@@ -36,7 +38,7 @@ import {
   type CharacterBuildProjection,
   type CharacterEquipmentItemId,
   type CharacterEquipmentItemSlot,
-  type CharacterEquipmentItemUnitId,
+  type CharacterEquipmentMagicVariantId,
   type NonEmptyReadonlyArray,
   type UnitCatalog,
 } from "./types.ts";
@@ -90,6 +92,22 @@ export type CharacterBuildEquipmentLoadoutIssue =
   | {
       readonly tag: "armorTrainingUnavailable";
       readonly message: string;
+    }
+  | {
+      readonly tag: "equipmentMagicVariantUnknown";
+      readonly itemId: CharacterEquipmentItemId;
+      readonly magicVariantId: CharacterEquipmentMagicVariantId;
+    }
+  | {
+      readonly tag: "equipmentMagicVariantNotApplicable";
+      readonly itemId: CharacterEquipmentItemId;
+      readonly magicVariantId: CharacterEquipmentMagicVariantId;
+      readonly templateUnitId: UnitRecord["id"];
+    }
+  | {
+      readonly tag: "equipmentMagicVariantOnNonWeapon";
+      readonly itemId: CharacterEquipmentItemId;
+      readonly magicVariantId: CharacterEquipmentMagicVariantId;
     };
 
 type OwnedItemInstanceId = CharacterBuildOwnedItemInstance["instanceId"];
@@ -480,6 +498,12 @@ export function validateCharacterBuildEquipmentLoadout(input: {
     });
   }
 
+  issues.push(
+    ...ownedEquipmentMagicVariantIssues(
+      input.equipment.owned,
+      input.unitLibrary,
+    ),
+  );
   const ownedQuantityBySlot = ownedEquipmentQuantityBySlot(
     input.equipment.owned,
   );
@@ -628,6 +652,38 @@ export function characterBuildEquipmentIssueMessage(
       { tag: "armorTrainingUnavailable" },
       (matched) => matched.message,
     ),
+    Match.orElse(equipmentMagicVariantIssueMessage),
+  );
+}
+
+type EquipmentMagicVariantIssue = Extract<
+  CharacterBuildEquipmentLoadoutIssue,
+  {
+    readonly tag:
+      | "equipmentMagicVariantUnknown"
+      | "equipmentMagicVariantNotApplicable"
+      | "equipmentMagicVariantOnNonWeapon";
+  }
+>;
+
+function equipmentMagicVariantIssueMessage(
+  issue: EquipmentMagicVariantIssue,
+): string {
+  const named = `Equipment item ${issue.itemId} names magic variant ${issue.magicVariantId}`;
+  return Match.value(issue).pipe(
+    Match.when(
+      { tag: "equipmentMagicVariantUnknown" },
+      () => `${named}, which no single weapon template defines.`,
+    ),
+    Match.when(
+      { tag: "equipmentMagicVariantNotApplicable" },
+      ({ templateUnitId }) =>
+        `${named}, but template ${templateUnitId} doesn't apply to that weapon.`,
+    ),
+    Match.when(
+      { tag: "equipmentMagicVariantOnNonWeapon" },
+      () => `${named}, but only a weapon takes a magic variant.`,
+    ),
     Match.exhaustive,
   );
 }
@@ -701,11 +757,9 @@ function appendSelectedEquipmentIssues(input: {
       input.selectedItemIdBySlot,
       selectedItem.slot,
     );
-    selectedQuantity.set(
-      source.unitId,
-      (selectedQuantity.get(source.unitId) ?? 0) + 1,
-    );
-    selectedItemIds.set(source.unitId, selectedItem.itemId);
+    const stockKey = characterEquipmentItemStockKey(source);
+    selectedQuantity.set(stockKey, (selectedQuantity.get(stockKey) ?? 0) + 1);
+    selectedItemIds.set(stockKey, selectedItem.itemId);
     validateSelectedEquipmentItem({
       selectedItem,
       unit: unit.value,
@@ -731,9 +785,9 @@ function appendEquipmentQuantityIssues(input: {
       input.selectedItemIdBySlot,
       slot,
     );
-    for (const [unitId, required] of selectedQuantity) {
-      const available = ownedQuantity.get(unitId) ?? 0;
-      const itemId = selectedItemIds.get(unitId);
+    for (const [stockKey, required] of selectedQuantity) {
+      const available = ownedQuantity.get(stockKey) ?? 0;
+      const itemId = selectedItemIds.get(stockKey);
       if (itemId === undefined) continue;
       if (available === 0) {
         input.issues.push({
@@ -795,24 +849,25 @@ function validateSelectedEquipmentItem(input: {
   }
 }
 
+/** Keyed by `characterEquipmentItemStockKey`. */
 type EquipmentMapBySlot<Value> = {
-  readonly armor: Map<CharacterEquipmentItemUnitId, Value>;
-  readonly shield: Map<CharacterEquipmentItemUnitId, Value>;
-  readonly weapon: Map<CharacterEquipmentItemUnitId, Value>;
+  readonly armor: Map<string, Value>;
+  readonly shield: Map<string, Value>;
+  readonly weapon: Map<string, Value>;
 };
 
 function emptyEquipmentMapBySlot<Value>(): EquipmentMapBySlot<Value> {
   return {
-    armor: new Map<CharacterEquipmentItemUnitId, Value>(),
-    shield: new Map<CharacterEquipmentItemUnitId, Value>(),
-    weapon: new Map<CharacterEquipmentItemUnitId, Value>(),
+    armor: new Map<string, Value>(),
+    shield: new Map<string, Value>(),
+    weapon: new Map<string, Value>(),
   };
 }
 
 function equipmentMapForSlot<Value>(
   maps: EquipmentMapBySlot<Value>,
   slot: CharacterEquipmentItemSlot,
-): Map<CharacterEquipmentItemUnitId, Value> {
+): Map<string, Value> {
   return Match.value(slot).pipe(
     Match.when("armor", () => maps.armor),
     Match.when("shield", () => maps.shield),
@@ -832,12 +887,53 @@ function ownedEquipmentQuantityBySlot(
     }
     const source = characterEquipmentItemSourceFromId(item.itemId);
     const quantity = equipmentMapForSlot(quantities, source.slot);
-    quantity.set(
-      source.unitId,
-      (quantity.get(source.unitId) ?? 0) + item.quantity,
-    );
+    const stockKey = characterEquipmentItemStockKey(source);
+    quantity.set(stockKey, (quantity.get(stockKey) ?? 0) + item.quantity);
   }
   return quantities;
+}
+
+/**
+ * The owned items whose magic template variant the catalog can't place on
+ * them. Only a weapon takes a variant so far; an owned item whose base Unit
+ * is unknown is left to the loadout checks that select it.
+ */
+function ownedEquipmentMagicVariantIssues(
+  owned: readonly CharacterBuildEquipment["owned"][number][],
+  unitLibrary: UnitCatalog,
+): readonly CharacterBuildEquipmentLoadoutIssue[] {
+  const itemIds = new Set(
+    owned.flatMap((item) =>
+      item.kind === "catalogItem" || item.kind === "authoredCatalogItem"
+        ? [item.itemId]
+        : [],
+    ),
+  );
+  return [...itemIds].flatMap((itemId): EquipmentMagicVariantIssue[] => {
+    const { unitId, magicVariantId } =
+      characterEquipmentItemSourceFromId(itemId);
+    if (magicVariantId === undefined) return [];
+    const unit = unitLibrary.getUnit(unitId);
+    if (Option.isNone(unit)) return [];
+    const variant = { itemId, magicVariantId };
+    if (unit.value.kind !== "weapon")
+      return [{ tag: "equipmentMagicVariantOnNonWeapon" as const, ...variant }];
+    const resolved = resolveWeaponMagicTemplateVariant({
+      weapon: unit.value,
+      variantId: magicVariantId,
+      unitCatalog: unitLibrary,
+    });
+    if (Result.isSuccess(resolved)) return [];
+    return [
+      resolved.failure.tag === "notApplicable"
+        ? {
+            tag: "equipmentMagicVariantNotApplicable" as const,
+            ...variant,
+            templateUnitId: resolved.failure.templateUnitId,
+          }
+        : { tag: "equipmentMagicVariantUnknown" as const, ...variant },
+    ];
+  });
 }
 
 function expectedEquipmentKindForLoadoutSlot(

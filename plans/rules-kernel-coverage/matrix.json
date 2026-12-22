@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 232,
-    "covered": 216,
+    "total": 233,
+    "covered": 217,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 187,
+      "battle": 188,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 216,
+      "covered": 217,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8575,6 +8575,33 @@
         ".references/srd-5.2.1/spells.md#Insect Plague"
       ],
       "title": "Of the castings of one damage-area spell whose areas hold a creature at the same moment, only the most potent makes it save, or the most recent of equally potent castings, once per turn; the table's membership facts for every other casting are required, and different spells still each apply"
+    },
+    {
+      "id": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
+      "kind": "projection-scalar",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-bonus-template.test.ts"
+        }
+      ],
+      "profiles": ["magic-item.weapon-bonus-template"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+      ],
+      "reason": "The QNT owner models a weapon item's template bonus as a property of the item: the bonus in effect adds to the attack and damage rolls made with it, a nonmagical item adds nothing unless Magic Weapon is on it, and Magic Weapon refuses a magic weapon. Battle carries the admitted variant on the weapon item's attack facts, adds the bonus where it adds Magic Weapon's, and refuses Magic Weapon on that item.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-enhancement.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Weapon, +1, +2, or +3",
+        ".references/srd-5.2.1/spells.md#Magic Weapon"
+      ],
+      "title": "Weapon, +1, +2, or +3: a magic weapon item adds its template bonus to the attack and damage rolls made with it"
     }
   ],
   "battleHoleFrontier": [
@@ -12267,6 +12294,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
       "profileId": "unit-feature.spell-slot-feature-use-exchange"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"],
+      "profileId": "magic-item.weapon-bonus-template"
     }
   ],
   "qntOwnerRoles": [
@@ -16854,6 +16885,18 @@
       "obligationIds": ["BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP"],
       "ownerPath": "packages/battle-runtime/battle-runtime-same-spell-area-overlap.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Owns the bonus a weapon item's +1, +2 or +3 template adds to attack and damage rolls made with that item, and Magic Weapon's refusal of a magic weapon, independently of battle or authored identity.",
+      "obligationIds": ["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover the +1 and +3 bonuses on attack and damage rolls, a nonmagical weapon adding nothing, and Magic Weapon targeting only a nonmagical weapon.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -19644,6 +19687,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/use-count-resource-recovery.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -26209,6 +26262,26 @@
         "packages/shared-algebras/proofs/rule-core/same-spell-area-overlap.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "pure-def",
+        "int",
+        "arithmetic",
+        "comparison",
+        "bool",
+        "if-expression"
+      ],
+      "obligationId": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26448,6 +26521,7 @@
     "magic-item.held-charge-healing",
     "magic-item.held-last-charge-destruction",
     "magic-item.owned-consumable-healing",
+    "magic-item.weapon-bonus-template",
     "spell.companion-lifecycle",
     "spell.creature-type-protection-and-charm",
     "spell.hit-point-restoration",
