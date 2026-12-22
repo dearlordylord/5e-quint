@@ -20,7 +20,11 @@ import {
 } from "./types.ts";
 
 export type CharacterBuildWornItemIssue = {
-  readonly tag: "wornItemNotOwned" | "wornItemRepeated" | "wornItemUnsupported";
+  readonly tag:
+    | "wornItemHeld"
+    | "wornItemNotOwned"
+    | "wornItemRepeated"
+    | "wornItemUnsupported";
   readonly instanceId: CharacterBuildOwnedItemInstance["instanceId"];
 };
 
@@ -116,14 +120,14 @@ export function characterBuildWornItems(input: {
   readonly WornItem[],
   NonEmptyReadonlyArray<CharacterBuildWornItemIssue>
 > {
-  const { equipment } = input;
+  const { heldItem, wornItems = [] } = input.equipment.loadout;
   const worn: WornItem[] = [];
   const issues: CharacterBuildWornItemIssue[] = [];
-  for (const instanceId of equipment.loadout.wornItems ?? []) {
-    if (worn.some((item) => item.instanceId === instanceId)) {
+  for (const instanceId of new Set(wornItems)) {
+    if (wornItems.filter((listed) => listed === instanceId).length > 1)
       issues.push({ tag: "wornItemRepeated", instanceId });
-      continue;
-    }
+    if (instanceId === heldItem?.instanceId)
+      issues.push({ tag: "wornItemHeld", instanceId });
     const item = wornItem({ ...input, instanceId });
     if (Result.isFailure(item)) issues.push(item.failure);
     else worn.push(item.success);
@@ -164,6 +168,10 @@ export function characterBuildWornItemIssueMessage({
   instanceId,
 }: CharacterBuildWornItemIssue): string {
   return Match.value(tag).pipe(
+    Match.when(
+      "wornItemHeld",
+      () => `Worn item instance ${instanceId} is also held in a hand.`,
+    ),
     Match.when(
       "wornItemNotOwned",
       () => `Worn item instance ${instanceId} is not owned.`,

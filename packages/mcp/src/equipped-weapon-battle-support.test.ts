@@ -1026,12 +1026,21 @@ test("worn items are chosen by loadout and must match the saved Battle", () => {
       ),
     );
   expect(restoredWearing(inBattle)).toMatchObject({ _tag: "Success" });
-  expect(restoredWearing([inBattle[0]])).toMatchObject({
-    _tag: "Failure",
-    failure: expect.stringContaining(
-      "Battle worn items do not match the Character Sheet loadout.",
-    ),
-  });
+  const [cloakInBattle, ...others] = inBattle;
+  const savesOnly = {
+    ...cloakInBattle,
+    benefits: [{ kind: "savingThrowBonus", bonus: 2 }],
+  } as const;
+  for (const kept of [
+    [cloakInBattle],
+    [savesOnly, ...others],
+  ] as const satisfies readonly (typeof inBattle)[])
+    expect(restoredWearing(kept)).toMatchObject({
+      _tag: "Failure",
+      failure: expect.stringContaining(
+        "Battle worn items do not match the Character Sheet loadout.",
+      ),
+    });
 });
 
 function replayHeldItemActivation(

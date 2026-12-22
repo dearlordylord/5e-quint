@@ -185,26 +185,63 @@ describe("which magic items a character wears", () => {
     const { equipment } = Result.getOrThrow(
       restored({ owned: [plain], wornItems: [plain.instanceId] }),
     );
-    expect(wornItemsOf(equipment)).toEqual([
-      expect.not.objectContaining({ unattuned: true }),
+    expect(wornItemsOf(equipment)).toStrictEqual([
+      {
+        instanceId: plain.instanceId,
+        unitId: "synthetic_plain_cloak",
+        benefits: [
+          { kind: "armorClassBonus", bonus: 1 },
+          { kind: "savingThrowBonus", bonus: 1 },
+        ],
+      },
     ]);
   });
 
   test("an item that isn't owned, is listed twice or does nothing worn is refused", () => {
     const causes = causesOf({
       owned: [cloak, chargedItem],
-      wornItems: ["cloak:one", "cloak:one", "cloak:absent", "copy:one"],
+      wornItems: [
+        "cloak:one",
+        "cloak:one",
+        "cloak:absent",
+        "cloak:absent",
+        "copy:one",
+      ],
     });
     expect(causes).toEqual([
       { tag: "wornItemRepeated", instanceId: "cloak:one" },
+      { tag: "wornItemRepeated", instanceId: "cloak:absent" },
       { tag: "wornItemNotOwned", instanceId: "cloak:absent" },
       { tag: "wornItemUnsupported", instanceId: "copy:one" },
     ]);
     expect(causes.map(characterBuildEquipmentIssueMessage)).toEqual([
       "Worn item instance cloak:one is worn twice.",
+      "Worn item instance cloak:absent is worn twice.",
       "Worn item instance cloak:absent is not owned.",
       "Owned item instance copy:one has no supported benefits while worn.",
     ]);
+  });
+
+  test("an item can't be held and worn at once", () => {
+    const build = buildFor("fighter", 1);
+    const result = characterBuildWornItems({
+      equipment: {
+        ...build.equipment,
+        owned: [cloak],
+        loadout: {
+          heldItem: { instanceId: cloak.instanceId, hand: "left" },
+          wornItems: [cloak.instanceId],
+        },
+      },
+      unitLibrary: catalog,
+    });
+    if (Result.isSuccess(result)) throw new Error("Expected a refusal.");
+    expect(result.failure).toEqual([
+      { tag: "wornItemHeld", instanceId: "cloak:one" },
+    ]);
+    expect(characterBuildEquipmentIssueMessage(result.failure[0])).toBe(
+      "Worn item instance cloak:one is also held in a hand.",
+    );
   });
 
   test("an item whose Unit is unknown has no benefits to wear it for", () => {

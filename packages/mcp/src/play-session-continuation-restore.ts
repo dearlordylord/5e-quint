@@ -198,16 +198,14 @@ function validateArchivedCharacterItems(input: {
     return Result.fail(
       `Saved Battle replay admission is contradictory for ${combatantId}.`,
     );
-  const { equipment } = opening.sheet.build;
+  const battleItems = {
+    origin,
+    equipment: opening.sheet.build.equipment,
+    unitLibrary: input.unitLibrary,
+  };
   return Result.mapBoth(
-    Result.flatMap(
-      validateCharacterBattleWornItems({ origin, equipment }),
-      () =>
-        validateCharacterBattleHeldItem({
-          origin,
-          equipment,
-          unitLibrary: input.unitLibrary,
-        }),
+    Result.flatMap(validateCharacterBattleWornItems(battleItems), () =>
+      validateCharacterBattleHeldItem(battleItems),
     ),
     {
       onFailure: (issue) =>

@@ -7,6 +7,7 @@ import {
   validateRetainedCharacterEquipment,
   characterBuildEquipmentIssueMessage,
   type CharacterBuildEquipment,
+  characterBuildWornItems,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import type { BattleSheetHistory } from "./battle-creature-init.ts";
@@ -16,6 +17,7 @@ import type { BattleSheetHistory } from "./battle-creature-init.ts";
 import {
   combatantKnockedOutUnconscious,
   battleObjectIsOnGround,
+  characterEffectiveLoadoutFromOrigin,
   heldItemBattleObjectId,
   admitCharacterBattleResourceForUnit,
   combatantHasActiveDruidWildShape,
@@ -82,6 +84,7 @@ import {
   deathSaveStateIsStable,
   deathSaveStateSuccesses,
 } from "@dnd/shared-algebras/death-saves-algebra";
+import type { WornItem } from "@dnd/shared-algebras/worn-item-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import type { UnitRecord } from "@dnd/surface/surface/types";
@@ -376,7 +379,13 @@ export function settleCharacterSheetFromBattle<
       combatant,
       unitLibrary: input.unitLibrary,
     }),
-    (sheet) => settleWornItemsFromBattle({ sheet, state, combatant }),
+    (sheet) =>
+      settleWornItemsFromBattle({
+        sheet,
+        state,
+        combatant,
+        unitLibrary: input.unitLibrary,
+      }),
   );
   if (Result.isFailure(settledItems)) return settledItems;
   return settleCompanionFromBattle({
@@ -461,17 +470,29 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
   });
 }
 
-/** The items worn in the battle must be the ones its opening Sheet wears. */
+/**
+ * The items worn in the battle must be the ones its opening Sheet wears, with
+ * the benefits their records give. The battle keeps the Attunement it started
+ * with; the Sheet's may have changed since.
+ */
 export function validateCharacterBattleWornItems(input: {
   readonly origin: CharacterBattleCreatureState["origin"];
   readonly equipment: CharacterBuildEquipment;
+  readonly unitLibrary: UnitCatalog;
 }): Result.Result<void, CharacterSheetBattleHandoffIssue> {
-  const battleWorn = input.origin.selectedLoadout.wornItems ?? [];
-  const openingWorn = input.equipment.loadout.wornItems ?? [];
-  return battleWorn.length === openingWorn.length &&
-    battleWorn.every((item) =>
-      openingWorn.some((instanceId) => instanceId === item.instanceId),
-    )
+  const { origin, equipment, unitLibrary } = input;
+  const bindings = (items: readonly WornItem[]) =>
+    canonicalStructuralKey(
+      items.map(({ instanceId, unitId, benefits }) => ({
+        instanceId,
+        unitId,
+        benefits,
+      })),
+    );
+  const opening = characterBuildWornItems({ equipment, unitLibrary });
+  return Result.isSuccess(opening) &&
+    bindings(opening.success) ===
+      bindings(origin.selectedLoadout.wornItems ?? [])
     ? Result.succeed(undefined)
     : characterBattleHandoffValidationIssue(
         "wornItemOwnershipMismatch",
@@ -484,24 +505,19 @@ function settleWornItemsFromBattle<History extends BattleSheetHistory>(input: {
   readonly sheet: CharacterSheet<History>;
   readonly state: BattleRuntimeSession["state"];
   readonly combatant: CharacterBattleCreatureState;
+  readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
-  const { sheet, state, combatant } = input;
+  const { sheet, state, combatant, unitLibrary } = input;
+  const { origin, combatantId } = combatant;
   const { equipment } = sheet.build;
-  const { wornItems: opening = [], ...loadout } = equipment.loadout;
   return Result.map(
-    validateCharacterBattleWornItems({ origin: combatant.origin, equipment }),
+    validateCharacterBattleWornItems({ origin, equipment, unitLibrary }),
     () => {
-      const [first, ...rest] = opening.filter(
-        (instanceId) =>
-          !battleObjectIsOnGround(
-            state,
-            combatant.combatantId,
-            heldItemBattleObjectId(
-              combatant.origin.execution.scopeRef,
-              instanceId,
-            ),
-          ),
-      );
+      const { wornItems: _opening, ...loadout } = equipment.loadout;
+      const [first, ...rest] = (
+        characterEffectiveLoadoutFromOrigin(state, combatantId, origin)
+          .wornItems ?? []
+      ).map(({ instanceId }) => instanceId);
       return characterSheetWithEquipment(sheet, {
         ...equipment,
         loadout:

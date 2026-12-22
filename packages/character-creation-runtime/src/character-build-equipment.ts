@@ -730,6 +730,7 @@ export function characterBuildEquipmentIssueMessage(
       (matched) => matched.message,
     ),
     Match.whenOr(
+      { tag: "wornItemHeld" },
       { tag: "wornItemNotOwned" },
       { tag: "wornItemRepeated" },
       { tag: "wornItemUnsupported" },
