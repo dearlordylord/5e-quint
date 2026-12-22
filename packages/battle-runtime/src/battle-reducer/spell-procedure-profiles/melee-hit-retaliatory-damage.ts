@@ -210,23 +210,37 @@ function damageDealtBackFacts({
     trigger.kind !== "on_attached_hit_by_attack_roll" ||
     trigger.attackKind !== "melee" ||
     trigger.attackerTypeFilter !== undefined ||
-    effect.kind !== "retaliatory_damage" ||
-    effect.amount.kind !== "fixed" ||
-    effect.amount.expr.spellcastingMod !== undefined ||
-    effect.amount.expr.abilityModifier !== undefined
+    effect.kind !== "retaliatory_damage"
   ) {
     return undefined;
   }
+  const damageExpr = fixedRetaliationDamageExpression(effect.amount);
   const choice = damageTypeTableChoice(effect.damageType);
   const attackerWithinFeet = positiveFeet(trigger.attackerWithinFeet);
-  return choice === undefined || attackerWithinFeet === undefined
+  return choice === undefined ||
+    attackerWithinFeet === undefined ||
+    damageExpr === undefined
     ? undefined
     : {
         kind: "damageDealtBack",
         choice,
-        damageExpr: effect.amount.expr,
+        damageExpr,
         attackerWithinFeet,
       };
+}
+
+function fixedRetaliationDamageExpression(
+  amount: Extract<
+    Operation["effect"],
+    { readonly kind: "retaliatory_damage" }
+  >["amount"],
+): DiceExpr | undefined {
+  if (amount.kind !== "fixed") return undefined;
+  const { expr } = amount;
+  return expr.spellcastingMod === undefined &&
+    expr.abilityModifier === undefined
+    ? expr
+    : undefined;
 }
 
 /** The modes of one shared table choice: the damage type it deals and the one it resists. */
