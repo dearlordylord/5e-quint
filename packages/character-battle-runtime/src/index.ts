@@ -40,7 +40,7 @@ import {
   type CharacterBattleRuntimeContext,
   battleStateInitIssueMessage,
   BATTLE_WITHOUT_AURAS,
-  combatantConditions,
+  combatantOwnConditions,
 } from "@dnd/battle-runtime";
 import {
   CHARACTER_SHEET_KNOCKED_OUT_UNCONSCIOUS,
@@ -2169,8 +2169,8 @@ function characterSheetConditionsFromBattle(
   combatant: BattleCreatureState,
 ): CharacterSheet["conditions"] {
   // The character takes its conditions out of the battle: an aura's Immunity
-  // holds only while it is in the aura.
-  const conditions = combatantConditions(BATTLE_WITHOUT_AURAS, combatant);
+  // holds only while it is in the aura, and a magic item's while it is worn.
+  const conditions = combatantOwnConditions(combatant);
   return CONDITIONS.filter(
     (condition): condition is Exclude<Condition, "unconscious"> =>
       condition !== "unconscious" && hasCondition(conditions, condition),

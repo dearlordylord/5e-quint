@@ -32,6 +32,7 @@ import type { Condition } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { emanationAuraConditionImmunities } from "./emanation-aura-membership.ts";
 import { conditionApplicationPreventedByOngoingFeatureImmunity } from "./ongoing-feature-augment.ts";
+import { wornItemConditionImmunitiesInEffect } from "./worn-items.ts";
 import { Match } from "effect";
 import {
   creatureTypeProtectionGrantsExistingEffectSaveAdvantage,
@@ -236,13 +237,13 @@ export function combatantActiveConditionImmunities(
 }
 
 /**
- * Whether a feature's Immunity keeps the condition from the creature: an
- * active Ongoing Feature augment, or an Emanation aura the creature benefits
- * from. Immunity means the condition "doesn't affect you in any way", so it is
- * never stored; one the creature already had is suppressed by the condition
- * ledger instead.
+ * Whether a feature's or a worn magic item's Immunity keeps the condition from
+ * the creature: an active Ongoing Feature augment, an Emanation aura the
+ * creature benefits from, or an item it wears. Immunity means the condition
+ * "doesn't affect you in any way", so it is never stored; one the creature
+ * already had is suppressed by the condition ledger instead.
  */
-export function conditionApplicationPreventedByFeatureImmunity(
+export function conditionApplicationPreventedByFeatureOrItemImmunity(
   state: BattleState,
   target: BattleCreatureState,
   condition: Condition,
@@ -255,6 +256,9 @@ export function conditionApplicationPreventedByFeatureImmunity(
     ) ||
     emanationAuraConditionImmunities(state, target.combatantId).includes(
       condition,
+    ) ||
+    wornItemConditionImmunitiesInEffect(state, target).some(
+      (immunity) => immunity === condition,
     )
   );
 }
@@ -265,7 +269,11 @@ export function conditionApplicationPreventedByConditionImmunity(
   condition: Condition,
 ): boolean {
   return (
-    conditionApplicationPreventedByFeatureImmunity(state, target, condition) ||
+    conditionApplicationPreventedByFeatureOrItemImmunity(
+      state,
+      target,
+      condition,
+    ) ||
     combatantActiveConditionImmunities(target).includes(condition) ||
     (target.origin.kind === "statBlock" &&
       target.origin.mechanics.immunities.conditions.includes(condition))

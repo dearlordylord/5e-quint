@@ -38,7 +38,7 @@ import {
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import {
   conditionApplicationPreventedByConditionImmunity,
-  conditionApplicationPreventedByFeatureImmunity,
+  conditionApplicationPreventedByFeatureOrItemImmunity,
 } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -308,7 +308,7 @@ describe("Aura of Courage and Aura of Devotion", () => {
     // The Paladin is in its own aura without a report.
     expect(prevented(state, paladinId, "frightened")).toBe(true);
     expect(
-      conditionApplicationPreventedByFeatureImmunity(
+      conditionApplicationPreventedByFeatureOrItemImmunity(
         inside,
         requireCombatant(inside, allyId),
         "charmed",

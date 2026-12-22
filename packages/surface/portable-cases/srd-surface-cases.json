@@ -38049,6 +38049,116 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Bracers of Defense\n\n_Wondrous Item, Rare (Requires Attunement)_\n\nWhile wearing these bracers, you gain a +2 bonus to Armor Class if you are wearing no armor and using no Shield."
           },
           {
+            "id": "magic_item_ring_of_resistance",
+            "name": "Ring of Resistance",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "grant_resistance",
+                  "damageType": {
+                    "kind": "hole",
+                    "holeId": "magic_item_ring_of_resistance_damage_type",
+                    "value": {
+                      "kind": "choice",
+                      "label": "Damage Type (GM-determined at creation)",
+                      "options": [
+                        "acid",
+                        "cold",
+                        "fire",
+                        "force",
+                        "lightning",
+                        "necrotic",
+                        "poison",
+                        "psychic",
+                        "radiant",
+                        "thunder"
+                      ]
+                    },
+                    "label": "Damage Type (GM-determined at creation)"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Ring of Resistance"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Ring of Resistance\n\n_Ring, Rare_\n\nYou have Resistance to one damage type while wearing this ring. The gemstone in the ring indicates the type, which the GM chooses or determines randomly by rolling on the following table.\n\n<table>\n  <thead>\n    <tr>\n      <th>1d10</th>\n      <th>Damage Type</th>\n      <th>Gemstone</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>Acid</td>\n      <td>Pearl</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>Cold</td>\n      <td>Tourmaline</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>Fire</td>\n      <td>Garnet</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>Force</td>\n      <td>Sapphire</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>Lightning</td>\n      <td>Citrine</td>\n    </tr>\n    <tr>\n      <td>6</td>\n      <td>Necrotic</td>\n      <td>Jet</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>Poison</td>\n      <td>Amethyst</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>Psychic</td>\n      <td>Jade</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>Radiant</td>\n      <td>Topaz</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>Thunder</td>\n      <td>Spinel</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_periapt_of_proof_against_poison",
+            "name": "Periapt of Proof against Poison",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "grant_condition_immunity",
+                  "condition": "poisoned"
+                },
+                {
+                  "kind": "grant_damage_immunity",
+                  "damageType": "poison"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Periapt of Proof against Poison"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Periapt of Proof against Poison\n\n_Wondrous Item, Rare (Requires Attunement)_\n\nThis delicate silver chain has a brilliant-cut black gem pendant. While you wear it, you have Immunity to the Poisoned condition and Poison damage."
+          },
+          {
+            "id": "magic_item_brooch_of_shielding",
+            "name": "Brooch of Shielding",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "grant_resistance",
+                  "damageType": "force"
+                },
+                {
+                  "kind": "negate_named_effect",
+                  "spellId": "magic_missile",
+                  "scope": "damage_only"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Brooch of Shielding"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Brooch of Shielding\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nWhile wearing this brooch, you have Resistance to Force damage, and you have Immunity to damage from the _Magic Missile_ spell."
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",
@@ -117552,6 +117662,38 @@
               "section": "classes.md:302-305"
             },
             "rulesExcerpt": "#### Level 7: Instinctive Pounce\n\nAs part of the Bonus Action you take to enter your Rage, you can move up to half your Speed."
+          },
+          {
+            "id": "magic_item_brooch_of_shielding",
+            "name": "Brooch of Shielding",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "grant_resistance",
+                  "damageType": "force"
+                },
+                {
+                  "kind": "negate_named_effect",
+                  "spellId": "magic_missile",
+                  "scope": "damage_only"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Brooch of Shielding"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Brooch of Shielding\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nWhile wearing this brooch, you have Resistance to Force damage, and you have Immunity to damage from the _Magic Missile_ spell."
           }
         ],
         "statBlocks": [
@@ -120000,6 +120142,13 @@
               "targetKind": "unit",
               "targetId": "ranger_ability_score_improvement_l12",
               "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[71].mechanics.grants[1].spellId",
+              "targetKind": "unit",
+              "targetId": "magic_missile",
+              "relation": "spell-reference"
             },
             {
               "code": "dangling-authored-dependency",

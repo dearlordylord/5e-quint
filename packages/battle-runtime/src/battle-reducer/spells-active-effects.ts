@@ -87,7 +87,7 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   conditionApplicationPreventedByCreatureTypeProtection,
-  conditionApplicationPreventedByFeatureImmunity,
+  conditionApplicationPreventedByFeatureOrItemImmunity,
   removeConditionEffect,
 } from "./spell-condition-effects-helpers.ts";
 import {
@@ -403,6 +403,15 @@ export function applyCreatureSpellAttackHitEffects(
   })();
   const riderApplication = invocation.postDamageRiders
     .filter(isSpellActiveEffectPostDamageRider)
+    .filter(
+      (rider) =>
+        rider.kind !== "condition" ||
+        !conditionApplicationPreventedByFeatureOrItemImmunity(
+          state,
+          target,
+          rider.condition,
+        ),
+    )
     .reduce<
       typeof laterDamageApplication & {
         readonly revealEffectRef: BattleEffectExecutionRef | undefined;
@@ -1752,7 +1761,7 @@ export function applyFailedSaveSpellConditionEffects(
     }
     /* v8 ignore stop -- @preserve */
     if (
-      conditionApplicationPreventedByFeatureImmunity(
+      conditionApplicationPreventedByFeatureOrItemImmunity(
         nextState,
         target,
         appliedEffect.condition,

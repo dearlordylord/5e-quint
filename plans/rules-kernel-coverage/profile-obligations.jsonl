@@ -252,3 +252,5 @@
 {"profileId":"magic-item.critical-hit-suppression-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}
 {"profileId":"magic-item.worn-armor-class-bonus","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
 {"profileId":"magic-item.worn-saving-throw-bonus","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
+{"profileId":"magic-item.worn-damage-defense","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
+{"profileId":"magic-item.worn-condition-immunity","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}

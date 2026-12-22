@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "fec6b5ae5a2e1faf20cb5e653680ba73f92a4395ea19fb3c5a1a17ac2f8ab747",
+      "inputSha256": "00faccdad854ca057ced3ca8ae61f05ddf644b867dcce9c1576a04ff02d89808",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "ee8495024755ff54fea40442b809045013dae7796cabd79ae4bd16d3545e34ab",
+      "inputSha256": "acb388d9a3a7ea10dd1874037686ab19d0399cb2cdc22b19f3a9f34d31511833",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -916,6 +916,13 @@
             "targetKind": "unit",
             "targetId": "ranger_ability_score_improvement_l12",
             "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[71].mechanics.grants[1].spellId",
+            "targetKind": "unit",
+            "targetId": "magic_missile",
+            "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",

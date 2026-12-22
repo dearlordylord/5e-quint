@@ -704,6 +704,7 @@ export type CharacterSheetEmpoweredEvocation = {
 
 export type CharacterSheetPassiveDefenseProjection = {
   readonly damageResistances: readonly DamageType[];
+  readonly damageImmunities: readonly DamageType[];
   readonly conditionImmunities: readonly CharacterSheetCondition[];
   readonly auraOfCourage?: CharacterSheetAuraOfCourage;
   readonly selfRestoration?: CharacterSheetSelfRestoration;

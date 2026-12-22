@@ -50,7 +50,7 @@ function carriedOwnedItem(
 }
 
 export function effectiveHeldOwnedItem(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   actor: BattleCreatureState,
 ): HeldOwnedItem | undefined {
   if (
@@ -62,7 +62,7 @@ export function effectiveHeldOwnedItem(
 }
 
 export function characterEffectiveLoadout(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   actor: CharacterBattleCreatureState,
 ): CharacterBattleLoadoutRef {
   const loadout = characterEffectiveLoadoutFromOrigin(

@@ -14,6 +14,20 @@
   add. In Wild Shape a worn item falls, merges or stays on like other
   equipment, and an item that fell is no longer worn after the battle. The
   table decides how many rings or cloaks fit at once.
+- The Ring of Resistance, the Periapt of Proof against Poison and the Brooch of
+  Shielding are published and worn the same way. An owned Ring of Resistance
+  names the damage type the GM gave it in the new optional `damageType` of its
+  `itemInstance`; a build whose ring names none, or whose other items name one,
+  is refused (`ownedItemDamageTypeInvalid`). The Periapt stops Poison damage
+  and the Poisoned condition: its wearer doesn't gain the condition, and one
+  they already had doesn't affect them until the Periapt is off. The Brooch
+  halves Force damage and stops Magic Missile's. The Character Sheet's passive
+  defenses list what worn items give, with the new `damageImmunities`.
+- `@dnd/battle-runtime` exports `combatantOwnConditions`, a creature's
+  conditions without the Immunity an aura or a worn item gives it. A sheet
+  settled from a battle keeps those.
+- Ray of Sickness and Cunning Strike's Poison no longer store the condition on
+  a creature whose aura, feature or worn item makes it immune.
 - Breaking: a battle's roll modifier terms and `targetBonuses` have the new
   source `wornItem`, which names a `sourceUnitId` and no procedure. The
   unpublished duplicate Unit `cloak_of_protection` is gone; use

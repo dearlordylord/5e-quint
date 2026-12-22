@@ -24,6 +24,8 @@ import {
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_SIZE_CHANGE_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
 import { emanationAuraResistsDamageType } from "./emanation-aura-membership.ts";
 import {
   DieRollResult,
@@ -97,6 +99,10 @@ import {
   activeCreatureSizeChangeEffect,
   creatureSizeChangeAttackDamageComponent,
 } from "./creature-size-change-effects.ts";
+import {
+  wornItemsPreventDamageType,
+  wornItemsResistDamageType,
+} from "./worn-items.ts";
 
 export type DamageAmountByTypeEntry = {
   readonly damageType: DamageType;
@@ -1120,17 +1126,7 @@ export function damageAmountAfterTargetAdjustments(
   amount: number,
   damageType: DamageType,
 ): number {
-  if (target.origin.kind !== "statBlock") {
-    return combatantHasDamageResistance(state, target, damageType)
-      ? Math.floor(amount / 2)
-      : amount;
-  }
-
-  const statBlock = target.origin.mechanics;
-  if (statBlock.immunities.damageTypes.includes(damageType)) {
-    return 0;
-  }
-
+  if (combatantHasDamageImmunity(state, target, damageType)) return 0;
   const afterResistance = combatantHasDamageResistance(
     state,
     target,
@@ -1139,9 +1135,22 @@ export function damageAmountAfterTargetAdjustments(
     ? Math.floor(amount / 2)
     : amount;
 
-  return statBlock.vulnerabilities.includes(damageType)
+  return target.origin.kind === "statBlock" &&
+    target.origin.mechanics.vulnerabilities.includes(damageType)
     ? afterResistance * 2
     : afterResistance;
+}
+
+function combatantHasDamageImmunity(
+  state: BattleState,
+  target: BattleCreatureState,
+  damageType: DamageType,
+): boolean {
+  return (
+    (target.origin.kind === "statBlock" &&
+      target.origin.mechanics.immunities.damageTypes.includes(damageType)) ||
+    wornItemsPreventDamageType(state, target, damageType)
+  );
 }
 
 export function combatantHasDamageResistance(
@@ -1159,6 +1168,7 @@ export function combatantHasDamageResistance(
     combatantHasLinkedDefenseResistanceDamageShareResistance(target) ||
     characterExecutionGrantsPassiveDamageResistance(target, damageType) ||
     emanationAuraResistsDamageType(state, target.combatantId, damageType) ||
+    wornItemsResistDamageType(state, target, damageType) ||
     [...activeOngoingFeatureOccurrencesForCombatant(state, target)].some(
       ([key]) =>
         ongoingFeatureProfileForSourceKey(target, key)?.resistances.includes(

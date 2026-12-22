@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 576,
-      "numerator": 446,
-      "percent": "77.4%"
+      "numerator": 449,
+      "percent": "78%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 664,
-      "numerator": 533,
-      "percent": "80.3%"
+      "numerator": 536,
+      "percent": "80.7%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 534
+      "value": 537
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 283,
+      "denominator": 286,
       "numerator": 261,
-      "percent": "92.2%"
+      "percent": "91.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 534,
-      "numerator": 534,
+      "denominator": 537,
+      "numerator": 537,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 210,
-      "numerator": 205,
+      "denominator": 212,
+      "numerator": 207,
       "percent": "97.6%"
     },
     "qntProofCoverage": {
-      "denominator": 210,
-      "numerator": 199,
+      "denominator": 212,
+      "numerator": 201,
       "percent": "94.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 256,
-      "numerator": 231,
-      "percent": "90.2%"
+      "denominator": 258,
+      "numerator": 233,
+      "percent": "90.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 256,
-      "numerator": 254,
+      "denominator": 258,
+      "numerator": 256,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 269,
-      "numerator": 222,
-      "percent": "82.5%"
+      "denominator": 272,
+      "numerator": 225,
+      "percent": "82.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 210,
-      "numerator": 205,
+      "denominator": 212,
+      "numerator": 207,
       "percent": "97.6%"
     },
     "runtimeParityCoverage": {
-      "denominator": 210,
-      "numerator": 205,
+      "denominator": 212,
+      "numerator": 207,
       "percent": "97.6%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 240,
+      "denominator": 243,
       "numerator": 212,
-      "percent": "88.3%"
+      "percent": "87.2%"
     },
     "supportedProfileCoverage": {
-      "denominator": 447,
-      "numerator": 283,
-      "percent": "63.3%"
+      "denominator": 450,
+      "numerator": 286,
+      "percent": "63.6%"
     }
   },
   "profiles": [
@@ -9756,18 +9756,98 @@
           "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
         }
       ]
+    },
+    {
+      "id": "magic-item.worn-damage-defense",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/worn-item-algebra.ts",
+        "packages/character-creation-runtime/src/character-build-worn-items.ts",
+        "packages/character-sheet-runtime/src/passive-defenses.ts",
+        "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+      ],
+      "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that grants Resistance to a damage type, Immunity to a damage type, or Immunity to the damage of the Magic Missile spell. A record that leaves the type to the GM (Ring of Resistance) takes it from the owned instance. The defense is in effect while the item is worn and attuned, if it asks for Attunement; Resistance from several sources halves the damage once. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-WORN-ITEM-DEFENSES"
+      ],
+      "title": "A worn magic item gives its wearer Resistance or Immunity to damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.worn-condition-immunity",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/worn-item-algebra.ts",
+        "packages/character-creation-runtime/src/character-build-worn-items.ts",
+        "packages/character-sheet-runtime/src/passive-defenses.ts",
+        "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+      ],
+      "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that grants Immunity to the Poisoned condition. While the item is worn and attuned, its wearer doesn't gain the condition, and one they already had doesn't affect them until the item is off. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-WORN-ITEM-DEFENSES"
+      ],
+      "title": "A worn magic item gives its wearer Immunity to a condition",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 256,
-        "numerator": 231,
-        "percent": "90.2%"
+        "denominator": 258,
+        "numerator": 233,
+        "percent": "90.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 256,
-        "numerator": 254,
+        "denominator": 258,
+        "numerator": 256,
         "percent": "99.2%"
       }
     },
@@ -14216,7 +14296,7 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-armor-class-bonus",
@@ -14232,10 +14312,42 @@
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+            "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
           }
         ],
         "profileId": "magic-item.worn-saving-throw-bonus",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+          }
+        ],
+        "profileId": "magic-item.worn-damage-defense",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+          }
+        ],
+        "profileId": "magic-item.worn-condition-immunity",
         "profileKind": "persistent-effect",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
@@ -14249,9 +14361,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 269,
-          "numerator": 222,
-          "percent": "82.5%"
+          "denominator": 272,
+          "numerator": 225,
+          "percent": "82.7%"
         }
       },
       "units": [
@@ -18096,7 +18208,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-armor-class-bonus",
@@ -18118,7 +18230,29 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-damage-defense",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_brooch_of_shielding"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-armor-class-bonus",
@@ -18134,7 +18268,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-saving-throw-bonus",
@@ -18178,7 +18312,45 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-damage-defense",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-condition-immunity",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_periapt_of_proof_against_poison"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-armor-class-bonus",
@@ -18194,7 +18366,7 @@
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
                 }
               ],
               "profileId": "magic-item.worn-saving-throw-bonus",
@@ -18205,6 +18377,28 @@
             }
           ],
           "unitId": "magic_item_ring_of_protection"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-damage-defense",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_ring_of_resistance"
         },
         {
           "joinStatus": "covered",
@@ -21904,7 +22098,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 31,
+    "rowCount": 34,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -22135,6 +22329,23 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_brooch_of_shielding.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-damage-defense"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_brooch_of_shielding"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_cloak_of_protection.json",
         "support": {
           "profileIds": [
@@ -22153,6 +22364,24 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_periapt_of_proof_against_poison.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-damage-defense",
+            "magic-item.worn-condition-immunity"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_periapt_of_proof_against_poison"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_ring_of_protection.json",
         "support": {
           "profileIds": [
@@ -22162,6 +22391,23 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_ring_of_protection"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_ring_of_resistance.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-damage-defense"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_ring_of_resistance"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -27943,6 +28189,24 @@
         "magic-item.worn-saving-throw-bonus"
       ],
       "taskId": "GH648-WORN-ITEM-BONUSES"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Worn item rule-core examples cover Resistance and Immunity to the item's own damage type, Resistance from two items, Magic Missile against other Force damage, a condition prevented and one held off, an unattuned wearer, and an item merged with a form or on the ground.",
+      "profileIds": [
+        "magic-item.worn-damage-defense",
+        "magic-item.worn-condition-immunity"
+      ],
+      "taskId": "GH648-WORN-ITEM-DEFENSES"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published record reaching the Character Sheet and Battle through a character's owned item, the damage type a Ring of Resistance's owner records, Magic Missile resolved against the Brooch, a poisoning spell and Cunning Strike against the Periapt, a condition its wearer already had, Wild Shape equipment that falls, merges or is worn, and settlement back to the Character Sheet.",
+      "profileIds": [
+        "magic-item.worn-damage-defense",
+        "magic-item.worn-condition-immunity"
+      ],
+      "taskId": "GH648-WORN-ITEM-DEFENSES"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -63287,6 +63551,239 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "magic-item.worn-damage-defense"
+        ],
+        "supportedMechanics": [
+          "Worn by its owner, the ring gives Resistance to the one damage type recorded for that ring."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-damage-defense",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/character-sheet-runtime/src/passive-defenses.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that grants Resistance to a damage type, Immunity to a damage type, or Immunity to the damage of the Magic Missile spell. A record that leaves the type to the GM (Ring of Resistance) takes it from the owned instance. The defense is in effect while the item is worn and attuned, if it asks for Attunement; Resistance from several sources halves the damage once. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-DEFENSES"
+          ],
+          "title": "A worn magic item gives its wearer Resistance or Immunity to damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_ring_of_resistance.json",
+      "unitId": "magic_item_ring_of_resistance"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.worn-damage-defense",
+          "magic-item.worn-condition-immunity"
+        ],
+        "supportedMechanics": [
+          "Worn by its attuned owner, the periapt gives Immunity to Poison damage and to the Poisoned condition."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-damage-defense",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/character-sheet-runtime/src/passive-defenses.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that grants Resistance to a damage type, Immunity to a damage type, or Immunity to the damage of the Magic Missile spell. A record that leaves the type to the GM (Ring of Resistance) takes it from the owned instance. The defense is in effect while the item is worn and attuned, if it asks for Attunement; Resistance from several sources halves the damage once. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-DEFENSES"
+          ],
+          "title": "A worn magic item gives its wearer Resistance or Immunity to damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.worn-condition-immunity",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/character-sheet-runtime/src/passive-defenses.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that grants Immunity to the Poisoned condition. While the item is worn and attuned, its wearer doesn't gain the condition, and one they already had doesn't affect them until the item is off. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-DEFENSES"
+          ],
+          "title": "A worn magic item gives its wearer Immunity to a condition",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_periapt_of_proof_against_poison.json",
+      "unitId": "magic_item_periapt_of_proof_against_poison"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.worn-damage-defense"
+        ],
+        "supportedMechanics": [
+          "Worn by its attuned owner, the brooch gives Resistance to Force damage and Immunity to damage from the Magic Missile spell."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-damage-defense",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/character-sheet-runtime/src/passive-defenses.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item that grants Resistance to a damage type, Immunity to a damage type, or Immunity to the damage of the Magic Missile spell. A record that leaves the type to the GM (Ring of Resistance) takes it from the owned instance. The defense is in effect while the item is worn and attuned, if it asks for Attunement; Resistance from several sources halves the damage once. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-DEFENSES"
+          ],
+          "title": "A worn magic item gives its wearer Resistance or Immunity to damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_brooch_of_shielding.json",
+      "unitId": "magic_item_brooch_of_shielding"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
@@ -64778,24 +65275,6 @@
       "executableMechanics": true,
       "kind": "magic_item",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_brooch_of_shielding.json",
-      "unitId": "magic_item_brooch_of_shielding"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_censer_of_controlling_air_elementals.json",
       "unitId": "magic_item_censer_of_controlling_air_elementals"
     },
@@ -65174,24 +65653,6 @@
       "executableMechanics": true,
       "kind": "magic_item",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_periapt_of_proof_against_poison.json",
-      "unitId": "magic_item_periapt_of_proof_against_poison"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_animal_friendship.json",
       "unitId": "magic_item_potion_of_animal_friendship"
     },
@@ -65392,24 +65853,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_ring_of_jumping.json",
       "unitId": "magic_item_ring_of_jumping"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_ring_of_resistance.json",
-      "unitId": "magic_item_ring_of_resistance"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

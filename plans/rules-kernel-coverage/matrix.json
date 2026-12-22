@@ -8712,6 +8712,10 @@
         },
         {
           "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+        },
+        {
+          "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
         },
         {
@@ -8721,17 +8725,20 @@
       ],
       "profiles": [
         "magic-item.worn-armor-class-bonus",
+        "magic-item.worn-condition-immunity",
+        "magic-item.worn-damage-defense",
         "magic-item.worn-saving-throw-bonus"
       ],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
       ],
-      "reason": "The QNT owner models the bonuses as a property of the item that has an effect only while the item is worn, not merged with a Wild Shape form or on the ground, by a creature attuned to it if it requires Attunement; the Bracers' bonus also asks for no armor and no Shield. The character build admits the owned item's record, the Character Sheet adds the bonus to the Armor Class state under the item's own instance, and Battle keeps the items still worn when it reads Armor Class and lists each item's bonus on every saving throw.",
+      "reason": "The QNT owner models the benefits as a property of the item that has an effect only while the item is worn, not merged with a Wild Shape form or on the ground, by a creature attuned to it if it requires Attunement; the Bracers' bonus also asks for no armor and no Shield. Resistance from several sources halves damage once, and a condition the wearer already had is held off rather than ended. The character build admits the owned item's record, the Character Sheet adds the bonus to the Armor Class state under the item's own instance, and Battle keeps the items still worn when it reads Armor Class and lists each item's bonus on every saving throw. The Character Sheet lists the damage and conditions the items defend against, and Battle applies those defenses to each instance of damage and each condition.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/shared-algebras/src/worn-item-algebra.ts",
         "packages/character-creation-runtime/src/character-build-worn-items.ts",
         "packages/character-sheet-runtime/src/armor-class.ts",
+        "packages/character-sheet-runtime/src/passive-defenses.ts",
         "packages/battle-runtime/src/battle-reducer/worn-items.ts"
       ],
       "status": "covered",
@@ -8739,10 +8746,15 @@
         ".references/srd-5.2.1/magic-items.md#Cloak of Protection",
         ".references/srd-5.2.1/magic-items.md#Ring of Protection",
         ".references/srd-5.2.1/magic-items.md#Bracers of Defense",
+        ".references/srd-5.2.1/magic-items.md#Ring of Resistance",
+        ".references/srd-5.2.1/magic-items.md#Periapt of Proof against Poison",
+        ".references/srd-5.2.1/magic-items.md#Brooch of Shielding",
         ".references/srd-5.2.1/equipment.md#Attunement",
-        ".references/srd-5.2.1/classes.md#Level 2: Wild Shape"
+        ".references/srd-5.2.1/classes.md#Level 2: Wild Shape",
+        ".references/srd-5.2.1/rules-glossary.md#Resistance",
+        ".references/srd-5.2.1/rules-glossary.md#Immunity"
       ],
-      "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+      "title": "Worn magic items: what an item adds to Armor Class and saving throws, and the damage and conditions it defends against, count while it is worn and its wearer has the Attunement it asks for"
     }
   ],
   "battleHoleFrontier": [
@@ -12466,6 +12478,14 @@
     {
       "obligationIds": ["BATTLE.ITEM.WORN_ITEM_BENEFITS"],
       "profileId": "magic-item.worn-saving-throw-bonus"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.WORN_ITEM_BENEFITS"],
+      "profileId": "magic-item.worn-damage-defense"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.WORN_ITEM_BENEFITS"],
+      "profileId": "magic-item.worn-condition-immunity"
     }
   ],
   "qntOwnerRoles": [
@@ -17091,13 +17111,13 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns when a worn magic item's bonuses to Armor Class and saving throws are in effect: where the item is, its wearer's Attunement, and the wearer's armor and Shield, independently of battle or authored identity.",
+      "evidence": "Owns when a worn magic item's bonuses to Armor Class and saving throws, its Resistance and Immunity to damage and its Immunity to Poisoned are in effect: where the item is, its wearer's Attunement, and the wearer's armor and Shield, independently of battle or authored identity.",
       "obligationIds": ["BATTLE.ITEM.WORN_ITEM_BENEFITS"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Executable closed examples cover a cloak's bonuses with and without armor and a Shield, the bracers' bonus without either, an unattuned wearer, an item that asks for no Attunement, and an item merged with a form or on the ground.",
+      "evidence": "Executable closed examples cover a cloak's bonuses with and without armor and a Shield, the bracers' bonus without either, an unattuned wearer, an item that asks for no Attunement, an item merged with a form or on the ground, damage resisted and prevented, Magic Missile, and a condition prevented or held off.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt",
       "role": "proof-only"
@@ -26580,7 +26600,10 @@
         "bool",
         "boolean-connective",
         "if-expression",
-        "variant"
+        "variant",
+        "set",
+        "membership",
+        "arithmetic"
       ],
       "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
       "proofOnly": [
@@ -26835,6 +26858,8 @@
     "magic-item.owned-consumable-healing",
     "magic-item.weapon-bonus-template",
     "magic-item.worn-armor-class-bonus",
+    "magic-item.worn-condition-immunity",
+    "magic-item.worn-damage-defense",
     "magic-item.worn-saving-throw-bonus",
     "spell.companion-lifecycle",
     "spell.creature-type-protection-and-charm",

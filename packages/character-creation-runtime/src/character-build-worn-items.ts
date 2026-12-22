@@ -1,12 +1,19 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
 import {
   WORN_ITEM_BONUSES,
+  WORN_ITEM_IMMUNE_CONDITIONS,
   type WornItem,
   type WornItemBenefit,
 } from "@dnd/shared-algebras/worn-item-algebra";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import {
+  DAMAGE_TYPES,
+  type DamageType,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Match, Option, Result, Schema } from "effect";
 
@@ -21,6 +28,7 @@ import {
 
 export type CharacterBuildWornItemIssue = {
   readonly tag:
+    | "wornItemDamageTypeUnsettled"
     | "wornItemHeld"
     | "wornItemNotOwned"
     | "wornItemRepeated"
@@ -43,12 +51,52 @@ const WornSavingThrowGrantSchema = Schema.Struct({
   delta: WornItemBonusDeltaSchema,
   on: Schema.Tuple([Schema.Literal("saving_throw")]),
 });
+const DamageTypeSchema = Schema.Literals(DAMAGE_TYPES);
+const WornDamageResistanceGrantSchema = Schema.Struct({
+  kind: Schema.Literal("grant_resistance"),
+  damageType: Schema.Union([
+    DamageTypeSchema,
+    Schema.Struct({
+      kind: Schema.Literal("hole"),
+      holeId: Schema.String,
+      label: Schema.String,
+      value: Schema.Struct({
+        kind: Schema.Literal("choice"),
+        label: Schema.String,
+        options: Schema.NonEmptyArray(DamageTypeSchema),
+      }),
+    }),
+  ]),
+});
+const WornDamageImmunityGrantSchema = Schema.Struct({
+  kind: Schema.Literal("grant_damage_immunity"),
+  damageType: DamageTypeSchema,
+});
+const WornConditionImmunityGrantSchema = Schema.Struct({
+  kind: Schema.Literal("grant_condition_immunity"),
+  condition: Schema.Literals(WORN_ITEM_IMMUNE_CONDITIONS),
+});
+// The spell whose damage a worn item can negate. Battle knows it by its damage
+// procedure, as it does for the Shield spell.
+const NEGATED_DAMAGE_SPELL_ID = "magic_missile";
+const WornSpellDamageImmunityGrantSchema = Schema.Struct({
+  kind: Schema.Literal("negate_named_effect"),
+  spellId: Schema.Literal(NEGATED_DAMAGE_SPELL_ID),
+  scope: Schema.Literal("damage_only"),
+});
 const WornItemMechanicsSchema = Schema.Union([
   Schema.Struct({
     family: Schema.Literal("passive"),
     condition: Schema.Struct({ kind: Schema.Literal("wearing_item") }),
     grants: Schema.NonEmptyArray(
-      Schema.Union([WornArmorClassGrantSchema, WornSavingThrowGrantSchema]),
+      Schema.Union([
+        WornArmorClassGrantSchema,
+        WornSavingThrowGrantSchema,
+        WornDamageResistanceGrantSchema,
+        WornDamageImmunityGrantSchema,
+        WornConditionImmunityGrantSchema,
+        WornSpellDamageImmunityGrantSchema,
+      ]),
     ),
   }),
   Schema.Struct({
@@ -70,12 +118,23 @@ const decodeWornItemMechanics = Schema.decodeUnknownOption(
 );
 
 /**
+ * What a worn item's record gives: a benefit, or Resistance to one of the
+ * damage types it lists, which the GM settles for each copy.
+ */
+export type WornItemDefinitionBenefit =
+  | WornItemBenefit
+  | {
+      readonly kind: "damageResistanceChoice";
+      readonly damageTypes: ReadonlyNonEmptyArray<DamageType>;
+    };
+
+/**
  * The benefits of a magic item that works while it is worn, or undefined for
  * any other Unit and for one with a mechanic that doesn't run.
  */
 export function wornItemDefinitionBenefits(
   unit: UnitRecord,
-): ReadonlyNonEmptyArray<WornItemBenefit> | undefined {
+): ReadonlyNonEmptyArray<WornItemDefinitionBenefit> | undefined {
   if (
     unit.kind !== "magic_item" ||
     !("mechanics" in unit) ||
@@ -90,7 +149,9 @@ export function wornItemDefinitionBenefits(
     mechanics.condition.kind === "all_of"
       ? { requires: "noArmorOrShield" as const }
       : {};
-  const benefit = (grant: (typeof mechanics.grants)[number]): WornItemBenefit =>
+  const benefit = (
+    grant: (typeof mechanics.grants)[number],
+  ): WornItemDefinitionBenefit =>
     Match.value(grant).pipe(
       Match.when({ kind: "modify_ac" }, ({ delta }) => ({
         kind: "armorClassBonus" as const,
@@ -101,10 +162,54 @@ export function wornItemDefinitionBenefits(
         kind: "savingThrowBonus" as const,
         bonus: delta.dice,
       })),
+      Match.when({ kind: "grant_resistance" }, ({ damageType }) =>
+        typeof damageType === "string"
+          ? { kind: "damageResistance" as const, damageType }
+          : {
+              kind: "damageResistanceChoice" as const,
+              damageTypes: damageType.value.options,
+            },
+      ),
+      Match.when({ kind: "grant_damage_immunity" }, ({ damageType }) => ({
+        kind: "damageImmunity" as const,
+        damageType,
+      })),
+      Match.when({ kind: "grant_condition_immunity" }, ({ condition }) => ({
+        kind: "conditionImmunity" as const,
+        condition,
+      })),
+      Match.when({ kind: "negate_named_effect" }, () => ({
+        kind: "repeatedDamageAllocationImmunity" as const,
+      })),
       Match.exhaustive,
     );
   const [first, ...rest] = mechanics.grants;
   return [benefit(first), ...rest.map(benefit)];
+}
+
+/** The damage types the GM chooses from for a copy of this item, if it has any. */
+export function ownedItemDamageTypeOptions(
+  unit: UnitRecord,
+): readonly DamageType[] {
+  return (wornItemDefinitionBenefits(unit) ?? []).flatMap((benefit) =>
+    benefit.kind === "damageResistanceChoice" ? benefit.damageTypes : [],
+  );
+}
+
+/** The benefits of one copy, or undefined while its damage type is unsettled. */
+function wornItemBenefits(
+  benefits: ReadonlyNonEmptyArray<WornItemDefinitionBenefit>,
+  damageType: DamageType | undefined,
+): ReadonlyNonEmptyArray<WornItemBenefit> | undefined {
+  const settled = benefits.flatMap((benefit): readonly WornItemBenefit[] => {
+    if (benefit.kind !== "damageResistanceChoice") return [benefit];
+    return damageType !== undefined && benefit.damageTypes.includes(damageType)
+      ? [{ kind: "damageResistance", damageType }]
+      : [];
+  });
+  return settled.length === benefits.length
+    ? nonEmptyReadonlyArray(settled)
+    : undefined;
 }
 
 /**
@@ -149,10 +254,13 @@ function wornItem(input: {
   if (copy === undefined)
     return Result.fail({ tag: "wornItemNotOwned", instanceId });
   const unit = Option.getOrUndefined(unitLibrary.getUnit(copy.definitionId));
-  const benefits =
+  const definition =
     unit === undefined ? undefined : wornItemDefinitionBenefits(unit);
-  if (unit === undefined || benefits === undefined)
+  if (unit === undefined || definition === undefined)
     return Result.fail({ tag: "wornItemUnsupported", instanceId });
+  const benefits = wornItemBenefits(definition, copy.damageType);
+  if (benefits === undefined)
+    return Result.fail({ tag: "wornItemDamageTypeUnsettled", instanceId });
   return Result.succeed({
     instanceId,
     unitId: copy.definitionId,
@@ -168,6 +276,11 @@ export function characterBuildWornItemIssueMessage({
   instanceId,
 }: CharacterBuildWornItemIssue): string {
   return Match.value(tag).pipe(
+    Match.when(
+      "wornItemDamageTypeUnsettled",
+      () =>
+        `Worn item instance ${instanceId} needs one of its damage types chosen.`,
+    ),
     Match.when(
       "wornItemHeld",
       () => `Worn item instance ${instanceId} is also held in a hand.`,

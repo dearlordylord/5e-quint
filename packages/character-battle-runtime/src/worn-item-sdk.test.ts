@@ -1,6 +1,8 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-condition-immunity
 import assert from "node:assert/strict";
 import {
   battleTablePositionId,
@@ -16,6 +18,8 @@ import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { battleStateWithGroundObjects } from "../../battle-runtime/src/battle-reducer/battle-object-lifecycle.ts";
+import { combatantConditions } from "../../battle-runtime/src/battle-reducer/combatant-conditions.ts";
+import { damageAmountAfterTargetAdjustments } from "../../battle-runtime/src/battle-reducer/damage-helpers.ts";
 import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
 import {
   attunedWornItem,
@@ -39,11 +43,22 @@ const cloak = ownedWornItem("cloak:one", "magic_item_cloak_of_protection");
 const ring = ownedWornItem("ring:one", "magic_item_ring_of_protection");
 const bracers = ownedWornItem("bracers:one", "magic_item_bracers_of_defense");
 const allThree = [cloak, ring, bracers] as const;
+const fireRing = ownedWornItem(
+  "resistance-ring:one",
+  "magic_item_ring_of_resistance",
+  "fire",
+);
+const periapt = ownedWornItem(
+  "periapt:one",
+  "magic_item_periapt_of_proof_against_poison",
+);
+const brooch = ownedWornItem("brooch:one", "magic_item_brooch_of_shielding");
 
-/** A Wizard who owns all three items, wears these and is attuned to `attuned`. */
+/** A Wizard who owns every item, wears these and is attuned to `attuned`. */
 function wearing(
   worn: readonly (typeof cloak)[],
   attuned: readonly (typeof cloak)[] = allThree,
+  conditions: readonly "poisoned"[] = [],
 ) {
   const build = levelFiveWizardBuild({
     preparedSpells: [unitId("burning_hands")],
@@ -52,14 +67,20 @@ function wearing(
   const [firstAttuned, ...restAttuned] = attuned.map(({ instanceId }) =>
     attunedWornItem(instanceId),
   );
-  const { sheet } = characterSheet({
+  const { sheet: unconditioned } = characterSheet({
     characterIdText: "character:worn-item-wearer",
     combatantId: wearerId,
     build: {
       ...build,
       equipment: {
         ...build.equipment,
-        owned: [...build.equipment.owned, ...allThree],
+        owned: [
+          ...build.equipment.owned,
+          ...allThree,
+          fireRing,
+          periapt,
+          brooch,
+        ],
         loadout: first === undefined ? {} : { wornItems: [first, ...rest] },
         ...(firstAttuned === undefined
           ? {}
@@ -68,6 +89,7 @@ function wearing(
     },
     initiative: 20,
   });
+  const sheet = { ...unconditioned, conditions };
   const session = battleSessionFromSheets({
     battleIdText: "battle:worn-item-wearer",
     characters: [{ sheet, combatantId: wearerId, initiative: 20 }],
@@ -145,6 +167,31 @@ describe("a character's worn magic items in Battle", () => {
     expect(armorClassOf(session)).toBe(plain + 1);
     expect(saveBonusSources(session)).toEqual([
       ["magic_item_ring_of_protection", 1],
+    ]);
+  });
+
+  test("the published Ring of Resistance, Periapt and Brooch defend their wearer", () => {
+    const damageTaken = ({ session: { state } }: ReturnType<typeof wearing>) =>
+      (["fire", "poison", "force", "cold"] as const).map((damageType) =>
+        damageAmountAfterTargetAdjustments(
+          state,
+          requireCharacterCombatant(state, wearerId),
+          9,
+          damageType,
+        ),
+      );
+    const worn = [fireRing, periapt, brooch];
+    expect(damageTaken(wearing(worn, [periapt, brooch]))).toEqual([4, 0, 4, 9]);
+    // The Ring of Resistance is the one that asks for no Attunement.
+    expect(damageTaken(wearing(worn, []))).toEqual([4, 9, 9, 9]);
+  });
+
+  test("a condition the Periapt holds off comes back to the sheet", () => {
+    const { sheet, session } = wearing([periapt], [periapt], ["poisoned"]);
+    const wearer = requireCharacterCombatant(session.state, wearerId);
+    expect(combatantConditions(session.state, wearer).poisoned).toBe(false);
+    expect(requireSuccess(settled(sheet, session)).conditions).toEqual([
+      "poisoned",
     ]);
   });
 

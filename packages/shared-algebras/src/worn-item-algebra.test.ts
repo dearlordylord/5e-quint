@@ -10,6 +10,10 @@ import {
 } from "./armor-class-algebra.ts";
 import {
   wornItemArmorClassBonuses,
+  wornItemConditionImmunities,
+  wornItemDamageImmunities,
+  wornItemDamageResistances,
+  wornItemNegatesRepeatedDamageAllocation,
   wornItemSavingThrowBonuses,
   type WornItem,
 } from "./worn-item-algebra.ts";
@@ -27,6 +31,17 @@ const bracers: WornItem = {
   unitId: unitId("synthetic_bracers"),
   benefits: [
     { kind: "armorClassBonus", bonus: 2, requires: "noArmorOrShield" },
+  ],
+};
+
+const ward: WornItem = {
+  instanceId: OwnedItemInstanceIdSchema.make("ward:one"),
+  unitId: unitId("synthetic_ward"),
+  benefits: [
+    { kind: "damageResistance", damageType: "force" },
+    { kind: "damageImmunity", damageType: "poison" },
+    { kind: "conditionImmunity", condition: "poisoned" },
+    { kind: "repeatedDamageAllocationImmunity" },
   ],
 };
 
@@ -70,7 +85,32 @@ test("Bracers add nothing beside armor or a Shield, and a cloak still does", () 
   ).toBe(11);
 });
 
+/** Everything a worn item keeps from its wearer. */
+const defensesOf = (item: WornItem) => ({
+  resistances: wornItemDamageResistances(item),
+  immunities: wornItemDamageImmunities(item),
+  conditions: wornItemConditionImmunities(item),
+  negatesAllocatedDamage: wornItemNegatesRepeatedDamageAllocation(item),
+});
+const noDefenses = {
+  resistances: [],
+  immunities: [],
+  conditions: [],
+  negatesAllocatedDamage: false,
+};
+
+test("a worn item keeps apart what it resists and what it prevents", () => {
+  expect(defensesOf(ward)).toEqual({
+    resistances: ["force"],
+    immunities: ["poison"],
+    conditions: ["poisoned"],
+    negatesAllocatedDamage: true,
+  });
+  expect(defensesOf(cloak)).toEqual(noDefenses);
+});
+
 test("an item its wearer isn't attuned to does nothing", () => {
+  expect(defensesOf({ ...ward, unattuned: true })).toEqual(noDefenses);
   const unattuned = { ...cloak, unattuned: true } as const;
   expect(wornItemArmorClassBonuses(unattuned)).toEqual([]);
   expect(wornItemSavingThrowBonuses(unattuned)).toEqual([]);

@@ -1,10 +1,16 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-condition-immunity
 // RAW: .references/srd-5.2.1/magic-items.md, "Cloak of Protection" ("You gain a
 // +1 bonus to Armor Class and saving throws while you wear this cloak") and
 // "Bracers of Defense" ("you gain a +2 bonus to Armor Class if you are wearing
-// no armor and using no Shield").
+// no armor and using no Shield"), "Ring of Resistance" ("You have Resistance to
+// one damage type while wearing this ring"), "Periapt of Proof against Poison"
+// ("While you wear it, you have Immunity to the Poisoned condition and Poison
+// damage") and "Brooch of Shielding" ("you have Resistance to Force damage, and
+// you have Immunity to damage from the Magic Missile spell").
 import { unitId } from "@dnd/shared/game-facts";
 import { OwnedItemInstanceIdSchema } from "@dnd/shared/types";
 import {
@@ -13,6 +19,7 @@ import {
   defaultArmorClassState,
   type ArmorClassState,
 } from "@dnd/shared-algebras/armor-class-algebra";
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   wornItemArmorClassBonuses,
   type WornItem,
@@ -30,11 +37,15 @@ import {
   deathSavingThrowHole,
 } from "./battle-reducer/damage-apply.ts";
 import { battleStateWithGroundObjects } from "./battle-reducer/battle-object-lifecycle.ts";
+import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
+import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
 import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
 import type { BattleObjectId } from "./identity.ts";
 import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import { conditionApplicationPreventedByConditionImmunity } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
   abilityModifier,
+  attackRollFill,
   battleId,
   battleObjectId,
   battleProcedureExecutionRefForTest,
@@ -42,17 +53,24 @@ import {
   battleTablePositionId,
   characterSeed,
   combatantId,
+  damageRollFillWithGroups,
+  findAct,
   heavyArmorClassState,
   magicSubject,
   requireElapsedHours,
   requireHole,
+  requireResolved,
   resolveBattleSubject,
   spellRecord,
+  spellTargetAllocationFill,
   startBattle,
   startBattleSessionRight,
   statBlockCreatureInit,
+  targetFill,
+  testBattleCreatureStateWithConditions,
   wizardId,
   wizardSpellcasting,
+  type BattleFill,
   type BattleState,
 } from "./battle-runtime.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -77,6 +95,28 @@ const bracers: WornItem = {
   unitId: unitId("magic_item_bracers_of_defense"),
   benefits: [
     { kind: "armorClassBonus", bonus: 2, requires: "noArmorOrShield" },
+  ],
+};
+
+const fireRing: WornItem = {
+  instanceId: OwnedItemInstanceIdSchema.make("resistance-ring:one"),
+  unitId: unitId("magic_item_ring_of_resistance"),
+  benefits: [{ kind: "damageResistance", damageType: "fire" }],
+};
+const periapt: WornItem = {
+  instanceId: OwnedItemInstanceIdSchema.make("periapt:one"),
+  unitId: unitId("magic_item_periapt_of_proof_against_poison"),
+  benefits: [
+    { kind: "conditionImmunity", condition: "poisoned" },
+    { kind: "damageImmunity", damageType: "poison" },
+  ],
+};
+const brooch: WornItem = {
+  instanceId: OwnedItemInstanceIdSchema.make("brooch:one"),
+  unitId: unitId("magic_item_brooch_of_shielding"),
+  benefits: [
+    { kind: "damageResistance", damageType: "force" },
+    { kind: "repeatedDamageAllocationImmunity" },
   ],
 };
 
@@ -112,7 +152,7 @@ function wearerSeed(
   });
 }
 
-/** The wearer against a Wizard with a spell that asks for a Dexterity save. */
+/** The wearer against a Wizard whose spells save, allocate damage and poison. */
 function wearerSession(...wearer: Parameters<typeof wearerSeed>) {
   return startBattleSessionRight({
     battleId: battleId("worn-magic-items"),
@@ -124,6 +164,10 @@ function wearerSession(...wearer: Parameters<typeof wearerSeed>) {
         attack: null,
         spellcasting: wizardSpellcasting({
           cantrips: [spellRecord("acid_splash")],
+          preparedSpells: [
+            spellRecord("magic_missile"),
+            spellRecord("ray_of_sickness"),
+          ],
         }),
       }),
       wearerSeed(...wearer),
@@ -145,6 +189,15 @@ function withFallen(state: BattleState, objectId: BattleObjectId): BattleState {
   ]);
   if (placed.tag !== "applied") throw new Error("Expected a fallen object.");
   return placed.state;
+}
+/** The state after this worn item of the wearer's falls to the ground. */
+function withFallenItem(state: BattleState, item: WornItem): BattleState {
+  const { origin } = wearerIn(state);
+  if (origin.kind !== "character") throw new Error("Expected a character.");
+  return withFallen(
+    state,
+    heldItemBattleObjectId(origin.execution.scopeRef, item.instanceId),
+  );
 }
 const armorClassOf = (state: BattleState) =>
   Number(collectedArmorClass(state, wearerIn(state)));
@@ -318,16 +371,146 @@ describe("a worn magic item's saving throw bonus", () => {
 
   test("an item on the ground gives neither bonus, and the other still does", () => {
     const { state } = wearerSession([cloak, ring]);
-    const { origin } = wearerIn(state);
-    if (origin.kind !== "character") throw new Error("Expected a character.");
-    const cloakless = withFallen(
-      state,
-      heldItemBattleObjectId(origin.execution.scopeRef, cloak.instanceId),
-    );
+    const cloakless = withFallenItem(state, cloak);
     expect(armorClassOf(cloakless)).toBe(11);
     expect(
       deathSavingThrowHole(cloakless, wearerIn(cloakless)).d20RollModifiers,
     ).toEqual([wornTerm(ring)]);
+  });
+});
+
+const wearerDamage = (
+  state: BattleState,
+  damageType: Parameters<typeof damageAmountAfterTargetAdjustments>[3],
+) => damageAmountAfterTargetAdjustments(state, wearerIn(state), 9, damageType);
+
+describe("a worn magic item's defense against damage", () => {
+  test("Resistance halves its own damage type, once however many items give it", () => {
+    const { state } = wearerSession([fireRing]);
+    expect(wearerDamage(state, "fire")).toBe(4);
+    expect(wearerDamage(state, "cold")).toBe(9);
+    const second = {
+      ...fireRing,
+      instanceId: OwnedItemInstanceIdSchema.make("resistance-ring:two"),
+    };
+    expect(wearerDamage(wearerSession([fireRing, second]).state, "fire")).toBe(
+      4,
+    );
+  });
+
+  test("Immunity stops all of its own damage type", () => {
+    const { state } = wearerSession([periapt]);
+    expect(wearerDamage(state, "poison")).toBe(0);
+    expect(wearerDamage(state, "acid")).toBe(9);
+  });
+
+  test("an unattuned item and an item on the ground defend against nothing", () => {
+    const unattuned = wearerSession([
+      { ...periapt, unattuned: true },
+      { ...brooch, unattuned: true },
+    ]).state;
+    const fallen = withFallenItem(wearerSession([fireRing]).state, fireRing);
+    expect(wearerDamage(unattuned, "poison")).toBe(9);
+    expect(wearerDamage(unattuned, "force")).toBe(9);
+    expect(wearerDamage(fallen, "fire")).toBe(9);
+  });
+});
+
+describe("the Brooch of Shielding against Magic Missile", () => {
+  function hitPointsLostToMagicMissile(...wornItems: WornItems) {
+    const session = wearerSession(wornItems);
+    const { subject } = findAct(session, magicSubject("magic_missile"));
+    const resolve = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state: session.state, subject, fills });
+    const allocation = spellTargetAllocationFill(
+      requireHole(resolve(), "spellTargetAllocation"),
+      [{ targetId: wearerId, count: 3 }],
+    );
+    const damage = damageRollFillWithGroups(
+      requireHole(resolve(allocation), "rolledDice"),
+      [[1, 1, 1]],
+    );
+    const { state } = requireResolved(resolve(allocation, damage));
+    return Number(wearerIn(session.state).hp) - Number(wearerIn(state).hp);
+  }
+
+  test("its wearer takes no damage from the spell", () => {
+    expect(hitPointsLostToMagicMissile(brooch)).toBe(0);
+  });
+
+  test("other Force damage is only halved", () => {
+    expect(wearerDamage(wearerSession([brooch]).state, "force")).toBe(4);
+  });
+
+  test("Resistance to Force alone, or an unattuned brooch, doesn't stop it", () => {
+    const forceRing: WornItem = {
+      ...fireRing,
+      benefits: [{ kind: "damageResistance", damageType: "force" }],
+    };
+    const resisted = hitPointsLostToMagicMissile(forceRing);
+    const full = hitPointsLostToMagicMissile({ ...brooch, unattuned: true });
+    expect(full).toBe(6);
+    expect(resisted).toBe(3);
+  });
+});
+
+describe("a worn magic item's Immunity to a condition", () => {
+  function afterRayOfSickness(...wornItems: WornItems): BattleState {
+    const session = wearerSession(wornItems);
+    const { subject } = findAct(session, magicSubject("ray_of_sickness"));
+    const resolve = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state: session.state, subject, fills });
+    const target = targetFill(requireHole(resolve(), "targetChoice"), wearerId);
+    const attack = attackRollFill(requireHole(resolve(target), "attackRoll"), {
+      total: 18,
+      naturalD20: 12,
+    });
+    const damage = damageRollFillWithGroups(
+      requireHole(resolve(target, attack), "rolledDice"),
+      [[1, 1]],
+    );
+    return requireResolved(resolve(target, attack, damage)).state;
+  }
+  const poisoned = (state: BattleState) =>
+    combatantConditions(state, wearerIn(state)).poisoned;
+
+  test("keeps a spell from giving its wearer the condition", () => {
+    const immune = afterRayOfSickness(periapt);
+    expect(poisoned(immune)).toBe(false);
+    // The ray gave no condition, so none is left to return.
+    expect(poisoned(withFallenItem(immune, periapt))).toBe(false);
+    expect(poisoned(afterRayOfSickness({ ...periapt, unattuned: true }))).toBe(
+      true,
+    );
+  });
+
+  test("covers its own condition only", () => {
+    const { state } = wearerSession([periapt]);
+    const prevented = (condition: "poisoned" | "charmed") =>
+      conditionApplicationPreventedByConditionImmunity(
+        state,
+        wearerIn(state),
+        condition,
+      );
+    expect(prevented("poisoned")).toBe(true);
+    expect(prevented("charmed")).toBe(false);
+  });
+
+  test("a condition its wearer already had doesn't affect them until the item is off", () => {
+    const { state } = wearerSession([periapt]);
+    const wearer = wearerIn(state);
+    const alreadyPoisoned: BattleState = {
+      ...state,
+      combatants: new Map(state.combatants).set(
+        wearerId,
+        testBattleCreatureStateWithConditions(
+          wearer,
+          applyCondition(wearer.standaloneConditions, "poisoned"),
+        ),
+      ),
+    };
+    expect(poisoned(alreadyPoisoned)).toBe(false);
+    expect(poisoned(withFallenItem(alreadyPoisoned, periapt))).toBe(true);
   });
 });
 

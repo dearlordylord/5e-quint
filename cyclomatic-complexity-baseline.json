@@ -716,7 +716,7 @@
       "module/binding:modifyMemoryInvocationFromSpell": 17
     },
     "packages/character-sheet-runtime/src/passive-defenses.ts": {
-      "module/binding:characterSheetPassiveDefenseProjection": 15,
+      "module/binding:characterSheetPassiveDefenseProjection": 14,
       "module/binding:empoweredEvocationDamageRollModifier": 12
     },
     "packages/character-sheet-runtime/src/passwall.ts": {

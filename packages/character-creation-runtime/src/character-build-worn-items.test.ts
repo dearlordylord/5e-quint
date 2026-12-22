@@ -1,8 +1,11 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-condition-immunity
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
 // RAW: .references/srd-5.2.1/magic-items.md, "Cloak of Protection", "Ring of
-// Protection" and "Bracers of Defense"; equipment.md, "Attunement".
+// Protection", "Bracers of Defense", "Ring of Resistance", "Periapt of Proof
+// against Poison" and "Brooch of Shielding"; equipment.md, "Attunement".
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -31,6 +34,7 @@ import {
 const cloakId = "magic_item_cloak_of_protection";
 const ringId = "magic_item_ring_of_protection";
 const bracersId = "magic_item_bracers_of_defense";
+const resistanceRingId = "magic_item_ring_of_resistance";
 const { unitCatalog, first: chargedItem } =
   ownedChargedItemFixture(unitLibrary);
 const catalog = unitCatalogWith(unitCatalog, [
@@ -105,6 +109,37 @@ describe("what a worn magic item's record gives", () => {
     ]);
   });
 
+  test("the Ring of Resistance leaves its damage type to the GM", () => {
+    expect(benefitsOf(resistanceRingId)).toEqual([
+      {
+        kind: "damageResistanceChoice",
+        damageTypes: [
+          "acid",
+          "cold",
+          "fire",
+          "force",
+          "lightning",
+          "necrotic",
+          "poison",
+          "psychic",
+          "radiant",
+          "thunder",
+        ],
+      },
+    ]);
+  });
+
+  test("the Periapt and the Brooch give their Resistance and Immunities", () => {
+    expect(benefitsOf("magic_item_periapt_of_proof_against_poison")).toEqual([
+      { kind: "conditionImmunity", condition: "poisoned" },
+      { kind: "damageImmunity", damageType: "poison" },
+    ]);
+    expect(benefitsOf("magic_item_brooch_of_shielding")).toEqual([
+      { kind: "damageResistance", damageType: "force" },
+      { kind: "repeatedDamageAllocationImmunity" },
+    ]);
+  });
+
   test("a Unit that isn't worn for a benefit gives none", () => {
     expect(benefitsOf("weapon_longsword")).toBeUndefined();
     expect(benefitsOf("magic_item_mithral_armor")).toBeUndefined();
@@ -131,8 +166,8 @@ describe("what a worn magic item's record gives", () => {
     expect(passive(wearing, [saveBonus])).toEqual([
       { kind: "savingThrowBonus", bonus: 1 },
     ]);
-    // Ability checks as well, a bonus no item gives, and a save bonus that
-    // depends on armor.
+    // Ability checks as well, a bonus no item gives, a condition no item
+    // prevents, another spell's damage, and a save bonus that depends on armor.
     expect(
       passive(wearing, [
         { ...saveBonus, on: ["saving_throw", "ability_check"] },
@@ -140,6 +175,20 @@ describe("what a worn magic item's record gives", () => {
     ).toBeUndefined();
     expect(
       passive(wearing, [{ kind: "modify_ac", delta: wornItemBonus(3) }]),
+    ).toBeUndefined();
+    expect(
+      passive(wearing, [
+        { kind: "grant_condition_immunity", condition: "charmed" },
+      ]),
+    ).toBeUndefined();
+    expect(
+      passive(wearing, [
+        {
+          kind: "negate_named_effect",
+          spellId: "fireball",
+          scope: "damage_only",
+        },
+      ]),
     ).toBeUndefined();
     expect(
       passive(
@@ -194,6 +243,55 @@ describe("which magic items a character wears", () => {
           { kind: "savingThrowBonus", bonus: 1 },
         ],
       },
+    ]);
+  });
+
+  test("each Ring of Resistance resists the type the GM gave it", () => {
+    const rings = [
+      ownedWornItem("resistance:one", resistanceRingId, "fire"),
+      ownedWornItem("resistance:two", resistanceRingId, "cold"),
+    ];
+    const worn = {
+      owned: rings,
+      wornItems: rings.map(({ instanceId }) => instanceId),
+    };
+    const build = Result.getOrThrow(restored(worn));
+    expect(
+      Result.getOrThrow(retainCharacterBuild({ build, unitLibrary: catalog })),
+    ).toEqual(storedWearing(worn));
+    // The Ring of Resistance asks for no Attunement.
+    expect(wornItemsOf(build.equipment)).toStrictEqual([
+      {
+        instanceId: "resistance:one",
+        unitId: resistanceRingId,
+        benefits: [{ kind: "damageResistance", damageType: "fire" }],
+      },
+      {
+        instanceId: "resistance:two",
+        unitId: resistanceRingId,
+        benefits: [{ kind: "damageResistance", damageType: "cold" }],
+      },
+    ]);
+  });
+
+  test("a damage type is given to exactly the items that ask for one", () => {
+    const types =
+      "acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, thunder";
+    const causes = causesOf({
+      owned: [
+        ownedWornItem("ring:open", resistanceRingId),
+        ownedWornItem("ring:slashing", resistanceRingId, "slashing"),
+        { ...cloak, damageType: "fire" },
+        { ...chargedItem, damageType: "fire" },
+      ],
+      wornItems: ["ring:open"],
+    });
+    expect(causes.map(characterBuildEquipmentIssueMessage)).toEqual([
+      `Owned item instance ring:open needs one of these damage types: ${types}.`,
+      `Owned item instance ring:slashing needs one of these damage types: ${types}.`,
+      "Owned item instance cloak:one takes no damage type.",
+      `Owned item instance ${chargedItem.instanceId} takes no damage type.`,
+      "Worn item instance ring:open needs one of its damage types chosen.",
     ]);
   });
 

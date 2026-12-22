@@ -26,7 +26,7 @@ import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Condition, DamageType } from "@dnd/shared/types";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
-import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+import { combatantOwnConditions } from "../active-effect/condition-ledger.ts";
 import type { BattleTurnAnchor } from "../active-effect/types.ts";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import type {
@@ -318,8 +318,7 @@ export function emanationAuraIsActive(
     origin !== undefined &&
     Match.value(aura.source).pipe(
       Match.discriminatorsExhaustive("kind")({
-        feature: () =>
-          !isIncapacitated(combatantConditionsApartFromAuras(origin)),
+        feature: () => !isIncapacitated(combatantOwnConditions(origin)),
         spellArea: () => true,
       }),
     )

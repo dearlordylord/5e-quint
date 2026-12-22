@@ -1,9 +1,17 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
+import type { DamageType } from "@dnd/shared/types";
 import {
+  wornItemConditionImmunities,
+  wornItemDamageImmunities,
+  wornItemDamageResistances,
+  wornItemNegatesRepeatedDamageAllocation,
   wornItemSavingThrowBonuses,
   type WornItem,
+  type WornItemImmuneCondition,
 } from "@dnd/shared-algebras/worn-item-algebra";
 import type { ArmorClassBonusSource } from "@dnd/shared-algebras/armor-class-algebra";
 
@@ -17,7 +25,6 @@ import {
 } from "./character-effective-loadout.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
-import type { BattleObjectCustodyQuery } from "./object-custody-queries.ts";
 import { wildShapeEquipmentDispositionWearsObject } from "./wild-shape-equipment.ts";
 
 /**
@@ -27,11 +34,15 @@ import { wildShapeEquipmentDispositionWearsObject } from "./wild-shape-equipment
  * form" (SRD 5.2.1 classes.md "Wild Shape").
  */
 function wornItemsInEffect(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   creature: BattleCreatureState,
 ): readonly WornItem[] {
   const { origin } = creature;
-  if (origin.kind !== "character") return [];
+  if (
+    origin.kind !== "character" ||
+    origin.selectedLoadout.wornItems === undefined
+  )
+    return [];
   const { wornItems = [] } = characterEffectiveLoadoutFromOrigin(
     state,
     creature.combatantId,
@@ -56,7 +67,7 @@ function wornItemsInEffect(
 
 /** The creature's own Armor Class bonuses that come from items it still wears. */
 export function wornItemArmorClassBonusesInEffect(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   creature: BattleCreatureState,
 ): readonly ArmorClassBonusSource[] {
   const worn = wornItemsInEffect(state, creature);
@@ -69,7 +80,7 @@ export function wornItemArmorClassBonusesInEffect(
 
 /** What the magic items the creature wears add to its saving throws. */
 export function wornItemSavingThrowTerms(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   creature: BattleCreatureState,
 ): readonly BattleD20RollModifierWornItemTerm[] {
   return wornItemsInEffect(state, creature).flatMap((item) =>
@@ -78,5 +89,47 @@ export function wornItemSavingThrowTerms(
       sourceUnitId: item.unitId,
       delta: { kind: "fixedNumber", sign: "+", amount },
     })),
+  );
+}
+
+/** Whether a magic item the creature wears gives it Resistance to the damage. */
+export function wornItemsResistDamageType(
+  state: CombatantConditionsBattle,
+  creature: BattleCreatureState,
+  damageType: DamageType,
+): boolean {
+  return wornItemsInEffect(state, creature).some((item) =>
+    wornItemDamageResistances(item).includes(damageType),
+  );
+}
+
+/** Whether a magic item the creature wears gives it Immunity to the damage. */
+export function wornItemsPreventDamageType(
+  state: CombatantConditionsBattle,
+  creature: BattleCreatureState,
+  damageType: DamageType,
+): boolean {
+  return wornItemsInEffect(state, creature).some((item) =>
+    wornItemDamageImmunities(item).includes(damageType),
+  );
+}
+
+/** The conditions the magic items the creature wears make it immune to. */
+export function wornItemConditionImmunitiesInEffect(
+  state: CombatantConditionsBattle,
+  creature: BattleCreatureState,
+): readonly WornItemImmuneCondition[] {
+  return wornItemsInEffect(state, creature).flatMap(
+    wornItemConditionImmunities,
+  );
+}
+
+/** Whether a worn magic item negates the damage of an allocated damage spell. */
+export function wornItemsNegateRepeatedDamageAllocation(
+  state: CombatantConditionsBattle,
+  creature: BattleCreatureState,
+): boolean {
+  return wornItemsInEffect(state, creature).some(
+    wornItemNegatesRepeatedDamageAllocation,
   );
 }

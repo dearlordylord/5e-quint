@@ -531,6 +531,9 @@
     "magic_item_cloak_of_protection",
     "magic_item_ring_of_protection",
     "magic_item_bracers_of_defense",
+    "magic_item_ring_of_resistance",
+    "magic_item_periapt_of_proof_against_poison",
+    "magic_item_brooch_of_shielding",
     "death_ward",
     "aura_of_life",
     "holy_aura"

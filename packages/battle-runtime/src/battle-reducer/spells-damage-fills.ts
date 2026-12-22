@@ -83,6 +83,7 @@ import {
 } from "./statblock-attacks.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
 import { spellTargetHasNonSpatialPrerequisites } from "./spell-target-prerequisites.ts";
+import { wornItemsNegateRepeatedDamageAllocation } from "./worn-items.ts";
 import {
   savingThrowCoverRuling,
   spellTargetSaveCover,
@@ -2529,13 +2530,20 @@ function spellObjectDamageFlat(
   return (invocation.damage.expr.flat ?? 0) + additionalFlat;
 }
 
+/**
+ * Whether the target takes no damage from a spell whose damage the caster
+ * allocates (Magic Missile): the Shield spell or a worn Brooch of Shielding.
+ */
 export function repeatedDamageAllocationNegatedForTarget(
+  state: BattleState,
   target: BattleCreatureState,
 ): boolean {
-  return target.activeEffects.some(
-    (effect) =>
-      effect.kind === "spellArmorClassBonus" &&
-      effect.negatesRepeatedDamageAllocation,
+  return (
+    target.activeEffects.some(
+      (effect) =>
+        effect.kind === "spellArmorClassBonus" &&
+        effect.negatesRepeatedDamageAllocation,
+    ) || wornItemsNegateRepeatedDamageAllocation(state, target)
   );
 }
 

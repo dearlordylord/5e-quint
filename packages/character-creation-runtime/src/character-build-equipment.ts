@@ -2,6 +2,7 @@
 import { Match, Option, Result, Schema } from "effect";
 import {
   resourceCount,
+  type DamageType,
   type HeldOwnedItem,
   type OwnedItemInstanceId,
 } from "@dnd/shared/types";
@@ -33,6 +34,7 @@ import {
 import {
   characterBuildWornItemIssueMessage,
   characterBuildWornItems,
+  ownedItemDamageTypeOptions,
   wornItemDefinitionBenefits,
   type CharacterBuildWornItemIssue,
 } from "./character-build-worn-items.ts";
@@ -157,6 +159,12 @@ type OwnedItemInstanceIssue =
       readonly tag: "ownedItemDawnHistoryIncompatible";
       readonly instanceId: OwnedItemInstanceId;
       readonly poolId: SharedChargePool["poolId"];
+    }
+  | {
+      readonly tag: "ownedItemDamageTypeInvalid";
+      readonly instanceId: OwnedItemInstanceId;
+      /** The types to choose from: none when the item takes no damage type. */
+      readonly damageTypes: readonly DamageType[];
     };
 
 export type CharacterBuildEquipmentIssue =
@@ -179,11 +187,29 @@ export function ownedItemInstanceIssues(
       });
     }
     seen.add(item.instanceId);
+    const definition = unitLibrary.getUnit(item.definitionId);
     issues.push(
-      ...ownedItemStateIssues(item, unitLibrary.getUnit(item.definitionId)),
+      ...ownedItemStateIssues(item, definition),
+      ...ownedItemDamageTypeIssues(item, definition),
     );
   }
   return issues;
+}
+
+/** A copy has a damage type exactly when its record leaves one to the GM. */
+function ownedItemDamageTypeIssues(
+  { instanceId, damageType }: CharacterBuildOwnedItemInstance,
+  definition: Option.Option<UnitRecord>,
+): readonly OwnedItemInstanceIssue[] {
+  if (Option.isNone(definition)) return [];
+  const damageTypes = ownedItemDamageTypeOptions(definition.value);
+  const valid =
+    damageType === undefined
+      ? damageTypes.length === 0
+      : damageTypes.includes(damageType);
+  return valid
+    ? []
+    : [{ tag: "ownedItemDamageTypeInvalid", instanceId, damageTypes }];
 }
 
 /** What is wrong with the charges or uses this item instance has left. */
@@ -684,6 +710,13 @@ export function characterBuildEquipmentIssueMessage(
         `Owned item instance ${instanceId} cannot retain dawn recharge history for pool ${poolId}.`,
     ),
     Match.when(
+      { tag: "ownedItemDamageTypeInvalid" },
+      ({ instanceId, damageTypes }) =>
+        damageTypes.length === 0
+          ? `Owned item instance ${instanceId} takes no damage type.`
+          : `Owned item instance ${instanceId} needs one of these damage types: ${damageTypes.join(", ")}.`,
+    ),
+    Match.when(
       { tag: "equipmentItemUnknown" },
       (matched) =>
         `Equipment item ${matched.itemId} references unknown Unit ${matched.unitId}.`,
@@ -708,15 +741,9 @@ export function characterBuildEquipmentIssueMessage(
       (matched) =>
         `Wielding shield ${matched.itemId} requires shield training.`,
     ),
-    Match.when(
+    Match.whenOr(
       { tag: "twoHandedWeaponInOffHand" },
-      equipmentLoadoutStructureIssueMessage,
-    ),
-    Match.when(
       { tag: "twoHandedGripHandConflict" },
-      equipmentLoadoutStructureIssueMessage,
-    ),
-    Match.when(
       { tag: "shieldAndOffHandWeaponConflict" },
       equipmentLoadoutStructureIssueMessage,
     ),
@@ -730,6 +757,7 @@ export function characterBuildEquipmentIssueMessage(
       (matched) => matched.message,
     ),
     Match.whenOr(
+      { tag: "wornItemDamageTypeUnsettled" },
       { tag: "wornItemHeld" },
       { tag: "wornItemNotOwned" },
       { tag: "wornItemRepeated" },

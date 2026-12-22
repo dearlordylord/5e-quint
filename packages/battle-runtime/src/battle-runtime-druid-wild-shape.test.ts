@@ -87,6 +87,8 @@ import {
   combatantSkillProficiencies,
   spendActiveDruidWildShapeProcedureResources,
 } from "./battle-reducer/druid-wild-shape.ts";
+import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
+import { conditionApplicationPreventedByConditionImmunity } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { sacredWeaponHeldMeleeWeapons } from "./battle-reducer/unit-feature-discovery.ts";
 import { combatantHandUses } from "./battle-reducer/creature-state-leaves.ts";
@@ -1090,6 +1092,9 @@ test.each(["falls", "merges", "worn"] as const)(
       benefits: [
         { kind: "armorClassBonus", bonus: 1 },
         { kind: "savingThrowBonus", bonus: 1 },
+        // No published item gives all of these; one item keeps the test short.
+        { kind: "damageImmunity", damageType: "poison" },
+        { kind: "conditionImmunity", condition: "poisoned" },
       ],
     };
     const initial = druidWildShapeBattle({
@@ -1138,17 +1143,31 @@ test.each(["falls", "merges", "worn"] as const)(
         wildShapeDispositionFill(hole, [choices[disposition]]),
       ]),
     );
-    const armorClassAndSaves = (state: BattleState) => ({
+    const benefits = (state: BattleState) => ({
       armorClass: Number(
         snapshotCreature(snapshotBattle(state), druidId).armorClass,
       ),
       saves: wornItemSavingThrowTerms(state, requireCharacter(state, druidId))
         .length,
+      poisonDamage: damageAmountAfterTargetAdjustments(
+        state,
+        requireCharacter(state, druidId),
+        9,
+        "poison",
+      ),
+      immuneToPoisoned: conditionApplicationPreventedByConditionImmunity(
+        state,
+        requireCharacter(state, druidId),
+        "poisoned",
+      ),
     });
-    const without = { armorClass: 11, saves: 0 };
+    const noDefense = { saves: 0, poisonDamage: 9, immuneToPoisoned: false };
+    const defense = { saves: 1, poisonDamage: 0, immuneToPoisoned: true };
     // The horse's Armor Class is 11.
-    expect(armorClassAndSaves(assumed.state)).toEqual(
-      disposition === "worn" ? { armorClass: 12, saves: 1 } : without,
+    expect(benefits(assumed.state)).toEqual(
+      disposition === "worn"
+        ? { armorClass: 12, ...defense }
+        : { armorClass: 11, ...noDefense },
     );
 
     const reverted = requireResolved(
@@ -1158,10 +1177,10 @@ test.each(["falls", "merges", "worn"] as const)(
       ),
     ).state;
     // Unarmored, 10 and the cloak's 1.
-    expect(armorClassAndSaves(reverted)).toEqual(
+    expect(benefits(reverted)).toEqual(
       disposition === "falls"
-        ? { armorClass: 10, saves: 0 }
-        : { armorClass: 11, saves: 1 },
+        ? { armorClass: 10, ...noDefense }
+        : { armorClass: 11, ...defense },
     );
   },
 );

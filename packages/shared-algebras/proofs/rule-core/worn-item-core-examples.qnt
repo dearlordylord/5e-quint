@@ -2,23 +2,42 @@
 
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-damage-defense
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.worn-condition-immunity
 module wornItemCoreExamples {
   import wornItemCore.* from "./worn-item-core"
 
-  pure val cloakOfProtection: WornItem = {
-    armorClassBonus: 1,
+  pure val itemWithoutBenefits: WornItem = {
+    armorClassBonus: 0,
     needsNoArmorOrShield: false,
-    savingThrowBonus: 1,
-    requiresAttunement: true,
-  }
-  pure val bracersOfDefense: WornItem = {
-    armorClassBonus: 2,
-    needsNoArmorOrShield: true,
     savingThrowBonus: 0,
+    resistedDamage: Set(),
+    preventedDamage: Set(),
+    preventsMagicMissile: false,
+    preventsPoisoned: false,
     requiresAttunement: true,
   }
+  pure val cloakOfProtection: WornItem =
+    { ...itemWithoutBenefits, armorClassBonus: 1, savingThrowBonus: 1 }
+  pure val bracersOfDefense: WornItem =
+    { ...itemWithoutBenefits, armorClassBonus: 2, needsNoArmorOrShield: true }
   pure val plainCloak: WornItem =
     { ...cloakOfProtection, requiresAttunement: false }
+  pure val ringOfFireResistance: WornItem = {
+    ...itemWithoutBenefits,
+    resistedDamage: Set(Fire),
+    requiresAttunement: false,
+  }
+  pure val periaptOfProofAgainstPoison: WornItem = {
+    ...itemWithoutBenefits,
+    preventedDamage: Set(Poison),
+    preventsPoisoned: true,
+  }
+  pure val broochOfShielding: WornItem = {
+    ...itemWithoutBenefits,
+    resistedDamage: Set(Force),
+    preventsMagicMissile: true,
+  }
 
   pure val unarmored: Wearer =
     { attuned: true, wearsArmor: false, usesShield: false }
@@ -52,5 +71,71 @@ module wornItemCoreExamples {
     assert(savingThrowBonusInEffect(cloakOfProtection, Merged, unarmored) == 0),
     assert(armorClassBonusInEffect(cloakOfProtection, OnGround, unarmored) == 0),
     assert(savingThrowBonusInEffect(cloakOfProtection, OnGround, unarmored) == 0),
+  }
+
+  // What the wearer of this one item takes from 9 damage.
+  pure def takenOfNine(
+    magicItem: WornItem,
+    place: Place,
+    wearer: Wearer,
+    damageType: DamageType,
+    fromMagicMissile: bool
+  ): int =
+    damageTaken(
+      9,
+      resistsDamageInEffect(magicItem, place, wearer, damageType),
+      preventsDamageInEffect(magicItem, place, wearer, damageType, fromMagicMissile)
+    )
+
+  run aWornItemDefendsAgainstItsOwnDamage = all {
+    assert(takenOfNine(ringOfFireResistance, Worn, unattuned, Fire, false) == 4),
+    assert(takenOfNine(ringOfFireResistance, Worn, unattuned, Poison, false) == 9),
+    assert(takenOfNine(periaptOfProofAgainstPoison, Worn, armored, Poison, false) == 0),
+    assert(takenOfNine(periaptOfProofAgainstPoison, Worn, armored, Fire, false) == 9),
+  }
+
+  run resistanceFromTwoItemsHalvesOnce =
+    assert(
+      damageTaken(
+        9,
+        resistsDamageInEffect(ringOfFireResistance, Worn, unarmored, Fire) or
+          resistsDamageInEffect(
+            { ...ringOfFireResistance, requiresAttunement: true },
+            Worn,
+            unarmored,
+            Fire
+          ),
+        false
+      ) == 4
+    )
+
+  run theBroochStopsMagicMissileAndHalvesOtherForceDamage = all {
+    assert(takenOfNine(broochOfShielding, Worn, unarmored, Force, true) == 0),
+    assert(takenOfNine(broochOfShielding, Worn, unarmored, Force, false) == 4),
+    assert(takenOfNine(broochOfShielding, Worn, unattuned, Force, true) == 9),
+  }
+
+  run anItemThatIsNotWornDefendsAgainstNothing = all {
+    assert(takenOfNine(ringOfFireResistance, OnGround, unarmored, Fire, false) == 9),
+    assert(takenOfNine(periaptOfProofAgainstPoison, Merged, unarmored, Poison, false) == 9),
+    assert(takenOfNine(broochOfShielding, OnGround, unarmored, Force, true) == 9),
+  }
+
+  pure def periaptPreventsPoisoned(place: Place, wearer: Wearer): bool =
+    preventsPoisonedInEffect(periaptOfProofAgainstPoison, place, wearer)
+
+  run thePeriaptPreventsPoisoned = all {
+    assert(not(hasPoisonedAfterEffect(false, periaptPreventsPoisoned(Worn, unarmored)))),
+    assert(hasPoisonedAfterEffect(false, periaptPreventsPoisoned(Worn, unattuned))),
+    assert(not(preventsPoisonedInEffect(broochOfShielding, Worn, unarmored))),
+  }
+
+  // The wearer was already Poisoned. The condition doesn't affect them while the
+  // periapt is worn, and does again once it is off.
+  run thePeriaptHoldsOffAnEarlierPoisoned = all {
+    assert(not(affectedByPoisoned(true, periaptPreventsPoisoned(Worn, unarmored)))),
+    assert(hasPoisonedAfterEffect(true, periaptPreventsPoisoned(Worn, unarmored))),
+    assert(affectedByPoisoned(true, periaptPreventsPoisoned(OnGround, unarmored))),
+    assert(affectedByPoisoned(true, periaptPreventsPoisoned(Merged, unarmored))),
   }
 }

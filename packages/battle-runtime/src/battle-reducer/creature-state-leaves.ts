@@ -21,10 +21,7 @@ import {
   characterEffectiveLoadoutFromOrigin,
   effectiveHeldOwnedItem,
 } from "./character-effective-loadout.ts";
-import type {
-  BattleEquipmentQuery,
-  BattleObjectCustodyQuery,
-} from "./object-custody-queries.ts";
+import type { BattleEquipmentQuery } from "./object-custody-queries.ts";
 import {
   type WildShapeArmorClassWornKind,
   wildShapeEquipmentDispositionWearsKind,
@@ -208,7 +205,7 @@ export function grappledBy(
 type BattleHandOccupancy = HandUse | "ownedItem";
 
 export function combatantHandUses(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   grapples: readonly BattleGrappleLink[],
 ): Readonly<Record<BattleHand, BattleHandOccupancy>> {

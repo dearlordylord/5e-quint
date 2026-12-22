@@ -1,7 +1,12 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.passive-defense-projection
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
   characterBuildFeatureUnitIds,
+  characterBuildWornItemIssueMessage,
+  characterBuildWornItems,
   type CharacterBuild,
   type UnitCatalog,
 } from "@dnd/character-creation-runtime/consumer-protocol";
@@ -11,6 +16,11 @@ import {
   DAMAGE_TYPES,
   type AbilityModifier,
 } from "@dnd/shared/types";
+import {
+  wornItemConditionImmunities,
+  wornItemDamageImmunities,
+  wornItemDamageResistances,
+} from "@dnd/shared-algebras/worn-item-algebra";
 import type {
   ClassSpellSchoolSpellFilter,
   DamageType,
@@ -132,6 +142,18 @@ function fiendishResilienceAfterRest(
   });
 }
 
+function featureDamageResistances(
+  fiendishResilience: CharacterSheetFiendishResilience | undefined,
+  naturesWard: CharacterSheetNatureWard | undefined,
+): readonly DamageType[] {
+  return [
+    ...(fiendishResilience === undefined
+      ? []
+      : [fiendishResilience.damageType]),
+    ...(naturesWard === undefined ? [] : [naturesWard.resistance.damageType]),
+  ];
+}
+
 export function characterSheetPassiveDefenseProjection(input: {
   readonly sheet: Pick<
     CharacterSheet<SheetBuildHistory>,
@@ -157,22 +179,34 @@ export function characterSheetPassiveDefenseProjection(input: {
     return Result.fail(selfRestoration.failure);
   }
   /* v8 ignore stop -- @preserve */
+  const wornItems = characterBuildWornItems({
+    equipment: input.sheet.build.equipment,
+    unitLibrary: input.unitLibrary,
+  });
+  if (Result.isFailure(wornItems))
+    return characterSheetIssue(
+      wornItems.failure.map(characterBuildWornItemIssueMessage).join(" "),
+    );
 
   const damageResistances = distinctValues([
-    ...(fiendishResilience.success === undefined
-      ? []
-      : [fiendishResilience.success.damageType]),
-    ...(naturesWard.success === undefined
-      ? []
-      : [naturesWard.success.resistance.damageType]),
+    ...featureDamageResistances(
+      fiendishResilience.success,
+      naturesWard.success,
+    ),
+    ...wornItems.success.flatMap(wornItemDamageResistances),
   ]);
+  const damageImmunities = distinctValues(
+    wornItems.success.flatMap(wornItemDamageImmunities),
+  );
   const conditionImmunities = distinctValues([
     ...(naturesWard.success?.conditionImmunities ?? []),
     ...(auraOfCourage.success?.conditionImmunities ?? []),
+    ...wornItems.success.flatMap(wornItemConditionImmunities),
   ]);
 
   return Result.succeed({
     damageResistances,
+    damageImmunities,
     conditionImmunities,
     ...(auraOfCourage.success === undefined
       ? {}

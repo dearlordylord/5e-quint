@@ -57,6 +57,7 @@ import {
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
 import { scoreModifier } from "./domain-helpers.ts";
+import { conditionApplicationPreventedByFeatureOrItemImmunity } from "./spell-condition-effects-helpers.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import {
   CUNNING_STRIKE_MOVEMENT_HOLE_ID,
@@ -961,7 +962,15 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
   effect: CunningStrikeEquipmentGatedConditionSaveEffect,
 ): BattleState {
   const target = state.combatants.get(context.targetId);
-  if (target === undefined) return state;
+  if (
+    target === undefined ||
+    conditionApplicationPreventedByFeatureOrItemImmunity(
+      state,
+      target,
+      effect.onFail.condition,
+    )
+  )
+    return state;
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {

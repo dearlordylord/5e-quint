@@ -3,6 +3,8 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-armor-class-bonus
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-saving-throw-bonus
+// UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-damage-defense
+// UNIT-PROFILE-COVERAGE: qnt-owner magic-item.worn-condition-immunity
 module wornItemCore {
   // .references/srd-5.2.1/magic-items.md:
   // - "Cloak of Protection": "You gain a +1 bonus to Armor Class and saving
@@ -11,6 +13,20 @@ module wornItemCore {
   //   throws while wearing this ring."
   // - "Bracers of Defense": "While wearing these bracers, you gain a +2 bonus
   //   to Armor Class if you are wearing no armor and using no Shield."
+  // - "Ring of Resistance": "You have Resistance to one damage type while
+  //   wearing this ring."
+  // - "Periapt of Proof against Poison": "While you wear it, you have Immunity
+  //   to the Poisoned condition and Poison damage."
+  // - "Brooch of Shielding": "While wearing this brooch, you have Resistance to
+  //   Force damage, and you have Immunity to damage from the Magic Missile
+  //   spell."
+  //
+  // .references/srd-5.2.1/rules-glossary.md:
+  // - "Resistance": "If you have Resistance to a damage type, damage of that
+  //   type is halved against you (round down). Resistance is applied only once
+  //   to an instance of damage."
+  // - "Immunity": "If you have Immunity to a damage type or a condition, it
+  //   doesn't affect you in any way."
   //
   // .references/srd-5.2.1/equipment.md "Attunement": "Without becoming attuned
   // to an item that requires Attunement, you gain only its nonmagical benefits
@@ -20,14 +36,20 @@ module wornItemCore {
   // normal"; "Equipment that merges with the form has no effect while you're in
   // that form."
   //
-  // The bonuses are a property of the item. They have an effect only while the
+  // The benefits are a property of the item. They have an effect only while the
   // item is worn, by a creature attuned to it if it asks for Attunement.
+
+  type DamageType = Fire | Force | Poison
 
   type WornItem = {
     armorClassBonus: int,
     // Bracers of Defense: the bonus asks for no armor and no Shield.
     needsNoArmorOrShield: bool,
     savingThrowBonus: int,
+    resistedDamage: Set[DamageType],
+    preventedDamage: Set[DamageType],
+    preventsMagicMissile: bool,
+    preventsPoisoned: bool,
     requiresAttunement: bool,
   }
 
@@ -63,4 +85,46 @@ module wornItemCore {
     wearer: Wearer
   ): int =
     if (benefitsInEffect(magicItem, place, wearer)) magicItem.savingThrowBonus else 0
+
+  pure def resistsDamageInEffect(
+    magicItem: WornItem,
+    place: Place,
+    wearer: Wearer,
+    damageType: DamageType
+  ): bool =
+    benefitsInEffect(magicItem, place, wearer) and
+      magicItem.resistedDamage.contains(damageType)
+
+  pure def preventsDamageInEffect(
+    magicItem: WornItem,
+    place: Place,
+    wearer: Wearer,
+    damageType: DamageType,
+    fromMagicMissile: bool
+  ): bool =
+    benefitsInEffect(magicItem, place, wearer) and
+      (magicItem.preventedDamage.contains(damageType) or
+        (fromMagicMissile and magicItem.preventsMagicMissile))
+
+  // `resisted` and `prevented` say whether anything the creature has does so:
+  // a second source of Resistance doesn't halve the damage again.
+  pure def damageTaken(amount: int, resisted: bool, prevented: bool): int =
+    if (prevented) 0
+    else if (resisted) amount / 2
+    else amount
+
+  pure def preventsPoisonedInEffect(
+    magicItem: WornItem,
+    place: Place,
+    wearer: Wearer
+  ): bool =
+    benefitsInEffect(magicItem, place, wearer) and magicItem.preventsPoisoned
+
+  // An immune creature doesn't gain the condition.
+  pure def hasPoisonedAfterEffect(hadPoisoned: bool, immune: bool): bool =
+    hadPoisoned or not(immune)
+
+  // One it already had stays, without affecting it, until the Immunity ends.
+  pure def affectedByPoisoned(hasPoisoned: bool, immune: bool): bool =
+    hasPoisoned and not(immune)
 }

@@ -16,6 +16,7 @@ export {
   CombatantId,
   type InitiativeScore,
 } from "./identity.ts";
+export { combatantOwnConditions } from "./active-effect/condition-ledger.ts";
 export {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,

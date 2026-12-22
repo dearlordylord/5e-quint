@@ -70,7 +70,6 @@ import type {
 } from "./wild-shape-equipment.ts";
 import { wildShapeEquipmentDispositionWearsKind } from "./wild-shape-equipment.ts";
 import { wornItemArmorClassBonusesInEffect } from "./worn-items.ts";
-import type { BattleObjectCustodyQuery } from "./object-custody-queries.ts";
 import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 import { SKILL_ABILITIES } from "../skill-abilities.ts";
 import { activeOngoingFeatureSizeSetting } from "./creature-state-queries.ts";
@@ -168,7 +167,7 @@ function shiftedCreatureSize(
 }
 
 export function combatantDruidWildShapeArmorClassState(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): ArmorClassState | null {
   const active = activeDruidWildShape(state, combatant);
