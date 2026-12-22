@@ -136,6 +136,7 @@ import {
   admitCharacterWeaponAttackExecutionWeaponWithSyntheticMastery,
 } from "./battle-runtime.test-support.ts";
 import {
+  BattleHoleSchema,
   activeDruidWildShapeEffect,
   activeDruidWildShapeForm,
   battleDruidWildShapeKnownFormSupportForUnit,
@@ -1238,6 +1239,12 @@ test.each(["merges", "worn"] as const)(
     expect(hole.cannotFall).toEqual(
       keptIds.map((objectId) => ({ kind: "ownedItem", objectId })),
     );
+    // Its codec keeps every field of the hole.
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeUnknownSync(BattleHoleSchema)(hole),
+      ),
+    ).toEqual(hole);
     const practicalToWear = {
       disposition: "worn",
       practicality: { kind: "practicalToWear" },

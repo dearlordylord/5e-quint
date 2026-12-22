@@ -3259,6 +3259,9 @@ const BattleHolePayloadMembers = [
     actorId: CombatantId,
     formExecutionRef: BattleStatBlockExecutionScopeRef,
     candidates: Schema.Array(WildShapeEquipmentObjectRefSchema),
+    cannotFall: Schema.optionalKey(
+      Schema.Array(WildShapeEquipmentObjectRefSchema),
+    ),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
