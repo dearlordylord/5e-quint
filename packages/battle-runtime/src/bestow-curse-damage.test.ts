@@ -3,7 +3,7 @@
 // RAW: .references/srd-5.2.1/spells.md, "Bestow Curse": "If you deal damage to
 // the target with an attack roll or a spell, the target takes an extra 1d8
 // Necrotic damage." How it reads for saves, Critical Hits and immune creatures
-// is ASSUMPTIONS.md A124.
+// is ASSUMPTIONS.md A125.
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { RolledDiceGroup } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { DieRollResult, Round, type DamageType } from "@dnd/shared/types";
@@ -13,6 +13,7 @@ import { describe, expect, test } from "vitest";
 import {
   curseBattle,
   curseBystanderId,
+  targetCurses,
   withDamageCurse,
 } from "./bestow-curse.test-support.ts";
 import {
@@ -58,6 +59,7 @@ import {
   spellTargetId,
   spikeGrowthAreaId,
   spikeGrowthUnitId,
+  spiritualWeaponUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   movementFill,
@@ -77,6 +79,8 @@ import {
   knownWillingSpellTargetListFill,
   moonbeamAreaFill,
   moonbeamEndTurnSaveAct,
+  spatialMeleeSpellAttackProxyPositionFill,
+  spatialMeleeSpellAttackProxyTargetFill,
   spellAct,
   spellManufacturedMetalObjectTargetFill,
   spellObjectContactTargetsFill,
@@ -238,6 +242,50 @@ const heatMetalAgain: Scene = {
         spellId: heatMetalUnitId,
       }).subject,
       { ownDice: [[[1, 1]]], answer: answerHeatMetal },
+    );
+  },
+};
+
+const spiritualWeaponAnswers: SceneAnswers = {
+  ownDice: [[[4]]],
+  answer: (hole) => {
+    if (hole.kind === "spatialMeleeSpellAttackProxyPosition") {
+      return spatialMeleeSpellAttackProxyPositionFill({ hole });
+    }
+    return hole.kind === "targetChoice"
+      ? spatialMeleeSpellAttackProxyTargetFill(
+          hole,
+          spiritualWeaponUnitId,
+          spellCasterId,
+          spellTargetId,
+        )
+      : undefined;
+  },
+};
+
+const spiritualWeapon: Scene = {
+  battle: { preparedSpells: [spellRecord(spiritualWeaponUnitId)] },
+  play: (session) =>
+    playScene(
+      session.state,
+      bonusSpellAct({ session, spellId: spiritualWeaponUnitId, slotLevel: 2 })
+        .subject,
+      spiritualWeaponAnswers,
+    ),
+};
+
+/** Spiritual Weapon's attack again, a turn later. */
+const spiritualWeaponAgain: Scene = {
+  ...spiritualWeapon,
+  play: (session) => {
+    const nextTurn = endedTurn(endedTurn(spiritualWeapon.play(session).state));
+    return playScene(
+      nextTurn,
+      bonusSpellAct({
+        session: at(session, nextTurn),
+        spellId: spiritualWeaponUnitId,
+      }).subject,
+      spiritualWeaponAnswers,
     );
   },
 };
@@ -667,6 +715,18 @@ describe("Bestow Curse's extra damage", () => {
       dice: 2,
     },
     {
+      name: "Spiritual Weapon's hit",
+      scene: spiritualWeapon,
+      rolls: [1],
+    },
+    {
+      name: "Spiritual Weapon's hit on a later turn",
+      scene: spiritualWeaponAgain,
+      rolls: [1],
+      // The curse added to the casting's damage too.
+      dice: 2,
+    },
+    {
       name: "a readied spell attack's damage",
       scene: readied(
         "fire_bolt",
@@ -757,6 +817,19 @@ describe("Bestow Curse's extra damage", () => {
     }
   });
 
+  test("names the doubled dice of a Critical Hit in the damage roll's label", () => {
+    const labels = (attack: "hit" | "critical", own: readonly number[]) =>
+      compare(chromaticOrb(attack, own)).cursed.damageHoles.map(
+        ({ label }) => label,
+      );
+    expect(labels("hit", [1, 2, 3])).toEqual([
+      expect.stringContaining("(1d8-necrotic)"),
+    ]);
+    expect(labels("critical", [1, 2, 3, 4, 6, 7])).toEqual([
+      expect.stringContaining("(2d8-necrotic)"),
+    ]);
+  });
+
   test("doesn't join the caster's damage to another creature", () => {
     const { cursed, plain } = compare({
       battle: { ...WITH_BYSTANDER, cantrips: [spellRecord("fire_bolt")] },
@@ -801,7 +874,8 @@ describe("Bestow Curse's extra damage", () => {
   });
 
   test("is part of the damage the target's Concentration save answers", () => {
-    const { cursed, plain } = compare({
+    const saves: (readonly [damageAmount: number, dc: number])[] = [];
+    compare({
       ...longswordAttack(),
       play: (session) => {
         const target = requireCombatant(session.state, spellTargetId);
@@ -819,23 +893,41 @@ describe("Bestow Curse's extra damage", () => {
           },
           subject,
           {
-            ownDice: [[[8]]],
-            answer: (hole) =>
-              hole.kind === "concentrationSavingThrow"
-                ? {
-                    kind: "concentrationSavingThrow",
-                    holeId: hole.holeId,
-                    value: { succeeded: true, withoutRoll: true },
-                  }
-                : undefined,
+            attack: "critical",
+            ownDice: [[[8, 8]]],
+            answer: (hole) => {
+              if (hole.kind !== "concentrationSavingThrow") return undefined;
+              saves.push([hole.damageAmount, hole.dc]);
+              return {
+                kind: "concentrationSavingThrow",
+                holeId: hole.holeId,
+                value: { succeeded: true, withoutRoll: true },
+              };
+            },
           },
         );
       },
     });
-    const saves = ({ fills }: PlayedScene) =>
-      fills.filter(({ kind }) => kind === "concentrationSavingThrow").length;
-    expect([saves(cursed), saves(plain)]).toEqual([1, 1]);
+    // One save for each creature: two 8s with the curse's two 5s, then without.
+    expect(saves).toEqual([
+      [26, 13],
+      [16, 10],
+    ]);
   });
+
+  test.each([
+    ["Heat Metal", heatMetal],
+    ["Spiritual Weapon", spiritualWeapon],
+  ])(
+    "isn't added by a casting of %s whose Concentration ends the curse",
+    (_name, { battle, play }) => {
+      const cursed = play(cursedBattle("damage", battle, 3));
+      const plain = play(cursedBattle("wisdom", battle, 3));
+      expect(riders(cursed)).toEqual([0]);
+      expect(hpOf(cursed.state)).toBe(hpOf(plain.state));
+      expect(targetCurses(cursed.state)).toEqual([]);
+    },
+  );
 
   const fireBolt = cast("fire_bolt", undefined, { ownDice: [[[4]]] });
 

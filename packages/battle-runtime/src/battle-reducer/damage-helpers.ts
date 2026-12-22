@@ -1109,7 +1109,7 @@ export function damageAmountByTypeAfterTargetAdjustments(
 /**
  * The damage with each curse's extra damage added to it, for a creature the
  * rest of the damage damages: a creature immune to all of it takes no extra
- * damage either (ASSUMPTIONS.md A124).
+ * damage either (ASSUMPTIONS.md A125).
  */
 export function damageByTypeWithCurseDamage(
   state: BattleState,

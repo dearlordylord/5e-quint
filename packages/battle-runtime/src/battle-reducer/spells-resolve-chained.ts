@@ -1,7 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
-import type { SpellCurseDamageRider } from "../active-effect/types.ts";
 import {
+  criticalHitCurseDamageRider,
   resolveSpellDamageRollWithCurses,
   spellCurseDamageRiders,
   withSpellCurseDamageRiders,
@@ -829,7 +829,9 @@ export function resolveChainedSpellAttackDamageAct(input: {
     }
     const damageRollResolution = resolveSpellDamageRollWithCurses(
       step.damageRoll,
-      curseRiders.map((rider) => (critical ? criticalHitRider(rider) : rider)),
+      curseRiders.map((rider) =>
+        critical ? criticalHitCurseDamageRider(rider) : rider,
+      ),
       (ownRoll) =>
         chainedSpellDamageRollResolution({
           ...damageRollInput,
@@ -1642,18 +1644,6 @@ function chainedSpellDamageRollHoleWithModifiers(
   );
   const modifiers = chainedSpellDamageRollAbilityModifierOptions(input);
   return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
-}
-
-/** A curse's extra damage with its dice doubled, as a Critical Hit rolls them. */
-function criticalHitRider(rider: SpellCurseDamageRider): SpellCurseDamageRider {
-  const { damage } = rider;
-  return {
-    ...rider,
-    damage: {
-      ...damage,
-      expr: { ...damage.expr, dice: damage.expr.dice * 2 },
-    },
-  };
 }
 
 /**

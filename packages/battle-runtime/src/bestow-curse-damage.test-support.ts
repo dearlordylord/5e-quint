@@ -73,12 +73,13 @@ export function damageRollWithCurses(
 }
 
 /**
- * The caster's turn, with the target cursed by an earlier casting that needs
- * no Concentration.
+ * The caster's turn, with the target cursed by an earlier casting. From a level
+ * 5 slot up, it needs no Concentration.
  */
 export function cursedBattle(
   curseOnTarget: "damage" | "wisdom",
   input: Partial<Parameters<typeof curseBattle>[0]> = {},
+  curseSlotLevel = 5,
 ): BattleRuntimeSession {
   const session = curseBattle({
     casterHp: CURSED_HP,
@@ -99,7 +100,11 @@ export function cursedBattle(
     ],
   });
   return withFreshTurn(
-    curse(session, curseOnTarget === "damage" ? damageCurse : wisdomCurse, 5),
+    curse(
+      session,
+      curseOnTarget === "damage" ? damageCurse : wisdomCurse,
+      curseSlotLevel,
+    ),
   );
 }
 

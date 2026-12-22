@@ -714,7 +714,7 @@ function battleStateAfterSpendingGrantedAreaSaveDamageActionMagicAction(
 /**
  * The exhalation's one damage roll, against every creature in the area. The
  * damage is the spell's, so its caster is the one whose curses add to it, not
- * the creature that exhales (ASSUMPTIONS.md A124).
+ * the creature that exhales (ASSUMPTIONS.md A125).
  */
 function grantedAreaSaveDamageActionDamageRoll(
   effect: GrantedAreaSaveDamageActionEffect,

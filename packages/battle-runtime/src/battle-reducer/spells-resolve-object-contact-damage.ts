@@ -251,10 +251,9 @@ export function resolveObjectContactDamageSpellAct(input: {
     return spellCastReactionWindow;
   }
 
-  if (
-    contactSelection.targetIds.length > 0 &&
-    input.fillSet.damageRoll !== undefined
-  ) {
+  // The damage roll is asked for as the cast leaves things, so a spell the
+  // caster's new Concentration ends adds nothing to it.
+  if (contactSelection.targetIds.length > 0) {
     const spentResources = spendSpellCastResources({
       state: input.input.state,
       actorId: input.actorId,

@@ -14,7 +14,7 @@
 // spell's extra damage on the hit (spellTargetDamageDecision). A spell's roll
 // without an attack roll takes them here: its own dice are read apart from
 // them, so a successful save halves only the spell's own damage
-// (ASSUMPTIONS.md A124).
+// (ASSUMPTIONS.md A125).
 import {
   rolledDiceTotal,
   validateRolledDiceForDiceExpr,
@@ -75,15 +75,36 @@ export function spellCurseDamageRidersForTargets(
   );
 }
 
-/** The damage roll's hole, asking for the curses' dice after its own. */
+/** A curse's extra damage with its dice doubled, as a Critical Hit rolls them. */
+export function criticalHitCurseDamageRider(
+  rider: SpellCurseDamageRider,
+): SpellCurseDamageRider {
+  const { damage } = rider;
+  return {
+    ...rider,
+    damage: {
+      ...damage,
+      expr: { ...damage.expr, dice: damage.expr.dice * 2 },
+    },
+  };
+}
+
+/**
+ * The damage roll's hole, asking for the curses' dice after its own. The riders
+ * name each curse's own dice. The label names the dice to roll, doubled on a
+ * Critical Hit.
+ */
 export function withSpellCurseDamageRiders<
   Hole extends {
     readonly label: string;
+    readonly critical?: boolean;
     readonly spellTargetDamageRiders?: readonly SpellTargetDamageRider[];
   },
 >(hole: Hole, riders: readonly SpellCurseDamageRider[]): Hole {
   if (riders.length === 0) return hole;
-  const dice = riders
+  const rolled =
+    hole.critical === true ? riders.map(criticalHitCurseDamageRider) : riders;
+  const dice = rolled
     .map(
       ({ damage: { expr, damageType } }) =>
         `${expr.dice}d${expr.dieSize}-${damageType}`,
@@ -93,6 +114,25 @@ export function withSpellCurseDamageRiders<
     ...hole,
     label: `${hole.label}, then curse damage (${dice})`,
     spellTargetDamageRiders: riders,
+  };
+}
+
+/** A damage roll's own groups, and its curses' groups after them. */
+export function splitSpellDamageRoll(
+  roll: BattleRolledDiceFill,
+  ownGroupCount: number,
+): {
+  readonly ownRoll: BattleRolledDiceFill;
+  readonly curseGroups: readonly RolledDiceGroup[];
+} {
+  const [firstGroup, ...otherGroups] = roll.value;
+  const ownOtherGroups = Math.max(0, ownGroupCount - 1);
+  return {
+    ownRoll: {
+      ...roll,
+      value: [firstGroup, ...otherGroups.slice(0, ownOtherGroups)],
+    },
+    curseGroups: otherGroups.slice(ownOtherGroups),
   };
 }
 
@@ -153,13 +193,10 @@ export function resolveSpellDamageRollWithCurses<
       readonly ownRoll: BattleRolledDiceFill;
       readonly curseDamage: readonly SpellCurseDamage[];
     }) {
-  const ownGroupCount = Math.max(1, roll.value.length - riders.length);
-  const [firstGroup, ...otherGroups] = roll.value;
-  const curseGroups = roll.value.slice(ownGroupCount);
-  const ownRoll: BattleRolledDiceFill = {
-    ...roll,
-    value: [firstGroup, ...otherGroups.slice(0, ownGroupCount - 1)],
-  };
+  const { ownRoll, curseGroups } = splitSpellDamageRoll(
+    roll,
+    roll.value.length - riders.length,
+  );
   const resolution = resolveOwnRoll(ownRoll);
   if (resolution.tag === "invalid") return resolution;
   const message = spellCurseDamageGroupsIssue(curseGroups, riders);

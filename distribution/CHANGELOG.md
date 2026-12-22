@@ -26,7 +26,7 @@
   explosive rune.
   Without the curse no hole changes. A successful save doesn't halve the extra
   damage, and a creature immune to the rest of the damage doesn't take it
-  (ASSUMPTIONS A124).
+  (ASSUMPTIONS A125).
 
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers

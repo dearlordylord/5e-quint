@@ -1397,7 +1397,7 @@ leaves nothing else the action could be spent on first.
 [Spell](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts) ·
 [Turn-start save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts).
 
-## A124: When Bestow Curse adds its 1d8 Necrotic damage, and what changes it
+## A125: When Bestow Curse adds its 1d8 Necrotic damage, and what changes it
 
 **Assumption:** The curse's d8 is part of the damage that sets it off, so the
 target makes one Concentration save for the total, and a creature at 0 Hit

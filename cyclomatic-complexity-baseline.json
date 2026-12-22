@@ -404,7 +404,7 @@
       "module/binding:applyObjectContactPenalties": 9,
       "module/binding:objectContactDamageUnrelatedFillsMessage": 28,
       "module/binding:resolveObjectContactDamage": 46,
-      "module/binding:resolveObjectContactDamageSpellAct": 13,
+      "module/binding:resolveObjectContactDamageSpellAct": 12,
       "module/binding:validateObjectContactTargets": 15
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-object-target.ts": {

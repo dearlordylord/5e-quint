@@ -7,7 +7,6 @@
 // The spell's own dice take the modifiers its caster can add, and the caster's
 // curses on the creatures it damages add their own dice after them.
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
-import type { RolledDiceGroup } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { DamageType } from "@dnd/shared/types";
 import type { DiceExpr } from "@dnd/surface/surface/types";
 
@@ -28,6 +27,7 @@ import {
   spellCurseDamageFromGroups,
   spellCurseDamageGroupsIssue,
   spellCurseDamageRidersForTargets,
+  splitSpellDamageRoll,
   withSpellCurseDamageRiders,
 } from "./spell-curse-damage.ts";
 import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
@@ -58,29 +58,23 @@ function laterSpellCurseDamageRiders(
 }
 
 /**
- * The roll groups that hold the spell's own dice, and the ones after them. The
- * spell's dice are counted rather than the curses, so a curse that ended since
- * the dice were rolled takes no damage off the spell's own.
+ * The roll's own groups, and its curses' groups after them. One turn's rolls
+ * apply one after another, so an earlier one can end a curse a later one was
+ * rolled with. So this counts the spell's own dice rather than the curses, and
+ * the curse that ended takes no damage off the spell's own.
  */
-function laterSpellDamageRollGroups(
+function splitLaterSpellDamageRoll(
   damageRoll: LaterSpellDamageRoll,
   fill: BattleRolledDiceFill,
-): {
-  readonly own: BattleRolledDiceFill["value"];
-  readonly curses: readonly RolledDiceGroup[];
-} {
-  const [firstGroup, ...otherGroups] = fill.value;
-  let ownDice = firstGroup.results.length;
-  let ownOtherGroups = 0;
-  for (const group of otherGroups) {
+): ReturnType<typeof splitSpellDamageRoll> {
+  let ownDice = 0;
+  let ownGroups = 0;
+  for (const group of fill.value) {
     if (ownDice >= damageRoll.damage.expr.dice) break;
     ownDice += group.results.length;
-    ownOtherGroups += 1;
+    ownGroups += 1;
   }
-  return {
-    own: [firstGroup, ...otherGroups.slice(0, ownOtherGroups)],
-    curses: otherGroups.slice(ownOtherGroups),
-  };
+  return splitSpellDamageRoll(fill, ownGroups);
 }
 
 /** The damage roll's hole, with the modifiers and curse dice it takes. */
@@ -107,16 +101,16 @@ export function laterSpellDamageRollIssue(
   damageRoll: LaterSpellDamageRoll,
   fill: BattleRolledDiceFill,
 ): string | null {
-  const groups = laterSpellDamageRollGroups(damageRoll, fill);
+  const { ownRoll, curseGroups } = splitLaterSpellDamageRoll(damageRoll, fill);
   return (
     validateLaterSpellDamageRollFill(
       state,
       damageRoll.source,
       damageRoll.damage,
-      { ...fill, value: groups.own },
+      ownRoll,
     ) ??
     spellCurseDamageGroupsIssue(
-      groups.curses,
+      curseGroups,
       laterSpellCurseDamageRiders(state, damageRoll),
     )
   );
@@ -160,10 +154,10 @@ export function laterSpellRolledDamage(
   readonly curseDamage: readonly SpellCurseDamage[];
 } {
   const { source, damage } = damageRoll;
-  const groups = laterSpellDamageRollGroups(damageRoll, fill);
+  const { ownRoll, curseGroups } = splitLaterSpellDamageRoll(damageRoll, fill);
   return {
     rolledDamage:
-      rolledDiceTotal(groups.own) +
+      rolledDiceTotal(ownRoll.value) +
       (damage.expr.flat ?? 0) +
       laterSpellDamageRollAbilityModifierAmount(
         state,
@@ -172,7 +166,7 @@ export function laterSpellRolledDamage(
         fill,
       ),
     curseDamage: spellCurseDamageFromGroups(
-      groups.curses,
+      curseGroups,
       laterSpellCurseDamageRiders(state, damageRoll),
     ),
   };
