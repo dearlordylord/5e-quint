@@ -25,13 +25,7 @@ in  { challengeRating = 15
                 "Melee Attack Roll: +9, reach 5 ft. Hit: 15 (2d10 + 4) Bludgeoning damage plus 10 (3d6) Necrotic damage. If the target is a creature, it is cursed. While cursed, the target can't regain Hit Points, it gains no benefit from finishing a Long Rest, and its Hit Point maximum decreases by 10 (3d6) every 24 hours that elapse. A creature dies and turns to dust if reduced to 0 Hit Points by this attack."
             , reason = "unsupported_action_shape"
             }
-        , T.textOnly
-            { procedureOrdinal = 3
-            , name = "Channel Negative Energy"
-            , description =
-                "Ranged Attack Roll: +9, range 60 ft. Hit: 25 (6d6 + 4) Necrotic damage."
-            , reason = "unsupported_action_shape"
-            }
+        , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Channel Negative Energy", attackAbility = "wis", attackBonus = +9, rangeFeet = { normal = 60, long = 60 }, ammunition = None Text, onHit = { first = T.damage { damageType = "necrotic", dice = 6, dieSize = 6, flat = Some +4, static = 25 }, rest = [] : List T.Effect } } }
         , T.textOnly
             { procedureOrdinal = 4
             , name = "Dreadful Glare"

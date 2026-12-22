@@ -54,7 +54,7 @@ function savingThrowAutomaticFailureInstructions(
   return hole.targetAutomaticFailures.length === 0
     ? []
     : [
-        "Each target in targetAutomaticFailures fails this saving throw without rolling, because of the conditions listed with it. Give its outcome succeeded false and withoutRoll true, with no d20TestRoll.",
+        "Each target in targetAutomaticFailures fails this saving throw without rolling, because of the conditions or the creature type listed with it. Give its outcome succeeded false and withoutRoll true, with no d20TestRoll.",
       ];
 }
 

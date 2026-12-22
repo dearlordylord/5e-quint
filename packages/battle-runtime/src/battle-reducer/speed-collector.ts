@@ -1,5 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.SPEED_COLLECTOR
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.ongoing-feature-size-change
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 //
 // Every Speed reader asks this collector what changes a creature's Speed.
 // Each source is written once here, with its name.
@@ -32,6 +34,7 @@ import {
   hasCondition,
   type ConditionFlag,
 } from "@dnd/shared-algebras/conditions-algebra";
+import { armorBurdensApply } from "@dnd/shared-algebras/armor-magic-algebra";
 import type { SpeedChange } from "@dnd/shared-algebras/speed-algebra";
 import type {
   BattleActiveEffect,
@@ -40,6 +43,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { PassiveSpeedBonusCondition } from "../unit-feature-execution-constants.ts";
 import {
+  combatantArmorMagicInEffect,
   combatantWearingArmor,
   combatantWearingArmorCategory,
   combatantWieldingShield,
@@ -401,6 +405,7 @@ function heavyArmorStrengthDelta(
     combatant.origin.selectedLoadout.armor?.strengthRequirement;
   return strengthRequirement !== undefined &&
     combatantWearingArmor(state, combatant) &&
+    armorBurdensApply(combatantArmorMagicInEffect(state, combatant)) &&
     combatantD20AbilityScore(state, combatant, "str") <
       Number(strengthRequirement)
     ? -HEAVY_ARMOR_STRENGTH_SPEED_REDUCTION_FEET

@@ -83,17 +83,21 @@ import {
 import { removeCombatantsFromBattle } from "./combatant-removal.ts";
 import { battleAfterEmanationAuraSuppressionLapses } from "./emanation-aura-lapse.ts";
 import { admitInitialHandGrapples } from "./initial-grapples.ts";
+import { stateWithDueMeleeHitRetaliatoryDamage } from "./melee-hit-retaliatory-damage.ts";
 
 /**
  * The battle without these combatants. Removing an aura's Paladin ends its
  * cover of the creatures it shielded, so a stored Incapacitated it suppressed
- * ends their Concentration and grapples.
+ * ends their Concentration and grapples. The removal ends any open procedure,
+ * so damage its hits noted between the remaining creatures is due.
  */
 export function removeBattleCombatants(
   input: Parameters<typeof removeCombatantsFromBattle>[0],
 ): ReturnType<typeof removeCombatantsFromBattle> {
   return Result.map(removeCombatantsFromBattle(input), (state) =>
-    battleAfterEmanationAuraSuppressionLapses(input.state, state),
+    stateWithDueMeleeHitRetaliatoryDamage(
+      battleAfterEmanationAuraSuppressionLapses(input.state, state),
+    ),
   );
 }
 
@@ -1120,6 +1124,7 @@ function initialBattleState(
     helpAbilityChecks: [],
     grapples: [],
     emanationAuraMembers: [],
+    pendingMeleeHitRetaliatoryDamage: [],
     interruptStack: [],
     legendaryActionWindow: null,
   });
