@@ -31,10 +31,8 @@ import {
   battleStateInitIssue,
   duplicateCombatantIdIssue,
 } from "./domain-helpers.ts";
-import {
-  ammunitionStockIssues,
-  missingRequiredAmmunitionKinds,
-} from "../battle-ammunition.ts";
+import { carriedAmmunitionStockIssues } from "../ammunition-stock.ts";
+import { missingRequiredAmmunitionKinds } from "../battle-ammunition.ts";
 import type { BattleAmmunitionStock } from "../battle-state-execution.ts";
 import { NO_EXHAUSTION_LEVEL } from "./exhaustion.ts";
 
@@ -237,7 +235,10 @@ function statBlockCombatantAmmunitionIssue(
   origin: AdmittedBattleStatBlockCombatant["origin"],
   ammunitionStocks: readonly BattleAmmunitionStock[],
 ): string | null {
-  const ammunitionIssues = ammunitionStockIssues(ammunitionStocks);
+  const ammunitionIssues = carriedAmmunitionStockIssues(
+    "statBlock",
+    ammunitionStocks,
+  );
   const missingKinds = missingRequiredAmmunitionKinds(
     statBlockAttackActionOptions(origin.execution).map(
       (option) => option.attack,
@@ -246,7 +247,7 @@ function statBlockCombatantAmmunitionIssue(
   );
   if (ammunitionIssues.length > 0 || missingKinds.length > 0) {
     return (
-      ammunitionIssues[0] ??
+      ammunitionIssues[0]?.message ??
       `Stat Block battle initialization requires an explicit ${missingKinds[0]} ammunition stock.`
     );
   }

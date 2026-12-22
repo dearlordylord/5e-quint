@@ -288,6 +288,7 @@
     "barkskin",
     "blindness_deafness",
     "bane",
+    "beacon_of_hope",
     "bestow_curse",
     "bless",
     "blink",
@@ -334,6 +335,7 @@
     "feather_fall",
     "false_life",
     "fire_bolt",
+    "fire_shield",
     "fireball",
     "flame_blade",
     "flame_strike",
@@ -523,8 +525,18 @@
     "weapon_pistol",
     "weapon_blowgun",
     "potion_of_healing",
+    "magic_item_weapon_1_2_or_3",
+    "magic_item_ammunition_1_2_or_3",
+    "magic_item_armor_1_2_or_3",
+    "magic_item_shield_1_2_or_3",
+    "magic_item_mithral_armor",
+    "magic_item_adamantine_armor",
     "death_ward",
     "aura_of_life",
-    "holy_aura"
+    "holy_aura",
+    "blight",
+    "stinking_cloud",
+    "freedom_of_movement",
+    "polymorph"
   ]
 }

@@ -86,7 +86,7 @@ module statBlockAttackResolutionInductive {
     hitRider: StatBlockHitRider
   ): StatBlockAttackResolutionFacts = {
     attackRoll: attackRoll,
-    targetCriticalFacts: { unconscious: false, distanceFeet: 5 },
+    targetCriticalFacts: { paralyzed: false, unconscious: false, distanceFeet: 5 },
     attackRollMode: attackRollMode,
     firstBaseDamageComponent: firstBaseDamageComponent,
     remainingBaseDamageComponents: remainingBaseDamageComponents,
