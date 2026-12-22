@@ -3202,6 +3202,63 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
     });
   });
 
+  test("a Dash with a Fly Speed gives no walking Movement at Speed 0", () => {
+    const flyerId = combatantId("dashing-flyer");
+    const base = statBlockRecord();
+    const state = startBattleRight({
+      battleId: battleId("battle-dash-fly-only"),
+      combatants: [
+        statBlockCreatureInit({
+          combatantId: flyerId,
+          statBlockName: "Dashing Flyer",
+          initiative: 20,
+          statBlock: {
+            ...base,
+            id: parseSharedStatBlockId("stat_block_dashing_flyer"),
+            name: "Dashing Flyer",
+            statBlock: {
+              ...base.statBlock,
+              speeds: [
+                {
+                  kind: "fly",
+                  feet: { kind: "literal", value: PositiveInteger(30) },
+                },
+              ],
+            },
+          },
+        }),
+        characterSeed({ combatantId: fighterId, initiative: 10 }),
+      ],
+    });
+
+    const dashed = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: {
+          tag: "action",
+          actorId: flyerId,
+          action: "dash",
+          speedKind: "fly",
+        },
+        fills: [],
+      }),
+    ).state;
+
+    expect(
+      findHole(
+        findAct(dashed, {
+          tag: "runtimeCommand",
+          actorId: flyerId,
+          command: "move",
+        }).initialHoles,
+        "movement",
+      ).speedKinds,
+    ).toEqual([
+      { kind: "walk", movementBudgetFeet: 0 },
+      { kind: "fly", movementBudgetFeet: 60 },
+    ]);
+  });
+
   test("movement cost cannot exceed the derived remaining Movement budget", () => {
     const state = fighterVsGoblinBattle();
     const subject: BattleSubject = {
