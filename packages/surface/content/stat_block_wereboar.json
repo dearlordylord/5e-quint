@@ -85,11 +85,51 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Piercing damage. If the target is a Medium or smaller creature and the wereboar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.",
-        "kind": "textOnly",
-        "name": "Tusk (Boar or Hybrid Form Only)",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Tusk (Boar or Hybrid Form Only)",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 6,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 10
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "condition": "prone",
+              "extraDamage": {
+                "amount": {
+                  "expr": {
+                    "dice": 2,
+                    "dieSize": 6
+                  },
+                  "kind": "fixed",
+                  "static": 7
+                },
+                "damageType": "piercing"
+              },
+              "kind": "straight_movement_rider",
+              "maxCreatureSize": "medium",
+              "minimumMovementFeet": 20
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 4,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

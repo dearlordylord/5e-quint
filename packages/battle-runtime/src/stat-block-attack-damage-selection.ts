@@ -42,6 +42,9 @@ export const StatBlockAttackDamageComponentRef = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("advantageBonusDamageComponent"),
   }),
+  Schema.Struct({
+    kind: Schema.Literal("straightMovementBonusDamageComponent"),
+  }),
 ]);
 export type StatBlockAttackDamageComponentRef =
   typeof StatBlockAttackDamageComponentRef.Type;
@@ -54,6 +57,10 @@ export function statBlockBaseDamageComponentRef(
 
 export const statBlockAdvantageBonusDamageComponentRef = {
   kind: "advantageBonusDamageComponent",
+} as const satisfies StatBlockAttackDamageComponentRef;
+
+export const statBlockStraightMovementBonusDamageComponentRef = {
+  kind: "straightMovementBonusDamageComponent",
 } as const satisfies StatBlockAttackDamageComponentRef;
 
 export const StatBlockAttackDamageComponentSelection = Schema.Struct({
@@ -73,7 +80,7 @@ export const StatBlockAttackDamageSelection = Schema.NonEmptyArray(
         {
           ...semanticRefinement("statBlockDamageComponentRoleCorrelation"),
           message:
-            "Stat Block Attack damage selection must list base component refs 1 through N in order, followed only by the optional Advantage bonus component ref.",
+            "Stat Block Attack damage selection must list base component refs 1 through N in order, followed by at most one bonus component ref (Advantage or straight movement).",
         },
       ),
     ),
@@ -104,6 +111,7 @@ export function statBlockAttackDamageComponentRefKey(
     Match.discriminatorsExhaustive("kind")({
       baseDamageComponent: ({ ordinal }) => `base:${String(ordinal)}`,
       advantageBonusDamageComponent: () => "advantageBonus",
+      straightMovementBonusDamageComponent: () => "straightMovementBonus",
     }),
   );
 }
@@ -160,6 +168,8 @@ export function statBlockAttackDamageComponentRefsMatchSelectionRoles(
         Match.discriminatorsExhaustive("kind")({
           baseDamageComponent: ({ ordinal }) => ordinal === index + 1,
           advantageBonusDamageComponent: () =>
+            index === componentRefs.length - 1,
+          straightMovementBonusDamageComponent: () =>
             index === componentRefs.length - 1,
         }),
       ),

@@ -1335,6 +1335,12 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     allyId: CombatantId,
   }),
   Schema.Struct({
+    kind: Schema.Literal("attackerMovedStraightTowardTarget"),
+    attackerId: CombatantId,
+    targetId: CombatantId,
+    movedFeet: MovementFeet,
+  }),
+  Schema.Struct({
     kind: Schema.Literal("hordeBreakerSecondTargetEligible"),
     attackerId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
@@ -3141,6 +3147,7 @@ const BattleHolePayloadMembers = [
         ...BattleAttackTargetRequestFields,
         acceptsObjectTarget: Schema.optionalKey(Schema.Literal(true)),
         requiresThrownWeaponLanding: Schema.optionalKey(Schema.Literal(true)),
+        straightMovementRiderMinimumFeet: Schema.optionalKey(MovementFeet),
       }),
     ),
   }),

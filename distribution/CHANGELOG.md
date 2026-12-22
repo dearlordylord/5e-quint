@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block attacks that deal extra damage and knock Prone after the attacker
+  "moved 20+ feet straight toward" the target run. 15 SRD attacks and the
+  Elephant's, Mammoth's and Triceratops's Multiattacks become executable. The
+  Elk, Giant Elk, Giant Goat, Minotaur of Baphomet, Minotaur Skeleton,
+  Rhinoceros, Triceratops, Warhorse and Warhorse Skeleton now run in full; the
+  Boar, Giant Boar, Elephant, Mammoth and Gorgon run the attack but still have
+  a text-only trait or action, and the Wereboar still can't start a battle
+  (form-restricted Speeds). The table states the move in an
+  `attackerMovedStraightTowardTarget` fact with the attack's target, which the
+  target hole asks for with `straightMovementRiderMinimumFeet` (ASSUMPTIONS
+  A110). Breaking: an authored attack's `onHit` can hold a
+  `straight_movement_rider`, and a battle's `statBlockDamageSelection` a
+  `straightMovementBonusDamageComponent`.
+- A Stat Block attack that knocks its target Prone on a hit (the Dire Wolf's
+  Bite) now also does so as an Opportunity Attack or a readied attack.
+
 - Stat Block attacks printed as a "Melee or Ranged Attack Roll" run, each made
   in melee or at range as the attacker chooses. 16 SRD attacks and the
   Archmage's, Guard Captain's and Mage's Multiattacks become executable, and

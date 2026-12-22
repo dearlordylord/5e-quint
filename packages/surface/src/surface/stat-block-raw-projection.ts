@@ -455,6 +455,18 @@ const AttackEffectProjectionSchema = Schema.Union([
     kind: Schema.Literal("decrease_hit_point_maximum_by_damage_taken"),
   }),
   Schema.Struct({
+    kind: Schema.Literal("straight_movement_rider"),
+    minimumMovementFeet: PositiveIntegerSchema,
+    maxCreatureSize: SizeSchema,
+    condition: ConditionSchema,
+    extraDamage: exactOptional(
+      Schema.Struct({
+        damageType: DamageTypeSchema,
+        amount: DamageAmountProjectionSchema,
+      }),
+    ),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("apply_condition"),
     condition: ConditionSchema,
     expiresAt: Schema.Literals([
@@ -3670,6 +3682,54 @@ const turnConditionalAttackEffect = (
   ];
 };
 
+const STRAIGHT_MOVEMENT_RIDER_TEXT =
+  /If (?:the )?target is (?:a )?(Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller(?: creature)? and the [a-z]+ moved (\d+)\+ feet straight toward it immediately before the hit, the target (?:takes an extra (\d+(?: \(\d+d\d+\))? [A-Z][a-z]+ damage) and )?has the ([A-Za-z]+) condition$/;
+
+/** A charge's sentence after the hit's damage. */
+const straightMovementAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const rider = hit.match(STRAIGHT_MOVEMENT_RIDER_TEXT);
+  if (rider === null) return [];
+  const field = `procedures.${entryName}.straightMovement`;
+  const extraDamage =
+    rider[3] === undefined
+      ? undefined
+      : parseDamage(issueContext, rider[3], `${field}.extraDamage`);
+  return [
+    {
+      kind: "straight_movement_rider",
+      minimumMovementFeet: positiveIntegerEvidence(
+        issueContext,
+        matchCapture(rider, 2),
+        `${field}.minimumMovementFeet`,
+      ),
+      maxCreatureSize: parsedLiteral(
+        issueContext,
+        SIZES,
+        matchCapture(rider, 1).toLowerCase(),
+        `${field}.targetSize`,
+      ),
+      condition: parsedLiteral(
+        issueContext,
+        CONDITIONS,
+        matchCapture(rider, 4).toLowerCase(),
+        `${field}.condition`,
+      ),
+      ...(extraDamage === undefined
+        ? {}
+        : {
+            extraDamage: {
+              damageType: extraDamage.damageType,
+              amount: extraDamage.amount,
+            },
+          }),
+    },
+  ];
+};
+
 const HIT_POINT_MAXIMUM_DECREASE_TEXT =
   /If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken/;
 
@@ -3688,6 +3748,7 @@ const attackConditionEffects = (
 ): readonly AttackEffectProjection[] => [
   ...sizeConditionalAttackEffect(issueContext, hit, entryName),
   ...hitPointMaximumDecreaseAttackEffect(hit),
+  ...straightMovementAttackEffect(issueContext, hit, entryName),
   ...turnConditionalAttackEffect(
     issueContext,
     hit,
@@ -3704,6 +3765,7 @@ const attackConditionEffects = (
 
 const attackHitResidual = (hit: string): string =>
   hit
+    .replace(STRAIGHT_MOVEMENT_RIDER_TEXT, "")
     .replace(
       /(\d+)(?: \((\d+)d(\d+)(?: ([+−-]) (\d+))?\))? ([A-Z][a-z]+) damage/g,
       "",
@@ -3845,7 +3907,11 @@ const parseSimpleAttack = (
   const attack = matchedSimpleAttack(entry.description);
   if (attack === undefined) return undefined;
   const { match, attackType, hitText, hit } = attack;
-  const parsedDamages = parsedAttackDamages(issueContext, hit, entry.name);
+  const parsedDamages = parsedAttackDamages(
+    issueContext,
+    hit.replace(STRAIGHT_MOVEMENT_RIDER_TEXT, ""),
+    entry.name,
+  );
   if (parsedDamages === undefined) return undefined;
   const projectedOnHit = projectedAttackOnHit(hit, parsedDamages);
   if (projectedOnHit === undefined) return undefined;
@@ -5048,7 +5114,7 @@ type AttackConditionalDamage = Extract<
 
 const projectDamageFields = (
   issueContext: ProjectionIssueContext,
-  damage: AttackDamage | AttackConditionalDamage,
+  damage: Pick<AttackDamage | AttackConditionalDamage, "damageType" | "amount">,
   field: string,
 ): Omit<DamageProjection, "kind"> => {
   const fixedAmount = Match.value(damage.amount).pipe(
@@ -5135,6 +5201,21 @@ const projectAttackEffect = (
     })),
     Match.when({ kind: "decrease_hit_point_maximum_by_damage_taken" }, () => ({
       kind: "decrease_hit_point_maximum_by_damage_taken" as const,
+    })),
+    Match.when({ kind: "straight_movement_rider" }, (rider) => ({
+      kind: "straight_movement_rider" as const,
+      minimumMovementFeet: rider.minimumMovementFeet,
+      maxCreatureSize: rider.maxCreatureSize,
+      condition: rider.condition,
+      ...(rider.extraDamage === undefined
+        ? {}
+        : {
+            extraDamage: projectDamageFields(
+              issueContext,
+              rider.extraDamage,
+              `${field}.extraDamage`,
+            ),
+          }),
     })),
     Match.when(
       { kind: "apply_condition", expiresAt: Match.defined },
@@ -5424,6 +5505,7 @@ const projectExecutableProcedure = (
           { kind: "conditional_bonus_damage" },
           { kind: "apply_condition_if_target_size_at_most" },
           { kind: "decrease_hit_point_maximum_by_damage_taken" },
+          { kind: "straight_movement_rider" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onFail", kind),
         ),
@@ -5436,6 +5518,7 @@ const projectExecutableProcedure = (
           { kind: "conditional_bonus_damage" },
           { kind: "apply_condition_if_target_size_at_most" },
           { kind: "decrease_hit_point_maximum_by_damage_taken" },
+          { kind: "straight_movement_rider" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onSuccess", kind),
         ),

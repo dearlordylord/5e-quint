@@ -406,6 +406,12 @@ export function attackTargetHole(
       ...(weaponAttackIsThrown(attack)
         ? { requiresThrownWeaponLanding: true as const }
         : {}),
+      ...optionalProperty(
+        "straightMovementRiderMinimumFeet",
+        attack.kind === "statBlockAttack"
+          ? attack.attack.onHit.straightMovementRider?.minimumMovementFeet
+          : undefined,
+      ),
     },
     choices: attackTargetChoices(state, actorId, attack),
   };
@@ -486,7 +492,8 @@ function statBlockAttackSupportsOrdinaryObjectTarget(
 ): boolean {
   return (
     attack.traitAttackRollModes === undefined &&
-    attack.attack.onHit.conditionRider === undefined
+    attack.attack.onHit.conditionRider === undefined &&
+    attack.attack.onHit.straightMovementRider === undefined
   );
 }
 

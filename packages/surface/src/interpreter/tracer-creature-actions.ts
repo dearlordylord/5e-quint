@@ -19,6 +19,7 @@ import {
   describeAreaShapeFixed,
   describeDamageTypeRef,
   describeDc,
+  describeDiceAmount,
   describeRange,
 } from "./tracer-rule-labels.ts";
 import type { IdGen } from "./tracer-rule-labels.ts";
@@ -331,6 +332,9 @@ function traceCreatureAttackEffect(
   if (effect.kind === "decrease_hit_point_maximum_by_damage_taken") {
     return traceHitPointMaximumDecrease(effect, nodes, ids);
   }
+  if (effect.kind === "straight_movement_rider") {
+    return traceStraightMovementRider(effect, nodes, ids);
+  }
   if (effect.kind === "damage") {
     return traceCreatureAttackDamage(effect, nodes, edges, ids);
   }
@@ -372,6 +376,32 @@ function traceHitPointMaximumDecrease(
     category: "effect",
     atomKind: effect.kind,
     label: `${effect.kind}\nHit Point maximum -= damage taken`,
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceStraightMovementRider(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "straight_movement_rider" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const extraDamage =
+    effect.extraDamage === undefined
+      ? ""
+      : `\nextra ${
+          "expr" in effect.extraDamage.amount
+            ? describeDiceAmount(effect.extraDamage.amount)
+            : effect.extraDamage.amount.static
+        } ${effect.extraDamage.damageType}`;
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: `${effect.kind}\n${effect.condition}${extraDamage}\ntarget size <= ${effect.maxCreatureSize}, moved ${effect.minimumMovementFeet}+ feet straight toward it`,
   });
   return { effectId, scalingEffect: null };
 }

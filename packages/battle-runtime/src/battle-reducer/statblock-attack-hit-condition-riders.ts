@@ -1,14 +1,17 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-ATTACK-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.attack-procedure
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.druid-wild-shape-known-form
-// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE BATTLE.STAT_BLOCK.STRAIGHT_MOVEMENT_RIDER
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 
 import type {
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { StatBlockAttackActionOption } from "../battle-action-options.ts";
+import type {
+  StatBlockAttackActionOption,
+  StatBlockAttackHitTargetSizeConditionRider,
+} from "../battle-action-options.ts";
 import { creatureSizeIsAtMost } from "../statblock-attack-hit-condition-support.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
@@ -19,7 +22,7 @@ export function applyStatBlockAttackHitConditionRiders(input: {
   readonly target: BattleCreatureState;
   readonly attack: StatBlockAttackActionOption;
 }): BattleState {
-  const rider = input.attack.attack.onHit.conditionRider;
+  const rider = appliedConditionRider(input.attack);
   if (rider === undefined) {
     return input.state;
   }
@@ -39,12 +42,20 @@ export function applyStatBlockAttackHitConditionRiders(input: {
       };
 }
 
+/** The condition the hit applies: at any hit, or after a straight move. */
+function appliedConditionRider(
+  attack: StatBlockAttackActionOption,
+): StatBlockAttackHitTargetSizeConditionRider | undefined {
+  const { conditionRider, straightMovementRider } = attack.attack.onHit;
+  return attack.straightMovementRiderApplies === true
+    ? straightMovementRider
+    : conditionRider;
+}
+
 function applyStatBlockAttackHitConditionRider(
   state: BattleState,
   target: BattleCreatureState,
-  rider: NonNullable<
-    StatBlockAttackActionOption["attack"]["onHit"]["conditionRider"]
-  >,
+  rider: StatBlockAttackHitTargetSizeConditionRider,
 ): BattleCreatureState {
   if (
     !creatureSizeIsAtMost(

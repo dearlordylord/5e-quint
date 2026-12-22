@@ -341,6 +341,17 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
         expect(Object.keys(drain)).toEqual(["kind"]);
       },
     ),
+    Match.when(
+      { kind: "straight_movement_rider" },
+      ({ condition, extraDamage, maxCreatureSize, minimumMovementFeet }) => {
+        expect(condition.length).toBeGreaterThan(0);
+        expect(maxCreatureSize.length).toBeGreaterThan(0);
+        expect(minimumMovementFeet).toBeGreaterThan(0);
+        if (extraDamage !== undefined) {
+          expectIndependentDamageAmount(extraDamage.amount);
+        }
+      },
+    ),
     Match.exhaustive,
   );
 }

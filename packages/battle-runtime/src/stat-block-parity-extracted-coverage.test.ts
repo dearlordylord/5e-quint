@@ -148,6 +148,7 @@ describe("extracted Stat Block parity branches", () => {
         "multiDamageComponentsOnHit",
         "traitDerivedConditionalAttackRollAdvantage",
         "attackHitTargetSizeConditionRider",
+        "attackHitStraightMovementRider",
         "tableOrProseOnlyTrait",
       ]),
     );

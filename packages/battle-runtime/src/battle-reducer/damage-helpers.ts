@@ -31,7 +31,6 @@ import {
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import {
-  d20TestRollMode,
   holeId,
   holeInstanceKey,
   type AttackRollResult,
@@ -46,8 +45,7 @@ import type {
 import type {
   CharacterUnarmedStrikeActionOption,
   CharacterWeaponAttackActionOption,
-  SelectedStatBlockAttackDamage,
-  SelectedStatBlockAttackDamageComponent,
+  StatBlockAttackActionOption,
   SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import {
@@ -78,13 +76,13 @@ import {
 } from "./creature-state-execution.ts";
 import { combatantHasLinkedDefenseResistanceDamageShareResistance } from "./linked-defense-damage-share.ts";
 import {
+  activeStatBlockDamageComponents,
   attackDamageComponents,
   attackDamageModifier,
   attackOutcomeFactsForAttack,
   attackPotentialDamageTypes,
   eligibleAttackDamageDieFloorProcedureRefsForAttacker,
   selectedAttackDamageDieFloorChoice,
-  statBlockAttackDamage,
 } from "./statblock-attacks.ts";
 import type { ResolvedAttackDamageAbilityModifierChoice } from "./attack-damage-ability-modifier-choice.ts";
 import { attackSpellDamageRollAbilityModifierAdditions } from "./attack-spell-damage-roll-ability-modifier.ts";
@@ -158,15 +156,17 @@ export function fixedAttackDamageByTypeEntries(
       ];
     }),
     Match.when({ kind: "statBlockAttack" }, (statBlockAttack) => {
-      const damage = statBlockAttackDamage(statBlockAttack);
       if (
-        activeStatBlockDamageComponents(damage, attackRoll).some(
+        activeStatBlockDamageComponents(statBlockAttack, attackRoll).some(
           (component) => component.kind === "rolled",
         )
       ) {
         return null;
       }
-      const entries = selectedStatBlockFixedDamageEntries(damage, attackRoll);
+      const entries = selectedStatBlockFixedDamageEntries(
+        statBlockAttack,
+        attackRoll,
+      );
       return entries.length === 0 ? null : entries;
     }),
     Match.exhaustive,
@@ -199,10 +199,10 @@ function fixedAttackDamageEntry(
  * presence must not suppress the rolled-dice hole for a sibling expression.
  */
 function selectedStatBlockFixedDamageEntries(
-  damage: SelectedStatBlockAttackDamage,
+  attack: StatBlockAttackActionOption,
   attackRoll: AttackRollResult | undefined,
 ): readonly DamageAmountByTypeEntry[] {
-  return activeStatBlockDamageComponents(damage, attackRoll).flatMap(
+  return activeStatBlockDamageComponents(attack, attackRoll).flatMap(
     (component) =>
       Match.value(component).pipe(
         Match.discriminatorsExhaustive("kind")({
@@ -216,20 +216,6 @@ function selectedStatBlockFixedDamageEntries(
         }),
       ),
   );
-}
-
-function activeStatBlockDamageComponents(
-  damage: SelectedStatBlockAttackDamage,
-  attackRoll: AttackRollResult | undefined,
-): readonly SelectedStatBlockAttackDamageComponent[] {
-  return [
-    ...damage.baseComponents,
-    ...(attackRoll !== undefined &&
-    d20TestRollMode(attackRoll.d20TestRoll) === "advantage" &&
-    damage.advantageBonus !== undefined
-      ? [damage.advantageBonus]
-      : []),
-  ];
 }
 
 export function prospectiveAttackDamageTypes(
@@ -319,10 +305,7 @@ export function attackDamageByType(
   );
   const staticBaseDamageEntries =
     fixedBaseDamageEntries === null && attack.kind === "statBlockAttack"
-      ? selectedStatBlockFixedDamageEntries(
-          statBlockAttackDamage(attack),
-          attackRoll,
-        )
+      ? selectedStatBlockFixedDamageEntries(attack, attackRoll)
       : [];
   const damageDieFloorChoice = selectedDamageDieFloorChoice(
     attacker,

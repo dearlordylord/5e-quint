@@ -1415,3 +1415,22 @@ returns" would mean nothing if it didn't.
 [Counting](packages/battle-runtime/src/stat-block-execution-state.ts) ·
 [Thrown Gear](packages/battle-runtime/src/procedure-admission/stat-block-procedure-execution-decision.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack.qnt).
+
+## A110: The table says how far an attacker moved straight at its target
+
+**Assumption:** For an attack that does more when the attacker "moved 20+ feet
+straight toward it immediately before the hit" (the Elk's Ram), the table states
+that distance with the attack's target. The engine doesn't work it out from the
+movement it recorded, and with no stated distance the attack counts as made with
+no such move. The extra damage and the Prone condition both need the distance and
+the target's size, judged when the attack is made. A target immune to Prone still
+takes the extra damage. A readied attack or an Opportunity Attack can carry a
+stated distance too.
+
+**Rules basis / gap:** `.references/srd-5.2.1/animals.md`, "Elk," gives the
+distance, the size limit and the two effects in one sentence. Nothing in the
+rules says what still counts as straight, or how close to the hit the move must
+be, and the engine records only how far a creature moved, not along which line.
+
+[Settling](packages/battle-runtime/src/battle-reducer/stat-block-straight-movement-rider.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt).

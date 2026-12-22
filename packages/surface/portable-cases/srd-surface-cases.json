@@ -38864,11 +38864,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 4 (1d6 + 1) Piercing damage. If the target is a Medium or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 6
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -40302,21 +40342,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The elephant makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +8, reach 5 ft. *Hit:* 15 (2d8 + 6) Piercing damage. If the target is a Huge or smaller creature and the elephant moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 6
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -40425,11 +40504,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage. If the target is a Large or smaller creature and the elk moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 6
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -41249,11 +41368,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 10 (2d6 + 3) Piercing damage. If the target is a Large or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 6
+                            },
+                            "static": 7
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -42083,11 +42242,63 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +6, reach 10 ft. *Hit:* 11 (2d6 + 4) Bludgeoning damage plus 5 (2d4) Radiant damage. If the target is a Huge or smaller creature and the elk moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "radiant",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -42455,11 +42666,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage. If the target is a Large or smaller creature and the goat moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -45904,21 +46155,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The mammoth makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +10, reach 10 ft. *Hit:* 18 (2d10 + 7) Piercing damage. If the target is a Huge or smaller creature and the mammoth moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 10
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 7
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -47770,11 +48060,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +7, reach 5 ft. *Hit:* 14 (2d8 + 5) Piercing damage. If target is a Large or smaller creature and the rhinoceros moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 5
+                          },
+                          "static": 14
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -49509,21 +49839,71 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The triceratops makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +9, reach 5 ft. *Hit:* 19 (2d12 + 6) Piercing damage. If the target is Huge or smaller and the triceratops moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 6
+                          },
+                          "static": 19
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -50024,11 +50404,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 9 (2d4 + 4) Bludgeoning damage. If the target is a Large or smaller creature and the horse moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 4
+                          },
+                          "static": 9
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -71629,11 +72049,40 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "Melee Attack Roll: +8, reach 5 ft. Hit: 18 (2d12 + 5) Piercing damage. If the target is a Large or smaller creature and the gorgon moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 5
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -81979,11 +82428,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore (Recharge 5–6)",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 18 (4d6 + 4) Piercing damage. If the target is a Large or smaller creature and the minotaur moved 10+ feet straight toward it immediately before the hit, the target takes an extra 10 (3d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 10,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 3,
+                              "dieSize": 6
+                            },
+                            "static": 10
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore (Recharge 5–6)"
+                  },
                   "resourceRefs": {
                     "kind": "some",
                     "ordinals": [
@@ -91645,11 +92134,40 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 7 (1d6 + 4) Bludgeoning damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -91764,11 +92282,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -98274,11 +98832,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Tusk (Boar or Hybrid Form Only)",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Piercing damage. If the target is a Medium or smaller creature and the wereboar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 6
+                            },
+                            "static": 7
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Tusk (Boar or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -125588,11 +126186,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 4 (1d6 + 1) Piercing damage. If the target is a Medium or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 6
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -126890,21 +127528,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The elephant makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +8, reach 5 ft. *Hit:* 15 (2d8 + 6) Piercing damage. If the target is a Huge or smaller creature and the elephant moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 6
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -127013,11 +127690,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage. If the target is a Large or smaller creature and the elk moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 6
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -127697,11 +128414,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 10 (2d6 + 3) Piercing damage. If the target is a Large or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 6
+                            },
+                            "static": 7
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -128531,11 +129288,63 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +6, reach 10 ft. *Hit:* 11 (2d6 + 4) Bludgeoning damage plus 5 (2d4) Radiant damage. If the target is a Huge or smaller creature and the elk moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "radiant",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -128903,11 +129712,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage. If the target is a Large or smaller creature and the goat moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -132106,21 +132955,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The mammoth makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +10, reach 10 ft. *Hit:* 18 (2d10 + 7) Piercing damage. If the target is a Huge or smaller creature and the mammoth moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 10
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 7
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -133413,11 +134301,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +7, reach 5 ft. *Hit:* 14 (2d8 + 5) Piercing damage. If target is a Large or smaller creature and the rhinoceros moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 5
+                          },
+                          "static": 14
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -135004,21 +135932,71 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The triceratops makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +9, reach 5 ft. *Hit:* 19 (2d12 + 6) Piercing damage. If the target is Huge or smaller and the triceratops moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 6
+                          },
+                          "static": 19
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -135519,11 +136497,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 9 (2d4 + 4) Bludgeoning damage. If the target is a Large or smaller creature and the horse moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 4
+                          },
+                          "static": 9
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -156990,11 +158008,40 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "Melee Attack Roll: +8, reach 5 ft. Hit: 18 (2d12 + 5) Piercing damage. If the target is a Large or smaller creature and the gorgon moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 5
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -167340,11 +168387,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore (Recharge 5–6)",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 18 (4d6 + 4) Piercing damage. If the target is a Large or smaller creature and the minotaur moved 10+ feet straight toward it immediately before the hit, the target takes an extra 10 (3d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 10,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 3,
+                              "dieSize": 6
+                            },
+                            "static": 10
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore (Recharge 5–6)"
+                  },
                   "resourceRefs": {
                     "kind": "some",
                     "ordinals": [
@@ -177006,11 +178093,40 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 7 (1d6 + 4) Bludgeoning damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -177125,11 +178241,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -183635,11 +184791,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Tusk (Boar or Hybrid Form Only)",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Piercing damage. If the target is a Medium or smaller creature and the wereboar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 6
+                            },
+                            "static": 7
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Tusk (Boar or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -188708,11 +189904,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 4 (1d6 + 1) Piercing damage. If the target is a Medium or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 6
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -190146,21 +191382,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The elephant makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +8, reach 5 ft. *Hit:* 15 (2d8 + 6) Piercing damage. If the target is a Huge or smaller creature and the elephant moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 6
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -190269,11 +191544,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage. If the target is a Large or smaller creature and the elk moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 6
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -191093,11 +192408,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 10 (2d6 + 3) Piercing damage. If the target is a Large or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 6
+                            },
+                            "static": 7
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -191927,11 +193282,63 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +6, reach 10 ft. *Hit:* 11 (2d6 + 4) Bludgeoning damage plus 5 (2d4) Radiant damage. If the target is a Huge or smaller creature and the elk moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "radiant",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -192299,11 +193706,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage. If the target is a Large or smaller creature and the goat moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -195748,21 +197195,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The mammoth makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +10, reach 10 ft. *Hit:* 18 (2d10 + 7) Piercing damage. If the target is a Huge or smaller creature and the mammoth moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 10
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 7
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -197614,11 +199100,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +7, reach 5 ft. *Hit:* 14 (2d8 + 5) Piercing damage. If target is a Large or smaller creature and the rhinoceros moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 5
+                          },
+                          "static": 14
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -199353,21 +200879,71 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The triceratops makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +9, reach 5 ft. *Hit:* 19 (2d12 + 6) Piercing damage. If the target is Huge or smaller and the triceratops moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 6
+                          },
+                          "static": 19
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -199868,11 +201444,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 9 (2d4 + 4) Bludgeoning damage. If the target is a Large or smaller creature and the horse moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 4
+                          },
+                          "static": 9
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -221473,11 +223089,40 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "Melee Attack Roll: +8, reach 5 ft. Hit: 18 (2d12 + 5) Piercing damage. If the target is a Large or smaller creature and the gorgon moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 5
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -231823,11 +233468,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore (Recharge 5–6)",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 18 (4d6 + 4) Piercing damage. If the target is a Large or smaller creature and the minotaur moved 10+ feet straight toward it immediately before the hit, the target takes an extra 10 (3d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 10,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 3,
+                              "dieSize": 6
+                            },
+                            "static": 10
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore (Recharge 5–6)"
+                  },
                   "resourceRefs": {
                     "kind": "some",
                     "ordinals": [
@@ -241489,11 +243174,40 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 7 (1d6 + 4) Bludgeoning damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -241608,11 +243322,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -248118,11 +249872,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Tusk (Boar or Hybrid Form Only)",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Piercing damage. If the target is a Medium or smaller creature and the wereboar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 6
+                            },
+                            "static": 7
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Tusk (Boar or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -254049,11 +255843,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 4 (1d6 + 1) Piercing damage. If the target is a Medium or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 6
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -255487,21 +257321,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The elephant makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +8, reach 5 ft. *Hit:* 15 (2d8 + 6) Piercing damage. If the target is a Huge or smaller creature and the elephant moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 6
+                          },
+                          "static": 15
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -255610,11 +257483,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage. If the target is a Large or smaller creature and the elk moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 6
+                            },
+                            "static": 3
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -256434,11 +258347,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 10 (2d6 + 3) Piercing damage. If the target is a Large or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 6
+                            },
+                            "static": 7
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -257268,11 +259221,63 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +6, reach 10 ft. *Hit:* 11 (2d6 + 4) Bludgeoning damage plus 5 (2d4) Radiant damage. If the target is a Huge or smaller creature and the elk moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "radiant",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4
+                          },
+                          "static": 5
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -257640,11 +259645,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ram",
-                  "description": "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage. If the target is a Large or smaller creature and the goat moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Ram"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -261089,21 +263134,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The mammoth makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +10, reach 10 ft. *Hit:* 18 (2d10 + 7) Piercing damage. If the target is a Huge or smaller creature and the mammoth moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 10
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 7
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -262955,11 +265039,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +7, reach 5 ft. *Hit:* 14 (2d8 + 5) Piercing damage. If target is a Large or smaller creature and the rhinoceros moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 5
+                          },
+                          "static": 14
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -264694,21 +266818,71 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The triceratops makes two Gore attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore",
-                  "description": "*Melee Attack Roll:* +9, reach 5 ft. *Hit:* 19 (2d12 + 6) Piercing damage. If the target is Huge or smaller and the triceratops moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 6
+                          },
+                          "static": 19
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "huge",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -265209,11 +267383,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 9 (2d4 + 4) Bludgeoning damage. If the target is a Large or smaller creature and the horse moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 4
+                          },
+                          "static": 9
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 4
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -286814,11 +289028,40 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "Melee Attack Roll: +8, reach 5 ft. Hit: 18 (2d12 + 5) Piercing damage. If the target is a Large or smaller creature and the gorgon moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 12,
+                            "flat": 5
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -297164,11 +299407,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Gore (Recharge 5–6)",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 18 (4d6 + 4) Piercing damage. If the target is a Large or smaller creature and the minotaur moved 10+ feet straight toward it immediately before the hit, the target takes an extra 10 (3d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 10,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 3,
+                              "dieSize": 6
+                            },
+                            "static": 10
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore (Recharge 5–6)"
+                  },
                   "resourceRefs": {
                     "kind": "some",
                     "ordinals": [
@@ -306642,11 +308925,40 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Hooves",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 7 (1d6 + 4) Bludgeoning damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Hooves"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -306761,11 +309073,51 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Gore",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "large",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8
+                            },
+                            "static": 9
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Gore"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -313271,11 +315623,51 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Tusk (Boar or Hybrid Form Only)",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Piercing damage. If the target is a Medium or smaller creature and the wereboar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 7 (2d6) Piercing damage and has the Prone condition.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "straight_movement_rider",
+                        "condition": "prone",
+                        "maxCreatureSize": "medium",
+                        "minimumMovementFeet": 20,
+                        "extraDamage": {
+                          "damageType": "piercing",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 6
+                            },
+                            "static": 7
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Tusk (Boar or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

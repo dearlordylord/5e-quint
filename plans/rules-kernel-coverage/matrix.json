@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 233,
-    "covered": 217,
+    "total": 234,
+    "covered": 218,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 188,
+      "battle": 189,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 217,
+      "covered": 218,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -5911,6 +5911,35 @@
         "ASSUMPTIONS.md#A109"
       ],
       "title": "A Stat Block's Melee or Ranged Attack Roll is offered as a melee attack and as a ranged one, and an accepted ranged attack uses up one weapon from the Gear entry it throws from, until none is left for either"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.STRAIGHT_MOVEMENT_RIDER",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-straight-movement-rider.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt"
+      ],
+      "reason": "The QNT owner covers when the rider applies (the stated straight move and the target's size), that a miss adds nothing, that a Critical Hit doubles the extra damage dice, and that immunity to Prone keeps away only the condition. statblock-attack-straight-movement-support and statblock-attack-damage-support read the authored rider and its extra damage, stat-block-straight-movement-rider settles it once the attack has its target, and statblock-attack-hit-condition-riders applies Prone. The runtime contract covers the distance and size limits, facts about other creatures, a miss, Prone immunity, printed and rolled damage, a Critical Hit, a second damage type, Multiattack, Opportunity Attacks, readied attacks, a Reaction to the damage and the snapshot; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/stat-block-straight-movement-rider.ts",
+        "packages/battle-runtime/src/battle-reducer/statblock-attack-hit-condition-riders.ts",
+        "packages/battle-runtime/src/statblock-attack-damage-support.ts",
+        "packages/battle-runtime/src/statblock-attack-straight-movement-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/animals.md#Elk",
+        ".references/srd-5.2.1/playing-the-game.md#Critical Hits",
+        "ASSUMPTIONS.md#A110"
+      ],
+      "title": "A Stat Block attack that hits after the attacker moved far enough straight toward a target within its size limit deals its extra damage and gives the target the Prone condition"
     },
     {
       "bridgeOwners": [
@@ -13957,6 +13986,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns when a Stat Block attack's straight-movement rider applies and the extra damage dice and Prone condition its hit adds.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.STRAIGHT_MOVEMENT_RIDER"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for a hit and a Critical Hit after the move, a short or missing move, a target over the size limit, a miss, and immunity to Prone.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider-tests.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Focused Bonus Action lifecycle run-block evidence.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle-examples.qnt",
@@ -19279,6 +19320,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-attack.qnt",
       "role": "semantic-core"
     },
@@ -24393,6 +24439,29 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.STRAIGHT_MOVEMENT_RIDER",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt"
       ],
       "status": "generation-subset-clean"
     },

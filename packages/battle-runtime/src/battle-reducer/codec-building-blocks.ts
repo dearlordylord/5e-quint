@@ -349,6 +349,9 @@ const SelectedStatBlockAttackDamageSchema = Schema.Struct({
   advantageBonus: Schema.optionalKey(
     SelectedStatBlockAttackDamageComponentSchema,
   ),
+  straightMovementBonus: Schema.optionalKey(
+    SelectedStatBlockAttackDamageComponentSchema,
+  ),
 })
   .pipe(
     Schema.check(
@@ -365,18 +368,29 @@ const SelectedStatBlockAttackDamageSchema = Schema.Struct({
   )
   .annotate({ identifier: "SelectedStatBlockAttackDamage" });
 
+const StatBlockAttackHitTargetSizePredicateSchema = Schema.Struct({
+  kind: Schema.Literal("targetCreatureSizeAtMost"),
+  maxCreatureSize: SizeSchema,
+});
+
 const StatBlockAttackHitTargetSizeConditionRiderSchema = Schema.Struct({
   condition: Schema.Literal("prone"),
-  targetSizePredicate: Schema.Struct({
-    kind: Schema.Literal("targetCreatureSizeAtMost"),
-    maxCreatureSize: SizeSchema,
-  }),
+  targetSizePredicate: StatBlockAttackHitTargetSizePredicateSchema,
+});
+
+const StatBlockAttackStraightMovementRiderSchema = Schema.Struct({
+  minimumMovementFeet: MovementFeet,
+  targetSizePredicate: StatBlockAttackHitTargetSizePredicateSchema,
+  condition: Schema.Literal("prone"),
 });
 
 const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   damage: SelectedStatBlockAttackDamageSchema,
   conditionRider: Schema.optionalKey(
     StatBlockAttackHitTargetSizeConditionRiderSchema,
+  ),
+  straightMovementRider: Schema.optionalKey(
+    StatBlockAttackStraightMovementRiderSchema,
   ),
   hitPointMaximumDecrease: Schema.optionalKey(HitPointMaximumDecreaseSchema),
 });
@@ -424,6 +438,7 @@ const StatBlockAttackActionOptionSchema = Schema.Struct({
   traitAttackRollModes: Schema.optionalKey(
     Schema.NonEmptyArray(StatBlockTraitAttackRollModeSchema),
   ),
+  straightMovementRiderApplies: Schema.optionalKey(Schema.Literal(true)),
 });
 
 export const SupportedAttackActionOptionSchema = Schema.Union([
@@ -473,6 +488,7 @@ const MechanicalStatBlockAttackActionOptionSchema = Schema.Struct({
   traitAttackRollModes: Schema.optionalKey(
     Schema.NonEmptyArray(StatBlockTraitAttackRollModeSchema),
   ),
+  straightMovementRiderApplies: Schema.optionalKey(Schema.Literal(true)),
 });
 
 const MechanicalCharacterWeaponAttackActionOptionSchema = Schema.Struct({

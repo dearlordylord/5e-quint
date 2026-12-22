@@ -11,6 +11,8 @@ import {
 import { spendAmmunitionForAcceptedAttackPendingContinuation } from "../battle-ammunition.ts";
 import { stateWithThrownWeaponReleasedPendingContinuation } from "./thrown-weapon-release.ts";
 import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
+import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
+import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
@@ -572,7 +574,13 @@ function resolveReactionAttackCommand(
     commandLabel,
     reactor,
     target,
-    attack,
+    attack: attackWithSettledStraightMovementRider({
+      state: input.state,
+      attackerId: subject.reactorId,
+      target,
+      attack,
+      targetSpatialFacts: targetSpatialFacts.facts,
+    }),
     fillSet,
     targetSpatialFacts: targetSpatialFacts.facts,
     targetCover: targetSpatialFacts.cover,
@@ -1233,7 +1241,11 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
       ),
     };
   }
-  const target = hitUses.state.combatants.get(input.target.combatantId);
+  const hitAppliedState = stateWithReactionAttackHitConditions(
+    input,
+    hitUses.state,
+  );
+  const target = hitAppliedState.combatants.get(input.target.combatantId);
   /* v8 ignore start -- @preserve -- Internal invariant: no use at the hit removes a creature from the battle. */
   if (target === undefined) {
     return {
@@ -1262,7 +1274,7 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     tag: "ok",
     afterHitUses: {
       ...input,
-      attackRolledState: hitUses.state,
+      attackRolledState: hitAppliedState,
       target,
       afterDamage: hitUses.afterDamage,
       hitDamageRiders: cunningStrikeOption.attackDamageRiders,
@@ -1271,6 +1283,23 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     },
     shovePushes: hitUses.shovePushes,
   };
+}
+
+/** The battle with the condition a Stat Block attack's hit gives its target. */
+function stateWithReactionAttackHitConditions(
+  input: ReactionAttackDamagePathInput,
+  state: BattleState,
+): BattleState {
+  const target = state.combatants.get(input.target.combatantId);
+  return input.hit &&
+    input.attack.kind === "statBlockAttack" &&
+    target !== undefined
+    ? applyStatBlockAttackHitConditionRiders({
+        state,
+        target,
+        attack: input.attack,
+      })
+    : state;
 }
 
 /**

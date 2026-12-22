@@ -21,6 +21,7 @@ export {
 
 const WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES = [
   "attackHitTargetSizeConditionRider",
+  "attackHitStraightMovementRider",
 ] as const;
 
 const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
@@ -298,6 +299,8 @@ function addAttackHitEffectCategories(
   for (const effect of procedure.onHit) {
     if (effect.kind === "apply_condition_if_target_size_at_most") {
       categories.add("attackHitTargetSizeConditionRider");
+    } else if (effect.kind === "straight_movement_rider") {
+      categories.add("attackHitStraightMovementRider");
     } else if (effect.kind !== "damage") {
       categories.add("attackHitOtherRider");
     }

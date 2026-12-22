@@ -1,4 +1,4 @@
-{"toolCount":28,"totalBytes":75807,"definitionCount":35,"responseBytes":75841}
+{"toolCount":28,"totalBytes":76115,"definitionCount":35,"responseBytes":76149}
 {"name":"apply_character_creation_choices","totalBytes":3546,"inputBytes":3071,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"ae2717815579935f44e52deb30fb24c8516d5dba41abc540ff792ceb875130a6"}
 {"name":"apply_character_session_operation","totalBytes":33022,"inputBytes":32059,"outputBytes":0,"descriptionBytes":608,"definitionCount":29,"sha256":"e1002822f192ca5e4fb7063f6bdb3457b08b450f495547ad42366ac1fc6902ae"}
 {"name":"battle_lifecycle","totalBytes":4968,"inputBytes":4413,"outputBytes":0,"descriptionBytes":219,"definitionCount":1,"sha256":"1c23007da4a4d0857f339a8ee46ee604ae3e80840028fdf2dd818d534bf7e51c"}
@@ -10,7 +10,7 @@
 {"name":"discover_battle_acts","totalBytes":1132,"inputBytes":368,"outputBytes":0,"descriptionBytes":428,"definitionCount":0,"sha256":"bb835a0bc14430993a5d8799b159cdb5c96d8cc63ea7a6b362d7432f14d25821"}
 {"name":"end_battle","totalBytes":827,"inputBytes":368,"outputBytes":0,"descriptionBytes":143,"definitionCount":0,"sha256":"55a6d3bba0ea8e8890c065c87ddf1dcbaefc3ffff7738cf77aa90192c95294b0"}
 {"name":"end_turn","totalBytes":1195,"inputBytes":629,"outputBytes":0,"descriptionBytes":253,"definitionCount":0,"sha256":"877f0730e409e44177662a5b5898101dac0a1044eacd739f563d90a64a6d5255"}
-{"name":"fill_battle_hole","totalBytes":2810,"inputBytes":2431,"outputBytes":0,"descriptionBytes":50,"definitionCount":0,"sha256":"28ef9bafee9547a456fa02847a222d78552d109e22fcba8900568e46caf46038"}
+{"name":"fill_battle_hole","totalBytes":3118,"inputBytes":2739,"outputBytes":0,"descriptionBytes":50,"definitionCount":0,"sha256":"babd5ac42c64a46bf0d89982aff8272028b724d9f552a2e49d8eb2932308a331"}
 {"name":"finalize_character","totalBytes":1589,"inputBytes":1079,"outputBytes":0,"descriptionBytes":178,"definitionCount":0,"sha256":"a3d852be3d45a9a40dd65d8e58b028a0898b704ccdf17456ebb96fb49181cb35"}
 {"name":"get_character_creation_choices","totalBytes":950,"inputBytes":477,"outputBytes":0,"descriptionBytes":116,"definitionCount":0,"sha256":"9026a7606a1b4162550e825accc97ba06a375fb45f20d9a6925dbd054e811809"}
 {"name":"inspect_catalog_unit","totalBytes":801,"inputBytes":163,"outputBytes":0,"descriptionBytes":356,"definitionCount":0,"sha256":"a7782220a2f4acef8b3a5865176a19f14cace02f2786f5f326e01b1d5bee950a"}

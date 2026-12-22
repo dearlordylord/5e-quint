@@ -299,6 +299,7 @@ import {
   cunningStrikeFailedSave,
   resolveCunningStrikeAfterAttackDamage,
 } from "./cunning-strike.ts";
+import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import type {
@@ -2391,7 +2392,13 @@ function resolveSelectedAttackBeforeDamage<
     );
   }
   /* v8 ignore stop -- @preserve */
-  attack = tacticalMasterAttack.attack;
+  attack = attackWithSettledStraightMovementRider({
+    state: input.state,
+    attackerId,
+    target,
+    attack: tacticalMasterAttack.attack,
+    targetSpatialFacts: fillSet.targetSpatialFacts,
+  });
 
   const initialRequiredRollMode = requiredAttackRollMode(
     input.state,

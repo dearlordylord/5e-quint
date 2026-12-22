@@ -174,7 +174,22 @@ type StatBlockProcedureEffect =
    * "If the target is a creature, its Hit Point maximum decreases by an
    * amount equal to the damage taken" (a Life Drain): after the hit's damage.
    */
-  | { readonly kind: "decrease_hit_point_maximum_by_damage_taken" };
+  | { readonly kind: "decrease_hit_point_maximum_by_damage_taken" }
+  /**
+   * "If the target is a Large or smaller creature and the elk moved 20+ feet
+   * straight toward it immediately before the hit, the target takes an extra
+   * 3 (1d6) Bludgeoning damage and has the Prone condition."
+   */
+  | {
+      readonly kind: "straight_movement_rider";
+      readonly minimumMovementFeet: PositiveInteger;
+      readonly maxCreatureSize: Size;
+      readonly condition: SurfaceCondition;
+      readonly extraDamage?: {
+        readonly damageType: DamageType;
+        readonly amount: StatBlockProcedureDamageAmount;
+      };
+    };
 
 type StatBlockSaveSuccessOutcome =
   | { readonly kind: "half_damage" }

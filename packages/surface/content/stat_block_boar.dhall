@@ -10,12 +10,39 @@ in  { challengeRating = 0.25
         { cha = 5, con = 14, dex = 11, int = 2, str = 13, wis = 9 }
       , ac.value = { kind = "literal", value = 11 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Gore"
-            , description =
-                "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 4 (1d6 + 1) Piercing damage. If the target is a Medium or smaller creature and the boar moved 20+ feet straight toward it immediately before the hit, the target takes an extra 3 (1d6) Piercing damage and has the Prone condition."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Gore"
+                  , attackAbility = "str"
+                  , attackBonus = +3
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damage
+                          { damageType = "piercing"
+                          , dice = 1
+                          , dieSize = 6
+                          , flat = Some +1
+                          , static = 4
+                          }
+                    , rest =
+                      [ S.straightMovementRider
+                          { minimumMovementFeet = 20
+                          , maxCreatureSize = "medium"
+                          , condition = "prone"
+                          , extraDamage = Some
+                            { damageType = "piercing"
+                            , dice = 1
+                            , dieSize = 6
+                            , flat = None Integer
+                            , static = 3
+                            }
+                          }
+                      ]
+                    }
+                  }
             }
         ]
       , alignment = "unaligned"

@@ -1,4 +1,6 @@
-{ challengeRating = 2
+let S = ./_stat_block_types.dhall
+
+in  { challengeRating = 2
 , id = "stat_block_minotaur_skeleton"
 , kind = "statBlock"
 , name = "Minotaur Skeleton"
@@ -8,59 +10,8 @@
   { abilityScores = { cha = 5, con = 15, dex = 11, int = 6, str = 18, wis = 8 }
   , ac.value = { kind = "literal", value = 12 }
   , actions =
-    [ { description = Some
-          "Melee Attack Roll: +6, reach 5 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition."
-      , kind = "textOnly"
-      , name = Some "Gore"
-      , procedure =
-          None
-            { attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural, dieSize : Natural, flat : Natural }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , reachFeet : Natural
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { attackAbility = "str"
-        , attackBonus = { kind = "literal", value = 6 }
-        , attackType = "melee"
-        , kind = "attack_roll"
-        , name = "Slam"
-        , onHit =
-          [ { amount =
-              { expr = { dice = 2, dieSize = 10, flat = 4 }
-              , kind = "fixed"
-              , static = 15
-              }
-            , damageType = "bludgeoning"
-            , kind = "damage"
-            }
-          ]
-        , reachFeet = 5
-        }
-      , procedureOrdinal = 2
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
+    [ S.executable { procedureOrdinal = 1, procedure = S.meleeAttack { name = "Gore", attackAbility = "str", attackBonus = +6, reachFeet = 5, onHit = { first = S.damage { damageType = "piercing", dice = 2, dieSize = 6, flat = Some +4, static = 11 }, rest = [ S.straightMovementRider { minimumMovementFeet = 20, maxCreatureSize = "large", condition = "prone", extraDamage = Some { damageType = "piercing", dice = 2, dieSize = 8, flat = None Integer, static = 9 } } ] } } }
+    , S.executable { procedureOrdinal = 2, procedure = S.meleeAttack { name = "Slam", attackAbility = "str", attackBonus = +6, reachFeet = 5, onHit = { first = S.damage { damageType = "bludgeoning", dice = 2, dieSize = 10, flat = Some +4, static = 15 }, rest = [] : List S.Effect } } }
     ]
   , alignment = { morality = "evil", order = "lawful" }
   , communication =

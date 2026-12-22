@@ -5829,6 +5829,16 @@ const StatBlockHitPointMaximumDecreaseEffectSchema = Schema.Struct({
   kind: Schema.Literal("decrease_hit_point_maximum_by_damage_taken"),
 });
 
+/**
+ * A charge: a hit on a small enough creature, after moving straight toward it,
+ * adds a condition and sometimes extra damage.
+ */
+const StatBlockStraightMovementRiderCommonFields = {
+  kind: Schema.Literal("straight_movement_rider"),
+  condition: ConditionSchema,
+  maxCreatureSize: SizeSchema,
+} as const;
+
 const CreatureAttackEffectAtomSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("damage"),
@@ -5856,6 +5866,16 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
     maxCreatureSize: SizeSchema,
   }),
   StatBlockHitPointMaximumDecreaseEffectSchema,
+  Schema.Struct({
+    ...StatBlockStraightMovementRiderCommonFields,
+    minimumMovementFeet: Schema.Finite,
+    extraDamage: optionalExact(
+      Schema.Struct({
+        damageType: DamageTypeSchema,
+        amount: StatBlockPrintedOrRolledDamageAmountSchema,
+      }),
+    ),
+  }),
   EffectAtomSchema,
 ]);
 
@@ -6187,6 +6207,16 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
     maxCreatureSize: SizeSchema,
   }),
   StatBlockHitPointMaximumDecreaseEffectSchema,
+  Schema.Struct({
+    ...StatBlockStraightMovementRiderCommonFields,
+    minimumMovementFeet: StatBlockProcedurePositiveIntegerSchema,
+    extraDamage: optionalExact(
+      Schema.Struct({
+        damageType: DamageTypeSchema,
+        amount: StatBlockProcedureDamageAmountSchema,
+      }),
+    ),
+  }),
 ]);
 
 const AuthoredSaveSuccessOutcomeSchema = Schema.Union([

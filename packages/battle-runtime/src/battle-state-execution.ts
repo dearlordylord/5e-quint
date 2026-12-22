@@ -2665,6 +2665,16 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
       readonly allyId: CombatantId;
     }
+  /**
+   * How far the attacker moved straight toward the target immediately before
+   * the attack (SRD Elk, Ram). Without it the attacker made no such move.
+   */
+  | {
+      readonly kind: "attackerMovedStraightTowardTarget";
+      readonly attackerId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly movedFeet: MovementFeet;
+    }
   | {
       readonly kind: "hordeBreakerSecondTargetEligible";
       readonly attackerId: CombatantId;
@@ -5819,6 +5829,12 @@ export type BattleTargetChoiceHole = Extract<
     readonly acceptsObjectTarget?: true;
     /** The attack throws its weapon: the fill needs a thrownWeaponLanding fact. */
     readonly requiresThrownWeaponLanding?: true;
+    /**
+     * The attack's hit does more after this many feet moved straight toward the
+     * target: the fill states such a move in an attackerMovedStraightTowardTarget
+     * fact.
+     */
+    readonly straightMovementRiderMinimumFeet?: MovementFeet;
   };
 };
 export type BattleHelpAttackAllyDecisionHole = {

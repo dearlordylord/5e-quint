@@ -737,6 +737,35 @@ describe("Surface trace interpreter", () => {
                     },
                     { kind: "decrease_hit_point_maximum_by_damage_taken" },
                     {
+                      kind: "straight_movement_rider",
+                      minimumMovementFeet: 20,
+                      maxCreatureSize: "large",
+                      condition: "prone",
+                      extraDamage: {
+                        damageType: "piercing",
+                        amount: {
+                          kind: "fixed",
+                          expr: { dice: 1, dieSize: 6 },
+                        },
+                      },
+                    },
+                    {
+                      kind: "straight_movement_rider",
+                      minimumMovementFeet: 10,
+                      maxCreatureSize: "huge",
+                      condition: "prone",
+                      extraDamage: {
+                        damageType: "piercing",
+                        amount: { kind: "fixed", static: 2 },
+                      },
+                    },
+                    {
+                      kind: "straight_movement_rider",
+                      minimumMovementFeet: 30,
+                      maxCreatureSize: "medium",
+                      condition: "prone",
+                    },
+                    {
                       kind: "conditional_bonus_damage",
                       when: {
                         kind: "target_creature_type",
@@ -906,6 +935,11 @@ describe("Surface trace interpreter", () => {
     const fixedHitPointMaximumDecrease = requireNode(
       "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= damage taken",
     );
+    const straightMovementRiders = [
+      "straight_movement_rider\nprone\nextra 1d6 piercing\ntarget size <= large, moved 20+ feet straight toward it",
+      "straight_movement_rider\nprone\nextra 2 piercing\ntarget size <= huge, moved 10+ feet straight toward it",
+      "straight_movement_rider\nprone\ntarget size <= medium, moved 30+ feet straight toward it",
+    ].map(requireNode);
     const fixedRadiantBonus = requireNode(
       "conditional_bonus_damage\ntarget type: undead/construct\n2 radiant",
     );
@@ -927,6 +961,7 @@ describe("Surface trace interpreter", () => {
       fixedDeferredThunder,
       fixedProne,
       fixedHitPointMaximumDecrease,
+      ...straightMovementRiders,
       fixedRadiantBonus,
       fixedColdAdvantageBonus,
       fixedForceAdvantageBonus,
@@ -1029,6 +1064,24 @@ describe("Surface trace interpreter", () => {
         atomKind: "decrease_hit_point_maximum_by_damage_taken",
         label:
           "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= damage taken",
+      },
+      {
+        category: "effect",
+        atomKind: "straight_movement_rider",
+        label:
+          "straight_movement_rider\nprone\nextra 1d6 piercing\ntarget size <= large, moved 20+ feet straight toward it",
+      },
+      {
+        category: "effect",
+        atomKind: "straight_movement_rider",
+        label:
+          "straight_movement_rider\nprone\nextra 2 piercing\ntarget size <= huge, moved 10+ feet straight toward it",
+      },
+      {
+        category: "effect",
+        atomKind: "straight_movement_rider",
+        label:
+          "straight_movement_rider\nprone\ntarget size <= medium, moved 30+ feet straight toward it",
       },
       {
         category: "effect",

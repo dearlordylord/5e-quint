@@ -37,6 +37,8 @@ let conditionExpirationRecord :
           }
           expiration
 
+let ExtraDamage : Type = { damageType : Text, amount : Amount }
+
 let Effect : Type =
       { kind : Text
       , damageType : Optional Text
@@ -44,6 +46,8 @@ let Effect : Type =
       , condition : Optional Text
       , expiresAt : Optional ConditionExpirationRecord
       , maxCreatureSize : Optional Text
+      , minimumMovementFeet : Optional Natural
+      , extraDamage : Optional ExtraDamage
       , when : Optional { kind : Text, types : Optional (List Text) }
       }
 
@@ -54,6 +58,8 @@ let defaultEffect : Effect =
       , condition = None Text
       , expiresAt = None ConditionExpirationRecord
       , maxCreatureSize = None Text
+      , minimumMovementFeet = None Natural
+      , extraDamage = None ExtraDamage
       , when = None { kind : Text, types : Optional (List Text) }
       }
 
@@ -252,6 +258,42 @@ let conditionIfSize : { condition : Text, maxCreatureSize : Text } -> Effect =
         //  { condition = Some input.condition
             , kind = "apply_condition_if_target_size_at_most"
             , maxCreatureSize = Some input.maxCreatureSize
+            }
+
+let StraightMovementRiderInput : Type =
+      { minimumMovementFeet : Natural
+      , maxCreatureSize : Text
+      , condition : Text
+      , extraDamage : Optional DamageInput
+      }
+
+let straightMovementRider : StraightMovementRiderInput -> Effect =
+      λ(input : StraightMovementRiderInput) ->
+        defaultEffect
+        //  { condition = Some input.condition
+            , extraDamage =
+                merge
+                  { None = None ExtraDamage
+                  , Some =
+                      λ(extra : DamageInput) ->
+                        Some
+                          { damageType = extra.damageType
+                          , amount =
+                              defaultAmount
+                              //  { kind = "fixed"
+                                  , expr = Some
+                                      { dice = extra.dice
+                                      , dieSize = extra.dieSize
+                                      , flat = extra.flat
+                                      }
+                                  , static = Some extra.static
+                                  }
+                          }
+                  }
+                  input.extraDamage
+            , kind = "straight_movement_rider"
+            , maxCreatureSize = Some input.maxCreatureSize
+            , minimumMovementFeet = Some input.minimumMovementFeet
             }
 
 let Range : Type = { normal : Natural, long : Natural }
@@ -1118,6 +1160,8 @@ in  { Effect
     , beastOrHumanoidTransformationForms
     , applyCondition
     , conditionIfSize
+    , straightMovementRider
+    , DamageInput
     , cone
     , daily
     , damage
