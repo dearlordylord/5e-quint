@@ -1155,10 +1155,14 @@ function chainedSpellStepHitOutcome(
   const attacker = attack.state.combatants.get(attack.actorId);
   /* v8 ignore start -- @preserve -- Internal replay invariant: recording an attack roll preserves the already-resolved spell attacker in the combatant map. */
   if (attacker === undefined) {
-    return invalidChainedSpellStepAttack(
-      attack,
-      "Chained spell attacker is no longer in this battle.",
-    );
+    return {
+      tag: "result",
+      result: invalidResult(
+        attack.input.state,
+        "missingCombatant",
+        "Chained spell attacker is no longer in this battle.",
+      ),
+    };
   }
   /* v8 ignore stop -- @preserve */
   const interception = duplicateHitInterceptionCheck({
