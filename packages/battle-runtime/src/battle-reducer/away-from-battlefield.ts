@@ -110,6 +110,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   endPersistentAreaTraitForEnvironment: true,
   linkedDefenseResistanceDamageShareSeparation: true,
   resolveFallDamageLanding: true,
+  resolveMeleeHitRetaliatoryDamage: true,
   resolveGrantedFlightEnd: true,
   startSpellCasting: false,
   continueSpellCasting: false,
