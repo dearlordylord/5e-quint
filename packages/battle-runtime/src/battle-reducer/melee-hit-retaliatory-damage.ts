@@ -49,6 +49,7 @@ import { resolveDamageRelationshipApplication } from "./damage-relationship-deci
 import { currentActorId } from "./creature-state-leaves.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import type { MeleeHitOnCreature } from "./melee-hit-on-creature.ts";
+import { fillsBelongToDeclaredHoles } from "./fill-hole-protocol.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -661,7 +662,7 @@ function fillsAreExpected(
   const answered = new Set(fills.map((fill) => fill.holeId));
   return (
     answered.size === fills.length &&
-    fills.every((fill) => expected.includes(fill.holeId))
+    fillsBelongToDeclaredHoles(fills, expected)
   );
 }
 

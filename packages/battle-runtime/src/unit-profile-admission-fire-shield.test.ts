@@ -38,6 +38,11 @@ import {
   damageRollFillWithGroups,
   interruptDecisionFill,
   movementFill,
+  rageResource,
+  removeBattleCombatantsRight,
+  requireCharacterUnitProcedureRefForTest,
+  supportedBattleUnitRef,
+  testMovementPath,
   opportunityAttackProcedureSelectionForTest,
   targetFill,
 } from "./battle-runtime.test-support.ts";
@@ -64,13 +69,16 @@ import {
   shieldUnitId,
   spellCasterId as casterId,
   spellTargetId as otherId,
+  spikeGrowthUnitId,
   spiritualWeaponUnitId,
+  unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   attackRollFill,
   attackTargetFill,
   type AttackProcedureEntry,
   requireCombatant,
+  requireHole,
   requireResultHole,
   statBlockAttackAct,
   statBlockWithCreatureType,
@@ -82,6 +90,7 @@ import {
   spatialMeleeSpellAttackProxyPositionFill,
   spatialMeleeSpellAttackProxyTargetFill,
   spellAct,
+  spikeGrowthAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
@@ -653,38 +662,13 @@ describe("Fire Shield", () => {
     ).toBeNull();
   });
 
-  test("an Opportunity Attack's hit gets the damage back once the move is over", () => {
-    const session = fireShieldBattle();
-    const cast = castFireShield(session, "fire");
-    const scimitar = statBlockAttackAct(
-      battleRuntimeSessionForTest({
-        ...session,
-        state: turnOf(cast, attackerId),
-      }),
-      attackerId,
-      "Scimitar",
-    ).subject;
-    // The other creatures' turns pass, so the attacker has its Reaction.
-    const state = turnOf(turnOf(cast, attackerId), casterId);
-    const moveSubject = {
-      tag: "runtimeCommand",
-      actorId: casterId,
-      command: "move",
-    } as const;
-    const awaiting = resolveAnswering(state, moveSubject, (hole) =>
-      hole.kind === "movement"
-        ? movementFill(hole, {
-            distanceFeet: 5,
-            provokedOpportunityAttacks: [
-              {
-                reactorId: attackerId,
-                distanceFeet: movementFeet(5),
-                ...attackExecutionSelectionForSubjectForTest(scimitar),
-              },
-            ],
-          })
-        : undefined,
-    ).result;
+  /** The mover's move, with the attacker's Opportunity Attack hitting it. */
+  function resolveHitOnMove(
+    state: BattleState,
+    subject: BattleSubject,
+    answer: Answer,
+  ) {
+    const awaiting = resolveAnswering(state, subject, answer).result;
     if (awaiting.tag !== "needsHoles")
       throw new Error("Expected movement to offer an Opportunity Attack.");
     const pending = battleFrontierInterruptDecisionForState(awaiting.state);
@@ -703,10 +687,54 @@ describe("Fire Shield", () => {
     });
     if (started.tag !== "needsHoles")
       throw new Error("Expected the Opportunity Attack's roll.");
+    const roll = requireResultHole(started, "attackRoll");
+    const fills: BattleFill[] = [rollFill(roll)];
+    const hit = resolveBattleSubject({
+      state: started.state,
+      subject: choice.subject,
+      fills,
+    });
+    fills.push(damageRollFill(requireResultHole(hit, "rolledDice"), 1));
+    return resolveBattleSubject({
+      state: started.state,
+      subject: choice.subject,
+      fills,
+    });
+  }
+
+  test("an Opportunity Attack's hit gets the damage back once the move is over", () => {
+    const session = fireShieldBattle();
+    const cast = castFireShield(session, "fire");
+    const scimitar = statBlockAttackAct(
+      battleRuntimeSessionForTest({
+        ...session,
+        state: turnOf(cast, attackerId),
+      }),
+      attackerId,
+      "Scimitar",
+    ).subject;
+    // The other creatures' turns pass, so the attacker has its Reaction.
+    const state = turnOf(turnOf(cast, attackerId), casterId);
+    const moveSubject = {
+      tag: "runtimeCommand",
+      actorId: casterId,
+      command: "move",
+    } as const;
     const hit = requireResolvedState(
-      resolveAnswering(started.state, choice.subject, (hole) =>
-        hole.kind === "attackRoll" ? rollFill(hole) : undefined,
-      ).result,
+      resolveHitOnMove(state, moveSubject, (hole) =>
+        hole.kind === "movement"
+          ? movementFill(hole, {
+              distanceFeet: 5,
+              provokedOpportunityAttacks: [
+                {
+                  reactorId: attackerId,
+                  distanceFeet: movementFeet(5),
+                  ...attackExecutionSelectionForSubjectForTest(scimitar),
+                },
+              ],
+            })
+          : undefined,
+      ),
     );
     expect(requireRetaliationAct(hit).subject).toMatchObject({
       actorId: casterId,
@@ -717,6 +745,117 @@ describe("Fire Shield", () => {
     expect(hp(after, attackerId)).toBe(hp(state, attackerId) - 2);
     expect(currentActorId(after)).toBe(casterId);
     expectNoRetaliation(after);
+  });
+
+  test("an Opportunity Attack during a feature's move gets the damage back once the move's own damage is rolled", () => {
+    const rage = rageResource();
+    const session = fireShieldBattle({
+      battle: {
+        casterClassLevels: [{ className: "druid", level: 3 }],
+        preparedSpells: [spellRecord(spikeGrowthUnitId)],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+        targetClassLevels: [{ className: "barbarian", level: 7 }],
+        targetHp: 60,
+        targetMaxHp: 60,
+        targetResources: [rage],
+        targetUnitRefs: [
+          "barbarian_fast_movement",
+          "barbarian_feral_instinct",
+          "barbarian_instinctive_pounce",
+        ].map((id) => supportedBattleUnitRef(unitLibrary.requireUnit(id))),
+      },
+    });
+    const cast = spellAct({
+      session: battleRuntimeSessionForTest(session),
+      spellId: spikeGrowthUnitId,
+      slotLevel: 2,
+    });
+    const grown = requireResolvedState(
+      resolveBattleSubject({
+        state: session.state,
+        subject: cast.subject,
+        fills: [
+          spikeGrowthAreaFill(
+            requireHole(cast.initialHoles, "spellAreaChoice"),
+          ),
+        ],
+      }),
+    );
+    const hazard = requireCombatant(grown, casterId).activeEffects.find(
+      (effect) => effect.kind === "areaMovementDistanceDamage",
+    );
+    if (hazard === undefined) throw new Error("Expected Spike Growth.");
+    const { subject: scimitar } = statBlockAttackAct(
+      battleRuntimeSessionForTest({
+        ...session,
+        state: turnOf(grown, attackerId),
+      }),
+      attackerId,
+      "Scimitar",
+    );
+    const shielded = shieldedBy(
+      battleRuntimeSessionForTest({ ...session, state: grown }),
+      otherId,
+    );
+    const state = turnOf(shielded, otherId);
+    const rageSubject = {
+      tag: "unitFeature" as const,
+      actorId: otherId,
+      procedureRef: requireCharacterUnitProcedureRefForTest(
+        session,
+        otherId,
+        "barbarian_rage",
+      ),
+    };
+    const moving = resolveHitOnMove(state, rageSubject, (hole) => {
+      if (hole.kind === "unitFeatureDecision")
+        return unitFeatureDecisionFill(hole, "use");
+      return hole.kind === "movement"
+        ? movementFill(hole, {
+            path: testMovementPath({
+              distanceFeet: 5,
+              difficultTerrain: "areaDifficultTerrain",
+            }),
+            provokedOpportunityAttacks: [
+              {
+                reactorId: attackerId,
+                distanceFeet: movementFeet(5),
+                ...attackExecutionSelectionForSubjectForTest(scimitar),
+              },
+            ],
+            areaDifficultTerrain: {
+              kind: "areaDifficultTerrain",
+              sources: [
+                {
+                  kind: "areaMovementDistanceDamage",
+                  effectRef: hazard.effectRef,
+                  areaId: hazard.areaId,
+                  sourceCombatantId: casterId,
+                  sourceProcedureRef: hazard.sourceProcedureRef,
+                  damageDistanceFeet: movementFeet(5),
+                },
+              ],
+            },
+          })
+        : undefined;
+    });
+    // The move still asks for Spike Growth's damage, so the shield's waits.
+    const spikes = requireResultHole(moving, "rolledDice");
+    if (moving.tag !== "needsHoles")
+      throw new Error("Expected Spike Growth's damage roll.");
+    expect(moving.state.pendingMeleeHitRetaliatoryDamage).toHaveLength(1);
+    const moved = requireResolvedState(
+      resolveBattleSubject({
+        state: moving.state,
+        subject: rageSubject,
+        fills: [damageRollFillWithGroups(spikes, [[1, 1]])],
+      }),
+    );
+    expect(requireRetaliationAct(moved).subject).toMatchObject({
+      targetId: attackerId,
+      retaliatorId: otherId,
+    });
+    expectNoRetaliation(requireResolvedState(retaliate(moved).result));
   });
 
   test("a weapon's hit and its Cleave hit each get damage back, the first hit's first", () => {
@@ -784,6 +923,29 @@ describe("Fire Shield", () => {
     expect(hp(after, attackerId)).toBe(0);
     expectNoRetaliation(after);
   });
+
+  test.each([
+    { removed: "the attacker", removedId: attackerId, stays: false },
+    { removed: "the shield's owner", removedId: casterId, stays: false },
+    { removed: "another creature", removedId: otherId, stays: true },
+  ])(
+    "removing $removed from the battle while the damage is due leaves it due: $stays",
+    ({ removedId, stays }) => {
+      const session = fireShieldBattle();
+      const hit = requireResolvedState(
+        attackerSwings(session, castFireShield(session, "fire")).result,
+      );
+      const after = removeBattleCombatantsRight({
+        state: hit,
+        combatantIds: [removedId],
+      });
+      if (stays) {
+        expectNoRetaliation(requireResolvedState(retaliate(after).result));
+      } else {
+        expectNoRetaliation(after);
+      }
+    },
+  );
 
   test("the battle's transactions settle the attack, then the damage, then other subjects", () => {
     const start = fireShieldBattle();
@@ -1082,6 +1244,67 @@ describe("Fire Shield", () => {
       expectNoRetaliation(awaitingShield()(12)(true));
     });
   });
+
+  test.each([
+    { removed: "the attacker", removedId: attackerId, stays: false },
+    { removed: "another creature", removedId: otherId, stays: true },
+  ])(
+    "removing $removed during a Reaction to the hit's damage leaves the shield's damage due: $stays",
+    ({ removedId, stays }) => {
+      const session = fireShieldBattle({
+        battle: {
+          casterHp: 60,
+          casterMaxHp: 60,
+          preparedSpells: [
+            spellRecord(fireShieldUnitId),
+            spellRecord("hellish_rebuke"),
+          ],
+          spellSlots: [
+            { spellLevel: 1, count: 1 },
+            { spellLevel: 4, count: 1 },
+          ],
+        },
+      });
+      const state = turnOf(castFireShield(session, "fire"), attackerId);
+      const rebuke = requireRebukeProcedureRef(state, casterId);
+      const { subject } = statBlockAttackAct(
+        battleRuntimeSessionForTest({ ...session, state }),
+        attackerId,
+        "Scimitar",
+      );
+      const { result } = resolveAnswering(state, subject, (hole) =>
+        hole.kind === "attackRoll"
+          ? rollFill(hole)
+          : hole.kind === "targetChoice"
+            ? attackTargetFill(hole, attackerId, casterId, [
+                {
+                  kind: "damageSourceWithinReactionRange",
+                  reactorId: casterId,
+                  damageSourceId: attackerId,
+                  sourceProcedureRef: rebuke,
+                  rangeFeet: movementFeet(60),
+                  reactorCanSeeSource: true,
+                },
+              ])
+            : undefined,
+      );
+      if (result.tag !== "needsHoles")
+        throw new Error("Expected Hellish Rebuke's window.");
+      expect(result.state.pendingMeleeHitRetaliatoryDamage).toHaveLength(1);
+      const after = removeBattleCombatantsRight({
+        state: result.state,
+        combatantIds: [removedId],
+      });
+      if (stays) requireRetaliationAct(after);
+      else expectNoRetaliation(after);
+      requireResolvedState(
+        endTurn({
+          state: stays ? requireResolvedState(retaliate(after).result) : after,
+          actorId: currentActorId(after),
+        }),
+      );
+    },
+  );
 
   test("the creature that hit can answer the damage with Hellish Rebuke", () => {
     const session = spellBattle({

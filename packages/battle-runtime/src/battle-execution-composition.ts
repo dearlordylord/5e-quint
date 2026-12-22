@@ -484,15 +484,7 @@ function battleResolutionWithExecutionSnapshot(
                   }),
           },
         };
-  return snapshotBattleProcedureResolution(
-    inputState,
-    phasedResult.tag === "resolved"
-      ? {
-          ...phasedResult,
-          state: stateWithDueMeleeHitRetaliatoryDamage(phasedResult.state),
-        }
-      : phasedResult,
-  );
+  return snapshotBattleProcedureResolution(inputState, phasedResult);
 }
 
 function snapshotBattleProcedureResolution(
@@ -510,7 +502,9 @@ export function completeBattleResolution(
   result: BattleResolutionResult,
 ): BattleResolutionResult {
   if (result.tag !== "resolved") return result;
-  const state = stateAfterCompletedProcedure(result.state);
+  const state = stateAfterCompletedProcedure(
+    stateWithDueMeleeHitRetaliatoryDamage(result.state),
+  );
   return { ...result, state, snapshot: snapshotBattleFromState(state) };
 }
 

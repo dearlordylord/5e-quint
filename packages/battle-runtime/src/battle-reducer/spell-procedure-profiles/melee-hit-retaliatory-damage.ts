@@ -49,6 +49,7 @@ import { resolveSpellActiveEffectCast } from "../spell-active-effect-resolution.
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
 import { currentTurnAnchor } from "../spell-casting-turn.ts";
 import { spellDamageTypeChoiceHole } from "../spells-damage-fills.ts";
+import { illuminationEmissionFactsFromSurface } from "./illumination-emission-facts.ts";
 import {
   leveledSpellInvocationOptions,
   spellAdmissionActionCost,
@@ -66,6 +67,7 @@ import {
   spellDurationTicksFromCanonicalValue,
   spellOngoingOperationOccurrences,
   spellOngoingOperationUnsupportedFacts,
+  spellPositiveIntegerFromSurface,
   spellProcedureNonEmpty,
   type SpellMechanicsAdmissionSource,
   type SpellOngoingMechanics,
@@ -158,9 +160,9 @@ function damageTypeTableChoice(
 }
 
 function positiveFeet(feet: number | undefined): MovementFeetValue | undefined {
-  return feet !== undefined && Number.isInteger(feet) && feet > 0
-    ? movementFeet(feet)
-    : undefined;
+  const positive =
+    feet === undefined ? undefined : spellPositiveIntegerFromSurface(feet);
+  return positive === undefined ? undefined : movementFeet(positive);
 }
 
 function operationFacts(operation: Operation): OperationFacts | undefined {
@@ -179,14 +181,16 @@ function illuminationFacts(
     { readonly kind: "emit_bright_and_dim_illumination" }
   >,
 ): OperationFactsOfKind<"illumination"> | undefined {
-  const brightRadiusFeet = positiveFeet(effect.brightRadiusFeet);
-  const dimAdditionalFeet = positiveFeet(effect.dimAdditionalFeet);
-  return brightRadiusFeet === undefined || dimAdditionalFeet === undefined
-    ? undefined
-    : {
-        kind: "illumination",
-        light: { brightRadiusFeet, dimAdditionalFeet },
-      };
+  const emission = illuminationEmissionFactsFromSurface({
+    effect,
+    opaqueCoverInteraction: { kind: "doesNotBlockEmission" },
+  })?.emission;
+  if (emission?.kind !== "brightAndDim") return undefined;
+  const { brightRadiusFeet, dimAdditionalFeet } = emission;
+  return {
+    kind: "illumination",
+    light: { brightRadiusFeet, dimAdditionalFeet },
+  };
 }
 
 function damageResistedFacts(
