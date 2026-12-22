@@ -8,10 +8,11 @@
   ability checks while the caster concentrates, up to 1 minute. At the end of
   each of its turns the creature saves again (the `savingThrowOutcome` hole's
   `abilityD20TestRollModeEndTurnSave`, whose `affectedAbility` is now an
-  ability or `"every"`). A success ends the spell; a failure asks for a new
-  `rolledDice` roll of the casting's dice (`spellTurnEndDamage`) and deals it
-  in full (ASSUMPTIONS A114). A successful save against the cast deals half
-  the damage and the caster doesn't concentrate.
+  ability or `"attackRollsAndAbilityChecks"`). A success ends the spell; a
+  failure asks for a new `rolledDice` roll of the casting's dice
+  (`spellTurnEndDamage`) and deals it in full (ASSUMPTIONS A114). A successful
+  save against the cast deals half the damage and the caster doesn't
+  concentrate. Stored in a Glyph of Warding, it lasts its full duration.
 
 - Charm Monster joins the SRD unit catalog and runs in battle, through
   `saveGatedCondition` as Charm Person does: any creature within 30 feet, one

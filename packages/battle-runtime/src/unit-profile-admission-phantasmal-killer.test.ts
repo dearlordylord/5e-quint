@@ -249,7 +249,7 @@ describe("Phantasmal Killer at the end of the target's turn", () => {
       ability: "wis",
       abilityD20TestRollModeEndTurnSave: {
         targetId: spellTargetId,
-        affectedAbility: "every",
+        affectedAbility: "attackRollsAndAbilityChecks",
       },
     });
 
@@ -284,7 +284,14 @@ describe("Phantasmal Killer at the end of the target's turn", () => {
     const nextTargetTurn = resolved(
       endTurn({ state: after, actorId: spellCasterId }),
     );
-    expect(endTargetTurn(nextTargetTurn).tag).toBe("needsHoles");
+    expect(
+      requireResultHole(endTargetTurn(nextTargetTurn), "savingThrowOutcome"),
+    ).toMatchObject({
+      abilityD20TestRollModeEndTurnSave: {
+        targetId: spellTargetId,
+        sourceProcedureRef: act.subject.procedureRef,
+      },
+    });
   });
 
   test("a higher-level slot's dice are rolled again too", () => {
@@ -318,6 +325,20 @@ describe("Phantasmal Killer at the end of the target's turn", () => {
       concentration: null,
       activeEffects: [],
     });
+  });
+
+  test("a save outcome for another creature is refused before any damage is asked", () => {
+    const { state } = targetTurnAfterFailedCast();
+    const save = requireResultHole(endTargetTurn(state), "savingThrowOutcome");
+
+    expect(
+      endTargetTurn(
+        state,
+        savingThrowOutcomeFill(save, [
+          { targetId: spellCasterId, succeeded: false, withoutRoll: true },
+        ]),
+      ).tag,
+    ).toBe("invalid");
   });
 
   test("a damage roll offered with a successful save is refused", () => {

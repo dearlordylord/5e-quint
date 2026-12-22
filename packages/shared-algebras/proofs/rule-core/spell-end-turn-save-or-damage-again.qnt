@@ -32,11 +32,11 @@ module spellEndTurnSaveOrDamageAgain {
 
   // What the spell still does to its target. The caster concentrates on it
   // exactly while it lasts.
-  type Haunting =
+  type SpellEffect =
     | Ended
     | Lasting({ slotLevel: int, roundsLeft: int })
 
-  type SaveOutcome = { damage: int, haunting: Haunting }
+  type SaveOutcome = { damage: int, effect: SpellEffect }
 
   type D20Test = AttackRoll | AbilityCheck | SavingThrow
 
@@ -52,45 +52,45 @@ module spellEndTurnSaveOrDamageAgain {
     rule: SpellRule, slotLevel: int, succeeded: bool, roll: int
   ): SaveOutcome =
     if (succeeded)
-      { damage: roll / 2, haunting: Ended }
+      { damage: roll / 2, effect: Ended }
     else
       {
         damage: roll,
-        haunting: Lasting({ slotLevel: slotLevel, roundsLeft: rule.rounds }),
+        effect: Lasting({ slotLevel: slotLevel, roundsLeft: rule.rounds }),
       }
 
-  pure def endTurnSaveIsDue(haunting: Haunting): bool =
-    match haunting {
+  pure def endTurnSaveIsDue(effect: SpellEffect): bool =
+    match effect {
       | Ended => false
       | Lasting(_) => true
     }
 
   // A success deals nothing: only the casting's own save halves the damage.
   pure def endTurnSave(
-    haunting: Haunting, succeeded: bool, roll: int
+    effect: SpellEffect, succeeded: bool, roll: int
   ): SaveOutcome =
-    if (succeeded or not(endTurnSaveIsDue(haunting)))
-      { damage: 0, haunting: Ended }
+    if (succeeded or not(endTurnSaveIsDue(effect)))
+      { damage: 0, effect: Ended }
     else
-      { damage: roll, haunting: haunting }
+      { damage: roll, effect: effect }
 
-  pure def roundPasses(haunting: Haunting): Haunting =
-    match haunting {
+  pure def roundPasses(effect: SpellEffect): SpellEffect =
+    match effect {
       | Ended => Ended
       | Lasting(casting) =>
         if (casting.roundsLeft <= 1) Ended
         else Lasting({ ...casting, roundsLeft: casting.roundsLeft - 1 })
     }
 
-  pure def concentrationEnds(haunting: Haunting): Haunting = Ended
+  pure def concentrationEnds(effect: SpellEffect): SpellEffect = Ended
 
-  pure def casterConcentrates(haunting: Haunting): bool =
-    endTurnSaveIsDue(haunting)
+  pure def casterConcentrates(effect: SpellEffect): bool =
+    endTurnSaveIsDue(effect)
 
-  pure def hasDisadvantage(haunting: Haunting, test: D20Test): bool =
+  pure def hasDisadvantage(effect: SpellEffect, test: D20Test): bool =
     match test {
       | SavingThrow => false
-      | AttackRoll => haunting != Ended
-      | AbilityCheck => haunting != Ended
+      | AttackRoll => effect != Ended
+      | AbilityCheck => effect != Ended
     }
 }

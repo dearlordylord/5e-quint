@@ -686,10 +686,13 @@ export type BattleActiveEffect = (
       readonly damage: SpellTurnEndDamage;
       /** The turn the spell was cast on: with its procedure, its casting. */
       readonly castOn: BattleTurnAnchor;
-      readonly expiresAt: Extract<
-        BattleActiveEffectExpiration,
-        { readonly kind: "concentration" }
-      > & { readonly durationTicks: ElapsedTimeTicks };
+      /** The caster's Concentration, or its full duration from a glyph. */
+      readonly expiresAt:
+        | (Extract<
+            BattleActiveEffectExpiration,
+            { readonly kind: "concentration" }
+          > & { readonly durationTicks: ElapsedTimeTicks })
+        | Extract<BattleActiveEffectExpiration, { readonly kind: "duration" }>;
     })
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {

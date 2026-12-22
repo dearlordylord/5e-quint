@@ -2274,6 +2274,7 @@ type GlyphStoredSpellFullDurationEffect = Exclude<
       readonly kind:
         | "condition"
         | "spellConcentrationDuration"
+        | "attackAndAbilityCheckRollModeEndTurnSave"
         | "spatialMeleeSpellAttackProxy"
         | "persistentAreaTrait"
         | "magicalDarknessPointOrigin"
@@ -2400,7 +2401,7 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
     effect.kind === "spellArmorClassFloor" ||
     effect.kind === "hitPointMaximumIncrease" ||
     effect.kind === "d20RollModifier" ||
-    effect.kind === "abilityCheckRollMode" ||
+    isGlyphStoredSpellRollModeEffect(effect) ||
     effect.kind === "spellCreatureSizeChange" ||
     effect.kind === "controlledVerticalSuspension" ||
     effect.kind === "creatureTypeProtection" ||
@@ -2410,6 +2411,22 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
     effect.kind === "conditionImmunity" ||
     effect.kind === "turnStartTemporaryHitPoints" ||
     effect.kind === "selfTransformation"
+  );
+}
+
+function isGlyphStoredSpellRollModeEffect(
+  effect: BattleActiveEffect,
+): effect is Extract<
+  BattleActiveEffect,
+  {
+    readonly kind:
+      | "abilityCheckRollMode"
+      | "attackAndAbilityCheckRollModeEndTurnSave";
+  }
+> {
+  return (
+    effect.kind === "abilityCheckRollMode" ||
+    effect.kind === "attackAndAbilityCheckRollModeEndTurnSave"
   );
 }
 

@@ -2626,7 +2626,10 @@ const GenericSavingThrowHoleBaseMembers = [
     label: Schema.String,
     abilityD20TestRollModeEndTurnSave: Schema.Struct({
       ...BattleProcedureSourceSchema,
-      affectedAbility: Schema.Union([AbilitySchema, Schema.Literal("every")]),
+      affectedAbility: Schema.Union([
+        AbilitySchema,
+        Schema.Literal("attackRollsAndAbilityChecks"),
+      ]),
       save: SpellConditionRepeatSaveSchema,
     }),
     ability: AbilitySchema,
@@ -4011,7 +4014,10 @@ const BattleHolePayloadMembers = [
       kind: Schema.Literal("savingThrowOutcome"),
       abilityD20TestRollModeEndTurnSave: Schema.Struct({
         ...BattleProcedureSourceSchema,
-        affectedAbility: Schema.Union([AbilitySchema, Schema.Literal("every")]),
+        affectedAbility: Schema.Union([
+          AbilitySchema,
+          Schema.Literal("attackRollsAndAbilityChecks"),
+        ]),
         save: SpellConditionRepeatSaveSchema,
       }),
       ability: AbilitySchema,

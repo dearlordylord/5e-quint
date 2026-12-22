@@ -28,52 +28,52 @@ module spellEndTurnSaveOrDamageAgainExamples {
   run test_end_turn_save_or_damage_failed_cast_starts_it =
     all {
       assert(FAILED_CAST.damage == 21),
-      assert(casterConcentrates(FAILED_CAST.haunting)),
-      assert(endTurnSaveIsDue(FAILED_CAST.haunting)),
+      assert(casterConcentrates(FAILED_CAST.effect)),
+      assert(endTurnSaveIsDue(FAILED_CAST.effect)),
     }
 
   run test_end_turn_save_or_damage_successful_cast_halves_and_ends = {
     val outcome = castingSave(KILLER, 4, true, 21)
     all {
       assert(outcome.damage == 10),
-      assert(outcome.haunting == Ended),
-      assert(not(casterConcentrates(outcome.haunting))),
+      assert(outcome.effect == Ended),
+      assert(not(casterConcentrates(outcome.effect))),
     }
   }
 
   run test_end_turn_save_or_damage_hinders_attacks_and_checks_only =
     all {
-      assert(hasDisadvantage(FAILED_CAST.haunting, AttackRoll)),
-      assert(hasDisadvantage(FAILED_CAST.haunting, AbilityCheck)),
-      assert(not(hasDisadvantage(FAILED_CAST.haunting, SavingThrow))),
+      assert(hasDisadvantage(FAILED_CAST.effect, AttackRoll)),
+      assert(hasDisadvantage(FAILED_CAST.effect, AbilityCheck)),
+      assert(not(hasDisadvantage(FAILED_CAST.effect, SavingThrow))),
       assert(not(hasDisadvantage(Ended, AttackRoll))),
       assert(not(hasDisadvantage(Ended, AbilityCheck))),
     }
 
   run test_end_turn_save_or_damage_failure_deals_the_new_roll_and_goes_on = {
-    val outcome = endTurnSave(FAILED_CAST.haunting, false, 33)
+    val outcome = endTurnSave(FAILED_CAST.effect, false, 33)
     all {
       assert(outcome.damage == 33),
-      assert(outcome.haunting == FAILED_CAST.haunting),
+      assert(outcome.effect == FAILED_CAST.effect),
     }
   }
 
   run test_end_turn_save_or_damage_success_deals_nothing_and_ends = {
-    val outcome = endTurnSave(FAILED_CAST.haunting, true, 33)
+    val outcome = endTurnSave(FAILED_CAST.effect, true, 33)
     all {
-      assert(outcome == { damage: 0, haunting: Ended }),
-      assert(not(endTurnSaveIsDue(outcome.haunting))),
+      assert(outcome == { damage: 0, effect: Ended }),
+      assert(not(endTurnSaveIsDue(outcome.effect))),
     }
   }
 
   run test_end_turn_save_or_damage_ends_with_concentration_or_time = {
-    val lastRound = 2.to(10).fold(FAILED_CAST.haunting, (haunting, _) => roundPasses(haunting))
+    val lastRound = 2.to(10).fold(FAILED_CAST.effect, (effect, _) => roundPasses(effect))
     all {
       assert(endTurnSaveIsDue(lastRound)),
       assert(roundPasses(lastRound) == Ended),
       assert(roundPasses(Ended) == Ended),
-      assert(concentrationEnds(FAILED_CAST.haunting) == Ended),
-      assert(endTurnSave(Ended, false, 33) == { damage: 0, haunting: Ended }),
+      assert(concentrationEnds(FAILED_CAST.effect) == Ended),
+      assert(endTurnSave(Ended, false, 33) == { damage: 0, effect: Ended }),
     }
   }
 }
