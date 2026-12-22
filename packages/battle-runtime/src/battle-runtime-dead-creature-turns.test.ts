@@ -287,6 +287,10 @@ describe("dead creatures' turns", () => {
       expect(
         zeroHpLifecycleIsTerminal(requireCombatant(ended.state, goblinId)),
       ).toBe(casterDies);
+      // It died on the turn that ended, not on the next one.
+      expect(requireCombatant(ended.state, goblinId).deathTime).toEqual(
+        casterDies ? { kind: "onTurn", actorId: fighterId, round: 1 } : null,
+      );
       expect(ended.snapshot).toMatchObject({
         currentActorId: expectedActor,
         round: 1,

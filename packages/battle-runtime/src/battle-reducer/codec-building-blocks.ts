@@ -86,6 +86,11 @@ export {
 export const BATTLE_SURFACE_SKILLS = SURFACE_SKILLS;
 export const BATTLE_SURFACE_ABILITIES = ABILITIES;
 
+export const PositiveIntegerSchema = Schema.Number.pipe(
+  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
+  Schema.brand("PositiveInteger"),
+);
+
 /** A roll modifier effect's number or dice, and whether it adds or subtracts. */
 export const BattleD20RollModifierDeltaSchema = Schema.Union([
   Schema.Struct({

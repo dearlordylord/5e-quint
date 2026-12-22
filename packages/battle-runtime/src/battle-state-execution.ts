@@ -5218,7 +5218,15 @@ export type BattleSpiritDecision = (typeof BATTLE_SPIRIT_DECISIONS)[number];
  */
 export type BattleCreatureDeathTime =
   | { readonly kind: "beforeBattle" }
-  | { readonly kind: "onTurn"; readonly turn: BattleTurnAnchor };
+  | {
+      readonly kind: "onTurn";
+      readonly round: RoundType;
+      /**
+       * Whose turn it was. Once that creature has left the battle, the one
+       * just ahead of it in the Initiative order, or null if nobody was.
+       */
+      readonly actorId: CombatantId | null;
+    };
 type BattleCreatureStateCommon = {
   readonly combatantId: CombatantId;
   readonly initiative: InitiativeScore;

@@ -17,6 +17,7 @@ import {
   deathSavingThrowFill,
   fighterId,
   goblinId,
+  removeBattleCombatantsRight,
   requireResolved,
   startBattleRight,
   statBlockCreatureInit,
@@ -126,7 +127,8 @@ describe("Revivify", () => {
       hp: 0,
       deathTime: {
         kind: "onTurn",
-        turn: { actorId: spellCasterId, round: 1 },
+        actorId: spellCasterId,
+        round: 1,
       },
     });
     const act = spellAct({ session: dead, spellId: revivifyUnitId });
@@ -335,13 +337,48 @@ describe("the minute Revivify has", () => {
       spellTargetId,
     );
     expect(creature(dead, spellTargetId).deathTime).toMatchObject({
-      turn: { actorId: foeId, round: 1 },
+      actorId: foeId,
+      round: 1,
     });
     expect(revivableCreatures(advancedTo(dead, spellCasterId, 10))).toEqual([
       spellTargetId,
     ]);
     expect(revivableCreatures(advancedTo(dead, spellCasterId, 11))).toEqual([]);
   });
+
+  test.each([
+    { place: "after the caster's", initiative: 5, lastRound: 11 },
+    { place: "before the caster's", initiative: 25, lastRound: 10 },
+  ])(
+    "is the same once the creature whose turn it was has left, $place turn",
+    ({ initiative, lastRound }) => {
+      const battle = advancedTo(
+        revivifyBattle({
+          statBlockTargets: [
+            { combatantId: foeId, statBlock: monster, initiative },
+          ],
+        }),
+        foeId,
+        1,
+      );
+      const dead = withKilledCreature(battle, spellTargetId);
+      const left = withState(
+        dead,
+        removeBattleCombatantsRight({
+          state: dead.state,
+          combatantIds: [foeId],
+        }),
+      );
+      for (const session of [dead, left]) {
+        expect(
+          revivableCreatures(advancedTo(session, spellCasterId, lastRound)),
+        ).toEqual([spellTargetId]);
+        expect(
+          revivableCreatures(advancedTo(session, spellCasterId, lastRound + 1)),
+        ).toEqual([]);
+      }
+    },
+  );
 
   test("starts again when a revived creature dies again", () => {
     const revived = castRevivify(
@@ -405,7 +442,8 @@ describe("when a creature died", () => {
       hp: 0,
       deathTime: {
         kind: "onTurn",
-        turn: { actorId: spellCasterId, round: 1 },
+        actorId: spellCasterId,
+        round: 1,
       },
     });
   });
@@ -436,7 +474,8 @@ describe("when a creature died", () => {
       hp: 0,
       deathTime: {
         kind: "onTurn",
-        turn: { actorId: spellCasterId, round: 1 },
+        actorId: spellCasterId,
+        round: 1,
       },
     });
   });
@@ -460,7 +499,8 @@ describe("when a creature died", () => {
     ).state;
     expect(requireCombatant(died, allyId).deathTime).toEqual({
       kind: "onTurn",
-      turn: { actorId: allyId, round: 1 },
+      actorId: allyId,
+      round: 1,
     });
     expect(currentActorId(died)).toBe(fighterId);
   });

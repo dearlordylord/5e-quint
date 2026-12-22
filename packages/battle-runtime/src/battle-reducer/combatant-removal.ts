@@ -19,6 +19,10 @@ import {
   currentActorId,
   normalizeBattleGrapples,
 } from "./creature-state-leaves.ts";
+import {
+  battleStateWithRecordedDeaths,
+  deathTimeAfterRemoval,
+} from "./creature-death.ts";
 import { battleStateInitIssue } from "./domain-helpers.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
@@ -82,13 +86,19 @@ export function removeCombatantsFromBattle(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
+  const settled = battleStateWithRecordedDeaths(input.state);
   const combatants = new Map(
-    [...input.state.combatants]
+    [...settled.combatants]
       .filter(([id]) => !removeIds.has(id))
       .map(([id, combatant]) => [
         id,
         {
           ...combatant,
+          deathTime: deathTimeAfterRemoval(
+            combatant.deathTime,
+            settled,
+            removeIds,
+          ),
           activeEffects: combatant.activeEffects.flatMap((effect) =>
             removeIds.has(effect.sourceCombatantId)
               ? []

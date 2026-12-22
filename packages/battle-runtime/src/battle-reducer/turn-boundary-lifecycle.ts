@@ -165,6 +165,7 @@ import {
   currentActorId,
   zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
+import { battleStateWithRecordedDeaths } from "./creature-death.ts";
 import { emanationAuraZeroHitPointTurnStartHitPoints } from "./emanation-aura-membership.ts";
 import {
   battleStateAfterSavingThrowAfterRollUses,
@@ -1490,7 +1491,7 @@ function advanceInitiative(
   const endingActorId = currentActorId(outgoing);
   const afterPassedTurns = nextTurn.passedTurns.reduce(
     passDeadParticipantTurn,
-    outgoing,
+    battleStateWithRecordedDeaths(outgoing),
   );
   return {
     ...afterPassedTurns,

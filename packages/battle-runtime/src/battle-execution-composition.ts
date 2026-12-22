@@ -513,11 +513,7 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
   ) {
     return state;
   }
-  // The deaths first, since passing a dead actor's turn moves the turn on; then
-  // any death from what ended with the passed turns.
-  return battleStateWithRecordedDeaths(
-    advanceAfterCurrentActorDeath(battleStateWithRecordedDeaths(state)),
-  );
+  return battleStateWithRecordedDeaths(advanceAfterCurrentActorDeath(state));
 }
 
 function pendingSubjectForResolution(

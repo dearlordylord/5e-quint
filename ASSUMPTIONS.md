@@ -1383,9 +1383,10 @@ reading.
 the turn it died on until the turn of the same Initiative place ten rounds
 later, that turn included; after it, the minute is over. A creature's death is
 dated to the turn being taken when it dies, so a creature that dies of its own
-failed Death Saving Throw died on its own turn. A creature that was already
-dead when it entered the battle can't be revived in it, since the battle
-doesn't know when it died.
+failed Death Saving Throw died on its own turn. If the creature whose turn it
+was leaves the battle, its place in the Initiative order still counts. A
+creature that was already dead when it entered the battle can't be revived in
+it, since the battle doesn't know when it died.
 
 The table answers for the spirit when the caster touches the creature. A
 spirit that refuses leaves the creature dead, and the casting is spent all the

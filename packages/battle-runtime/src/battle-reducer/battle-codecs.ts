@@ -233,6 +233,7 @@ import {
   DcSourceSchema,
   DifficultyClass,
   MovementFeet,
+  PositiveIntegerSchema,
   MechanicalSupportedAttackActionOptionSchema,
   SpellSlotLevel,
   SupportedAttackActionOptionSchema,
@@ -353,10 +354,6 @@ const GrantedAreaSaveDamageConeLengthFeetSchema = Schema.Literal(
 ).pipe(Schema.brand("MovementFeet"));
 const GrantedAreaSaveDamageDieSizeSchema = Schema.Literal(
   GRANTED_AREA_SAVE_DAMAGE_DIE_SIZE,
-);
-const PositiveIntegerSchema = Schema.Number.pipe(
-  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
-  Schema.brand("PositiveInteger"),
 );
 const InitiativeScoreSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt()),

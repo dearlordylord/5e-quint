@@ -27,6 +27,7 @@ import {
   LeveledSpellAccessSchema,
   LeveledSpellInvocationResourceSchema,
   MovementFeet,
+  PositiveIntegerSchema,
 } from "../codec-building-blocks.ts";
 import { revivedCreature } from "../damage-apply.ts";
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
@@ -92,11 +93,6 @@ function issue(
 }
 
 const FIRST = PositiveInteger(1);
-
-const PositiveIntegerSchema = Schema.Number.pipe(
-  Schema.check(Schema.isInt(), Schema.isGreaterThan(0)),
-  Schema.brand("PositiveInteger"),
-);
 
 /** The spell's revival effect, wherever its phases put it. */
 function reviveEffect(
