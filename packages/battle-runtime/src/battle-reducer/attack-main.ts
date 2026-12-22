@@ -322,7 +322,10 @@ import {
   attackGrantForHostSubject,
   CREATURE_ATTACK_TARGET,
 } from "./statblock-attacks.ts";
-import { spendAmmunitionForAcceptedAttackPendingContinuation } from "../battle-ammunition.ts";
+import {
+  spendAmmunitionForAcceptedAttack,
+  spendAmmunitionForAcceptedAttackPendingContinuation,
+} from "../battle-ammunition.ts";
 import {
   BRUTAL_STRIKE_ROLL_DECISION_CHOICES,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
@@ -4015,7 +4018,13 @@ function resolveAttackHitUsesWithFollowUpAttacks(
   const { subject, fillSet, ...uses } = input;
   const followUpAttacks = input.hit
     ? followUpAttackSelections({
-        state: input.state,
+        // The hit's own ammunition is spent only once its order has run, so a
+        // follow-up attack must not count on that piece.
+        state: spendAmmunitionForAcceptedAttack({
+          state: input.state,
+          actorId: subject.actorId,
+          attack: input.attack,
+        }),
         subject,
         firstTargetId: input.target.combatantId,
         attack: input.attack,
@@ -4289,7 +4298,7 @@ const NO_FOLLOW_UP_ATTACKS: FollowUpAttackSelections = {
 /**
  * The follow-up attacks a weapon attack's hit offers, which join the things
  * that happen at the hit: Cleave's and Horde Breaker's. A Reaction attack has
- * none after it.
+ * none after it. `state` has the hit's own ammunition already spent.
  */
 function followUpAttackSelections(input: {
   readonly state: BattleState;
@@ -5933,12 +5942,20 @@ function additionalWeaponAttackTargetSpatialFacts(
   return target.spatialFacts ?? [];
 }
 
-function recordAdditionalWeaponAttackUsed(
-  state: BattleState,
-  attackerId: CombatantId,
-  family: AdditionalWeaponAttackFamily,
-): BattleState {
-  return Match.value(family).pipe(
+/** An accepted follow-up attack: its use for the turn and its ammunition. */
+function spendAdditionalWeaponAttack(input: {
+  readonly state: BattleState;
+  readonly attackerId: CombatantId;
+  readonly attack: FollowUpAttackUse["attack"];
+  readonly family: AdditionalWeaponAttackFamily;
+}): BattleState {
+  const { attackerId, attack } = input;
+  const state = spendAmmunitionForAcceptedAttack({
+    state: input.state,
+    actorId: attackerId,
+    attack,
+  });
+  return Match.value(input.family).pipe(
     byKind("weaponMasteryTurn", () =>
       recordWeaponMasteryCleaveUsed(state, attackerId),
     ),
@@ -5953,6 +5970,7 @@ function resolveMissedAdditionalWeaponAttack(input: {
   readonly state: BattleState;
   readonly invalidFillState: BattleState;
   readonly attackerId: CombatantId;
+  readonly attack: FollowUpAttackUse["attack"];
   readonly hit: boolean;
   readonly family: AdditionalWeaponAttackFamily;
 }):
@@ -5977,11 +5995,7 @@ function resolveMissedAdditionalWeaponAttack(input: {
     /* v8 ignore stop -- @preserve */
     return {
       tag: "ok",
-      state: recordAdditionalWeaponAttackUsed(
-        input.state,
-        input.attackerId,
-        input.family,
-      ),
+      state: spendAdditionalWeaponAttack(input),
     };
   }
   return { tag: "hit" };
@@ -6103,11 +6117,12 @@ function resolveAdditionalWeaponAttackDamage(
       input.damageDispositionHole,
     ]);
   }
-  const usedState = recordAdditionalWeaponAttackUsed(
-    input.state,
-    input.subject.actorId,
-    input.family,
-  );
+  const usedState = spendAdditionalWeaponAttack({
+    state: input.state,
+    attackerId: input.subject.actorId,
+    attack: input.attack,
+    family: input.family,
+  });
   const continuation = attackDamageInterruptionFrame({
     participant: input.subject,
     targetId: input.target.combatantId,
@@ -6695,6 +6710,7 @@ function resolveFollowUpAttackMiss(
       state: rolled.state,
       invalidFillState: input.state,
       attackerId: input.subject.actorId,
+      attack: prepared.attack,
       hit: rolled.hit,
       family: prepared.family,
     });
