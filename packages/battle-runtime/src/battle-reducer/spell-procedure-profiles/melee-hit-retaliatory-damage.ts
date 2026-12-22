@@ -211,7 +211,9 @@ function damageDealtBackFacts({
     trigger.attackKind !== "melee" ||
     trigger.attackerTypeFilter !== undefined ||
     effect.kind !== "retaliatory_damage" ||
-    effect.amount.kind !== "fixed"
+    effect.amount.kind !== "fixed" ||
+    effect.amount.expr.spellcastingMod !== undefined ||
+    effect.amount.expr.abilityModifier !== undefined
   ) {
     return undefined;
   }

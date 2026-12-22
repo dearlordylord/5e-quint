@@ -412,6 +412,7 @@ function adjustedDamage(
       damageType,
       amount:
         rolledDiceTotal(damageRoll.value) +
+        (frame.damage.expr.flat ?? 0) +
         laterSpellDamageRollAbilityModifierAmount(
           state,
           frame,
