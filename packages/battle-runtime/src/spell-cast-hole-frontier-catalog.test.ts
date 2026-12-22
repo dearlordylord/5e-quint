@@ -76,7 +76,6 @@ const WIZARD_RUNTIME_DETACHED_PREPARED_SPELL_IDS = [
   unitId("arcane_lock"),
   unitId("gentle_repose"),
   unitId("phantom_steed"),
-  unitId("stinking_cloud"),
 ] as const;
 const CATALOG_REPLAY_FRONTIER_LIMIT = PositiveInteger(20);
 const WIZARD_SPELL_SLOTS = [
