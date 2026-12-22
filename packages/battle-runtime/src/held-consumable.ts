@@ -58,9 +58,18 @@ const HeldConsumableOutcomeSchema = Schema.Union([
 ]);
 export type HeldConsumableOutcome = typeof HeldConsumableOutcomeSchema.Type;
 
+/**
+ * How near the holder must be to administer an item. SRD 5.2.1 equipment.md,
+ * "Potion of Healing": "administer it to another creature within 5 feet of
+ * yourself". The general rule for potions names no distance.
+ */
+const AdministerRangeFeetSchema = MovementFeet.pipe(
+  Schema.check(Schema.isBetween({ minimum: 5, maximum: 5 })),
+);
+
 const heldConsumableFields = {
   definitionId: UnitId,
-  administerRangeFeet: MovementFeet,
+  administerRangeFeet: AdministerRangeFeetSchema,
   outcome: HeldConsumableOutcomeSchema,
 };
 

@@ -30,7 +30,9 @@ import {
   discoverBattleActs,
   requireHole,
   resolveBattleSubject,
+  spellRecord,
   startBattleSessionRight,
+  wizardSpellcasting,
 } from "../battle-runtime.test-support.ts";
 import { characterHeldConsumableProcedureRef } from "../character-execution-queries.ts";
 import {
@@ -39,16 +41,20 @@ import {
 } from "../procedure-admission/held-consumable.ts";
 import { spellAdmissionIdentity } from "../procedure-execution/spell-combining-key.ts";
 import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
   type BattleRuntimeTransactionResult,
 } from "../battle-runtime-transaction.ts";
 import type { BattleFill } from "../battle-state-execution.ts";
+import { heldConsumableIssue } from "../held-consumable.ts";
 import { BattleFillSchema } from "./battle-codecs.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { tickDurationEffects } from "./turn-boundary-lifecycle.ts";
 import { d20RollModifierEffectTerms } from "./d20-roll-modifier-terms.ts";
+import { applyBattleHitPointDamage } from "./damage-apply.ts";
 import { damageAmountAfterTargetAdjustments } from "./damage-helpers.ts";
 import { battleTablePositionId } from "../identity.ts";
 
@@ -80,7 +86,10 @@ function heldPotion(id: string, damageType?: DamageType) {
 
 const ownedItemInstanceId = Schema.decodeUnknownSync(OwnedItemInstanceIdSchema);
 
-function potionBattleFixture(heldConsumable = heldPotion("potion_of_healing")) {
+function potionBattleFixture(
+  heldConsumable = heldPotion("potion_of_healing"),
+  spellcasting?: ReturnType<typeof wizardSpellcasting>,
+) {
   const actorId = combatantId("potion-holder");
   const recipientId = combatantId("potion-recipient");
   const instanceId = ownedItemInstanceId("potion:held");
@@ -90,6 +99,7 @@ function potionBattleFixture(heldConsumable = heldPotion("potion_of_healing")) {
     currentHp: 4,
     maxHp: 20,
     selectedLoadout: { heldItem: { instanceId, hand: "left" } },
+    ...(spellcasting === undefined ? {} : { spellcasting }),
   });
   const session = startBattleSessionRight({
     battleId: battleId("battle:held-potion"),
@@ -438,15 +448,25 @@ test("a Potion of Resistance halves only the damage type of its copy", () => {
   expect(damageOf("fire")).toBe(9);
 });
 
-test("a Potion of Invisibility ends when the creature makes an attack roll", () => {
+function invisibleDrinker(
+  spellcasting?: ReturnType<typeof wizardSpellcasting>,
+) {
   const { session, creature, state } = afterPotion(
-    potionBattleFixture(heldPotion("magic_item_potion_of_invisibility")),
+    potionBattleFixture(
+      heldPotion("magic_item_potion_of_invisibility"),
+      spellcasting,
+    ),
   );
   const isInvisible = (battle: typeof state) => {
     const drinker = battle.combatants.get(creature.combatantId);
     if (drinker === undefined) throw new Error("Expected the drinker.");
     return hasCondition(combatantConditions(battle, drinker), "invisible");
   };
+  return { session, creature, state, isInvisible };
+}
+
+test("a Potion of Invisibility ends when the creature makes an attack roll", () => {
+  const { session, creature, state, isInvisible } = invisibleDrinker();
   expect(isInvisible(state)).toBe(true);
   const attack = discoverBattleActs(session).find(
     ({ subject }) => subject.tag === "action" && subject.action === "attack",
@@ -485,6 +505,107 @@ test("a Potion of Invisibility ends when the creature makes an attack roll", () 
   });
   if (attacked.tag === "invalid") throw new Error("Expected a legal attack.");
   expect(isInvisible(attacked.state)).toBe(false);
+});
+
+test("a Potion of Invisibility ends when the creature deals damage", () => {
+  const { creature, state, isInvisible } = invisibleDrinker();
+  const target = state.combatants.get(combatantId("potion-recipient"));
+  if (target === undefined) throw new Error("Expected the other creature.");
+  const damagedBy = (
+    source: { readonly damageSourceId?: typeof creature.combatantId },
+    damageAmount: number,
+  ) =>
+    applyBattleHitPointDamage({
+      state,
+      target,
+      damageAmount,
+      deathFailuresAtZeroHp: 1,
+      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+      ...source,
+    });
+  const drinker = { damageSourceId: creature.combatantId };
+  expect(isInvisible(damagedBy({}, 1))).toBe(true);
+  expect(isInvisible(damagedBy(drinker, 0))).toBe(true);
+  expect(isInvisible(damagedBy(drinker, 1))).toBe(false);
+});
+
+test("a Potion of Invisibility ends when the creature casts a spell", () => {
+  const { session, state, isInvisible } = invisibleDrinker(
+    wizardSpellcasting({
+      preparedSpells: [spellRecord("blur")],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+    }),
+  );
+  expect(isInvisible(state)).toBe(true);
+  const blur = discoverBattleActs(session).find(
+    ({ subject }) => subject.tag === "actionSpell",
+  );
+  if (blur === undefined) throw new Error("Expected a spell to cast.");
+  const cast = resolveBattleSubject({
+    state,
+    subject: blur.subject,
+    fills: [],
+  });
+  expect(cast.tag).toBe("resolved");
+  if (cast.tag === "invalid") throw new Error("Expected a legal casting.");
+  expect(isInvisible(cast.state)).toBe(false);
+});
+
+test("a held potion is offered to administer only within 5 feet", () => {
+  const potion = heldPotion("magic_item_potion_of_heroism");
+  const issue = (administerRangeFeet: number) =>
+    heldConsumableIssue(
+      { instanceId: ownedItemInstanceId("potion:held"), hand: "left" },
+      undefined,
+      { ...potion, administerRangeFeet: movementFeet(administerRangeFeet) },
+      "initial",
+    );
+  expect(issue(5)).toBeNull();
+  expect(issue(60)).toBe("Battle held consumable facts are invalid.");
+});
+
+test("a restored battle needs the held potion's own procedure", () => {
+  const { session, actorId } = potionBattleFixture(
+    heldPotion("magic_item_potion_of_heroism"),
+  );
+  const saved = retainBattleRuntimeContinuation(session, null);
+  if (Result.isFailure(saved)) throw new Error(saved.failure);
+  const archive = saved.success;
+  expect(Result.isSuccess(restoreBattleRuntimeContinuation(archive))).toBe(
+    true,
+  );
+  const holder = session.state.combatants.get(actorId);
+  if (!isCharacterBattleCreatureState(holder))
+    throw new Error("Expected the potion's holder.");
+  const { execution } = holder.origin;
+  const withoutProcedure = {
+    ...holder,
+    origin: {
+      ...holder.origin,
+      execution: {
+        ...execution,
+        procedureBindings: execution.procedureBindings.filter(
+          ({ procedure }) => procedure.kind !== "heldConsumable",
+        ),
+      },
+    },
+  };
+  const restored = restoreBattleRuntimeContinuation({
+    ...archive,
+    sessions: archive.sessions.map((entry) => ({
+      ...entry,
+      state: {
+        ...entry.state,
+        combatants: new Map(entry.state.combatants).set(
+          actorId,
+          withoutProcedure,
+        ),
+      },
+    })),
+  });
+  expect(Result.isFailure(restored) ? restored.failure : undefined).toBe(
+    "Saved Battle held consumable has no procedure of its own.",
+  );
 });
 
 test("a potion with lasting effects takes no answer beyond its recipient", () => {

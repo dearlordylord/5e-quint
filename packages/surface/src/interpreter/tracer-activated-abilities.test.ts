@@ -88,7 +88,18 @@ describe("Surface activated-ability tracing", () => {
     expect(nodes.map(({ atomKind }) => atomKind)).toContain(
       "bonus_action_quota",
     );
-    expect(edges.length).toBeGreaterThan(effects.length);
+    expect(
+      nodes.filter(({ category }) => category === "lifecycle"),
+    ).toMatchObject([
+      { atomKind: "persist" },
+      { atomKind: "expire", label: "expire\n1 hour" },
+    ]);
+    const [procedure] = nodes;
+    expect(
+      edges.filter(({ from }) => from === procedure?.id).map((e) => e.relation),
+    ).toEqual(
+      expect.arrayContaining([...effects.map(() => "applies"), "grants"]),
+    );
   });
 
   test("describes singular study windows and uncapped ability modifiers", () => {

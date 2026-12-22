@@ -179,7 +179,11 @@ describe("held consumable admission", () => {
         { tag: "spellEffectUnsupported", spellId: "bless" },
       ] as const
     ).map(heldConsumableAdmissionIssueMessage);
-    expect(new Set(messages).size).toBe(4);
-    expect(messages[3]).toContain("bless");
+    expect(messages).toEqual([
+      "this copy needs one of its damage types",
+      "its duration is not a whole number of rounds",
+      "only the Invisible condition can end with its target's action",
+      "Battle cannot give the effect of the spell bless without a casting",
+    ]);
   });
 });

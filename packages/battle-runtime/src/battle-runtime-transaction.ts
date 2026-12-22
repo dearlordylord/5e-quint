@@ -28,6 +28,7 @@ import {
   markedSecondaryWorkMatchesOwner,
 } from "./battle-reducer/marked-secondary-damage.ts";
 import { validateRetainedSpellScopedClassFeatures } from "./character-execution-admission.ts";
+import { characterHeldConsumableProcedureRef } from "./character-execution-queries.ts";
 import { damageRelationshipFillBelongsToEvent } from "./battle-reducer/damage-relationship-decisions.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
@@ -657,7 +658,20 @@ function retainedHeldItemIssue(
     poolIssue ??
     heldConsumableIssue(held, pool, origin.heldConsumable, "retained");
   if (itemIssue !== null || held === undefined) return itemIssue;
-  return retainedHeldItemCustodyIssue(state, id, origin, held);
+  return (
+    retainedHeldConsumableProcedureIssue(origin, held) ??
+    retainedHeldItemCustodyIssue(state, id, origin, held)
+  );
+}
+
+function retainedHeldConsumableProcedureIssue(
+  { execution, heldConsumable }: CharacterBattleCreatureState["origin"],
+  { instanceId }: HeldOwnedItem,
+): string | null {
+  return heldConsumable === undefined ||
+    characterHeldConsumableProcedureRef(execution, instanceId) !== undefined
+    ? null
+    : "Saved Battle held consumable has no procedure of its own.";
 }
 
 function retainedHeldItemCustodyIssue(
