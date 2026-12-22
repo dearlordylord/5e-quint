@@ -406,7 +406,9 @@ function replayQuestionState(
 ): BattleState {
   const { subject, attackHitOrderProgress } = input.continuation;
   const castReplaysFromItsStart =
-    (subject.tag === "actionSpell" || subject.tag === "bonusActionSpell") &&
+    (subject.tag === "actionSpell" ||
+      subject.tag === "bonusActionSpell" ||
+      subject.tag === "spawnedCompanionTouchSpellProxy") &&
     result.spellAttackSequenceProgress === undefined;
   return attackHitOrderProgress !== undefined || castReplaysFromItsStart
     ? replayState

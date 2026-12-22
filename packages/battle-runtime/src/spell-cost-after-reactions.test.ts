@@ -26,8 +26,14 @@ import {
   type CombatantId,
 } from "./index.ts";
 import { optionalProperty } from "./optional-property.ts";
-import { castThroughReactions } from "./spell-cast-reactions.test-support.ts";
 import {
+  castThroughReactions,
+  restoredCast,
+  savedCast,
+  type PendingCast,
+} from "./spell-cast-reactions.test-support.ts";
+import {
+  iceKnifeUnitId,
   mirrorImageUnitId,
   rayOfFrostUnitId,
   scorchingRayUnitId,
@@ -47,7 +53,6 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
-const ICE_KNIFE = "ice_knife";
 /** Holds a Ray of Frost for a casting. */
 const watcherId = combatantId("spell-cost-after-reactions-watcher");
 const helperId = combatantId("spell-cost-after-reactions-helper");
@@ -75,7 +80,7 @@ function watchedBattle({
       preparedSpells: [
         spiritualWeaponUnitId,
         scorchingRayUnitId,
-        ICE_KNIFE,
+        iceKnifeUnitId,
       ].map(spellRecord),
       spellSlots: [
         { spellLevel: 1, count: 1 },
@@ -208,16 +213,18 @@ function cast({
   subject,
   damageDice,
   decide,
+  reopen,
 }: {
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
   readonly damageDice: readonly number[];
-} & Pick<Parameters<typeof castThroughReactions>[0], "decide">) {
+} & Pick<Parameters<typeof castThroughReactions>[0], "decide" | "reopen">) {
   const { state, ...finished } = castThroughReactions({
     session,
     subject,
     answer: hitDefender(damageDice),
     ...optionalProperty("decide", decide),
+    ...optionalProperty("reopen", reopen),
   });
   const hitPoints = (at: BattleState) =>
     Number(requireCombatant(at, defenderId).hp);
@@ -240,9 +247,14 @@ test.each([
     decide: releaseRay,
     damage: DIE + SPIRITUAL_WEAPON_DAMAGE,
   },
+  {
+    name: "declined, saved and restored at each question",
+    reopen: (pending: PendingCast) => restoredCast(savedCast(pending)),
+    damage: SPIRITUAL_WEAPON_DAMAGE,
+  },
 ])(
   "Spiritual Weapon is cast and paid for once after a Reaction to its casting: $name",
-  ({ duplicates = false, decide, damage }) => {
+  ({ duplicates = false, decide, reopen, damage }) => {
     const session = watchedBattle({ duplicates });
     const { state, ...finished } = cast({
       session,
@@ -250,6 +262,7 @@ test.each([
         .subject,
       damageDice: decide === undefined ? [1] : [1, 1],
       ...optionalProperty("decide", decide),
+      ...optionalProperty("reopen", reopen),
     });
 
     expect(finished).toEqual({
@@ -292,7 +305,8 @@ test("Ice Knife's hit deals its damage once after a Reaction to its casting", ()
   const session = watchedBattle();
   const { state: _, ...finished } = cast({
     session,
-    subject: spellAct({ session, spellId: ICE_KNIFE, slotLevel: 1 }).subject,
+    subject: spellAct({ session, spellId: iceKnifeUnitId, slotLevel: 1 })
+      .subject,
     // The hit's roll, then the burst's.
     damageDice: [1, 2],
   });
