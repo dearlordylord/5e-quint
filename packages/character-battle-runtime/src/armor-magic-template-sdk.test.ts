@@ -1,13 +1,9 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.critical-hit-suppression-template
 import assert from "node:assert/strict";
 import { combatantId } from "@dnd/battle-runtime";
-import {
-  characterEquipmentItemId,
-  characterEquipmentItemUnitId,
-  characterEquipmentMagicVariantId,
-} from "@dnd/character-creation-runtime";
 import { setCharacterSheetEquipmentLoadout } from "@dnd/character-sheet-runtime";
 import { currentArmorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { unitId } from "@dnd/shared/game-facts";
@@ -16,6 +12,7 @@ import { describe, expect, test } from "vitest";
 import {
   battleSessionFromSheets,
   characterSheet,
+  equipmentItemIdForTest,
   levelFiveMartialBuild,
   requireCombatant,
   requireSuccess,
@@ -23,24 +20,6 @@ import {
 } from "./sdk-integration.test-support.ts";
 
 const fighterId = combatantId("magic-armor-fighter");
-
-function itemId<const Slot extends "armor" | "shield">(
-  slot: Slot,
-  baseUnitId: string,
-  magicVariantId?: string,
-) {
-  return characterEquipmentItemId({
-    slot,
-    unitId: requireSuccess(characterEquipmentItemUnitId(baseUnitId)),
-    ...(magicVariantId === undefined
-      ? {}
-      : {
-          magicVariantId: requireSuccess(
-            characterEquipmentMagicVariantId(magicVariantId),
-          ),
-        }),
-  });
-}
 
 /** A Fighter who owns and wears Chain Mail and a Shield, magic or not. */
 function fighterInBattle(magic: {
@@ -52,8 +31,16 @@ function fighterInBattle(magic: {
     weaponUnitId: unitId("weapon_longsword"),
     abilityScores: { str: 16, dex: 12, con: 14, int: 10, wis: 10, cha: 10 },
   });
-  const armor = itemId("armor", "armor_chain_mail", magic.armor);
-  const shield = itemId("shield", "equipment_shield", magic.shield);
+  const armor = equipmentItemIdForTest(
+    "armor",
+    "armor_chain_mail",
+    magic.armor,
+  );
+  const shield = equipmentItemIdForTest(
+    "shield",
+    "equipment_shield",
+    magic.shield,
+  );
   const build = {
     ...fighter,
     equipment: {

@@ -9568,10 +9568,6 @@
         },
         {
           "kind": "runtime-test",
-          "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
-        },
-        {
-          "kind": "runtime-test",
           "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
         },
         {
@@ -62384,10 +62380,6 @@
             },
             {
               "kind": "runtime-test",
-              "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
-            },
-            {
-              "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
             },
             {
@@ -62440,10 +62432,6 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
             },
             {
               "kind": "runtime-test",

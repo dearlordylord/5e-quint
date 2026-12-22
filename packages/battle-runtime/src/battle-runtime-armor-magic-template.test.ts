@@ -1,6 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // KERNEL-COVERAGE: parity-witness BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.critical-hit-suppression-template
 // RAW: .references/srd-5.2.1/magic-items.md, "Adamantine Armor" ("While you're
@@ -10,14 +9,10 @@
 // doesn't"); equipment.md, "Strength" and "Stealth".
 import { abilityScore } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
-import {
-  armorClassDelta,
-  defaultArmorClassState,
-} from "@dnd/shared-algebras/armor-class-algebra";
+import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import type { ArmorMagic } from "@dnd/shared-algebras/armor-magic-algebra";
 import { describe, expect, test } from "vitest";
 
-import { armorClassContributions } from "./battle-reducer/armor-class-collector.ts";
 import { abilityCheckRollModeContributions } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -359,38 +354,5 @@ describe("worn armor's burdens and Mithral Armor in Battle", () => {
     expect(walkFeet({})).toBe(20);
     expect(walkFeet({ magic: adamantine })).toBe(20);
     expect(walkFeet({ magic: mithral })).toBe(30);
-  });
-});
-
-describe("Armor, +1, +2, or +3 in Battle", () => {
-  test("its bonus is a named part of the wearer's Armor Class", () => {
-    const seed = chainMail({ magic: plusTwo });
-    const { state } = startBattleSessionRight({
-      battleId: battleId("armor-magic-template-bonus"),
-      combatants: [
-        characterSeed({
-          initiative: 20,
-          attack: null,
-          ...seed,
-          armorClass: {
-            ...seed.armorClass,
-            bonuses: [
-              {
-                kind: "wearing_armor",
-                bonus: armorClassDelta(2),
-                categories: ["heavy"],
-                sourceUnitId: plusTwo.templateUnitId,
-              },
-            ],
-          },
-        }),
-      ],
-    });
-    expect(
-      armorClassContributions(state, requireCombatant(state, fighterId), null),
-    ).toEqual([
-      { role: "baseCalculation", source: "wornArmor", armorClass: 16 },
-      { role: "modifier", source: "wornArmorBonus", delta: 2 },
-    ]);
   });
 });

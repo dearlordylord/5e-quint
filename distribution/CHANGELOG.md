@@ -12,7 +12,8 @@
   carries the armor's or Shield's `magic` property.
 - Armor whose table entry says so now gives its wearer Disadvantage on
   Dexterity (Stealth) checks in battle, which Battle had left out: Hide in
-  Chain Mail asks for a roll with Disadvantage.
+  Chain Mail asks for a roll with Disadvantage. A battle saved before this
+  version doesn't carry the fact, so it goes on without that Disadvantage.
 
 - "Weapon, +1, +2, or +3" is published and runs in battles. A character owns
   one as a base weapon with the template's variant, named in the equipment

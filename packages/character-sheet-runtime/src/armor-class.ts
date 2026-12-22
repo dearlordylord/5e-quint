@@ -163,28 +163,22 @@ function selectedArmor(
   unitLibrary: UnitCatalog,
 ): Result.Result<SelectedArmor, CharacterSheetIssue> {
   return Result.gen(function* () {
-    const { unitId, magicVariantId } =
-      characterEquipmentItemSourceFromId(itemId);
-    const unit = yield* getRequiredUnit(unitLibrary, unitId);
-    const definition = yield* selectedEquipmentDefinition(unit);
+    const { unit, definition, magicVariantId } = yield* selectedEquipmentItem(
+      itemId,
+      unitLibrary,
+    );
     if (unit.kind !== "armor" || definition.kind !== "armor")
       return yield* characterSheetIssue(
         "The selected armor loadout root must project armor facts.",
       );
-    const variant = yield* selectedMagicVariant(
-      unit,
-      magicVariantId,
-      unitLibrary,
-    );
     return {
       facts: definition.facts,
-      magic:
-        variant === undefined
-          ? undefined
-          : yield* orCharacterSheetIssue(
-              admitArmorMagicTemplateVariant(variant),
-              (message) => message,
-            ),
+      magic: yield* selectedItemMagic({
+        item: unit,
+        variantId: magicVariantId,
+        unitCatalog: unitLibrary,
+        admit: admitArmorMagicTemplateVariant,
+      }),
     };
   });
 }
@@ -194,46 +188,67 @@ function selectedShield(
   unitLibrary: UnitCatalog,
 ): Result.Result<SelectedShield, CharacterSheetIssue> {
   return Result.gen(function* () {
-    const { unitId, magicVariantId } =
-      characterEquipmentItemSourceFromId(itemId);
-    const unit = yield* getRequiredUnit(unitLibrary, unitId);
-    const definition = yield* selectedEquipmentDefinition(unit);
+    const { unit, definition, magicVariantId } = yield* selectedEquipmentItem(
+      itemId,
+      unitLibrary,
+    );
     if (unit.kind !== "shield" || definition.kind !== "shield")
       return yield* characterSheetIssue(
         "The selected shield loadout root must project shield facts.",
       );
-    const variant = yield* selectedMagicVariant(
-      unit,
-      magicVariantId,
-      unitLibrary,
-    );
     return {
       unitId: unit.id,
       facts: definition.facts,
-      magic:
-        variant === undefined
-          ? undefined
-          : yield* orCharacterSheetIssue(
-              admitShieldMagicTemplateVariant(variant),
-              (message) => message,
-            ),
+      magic: yield* selectedItemMagic({
+        item: unit,
+        variantId: magicVariantId,
+        unitCatalog: unitLibrary,
+        admit: admitShieldMagicTemplateVariant,
+      }),
     };
   });
 }
 
-/** The magic template variant the item names, if it names one. */
-function selectedMagicVariant(
-  item: MagicTemplateBaseItemRecord,
-  variantId: string | undefined,
-  unitCatalog: UnitCatalog,
-): Result.Result<
-  MagicTemplateVariantResolution | undefined,
-  CharacterSheetIssue
-> {
+type SelectedEquipmentItem = {
+  readonly unit: UnitRecord;
+  readonly definition: CharacterSheetEquipmentDefinitionProjection;
+  readonly magicVariantId: string | undefined;
+};
+
+function selectedEquipmentItem(
+  itemId: CharacterEquipmentItemId,
+  unitLibrary: UnitCatalog,
+): Result.Result<SelectedEquipmentItem, CharacterSheetIssue> {
+  return Result.gen(function* () {
+    const { unitId, magicVariantId } =
+      characterEquipmentItemSourceFromId(itemId);
+    const unit = yield* getRequiredUnit(unitLibrary, unitId);
+    const definition = yield* selectedEquipmentDefinition(unit);
+    return { unit, definition, magicVariantId };
+  });
+}
+
+/** The item's magic, or undefined for an item that names no magic variant. */
+function selectedItemMagic<Magic extends ArmorMagic>(input: {
+  readonly item: MagicTemplateBaseItemRecord;
+  readonly variantId: string | undefined;
+  readonly unitCatalog: UnitCatalog;
+  readonly admit: (
+    variant: MagicTemplateVariantResolution,
+  ) => Result.Result<Magic, string>;
+}): Result.Result<Magic | undefined, CharacterSheetIssue> {
+  const { item, variantId, unitCatalog, admit } = input;
   if (variantId === undefined) return Result.succeed(undefined);
+  const resolved = resolveMagicTemplateVariant({
+    item,
+    variantId,
+    unitCatalog,
+  });
   return orCharacterSheetIssue(
-    resolveMagicTemplateVariant({ item, variantId, unitCatalog }),
-    magicTemplateVariantIssueMessage,
+    Result.isFailure(resolved)
+      ? Result.fail(magicTemplateVariantIssueMessage(resolved.failure))
+      : admit(resolved.success),
+    (message) => message,
   );
 }
 
