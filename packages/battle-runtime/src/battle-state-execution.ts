@@ -3,6 +3,7 @@ import type { HeldConsumableHealing } from "./held-consumable-healing.ts";
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
 import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
+import type { CharacterWeaponMagic } from "./character-weapon-execution-schema.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 import type { AttackPresentationJoinIssue } from "./attack-presentation-contract.ts";
@@ -39,6 +40,8 @@ import type {
   SpellPostSaveAreaEffect,
   SpellSavingThrowRollModeRule,
   SpellRevival,
+  SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
+  SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
 } from "./procedure-execution/spell-execution-vocabulary.ts";
 export type {
@@ -177,6 +180,7 @@ import type {
   HoleInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
+import type { SpellCombiningKey } from "./procedure-execution/spell-combining-key.ts";
 import type { BattleDamageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import {
   type ATTACK_ROLL_FEATURE_ACTIVATION_MODES,
@@ -361,6 +365,7 @@ import type {
   CreateSpatialMeleeSpellAttackProxySpellProcedureExecution,
   DirectConditionSpellProcedureExecution,
   GrantedAreaSaveDamageActionSpellProcedureExecution,
+  MeleeHitRetaliatoryDamageMode,
   SaveGatedConditionWithRepeatSpellProcedureExecution,
   SpellRuleExecutionFactsOwner,
   SaveGatedTurnConstraintFacts,
@@ -447,6 +452,7 @@ import type {
   SpellObjectContactDamageActiveEffect,
   BattleTurnAnchor,
   SpellBonusActionStandardAction,
+  SpellMeleeHitRetaliatoryDamage,
   SpellTargetDamageRider,
   SpellTurnEndDamage,
   SpellTurnStartDamage,
@@ -566,6 +572,7 @@ export type {
   SpellCreatedHeldObjectState,
   ControlledVerticalSuspensionActiveEffect,
   SpellObjectContactDamageActiveEffect,
+  SpellMeleeHitRetaliatoryDamage,
   SpellShapeShiftedFormActiveEffect,
   SpellTurnEndDamage,
   SpellTurnStartDamage,
@@ -1733,6 +1740,28 @@ export type BattleFallDamageLandingMitigationFrame = {
   readonly targetId: CombatantId;
   readonly reductionAmount: DamageAmount;
 };
+/**
+ * The damage a spell deals back to a creature whose melee attack roll hit the
+ * spell's caster. The hit triggered it, so it keeps what it needs from the
+ * spell, which can end before it is dealt (ASSUMPTIONS.md A112).
+ */
+export type BattleMeleeHitRetaliatoryDamageFrame = {
+  readonly kind: "meleeHitRetaliatoryDamage";
+  /** The creature that hit, which takes the damage. */
+  readonly attackerId: CombatantId;
+  /** The attack roll that hit. */
+  readonly attackRollHoleId: BattleHoleId;
+  /** The spell's caster, which was hit. */
+  readonly sourceCombatantId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  /** The turn the spell was cast on: with its procedure, its casting. */
+  readonly castOn: BattleTurnAnchor;
+  readonly damage: SpellMeleeHitRetaliatoryDamage;
+  /** The distance the attacker must be within, when the hit's facts leave it open. */
+  readonly unreportedAttackerWithinFeet: MovementFeet | null;
+  /** The hit's reported facts for a Reaction the attacker may take to the damage. */
+  readonly reactionSpellTargetFacts: readonly BattleTargetSpatialFact[];
+};
 export type BattleInterruptFrame =
   | {
       readonly kind: "interruptCheckpoint";
@@ -1741,6 +1770,7 @@ export type BattleInterruptFrame =
   | ((
       | BattleFlySpeedGrantEndFallCleanupFrame
       | BattleFallDamageLandingMitigationFrame
+      | BattleMeleeHitRetaliatoryDamageFrame
       | BattleReplayContinuationFrame
       | BattleAttackDamageContinuationConcentrationFrame
       | BattleAttackDamageContinuationRepeatSaveFrame
@@ -2419,6 +2449,16 @@ export type BattleTargetSpatialFact =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly size: Size;
       readonly bigEnough: boolean;
+    }
+  | {
+      /**
+       * The table's answer how far a creature is from a creature its melee
+       * attack roll hit.
+       */
+      readonly kind: "meleeAttackerDistance";
+      readonly attackerId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly distanceFeet: MovementFeet;
     }
   | {
       readonly kind: "linkedEffectCreaturesDistance";
@@ -3375,6 +3415,18 @@ type ReviveDeadCreatureSpellInvocationShape = {
 };
 export type ReviveDeadCreatureSpellInvocation =
   CanonicalAuthoredSpellInvocation<ReviveDeadCreatureSpellInvocationShape>;
+type SavingThrowAdvantageAndMaximizedHealingSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "savingThrowAdvantageAndMaximizedHealing";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly targeting: SpellAnyNumberOfTargetsTargeting;
+  readonly activeEffects: SavingThrowAdvantageAndMaximizedHealingEffectTemplates;
+  readonly rangeFeet: MovementFeet;
+};
+export type SavingThrowAdvantageAndMaximizedHealingSpellInvocation =
+  CanonicalAuthoredSpellInvocation<SavingThrowAdvantageAndMaximizedHealingSpellInvocationShape>;
 type ConditionRemovalProtectionSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -3397,6 +3449,27 @@ type ConditionRemovalProtectionSpellInvocationShape = {
 };
 export type ConditionRemovalProtectionSpellInvocation =
   CanonicalAuthoredSpellInvocation<ConditionRemovalProtectionSpellInvocationShape>;
+type MeleeHitRetaliatoryDamageSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "meleeHitRetaliatoryDamage";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly spellCombiningKey: SpellCombiningKey;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly damageExpr: DiceExpr;
+  readonly modes: readonly MeleeHitRetaliatoryDamageMode[];
+  readonly attackerWithinFeet: MovementFeet;
+  readonly light: {
+    readonly brightRadiusFeet: MovementFeet;
+    readonly dimAdditionalFeet: MovementFeet;
+  };
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "duration" }
+  >;
+};
+export type MeleeHitRetaliatoryDamageSpellInvocation =
+  CanonicalAuthoredSpellInvocation<MeleeHitRetaliatoryDamageSpellInvocationShape>;
 type ChosenDamageResistanceSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4099,6 +4172,7 @@ type SupportedSpellInvocationShape =
   | SpellHostedWeaponAttackInvocation
   | WeaponAttackOverrideSpellInvocation
   | ChosenDamageResistanceSpellInvocation
+  | MeleeHitRetaliatoryDamageSpellInvocation
   | SpellEmanationAuraSpellInvocation
   | DamageReductionSpellInvocation
   | LinkedDefenseResistanceDamageShareSpellInvocation
@@ -4636,6 +4710,7 @@ type SupportedSpellInvocationShape =
   | DuplicateHitInterceptionSpellInvocation
   | ConditionRemovalProtectionSpellInvocation
   | SpellDamageZeroHitPointProtectionInvocation
+  | SavingThrowAdvantageAndMaximizedHealingSpellInvocation
   | DirectConditionRemovalSpellInvocation
   | ConditionImmunityAndTurnStartTemporaryHitPointsSpellInvocation
   | SelfTransformationModeSpellInvocation
@@ -4806,7 +4881,9 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "duplicateHitInterception"
       | "conditionRemovalProtection"
       | "spellDamageZeroHitPointProtection"
+      | "savingThrowAdvantageAndMaximizedHealing"
       | "chosenDamageResistance"
+      | "meleeHitRetaliatoryDamage"
       | "spellEmanationAura"
       | "conditionImmunityAndTurnStartTemporaryHitPoints"
       | "selfTransformationMode"
@@ -5311,8 +5388,14 @@ type BattleCreatureStateCommon = {
 export type BattleAmmunitionKind =
   import("@dnd/shared/game-facts").AmmunitionKind;
 
+/**
+ * The pieces of one kind of ammunition with the same magic bonus. A creature
+ * has at most one stock per kind and bonus.
+ */
 export type BattleAmmunitionStock = {
   readonly ammunition: BattleAmmunitionKind;
+  /** Omission means nonmagical ammunition. */
+  readonly magic?: CharacterWeaponMagic;
   readonly remaining: ResourceCount;
 };
 
@@ -5464,6 +5547,11 @@ export type BattleState = {
    */
   readonly emanationAuraMembers: readonly BattleEmanationAuraMembers[];
   readonly interruptStack: readonly BattleInterruptFrame[];
+  /**
+   * The damage spells deal back for hits of an attack that isn't over yet.
+   * Once it is, each becomes a frame of `interruptStack`.
+   */
+  readonly pendingMeleeHitRetaliatoryDamage: readonly BattleMeleeHitRetaliatoryDamageFrame[];
   readonly legendaryActionWindow: LegendaryActionWindow | null;
 };
 
@@ -6084,6 +6172,24 @@ export type BattleOngoingFeatureSizeChangeSpaceFactsHole = {
       { readonly kind: "ongoingFeatureSizeChangeSpace" }
     >,
     "bigEnough"
+  >;
+};
+/**
+ * Asks the table how far a creature is from the creature its melee attack roll
+ * hit, for damage dealt back only within a distance.
+ */
+export type BattleMeleeAttackerDistanceFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly meleeAttackerDistanceRequest: Omit<
+    Extract<
+      BattleTargetSpatialFact,
+      { readonly kind: "meleeAttackerDistance" }
+    >,
+    "distanceFeet"
   >;
 };
 export type BattleLinkedEffectSeparationFactsHole = {
@@ -7025,6 +7131,20 @@ export type BattleSpellTurnEndDamageRollHole = Extract<
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
 };
+export type BattleMeleeHitRetaliatoryDamageRollHole = Extract<
+  RuntimeHole & { readonly label: string },
+  { readonly kind: "rolledDice" }
+> & {
+  readonly meleeHitRetaliatoryDamage: {
+    /** The creature that hit, which takes the damage. */
+    readonly targetId: CombatantId;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly sourceCombatantId: CombatantId;
+    readonly damage: SpellMeleeHitRetaliatoryDamage;
+  };
+  /** The modifiers the caster's features can add to this later roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+};
 export type BattleSpellTurnStartSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7924,13 +8044,19 @@ export type BattleSavingThrowBonusProjection =
       readonly targetId: CombatantId;
     } & CoverBenefit);
 /**
- * A target that fails this saving throw without rolling, and the conditions
- * that make it fail. Its outcome is a failure without a roll.
+ * A target that fails this saving throw without rolling, and why: the
+ * conditions that make it fail, or else the creature type the spell says
+ * fails (Blight's Plants). Its outcome is a failure without a roll.
  */
-export type BattleSavingThrowAutomaticFailureProjection = {
-  readonly targetId: CombatantId;
-  readonly conditions: ReadonlyNonEmptyArray<StrengthAndDexteritySaveFailingCondition>;
-};
+export type BattleSavingThrowAutomaticFailureProjection =
+  | {
+      readonly targetId: CombatantId;
+      readonly conditions: ReadonlyNonEmptyArray<StrengthAndDexteritySaveFailingCondition>;
+    }
+  | {
+      readonly targetId: CombatantId;
+      readonly creatureType: CreatureType;
+    };
 export type BattleSpellAreaInputRequest = {
   readonly kind:
     | "areaMembership"
@@ -8871,6 +8997,7 @@ export type BattleHole =
   | BattleLinkedEffectSeparationFactsHole
   | BattleUnitFeatureSphereFactsHole
   | BattleOngoingFeatureSizeChangeSpaceFactsHole
+  | BattleMeleeAttackerDistanceFactsHole
   | BattleAreaWindStrengthHole
   | BattleObjectTargetChoiceHole
   | BattleObjectContactTargetsHole
@@ -8904,6 +9031,7 @@ export type BattleHole =
   | BattleDuplicateHitInterceptionRollHole
   | BattleSpellTurnStartDamageRollHole
   | BattleSpellTurnEndDamageRollHole
+  | BattleMeleeHitRetaliatoryDamageRollHole
   | BattleCollisionRepositionPersistentAreaSaveDamageRollHole
   | BattleAreaMovementDistanceDamageRollHole
   | BattleStationaryPersistentAreaSaveDamageRollHole

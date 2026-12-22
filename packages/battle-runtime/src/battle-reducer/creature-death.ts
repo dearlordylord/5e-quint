@@ -56,7 +56,7 @@ export function battleStateWithRecordedDeaths(state: BattleState): BattleState {
 /**
  * Whether the creature is dead and died within this time. A creature that was
  * dead when it entered the battle isn't: the battle doesn't know when it died
- * (ASSUMPTIONS.md A112).
+ * (ASSUMPTIONS.md A126).
  */
 export function creatureDiedWithin(
   state: BattleState,

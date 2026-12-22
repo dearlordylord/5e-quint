@@ -12,7 +12,7 @@
 //   dies if its Hit Point maximum reaches 0."
 //
 // Scope: which creatures can be revived, and what returning to life sets. When
-// a minute is over in a battle's turns is ASSUMPTIONS.md A112. Range, the
+// a minute is over in a battle's turns is ASSUMPTIONS.md A126. Range, the
 // casting's cost and the effects still on the creature are other owners'.
 
 module spellReviveDeadCreature {

@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 11
 , id = "stat_block_sphinx_of_lore"
 , kind = "statBlock"
@@ -9,111 +11,10 @@
     { cha = 18, con = 16, dex = 15, int = 18, str = 18, wis = 18 }
   , ac.value = { kind = "literal", value = 17 }
   , actions =
-    [ { description = Some "The sphinx makes three Claw attacks."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-      }
-    , { description = Some
-          "Melee Attack Roll: +8, reach 5 ft. Hit: 14 (3d6 + 4) Slashing damage."
-      , kind = "textOnly"
-      , name = Some "Claw"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 2
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-      }
-    , { description = Some
-          "Wisdom Saving Throw: DC 16, each enemy in a 300-foot Emanation originating from the sphinx. Failure: 35 (10d6) Psychic damage, and the target has the Incapacitated condition until the start of the sphinx's next turn."
-      , kind = "textOnly"
-      , name = Some "Mind-Rending Roar"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 3
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs = { kind = "some", ordinals = Some [ 1 ] }
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { ability = "int"
-        , components = { m = False, s = True, v = True }
-        , groups =
-          [ { kind = "at_will"
-            , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-            , spells =
-              [ { spellId = "detect_magic" }
-              , { spellId = "identify" }
-              , { spellId = "mage_hand" }
-              , { spellId = "minor_illusion" }
-              , { spellId = "prestidigitation" }
-              ]
-            }
-          , { kind = "limited"
-            , resourceRefs = { kind = "some", ordinals = Some [ 2 ] }
-            , spells =
-              [ { spellId = "dispel_magic" }
-              , { spellId = "legend_lore" }
-              , { spellId = "locate_object" }
-              , { spellId = "plane_shift" }
-              , { spellId = "remove_curse" }
-              , { spellId = "tongues" }
-              ]
-            }
-          ]
-        , kind = "spellcasting"
-        , name = "Spellcasting"
-        , spellSaveDc = { dc = 16, kind = "fixed" }
-        }
-      , procedureOrdinal = 4
-      , reason = None Text
-      , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-      }
+    [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +3 } }, rest = [] : List T.Dispatch } } }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Claw", attackAbility = "str", attackBonus = +8, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 3, dieSize = 6, flat = Some +4, static = 14 }, rest = [] : List T.Effect } } }
+    , T.resourceTextOnly { procedureOrdinal = 3, name = "Mind-Rending Roar", description = "Wisdom Saving Throw: DC 16, each enemy in a 300-foot Emanation originating from the sphinx. Failure: 35 (10d6) Psychic damage, and the target has the Incapacitated condition until the start of the sphinx's next turn.", reason = "unsupported_action_shape", resourceOrdinals = { first = 1, rest = [] : List Natural } }
+    , T.executable { procedureOrdinal = 4, procedure = T.spellcasting { name = "Spellcasting", ability = "int", spellSaveDc = Some { kind = "fixed", dc = 16 }, spellAttackBonus = None { kind : Text, value : Integer }, components = Some { v = True, s = True, m = False }, groups = { first = T.atWill { spells = { first = T.spellRef { spellId = "detect_magic", count = None Natural, castAtLevel = None Natural }, rest = [ T.spellRef { spellId = "identify", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "mage_hand", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "minor_illusion", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "prestidigitation", count = None Natural, castAtLevel = None Natural } ] } }, rest = [ T.limited { resourceOrdinals = { first = 2, rest = [] : List Natural }, spells = { first = T.spellRef { spellId = "dispel_magic", count = None Natural, castAtLevel = None Natural }, rest = [ T.spellRef { spellId = "legend_lore", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "locate_object", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "plane_shift", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "remove_curse", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "tongues", count = None Natural, castAtLevel = None Natural } ] } } ] } } }
     ]
   , alignment = { morality = "neutral", order = "lawful" }
   , communication =

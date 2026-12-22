@@ -161,6 +161,7 @@ export {
   type CharacterBattleInitiativeProficiencyChoice,
   type CharacterBuildCreatureInput,
   type CharacterSheetBattleInit,
+  type CharacterBattleAmmunitionStockInput,
   type CharacterSheetBattleInitInput,
 } from "./battle-creature-init.ts";
 export {

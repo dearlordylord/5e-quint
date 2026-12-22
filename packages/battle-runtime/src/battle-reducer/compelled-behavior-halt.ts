@@ -152,6 +152,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   controlledVerticalSuspensionAltitudeControl: true,
   resolveFallDamageLanding: false,
   resolveGrantedFlightEnd: false,
+  resolveMeleeHitRetaliatoryDamage: false,
   creatureFalls: false,
 } as const satisfies Record<BattleRuntimeCommand, boolean>;
 

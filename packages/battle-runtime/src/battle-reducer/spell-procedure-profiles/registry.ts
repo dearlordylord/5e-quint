@@ -14,9 +14,11 @@ import { attackBurstSaveDamageProfile } from "./attack-burst-save-damage.ts";
 import { perceptionGatedAttackRollDefenseProfile } from "./perception-gated-attack-roll-defense.ts";
 import { compelledNextTurnBehaviorProfile } from "./compelled-next-turn-behavior.ts";
 import { chainedSpellAttackDamageProfile } from "./chained-spell-attack-damage.ts";
+import { meleeHitRetaliatoryDamageProfile } from "./melee-hit-retaliatory-damage.ts";
 import { chosenDamageResistanceProfile } from "./chosen-damage-resistance.ts";
 import { spellEmanationAuraProfile } from "./spell-emanation-aura.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
+import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-advantage-and-maximized-healing.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
 import { spellCastInterruptionReactionProfile } from "./spell-cast-interruption-reaction.ts";
@@ -484,12 +486,29 @@ const spellDamageZeroHitPointProtectionRegistration: SpellDamageZeroHitPointProt
     typeof spellDamageZeroHitPointProtectionProfile
   >(spellDamageZeroHitPointProtectionProfile);
 
+type SavingThrowAdvantageAndMaximizedHealingRegistration =
+  RegisteredProfileDeclaration<
+    typeof savingThrowAdvantageAndMaximizedHealingProfile
+  >;
+const savingThrowAdvantageAndMaximizedHealingRegistration: SavingThrowAdvantageAndMaximizedHealingRegistration =
+  registeredSpellProcedureDeclaration<
+    typeof savingThrowAdvantageAndMaximizedHealingProfile
+  >(savingThrowAdvantageAndMaximizedHealingProfile);
+
 type ChosenDamageResistanceRegistration = RegisteredProfileDeclaration<
   typeof chosenDamageResistanceProfile
 >;
 const chosenDamageResistanceRegistration: ChosenDamageResistanceRegistration =
   registeredSpellProcedureDeclaration<typeof chosenDamageResistanceProfile>(
     chosenDamageResistanceProfile,
+  );
+
+type MeleeHitRetaliatoryDamageRegistration = RegisteredProfileDeclaration<
+  typeof meleeHitRetaliatoryDamageProfile
+>;
+const meleeHitRetaliatoryDamageRegistration: MeleeHitRetaliatoryDamageRegistration =
+  registeredSpellProcedureDeclaration<typeof meleeHitRetaliatoryDamageProfile>(
+    meleeHitRetaliatoryDamageProfile,
   );
 
 type SpellEmanationAuraRegistration = RegisteredProfileDeclaration<
@@ -975,7 +994,10 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   conditionRemovalProtection: conditionRemovalProtectionRegistration,
   spellDamageZeroHitPointProtection:
     spellDamageZeroHitPointProtectionRegistration,
+  savingThrowAdvantageAndMaximizedHealing:
+    savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,
+  meleeHitRetaliatoryDamage: meleeHitRetaliatoryDamageRegistration,
   spellEmanationAura: spellEmanationAuraRegistration,
   compositeTargetBuffWithAftermath:
     compositeTargetBuffWithAftermathRegistration,

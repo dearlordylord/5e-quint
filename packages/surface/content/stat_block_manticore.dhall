@@ -11,27 +11,9 @@ in  { challengeRating = 3
         { str = 17, dex = 16, con = 17, int = 7, wis = 12, cha = 8 }
       , ac.value = { kind = "literal", value = 14 }
       , actions =
-        [ T.textOnly
-            { procedureOrdinal = 1
-            , name = "Multiattack"
-            , description =
-                "The manticore makes three attacks, using Rend or Tail Spike in any combination."
-            , reason = "unsupported_action_shape"
-            }
-        , T.textOnly
-            { procedureOrdinal = 2
-            , name = "Rend"
-            , description =
-                "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Slashing damage."
-            , reason = "unsupported_action_shape"
-            }
-        , T.textOnly
-            { procedureOrdinal = 3
-            , name = "Tail Spike"
-            , description =
-                "Ranged Attack Roll: +5, range 100/200 ft. Hit: 7 (1d8 + 3) Piercing damage."
-            , reason = "unsupported_action_shape"
-            }
+        [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +3 } }, rest = [] : List T.DispatchChoice } } }
+        , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Rend", attackAbility = "str", attackBonus = +5, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 1, dieSize = 8, flat = Some +3, static = 7 }, rest = [] : List T.Effect } } }
+        , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Tail Spike", attackAbility = "dex", attackBonus = +5, rangeFeet = { normal = 100, long = 200 }, ammunition = None Text, onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 8, flat = Some +3, static = 7 }, rest = [] : List T.Effect } } }
         ]
       , alignment = { order = "lawful", morality = "evil" }
       , communication =
