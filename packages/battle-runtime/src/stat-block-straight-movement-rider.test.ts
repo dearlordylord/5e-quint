@@ -247,7 +247,7 @@ describe("battle runtime: Stat Block riders after a straight move", () => {
     ).toMatchObject({ damage: 0, prone: false });
   });
 
-  test("a target over the size limit takes neither the extra damage nor Prone", () => {
+  test("the size limit decides the rider: a Large target escapes the Boar's Gore but not the Elk's Ram", () => {
     const facts = [movedStraight(20)];
 
     expect(

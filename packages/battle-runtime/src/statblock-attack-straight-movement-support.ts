@@ -7,9 +7,9 @@ import { movementFeet } from "@dnd/shared/types";
 import type {
   CreatureAttackRollMechanics,
   DamageType,
-  DiceExpr,
 } from "@dnd/surface/surface/types";
 import type {
+  FixedStatBlockDamageAmount,
   StatBlockAttackStraightMovementRider,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
@@ -19,13 +19,7 @@ type CreatureAttackHitEffects = Pick<CreatureAttackRollMechanics, "onHit">;
 
 type StraightMovementExtraDamage = {
   readonly damageType: DamageType;
-  readonly amount:
-    | {
-        readonly kind: "fixed";
-        readonly expr: DiceExpr;
-        readonly static?: number;
-      }
-    | { readonly kind: "fixed"; readonly static: number };
+  readonly amount: FixedStatBlockDamageAmount;
 };
 
 /** A straight-movement rider effect the battle applies. */

@@ -151,20 +151,20 @@ type LiteralStatBlockValue = Extract<
   { readonly kind: "literal" }
 >;
 
+/** A printed damage amount: dice, usually with their average, or a number. */
+export type FixedStatBlockDamageAmount =
+  | {
+      readonly kind: "fixed";
+      readonly expr: DiceExpr;
+      readonly static?: number;
+    }
+  | { readonly kind: "fixed"; readonly static: number };
+
 type SupportedStatBlockBaseDamageEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "damage" }
 > & {
-  readonly amount:
-    | {
-        readonly kind: "fixed";
-        readonly expr: DiceExpr;
-        readonly static?: number;
-      }
-    | {
-        readonly kind: "fixed";
-        readonly static: number;
-      };
+  readonly amount: FixedStatBlockDamageAmount;
   readonly damageType: DamageType;
 };
 
@@ -173,16 +173,7 @@ type SupportedStatBlockAdvantageBonusDamageEffect = Extract<
   { readonly kind: "conditional_bonus_damage" }
 > & {
   readonly when: { readonly kind: "attack_roll_had_advantage" };
-  readonly amount:
-    | {
-        readonly kind: "fixed";
-        readonly expr: DiceExpr;
-        readonly static?: number;
-      }
-    | {
-        readonly kind: "fixed";
-        readonly static: number;
-      };
+  readonly amount: FixedStatBlockDamageAmount;
   readonly damageType: DamageType;
 };
 

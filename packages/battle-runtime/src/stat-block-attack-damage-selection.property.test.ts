@@ -253,6 +253,32 @@ describe("Stat Block per-component damage selection properties", () => {
     ).toEqual(Result.fail({ kind: "nonCanonicalStatBlockAttackDamageRoles" }));
   });
 
+  it.each([
+    ["advantageBonus", statBlockStraightMovementBonusDamageComponentRef],
+    ["straightMovementBonus", statBlockAdvantageBonusDamageComponentRef],
+  ] as const)("rejects a %s that names the other bonus role", (role, ref) => {
+    expect(
+      parseSelectedStatBlockAttackDamage({
+        baseComponents: [
+          {
+            kind: "fixed",
+            componentRef: statBlockBaseDamageComponentRef(
+              statBlockBaseDamageComponentOrdinal(PositiveInteger(1)),
+            ),
+            amount: 3,
+            damageType: "slashing",
+          },
+        ],
+        [role]: {
+          kind: "fixed",
+          componentRef: ref,
+          amount: 2,
+          damageType: "slashing",
+        },
+      }),
+    ).toEqual(Result.fail({ kind: "nonCanonicalStatBlockAttackDamageRoles" }));
+  });
+
   it("omits a projected damage component with no admitted notation", () => {
     expect(
       selectedStatBlockAttackDamageOptions({

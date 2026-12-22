@@ -10,6 +10,7 @@ import type {
 } from "@dnd/surface/surface/types";
 import { Brand, Result, Match } from "effect";
 import type {
+  FixedStatBlockDamageAmount,
   SelectedStatBlockAttackDamage,
   SelectedStatBlockAttackDamageComponent,
   SelectedStatBlockAttackDamageComponents,
@@ -150,12 +151,7 @@ function supportedStatBlockStraightMovementBonusDamage(
   return extraDamage === undefined
     ? undefined
     : withStatBlockDamageComponentRef(
-        "expr" in extraDamage.amount
-          ? statBlockDamageComponent(extraDamage.amount, extraDamage.damageType)
-          : {
-              static: extraDamage.amount.static,
-              damageType: extraDamage.damageType,
-            },
+        statBlockDamageComponent(extraDamage.amount, extraDamage.damageType),
         statBlockStraightMovementBonusDamageComponentRef,
       );
 }
@@ -268,10 +264,6 @@ function supportedStatBlockBaseDamageEffect(
   ) {
     return null;
   }
-
-  if (!("expr" in effect.amount)) {
-    return { static: effect.amount.static, damageType: effect.damageType };
-  }
   return statBlockDamageComponent(effect.amount, effect.damageType);
 }
 
@@ -286,21 +278,14 @@ function supportedStatBlockAdvantageBonusDamageEffect(
   ) {
     return null;
   }
-
-  if (!("expr" in effect.amount)) {
-    return { static: effect.amount.static, damageType: effect.damageType };
-  }
   return statBlockDamageComponent(effect.amount, effect.damageType);
 }
 
 function statBlockDamageComponent(
-  amount: {
-    readonly kind: "fixed";
-    readonly expr: DiceExpr;
-    readonly static?: number;
-  },
+  amount: FixedStatBlockDamageAmount,
   damageType: StatBlockAttackDamageComponent["damageType"],
 ): UnreferencedStatBlockAttackDamageComponent {
+  if (!("expr" in amount)) return { static: amount.static, damageType };
   const staticDamage = printedStatBlockDamageAmount(amount);
   return {
     expr: amount.expr,
@@ -502,18 +487,34 @@ function selectedStatBlockDamageComponent(
 export function selectedStatBlockAttackDamageHasCanonicalComponentRefs(
   damage: SelectedStatBlockAttackDamageComponents,
 ): boolean {
+  const { advantageBonus, straightMovementBonus } = damage;
   const [firstBaseComponent, ...remainingBaseComponents] =
     damage.baseComponents;
-  return statBlockAttackDamageComponentRefsMatchSelectionRoles([
-    firstBaseComponent.componentRef,
-    ...remainingBaseComponents.map(({ componentRef }) => componentRef),
-    ...(damage.advantageBonus === undefined
-      ? []
-      : [damage.advantageBonus.componentRef]),
-    ...(damage.straightMovementBonus === undefined
-      ? []
-      : [damage.straightMovementBonus.componentRef]),
-  ]);
+  return (
+    bonusFillsItsOwnRole(
+      advantageBonus,
+      statBlockAdvantageBonusDamageComponentRef,
+    ) &&
+    bonusFillsItsOwnRole(
+      straightMovementBonus,
+      statBlockStraightMovementBonusDamageComponentRef,
+    ) &&
+    statBlockAttackDamageComponentRefsMatchSelectionRoles([
+      firstBaseComponent.componentRef,
+      ...remainingBaseComponents.map(({ componentRef }) => componentRef),
+      ...(advantageBonus === undefined ? [] : [advantageBonus.componentRef]),
+      ...(straightMovementBonus === undefined
+        ? []
+        : [straightMovementBonus.componentRef]),
+    ])
+  );
+}
+
+function bonusFillsItsOwnRole(
+  bonus: SelectedStatBlockAttackDamageComponent | undefined,
+  { kind }: StatBlockAttackDamageComponentRef,
+): boolean {
+  return bonus === undefined || bonus.componentRef.kind === kind;
 }
 
 function withStatBlockDamageComponentRef<
