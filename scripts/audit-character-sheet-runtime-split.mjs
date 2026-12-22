@@ -13,6 +13,9 @@ const indexFile = path.join(repoRoot, indexPath);
 const baseRef = process.argv[2] ?? null;
 
 const EXPECTED_EXPORTS = [
+  "CharacterSheetAttunementFocus",
+  "characterSheetWithoutAttunementsIfDead",
+  "endCharacterSheetAttunement",
   "applyCharacterSheetOwnedItemDawnRecharge",
   "discoverCharacterSheetOwnedItemDawnRecharge",
   "CharacterSheetOwnedItemDawnRechargeHole",
@@ -328,6 +331,21 @@ const EXPECTED_MOVED_FUNCTIONS = [
   },
 ];
 const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
+  {
+    name: "CharacterSheetAttunementFocus",
+    reason:
+      "Callers name the one magic item a Short Rest is focused on, to attune to it or end its Attunement.",
+  },
+  {
+    name: "characterSheetWithoutAttunementsIfDead",
+    reason:
+      "Sheet owns that death ends every Attunement; battle settlement reuses it for a character the battle killed.",
+  },
+  {
+    name: "endCharacterSheetAttunement",
+    reason:
+      "The table reports an Attunement that ended outside a rest, and the Sheet drops it.",
+  },
   {
     name: "applyCharacterSheetOwnedItemDawnRecharge",
     reason:
