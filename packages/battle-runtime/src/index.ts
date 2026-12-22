@@ -702,7 +702,6 @@ export type {
 
 export type {
   BattleAmmunitionKind,
-  BattleAmmunitionStock,
   BattleD20TestDieMinimumDecision,
   BattleD20TestDieMinimumOption,
 } from "./battle-state-execution.ts";

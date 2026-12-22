@@ -24,7 +24,7 @@ module statBlockAttackResolutionExamples {
     hitRider: StatBlockHitRider
   ): StatBlockAttackResolutionFacts = {
     attackRoll: attackRoll,
-    targetCriticalFacts: { unconscious: false, distanceFeet: 5 },
+    targetCriticalFacts: { paralyzed: false, unconscious: false, distanceFeet: 5 },
     attackRollMode: attackRollMode,
     firstBaseDamageComponent: firstBaseDamageComponent,
     remainingBaseDamageComponents: remainingBaseDamageComponents,
@@ -50,7 +50,7 @@ module statBlockAttackResolutionExamples {
       List(),
       NoStatBlockAdvantageBonusDamage,
       NoStatBlockHitRider
-    ).with("targetCriticalFacts", { unconscious: true, distanceFeet: 5 })
+    ).with("targetCriticalFacts", { paralyzed: false, unconscious: true, distanceFeet: 5 })
     val result = resolveStatBlockAttack(facts)
     all {
       assert(result.impact.factsLegal),
