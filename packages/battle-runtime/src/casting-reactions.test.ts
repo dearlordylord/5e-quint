@@ -132,22 +132,23 @@ function answerTo(
   attackerId: CombatantId,
   damageDice: number,
 ): BattleFill {
-  switch (hole.kind) {
-    case "targetChoice":
-      return spellTargetFill(hole, "", attackerId, defenderId);
-    case "attackRoll":
-      return attackRollFill(hole, { total: 16, naturalD20: 10 });
-    case "savingThrowOutcome":
-      return savingThrowOutcomeFill(hole, [
-        { targetId: defenderId, succeeded: false },
-      ]);
-    case "rolledDice":
-      return damageRollFillWithGroups(hole, [
-        Array.from({ length: damageDice }, () => DIE),
-      ]);
-    default:
-      throw new Error(`Unexpected question: ${hole.kind}.`);
+  if (hole.kind === "targetChoice") {
+    return spellTargetFill(hole, "", attackerId, defenderId);
   }
+  if (hole.kind === "attackRoll") {
+    return attackRollFill(hole, { total: 16, naturalD20: 10 });
+  }
+  if (hole.kind === "savingThrowOutcome") {
+    return savingThrowOutcomeFill(hole, [
+      { targetId: defenderId, succeeded: false },
+    ]);
+  }
+  if (hole.kind === "rolledDice") {
+    return damageRollFillWithGroups(hole, [
+      Array.from({ length: damageDice }, () => DIE),
+    ]);
+  }
+  throw new Error(`Unexpected question: ${hole.kind}.`);
 }
 
 type Window = Extract<BattleHole, { readonly kind: "interruptDecision" }>;
@@ -190,43 +191,45 @@ function castSpell(input: {
         : [],
     },
   });
+  const operationFor = ({
+    session: asked,
+    envelope: { frontier },
+  }: Extract<
+    BattleRuntimeTransactionResult,
+    { readonly tag: "needsHoles" }
+  >["resolution"]): BattleRuntimeTransactionOperation => {
+    if (frontier.kind === "interruptDecision") {
+      const window = frontier.decisionHole;
+      windows.push(window.trigger);
+      return {
+        kind: "interruptDecision",
+        fill: interruptDecisionFill(window, decide(window, asked.state)),
+      };
+    }
+    const asker = frontier.replaySubject;
+    return {
+      kind: "ordinarySubject",
+      subject: asker,
+      fills: [
+        asker.tag === "runtimeCommand"
+          ? answerTo(frontier.holes[0], releaserId, 1)
+          : answerTo(
+              frontier.holes[0],
+              casterId,
+              input.spell === "scorching_ray" ? 2 : 1,
+            ),
+      ],
+    };
+  };
   for (
     let asked = 0;
     latest.tag === "needsHoles" && asked < QUESTION_LIMIT;
     asked++
   ) {
-    const { frontier } = latest.resolution.envelope;
-    let operation: BattleRuntimeTransactionOperation;
-    if (frontier.kind === "interruptDecision") {
-      const window = frontier.decisionHole;
-      windows.push(window.trigger);
-      operation = {
-        kind: "interruptDecision",
-        fill: interruptDecisionFill(
-          window,
-          decide(window, latest.resolution.session.state),
-        ),
-      };
-    } else {
-      const asker = frontier.replaySubject;
-      operation = {
-        kind: "ordinarySubject",
-        subject: asker,
-        fills: [
-          asker.tag === "runtimeCommand"
-            ? answerTo(frontier.holes[0], releaserId, 1)
-            : answerTo(
-                frontier.holes[0],
-                casterId,
-                input.spell === "scorching_ray" ? 2 : 1,
-              ),
-        ],
-      };
-    }
     latest = settleBattleRuntimeTransaction({
       session: latest.resolution.session,
       transaction: latest.transaction,
-      operation,
+      operation: operationFor(latest.resolution),
     });
   }
   const hitPoints = (state: BattleState) =>
