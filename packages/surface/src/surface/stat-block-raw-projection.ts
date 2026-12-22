@@ -81,6 +81,7 @@ import type {
   StatBlockCommunication,
   StatBlockProcedureEntry,
 } from "./stat-block-types.ts";
+import { multiattackDispatchProcedureOrdinals } from "./stat-block-types.ts";
 
 /**
  * Identity-free projector for comparing parser-bounded local SRD spans with
@@ -576,10 +577,19 @@ const ProcedureProjectionSchema = Schema.Union([
     ...ProcedureBaseFields,
     kind: Schema.Literal("multiattack"),
     dispatches: nonEmpty(
-      Schema.Struct({
-        procedureName: NonEmptyStringSchema,
-        count: PositiveIntegerSchema,
-      }),
+      Schema.Union([
+        Schema.Struct({
+          procedureName: NonEmptyStringSchema,
+          count: PositiveIntegerSchema,
+        }),
+        Schema.Struct({
+          procedureNames: Schema.TupleWithRest(
+            Schema.Tuple([NonEmptyStringSchema, NonEmptyStringSchema]),
+            [NonEmptyStringSchema],
+          ),
+          count: PositiveIntegerSchema,
+        }),
+      ]),
     ),
   }),
   Schema.Struct({
@@ -3920,6 +3930,91 @@ const parseSingleMultiattack = (
   };
 };
 
+type MultiattackDispatchProjection = Extract<
+  ProcedureProjection,
+  { readonly kind: "multiattack" }
+>["dispatches"][number];
+
+/**
+ * Procedure names of one "X or Y" / "X, Y, or Z" / "X and Y" list, sorted so
+ * the RAW order and the authored ordinal order project identically.
+ */
+const multiattackChoiceNames = (
+  list: string,
+): readonly [string, string, ...string[]] | undefined => {
+  const names = list
+    .split(/, (?:or |and )?| or | and /)
+    .map((name) => name.trim())
+    .filter((name) => name.length > 0)
+    .sort();
+  const [first, second, ...rest] = names;
+  return first === undefined || second === undefined
+    ? undefined
+    : [first, second, ...rest];
+};
+
+/** The number words and names of a choice Multiattack's sentence. */
+type ChoiceMultiattackWords = {
+  readonly fixedCount?: string | undefined;
+  readonly fixedName?: string | undefined;
+  readonly choiceCount: string;
+  readonly choiceList: string;
+};
+
+const choiceMultiattackWords = (
+  description: string,
+): ChoiceMultiattackWords | undefined => {
+  const [, fixedCount, fixedName, choiceCount, choiceList] =
+    description.match(
+      /^The .+? makes (?:(one|two|three|four) ([^,]+?) attacks? and )?(one|two|three|four) (?:other )?attacks, using (.+) in any combination\.$/,
+    ) ?? [];
+  if (choiceCount !== undefined && choiceList !== undefined) {
+    return { fixedCount, fixedName, choiceCount, choiceList };
+  }
+  const [, eitherCount, eitherList] =
+    description.match(
+      /^The .+? makes (one|two|three|four) ([^,]+? or [^,]+?) attacks\.$/,
+    ) ?? [];
+  return eitherCount === undefined || eitherList === undefined
+    ? undefined
+    : { choiceCount: eitherCount, choiceList: eitherList };
+};
+
+/** Projects "makes N X or Y attacks" and "makes N attacks, using X or Y in any combination". */
+const parseChoiceMultiattack = (
+  issueContext: ProjectionIssueContext,
+  entry: RawEntry,
+  section: ProcedureSection,
+): ProcedureProjection | undefined => {
+  const words = choiceMultiattackWords(entry.description);
+  if (words === undefined) return undefined;
+  const choiceCount = numberWordValue(words.choiceCount);
+  const choiceNames = multiattackChoiceNames(words.choiceList);
+  if (choiceCount === undefined || choiceNames === undefined) return undefined;
+  const choice: MultiattackDispatchProjection = {
+    procedureNames: choiceNames,
+    count: choiceCount,
+  };
+  const fixedCount = numberWordValue(words.fixedCount);
+  return {
+    section,
+    name: normalizedProcedureName(entry.name),
+    kind: "multiattack",
+    dispatches:
+      fixedCount === undefined || words.fixedName === undefined
+        ? [choice]
+        : [{ procedureName: words.fixedName, count: fixedCount }, choice],
+    resourceLimits: parseRawResourceLimits(issueContext, entry.name),
+  };
+};
+
+const multiattackDispatchProcedureNames = (
+  dispatch: MultiattackDispatchProjection,
+): readonly string[] =>
+  "procedureNames" in dispatch
+    ? dispatch.procedureNames
+    : [dispatch.procedureName];
+
 const parseSimpleMultiattack = (
   issueContext: ProjectionIssueContext,
   entry: RawEntry,
@@ -3927,6 +4022,8 @@ const parseSimpleMultiattack = (
   const section = procedureSection(entry.section);
   /* v8 ignore next -- @preserve -- parseRawProcedure establishes a procedure section before calling this parser */
   if (section === undefined) return undefined;
+  const choice = parseChoiceMultiattack(issueContext, entry, section);
+  if (choice !== undefined) return choice;
   if (entry.description.includes(",")) return undefined;
   const pair = entry.description.match(
     /^The .+ makes (one|two|three) (.+?) attacks? and (one|two|three) (.+?) attacks?\.$/,
@@ -4730,7 +4827,9 @@ const projectRawStatBlockUnsafe = (
         Match.when({ kind: "multiattack" }, (multiattack) => {
           if (
             multiattack.dispatches.every((dispatch) =>
-              structurallyPresentNames.has(dispatch.procedureName),
+              multiattackDispatchProcedureNames(dispatch).every((name) =>
+                structurallyPresentNames.has(name),
+              ),
             )
           ) {
             return multiattack;
@@ -5263,24 +5362,34 @@ const projectExecutableProcedure = (
       kind: "multiattack" as const,
       dispatches: nonEmptyValues(
         issueContext,
-        multiattack.dispatches.map((dispatch) => {
-          const procedureName = namesByOrdinal.get(dispatch.procedureOrdinal);
-          if (procedureName === undefined) {
-            return unresolvedReference(
-              issueContext,
-              `procedures.${multiattack.name}.dispatches`,
-              `procedure ordinal ${dispatch.procedureOrdinal}`,
-              {
-                procedureName: normalizedProcedureName(multiattack.name),
-                count: 1,
-              },
+        multiattack.dispatches.map(
+          (dispatch): MultiattackDispatchProjection => {
+            const ordinals = multiattackDispatchProcedureOrdinals(dispatch);
+            const names = ordinals.flatMap((procedureOrdinal) => {
+              const name = namesByOrdinal.get(procedureOrdinal);
+              return name === undefined ? [] : [normalizedProcedureName(name)];
+            });
+            const [first, second, ...rest] = names.sort();
+            const unresolvedOrdinals = ordinals.filter(
+              (procedureOrdinal) => !namesByOrdinal.has(procedureOrdinal),
             );
-          }
-          return {
-            procedureName: normalizedProcedureName(procedureName),
-            count: literalValue(dispatch.count),
-          };
-        }),
+            if (unresolvedOrdinals.length > 0 || first === undefined) {
+              return unresolvedReference(
+                issueContext,
+                `procedures.${multiattack.name}.dispatches`,
+                `procedure ordinal ${unresolvedOrdinals.join(", ")}`,
+                {
+                  procedureName: normalizedProcedureName(multiattack.name),
+                  count: 1,
+                },
+              );
+            }
+            const count = literalValue(dispatch.count);
+            return second === undefined
+              ? { procedureName: first, count }
+              : { procedureNames: [first, second, ...rest], count };
+          },
+        ),
         `procedures.${multiattack.name}.dispatches`,
         {
           procedureName: normalizedProcedureName(multiattack.name),

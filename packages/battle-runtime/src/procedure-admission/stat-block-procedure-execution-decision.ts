@@ -21,6 +21,7 @@ import type {
   StatBlockSpellReference,
   StandaloneStatBlock,
 } from "@dnd/surface/surface/stat-block-types";
+import { multiattackDispatchProcedureOrdinals } from "@dnd/surface/surface/stat-block-types";
 
 import { supportedStatBlockTraitAttackRollModes } from "../statblock-action-execution-support.ts";
 import { statBlockAttackMechanicsSupport } from "../statblock-attack-execution-mechanics.ts";
@@ -312,9 +313,11 @@ function multiattackExecutionFailedFacts(
   const failedFacts: StatBlockProcedureExecutionFailedFact[] = [];
   if (section !== "actions") failedFacts.push("unsupportedSection");
   if (
-    !procedure.dispatches.every(({ procedureOrdinal }) =>
-      supportedActionAttackOrdinals.has(procedureOrdinal),
-    )
+    !procedure.dispatches
+      .flatMap(multiattackDispatchProcedureOrdinals)
+      .every((procedureOrdinal) =>
+        supportedActionAttackOrdinals.has(procedureOrdinal),
+      )
   ) {
     failedFacts.push("unresolvedMultiattackDispatch");
   }
@@ -384,9 +387,11 @@ function runtimeMultiattackBinding(
   BattleStatBlockUnsupportedProcedureBinding
 > {
   if (
-    !procedure.dispatches.every(({ procedureOrdinal }) =>
-      supportedActionAttackOrdinals.has(procedureOrdinal),
-    )
+    !procedure.dispatches
+      .flatMap(multiattackDispatchProcedureOrdinals)
+      .every((procedureOrdinal) =>
+        supportedActionAttackOrdinals.has(procedureOrdinal),
+      )
   ) {
     return Result.fail(
       procedureBindingIssue("actions", entry.procedureOrdinal),
@@ -430,7 +435,7 @@ function runtimeMultiattackDispatch(
     return Result.fail("invalidCount");
   }
   return Result.succeed({
-    procedureOrdinal: dispatch.procedureOrdinal,
+    procedureOrdinals: multiattackDispatchProcedureOrdinals(dispatch),
     count: count.success.value,
   });
 }
