@@ -19,6 +19,8 @@ import type {
   StatBlockSpellReference,
   StatBlockTextOnlyReason,
 } from "@dnd/surface/surface/stat-block-types";
+import { multiattackDispatchProcedureOrdinals } from "@dnd/surface/surface/stat-block-types";
+import type { AuthoredMultiattackDispatch } from "@dnd/surface/surface/stat-block-types";
 import {
   parseSourceSection,
   sourceSectionMatchesAnchor,
@@ -985,27 +987,30 @@ function addMultiattackProcedureReferences(
   add: AddOccurrence,
   section: StatBlockActionProjectionSection,
   procedureOrdinal: StatBlockProcedureOrdinal,
-  dispatches: ReadonlyNonEmptyArray<{
-    readonly procedureOrdinal: StatBlockProcedureOrdinal;
-    readonly count: unknown;
-  }>,
+  dispatches: ReadonlyNonEmptyArray<AuthoredMultiattackDispatch>,
   decisions: ReadonlyMap<
     StatBlockProcedureOrdinal,
     AuthoredStatBlockProcedureExecutionDecision
   >,
 ): void {
   for (const dispatch of dispatches) {
-    add(
-      "procedureReference",
-      {
-        kind: "procedureReference",
-        section,
-        procedureOrdinal,
-        referencedProcedureOrdinal: dispatch.procedureOrdinal,
-      },
+    for (const referencedProcedureOrdinal of multiattackDispatchProcedureOrdinals(
       dispatch,
-      procedureReferenceDisposition(decisions.get(dispatch.procedureOrdinal)),
-    );
+    )) {
+      add(
+        "procedureReference",
+        {
+          kind: "procedureReference",
+          section,
+          procedureOrdinal,
+          referencedProcedureOrdinal,
+        },
+        dispatch,
+        procedureReferenceDisposition(
+          decisions.get(referencedProcedureOrdinal),
+        ),
+      );
+    }
   }
 }
 

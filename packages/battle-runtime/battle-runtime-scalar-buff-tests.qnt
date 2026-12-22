@@ -13,6 +13,22 @@ module battleRuntimeScalarBuffTests {
   import battleRuntimeConcentration.* from "./battle-runtime-concentration"
   import battleRuntimeTurnAdvancement.* from "./battle-runtime-turn-advancement"
 
+  pure def damageAfterStoneskinResistance(
+    damage: int,
+    damageType: DamageType,
+    effects: Set[ActiveEffect],
+  ): int =
+    damageAfterAdjustments(
+      damage,
+      damageType,
+      if (effects.exists(effect => match effect {
+        | StoneskinDamageResistance(data) => data.damageType == damageType
+        | _ => false
+      })) Set(damageType) else Set(),
+      Set(),
+      Set(),
+    )
+
   run test_false_life_uses_the_recipients_temporary_hit_point_choice = {
     val higherPool = { ...initialState, fighter: { ...initialState.fighter, tempHp: 20 } }
     val lowerPool = { ...initialState, fighter: { ...initialState.fighter, tempHp: 3 } }

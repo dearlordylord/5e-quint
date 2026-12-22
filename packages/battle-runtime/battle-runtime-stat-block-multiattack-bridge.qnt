@@ -4,13 +4,18 @@
 module battleRuntimeStatBlockMultiattackBridge {
   import statBlockMultiattack.* from "../shared-algebras/proofs/rule-core/stat-block-multiattack"
 
+  // The legacy battle slice lists fixed dispatches only: one occurrence per
+  // procedure ref.
   pure def battleRuntimeStatBlockMultiattackDispatchCountAfterActivation(
     dispatchProcedureRefs: List[StatBlockProcedureRef]
   ): int =
-    statBlockMultiattackPendingProcedureRefs(
+    statBlockMultiattackPendingOccurrences(
       activateStatBlockMultiattack(
         initialStatBlockMultiattackState,
-        { dispatchProcedureRefs: dispatchProcedureRefs },
+        {
+          dispatchOccurrences:
+            fixedStatBlockMultiattackOccurrences(dispatchProcedureRefs),
+        },
         AllListedDispatches,
       )
     ).length()
