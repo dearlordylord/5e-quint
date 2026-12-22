@@ -3,6 +3,7 @@ import type {
   StatBlockProcedureEntry,
   StatBlockRecord,
 } from "../surface/stat-block-types.ts";
+import { multiattackDispatchProcedureOrdinals } from "../surface/stat-block-types.ts";
 import { Match } from "effect";
 import type { Result } from "effect";
 import {
@@ -171,7 +172,7 @@ function traceStandaloneProcedures(
           detail: `dispatches: ${multiattack.dispatches
             .map(
               (dispatch) =>
-                `${describeStatBlockValue(dispatch.count)}× ordinal ${dispatch.procedureOrdinal}`,
+                `${describeStatBlockValue(dispatch.count)}× ordinal ${multiattackDispatchProcedureOrdinals(dispatch).join(" or ")}`,
             )
             .join(" + ")}`,
         }),

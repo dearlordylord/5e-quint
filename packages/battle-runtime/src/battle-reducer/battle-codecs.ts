@@ -7566,6 +7566,16 @@ export const RuntimeActionResourceSchema = Schema.Union([
         attackProcedureRef: BattleStatBlockProcedureExecutionRef,
       }),
       Schema.Struct({
+        kind: Schema.Literal("listedChoice"),
+        attackProcedureRefs: Schema.TupleWithRest(
+          Schema.Tuple([
+            BattleStatBlockProcedureExecutionRef,
+            BattleStatBlockProcedureExecutionRef,
+          ]),
+          [BattleStatBlockProcedureExecutionRef],
+        ),
+      }),
+      Schema.Struct({
         kind: Schema.Literal("oneListedChoice"),
         attackProcedureRefs: Schema.NonEmptyArray(
           BattleStatBlockProcedureExecutionRef,
@@ -7913,8 +7923,8 @@ const StatBlockMultiattackProcedureSchema = Schema.Struct({
   kind: Schema.Literal("multiattack"),
   section: Schema.Literal("actions"),
   procedureOrdinal: StatBlockProcedureOrdinalSchema,
-  dispatchProcedureRefs: Schema.NonEmptyArray(
-    BattleStatBlockProcedureExecutionRef,
+  dispatchOccurrences: Schema.NonEmptyArray(
+    Schema.NonEmptyArray(BattleStatBlockProcedureExecutionRef),
   ),
 });
 
@@ -8297,15 +8307,42 @@ function multiattackBindingDispatchIsValid(
   limitedUseActionAttackRefs: ReadonlySet<BattleStatBlockProcedureExecutionRef>,
 ): boolean {
   if (binding.procedure.kind !== "multiattack") return true;
-  const dispatchRefs = binding.procedure.dispatchProcedureRefs;
+  const occurrences = binding.procedure.dispatchOccurrences;
+  const dispatchRefs = occurrences.flat();
   return (
     dispatchRefs.length > 0 &&
     dispatchRefs.every((ref) => actionAttackRefs.has(ref)) &&
+    multiattackOccurrencesAreEqualOrDisjoint(occurrences) &&
     multiattackDispatchesRespectLimitedUse(
-      dispatchRefs,
+      occurrences.flatMap((occurrence) =>
+        occurrence.length === 1 ? occurrence : [],
+      ),
       limitedUseActionAttackRefs,
     )
   );
+}
+
+/**
+ * A procedure listed by two Multiattack occurrences is listed by equal
+ * occurrences, so any occurrence that lists an attack can pay for it.
+ */
+function multiattackOccurrencesAreEqualOrDisjoint(
+  occurrences: readonly (readonly BattleStatBlockProcedureExecutionRef[])[],
+): boolean {
+  const occurrenceKeyByRef = new Map<
+    BattleStatBlockProcedureExecutionRef,
+    string
+  >();
+  for (const occurrence of occurrences) {
+    const key = JSON.stringify(occurrence);
+    if (new Set(occurrence).size !== occurrence.length) return false;
+    for (const procedureRef of occurrence) {
+      const seenKey = occurrenceKeyByRef.get(procedureRef);
+      if (seenKey !== undefined && seenKey !== key) return false;
+      occurrenceKeyByRef.set(procedureRef, key);
+    }
+  }
+  return true;
 }
 
 function bonusActionOptionBindingIsNonempty(
@@ -8365,6 +8402,10 @@ function resourcePoolUsageBoundsAreValid(
   );
 }
 
+/**
+ * A limited-use attack is listed by at most one fixed Multiattack occurrence.
+ * A choice may offer it again, since each choice can take another attack.
+ */
 function multiattackDispatchesRespectLimitedUse(
   dispatchProcedureRefs: readonly BattleStatBlockProcedureExecutionRef[],
   limitedUseActionAttackRefs: ReadonlySet<BattleStatBlockProcedureExecutionRef>,

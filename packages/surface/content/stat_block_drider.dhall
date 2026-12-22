@@ -8,7 +8,7 @@ in  { challengeRating = 6
         { abilityScores = { str = 16, dex = 19, con = 18, int = 13, wis = 16, cha = 12 }
         , ac = { value = { kind = "literal", value = 19 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The drider makes three attacks, using Foreleg or Poison Burst in any combination.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +3 } }, rest = [] : List T.DispatchChoice } } }
             , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Foreleg", attackAbility = "dex", attackBonus = +7, reachFeet = 10, onHit = { first = T.damage { damageType = "piercing", dice = 2, dieSize = 8, flat = (Some +4), static = 13 }, rest = [] : List T.Effect } } }
             , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Poison Burst", attackAbility = "wis", attackBonus = +6, rangeFeet = { normal = 120, long = 120 }, ammunition = (None Text), onHit = { first = T.damage { damageType = "poison", dice = 3, dieSize = 6, flat = (Some +3), static = 13 }, rest = [] : List T.Effect } } }
             ]

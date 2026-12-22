@@ -260,7 +260,7 @@ import {
 } from "./metamagic.ts";
 import { metamagicOptionsPerSpell } from "./ongoing-feature-augment.ts";
 import {
-  spellAttackDamageRollAbilityModifierOptions,
+  castOrRepeatedSpellAttackDamageRollAbilityModifierOptions,
   spellAttackDamageRollOptionsResolution,
 } from "./spell-attack-damage-roll-options.ts";
 import {
@@ -1936,7 +1936,11 @@ function spellDamageHoleWithEmpoweredOption(
 ): ReturnType<typeof spellDamageHole> {
   const actor = state.combatants.get(attackerId);
   const modifiers = withSpellAttackRiderDamageRollAbilityModifierOptions(
-    spellAttackDamageRollAbilityModifierOptions(actor, invocation),
+    castOrRepeatedSpellAttackDamageRollAbilityModifierOptions(
+      state,
+      attackerId,
+      invocation,
+    ),
     spellAttackRiderDamageRollAbilityModifierOptions(
       state,
       spellOwnDamageGroupCount(invocation),
@@ -3476,8 +3480,11 @@ function resolveSpellActInternal(
       castApplications: metamagicApplicationsForDamageAndSpend ?? [],
       castApplicationsAlreadyPaid: siphoningInitialCast,
     }),
-    caster: spellDamageCaster,
-    invocation: damageInvocation,
+    offered: castOrRepeatedSpellAttackDamageRollAbilityModifierOptions(
+      spellDamageBaseState,
+      subject.actorId,
+      damageInvocation,
+    ),
     damageRoll,
     riderOptions: spellAttackRiderDamageRollAbilityModifierOptions(
       spellDamageBaseState,

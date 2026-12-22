@@ -199,7 +199,7 @@ describe("Stat Block execution admission branch coverage", () => {
         source,
         dispatches({
           ...firstDispatch,
-          procedureOrdinal: authoredProcedureOrdinal(999),
+          procedureOrdinals: [authoredProcedureOrdinal(999)],
         }),
       ),
       "unknown-first-multiattack-ordinal",
@@ -223,7 +223,7 @@ describe("Stat Block execution admission branch coverage", () => {
         source,
         dispatches(firstDispatch, {
           ...secondDispatch,
-          procedureOrdinal: authoredProcedureOrdinal(999),
+          procedureOrdinals: [authoredProcedureOrdinal(999)],
         }),
       ),
       "unknown-later-multiattack-ordinal",

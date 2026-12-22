@@ -10,6 +10,7 @@ import { statBlockId } from "@dnd/shared/game-facts";
 import { srdStatBlockCollection } from "./stat-block-catalog.ts";
 import { projectAuthoredStatBlocks } from "./stat-block-raw-projection.test-support.ts";
 import { SrdStatBlockRecordSchema } from "./schema.ts";
+import { multiattackDispatchProcedureOrdinals } from "./stat-block-types.ts";
 
 const animalRecords = srdStatBlockCollection.statBlocks.filter((record) =>
   record.provenance.section.startsWith("animals.md:"),
@@ -121,9 +122,11 @@ describe("Animals Stat Block procedure fidelity", () => {
         for (const entry of entries) {
           if (entry.kind !== "executable") continue;
           if (entry.procedure.kind === "multiattack") {
-            for (const dispatch of entry.procedure.dispatches) {
+            for (const procedureOrdinal of entry.procedure.dispatches.flatMap(
+              multiattackDispatchProcedureOrdinals,
+            )) {
               expect(
-                entriesByOrdinal.get(dispatch.procedureOrdinal)?.kind,
+                entriesByOrdinal.get(procedureOrdinal)?.kind,
                 `${record.id} Multiattack dispatches a non-executable child.`,
               ).toBe("executable");
             }
