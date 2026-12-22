@@ -257,10 +257,7 @@ module battleRuntimeTimedEffects {
             amount: data.amount,
             durationTicks: battleRuntimeTimedSpellEffectDurationAfterRoundTick(data.durationTicks),
           })
-        | StoneskinDamageResistance(data) => StoneskinDamageResistance({
-            damageType: data.damageType,
-            durationTicks: battleRuntimeTimedSpellEffectDurationAfterRoundTick(data.durationTicks),
-          })
+        | StoneskinDamageResistance(data) => StoneskinDamageResistance({ damageType: data.damageType, durationTicks: battleRuntimeTimedSpellEffectDurationAfterRoundTick(data.durationTicks) })
         | BarkskinArmorClassFloor(data) => BarkskinArmorClassFloor({
             durationTicks: battleRuntimeTimedSpellEffectDurationAfterRoundTick(data.durationTicks),
           })

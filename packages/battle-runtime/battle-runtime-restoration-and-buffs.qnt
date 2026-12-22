@@ -145,10 +145,7 @@ module battleRuntimeRestorationAndBuffs {
       | BattleRuntimeHeroismFrightenedImmunityEffect => HeroismFrightenedImmunity
       | BattleRuntimeHeroismTurnStartTemporaryHitPointsEffect(data) => HeroismTurnStartTemporaryHitPoints(data)
       | BattleRuntimeAidHitPointMaximumIncreaseEffect(data) => AidHitPointMaximumIncrease({ amount: data.amount, durationTicks: aidDurationTicks })
-      | BattleRuntimeStoneskinDamageResistanceEffect(data) => StoneskinDamageResistance({
-          damageType: damageTypeFromRuleDamageType(data.damageType),
-          durationTicks: stoneskinDurationTicks,
-        })
+      | BattleRuntimeStoneskinDamageResistanceEffect(data) => StoneskinDamageResistance({ damageType: damageTypeFromRuleDamageType(data.damageType), durationTicks: stoneskinDurationTicks })
     }
 
   pure def activeEffectsWithoutFlySpeedHoverGrant(effects: Set[ActiveEffect]): Set[ActiveEffect] =
