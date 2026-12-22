@@ -183,7 +183,7 @@ describe("Conjure Woodland Beings sight goes through the shared decision", () =>
         observerId: spellCasterId,
         targetId: spellTargetId,
       }),
-    ).toEqual({ tag: "bySight", means: "vision" });
+    ).toEqual({ tag: "bySight", means: ["vision"] });
     expect(
       combatantSightOfTarget({
         session,

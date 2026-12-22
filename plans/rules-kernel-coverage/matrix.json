@@ -8511,6 +8511,12 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/observer-sight-decision.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-observer-sight-decision.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/caster-sight.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt",
           "stepAction": "step"
@@ -8523,7 +8529,8 @@
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/observer-sight.qnt",
-        "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-observer-sight-decision.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -8537,9 +8544,13 @@
         ".references/srd-5.2.1/rules-glossary.md#Truesight",
         ".references/srd-5.2.1/rules-glossary.md#Darkvision",
         ".references/srd-5.2.1/rules-glossary.md#Tremorsense",
+        ".references/srd-5.2.1/rules-glossary.md#Unconscious [Condition]",
+        ".references/srd-5.2.1/classes.md#Devil's Sight",
+        ".references/srd-5.2.1/playing-the-game.md#Vision and Light",
+        ".references/srd-5.2.1/spells.md#Blur",
         ".references/srd-5.2.1/spells.md#Conjure Woodland Beings"
       ],
-      "title": "One observer-to-target sight decision: Blindsight within range short of Total Cover, Truesight against Invisibility and Darkness only through working eyes, Darkvision's light step, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger and attack rolls read it"
+      "title": "One observer-to-target sight decision naming every means that succeeds: Blindsight within range short of Total Cover, Truesight against concealment and Darkness only through working eyes, Darkvision and normal sight in Darkness, an Unconscious observer, an Ethereal target, sight by chosen means, line of sight, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger and attack rolls read it"
     },
     {
       "id": "BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP",
@@ -16820,7 +16831,7 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Models the shared observer sight decision: Blindsight, Truesight, Darkvision, Tremorsense as location only, conditions, See Invisibility, and the table's spatial facts.",
+      "evidence": "Models the shared observer sight decision: each means of sight and what succeeds, sight by chosen means, line of sight, Tremorsense as location only, conditions, See Invisibility, the Ethereal Plane, and the table's spatial facts.",
       "obligationIds": ["BATTLE.PERCEPTION.OBSERVER_SIGHT"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/observer-sight.qnt",
       "role": "semantic-core"
@@ -16835,6 +16846,12 @@
       "evidence": "Random Conjure Woodland Beings save triggers over senses, conditions, effects and spatial facts, checked against the shared sight model.",
       "obligationIds": ["BATTLE.PERCEPTION.OBSERVER_SIGHT"],
       "ownerPath": "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Random observers, targets and spatial facts put to every question of the shared sight decision, checked against the shared sight model.",
+      "obligationIds": ["BATTLE.PERCEPTION.OBSERVER_SIGHT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-observer-sight-decision.mbt.qnt",
       "role": "mbt-fixture"
     },
     {

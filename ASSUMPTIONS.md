@@ -1295,42 +1295,85 @@ either route.
 
 ## A106: Sight is one decision; the table gives the geometry it turns on
 
-**Assumption:** Whether a creature sees another is one shared decision. It reads
-the observer's conditions (Blinded), effects (See Invisibility), the target's
-Invisible condition and hiding (and what takes their benefit away, such as
-Faerie Fire), the observer's senses, and the table's spatial facts when it
-gives them: distance, cover, whether a sight line runs to the target, the light
-there and any magical Darkness or Heavily Obscured area. Blindsight sees
-within range short of Total Cover, Blinded or not. Truesight sees an Invisible
-target and through normal and magical Darkness within range, but only through
-working eyes, so a Blinded observer gains nothing from it. Darkvision raises
-the light one step within range. Tremorsense places a creature touching the
-same surface but never counts as seeing it. Hide grants Invisible; Truesight
-can see that Invisible creature when the supplied geometry permits sight. This
-is observer-specific: it does not globally end hiding or reveal it to others.
-With no spatial facts
-the decision rests on conditions and effects alone, as before; where only a
-special sense could decide, the answer is that the facts are missing, never a
-sighting; where no facts could make a sighting (Tremorsense alone), the
-answer is that the observer doesn't see. The observer's senses are its Stat
-Block's or Wild Shape form's, plus its class features' and species traits';
-in Wild Shape its species traits' senses are set aside. A species lineage's
-senses (an Elf's chosen lineage) don't reach the decision, since a battle
-doesn't keep the lineage choice. Attack rolls keep their own contributions: Truesight within range
-takes away an Invisible creature's attack benefit against that observer, as
-See Invisibility and Blindsight already did.
+**Assumption:** Whether a creature sees another is one shared decision. The
+battle owns the observer's conditions (Blinded, Unconscious), senses and effects
+(See Invisibility), and the target's Invisible condition, hiding and plane (and
+what takes their benefit away, such as Faerie Fire). The table gives geometry
+only, never "sees": distance, cover, whether a sight line runs to the target,
+the light at the target and the worst obscurement on the line. Table facts never
+override what the battle owns, and a fact the table hasn't given is unknown, not
+false.
+
+Each means of sight answers for itself, and the decision names every means that
+succeeds:
+
+- **Vision** needs working eyes, an open line, light at the target and a target
+  that isn't concealed (Invisible, hidden or on the Ethereal Plane) unless See
+  Invisibility shows it. Darkvision within range sees through nonmagical
+  Darkness; a Stat Block's Darkvision "unimpeded by magical Darkness" and
+  Devil's Sight see through both kinds.
+- **Truesight** needs working eyes and an open line. Within range it sees through
+  both kinds of Darkness, sees Invisible and hidden creatures for that observer
+  only, and sees into the Ethereal Plane.
+- **Blindsight** sees within range short of Total Cover, Blinded or not, but not
+  into the Ethereal Plane.
+- **Tremorsense** places a creature touching the same surface but never counts as
+  seeing it.
+
+An Unconscious observer is unaware, so none of these tells it anything. With no
+spatial facts ordinary vision assumes an open line in good light, as before;
+where only a special sense could decide, the answer is that the facts are
+missing, never a sighting.
+
+Line of sight is a separate answer: an open line with no Darkness the observer's
+senses can't see through. Fog and foliage are opaque to all of them. Blinded and
+an Invisible target don't break it. Blindsight doesn't rely on it and can see
+without it. With no spatial facts it is unknown.
+
+Where the rules are silent, these readings apply:
+
+- Fog, foliage or magical Darkness anywhere on the line hides the target,
+  including around the observer. Nonmagical Darkness counts only at the target,
+  so a lit creature is seen across a dark room.
+- Total Cover behind a transparent barrier leaves the sight line open; the table
+  reports no sight line when anything opaque is in the way.
+- The table counts light that tracked effects shed (Faerie Fire, Daylight) in
+  the light at the target.
+- Blinded's attack-roll effects apply even when Blindsight perceives the other
+  creature, since the condition has no exception.
+- A rule that asks whether a creature "has" a sense (Mirror Image) asks about the
+  sense alone, not its range.
+- Frightened "within line of sight" means the line of sight above; a table may
+  read it as "sees".
+- A hidden creature that steps into open view stays hidden until an event the
+  rules list ends it, or the table ends it.
+
+The observer's senses are its Stat Block's or Wild Shape form's, plus its class
+features' and species traits'; in Wild Shape its species traits' senses are set
+aside. A species lineage's senses (an Elf's chosen lineage) and the Devil's Sight
+invocation don't reach the decision yet, and no effect puts a combatant on the
+Ethereal Plane yet. Attack rolls keep their own contributions: Truesight within
+range takes away an Invisible creature's attack benefit against that observer, as
+See Invisibility and Blindsight already did. Mirror Image and Blur's Truesight
+still take the table's word for their answer, and the runtime doesn't apply
+Frightened's line-of-sight Disadvantage itself.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Blindsight", "Truesight", "Darkvision", "Tremorsense" ("isn't a form of
-sight" is the glossary's point: it pinpoints, it doesn't see), "Blinded",
-"Invisible" and "Heavily Obscured". `spells.md`, "Conjure Woodland Beings":
-"a creature you can see". The runtime owns no positions, so range, cover and
-light come from the table; the rules don't say how a table measures them.
-Hide grants the Invisible condition, and Truesight can see Invisible creatures;
-the condition has no exception for the source that granted it. Visibility
-does not replace the independent range, path, cover or area-membership checks.
+"Blindsight", "Truesight", "Darkvision", "Tremorsense" ("it
+doesn't count as a form of sight"), "Blinded",
+"Invisible", "Unconscious" and "Heavily Obscured". `classes.md`, "Devil's
+Sight". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
+opaque". `spells.md`, "Conjure Woodland Beings": "a creature you can see";
+"Blur": "perceives you with Blindsight or Truesight". The runtime owns no
+positions, so range, cover and light come from the table; the rules don't say
+how a table measures them. Hide grants the Invisible condition, and Truesight
+can see Invisible creatures; the condition has no exception for the source that
+granted it. Hide lists Total Cover and "out of any enemy's line of sight" as
+separate requirements, so cover alone doesn't close the line. Visibility does
+not replace the independent range, path, cover or area-membership checks.
 
 [Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/observer-sight.qnt) ·
 [Conjure Woodland Beings](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
 
