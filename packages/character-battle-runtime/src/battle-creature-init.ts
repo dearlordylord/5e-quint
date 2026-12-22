@@ -249,17 +249,15 @@ export function characterBattleInitiativeRollMode(input: {
     return battleSupportProfileIssuesToBattleCreatureInitIssue(
       projection.failure,
     );
-  const loadout = characterBattleLoadoutFromBuild(input);
-  if (Result.isFailure(loadout)) return Result.fail(loadout.failure);
-  return Result.succeed(
-    givesInitiativeAndPerceptionAdvantage(loadout.success.shield?.magic) ||
-      projection.success.unitAdmissions.some(({ battleUnitRef }) =>
-        battleUnitRef.supportProfiles.some(
-          (profile) =>
-            typeof profile !== "string" &&
-            profile.kind === "passiveInitiativeRollMode",
-        ),
-      )
+  return Result.map(characterBattleLoadoutFromBuild(input), ({ shield }) =>
+    givesInitiativeAndPerceptionAdvantage(shield?.magic) ||
+    projection.success.unitAdmissions.some(({ battleUnitRef }) =>
+      battleUnitRef.supportProfiles.some(
+        (profile) =>
+          typeof profile !== "string" &&
+          profile.kind === "passiveInitiativeRollMode",
+      ),
+    )
       ? "advantage"
       : "normal",
   );
