@@ -252,6 +252,25 @@ let vulnerabilityList =
           }
           input
 
+let RolledAmountInput : Type =
+      { dice : Natural
+      , dieSize : Natural
+      , flat : Optional Integer
+      , static : Natural
+      }
+
+let rolledAmount : RolledAmountInput -> Amount =
+      λ(input : RolledAmountInput) ->
+        defaultAmount
+        //  { kind = "fixed"
+            , expr = Some input.{ dice, dieSize, flat }
+            , static = Some input.static
+            }
+
+let staticAmount : Natural -> Amount =
+      λ(static : Natural) ->
+        defaultAmount // { kind = "fixed", static = Some static }
+
 let DamageInput : Type =
       { damageType : Text
       , dice : Natural
@@ -263,12 +282,7 @@ let DamageInput : Type =
 let damage : DamageInput -> Effect =
       λ(input : DamageInput) ->
         defaultEffect
-        //  { amount = Some
-                (defaultAmount
-                 // { kind = "fixed"
-                    , expr = Some { dice = input.dice, dieSize = input.dieSize, flat = input.flat }
-                    , static = Some input.static
-                    })
+        //  { amount = Some (rolledAmount input.(RolledAmountInput))
             , damageType = Some input.damageType
             , kind = "damage"
             }
@@ -278,12 +292,7 @@ let StaticDamageInput : Type = { damageType : Text, static : Natural }
 let staticDamage : StaticDamageInput -> Effect =
       λ(input : StaticDamageInput) ->
         defaultEffect
-        //  { amount = Some
-                (defaultAmount
-                 // { kind = "fixed"
-                    , expr = None DiceExpr
-                    , static = Some input.static
-                    })
+        //  { amount = Some (staticAmount input.static)
             , damageType = Some input.damageType
             , kind = "damage"
             }
@@ -291,12 +300,7 @@ let staticDamage : StaticDamageInput -> Effect =
 let advantageDamage : DamageInput -> Effect =
       λ(input : DamageInput) ->
         defaultEffect
-        //  { amount = Some
-                (defaultAmount
-                 // { kind = "fixed"
-                    , expr = Some { dice = input.dice, dieSize = input.dieSize, flat = input.flat }
-                    , static = Some input.static
-                    })
+        //  { amount = Some (rolledAmount input.(RolledAmountInput))
             , damageType = Some input.damageType
             , kind = "conditional_bonus_damage"
             , when = Some
@@ -304,29 +308,6 @@ let advantageDamage : DamageInput -> Effect =
                 , types = None (List Text)
                 }
             }
-
-let rolledAmount :
-      { dice : Natural
-      , dieSize : Natural
-      , flat : Optional Integer
-      , static : Natural
-      } ->
-        Amount =
-      λ ( input
-        : { dice : Natural
-          , dieSize : Natural
-          , flat : Optional Integer
-          , static : Natural
-          }
-        ) ->
-        { kind = "fixed"
-        , expr = Some input.{ dice, dieSize, flat }
-        , static = Some input.static
-        }
-
-let staticAmount : Natural -> Amount =
-      λ(static : Natural) ->
-        { kind = "fixed", expr = None DiceExpr, static = Some static }
 
 let DamageWithAlternativeInput : Type =
       { damageType : Text
@@ -387,16 +368,7 @@ let straightMovementRider : StraightMovementRiderInput -> Effect =
                       λ(extra : DamageInput) ->
                         Some
                           { damageType = extra.damageType
-                          , amount =
-                              defaultAmount
-                              //  { kind = "fixed"
-                                  , expr = Some
-                                      { dice = extra.dice
-                                      , dieSize = extra.dieSize
-                                      , flat = extra.flat
-                                      }
-                                  , static = Some extra.static
-                                  }
+                          , amount = rolledAmount extra.(RolledAmountInput)
                           }
                   }
                   input.extraDamage

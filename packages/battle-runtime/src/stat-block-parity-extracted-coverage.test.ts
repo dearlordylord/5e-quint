@@ -150,6 +150,7 @@ describe("extracted Stat Block parity branches", () => {
         "attackHitTargetSizeConditionRider",
         "attackHitStraightMovementRider",
         "attackHitTimedConditionRider",
+        "alternativeDamageOnHit",
         "tableOrProseOnlyTrait",
       ]),
     );
