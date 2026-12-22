@@ -19,7 +19,7 @@ export function frightenedSourceInputInstructions(
     return hole.frightenedSourceIds === undefined
       ? []
       : [
-          `${hole.actorId} is Frightened of ${hole.frightenedSourceIds.join(", ")} and can't willingly move closer. Add one frightenedSourceApproaches entry for each, with movesCloser true if any part of the route brings ${hole.actorId} closer to it; such a route is refused.`,
+          `${hole.actorId} is Frightened of ${hole.frightenedSourceIds.join(", ")} and can't willingly move closer. Add one frightenedSourceApproaches entry for each, with movesCloser true if any part of the whole route, every speed segment included, brings ${hole.actorId} closer to it; such a route is refused.`,
         ];
   if (
     !("frightenedSourceSightRequest" in hole) ||
@@ -31,6 +31,6 @@ export function frightenedSourceInputInstructions(
   return isFrightenedSourceSightFactsHole(hole)
     ? [`${fact} Supply no other entry.`]
     : [
-        `${fact} When one of them is the chosen target and its spatialFacts entry states distanceFeet, the fact for it can be left out.`,
+        `${fact} When one of them is the chosen target and its spatialFacts entry states distanceFeet, the fact for it can be left out, unless you say that ${observerId} can't see it without targetSightFacts.`,
       ];
 }

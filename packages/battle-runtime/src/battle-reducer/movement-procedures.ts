@@ -6,7 +6,7 @@
 import { combatantConditions } from "./combatant-conditions.ts";
 import {
   frightenedSourceApproachIssue,
-  type FleesFrom,
+  type FrightenedRouteLimit,
 } from "./frightened-approach.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
@@ -537,6 +537,7 @@ type BattleMovementParseMode =
       readonly kind: "budgetedMovement";
       readonly movementBudgetFeet: MovementFeet;
       readonly spendsTurnMovement: boolean;
+      readonly frightenedLimit?: FrightenedRouteLimit;
     }
   | {
       readonly kind: "fixedCostMovementReplacement";
@@ -544,11 +545,7 @@ type BattleMovementParseMode =
     }
   | {
       readonly kind: "compelledApproach" | "compelledFlee";
-      /**
-       * The flight the table's route already answers for, or "settled" when an
-       * interrupted route replays as it was admitted.
-       */
-      readonly frightenedLimit: FleesFrom | "settled";
+      readonly frightenedLimit: FrightenedRouteLimit;
     }
   | {
       readonly kind: "brutalStrikeForcefulBlow";
@@ -773,14 +770,16 @@ function movementFrightenedIssue(
   mode: BattleMovementParseMode,
   value: BattleMovementFillValueCommon,
 ): string | null {
-  const flight = "frightenedLimit" in mode ? mode.frightenedLimit : {};
-  return flight === "settled"
+  const limit: FrightenedRouteLimit = ("frightenedLimit" in mode
+    ? mode.frightenedLimit
+    : undefined) ?? { kind: "check" };
+  return limit.kind === "answered"
     ? null
     : frightenedSourceApproachIssue({
         state,
         moverId,
         facts: value.frightenedSourceApproaches,
-        flight,
+        fleesFromId: limit.fleesFromId,
       });
 }
 

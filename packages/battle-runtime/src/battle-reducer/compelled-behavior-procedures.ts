@@ -65,7 +65,7 @@ import {
   moveAwayConditionEffectsForActor,
 } from "./compelled-behavior-discovery.ts";
 
-import type { FleesFrom } from "./frightened-approach.ts";
+import type { FrightenedRouteLimit } from "./frightened-approach.ts";
 import { frightenedSourceIds } from "./frightened-line-of-sight.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 
@@ -198,8 +198,10 @@ function admitCompelledApproachMovement(
     movementFill,
     {
       kind: "compelledApproach",
-      frightenedLimit:
-        input.handledInterruptTrigger === undefined ? {} : "settled",
+      frightenedLimit: {
+        kind:
+          input.handledInterruptTrigger === undefined ? "check" : "answered",
+      },
     },
   );
   /* v8 ignore start -- @preserve -- Malformed fill: parseBattleMovement rejects routes that contradict the actor's admitted position, speed, or compelled approach behavior constraints. */
@@ -268,17 +270,17 @@ function frightenedLimitsCompelledRoute(
 function compelledFleeFrightenedLimit(
   input: CompelledFleeInput,
   fleeEffect: CompelledFleeEffect | null,
-): FleesFrom | "settled" {
+): FrightenedRouteLimit {
   return fleeEffect === null || input.handledInterruptTrigger !== undefined
-    ? "settled"
-    : { fleesFromId: fleeEffect.effect.sourceCombatantId };
+    ? { kind: "answered" }
+    : { kind: "check", fleesFromId: fleeEffect.effect.sourceCombatantId };
 }
 
 function admitCompelledFleeMovement(
   input: CompelledFleeInput,
   movementFills: NonEmptyCompelledMovementFills,
   routeLength: CompelledFleeRouteLength,
-  frightenedLimit: FleesFrom | "settled",
+  frightenedLimit: FrightenedRouteLimit,
 ): CompelledFleeMovementAdmission {
   /* v8 ignore start -- @preserve -- Malformed fill set: compelled flee behavior exposes exactly one Movement hole. */
   if (movementFills.length > 1) {
@@ -1083,9 +1085,11 @@ function resolveCompelledFleeWithoutRoute(
     });
   }
   return needsHolesResult(input.state, input.subject, [
-    movementHole(input.state, input.subject.actorId, {
-      fleesFromId: fleeEffect.effect.sourceCombatantId,
-    }),
+    movementHole(
+      input.state,
+      input.subject.actorId,
+      fleeEffect.effect.sourceCombatantId,
+    ),
   ]);
 }
 

@@ -13,28 +13,35 @@ import type { CombatantId } from "../identity.ts";
 import { frightenedSourceIds } from "./frightened-line-of-sight.ts";
 
 /**
- * Whom a compelled movement already runs away from, by the table's own route
- * fact: the table needn't say again that it comes no closer.
+ * What a movement still has to settle about its mover's fear. A route that a
+ * rule already sends away from `fleesFromId` needs no fact about that creature.
+ * "answered" is a route whose facts were read before: an interrupted one that
+ * replays as it was admitted, or one segment of a longer route.
  */
-export type FleesFrom = { readonly fleesFromId?: CombatantId };
+export type FrightenedRouteLimit =
+  | { readonly kind: "check"; readonly fleesFromId?: CombatantId }
+  | { readonly kind: "answered" };
 
 function unplacedFrightenedSourceIds(
   state: BattleState,
   moverId: CombatantId,
-  { fleesFromId }: FleesFrom,
+  fleesFromId: CombatantId | undefined,
 ): readonly CombatantId[] {
   return frightenedSourceIds(state, moverId).filter(
     (sourceId) => sourceId !== fleesFromId,
   );
 }
 
-/** What a movement hole tells the table about the mover's fear. */
+/**
+ * What a movement hole tells the table about the mover's fear. A creature it
+ * already runs away from (`fleesFromId`) isn't asked about.
+ */
 export function frightenedSourceIdsField(
   state: BattleState,
   moverId: CombatantId,
-  flight: FleesFrom = {},
+  fleesFromId?: CombatantId,
 ): Pick<BattleMovementHole, "frightenedSourceIds"> {
-  const sourceIds = unplacedFrightenedSourceIds(state, moverId, flight);
+  const sourceIds = unplacedFrightenedSourceIds(state, moverId, fleesFromId);
   return isReadonlyArrayNonEmpty(sourceIds)
     ? { frightenedSourceIds: sourceIds }
     : {};
@@ -48,13 +55,13 @@ export function frightenedSourceApproachIssue(input: {
   readonly state: BattleState;
   readonly moverId: CombatantId;
   readonly facts: readonly BattleFrightenedSourceApproachFact[] | undefined;
-  readonly flight?: FleesFrom;
+  readonly fleesFromId: CombatantId | undefined;
 }): string | null {
   const facts = input.facts ?? [];
   const sourceIds = unplacedFrightenedSourceIds(
     input.state,
     input.moverId,
-    input.flight ?? {},
+    input.fleesFromId,
   );
   const answers = sourceIds.map((sourceId) =>
     facts.filter((fact) => fact.sourceId === sourceId),

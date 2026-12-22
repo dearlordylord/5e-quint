@@ -1,9 +1,12 @@
 import {
-  frightenedState,
   MOVES_CLOSER,
   NEEDS_APPROACH_FACTS,
+  fear,
+  frightenedOf,
+  frightenedState,
   withApproaches,
 } from "./frightened.test-support.ts";
+import { at, LIT } from "./creature-sight-cases.test-support.ts";
 import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
@@ -5019,6 +5022,31 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       hideAct === undefined
     )
       throw new Error("Expected Cunning Action acts.");
+    const afraid = frightenedOf(session, fighterId, goblinId);
+    const sightAsked = requireHole(
+      resolveBattleSubject({
+        state: afraid.state,
+        subject: hideAct.subject,
+        fills: [],
+      }),
+      "targetSpatialFacts",
+    );
+    expect(
+      requireHole(
+        resolveBattleSubject({
+          state: afraid.state,
+          subject: hideAct.subject,
+          fills: [
+            {
+              kind: "targetSpatialFacts",
+              holeId: sightAsked.holeId,
+              spatialFacts: [fear(fighterId, goblinId, at(30, LIT))],
+            },
+          ],
+        }),
+        "abilityCheck",
+      ).rollMode,
+    ).toBe("disadvantage");
     if (dashAct.subject.tag !== "bonusActionStandardAction") {
       throw new Error("Expected a Bonus Action Dash subject.");
     }

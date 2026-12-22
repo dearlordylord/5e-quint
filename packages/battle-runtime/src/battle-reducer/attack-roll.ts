@@ -218,7 +218,7 @@ import {
 import {
   attackAbilityMatchesModifier,
   attackRollModeContributions,
-  attackTargetSightSpatial,
+  attackTargetLineOfSightSpatial,
   attackRollModeFromContributions,
   collectedAttackRollMode,
   objectAttackRangedCircumstances,
@@ -309,7 +309,7 @@ function creatureTargetAttackRollMode(
   },
 ): AttackRollMode | undefined | SpatialQualificationIssue {
   const { attackerId, target } = input;
-  const targetSpatial = attackTargetSightSpatial(input, target);
+  const targetSpatial = attackTargetLineOfSightSpatial(input, target);
   const frightenedSight = frightenedSourceWithinLineOfSight({
     state,
     observerId: attackerId,

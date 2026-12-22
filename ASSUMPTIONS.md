@@ -1401,7 +1401,9 @@ while a source of its fear is within its line of sight. The source is the
 creature whose spell, feature or other effect frightens it. The table places each
 source for the roll: an attack's facts come with its target, and an ability check
 asks for them first. An attack on the source itself needs no more facts when it
-already gives the distance. One source within line of sight settles it, and
+already gives the distance, unless it says only that the attacker can't see the
+source: Darkness breaks the line of sight and an Invisible source doesn't, so the
+table says which. One source within line of sight settles it, and
 otherwise a source the table hasn't placed is unknown, so the roll is refused
 until it does. The table still rules on a Frightened condition with no source in
 the battle, and on the rolls whose Advantage and Disadvantage it settles itself:
@@ -1412,8 +1414,8 @@ fear, in sight or not. The table says for each source whether any part of the
 route comes closer, and a route that does is refused. This covers movement by its
 Speed, a Reaction or a feature, and Jump. It doesn't cover being pushed, dragged
 or carried, or teleporting, which the table still rules on. Fleeing from a source
-already keeps away from it, so that route needs no other fact (A96 covers Command
-and Turn Undead).
+already keeps away from it, so that route needs no other fact: Dissonant Whispers
+from its caster, and Command and Turn Undead (A96).
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
 "Blindsight", "Truesight", "Darkvision", "Tremorsense" ("it

@@ -4984,6 +4984,25 @@ describe("battle runtime: class action features", () => {
       tag: "invalid",
       reason: "invalidFill",
     });
+    // One word from the table covers the route, whatever Speeds it uses.
+    expectRouteKeepsFromFrightenedSource({
+      state: afterMovementAccepted.state,
+      subject: attackSubject,
+      fills: [
+        ...decisionFills,
+        ...grappleAndDamage,
+        unitFeatureDecisionFill(movementDecision, "use"),
+        forcefulMovementFill(10, [
+          {
+            speedKind: "fly",
+            path: testMovementPath({ distanceFeet: 10 }),
+            provokedOpportunityAttacks: [],
+          },
+        ]),
+      ],
+      moverId: fighterId,
+      sourceId: goblinId,
+    });
     const switchedSpeed = requireResolved(
       resolveBattleSubject({
         state: afterMovementAccepted.state,

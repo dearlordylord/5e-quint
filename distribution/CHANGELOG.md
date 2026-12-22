@@ -11,12 +11,15 @@
     `observerId` and `sourceIds`. Add a `frightenedSourceSight` fact with `sightFacts`
     for each source to the target's `spatialFacts`. The fact can be left out when
     another source is within line of sight, or when the source is the target and
-    the attack's own fact gives its distance.
+    the attack's own fact gives its distance. An `attackAttackerCannotSeeTarget`
+    fact without `targetSightFacts` doesn't say whether the line of sight is open,
+    so it needs the `frightenedSourceSight` fact too.
   - Hide, Search, Escape Grapple and escaping a spell's Restraint first ask a
     `targetSpatialFacts` request that carries the same `frightenedSourceSightRequest`,
     then for the check.
   - A `movement` request carries `frightenedSourceIds`. Add a `frightenedSourceApproaches`
-    entry, `{ sourceId, movesCloser }`, for each.
+    entry, `{ sourceId, movesCloser }`, for each. A Forceful Blow move with
+    `additionalSpeedSegments` takes one entry for the whole route.
 
   A Frightened reactor's Opportunity Attack asks for its target facts when they
   were not in the choice. A battle without a Frightened creature needs no change,

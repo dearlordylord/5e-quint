@@ -446,9 +446,7 @@ function compelledMovementActs(
             movementHole(
               input.state,
               input.actorId,
-              option === "flee"
-                ? { fleesFromId: effect.sourceCombatantId }
-                : {},
+              option === "flee" ? effect.sourceCombatantId : undefined,
             ),
           ]
         : [],

@@ -5,10 +5,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import {
-  frightenedSourceIdsField,
-  type FleesFrom,
-} from "./frightened-approach.ts";
+import { frightenedSourceIdsField } from "./frightened-approach.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
   MOVEMENT_HOLE_ID,
@@ -23,7 +20,7 @@ import {
 export function movementHole(
   state: BattleState,
   actorId: CombatantId,
-  flight: FleesFrom = {},
+  fleesFromId?: CombatantId,
 ): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow?: never }> {
   const budget = battleMovementBudgetForActor(state, actorId);
   return {
@@ -35,7 +32,7 @@ export function movementHole(
         movementBudgetFeet: speedKind.remainingFeet,
       })),
     ),
-    ...frightenedSourceIdsField(state, actorId, flight),
+    ...frightenedSourceIdsField(state, actorId, fleesFromId),
   };
 }
 
@@ -71,6 +68,7 @@ export function ordinaryMoveHole(
 export function readiedMovementHole(
   state: BattleState,
   actorId: CombatantId,
+  fleesFromId?: CombatantId,
 ): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow?: never }> {
   const actor = state.combatants.get(actorId);
   const speedKinds =
@@ -86,7 +84,7 @@ export function readiedMovementHole(
       readiedMovementBudgetForActor(state, actorId),
       speedKinds,
     ),
-    ...frightenedSourceIdsField(state, actorId),
+    ...frightenedSourceIdsField(state, actorId, fleesFromId),
   };
 }
 

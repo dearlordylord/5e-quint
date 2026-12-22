@@ -2533,7 +2533,10 @@ function resolveFailedSaveForcedReactionMovement(input: {
           "Failed-save forced reaction movement is unavailable when the failed target has no Reaction.",
         );
   }
-  const movementHole = readiedMovementHole(input.state, targetId);
+  // The spell sends the target away from its caster, so a target Frightened of
+  // the caster owes no fact about it.
+  const casterId = input.subject.actorId;
+  const movementHole = readiedMovementHole(input.state, targetId, casterId);
   const targetCanMove = movementHole.speedKinds.some(
     (speedKind) => Number(speedKind.movementBudgetFeet) > 0,
   );
@@ -2573,6 +2576,7 @@ function resolveFailedSaveForcedReactionMovement(input: {
         input.movementFill.value.speedKind,
       ),
       spendsTurnMovement: false,
+      frightenedLimit: { kind: "check", fleesFromId: casterId },
     },
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

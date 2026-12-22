@@ -1,4 +1,7 @@
-import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
+import {
+  expectRouteKeepsFromFrightenedSource,
+  frightenedState,
+} from "./frightened.test-support.ts";
 import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -832,6 +835,7 @@ describe("SRDINV52 deterministic Dissonant Whispers Spell Unit admission", () =>
     const spell = spellRecord(dissonantWhispersUnitId);
     const state = spellBattle({
       preparedSpells: [spell],
+      extraTargetIds: [thunderwaveSecondTargetId],
       targetHp: 30,
       targetMaxHp: 30,
     });
@@ -906,8 +910,19 @@ describe("SRDINV52 deterministic Dissonant Whispers Spell Unit admission", () =>
       subject: act.subject,
       fills,
       moverId: spellTargetId,
-      sourceId: spellCasterId,
+      sourceId: thunderwaveSecondTargetId,
     });
+    // The spell already sends the target away from its caster.
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state: frightenedState(state.state, spellTargetId, spellCasterId),
+          subject: act.subject,
+          fills,
+        }),
+        "interruptDecision",
+      ).trigger,
+    ).toBe("opportunityAttack");
     expectRouteReadsReactorSenses(
       state.state,
       { reactorId: spellCasterId, moverId: spellTargetId },

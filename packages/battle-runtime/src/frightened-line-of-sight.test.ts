@@ -9,7 +9,11 @@ import { difficultyClass, Hp, movementFeet } from "@dnd/shared/types";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { BattleFillSchema } from "./battle-reducer/battle-codecs.ts";
-import { frightenedSourceIds } from "./battle-reducer/frightened-line-of-sight.ts";
+import { attackTargetLineOfSightSpatial } from "./battle-reducer/attack-roll-mode-collector.ts";
+import {
+  frightenedSourceIds,
+  frightenedSourceWithinLineOfSight,
+} from "./battle-reducer/frightened-line-of-sight.ts";
 import type { ObserverSightLineFacts } from "./battle-reducer/observer-sight.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -278,6 +282,68 @@ describe("a Frightened creature's attack rolls", () => {
       longswordRollMode(session, [fear(fighterId, goblinId, at(5, FOG))]),
     ).toBeUndefined();
   });
+
+  test("not seeing a target that is the source doesn't settle its line of sight", () => {
+    // Darkness breaks the line of sight and an Invisible target doesn't, so
+    // the table says which.
+    const session = frightenedOf(fighterSession(), fighterId, goblinId);
+    const unseen = {
+      kind: "attackAttackerCannotSeeTarget",
+      attackerId: fighterId,
+      targetId: goblinId,
+    } as const satisfies BattleTargetSpatialFact;
+    const { table, subject, fill } = longsword(session, [unseen]);
+    expect(table.tryAnswer(subject, fill)).toMatchObject({
+      tag: "invalid",
+      resolution: { message: ASKS },
+    });
+    expect(
+      longswordRollMode(session, [
+        unseen,
+        fear(fighterId, goblinId, at(5, LIT)),
+      ]),
+    ).toBe("disadvantage");
+  });
+
+  test.each([
+    { line: LIT, withinLineOfSight: true },
+    { line: MAGICAL_DARKNESS, withinLineOfSight: false },
+  ])(
+    "the attack's own sight facts settle an unseen source: $withinLineOfSight",
+    ({ line, withinLineOfSight }) => {
+      const { state } = frightenedOf(fighterSession(), fighterId, goblinId);
+      const target = state.combatants.get(goblinId);
+      if (target === undefined) throw new Error("Expected the goblin.");
+      const spatial = attackTargetLineOfSightSpatial(
+        {
+          attackerId: fighterId,
+          targetSpatialFacts: [
+            {
+              kind: "attackAttackerCannotSeeTarget",
+              attackerId: fighterId,
+              targetId: goblinId,
+            },
+          ],
+          attackerSight: {
+            senses: [],
+            place: { distanceFeet: movementFeet(5), cover: "none" },
+            line,
+          },
+        },
+        target,
+      );
+      if (spatial === undefined) throw new Error("Expected the target placed.");
+      expect(
+        frightenedSourceWithinLineOfSight({
+          state,
+          observerId: fighterId,
+          facts: [],
+          placedSource: { sourceId: goblinId, spatial },
+          battleObserverSenses: undefined,
+        }),
+      ).toBe(withinLineOfSight);
+    },
+  );
 
   test.each([
     { wizard: LIT, goblin: NO_LINE, mode: "disadvantage" },

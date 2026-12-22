@@ -99,6 +99,13 @@ export function expectRouteKeepsFromFrightenedSource(input: {
   readonly sourceId: CombatantId;
 }): void {
   const { subject, moverId, sourceId } = input;
+  const moveIndex = input.fills.findIndex((fill) => fill.kind === "movement");
+  if (moveIndex === -1) throw new Error("Expected a movement among the fills.");
+  const fearless = resolveBattleSubject({
+    state: input.state,
+    subject,
+    fills: input.fills,
+  });
   const state = frightenedState(input.state, moverId, sourceId);
   const fills = input.fills.map((fill) =>
     withSourceOutOfSight(fill, moverId, sourceId),
@@ -116,10 +123,7 @@ export function expectRouteKeepsFromFrightenedSource(input: {
   const asked = resolveBattleSubject({
     state,
     subject,
-    fills: fills.slice(
-      0,
-      fills.findIndex((fill) => fill.kind === "movement"),
-    ),
+    fills: fills.slice(0, moveIndex),
   });
   expect(asked).toMatchObject({
     tag: "needsHoles",
@@ -139,11 +143,31 @@ export function expectRouteKeepsFromFrightenedSource(input: {
       withApproaches(fill, { sourceId, movesCloser: true }),
     ),
   ).toMatchObject({ tag: "invalid", message: MOVES_CLOSER });
+  // The answered route goes as far as it did without the fear.
+  expect(fearless.tag).not.toBe("invalid");
   expect(
-    resolveWith((fill) =>
-      withApproaches(fill, { sourceId, movesCloser: false }),
-    ).tag,
-  ).not.toBe("invalid");
+    progressOf(
+      resolveWith((fill) =>
+        withApproaches(fill, { sourceId, movesCloser: false }),
+      ),
+      moverId,
+    ),
+  ).toEqual(progressOf(fearless, moverId));
+}
+
+/** How far a resolution came: its tag, what it asks next and the mover's use. */
+function progressOf(result: BattleResolutionResult, moverId: CombatantId) {
+  const mover =
+    result.tag === "invalid" ? undefined : result.state.combatants.get(moverId);
+  return {
+    tag: result.tag,
+    asks:
+      result.tag === "needsHoles" && result.frontier.kind === "holes"
+        ? result.frontier.holes.map((hole) => hole.kind)
+        : [],
+    movementSpentFeet: mover?.movementSpentFeet,
+    reactionAvailable: mover?.reactionAvailable,
+  };
 }
 
 /** Keeps the fear out of an attack that comes before the move. */

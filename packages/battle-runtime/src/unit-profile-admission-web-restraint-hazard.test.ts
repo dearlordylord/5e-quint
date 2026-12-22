@@ -35,6 +35,8 @@ import {
   webRestrainedNoLongerInAreaAct,
   persistentAreaSaveConditionEscapeSaveAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { at, LIT } from "./creature-sight-cases.test-support.ts";
+import { fear, frightenedOf } from "./frightened.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import { type CombatantId } from "./identity.ts";
 import {
@@ -591,6 +593,35 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
       throw new Error("Expected Web escape action.");
     }
     expect(escapeAct.routeEvents).toBeUndefined();
+    const afraid = frightenedOf(
+      restrainedSession,
+      spellTargetId,
+      spellCasterId,
+    );
+    const sightAsked = requireResultHole(
+      resolveBattleSubject({
+        state: afraid.state,
+        subject: escapeAct.subject,
+        fills: [],
+      }),
+      "targetSpatialFacts",
+    );
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state: afraid.state,
+          subject: escapeAct.subject,
+          fills: [
+            {
+              kind: "targetSpatialFacts",
+              holeId: sightAsked.holeId,
+              spatialFacts: [fear(spellTargetId, spellCasterId, at(30, LIT))],
+            },
+          ],
+        }),
+        "abilityCheck",
+      ).rollMode,
+    ).toBe("disadvantage");
     const escaped = resolveBattleSubject({
       state: restrained.state,
       subject: escapeAct.subject,

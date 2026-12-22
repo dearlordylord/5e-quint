@@ -543,7 +543,7 @@ function tableDeniesAttackerSight(
  * an open line in good light, unless they say otherwise. Where the table says
  * that the attacker can't see the target, the line is closed.
  */
-export function attackTargetSightSpatial(
+function attackTargetSightSpatial(
   facts: Pick<
     AttackRollModeContext,
     "attackerId" | "targetSpatialFacts" | "attackerSight"
@@ -560,6 +560,25 @@ export function attackTargetSightSpatial(
           : {}),
         ...place,
       };
+}
+
+/**
+ * The same place, for a rule about line of sight instead of sight. That the
+ * attacker can't see the target doesn't say whether Darkness or an Invisible
+ * target is why, so without the line's own facts the answer is unknown.
+ */
+export function attackTargetLineOfSightSpatial(
+  facts: Pick<
+    AttackRollModeContext,
+    "attackerId" | "targetSpatialFacts" | "attackerSight"
+  >,
+  target: BattleCreatureState,
+): ObserverSightSpatialFacts | undefined {
+  const { place, line } = facts.attackerSight ?? {};
+  return place === undefined ||
+    (line === undefined && tableDeniesAttackerSight(facts, target))
+    ? undefined
+    : { ...(line ?? UNOBSTRUCTED_VIEW), ...place };
 }
 
 /** The shared sight facts for the attacker and a creature target. */
