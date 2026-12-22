@@ -270,6 +270,11 @@ describe("SR-04G-B static spell procedure admission", () => {
       ),
     ).toEqual({ tag: "notRepresented" });
     expect(
+      conditionRemovalProtectionProfile.admitMechanics(
+        mechanicsSource(spellAdmissionSource(spellRecord("stoneskin"))),
+      ),
+    ).toEqual({ tag: "notRepresented" });
+    expect(
       fixedCostMovementReplacementProfile.admitMechanics(
         mechanicsSource(
           spellAdmissionSource(spellRecord("expeditious_retreat")),

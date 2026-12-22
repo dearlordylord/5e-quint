@@ -4,12 +4,9 @@
 --   "A creature you touch has the Invisible condition until the spell
 --    ends."
 --
--- Deliberate control case for the DurationEndTrigger.earlyEnd feature
--- added for Invisibility (L2).
--- Greater Invisibility is structurally the *same spell* minus the
--- self-break triggers — no earlyEnd array. The contrast validates
--- that earlyEnd is genuinely optional and that its absence round-
--- trips cleanly.
+-- No earlyEnd array: unlike Invisibility, the spell lasts when the target
+-- attacks, deals damage or casts a spell. Battle runs it as the direct
+-- condition that ends only with the spell.
 
 let greaterInvisibility =
       { kind = "spell"

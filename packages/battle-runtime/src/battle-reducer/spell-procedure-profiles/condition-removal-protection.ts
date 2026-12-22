@@ -519,7 +519,8 @@ function conditionRemovalProtectionCandidate(
   if (phase?.kind !== "direct") return null;
   const composite = phase.effects?.[0];
   if (composite?.kind !== "composite") return null;
-  // A composite of Resistances alone belongs to the scalar buff procedure.
+  // Granting a Resistance doesn't make a composite this procedure's: other
+  // procedures represent composites that do.
   const represented = composite.effects.some(
     (effect) =>
       effect.kind === "remove_condition" ||

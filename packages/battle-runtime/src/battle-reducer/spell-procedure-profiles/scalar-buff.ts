@@ -74,7 +74,10 @@ import {
 } from "../../identity.ts";
 import { BattleActiveEffectExpirationSchema } from "../../active-effect/codecs.ts";
 import { battleCreatureWithSpellActiveEffects } from "../../active-effect/lifecycle.ts";
-import { allocateBattleEffectOccurrenceForCreature } from "../../effect-execution-ref.ts";
+import {
+  allocateBattleEffectOccurrenceForCreature,
+  allocateBattleEffectOccurrencesForCreature,
+} from "../../effect-execution-ref.ts";
 import { applyHitPointMaximumIncrease } from "../damage-apply.ts";
 import {
   battleStateWithFlySpeedGrantEndFallCleanupFrames,
@@ -2165,18 +2168,22 @@ function scalarBuffTargetWithActiveEffects(
   target: BattleCreatureState,
   actorId: CombatantId,
   sourceProcedureRef: BattleProcedureExecutionRef,
-  templates: readonly ScalarBuffActiveEffectTemplate[],
+  templates: ReadonlyNonEmptyArray<ScalarBuffActiveEffectTemplate>,
 ): BattleCreatureState {
-  return templates.reduce<BattleCreatureState>((owner, template) => {
-    const allocation = allocateBattleEffectOccurrenceForCreature({
-      owner,
-      effect: { ...template, sourceProcedureRef, sourceCombatantId: actorId },
-    });
-    return battleCreatureWithSpellActiveEffects(allocation.owner, [
-      ...allocation.owner.activeEffects,
-      allocation.effect,
-    ]);
-  }, target);
+  const [first, ...rest] = templates;
+  const sourced = (template: ScalarBuffActiveEffectTemplate) => ({
+    ...template,
+    sourceProcedureRef,
+    sourceCombatantId: actorId,
+  });
+  const allocation = allocateBattleEffectOccurrencesForCreature({
+    owner: target,
+    effects: [sourced(first), ...rest.map(sourced)],
+  });
+  return battleCreatureWithSpellActiveEffects(allocation.owner, [
+    ...allocation.owner.activeEffects,
+    ...allocation.effects,
+  ]);
 }
 
 function applyScalarBuffEffect(

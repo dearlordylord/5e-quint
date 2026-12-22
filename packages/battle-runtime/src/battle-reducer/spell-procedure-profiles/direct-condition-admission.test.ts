@@ -289,6 +289,32 @@ describe("Direct-condition spell procedure admission", () => {
     },
   );
 
+  test("reports an Invisibility-shaped condition that lost its early ends", () => {
+    const result = admitWithEarlyEndFrom({
+      spellId: "invisibility",
+      earlyEndSpellId: "greater_invisibility",
+    });
+    expect(result).toEqual([
+      {
+        failedFact: "durationEnding",
+        mechanicsPath: spellMechanicsHeaderPath("duration"),
+      },
+    ]);
+  });
+
+  test("reports each early end on a condition that only its duration should end", () => {
+    const result = admitWithEarlyEndFrom({
+      spellId: "greater_invisibility",
+      earlyEndSpellId: "invisibility",
+    });
+    expect(result).toEqual(
+      [1, 2, 3].map((ordinal) => ({
+        failedFact: "durationEnding",
+        mechanicsPath: spellDurationEndingPath(PositiveInteger(ordinal)),
+      })),
+    );
+  });
+
   test("rejects a direct-condition duration extension at its extension path", () => {
     const base = spellRecord("invisibility");
     if (
@@ -666,3 +692,45 @@ describe("Direct-condition spell procedure admission", () => {
     ]);
   });
 });
+
+function admitWithEarlyEndFrom({
+  spellId,
+  earlyEndSpellId,
+}: {
+  readonly spellId: string;
+  readonly earlyEndSpellId: string;
+}) {
+  const base = spellRecord(spellId);
+  const other = spellRecord(earlyEndSpellId);
+  if (
+    base.mechanics.family !== "activation" ||
+    base.mechanics.duration.kind !== "concentration" ||
+    other.mechanics.family !== "activation" ||
+    other.mechanics.duration.kind !== "concentration"
+  ) {
+    throw new Error("Expected Concentration activation mechanics.");
+  }
+  const { earlyEnd } = other.mechanics.duration;
+  const result = directConditionProfile.admitMechanics(
+    mechanicsSourceFromSpell(
+      decodeSpellRecordForTest({
+        ...base,
+        mechanics: {
+          ...base.mechanics,
+          duration: {
+            kind: "concentration",
+            upTo: base.mechanics.duration.upTo,
+            ...(earlyEnd === undefined ? {} : { earlyEnd }),
+          },
+        },
+      }),
+    ),
+  );
+  if (result.tag !== "unsupported") {
+    throw new Error(`Expected unsupported mechanics, got ${result.tag}.`);
+  }
+  return result.issues.map(({ failedFact, mechanicsPath }) => ({
+    failedFact,
+    mechanicsPath,
+  }));
+}

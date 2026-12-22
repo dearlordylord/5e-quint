@@ -153,9 +153,12 @@ type DirectConditionDuration = DirectConditionConcentrationDuration & {
   };
 };
 type DirectConditionEnd = DirectConditionInvocation["activeEffect"]["end"];
+type DirectConditionEarlyEndKind =
+  (typeof DIRECT_CONDITION_EARLY_END_KINDS)[number];
 /** The closed spell shape that goes with each way the condition can end. */
 type DirectConditionSpellShape = {
   readonly end: DirectConditionEnd;
+  readonly earlyEndKinds: readonly DirectConditionEarlyEndKind[];
   readonly level: SpellLevel;
   readonly hasMaterial: boolean;
   readonly durationUnit: DirectConditionDuration["upTo"]["unit"];
@@ -179,8 +182,14 @@ type DirectConditionMechanicsFacts = Omit<
   readonly end: DirectConditionEnd;
 };
 
+const DIRECT_CONDITION_EARLY_END_KINDS = [
+  "target_makes_attack_roll",
+  "target_deals_damage",
+  "target_casts_spell",
+] as const;
 const DIRECT_CONDITION_ENDED_BY_TARGET_ACTION = {
   end: { kind: "targetAction" },
+  earlyEndKinds: DIRECT_CONDITION_EARLY_END_KINDS,
   level: 2,
   hasMaterial: true,
   durationUnit: "hour",
@@ -188,6 +197,7 @@ const DIRECT_CONDITION_ENDED_BY_TARGET_ACTION = {
 } as const satisfies DirectConditionSpellShape;
 const DIRECT_CONDITION_ENDED_BY_EXPIRY = {
   end: { kind: "expiry" },
+  earlyEndKinds: [],
   level: 4,
   hasMaterial: false,
   durationUnit: "minute",
@@ -237,13 +247,35 @@ const DIRECT_CONDITION_DURATION_END_KEYS = [
   "kind",
 ] as const satisfies ReadonlyArray<keyof DirectConditionDurationEnding>;
 
+/** The shape whose header facts the mechanics fit best. */
 function directConditionSpellShape(
   mechanics: DirectConditionActivationMechanics,
 ): DirectConditionSpellShape {
-  return mechanics.duration.kind === "concentration" &&
-    mechanics.duration.earlyEnd === undefined
+  return directConditionRepresentationMismatchCount(
+    mechanics,
+    DIRECT_CONDITION_ENDED_BY_EXPIRY,
+  ) <
+    directConditionRepresentationMismatchCount(
+      mechanics,
+      DIRECT_CONDITION_ENDED_BY_TARGET_ACTION,
+    )
     ? DIRECT_CONDITION_ENDED_BY_EXPIRY
     : DIRECT_CONDITION_ENDED_BY_TARGET_ACTION;
+}
+
+function directConditionRepresentationMismatchCount(
+  mechanics: DirectConditionActivationMechanics,
+  shape: DirectConditionSpellShape,
+): number {
+  return [
+    directConditionRootIsClosed(mechanics),
+    mechanics.level === shape.level,
+    mechanics.school === "illusion",
+    directConditionComponentsAreSupported(mechanics.components, shape),
+    directConditionCastingTimeIsSupported(mechanics.castingTime),
+    directConditionRangeIsSupported(mechanics.range),
+    directConditionDurationIsSupported(mechanics.duration, shape),
+  ].filter((matches) => !matches).length;
 }
 
 function directConditionSupportedTargetCount(
@@ -298,12 +330,6 @@ function directConditionTargetCountForSlot(
   );
 }
 
-const DIRECT_CONDITION_EARLY_END_KINDS = [
-  "target_makes_attack_roll",
-  "target_deals_damage",
-  "target_casts_spell",
-] as const;
-
 function directConditionRootIsClosed(
   mechanics: DirectConditionActivationMechanics,
 ): boolean {
@@ -357,12 +383,12 @@ function inspectDirectConditionEndings(
   shape: DirectConditionSpellShape,
 ): DirectConditionEndingsInspection {
   const endings = duration.earlyEnd ?? [];
-  const seenEndKinds = new Set<
-    (typeof DIRECT_CONDITION_EARLY_END_KINDS)[number]
-  >();
+  const seenEndKinds = new Set<DirectConditionEarlyEndKind>();
   const issues: DirectConditionMechanicsIssue[] = [];
   for (const [index, ending] of endings.entries()) {
-    if (!directConditionEndingIsUniqueAndSupported(ending, seenEndKinds)) {
+    if (
+      !directConditionEndingIsUniqueAndSupported(ending, seenEndKinds, shape)
+    ) {
       issues.push({
         failedFact: "durationEnding",
         mechanicsPath: spellDurationEndingPath(PositiveInteger(index + 1)),
@@ -370,10 +396,7 @@ function inspectDirectConditionEndings(
     }
   }
   if (
-    shape.end.kind === "targetAction" &&
-    DIRECT_CONDITION_EARLY_END_KINDS.some(
-      (expectedKind) => !seenEndKinds.has(expectedKind),
-    )
+    shape.earlyEndKinds.some((expectedKind) => !seenEndKinds.has(expectedKind))
   ) {
     issues.push({
       failedFact: "durationEnding",
@@ -395,9 +418,10 @@ function inspectDirectConditionEndings(
 
 function directConditionEndingIsUniqueAndSupported(
   ending: NonNullable<DirectConditionConcentrationDuration["earlyEnd"]>[number],
-  seenEndKinds: Set<(typeof DIRECT_CONDITION_EARLY_END_KINDS)[number]>,
+  seenEndKinds: Set<DirectConditionEarlyEndKind>,
+  shape: DirectConditionSpellShape,
 ): boolean {
-  const expectedKind = DIRECT_CONDITION_EARLY_END_KINDS.find(
+  const expectedKind = shape.earlyEndKinds.find(
     (candidate) => candidate === ending.kind,
   );
   if (expectedKind === undefined) return false;
@@ -639,18 +663,6 @@ function directConditionCandidatePhaseIndex(
   mechanics: DirectConditionActivationMechanics,
   shape: DirectConditionSpellShape,
 ): number {
-  const representationWitnesses = [
-    directConditionRootIsClosed(mechanics),
-    mechanics.level === shape.level,
-    mechanics.school === "illusion",
-    directConditionComponentsAreSupported(mechanics.components, shape),
-    directConditionCastingTimeIsSupported(mechanics.castingTime),
-    directConditionRangeIsSupported(mechanics.range),
-    directConditionDurationIsSupported(mechanics.duration, shape),
-  ];
-  const representationMismatchCount =
-    representationWitnesses.length -
-    representationWitnesses.filter(Boolean).length;
   const characteristicPhaseIndex =
     directConditionCharacteristicPhaseIndex(mechanics);
   const phaseIndex =
@@ -658,7 +670,7 @@ function directConditionCandidatePhaseIndex(
       ? characteristicPhaseIndex
       : directConditionIndependentEnvelopePhaseIndex(mechanics, shape);
   return characteristicPhaseIndex >= 0 &&
-    representationMismatchCount >
+    directConditionRepresentationMismatchCount(mechanics, shape) >
       DIRECT_CONDITION_MAX_TOLERATED_REPRESENTATION_MISMATCHES
     ? -1
     : phaseIndex;
