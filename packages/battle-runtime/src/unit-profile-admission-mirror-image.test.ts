@@ -343,17 +343,16 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
   );
 
   test.each([
-    { attack: fireBoltUnitId, naturalD20: 15, offersMovement: false },
-    { attack: scorchingRayUnitId, naturalD20: 15, offersMovement: false },
-    { attack: iceKnifeUnitId, naturalD20: 15, offersMovement: false },
-    { attack: "weapon", naturalD20: 15, offersMovement: false },
-    { attack: fireBoltUnitId, naturalD20: 20, offersMovement: true },
-    { attack: scorchingRayUnitId, naturalD20: 20, offersMovement: true },
-    { attack: iceKnifeUnitId, naturalD20: 20, offersMovement: true },
-    { attack: "weapon", naturalD20: 20, offersMovement: true },
+    { attack: fireBoltUnitId, naturalD20: 15, next: [] },
+    { attack: scorchingRayUnitId, naturalD20: 15, next: ["attackRoll"] },
+    { attack: iceKnifeUnitId, naturalD20: 15, next: ["savingThrowOutcome"] },
+    { attack: "weapon", naturalD20: 15, next: [] },
+    ...[fireBoltUnitId, scorchingRayUnitId, iceKnifeUnitId, "weapon"].map(
+      (attack) => ({ attack, naturalD20: 20, next: ["triggeredUseDecision"] }),
+    ),
   ])(
-    "a natural $naturalD20 on $attack redirected from an adjacent Paralyzed caster offers critical-hit movement: $offersMovement",
-    ({ attack, naturalD20, offersMovement }) => {
+    "a natural $naturalD20 on $attack redirected from an adjacent Paralyzed caster offers critical-hit movement only on the 20: next $next",
+    ({ attack, naturalD20, next }) => {
       const cast = castMirrorImage(
         mirrorImageBattleWithRemarkableAthleteAttacker(),
       );
@@ -389,13 +388,14 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
       fills.push(damageRollFillWithGroups(duplicateRoll, [[1, 2, 3]]));
       const redirected = resolveBattleSubject({ state, subject, fills });
 
-      expect(redirected.tag).not.toBe("invalid");
+      expect(redirected.tag).toBe(
+        next.length === 0 ? "resolved" : "needsHoles",
+      );
       expect(
-        redirected.tag === "needsHoles" &&
-          battleResolutionHolesForTest(redirected).some(
-            (hole) => hole.kind === "triggeredUseDecision",
-          ),
-      ).toBe(offersMovement);
+        redirected.tag === "needsHoles"
+          ? battleResolutionHolesForTest(redirected).map((hole) => hole.kind)
+          : [],
+      ).toEqual(next);
     },
   );
 
