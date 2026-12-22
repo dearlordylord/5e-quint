@@ -128,14 +128,17 @@ dispatches remain the open Attack action. Until the dispatches are spent or the
 turn ends, Movement (including Standing from Prone), voluntary Dropping Prone
 between completed attacks, and turn completion remain available; unrelated
 actions, Bonus Actions, spells, features, and unrelated reaction or Legendary
-Action subjects are not part of that continuation.
+Action subjects are not part of that continuation. Where the Multiattack lets
+the creature choose among named attacks ("using Slam or Rock Launch in any
+combination"), each such attack is chosen when it is made, and it uses up one
+of those choice occurrences.
 
 **Rules basis / gap:** SRD 5.2.1 `monsters.md`, Multiattack, makes its listed
 attacks and abilities part of the Attack action. `rules-glossary.md`, Attack and
 Prone, and `playing-the-game.md`, Dropping Prone, supply between-attack movement,
 standing and voluntary prone rules; Bonus Actions normally leaves their timing
 to the creature. The SRD supplies no replay/interleaving protocol for a partially
-resolved named Multiattack. The narrower continuation above is explicit model
+resolved named Multiattack, and no time at which its choices are made. The narrower continuation above is explicit model
 policy, not a general RAW prohibition on Bonus Actions.
 
 ## A46: An owner's Long Rest does not restore a surviving retained companion
@@ -1085,8 +1088,17 @@ other spells on it. The same holds for a spell attack's hit: Fire Bolt's roll
 carrying Conjure Minor Elementals' extra damage offers each casting's modifier
 on its own roll, and each ray of Scorching Ray offers the Emanation's until one
 ray's extra damage takes it. A readied spell counts when it is released.
-Empowered Evocation's Intelligence modifier ("one damage roll of that spell")
-goes on the same rolls, its one use counted apart from Elemental Affinity's.
+Spiritual Weapon's attacks are damage rolls of the casting that created the
+force: the attack made as it is cast and each later turn's attack, so once one
+of them takes the modifier, the others don't offer it. A spell condition's
+start-of-turn damage (Ensnaring Strike's, while the target is Restrained)
+belongs to the casting that gave the condition, on the turn it was cast.
+A triggered Glyph of Warding's explosive rune is a damage roll of the casting
+that created the glyph, with the damage type chosen then; the rune ends the
+spell, so it is that casting's only roll. Empowered Evocation's Intelligence
+modifier ("one damage roll of that spell") goes on the same rolls, its one use
+counted apart from Elemental Affinity's; Glyph of Warding, an Abjuration spell,
+never qualifies.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 6: Elemental
 Affinity": "when you cast a spell that deals damage of that type, you can add
@@ -1101,7 +1113,10 @@ rolls, on its casting turn or later, with the damage type the spell then deals.
 [Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts);
 [each casting's use](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts);
 [a weapon attack's spell rolls](packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.ts);
-[a spell attack's spell rolls](packages/battle-runtime/src/battle-reducer/spell-attack-rider-damage-roll-ability-modifier.ts).
+[a spell attack's spell rolls](packages/battle-runtime/src/battle-reducer/spell-attack-rider-damage-roll-ability-modifier.ts);
+[a glyph's explosive rune](packages/battle-runtime/src/battle-reducer/glyph-explosive-rune-damage-roll-ability-modifier.ts);
+[Spiritual Weapon's attacks](packages/battle-runtime/src/battle-reducer/spell-attack-damage-roll-options.ts);
+[start-of-turn damage](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts).
 
 ## A96: A turned creature moves as far as the table rules it can, then its turn ends
 

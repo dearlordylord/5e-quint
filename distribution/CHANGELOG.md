@@ -39,6 +39,46 @@
   refuses a variant no single magic template defines and a template that
   doesn't apply to the item. Breaking: an equipment item Unit id can no longer hold a `+`.
 
+- Glyph of Warding's explosive rune takes a spell damage roll modifier. The
+  rune's damage roll hole (`glyphExplosiveRune`) offers
+  `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental
+  Affinity of the rune's damage type, and the release adds the chosen
+  modifier to the roll, so `damageRollTotal` and each creature's damage
+  (halved on a successful save) include it. The filter reads Glyph of
+  Warding's school, now part of the admitted explosive-rune profile
+  (`school`), and the caster's class Spellcasting; as an Abjuration spell it
+  never qualifies for Empowered Evocation. A rune damage roll fill naming a
+  modifier the hole doesn't offer, or an Empowered Spell reroll, is now
+  rejected as `damageRollMismatch` instead of ignored.
+
+- Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
+  damage take a spell damage roll modifier. Spiritual Weapon's damage roll
+  hole, on the attack made as it is cast and on each later turn's attack,
+  offers `spellDamageRollAbilityModifiers` when the caster has a feature whose
+  filter admits the spell (no SRD feature does: Elemental Affinity's types
+  don't include Force or Piercing, and both spells are outside the Wizard
+  list), and the chosen modifier is
+  recorded against the casting that created the force, so its other attacks
+  stop offering it. Ensnaring Strike's start-of-turn damage roll hole
+  (`spellTurnStartDamage`, condition trigger) offers them the same way for the
+  casting that Restrained the target. A condition active effect's
+  `turnStartDamage` now carries `castOn`, the turn its spell was cast on.
+  Saved battles and Play Session continuations with such an effect need
+  `castOn` added by hand. An Empowered Spell reroll on Spiritual Weapon's
+  damage roll is still rejected.
+
+- Stat Block Multiattacks can offer a choice between named attacks ("makes
+  N attacks, using X or Y in any combination"). 13 SRD
+  Multiattacks now run in battles: Bandit Captain, Centaur Trooper, Djinni,
+  Drider, Druid, Earth Elemental, Efreeti, Goblin Boss, Scout, Stone Giant,
+  Warrior Veteran, Unicorn and Xorn. Each choice is made when its attack is
+  made (ASSUMPTIONS A44). Breaking: an authored Multiattack dispatch is either
+  `procedureOrdinal` or a `procedureOrdinals` choice; a battle's Multiattack
+  procedure lists `dispatchOccurrences` (each one procedure or a choice)
+  instead of `dispatchProcedureRefs`, and a choice opens a `listedChoice`
+  action resource. Stored play sessions that hold a Multiattack binding saved
+  before this change no longer decode.
+
 - Castings of one damage-area spell no longer add up on a creature that is
   in more than one of their areas at once ("Combining Spell Effects",
   ASSUMPTIONS A107): of Conjure Woodland Beings, Spirit Guardians, Cloudkill

@@ -8,7 +8,7 @@ in  { challengeRating = 11
         { abilityScores = { str = 22, dex = 12, con = 24, int = 16, wis = 15, cha = 19 }
         , ac = { value = { kind = "literal", value = 17 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The efreeti makes three attacks, using Heated Blade or Hurl Flame in any combination.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +3 } }, rest = [] : List T.DispatchChoice } } }
             , T.executable
                 { procedureOrdinal = 2
                 , procedure = T.meleeAttack

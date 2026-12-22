@@ -162,12 +162,9 @@ export type AdmittedMultiattackOccurrence = {
     { readonly kind: "multiattack" }
   >["procedureOrdinal"];
   readonly resourceRefs: readonly StatBlockProcedureResourceOrdinal[];
+  /** Each dispatch's `count` attacks may each use any of its `attacks`. */
   readonly dispatches: ReadonlyNonEmptyArray<{
-    readonly attack: AdmittedAttackOccurrence;
-    readonly procedureOrdinal: Extract<
-      BattleStatBlockRuntimeProcedure,
-      { readonly kind: "multiattack" }
-    >["dispatches"][number]["procedureOrdinal"];
+    readonly attacks: ReadonlyNonEmptyArray<AdmittedAttackOccurrence>;
     readonly count: PositiveInteger;
   }>;
 };
@@ -462,15 +459,20 @@ function admittedMultiattackDispatch(
   >["dispatches"][number],
   actionAttacks: readonly AdmittedAttackOccurrence[],
 ): AdmittedMultiattackDispatch | null {
-  const candidate = actionAttacks.find(
-    (attack) => attack.procedureOrdinal === dispatch.procedureOrdinal,
-  );
-  if (candidate === undefined) return null;
-  return {
-    attack: candidate,
-    procedureOrdinal: dispatch.procedureOrdinal,
-    count: dispatch.count,
-  };
+  const attacks = dispatch.procedureOrdinals.flatMap((procedureOrdinal) => {
+    const candidate = actionAttacks.find(
+      (attack) => attack.procedureOrdinal === procedureOrdinal,
+    );
+    return candidate === undefined ? [] : [candidate];
+  });
+  const [firstAttack, ...remainingAttacks] = attacks;
+  if (
+    firstAttack === undefined ||
+    attacks.length !== dispatch.procedureOrdinals.length
+  ) {
+    return null;
+  }
+  return { attacks: [firstAttack, ...remainingAttacks], count: dispatch.count };
 }
 
 function allocateStatBlockExecution(
@@ -556,11 +558,13 @@ function allocateStatBlockExecution(
   });
 
   for (const multiattack of admitted.multiattacks) {
-    const dispatchProcedureRefs = flatMapNonEmpty(
+    const dispatchOccurrences = flatMapNonEmpty(
       multiattack.dispatches,
       (dispatch) =>
         repeatedNonEmpty(
-          requireAllocatedAttackRef(attackProcedureRefs, dispatch.attack),
+          mapReadonlyNonEmptyArray(dispatch.attacks, (attack) =>
+            requireAllocatedAttackRef(attackProcedureRefs, attack),
+          ),
           dispatch.count,
         ),
     );
@@ -579,7 +583,7 @@ function allocateStatBlockExecution(
         kind: "multiattack",
         section: "actions",
         procedureOrdinal: multiattack.procedureOrdinal,
-        dispatchProcedureRefs,
+        dispatchOccurrences,
       },
       resourcePoolRefs,
     });

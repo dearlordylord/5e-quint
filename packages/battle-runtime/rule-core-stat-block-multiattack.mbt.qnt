@@ -6,7 +6,10 @@ module ruleCoreStatBlockMultiattackMbt {
   import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
 
   // Fixture bounds:
-  // - one Stat Block actor with a three-dispatch Multiattack and one target;
+  // - one Stat Block actor and one target; the Multiattack makes one Claw
+  //   attack (procedure 0) and two other attacks using Spine (1) or Tail (2) in
+  //   any combination, so it has one fixed occurrence and two equal choice
+  //   occurrences;
   // - dispatch attacks are resolved as misses so attack damage, reactions, and
   //   limited-use resource branches stay outside this focused tracer;
   // - Legendary Actions are intentionally excluded for a later tracer.
@@ -19,7 +22,7 @@ module ruleCoreStatBlockMultiattackMbt {
 
   var qPhase: StatBlockMultiattackMbtPhase
   var qBonusActionAvailable: bool
-  var qPendingProcedureRefs: List[StatBlockProcedureRef]
+  var qPendingOccurrences: List[List[StatBlockProcedureRef]]
   var qMovementSpentFeet: int
   var qMovementRemainingFeet: int
   var qProtocol: WitnessProtocol[str]
@@ -44,14 +47,14 @@ module ruleCoreStatBlockMultiattackMbt {
     else if (qPhase == MbtActionSpent) StatBlockMultiattackActionSpent
     else if (qPhase == MbtTurnEnded) StatBlockMultiattackTurnEnded
     else StatBlockMultiattackDispatching({
-      pendingProcedureRefs: qPendingProcedureRefs,
+      pendingOccurrences: qPendingOccurrences,
       allowance: AllListedDispatches,
     })
 
   action recordProjection(
     phase: StatBlockMultiattackMbtPhase,
     bonusActionAvailable: bool,
-    pendingProcedureRefs: List[StatBlockProcedureRef],
+    pendingOccurrences: List[List[StatBlockProcedureRef]],
     movementSpentFeet: int,
     movementRemainingFeet: int,
     holes: Set[str],
@@ -59,7 +62,7 @@ module ruleCoreStatBlockMultiattackMbt {
   ): bool = all {
     qPhase' = phase,
     qBonusActionAvailable' = bonusActionAvailable,
-    qPendingProcedureRefs' = pendingProcedureRefs,
+    qPendingOccurrences' = pendingOccurrences,
     qMovementSpentFeet' = movementSpentFeet,
     qMovementRemainingFeet' = movementRemainingFeet,
     qProtocol' = witnessProtocolForProjection(holes, result),
@@ -73,7 +76,7 @@ module ruleCoreStatBlockMultiattackMbt {
 
   action doStartMultiattack = {
     val profile = {
-      dispatchProcedureRefs: List(0, 0, 1),
+      dispatchOccurrences: List(List(0), List(1, 2), List(1, 2)),
     }
     val activated = activateStatBlockMultiattack(
       initialStatBlockMultiattackState,
@@ -87,7 +90,7 @@ module ruleCoreStatBlockMultiattackMbt {
         if (statBlockMultiattackContinuationOpen(activated)) MbtDispatching
         else MbtActionSpent,
         true,
-        statBlockMultiattackPendingProcedureRefs(activated),
+        statBlockMultiattackPendingOccurrences(activated),
         qMovementSpentFeet,
         qMovementRemainingFeet,
         Set(),
@@ -107,7 +110,7 @@ module ruleCoreStatBlockMultiattackMbt {
     recordProjection(
       qPhase,
       qBonusActionAvailable,
-      qPendingProcedureRefs,
+      qPendingOccurrences,
       qMovementSpentFeet + interleavedMovementFeet,
       qMovementRemainingFeet - interleavedMovementFeet,
       Set(),
@@ -125,7 +128,7 @@ module ruleCoreStatBlockMultiattackMbt {
     recordProjection(
       qPhase,
       qBonusActionAvailable,
-      qPendingProcedureRefs,
+      qPendingOccurrences,
       qMovementSpentFeet,
       qMovementRemainingFeet,
       Set(),
@@ -143,7 +146,7 @@ module ruleCoreStatBlockMultiattackMbt {
     recordProjection(
       qPhase,
       qBonusActionAvailable,
-      qPendingProcedureRefs,
+      qPendingOccurrences,
       qMovementSpentFeet,
       qMovementRemainingFeet,
       Set(),
@@ -151,20 +154,20 @@ module ruleCoreStatBlockMultiattackMbt {
     ),
   }
 
-  action doResolveProcedureZeroDispatch = {
+  action resolveProcedureDispatch(procedureRef: StatBlockProcedureRef): bool = {
     val dispatched = resolveStatBlockMultiattackDispatch(
       qState,
-      0
+      procedureRef
     )
     all {
       openHoles == Set(),
       qPhase == MbtDispatching,
-      statBlockProcedureRefsContain(qPendingProcedureRefs, 0),
+      statBlockMultiattackOccurrencesContain(qPendingOccurrences, procedureRef),
       recordProjection(
         if (statBlockMultiattackContinuationOpen(dispatched)) MbtDispatching
         else MbtActionSpent,
         qBonusActionAvailable,
-        statBlockMultiattackPendingProcedureRefs(dispatched),
+        statBlockMultiattackPendingOccurrences(dispatched),
         qMovementSpentFeet,
         qMovementRemainingFeet,
         Set(),
@@ -173,27 +176,9 @@ module ruleCoreStatBlockMultiattackMbt {
     }
   }
 
-  action doResolveProcedureOneDispatch = {
-    val dispatched = resolveStatBlockMultiattackDispatch(
-      qState,
-      1
-    )
-    all {
-      openHoles == Set(),
-      qPhase == MbtDispatching,
-      statBlockProcedureRefsContain(qPendingProcedureRefs, 1),
-      recordProjection(
-        if (statBlockMultiattackContinuationOpen(dispatched)) MbtDispatching
-        else MbtActionSpent,
-        qBonusActionAvailable,
-        statBlockMultiattackPendingProcedureRefs(dispatched),
-        qMovementSpentFeet,
-        qMovementRemainingFeet,
-        Set(),
-        WResolved
-      ),
-    }
-  }
+  action doResolveProcedureZeroDispatch = resolveProcedureDispatch(0)
+  action doResolveProcedureOneDispatch = resolveProcedureDispatch(1)
+  action doResolveProcedureTwoDispatch = resolveProcedureDispatch(2)
 
   action doEndTurnClosesDispatches = {
     val ended = endStatBlockMultiattackTurn(
@@ -202,12 +187,14 @@ module ruleCoreStatBlockMultiattackMbt {
     all {
       openHoles == Set(),
       qPhase == MbtDispatching,
+      // Ending the turn hands it to the target. The actor's movement resets
+      // only when its own next turn starts.
       recordProjection(
         MbtTurnEnded,
         true,
-        statBlockMultiattackPendingProcedureRefs(ended),
-        0,
-        initialMovementRemainingFeet,
+        statBlockMultiattackPendingOccurrences(ended),
+        qMovementSpentFeet,
+        qMovementRemainingFeet,
         Set(),
         WResolved
       ),
@@ -221,6 +208,7 @@ module ruleCoreStatBlockMultiattackMbt {
     doRejectOrdinaryActionDuringDispatch,
     doResolveProcedureZeroDispatch,
     doResolveProcedureOneDispatch,
+    doResolveProcedureTwoDispatch,
     doEndTurnClosesDispatches,
   }
 }

@@ -196,7 +196,19 @@ describe("E–G independent RAW fidelity", () => {
                 reason: "unsupported_action_shape",
                 resourceRefs: entry.resourceRefs,
               }
-            : entry,
+            : entry.kind === "executable" &&
+                entry.procedure.kind === "multiattack"
+              ? // The Multiattack dispatches Slam, so it is demoted with it.
+                {
+                  kind: "textOnly",
+                  procedureOrdinal: entry.procedureOrdinal,
+                  name: entry.procedure.name,
+                  description:
+                    "The elemental makes two attacks, using Slam or Rock Launch in any combination.",
+                  reason: "unsupported_action_shape",
+                  resourceRefs: entry.resourceRefs,
+                }
+              : entry,
         ),
       },
     });
@@ -410,7 +422,8 @@ describe("E–G independent RAW fidelity", () => {
     const earthGlide = earthElemental?.statBlock.traits?.find(
       (trait) => trait.name === "Earth Glide",
     );
-    const multiattack = earthElemental?.statBlock.actions?.find(
+    const ettin = installedByName.get("Ettin");
+    const multiattack = ettin?.statBlock.actions?.find(
       (entry) => entry.kind === "textOnly" && entry.name === "Multiattack",
     );
     const javelin = guardCaptain?.statBlock.gear?.find(
@@ -420,6 +433,7 @@ describe("E–G independent RAW fidelity", () => {
       earthElemental === undefined ||
       guardCaptain === undefined ||
       earthGlide === undefined ||
+      ettin === undefined ||
       multiattack?.kind !== "textOnly" ||
       javelin === undefined
     ) {
@@ -472,10 +486,10 @@ describe("E–G independent RAW fidelity", () => {
         },
       }),
       decodeSrdStatBlockRecord({
-        ...earthElemental,
+        ...ettin,
         statBlock: {
-          ...earthElemental.statBlock,
-          actions: earthElemental.statBlock.actions?.map((entry) =>
+          ...ettin.statBlock,
+          actions: ettin.statBlock.actions?.map((entry) =>
             entry === multiattack
               ? { ...entry, reason: "unparsed_prose" }
               : entry,
@@ -497,7 +511,7 @@ describe("E–G independent RAW fidelity", () => {
       expect(
         projectAuthoredStatBlocks(
           INSTALLED.map((record) =>
-            record === earthElemental ? mutation : record,
+            record.id === mutation.id ? mutation : record,
           ),
           EQUIPMENT_SOURCE,
         ),

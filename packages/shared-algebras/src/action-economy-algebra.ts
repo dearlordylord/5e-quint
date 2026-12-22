@@ -112,6 +112,15 @@ export type RuntimeActionResource =
             readonly attackProcedureRef: BattleStatBlockProcedureExecutionRef;
           }
         | {
+            /** One granted attack made with any of two or more procedures. */
+            readonly kind: "listedChoice";
+            readonly attackProcedureRefs: readonly [
+              BattleStatBlockProcedureExecutionRef,
+              BattleStatBlockProcedureExecutionRef,
+              ...BattleStatBlockProcedureExecutionRef[],
+            ];
+          }
+        | {
             readonly kind: "oneListedChoice";
             readonly attackProcedureRefs: readonly [
               BattleStatBlockProcedureExecutionRef,
