@@ -167,14 +167,7 @@ function ownedCatalogItemMagic(
   owned: RetainedCharacterEquipment["owned"],
   unitLibrary: UnitCatalog,
 ): OwnedItemMagic | undefined {
-  if (
-    !owned.some(
-      (item) =>
-        (item.kind === "catalogItem" || item.kind === "authoredCatalogItem") &&
-        sameEquipmentItemStock(item.itemId, itemId),
-    )
-  )
-    return undefined;
+  if (ownedCopies(owned, itemId).length === 0) return undefined;
   const { unitId, magicVariantId } = characterEquipmentItemSourceFromId(itemId);
   return magicVariantId === undefined
     ? { magicItemId: unitId, attunement: undefined }
@@ -321,6 +314,19 @@ function sameEquipmentItemStock(
   );
 }
 
+/** The owned item ids that name copies of this item, in the order they are owned. */
+function ownedCopies(
+  owned: RetainedCharacterEquipment["owned"],
+  itemId: CharacterEquipmentItemId,
+): readonly CharacterEquipmentItemId[] {
+  return owned.flatMap((item) =>
+    (item.kind === "catalogItem" || item.kind === "authoredCatalogItem") &&
+    sameEquipmentItemStock(item.itemId, itemId)
+      ? [item.itemId]
+      : [],
+  );
+}
+
 /** Whether the character is attuned to this item, or to one copy of it. */
 export function equipmentIsAttunedToItem(
   equipment: Pick<RetainedCharacterEquipment, "attunements">,
@@ -365,16 +371,26 @@ export function loadoutItemIsAttuned(
   );
 }
 
-/** Whether an equipment item no hand holds has the attuned copy among its spares. */
+/**
+ * Whether the attuned copy is among this owned item's spares: no hand holds a
+ * copy, and this is the first owned item that names one. A `main:` and an
+ * `off:` item of the same weapon are copies of each other.
+ */
 export function spareWeaponIsAttuned(
-  equipment: Pick<RetainedCharacterEquipment, "attunements" | "loadout">,
+  equipment: Pick<
+    RetainedCharacterEquipment,
+    "attunements" | "loadout" | "owned"
+  >,
   itemId: CharacterEquipmentItemId,
 ): boolean {
   const { weapon, offHandWeapon } = equipment.loadout;
+  const [firstOwned] = ownedCopies(equipment.owned, itemId);
   return (
+    firstOwned === itemId &&
     ![weapon?.itemId, offHandWeapon?.itemId].some(
       (held) => held !== undefined && sameEquipmentItemStock(held, itemId),
-    ) && equipmentIsAttunedToItem(equipment, { kind: "catalogItem", itemId })
+    ) &&
+    equipmentIsAttunedToItem(equipment, { kind: "catalogItem", itemId })
   );
 }
 

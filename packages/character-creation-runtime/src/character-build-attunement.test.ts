@@ -6,12 +6,11 @@ import { describe, expect, test } from "vitest";
 
 import {
   attunedWeapon,
-  offHandWeaponItemId,
+  equipmentItemIdForTest,
   ownedWeapon,
   plusOneWeaponTemplate,
   unitCatalogWith,
-  weaponItemId,
-} from "./attunement-items.test-support.ts";
+} from "./magic-item.test-support.ts";
 import {
   characterBuildAttunementIssueMessage,
   characterBuildAttunementIssues,
@@ -61,7 +60,7 @@ const instance = (
   instanceId: copyId(instanceId),
 });
 const blade = (variantId: string, baseUnitId = "weapon_longsword") =>
-  weaponItemId(baseUnitId, variantId);
+  equipmentItemIdForTest("main", baseUnitId, variantId);
 
 /** The fighter's or wizard's build with these items owned and attuned. */
 function attunedStored(
@@ -172,7 +171,7 @@ describe("which items a character can be attuned to", () => {
   test("an item must be owned and ask for Attunement", () => {
     const unowned = blade("synthetic_attuned_blade");
     const plain = blade("magic_item_weapon_plus_1");
-    const mundane = weaponItemId("weapon_dagger");
+    const mundane = equipmentItemIdForTest("main", "weapon_dagger");
     const potion = {
       kind: "itemInstance",
       instanceId: "potion:one",
@@ -263,7 +262,9 @@ describe("which items a character can be attuned to", () => {
           },
           {
             tag: "attunementPrerequisiteUnmet",
-            item: attunedWeapon(weaponItemId("weapon_dagger")),
+            item: attunedWeapon(
+              equipmentItemIdForTest("main", "weapon_dagger"),
+            ),
             restriction: { kind: "class_list", classes: ["bard", "wizard"] },
           },
           { tag: "attunedItemLimitExceeded", attuned: 4 },
@@ -282,17 +283,22 @@ describe("which items a character can be attuned to", () => {
 
 describe("which copy of an item is the attuned one", () => {
   const itemId = blade("synthetic_attuned_blade");
-  const offHand = offHandWeaponItemId(
+  const offHand = equipmentItemIdForTest(
+    "off",
     "weapon_longsword",
     "synthetic_attuned_blade",
   );
-  const plain = weaponItemId("weapon_dagger");
+  const plain = equipmentItemIdForTest("main", "weapon_dagger");
   const equipment = (
     loadout: RetainedCharacterEquipment["loadout"],
     attunements: RetainedCharacterEquipment["attunements"] = [
       attunedWeapon(itemId),
     ],
-  ) => ({ loadout, attunements });
+  ) => ({
+    loadout,
+    attunements,
+    owned: [ownedWeapon(itemId), ownedWeapon(offHand), ownedWeapon(plain)],
+  });
   const weapon = { itemId, grip: "one_handed" } as const;
 
   test("the main hand's, then the off hand's, then the first spare", () => {
@@ -315,6 +321,8 @@ describe("which copy of an item is the attuned one", () => {
     expect(loadoutItemIsAttuned(unheld, "armor")).toBe(false);
     expect(loadoutItemIsAttuned(unheld, "shield")).toBe(false);
     expect(spareWeaponIsAttuned(unheld, itemId)).toBe(true);
+    // Another copy of it, owned for the other hand, isn't the first spare.
+    expect(spareWeaponIsAttuned(unheld, offHand)).toBe(false);
     expect(spareWeaponIsAttuned(unheld, plain)).toBe(false);
   });
 

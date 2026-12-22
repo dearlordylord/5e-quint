@@ -11,6 +11,7 @@ import {
   retainCharacterBuild,
   type CharacterEquipmentItemId,
 } from "@dnd/character-creation-runtime";
+import { endCharacterSheetAttunement } from "@dnd/character-sheet-runtime";
 import { currentArmorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import {
@@ -29,7 +30,7 @@ import {
   attunedWeapon,
   plusOneWeaponTemplate,
   unitCatalogWith,
-} from "../../character-creation-runtime/src/attunement-items.test-support.ts";
+} from "../../character-creation-runtime/src/magic-item.test-support.ts";
 import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
@@ -143,9 +144,8 @@ describe("a weapon that requires Attunement", () => {
       templateUnitId: "magic_item_defender",
       variantId: "magic_item_defender",
     });
-    expect(attackSubject(session, fighterId, "Longsword")).toMatchObject({
-      tag: "action",
-    });
+    // Throws unless exactly one attack has this name.
+    attackSubject(session, fighterId, "Longsword");
   });
 
   test("attuned, Defender is refused, because Battle can't run its bonus yet", () => {
@@ -168,7 +168,8 @@ describe("a weapon that requires Attunement", () => {
       attunedWeapon(blade),
     ]);
     expect(weaponMagicKinds(attuned).main).toBe("bonusTemplate");
-    expect(attackSubject(attuned, fighterId, "Longsword +1")).toBeDefined();
+    // Throws unless exactly one attack has this name.
+    attackSubject(attuned, fighterId, "Longsword +1");
     expect(
       weaponMagicKinds(battleWith([[blade, 1]], wielding(blade))).main,
     ).toBe("unattunedTemplate");
@@ -201,6 +202,24 @@ describe("a weapon that requires Attunement", () => {
       ),
     ).toEqual({ main: "bonusTemplate", offHand: "unattunedTemplate" });
   });
+});
+
+test("of two spares owned for different hands, only the first is attuned", () => {
+  const main = equipmentItemIdForTest("main", "weapon_dagger", bladeVariant);
+  const off = equipmentItemIdForTest("off", "weapon_dagger", bladeVariant);
+  const session = battleWith(
+    [
+      [main, 1],
+      [off, 1],
+    ],
+    {},
+    [attunedWeapon(main)],
+  );
+  const { origin } = requireCharacterCombatant(session.state, fighterId);
+  assert(origin.kind === "character");
+  expect(
+    origin.otherOwnedWeaponAttacks.map(({ weapon }) => weapon.magic?.kind),
+  ).toEqual(["bonusTemplate", "unattunedTemplate"]);
 });
 
 test("a Shield that requires Attunement gives its normal +2 until its holder is attuned", () => {
@@ -320,6 +339,14 @@ describe("a held item that requires Attunement", () => {
         ]).session,
       ),
     ).toEqual([]);
+  });
+
+  test("settles after the sheet's Attunement ended during the battle", () => {
+    const { sheet, session } = holding([heldCoil]);
+    const ended = requireSuccess(
+      endCharacterSheetAttunement({ sheet, item: heldCoil }),
+    );
+    expect(settledEquipment(ended, session)).toEqual(ended.build.equipment);
   });
 
   test("keeps the holder's Attunement after the battle", () => {

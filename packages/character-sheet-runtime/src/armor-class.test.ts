@@ -6,16 +6,14 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L13UG-A15 sorcerer_draconic_resilience
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { baseArmorClassValue } from "@dnd/shared-algebras/armor-class-algebra";
-import {
-  characterEquipmentItemId,
-  characterEquipmentItemUnitId,
-  characterEquipmentMagicVariantId,
-} from "@dnd/character-creation-runtime";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { UnitRecord } from "@dnd/surface/surface/types";
-import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import { Option } from "effect";
 import { describe, expect, test } from "vitest";
+import {
+  equipmentItemIdForTest,
+  unitCatalogWith,
+} from "../../character-creation-runtime/src/magic-item.test-support.ts";
 import armorTemplateInput from "../../surface/content/magic_item_armor_1_2_or_3.json";
 import sentinelShieldInput from "../../surface/content/magic_item_sentinel_shield.json";
 import shieldTemplateInput from "../../surface/content/magic_item_shield_1_2_or_3.json";
@@ -45,25 +43,6 @@ type MagicLoadout = {
   readonly shield?: MagicItem;
 };
 
-function equipmentItem<const Slot extends "armor" | "shield">(
-  slot: Slot,
-  [baseUnitId, variantId]: MagicItem,
-) {
-  return characterEquipmentItemId({
-    slot,
-    unitId: expectSuccess(
-      characterEquipmentItemUnitId(authoredUnitId(baseUnitId)),
-    ),
-    ...(variantId === undefined
-      ? {}
-      : {
-          magicVariantId: expectSuccess(
-            characterEquipmentMagicVariantId(variantId),
-          ),
-        }),
-  });
-}
-
 function magicLoadoutInput(
   { armor, shield }: MagicLoadout,
   startingClass = "class_fighter",
@@ -78,26 +57,14 @@ function magicLoadoutInput(
           ...build.equipment.loadout,
           ...(armor === undefined
             ? {}
-            : { armor: equipmentItem("armor", armor) }),
+            : { armor: equipmentItemIdForTest("armor", ...armor) }),
           ...(shield === undefined
             ? {}
-            : { shield: equipmentItem("shield", shield) }),
+            : { shield: equipmentItemIdForTest("shield", ...shield) }),
         },
       },
     },
     unitLibrary,
-  };
-}
-
-function unitLibraryWith(units: readonly UnitRecord[]): UnitCatalog {
-  return {
-    ...unitLibrary,
-    getUnit: (id) =>
-      Option.orElse(
-        Option.fromNullishOr(units.find((unit) => unit.id === id)),
-        () => unitLibrary.getUnit(id),
-      ),
-    listUnits: () => [...unitLibrary.listUnits(), ...units],
   };
 }
 
@@ -525,7 +492,7 @@ describe("Character Sheet runtime / armor class", () => {
       const { build } = magicLoadoutInput(loadout);
       const result = characterSheetArmorClassState({
         build,
-        unitLibrary: unitLibraryWith(extraUnits ?? []),
+        unitLibrary: unitCatalogWith(unitLibrary, extraUnits ?? []),
       });
       if (Result.isSuccess(result)) throw new Error("Expected a refusal.");
       return result.failure.message;
@@ -588,11 +555,11 @@ describe("Character Sheet runtime / armor class", () => {
     });
     const armorAttunement = {
       kind: "catalogItem",
-      itemId: equipmentItem("armor", loadout.armor),
+      itemId: equipmentItemIdForTest("armor", ...loadout.armor),
     } as const;
     const shieldAttunement = {
       kind: "catalogItem",
-      itemId: equipmentItem("shield", loadout.shield),
+      itemId: equipmentItemIdForTest("shield", ...loadout.shield),
     } as const;
     const wearing = (
       attunements?: FixtureEquipment["attunements"],
@@ -606,7 +573,10 @@ describe("Character Sheet runtime / armor class", () => {
             ...(attunements === undefined ? {} : { attunements }),
           },
         },
-        unitLibrary: unitLibraryWith([attunedArmor, attunedShield]),
+        unitLibrary: unitCatalogWith(unitLibrary, [
+          attunedArmor,
+          attunedShield,
+        ]),
       };
     };
     // Chain Mail's 16 and a Shield's normal +2.

@@ -5,11 +5,11 @@ import { describe, expect, test } from "vitest";
 
 import {
   attunedWeapon,
+  equipmentItemIdForTest,
   ownedWeapon,
   plusOneWeaponTemplate,
   unitCatalogWith,
-  weaponItemId,
-} from "../../character-creation-runtime/src/attunement-items.test-support.ts";
+} from "../../character-creation-runtime/src/magic-item.test-support.ts";
 import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
@@ -69,7 +69,7 @@ const [bladeOne, bladeTwo, bladeThree, wizardBlade] = [
   ...bladeVariants,
   "synthetic_wizard_blade",
 ].map((variantId) =>
-  attunedWeapon(weaponItemId("weapon_longsword", variantId)),
+  attunedWeapon(equipmentItemIdForTest("main", "weapon_longsword", variantId)),
 );
 if (
   bladeOne === undefined ||

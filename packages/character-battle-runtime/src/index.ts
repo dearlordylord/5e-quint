@@ -1,7 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 import {
   equipmentWithoutAttunement,
-  ownedItemChargePoolInHand,
+  ownedItemChargePoolDefinition,
   ownedConsumableHealingDefinition,
   ownedConsumableIsIntact,
   validateRetainedCharacterEquipment,
@@ -561,7 +561,6 @@ export function validateCharacterBattleHeldItem(input: {
   const disposition = heldItemDispositionFromOpeningCopy(
     copy,
     origin,
-    equipment,
     unitLibrary,
   );
   return disposition === undefined
@@ -572,7 +571,6 @@ export function validateCharacterBattleHeldItem(input: {
 function heldItemDispositionFromOpeningCopy(
   copy: HeldItemSettlement["copy"],
   origin: CharacterBattleCreatureState["origin"],
-  equipment: CharacterBuildEquipment,
   unitLibrary: UnitCatalog,
 ): HeldItemSettlement["disposition"] | undefined {
   const { heldItemChargePool, heldConsumableHealing } = origin;
@@ -581,7 +579,6 @@ function heldItemDispositionFromOpeningCopy(
       heldChargePoolSettlesFromOpeningCopy(
         copy,
         heldItemChargePool,
-        equipment,
         unitLibrary,
       )
       ? heldItemChargePool.disposition
@@ -606,24 +603,26 @@ function heldChargePoolSettlesFromOpeningCopy(
   pool: NonNullable<
     CharacterBattleCreatureState["origin"]["heldItemChargePool"]
   >,
-  equipment: CharacterBuildEquipment,
   unitLibrary: UnitCatalog,
 ): boolean {
   const admitted = Option.getOrUndefined(
-    Option.map(unitLibrary.getUnit(copy.definitionId), (unit) =>
-      ownedItemChargePoolInHand({
-        unit,
-        instanceId: copy.instanceId,
-        equipment,
-      }),
+    Option.map(
+      unitLibrary.getUnit(copy.definitionId),
+      ownedItemChargePoolDefinition,
     ),
   );
   const { disposition, ...binding } = pool;
+  // The battle keeps the Attunement it started with; the sheet's may have
+  // changed since, and the copy in hand is still the same one.
+  const { unattuned: _unattuned, ...boundPool } = {
+    unattuned: undefined,
+    ...binding,
+  };
   if (
     admitted === undefined ||
     copy.definitionId !== pool.definitionId ||
     copy.remaining > admitted.mechanics.pool.cap.uses ||
-    canonicalStructuralKey(admitted) !== canonicalStructuralKey(binding)
+    canonicalStructuralKey(admitted) !== canonicalStructuralKey(boundPool)
   )
     return false;
   if (disposition.kind === "live")

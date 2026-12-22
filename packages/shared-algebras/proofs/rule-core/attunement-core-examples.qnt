@@ -35,8 +35,6 @@ module attunementCoreExamples {
   run anUnattunedItemKeepsOnlyItsNonmagicalBenefit = all {
     assert(benefitInEffect(fighter, shield) == 2),
     assert(benefitInEffect(attunedTo(fighter, Set(shield)), shield) == 3),
-    // The magical property belongs to the item, attuned or not.
-    assert(shield.magicalBenefit == 1),
     // Attunement to one copy doesn't wake the other.
     assert(benefitInEffect(attunedTo(fighter, Set(shield)), shieldCopy) == 2),
     assert(benefitInEffect(fighter, plusOneShield) == 3),

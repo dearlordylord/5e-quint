@@ -1,4 +1,3 @@
-import { unitId } from "@dnd/shared/game-facts";
 import { PositiveInteger } from "@dnd/shared/types";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type {
@@ -14,6 +13,7 @@ import {
   characterEquipmentItemUnitId,
   characterEquipmentMagicVariantId,
   type CharacterEquipmentItemId,
+  type CharacterEquipmentItemSlot,
 } from "./types.ts";
 
 /** The catalog with these Units added to it, or put in place of its own. */
@@ -49,33 +49,22 @@ export function plusOneWeaponTemplate(
   });
 }
 
-export function weaponItemId(
-  baseUnitId: string,
-  variantId?: string,
-): CharacterEquipmentItemId<"main"> {
-  return equipmentItemId("main", baseUnitId, variantId);
-}
-
-export function offHandWeaponItemId(
-  baseUnitId: string,
-  variantId?: string,
-): CharacterEquipmentItemId<"off"> {
-  return equipmentItemId("off", baseUnitId, variantId);
-}
-
-function equipmentItemId<const Slot extends "main" | "off">(
+/** An equipment item id, with the magic template variant the item carries. */
+export function equipmentItemIdForTest<
+  const Slot extends CharacterEquipmentItemSlot,
+>(
   slot: Slot,
   baseUnitId: string,
-  variantId: string | undefined,
+  magicVariantId?: string,
 ): CharacterEquipmentItemId<Slot> {
   return characterEquipmentItemId({
     slot,
-    unitId: Result.getOrThrow(characterEquipmentItemUnitId(unitId(baseUnitId))),
-    ...(variantId === undefined
+    unitId: Result.getOrThrow(characterEquipmentItemUnitId(baseUnitId)),
+    ...(magicVariantId === undefined
       ? {}
       : {
           magicVariantId: Result.getOrThrow(
-            characterEquipmentMagicVariantId(variantId),
+            characterEquipmentMagicVariantId(magicVariantId),
           ),
         }),
   });
