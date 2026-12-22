@@ -1,3 +1,4 @@
+import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   applyCondition,
@@ -627,35 +628,39 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
 
     const jumpAct = fixedCostMovementReplacementAct(cast.state);
     const movement = requireHole(jumpAct.initialHoles, "movement");
+    const threatenedFills = [
+      movementFill(movement, {
+        distanceFeet: 30,
+        provokedOpportunityAttacks: [
+          {
+            reactorId: spellTargetId,
+            distanceFeet: movementFeet(5),
+            ...attackExecutionSelectionForSubjectForTest(
+              characterAttackSubjectForTest(
+                cast.state,
+                spellTargetId,
+                "Shortsword",
+              ),
+            ),
+          },
+        ],
+        fixedCostMovementReplacement: {
+          kind: "fixedCostMovementReplacement",
+          landing: {
+            kind: "legalLanding",
+            difficultTerrainAcrobatics: "notRequired",
+          },
+        },
+      }),
+    ];
     const threatenedJump = resolveBattleSubject({
       state: cast.state,
       subject: jumpAct.subject,
-      fills: [
-        movementFill(movement, {
-          distanceFeet: 30,
-          provokedOpportunityAttacks: [
-            {
-              reactorId: spellTargetId,
-              distanceFeet: movementFeet(5),
-              ...attackExecutionSelectionForSubjectForTest(
-                characterAttackSubjectForTest(
-                  cast.state,
-                  spellTargetId,
-                  "Shortsword",
-                ),
-              ),
-            },
-          ],
-          fixedCostMovementReplacement: {
-            kind: "fixedCostMovementReplacement",
-            landing: {
-              kind: "legalLanding",
-              difficultTerrainAcrobatics: "notRequired",
-            },
-          },
-        }),
-      ],
+      fills: threatenedFills,
     });
+    expectRouteReadsReactorSenses(cast.state, spellTargetId, (resolve) =>
+      resolve.subject(jumpAct.subject, threatenedFills),
+    );
     expect(threatenedJump).toMatchObject({
       tag: "needsHoles",
     });

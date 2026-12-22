@@ -34,7 +34,7 @@ import {
   snapshotBattle,
 } from "./battle-snapshot.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { movementHole } from "./movement-holes.ts";
 import {
   parseBattleMovement,
@@ -48,7 +48,6 @@ import {
 import {
   battleMovementBudgetForActor,
   combatantCanMoveInState,
-  opportunityAttackThreatsForMovement,
 } from "./movement-speed.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -339,23 +338,18 @@ function compelledMovementOpportunityReactionWindow(
   input: CompelledApproachInput | CompelledFleeInput,
   movement: BattleResolvedMovement,
 ): BattleResolutionResult | null {
-  const threats = opportunityAttackThreatsForMovement(input.state, movement);
-  if (threats.length === 0) return null;
-  if (input.handledInterruptTrigger === "opportunityAttack") return null;
-  return maybeOpenInterruptWindow(
-    input.state,
-    {
-      trigger: "opportunityAttack",
-      moverId: input.subject.actorId,
-      threats,
-      continuation: {
-        kind: "replay",
-        subject: input.subject,
-        fills: input.fills,
-      },
+  return openOpportunityAttackWindow({
+    state: input.state,
+    windowState: input.state,
+    movement,
+    continuation: {
+      kind: "replay",
+      subject: input.subject,
+      fills: input.fills,
     },
-    undefined,
-  );
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
 }
 
 type CompelledBehaviorReplayParentPositionFields =

@@ -205,7 +205,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/movement-procedures.ts": {
       "module/binding:parseBattleMovement": 21,
-      "module/binding:resolveFixedCostMovementReplacementCommand": 12,
+      "module/binding:resolveFixedCostMovementReplacementCommand": 11,
       "module/binding:resolveMoveCommand": 9,
       "module/binding:resolveMovementEffectsAfterMovement": 16
     },
@@ -255,7 +255,7 @@
       "module/binding:readiedSpellInitialHoles": 11
     },
     "packages/battle-runtime/src/battle-reducer/readied-release.ts": {
-      "module/binding:resolveReleaseReadiedMovementCommand": 16,
+      "module/binding:resolveReleaseReadiedMovementCommand": 15,
       "module/binding:resolveReleaseReadiedSpellCommand": 11
     },
     "packages/battle-runtime/src/battle-reducer/reducer-route-builders.ts": {
@@ -421,7 +421,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts": {
       "module/binding:resolveAbilityD20TestRollModeSaveGateSpellAct": 12,
       "module/binding:resolveCompelledNextTurnBehaviorSpellAct": 15,
-      "module/binding:resolveFailedSaveForcedReactionMovement": 14,
+      "module/binding:resolveFailedSaveForcedReactionMovement": 13,
       "module/binding:resolvePersistentAreaSaveConditionSpellAct": 16,
       "module/binding:resolveSaveGateAttackRollAdvantageSpellAct": 12,
       "module/binding:resolveSaveGateConditionImmunitySpellAct": 14,

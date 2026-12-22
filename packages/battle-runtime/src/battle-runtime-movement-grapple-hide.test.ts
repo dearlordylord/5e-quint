@@ -1,3 +1,4 @@
+import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { battleObjectId, type CombatantId } from "./identity.ts";
@@ -2184,6 +2185,18 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       throw new Error("Expected nested Opportunity Attack interrupt.");
     }
     expect(opportunityWindow.state.readiedResponses.has(fighterId)).toBe(false);
+    expectRouteReadsReactorSenses(awaitingReaction.state, goblinId, (resolve) =>
+      resolve.interrupt(
+        interruptDecisionFill(decision, {
+          kind: "resolve",
+          responderId: fighterId,
+          choice: {
+            kind: "releaseReadiedMovement",
+            fills: [provokingReadiedMove],
+          },
+        }),
+      ),
+    );
 
     const released = resolveBattleInterrupt({
       state: awaitingReaction.state,

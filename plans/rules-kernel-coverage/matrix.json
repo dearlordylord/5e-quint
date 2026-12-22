@@ -8540,7 +8540,8 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/observer-sight.ts",
         "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts"
+        "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/opportunity-attack-sight.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -8552,10 +8553,11 @@
         ".references/srd-5.2.1/classes.md#Devil's Sight",
         ".references/srd-5.2.1/character-origins.md#Elf",
         ".references/srd-5.2.1/playing-the-game.md#Vision and Light",
+        ".references/srd-5.2.1/playing-the-game.md#Opportunity Attacks",
         ".references/srd-5.2.1/spells.md#Blur",
         ".references/srd-5.2.1/spells.md#Conjure Woodland Beings"
       ],
-      "title": "One observer-to-target sight decision naming every means that succeeds: Blindsight within range short of Total Cover, Truesight against concealment and Darkness only through working eyes, Darkvision and normal sight in Darkness, an Unconscious observer, an Ethereal target, sight by chosen means, line of sight, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger and attack rolls read it"
+      "title": "One observer-to-target sight decision naming every means that succeeds: Blindsight within range short of Total Cover, Truesight against concealment and Darkness only through working eyes, Darkvision and normal sight in Darkness, an Unconscious observer, an Ethereal target, sight by chosen means, line of sight, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger, attack rolls and Opportunity Attacks read it"
     },
     {
       "id": "BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP",

@@ -2221,6 +2221,12 @@ export type BattleOpportunityAttackThreat = {
    * Without it, no cover applies.
    */
   readonly cover?: RuledCoverType;
+  /**
+   * What the reactor's sight of the mover turns on beyond `distanceFeet` and
+   * `cover`. Without it, eyesight assumes an open line in good light and
+   * Truesight can't be decided.
+   */
+  readonly moverSightFacts?: ObserverSightLineFacts;
 } & BattleOpportunityAttackSelection;
 export type BattleTargetSpatialFact =
   | {
@@ -9529,7 +9535,10 @@ export type BattleFill =
       readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleSavingThrowRelationshipFact>;
     };
 
-import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
+import type {
+  BattleObserverSenses,
+  ObserverSightLineFacts,
+} from "./battle-reducer/observer-sight.ts";
 export type { BattleObserverSenses };
 
 export type BattleResolutionCandidateInput = {

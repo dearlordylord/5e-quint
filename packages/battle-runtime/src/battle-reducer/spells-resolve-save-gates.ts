@@ -135,6 +135,8 @@ import type { CharacterBattleMetamagicOptionFact } from "../character-battle-res
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
+import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import {
   readiedMovementBudgetForActor,
   readiedMovementHole,
@@ -2256,6 +2258,7 @@ function settleSaveGateDamageCast(cast: {
       "handledInterruptTrigger",
       input.input.handledInterruptTrigger,
     ),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   if (forcedMovement !== null) {
     return forcedMovement;
@@ -2486,6 +2489,7 @@ function resolveFailedSaveForcedReactionMovement(input: {
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
   readonly handledInterruptTrigger?: BattleInterruptTrigger;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult | null {
   const forcedMovementRider = input.invocation.failedSavePostDamageRiders.find(
     (rider) => rider.kind === "forcedReactionMovement",
@@ -2578,30 +2582,23 @@ function resolveFailedSaveForcedReactionMovement(input: {
   }
   /* v8 ignore stop -- @preserve */
   const stateAfterReactionSpend = spendReaction(input.state, targetId);
-  const threats = parsedMovement.movement.provokedOpportunityAttacks;
-  if (threats.length > 0) {
-    const reactionWindow = maybeOpenInterruptWindow(
-      stateAfterReactionSpend,
-      {
-        trigger: "opportunityAttack",
-        moverId: targetId,
-        threats,
-        continuation: {
-          kind: "movementThenAfterDamageSequence",
-          subject: input.subject,
-          movement: parsedMovement.movement,
-          events: input.afterDamageEvents,
-          objectDamages: input.objectDamages,
-          objectIgnitions: input.objectIgnitions,
-          droppedObjects: [],
-        },
-      },
-      input.handledInterruptTrigger,
-    );
-    if (reactionWindow !== null) {
-      return reactionWindow;
-    }
-  }
+  const reactionWindow = openOpportunityAttackWindow({
+    state: input.state,
+    windowState: stateAfterReactionSpend,
+    movement: parsedMovement.movement,
+    continuation: {
+      kind: "movementThenAfterDamageSequence",
+      subject: input.subject,
+      movement: parsedMovement.movement,
+      events: input.afterDamageEvents,
+      objectDamages: input.objectDamages,
+      objectIgnitions: input.objectIgnitions,
+      droppedObjects: [],
+    },
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
+  if (reactionWindow !== null) return reactionWindow;
   return openAfterDamageSequenceInterruptWindow({
     state: applyBattleMovement(
       stateAfterReactionSpend,

@@ -375,6 +375,7 @@ export {
   type ObserverLocationDecision,
   type ObserverSightDecision,
   type ObserverSightFacts,
+  type ObserverSightLineFacts,
   type ObserverSightMeans,
   type ObserverSightSpatialFacts,
 } from "./battle-reducer/observer-sight.ts";

@@ -1359,8 +1359,14 @@ See Invisibility and Blindsight already did. Blur's Disadvantage goes when the
 attacker perceives the caster with Blindsight or Truesight within range; where
 the table says the attacker can't see the target, the line is closed to
 Truesight. These rules read the attacker's own senses on every attack, Reactions
-and follow-up attacks (Cleave, Horde Breaker) included. The runtime doesn't apply
-Frightened's line-of-sight Disadvantage itself.
+and follow-up attacks (Cleave, Horde Breaker) included.
+
+An Opportunity Attack opens only when its reactor sees the mover by any of these
+means. The threat already gives the distance and cover, which settle Blindsight;
+the line, light and obscurement are optional facts on the threat. Without them a
+Truesight that the answer rests on is unknown, and the movement is refused until
+the table gives them. The runtime doesn't apply Frightened's line-of-sight
+Disadvantage itself.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
 "Blindsight", "Truesight", "Darkvision", "Tremorsense" ("it
@@ -1368,7 +1374,8 @@ doesn't count as a form of sight"), "Blinded",
 "Invisible", "Unconscious" and "Heavily Obscured". `classes.md`, "Devil's
 Sight". `character-origins.md`, "Elven Lineage": "The range of your Darkvision
 increases to 120 feet". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
-opaque". `spells.md`, "Conjure Woodland Beings": "a creature you can see";
+opaque"; "Opportunity Attacks": "a creature that you can see". `spells.md`,
+"Conjure Woodland Beings": "a creature you can see";
 "Blur": "perceives you with Blindsight or Truesight"; "Mirror Image": "has the
 Blinded condition, Blindsight, or Truesight". The runtime owns no
 positions, so range, cover and light come from the table; the rules don't say
@@ -1381,6 +1388,7 @@ not replace the independent range, path, cover or area-membership checks.
 [Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/observer-sight.qnt) ·
 [Conjure Woodland Beings](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Opportunity Attacks](packages/battle-runtime/src/battle-reducer/opportunity-attack-sight.ts) ·
 [Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
 
 ## A107: Castings of one damage-area spell that hold a creature at once act as one

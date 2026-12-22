@@ -82,7 +82,7 @@ import {
 import { damageAmountAfterTargetAdjustments } from "./damage-helpers.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
 import {
   laterSpellDamageRollAbilityModifierAmount,
@@ -117,7 +117,6 @@ import {
   combatantCanMoveWithBudget,
   creatureSizeIsLargerThanSelf,
   interruptAttackExecutionSelectionMatchesOption,
-  opportunityAttackThreatsForMovement,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
@@ -245,15 +244,18 @@ function resolveMoveCommand(
     return invalidResult(input.state, "invalidFill", movement.message);
   }
   /* v8 ignore stop -- @preserve */
-  const threats = opportunityAttackThreatsForMovement(
-    input.state,
-    movement.movement,
-  );
-  const reactionWindow = movementOpportunityReactionWindow(
-    input,
-    movement.movement,
-    threats,
-  );
+  const reactionWindow = openOpportunityAttackWindow({
+    state: input.state,
+    windowState: input.state,
+    movement: movement.movement,
+    continuation: {
+      kind: "movement",
+      subject: input.subject,
+      movement: movement.movement,
+    },
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
   if (reactionWindow !== null) return reactionWindow;
   return resolveMoveAfterMovement({
     state: input.state,
@@ -261,35 +263,6 @@ function resolveMoveCommand(
     movement: movement.movement,
     remainingFills: input.fills.slice(1),
   });
-}
-
-function movementOpportunityReactionWindow(
-  input: AdmittedBattleResolutionInput & {
-    readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  },
-  movement: BattleResolvedMovement,
-  threats: readonly BattleOpportunityAttackThreat[],
-): BattleResolutionResult | null {
-  if (
-    threats.length === 0 ||
-    input.handledInterruptTrigger === "opportunityAttack"
-  ) {
-    return null;
-  }
-  return maybeOpenInterruptWindow(
-    input.state,
-    {
-      trigger: "opportunityAttack",
-      moverId: input.subject.actorId,
-      threats,
-      continuation: {
-        kind: "movement",
-        subject: input.subject,
-        movement,
-      },
-    },
-    undefined,
-  );
 }
 
 type FixedCostMovementReplacementEffect =
@@ -365,32 +338,23 @@ function resolveFixedCostMovementReplacementCommand(
   }
   /* v8 ignore stop -- @preserve */
 
-  const threats = opportunityAttackThreatsForMovement(
-    input.state,
-    movement.movement,
-  );
-  if (threats.length > 0) {
-    const consumedState = markFixedCostMovementReplacementUsed(
+  const reactionWindow = openOpportunityAttackWindow({
+    state: input.state,
+    windowState: markFixedCostMovementReplacementUsed(
       input.state,
       input.subject.actorId,
       effect,
-    );
-    const reactionWindow = maybeOpenInterruptWindow(
-      consumedState,
-      {
-        trigger: "opportunityAttack",
-        moverId: input.subject.actorId,
-        threats,
-        continuation: {
-          kind: "movement",
-          subject: input.subject,
-          movement: movement.movement,
-        },
-      },
-      undefined,
-    );
-    if (reactionWindow !== null) return reactionWindow;
-  }
+    ),
+    movement: movement.movement,
+    continuation: {
+      kind: "movement",
+      subject: input.subject,
+      movement: movement.movement,
+    },
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: undefined,
+  });
+  if (reactionWindow !== null) return reactionWindow;
   const movementEffects = resolveMovementEffectsAfterMovement({
     state: input.state,
     subject: input.subject,

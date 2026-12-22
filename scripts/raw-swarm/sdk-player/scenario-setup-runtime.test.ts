@@ -2445,6 +2445,42 @@ describe("scenario setup public-SDK boundary", () => {
         message: expect.stringContaining("malformed Opportunity Attack threat"),
       },
     });
+    const threatWithSightFacts = (moverSightFacts: unknown) =>
+      tableAuthoredSpatialDecision({
+        decisionId: "threat-sight-facts",
+        question: tableMovementDecision.question,
+        answer: {
+          ...tableMovementDecision.answer,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: sourceId,
+              distanceFeet: 5,
+              procedureRef: characterAttackProcedureRef,
+              attackAbility: "str",
+              attackDamageType: "slashing",
+              moverSightFacts,
+            },
+          ],
+        },
+      });
+    const darkSightFacts = { hasSightLine: true, illumination: "darkness" };
+    expect(threatWithSightFacts(darkSightFacts)).toMatchObject({
+      _tag: "Success",
+      success: {
+        answer: {
+          provokedOpportunityAttacks: [{ moverSightFacts: darkSightFacts }],
+        },
+      },
+    });
+    expect(
+      threatWithSightFacts({ ...darkSightFacts, seesMover: true }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "invalid-spatial-decision",
+        message: expect.stringContaining("malformed Opportunity Attack threat"),
+      },
+    });
     const malformedTraversalIdentity = tableAuthoredSpatialDecision({
       decisionId: "malformed-traversal-identity",
       question: tableMovementDecision.question,
@@ -4378,6 +4414,7 @@ describe("scenario setup public-SDK boundary", () => {
       }).map(({ reactorId: candidateReactorId, selection }) => ({
         reactorId: candidateReactorId,
         distanceFeet: movementFeet(5),
+        moverSightFacts: { hasSightLine: true, illumination: "brightLight" },
         ...selection,
       })),
     );

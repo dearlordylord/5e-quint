@@ -154,6 +154,7 @@ import {
   BattleInterruptAttackExecutionSelectionSchema,
   BattleInterruptSubjectSchema,
   battleInterruptAttackExecutionSelectionWithFields,
+  ObserverSightLineFactsSchema,
   ReadyTriggerDescription,
   ReadiedAttackWeaponChangeSchema,
   SpellInvocationRefSchema,
@@ -6186,6 +6187,7 @@ const BattleMovementFillValueCommonSchemaFields = {
       reactorId: CombatantId,
       distanceFeet: MovementFeet,
       cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+      moverSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
     }),
   ),
   acrobaticMovement: Schema.optionalKey(

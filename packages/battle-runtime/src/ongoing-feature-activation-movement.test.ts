@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
+import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { movementFeet } from "@dnd/shared/types";
@@ -242,6 +243,9 @@ describe("ongoing feature activation movement commands", () => {
       interrupted.frontier.kind !== "interruptDecision"
     )
       throw Error("Expected Opportunity Attack frontier");
+    expectRouteReadsReactorSenses(fixture.state, skeletonId, (resolve) =>
+      resolve.subject(fixture.subject, [fixture.decision, move]),
+    );
     expect(interrupted.state.currentTurnResources.currentHasBonusAction).toBe(
       false,
     );

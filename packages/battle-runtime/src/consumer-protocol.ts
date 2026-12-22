@@ -78,6 +78,7 @@ export {
   opportunityAttackThreatIdentityEqual,
 } from "./battle-reducer/opportunity-attack-equality.ts";
 export { zeroHpLifecycleIsTerminal } from "./battle-reducer/creature-state-leaves.ts";
+export { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 export { discoverBattleActs } from "./battle-act-composition.ts";
 export {
   endBattleRuntimeTurn,

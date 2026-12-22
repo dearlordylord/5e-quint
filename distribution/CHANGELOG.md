@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- An Opportunity Attack opens when its reactor sees the mover by any means, its
+  own senses included. A Blinded reactor whose Blindsight reaches the mover now
+  gets the Reaction, and a threat in `provokedOpportunityAttacks` takes optional
+  `moverSightFacts` (the sight line, the light at the mover and any obscurement),
+  so Darkness or fog between the two rules it out unless a sense pierces it.
+  Without those facts, eyesight still assumes an open line in good light. Two
+  behaviours change for existing callers: movement is refused as `invalidFill`
+  when only a reactor's Truesight could show it the mover and the threat has no
+  `moverSightFacts`, and a creature fleeing from Dissonant Whispers no longer
+  provokes a reactor that can't see it.
+  `opportunityAttackExecutionCandidates` takes the session's senses as an
+  optional last argument, from the newly exported
+  `battleObserverSensesForContext`; pass them so that a character's class and
+  species senses count. `opportunityAttackThreatEqual` now also compares cover
+  and these facts.
+
 - Blur and Mirror Image read the attacker's own senses. Blur's Disadvantage
   goes when the attacker's Blindsight or Truesight reaches the caster at the
   attack's distance, and Mirror Image doesn't affect an attacker that has

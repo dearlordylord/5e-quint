@@ -326,18 +326,26 @@ export type BattleStationaryPersistentAreaSaveDamageTrigger =
   typeof BattleStationaryPersistentAreaSaveDamageTriggerSchema.Type;
 
 /**
- * The table's spatial facts between an observer and a target that sight turns
- * on: range, cover, the sight line, the light at the target (before the
- * observer's Darkvision), and anything else there that stops sight.
+ * What the table says about the way to a target, beyond its range and cover:
+ * the sight line, the light at the target (before the observer's Darkvision),
+ * and anything else there that stops sight.
  */
-export const ObserverSightSpatialFactsSchema = Schema.Struct({
-  distanceFeet: MovementFeet,
-  cover: Schema.Literals(COVER_TYPES),
+export const ObserverSightLineFactsSchema = Schema.Struct({
   hasSightLine: Schema.Boolean,
   illumination: Schema.Literals(["brightLight", "dimLight", "darkness"]),
   obscuredBy: Schema.optionalKey(
     Schema.Literals(["magicalDarkness", "heavyObscurement"]),
   ),
+});
+
+/**
+ * The table's spatial facts between an observer and a target that sight turns
+ * on: range, cover and the sight line's facts.
+ */
+export const ObserverSightSpatialFactsSchema = Schema.Struct({
+  distanceFeet: MovementFeet,
+  cover: Schema.Literals(COVER_TYPES),
+  ...ObserverSightLineFactsSchema.fields,
   sharedSurfaceContact: Schema.optionalKey(Schema.Boolean),
 });
 

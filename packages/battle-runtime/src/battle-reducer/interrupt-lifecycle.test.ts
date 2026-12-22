@@ -553,14 +553,18 @@ describe("interrupt lifecycle", () => {
     };
 
     expect(
-      opportunityAttackThreatsForMovement(unavailableState, {
-        moverId: secondWizardId,
-        speedKind: "walk",
-        movementCostFeet: movementFeet(5),
-        provokedOpportunityAttacks: [threat],
-        spendsTurnMovement: false,
-      }),
-    ).toEqual([]);
+      opportunityAttackThreatsForMovement(
+        unavailableState,
+        {
+          moverId: secondWizardId,
+          speedKind: "walk",
+          movementCostFeet: movementFeet(5),
+          provokedOpportunityAttacks: [threat],
+          spendsTurnMovement: false,
+        },
+        undefined,
+      ),
+    ).toEqual({ tag: "ok", threats: [] });
     expect(
       opportunityAttackReactionChoices(unavailableState, secondWizardId, [
         threat,
