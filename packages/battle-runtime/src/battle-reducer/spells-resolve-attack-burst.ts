@@ -18,6 +18,7 @@ import {
   attackRollHits,
   attackRollResultIsValid,
 } from "@dnd/shared-algebras/attack-roll-algebra";
+import type { AttackRollResult } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   damageAmount as toDamageAmount,
   type DamageType,
@@ -40,7 +41,10 @@ import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_TARGET_HOLE_ID,
 } from "./battle-runtime-protocol.ts";
-import { attackRollIsCriticalHit } from "./attack-resolution.ts";
+import {
+  attackRollIsCriticalHit,
+  spellAttackRollHitIsCritical,
+} from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -442,6 +446,19 @@ function burstMeleeHitCreatureId(
   return hitTarget ? spellAttackMeleeHitCreatureId(attackKind, targetId) : null;
 }
 
+/**
+ * Whether a burst's attack hit is a Critical Hit against what it struck. A
+ * duplicate that took the hit has none of the target's conditions, so only the
+ * roll itself counts.
+ */
+function burstHitIsCritical(
+  hitTarget: boolean,
+  criticalAgainstTarget: boolean,
+  roll: AttackRollResult,
+): boolean {
+  return hitTarget ? criticalAgainstTarget : attackRollIsCriticalHit(roll);
+}
+
 function resolveAttackBurstSaveDamageSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -764,7 +781,15 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   const hit = ordinaryHit || missToHitReplacement !== null;
-  const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+  const critical = spellAttackRollHitIsCritical({
+    battle: input.input.state,
+    roll: effectiveAttackRoll,
+    hit,
+    attackerId: input.actorId,
+    target,
+    invocation: input.invocation,
+    targetSpatialFacts: input.fillSet.targetSpatialFacts,
+  });
   const attackRolledState = recordAttackRollMissToHitReplacementUsed(
     consumeHelpAttackForAttackRoll(
       recordAttackRollOngoingFeatures(
@@ -900,7 +925,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     actorId: input.actorId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     hit,
-    criticalHit: critical,
+    criticalHit: burstHitIsCritical(hitTarget, critical, effectiveAttackRoll),
     fills: input.fillSet.triggeredUseFills,
     meleeHitCreatureId: burstMeleeHitCreatureId(
       hitTarget,

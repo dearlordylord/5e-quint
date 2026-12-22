@@ -2,6 +2,15 @@
 
 ## 0.2.0 — unreleased
 
+- A hit on a Paralyzed creature from within 5 feet is a Critical Hit, as a hit
+  on an Unconscious one already was, and spell attacks now follow that rule for
+  both conditions. The distance is the caster's: a spell attack reads
+  `distanceFeet` on its `spellTarget` fact, and without it the hit is a
+  Critical Hit only on a natural 20. For Spiritual Weapon, add that fact beside
+  `spatialMeleeSpellAttackProxyTargetWithinReach`, which measures from the
+  force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
+  its roll.
+
 - Castings of one damage-area spell no longer add up on a creature that is
   in more than one of their areas at once ("Combining Spell Effects",
   ASSUMPTIONS A107): of Conjure Woodland Beings, Spirit Guardians, Cloudkill

@@ -116,7 +116,10 @@ import {
 } from "./battle-runtime-protocol.ts";
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
-import { attackRollIsCriticalHit } from "./attack-resolution.ts";
+import {
+  attackRollIsCriticalHit,
+  spellAttackRollHitIsCritical,
+} from "./attack-resolution.ts";
 import {
   resolveAnyAttackHitUsesForSubject,
   spellAttackMeleeHitCreatureId,
@@ -2989,7 +2992,15 @@ function resolveSpellActInternal(
         invocation: invocationForResolution,
         target,
       });
-    const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+    const critical = spellAttackRollHitIsCritical({
+      battle: spellAttackCastingState,
+      roll: effectiveAttackRoll,
+      hit,
+      attackerId: subject.actorId,
+      target,
+      invocation: invocationForResolution,
+      targetSpatialFacts: fillSet.targetSpatialFacts,
+    });
     const attackRollState = stateAfterSpellAttackRollMadeForInvocation(
       spellAttackCastingState,
       subject.actorId,
@@ -3087,6 +3098,7 @@ function resolveSpellActInternal(
     const resolveHitUses = (
       state: typeof attackRolledStateBeforeHitContinuations,
       meleeHitCreatureId: CombatantId | null,
+      criticalHit: boolean,
     ) =>
       resolveAnyAttackHitUsesForSubject({
         state,
@@ -3097,7 +3109,7 @@ function resolveSpellActInternal(
         actorId: subject.actorId,
         attackRollHoleId: ATTACK_ROLL_HOLE_ID,
         hit,
-        criticalHit: critical,
+        criticalHit,
         fills: fillSet.triggeredUseFills,
       });
     if (hit) {
@@ -3152,7 +3164,12 @@ function resolveSpellActInternal(
         }
         /* v8 ignore stop -- @preserve */
         return Match.value(
-          resolveHitUses(duplicateInterceptionCheck.state, null),
+          resolveHitUses(
+            duplicateInterceptionCheck.state,
+            null,
+            // The duplicate has none of the target's conditions.
+            attackRollIsCriticalHit(effectiveAttackRoll),
+          ),
         ).pipe(
           Match.when({ tag: "result" }, ({ result }) => result),
           Match.when({ tag: "ok" }, ({ state }) => {
@@ -3261,6 +3278,7 @@ function resolveSpellActInternal(
         invocationForResolution.attackKind,
         target.combatantId,
       ),
+      critical,
     );
     if (hitUses.tag === "result") return hitUses.result;
     const spellResolutionState = hitUses.state;

@@ -34,7 +34,10 @@ import {
   type SpellDamageReductionRoll,
   type BattleExecutableSpellInvocation,
 } from "../battle-state-execution.ts";
-import { attackRollIsCriticalHit } from "./attack-resolution.ts";
+import {
+  attackRollIsCriticalHit,
+  spellAttackRollHitIsCritical,
+} from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -855,7 +858,15 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   }
   /* v8 ignore stop -- @preserve */
   const hit = ordinaryHit || missToHitReplacement !== null;
-  const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+  const critical = spellAttackRollHitIsCritical({
+    battle: input.state,
+    roll: effectiveAttackRoll,
+    hit,
+    attackerId: input.actorId,
+    target,
+    invocation: input.invocation,
+    targetSpatialFacts: input.target.spatialFacts,
+  });
   const paidState = battleStateAfterAttackRollAfterRollUses(
     input.state,
     afterRoll.uses,
@@ -898,6 +909,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   const resolveHitUses = (
     state: typeof attackRolledState,
     meleeHitCreatureId: CombatantId | null,
+    criticalHit: boolean,
   ) =>
     resolveAnyAttackHitUsesForSubject({
       state,
@@ -911,7 +923,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         input.partIndex,
       ),
       hit,
-      criticalHit: critical,
+      criticalHit,
       fills: input.fillSet.triggeredUseFills,
     });
   if (hit) {
@@ -967,7 +979,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       }
       /* v8 ignore stop -- @preserve */
       return Match.value(
-        resolveHitUses(duplicateInterceptionCheck.state, null),
+        resolveHitUses(
+          duplicateInterceptionCheck.state,
+          null,
+          // The duplicate has none of the target's conditions.
+          attackRollIsCriticalHit(effectiveAttackRoll),
+        ),
       ).pipe(
         Match.when({ tag: "result" }, ({ result }) =>
           retainPendingAfterRoll(result),
@@ -1010,6 +1027,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       input.invocation.attackKind,
       target.combatantId,
     ),
+    critical,
   );
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;

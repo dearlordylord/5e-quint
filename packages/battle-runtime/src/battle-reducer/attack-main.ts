@@ -1821,8 +1821,8 @@ function duplicateHitResult<Attack extends BoundSupportedAttackActionOption>(
     spendAttackProcedure,
     brutalStrikePending,
   }: AttackRollStageInput<Attack>,
-  { hit }: SettledAttackRoll,
-  { attackRolledState, critical }: RolledAttack,
+  { hit, effectiveAttackRoll, criticalThreshold }: SettledAttackRoll,
+  { attackRolledState }: RolledAttack,
   duplicateInterceptionCheck: Extract<
     ReturnType<typeof duplicateHitInterceptionCheck>,
     { readonly tag: "hitDuplicate" }
@@ -1846,7 +1846,11 @@ function duplicateHitResult<Attack extends BoundSupportedAttackActionOption>(
     actorId: attackerId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     hit,
-    criticalHit: critical,
+    // The duplicate has none of the target's conditions.
+    criticalHit: attackRollIsCriticalHit(
+      effectiveAttackRoll,
+      criticalThreshold,
+    ),
     fills: fillSet.triggeredUseFills,
     // The hit struck a duplicate, not a creature.
     meleeHitCreatureId: null,
