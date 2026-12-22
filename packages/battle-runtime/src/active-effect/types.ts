@@ -220,12 +220,13 @@ export type SpellTurnStartDamage = {
   readonly damageType: DamageType;
 };
 /**
- * A spell condition's damage at the start of each of the creature's turns
- * (Ensnaring Strike's), with the turn its spell was cast on: with the
- * effect's procedure, the casting each roll belongs to.
+ * A condition effect's damage at the start of each of the creature's turns: a
+ * spell's (Ensnaring Strike's), with the turn it was cast on, which with the
+ * effect's procedure is the casting each roll belongs to; or, with no casting,
+ * a monster attack's (the Pit Fiend's Bite).
  */
-export type SpellConditionTurnStartDamage = SpellTurnStartDamage & {
-  readonly castOn: BattleTurnAnchor;
+export type ConditionTurnStartDamage = SpellTurnStartDamage & {
+  readonly castOn: BattleTurnAnchor | null;
 };
 export type SpellTurnEndDamage = {
   readonly expr: DiceExpr;
@@ -523,7 +524,7 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
   BattleReplayAddressableEffect & {
     readonly kind: "condition";
     /** Damage the creature takes at the start of each of its turns. */
-    readonly turnStartDamage: SpellConditionTurnStartDamage | null;
+    readonly turnStartDamage: ConditionTurnStartDamage | null;
     /** Limits what the creature can do on its turns. */
     readonly turnRestriction:
       | null

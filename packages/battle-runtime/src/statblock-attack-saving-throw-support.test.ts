@@ -50,6 +50,23 @@ const untilRepeatedSave = (
     },
   },
 });
+/** The Pit Fiend's Bite, with this condition in its place. */
+const untilEndTurnSave = (condition: "poisoned" | "charmed"): HitEffect => ({
+  ...savingThrow,
+  onFail: {
+    kind: "apply_condition_until_end_turn_save",
+    condition,
+    repeatsSaveAt: { kind: "target_each_turn_end" },
+    duration: { unit: "minute", amount: PositiveInteger(1) },
+    whileAffected: {
+      preventsHitPointRegain: true,
+      turnStartDamage: {
+        damageType: "poison",
+        amount: { kind: "fixed", expr: { dice: 6, dieSize: 6 }, static: 21 },
+      },
+    },
+  },
+});
 /** The Homunculus's Bite, with these conditions in their places. */
 const worseByFive = (
   lasting: "poisoned" | "charmed",
@@ -123,6 +140,25 @@ describe("Stat Block saving throw on a hit support", () => {
       ],
     ],
     [
+      "one the target repeats each turn, with damage each turn",
+      [damage, untilEndTurnSave("poisoned")],
+      [
+        {
+          ...RIDER,
+          onFailure: {
+            kind: "conditionUntilEndTurnSave",
+            condition: "poisoned",
+            durationTicks: 10,
+            preventsHitPointRegain: true,
+            turnStartDamage: {
+              expr: { dice: 6, dieSize: 6 },
+              damageType: "poison",
+            },
+          },
+        },
+      ],
+    ],
+    [
       "one with a worse failure by 5 or more",
       [damage, worseByFive("poisoned", "unconscious")],
       [
@@ -159,6 +195,10 @@ describe("Stat Block saving throw on a hit support", () => {
     [
       "against another second condition",
       [damage, untilRepeatedSave("restrained", "stunned")],
+    ],
+    [
+      "against another condition that it repeats each turn",
+      [damage, untilEndTurnSave("charmed")],
     ],
     [
       "against another lasting condition",

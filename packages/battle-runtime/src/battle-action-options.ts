@@ -256,7 +256,8 @@ export type StatBlockAttackSavingThrowEffect = Extract<
 > & {
   readonly onFail:
     | StatBlockAttackTimedConditionEffect
-    | StatBlockAttackConditionUntilRepeatedSaveEffect;
+    | StatBlockAttackConditionUntilRepeatedSaveEffect
+    | StatBlockAttackConditionUntilEndTurnSaveEffect;
   readonly onFailByFiveOrMore?: StatBlockAttackConditionForDurationEffect;
 };
 type StatBlockAttackSavingThrowEffectAtom = Extract<
@@ -270,6 +271,13 @@ export type StatBlockAttackConditionUntilRepeatedSaveEffect = Extract<
 > & {
   readonly condition: "restrained";
   readonly onSecondFailure: { readonly condition: "petrified" };
+};
+/** Poisoned until a save at the end of a turn, with damage each turn (Pit Fiend). */
+export type StatBlockAttackConditionUntilEndTurnSaveEffect = Extract<
+  StatBlockAttackSavingThrowEffectAtom["onFail"],
+  { readonly kind: "apply_condition_until_end_turn_save" }
+> & {
+  readonly condition: "poisoned";
 };
 /** Poisoned for a time, and Unconscious until damage (Homunculus). */
 export type StatBlockAttackConditionForDurationEffect = NonNullable<
@@ -518,13 +526,32 @@ export type StatBlockAttackConditionForDuration = {
   readonly conditionUntilDamage: StatBlockAttackConditionForDurationEffect["whileAffected"]["condition"];
 };
 
+/**
+ * "The target has the Poisoned condition. While Poisoned, the target can't
+ * regain Hit Points and takes 21 (6d6) Poison damage at the start of each of
+ * its turns, and it repeats the save at the end of each of its turns, ending
+ * the effect on itself on a success. After 1 minute, it succeeds
+ * automatically."
+ */
+export type StatBlockAttackConditionUntilEndTurnSave = {
+  readonly kind: "conditionUntilEndTurnSave";
+  readonly condition: StatBlockAttackConditionUntilEndTurnSaveEffect["condition"];
+  readonly durationTicks: ElapsedTimeTicks;
+  readonly preventsHitPointRegain: true;
+  readonly turnStartDamage: {
+    readonly expr: DiceExpr;
+    readonly damageType: DamageType;
+  };
+};
+
 /** What a failed saving throw against a hit gives the target. */
 export type StatBlockAttackSavingThrowFailure =
   | {
       readonly kind: "timedCondition";
       readonly timedCondition: StatBlockAttackTimedConditionRider;
     }
-  | StatBlockAttackConditionUntilRepeatedSave;
+  | StatBlockAttackConditionUntilRepeatedSave
+  | StatBlockAttackConditionUntilEndTurnSave;
 
 /**
  * "If the target is a creature that isn't an Undead or elf, it is subjected to

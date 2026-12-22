@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT
 // RAW: .references/srd-5.2.1/monsters-A-Z.md, Ghoul, "Claw": "If the target is
 // a creature that isn't an Undead or elf, it is subjected to the following
@@ -6,7 +7,9 @@
 // Paralyzed condition until the end of its next turn." Homunculus, "Bite":
 // "Failure by 5 or More: The target has the Poisoned condition for 1 minute."
 // Cockatrice, "Petrifying Bite": "Second Failure: The target has the Petrified
-// condition, instead of the Restrained condition, for 24 hours."
+// condition, instead of the Restrained condition, for 24 hours." Pit Fiend,
+// "Bite": "While Poisoned, the target can't regain Hit Points and takes 21
+// (6d6) Poison damage at the start of each of its turns".
 import {
   elapsedTimeTicksFromTimeSpanDuration,
   type ElapsedTimeTicks,
@@ -14,10 +17,11 @@ import {
 } from "@dnd/shared/elapsed-time";
 import { difficultyClass } from "@dnd/shared/types";
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
-import { Result } from "effect";
+import { Match, Result } from "effect";
 import type {
   StatBlockAttackConditionForDuration,
   StatBlockAttackConditionForDurationEffect,
+  StatBlockAttackConditionUntilEndTurnSaveEffect,
   StatBlockAttackConditionUntilRepeatedSaveEffect,
   StatBlockAttackSavingThrowEffect,
   StatBlockAttackSavingThrowFailure,
@@ -51,10 +55,15 @@ export function statBlockAttackHitEffectIsSavingThrow(
 function failureIsSupported(
   failure: TargetSavingThrowEffect["onFail"],
 ): failure is StatBlockAttackSavingThrowEffect["onFail"] {
-  return failure.kind === "apply_condition"
-    ? statBlockAttackHitEffectIsTimedCondition(failure)
-    : failure.condition === "restrained" &&
-        failure.onSecondFailure.condition === "petrified";
+  return Match.value(failure).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      apply_condition: statBlockAttackHitEffectIsTimedCondition,
+      apply_condition_until_repeated_save: ({ condition, onSecondFailure }) =>
+        condition === "restrained" && onSecondFailure.condition === "petrified",
+      apply_condition_until_end_turn_save: ({ condition }) =>
+        condition === "poisoned",
+    }),
+  );
 }
 
 function failureByFiveOrMoreIsSupported(
@@ -100,13 +109,7 @@ function statBlockAttackSavingThrowRider(
       effect.unaffectedCreatureTypes,
     ),
     ...optionalProperty("elvesAreUnaffected", effect.elvesAreUnaffected),
-    onFailure:
-      effect.onFail.kind === "apply_condition"
-        ? {
-            kind: "timedCondition",
-            timedCondition: statBlockAttackTimedConditionRider(effect.onFail),
-          }
-        : conditionUntilRepeatedSave(effect.onFail),
+    onFailure: savingThrowFailure(effect.onFail),
     ...(effect.onFailByFiveOrMore === undefined
       ? {}
       : {
@@ -114,6 +117,38 @@ function statBlockAttackSavingThrowRider(
             effect.onFailByFiveOrMore,
           ),
         }),
+  };
+}
+
+function savingThrowFailure(
+  failure: StatBlockAttackSavingThrowEffect["onFail"],
+): StatBlockAttackSavingThrowFailure {
+  return Match.value(failure).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      apply_condition: (timedCondition) => ({
+        kind: "timedCondition" as const,
+        timedCondition: statBlockAttackTimedConditionRider(timedCondition),
+      }),
+      apply_condition_until_repeated_save: conditionUntilRepeatedSave,
+      apply_condition_until_end_turn_save: conditionUntilEndTurnSave,
+    }),
+  );
+}
+
+function conditionUntilEndTurnSave({
+  condition,
+  duration,
+  whileAffected: { preventsHitPointRegain, turnStartDamage },
+}: StatBlockAttackConditionUntilEndTurnSaveEffect): StatBlockAttackSavingThrowFailure {
+  return {
+    kind: "conditionUntilEndTurnSave",
+    condition,
+    durationTicks: authoredDurationTicks(duration),
+    preventsHitPointRegain,
+    turnStartDamage: {
+      expr: turnStartDamage.amount.expr,
+      damageType: turnStartDamage.damageType,
+    },
   };
 }
 

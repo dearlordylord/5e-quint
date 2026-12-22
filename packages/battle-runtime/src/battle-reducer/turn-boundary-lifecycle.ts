@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
@@ -28,7 +29,7 @@ import type {
   ConditionActiveEffect,
   ConditionActiveEffectEndingBy,
   ConditionEffectFollowUpSave,
-  SpellConditionTurnStartDamage,
+  ConditionTurnStartDamage,
 } from "../active-effect/types.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
@@ -1695,7 +1696,7 @@ function spellTurnStartDamageEffects(
 
 type SpellTurnStartDamageEffect =
   | (ConditionActiveEffect & {
-      readonly turnStartDamage: SpellConditionTurnStartDamage;
+      readonly turnStartDamage: ConditionTurnStartDamage;
     })
   | Extract<
       BattleActiveEffect,
@@ -1710,7 +1711,7 @@ function spellTurnStartDamageOccurrenceOption(
       ? "conditionTurnStartDamage"
       : "spellTurnStartDamageAndSave",
     { effectRef: effect.effectRef },
-    "Resolve start-turn spell damage",
+    "Resolve start-turn damage",
   );
 }
 
@@ -1890,17 +1891,20 @@ function spellTurnStartDamageTrigger(
  * The casting a spell's start-of-turn damage roll belongs to, whose unused
  * spell damage roll modifiers the roll offers: Searing Smite's burning, or a
  * spell condition's damage (Ensnaring Strike's), with the turn it was cast on.
+ * A monster attack's damage (the Pit Fiend's Bite) belongs to none.
  */
 function spellTurnStartDamageLaterSource(
   effect: SpellTurnStartDamageEffect,
-): LaterSpellDamageRollSource {
-  return effect.kind === "condition"
-    ? {
+): LaterSpellDamageRollSource | null {
+  if (effect.kind !== "condition") return effect;
+  const { castOn } = effect.turnStartDamage;
+  return castOn === null
+    ? null
+    : {
         sourceCombatantId: effect.sourceCombatantId,
         sourceProcedureRef: effect.sourceProcedureRef,
-        castOn: effect.turnStartDamage.castOn,
-      }
-    : effect;
+        castOn,
+      };
 }
 
 function spellTurnStartDamageModifierOptions(
@@ -1967,7 +1971,7 @@ function spellTurnStartDamageRollHole(
       kind: "rolledDice",
       holeId: holeId(key),
       holeInstanceKey: holeInstanceKey(key),
-      label: `Spell turn-start damage (${expr})`,
+      label: `Turn-start damage (${expr})`,
       spellTurnStartDamage: {
         targetId: sourceTurn.actorId,
         effectRef: effect.effectRef,
@@ -4639,7 +4643,7 @@ function startTurnDamageDispositionHoles(
         holeKey: {
           holeId: holeId(key),
           holeInstanceKey: holeInstanceKey(key),
-          label: "Start-turn spell damage disposition",
+          label: "Start-turn damage disposition",
         },
       }) ?? []
     );

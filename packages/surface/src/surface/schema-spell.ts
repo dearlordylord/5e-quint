@@ -5813,12 +5813,13 @@ export const CreatureSenseSchema = Schema.Struct({
 });
 
 /** Runtime projections may preserve a static-only printed damage amount. */
+const StatBlockRolledDamageAmountSchema = Schema.Struct({
+  kind: Schema.Literal("fixed"),
+  expr: DiceExprSchema,
+  static: optionalExact(Schema.Finite),
+});
 const StatBlockPrintedOrRolledDamageAmountSchema = Schema.Union([
-  Schema.Struct({
-    kind: Schema.Literal("fixed"),
-    expr: DiceExprSchema,
-    static: optionalExact(Schema.Finite),
-  }),
+  StatBlockRolledDamageAmountSchema,
   Schema.Struct({
     kind: Schema.Literal("fixed"),
     static: Schema.Finite,
@@ -5971,11 +5972,44 @@ const statBlockConditionForDurationFields = <Amount extends Schema.Top>(
 });
 
 /**
+ * "The target has the Poisoned condition. While Poisoned, the target can't
+ * regain Hit Points and takes 21 (6d6) Poison damage at the start of each of
+ * its turns, and it repeats the save at the end of each of its turns, ending
+ * the effect on itself on a success. After 1 minute, it succeeds
+ * automatically."
+ */
+const statBlockConditionUntilEndTurnSaveFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("apply_condition_until_end_turn_save"),
+  condition: ConditionSchema,
+  repeatsSaveAt: Schema.Struct({
+    kind: Schema.Literal("target_each_turn_end"),
+  }),
+  ...statBlockConditionDurationFields(integer),
+  whileAffected: Schema.Struct({
+    preventsHitPointRegain: Schema.Literal(true),
+    turnStartDamage: Schema.Struct({
+      damageType: DamageTypeSchema,
+      amount: rolledAmount,
+    }),
+  }),
+});
+
+/**
  * "If the target is a creature that isn't an Undead or elf, it is subjected to
  * the following effect. Constitution Saving Throw: DC 10."
  */
-const statBlockTargetSavingThrowFields = <Integer extends Schema.Top>(
+const statBlockTargetSavingThrowFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
   integer: Integer,
+  rolledAmount: RolledAmount,
 ) => ({
   kind: Schema.Literal("target_saving_throw"),
   ability: AbilitySchema,
@@ -5985,6 +6019,9 @@ const statBlockTargetSavingThrowFields = <Integer extends Schema.Top>(
   onFail: Schema.Union([
     StatBlockApplyConditionEffectSchema,
     Schema.Struct(statBlockConditionUntilRepeatedSaveFields(integer)),
+    Schema.Struct(
+      statBlockConditionUntilEndTurnSaveFields(integer, rolledAmount),
+    ),
   ]),
   onFailByFiveOrMore: optionalExact(
     Schema.Struct(statBlockConditionForDurationFields(integer)),
@@ -6041,7 +6078,12 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
     barredProcedureOrdinal: optionalExact(Schema.Finite),
   }),
   Schema.Struct(statBlockForcedMovementFields(Schema.Finite)),
-  Schema.Struct(statBlockTargetSavingThrowFields(Schema.Finite)),
+  Schema.Struct(
+    statBlockTargetSavingThrowFields(
+      Schema.Finite,
+      StatBlockRolledDamageAmountSchema,
+    ),
+  ),
   StatBlockNextAttackRollDisadvantageEffectSchema,
   StatBlockApplyConditionEffectSchema,
   EffectAtomSchema,
@@ -6322,12 +6364,14 @@ const StatBlockProcedureDiceExprSchema = Schema.Struct({
   abilityModifier: optionalExact(AbilitySchema),
 });
 
+const StatBlockProcedureRolledDamageAmountSchema = Schema.Struct({
+  kind: Schema.Literal("fixed"),
+  expr: StatBlockProcedureDiceExprSchema,
+  static: optionalExact(StatBlockProcedurePositiveIntegerSchema),
+});
+
 const StatBlockProcedureDamageAmountSchema = Schema.Union([
-  Schema.Struct({
-    kind: Schema.Literal("fixed"),
-    expr: StatBlockProcedureDiceExprSchema,
-    static: optionalExact(StatBlockProcedurePositiveIntegerSchema),
-  }),
+  StatBlockProcedureRolledDamageAmountSchema,
   Schema.Struct({
     kind: Schema.Literal("fixed"),
     static: StatBlockProcedurePositiveIntegerSchema,
@@ -6386,7 +6430,10 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
     statBlockForcedMovementFields(StatBlockProcedurePositiveIntegerSchema),
   ),
   Schema.Struct(
-    statBlockTargetSavingThrowFields(StatBlockProcedurePositiveIntegerSchema),
+    statBlockTargetSavingThrowFields(
+      StatBlockProcedurePositiveIntegerSchema,
+      StatBlockProcedureRolledDamageAmountSchema,
+    ),
   ),
   StatBlockNextAttackRollDisadvantageEffectSchema,
 ]);

@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 241,
-    "covered": 225,
+    "total": 242,
+    "covered": 226,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 196,
+      "battle": 197,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 225,
+      "covered": 226,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -6123,6 +6123,33 @@
       "title": "A hit's saving throw that is worse on a failure by 5 or more, or on a second failure, gives each failure's conditions for their own time, and damage or a success ends what the attack says it ends"
     },
     {
+      "id": "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-condition-until-end-turn-save-on-hit.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt"
+      ],
+      "reason": "The QNT owner covers that only a failed save by a target that isn't immune gives the effect, what the effect does while the target is Poisoned, that a success at the end of a turn or the passing of 1 minute ends all of it, that another failure gives no second effect, and that ending Poisoned ends the rest. stat-block-timed-condition gives the condition with its save and damage, and turn-boundary-lifecycle asks for the damage and the save, with no spell's damage modifiers. The runtime contract covers the Pit Fiend's Bite, durations, a second source, immunities, Resistance, Petrified, Concentration, 0 Hit Points, Opportunity Attacks and readied attacks; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "packages/battle-runtime/src/statblock-attack-saving-throw-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Pit Fiend",
+        "ASSUMPTIONS.md#A122"
+      ],
+      "title": "A hit's failed saving throw can give a condition the target saves against at the end of each of its turns, and while it has it the target regains no Hit Points and takes damage at the start of each of its turns"
+    },
+    {
       "id": "BATTLE.CONDITION.PETRIFIED_DEFENSES",
       "kind": "state-transition",
       "parityWitnesses": [
@@ -9406,12 +9433,13 @@
       "coveredByObligationIds": [
         "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
-        "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS"
+        "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS",
+        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleSpellTurnStartDamageRollHole",
-      "reason": "Turn-start spell damage rolls reuse shared HP damage and the generic damage-disposition split; timed after-hit spell damage lifecycle is covered by the after-hit rider obligation.",
+      "reason": "Turn-start spell damage rolls reuse shared HP damage and the generic damage-disposition split; timed after-hit spell damage lifecycle is covered by the after-hit rider obligation. The damage of a Stat Block attack's condition is covered by the condition until an end-turn save obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -9624,12 +9652,13 @@
       "coveredByObligationIds": [
         "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
         "BATTLE.SPELL.CONDITION_REMOVAL_AND_PROTECTION",
-        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleConditionEndTurnSavingThrowOutcomeHole",
-      "reason": "End-turn condition Saving Throw outcomes decide whether a condition effect persists or is removed, whether a spell or a supported Unit feature such as Cunning Strike Poison applied it, through the save-gated condition lifecycle and feature procedure obligations. Poisoned end-condition saves also consume Protection from Poison's condition-scoped Saving Throw Advantage projection.",
+      "reason": "End-turn condition Saving Throw outcomes decide whether a condition effect persists or is removed, whether a spell or a supported Unit feature such as Cunning Strike Poison applied it, through the save-gated condition lifecycle and feature procedure obligations. Poisoned end-condition saves also consume Protection from Poison's condition-scoped Saving Throw Advantage projection. The condition a Stat Block attack's hit gives until such a save maps to the condition until an end-turn save obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -9698,7 +9727,8 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT",
-        "BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT"
+        "BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT",
+        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
@@ -14287,6 +14317,20 @@
       "evidence": "Focused run-block evidence for each failure, damage that wakes, the two lengths of Poisoned side by side, immunities, and the repeated save.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns the condition a hit's failed saving throw gives until a save at the end of a turn, and what it does to the target meanwhile.",
+      "obligationIds": [
+        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for the failed save, the repeated save, the minute's end, another failure, Immunity, and the end of Poisoned.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -19535,6 +19579,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt",
       "role": "semantic-core"
     },
     {
@@ -24932,6 +24981,27 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt"
       ],
       "status": "generation-subset-clean"
     },

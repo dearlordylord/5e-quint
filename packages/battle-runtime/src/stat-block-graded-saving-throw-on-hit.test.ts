@@ -40,6 +40,8 @@ import {
   attackSubject,
   battleWith,
   combatantHasCondition,
+  concentrates,
+  concentrating,
   HIT,
   HIT_WITH_ADVANTAGE,
   hpLost,
@@ -47,6 +49,7 @@ import {
   rolledOpportunityAttack,
   rolledReadiedAttack,
   snapshotRoundTrip,
+  withImmunityTo,
 } from "./stat-block-attack-rider.test-support.ts";
 
 type Outcome = Parameters<typeof savingThrowOutcomeFill>[1][number];
@@ -135,41 +138,6 @@ const ticksLeft = (state: BattleState) => {
     ? Number(expiresAt.durationTicks)
     : null;
 };
-
-const withImmunityTo = (
-  state: BattleState,
-  attackName: Bite,
-  condition: Condition,
-) =>
-  battleStateWithAllocatedEffectForTest({
-    state,
-    ownerId: fighterId,
-    effect: {
-      kind: "conditionImmunity",
-      condition,
-      sourceProcedureRef: attackSubject(state, attackName).procedureRef,
-      sourceCombatantId: fighterId,
-      expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(100) },
-    },
-  });
-
-const concentrating = (state: BattleState, attackName: Bite): BattleState => {
-  const target = state.combatants.get(fighterId);
-  if (target === undefined) throw new Error("Expected the target.");
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(fighterId, {
-      ...target,
-      concentration: {
-        sourceProcedureRef: attackSubject(state, attackName).procedureRef,
-        effectKind: "spellEffect",
-      },
-    }),
-  };
-};
-
-const concentrates = (state: BattleState) =>
-  state.combatants.get(fighterId)?.concentration !== null;
 
 describe("battle runtime: a hit's saving throw that is worse on a failure by 5 or more", () => {
   const homunculus = () => battleWith("homunculus");

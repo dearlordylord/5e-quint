@@ -87282,21 +87282,98 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The pit fiend makes one Bite attack, two Devilish Claw attacks, and one Fiery Mace attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 4,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +14, reach 10 ft. Hit: 18 (3d6 + 8) Piercing damage. If the target is a creature, it must make the following saving throw. Constitution Saving Throw: DC 21. Failure: The target has the Poisoned condition. While Poisoned, the target can't regain Hit Points and takes 21 (6d6) Poison damage at the start of each of its turns, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 21,
+                        "onFail": {
+                          "kind": "apply_condition_until_end_turn_save",
+                          "condition": "poisoned",
+                          "repeatsSaveAt": {
+                            "kind": "target_each_turn_end"
+                          },
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "whileAffected": {
+                            "preventsHitPointRegain": true,
+                            "turnStartDamage": {
+                              "damageType": "poison",
+                              "amount": {
+                                "kind": "fixed",
+                                "expr": {
+                                  "dice": 6,
+                                  "dieSize": 6
+                                },
+                                "static": 21
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -175418,21 +175495,98 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The pit fiend makes one Bite attack, two Devilish Claw attacks, and one Fiery Mace attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 4,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +14, reach 10 ft. Hit: 18 (3d6 + 8) Piercing damage. If the target is a creature, it must make the following saving throw. Constitution Saving Throw: DC 21. Failure: The target has the Poisoned condition. While Poisoned, the target can't regain Hit Points and takes 21 (6d6) Poison damage at the start of each of its turns, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 21,
+                        "onFail": {
+                          "kind": "apply_condition_until_end_turn_save",
+                          "condition": "poisoned",
+                          "repeatsSaveAt": {
+                            "kind": "target_each_turn_end"
+                          },
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "whileAffected": {
+                            "preventsHitPointRegain": true,
+                            "turnStartDamage": {
+                              "damageType": "poison",
+                              "amount": {
+                                "kind": "fixed",
+                                "expr": {
+                                  "dice": 6,
+                                  "dieSize": 6
+                                },
+                                "static": 21
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -242676,21 +242830,98 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The pit fiend makes one Bite attack, two Devilish Claw attacks, and one Fiery Mace attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 4,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +14, reach 10 ft. Hit: 18 (3d6 + 8) Piercing damage. If the target is a creature, it must make the following saving throw. Constitution Saving Throw: DC 21. Failure: The target has the Poisoned condition. While Poisoned, the target can't regain Hit Points and takes 21 (6d6) Poison damage at the start of each of its turns, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 21,
+                        "onFail": {
+                          "kind": "apply_condition_until_end_turn_save",
+                          "condition": "poisoned",
+                          "repeatsSaveAt": {
+                            "kind": "target_each_turn_end"
+                          },
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "whileAffected": {
+                            "preventsHitPointRegain": true,
+                            "turnStartDamage": {
+                              "damageType": "poison",
+                              "amount": {
+                                "kind": "fixed",
+                                "expr": {
+                                  "dice": 6,
+                                  "dieSize": 6
+                                },
+                                "static": 21
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -310792,21 +311023,98 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The pit fiend makes one Bite attack, two Devilish Claw attacks, and one Fiery Mace attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 4,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +14, reach 10 ft. Hit: 18 (3d6 + 8) Piercing damage. If the target is a creature, it must make the following saving throw. Constitution Saving Throw: DC 21. Failure: The target has the Poisoned condition. While Poisoned, the target can't regain Hit Points and takes 21 (6d6) Poison damage at the start of each of its turns, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 18
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 21,
+                        "onFail": {
+                          "kind": "apply_condition_until_end_turn_save",
+                          "condition": "poisoned",
+                          "repeatsSaveAt": {
+                            "kind": "target_each_turn_end"
+                          },
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "whileAffected": {
+                            "preventsHitPointRegain": true,
+                            "turnStartDamage": {
+                              "damageType": "poison",
+                              "amount": {
+                                "kind": "fixed",
+                                "expr": {
+                                  "dice": 6,
+                                  "dieSize": 6
+                                },
+                                "static": 21
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

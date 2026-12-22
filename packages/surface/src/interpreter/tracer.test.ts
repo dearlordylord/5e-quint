@@ -857,6 +857,28 @@ describe("Surface trace interpreter", () => {
                     {
                       kind: "target_saving_throw",
                       ability: "con",
+                      dc: 21,
+                      onFail: {
+                        kind: "apply_condition_until_end_turn_save",
+                        condition: "poisoned",
+                        repeatsSaveAt: { kind: "target_each_turn_end" },
+                        duration: { amount: 1, unit: "minute" },
+                        whileAffected: {
+                          preventsHitPointRegain: true,
+                          turnStartDamage: {
+                            damageType: "poison",
+                            amount: {
+                              kind: "fixed",
+                              expr: { dice: 6, dieSize: 6 },
+                              static: 21,
+                            },
+                          },
+                        },
+                      },
+                    },
+                    {
+                      kind: "target_saving_throw",
+                      ability: "con",
                       dc: 12,
                       onFail: {
                         kind: "apply_condition_until_repeated_save",
@@ -1070,6 +1092,7 @@ describe("Surface trace interpreter", () => {
       "next_attack_roll_disadvantage\nuntil target_next_turn_end",
       "target_saving_throw\ncon DC 10\nnot affected: undead/elf\non failure paralyzed until target_next_turn_end",
       "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
+      "target_saving_throw\ncon DC 21\non failure poisoned until a save at target_each_turn_end, at most 1 minute, with no Hit Point regain and poison damage at each turn's start",
       "target_saving_throw\ncon DC 12\non failure restrained until a save at target_next_turn_end, then petrified for 24 hour\non failure by 5 or more poisoned for 1 minute, with unconscious until any_damage",
     ].map(requireNode);
     const fixedRadiantBonus = requireNode(
@@ -1280,6 +1303,12 @@ describe("Surface trace interpreter", () => {
         atomKind: "target_saving_throw",
         label:
           "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\ncon DC 21\non failure poisoned until a save at target_each_turn_end, at most 1 minute, with no Hit Point regain and poison damage at each turn's start",
       },
       {
         category: "effect",

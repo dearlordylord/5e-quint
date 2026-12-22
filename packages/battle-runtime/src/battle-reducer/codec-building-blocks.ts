@@ -460,6 +460,16 @@ const StatBlockAttackSavingThrowFailureSchema = Schema.Union([
       durationTicks: ElapsedTimeTicksSchema,
     }),
   }),
+  Schema.Struct({
+    kind: Schema.Literal("conditionUntilEndTurnSave"),
+    condition: Schema.Literal("poisoned"),
+    durationTicks: ElapsedTimeTicksSchema,
+    preventsHitPointRegain: Schema.Literal(true),
+    turnStartDamage: Schema.Struct({
+      expr: DiceExprSchema,
+      damageType: DamageTypeSchema,
+    }),
+  }),
 ]);
 
 const StatBlockAttackConditionForDurationSchema = Schema.Struct({

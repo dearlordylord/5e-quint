@@ -113,12 +113,14 @@ type StatBlockProcedureDiceExpr = {
   readonly abilityModifier?: Ability;
 };
 
+type StatBlockProcedureRolledDamageAmount = {
+  readonly kind: "fixed";
+  readonly expr: StatBlockProcedureDiceExpr;
+  readonly static?: PositiveInteger;
+};
+
 type StatBlockProcedureDamageAmount =
-  | {
-      readonly kind: "fixed";
-      readonly expr: StatBlockProcedureDiceExpr;
-      readonly static?: PositiveInteger;
-    }
+  | StatBlockProcedureRolledDamageAmount
   | { readonly kind: "fixed"; readonly static: PositiveInteger };
 
 type StatBlockConditionExpiration =
@@ -148,6 +150,25 @@ type StatBlockConditionUntilRepeatedSaveEffect = {
   readonly onSecondFailure: {
     readonly condition: SurfaceCondition;
     readonly duration: StatBlockConditionDuration;
+  };
+};
+
+/**
+ * A condition the target saves against at the end of each of its turns, and
+ * what it does meanwhile. The duration is when the target "succeeds
+ * automatically".
+ */
+type StatBlockConditionUntilEndTurnSaveEffect = {
+  readonly kind: "apply_condition_until_end_turn_save";
+  readonly condition: SurfaceCondition;
+  readonly repeatsSaveAt: { readonly kind: "target_each_turn_end" };
+  readonly duration: StatBlockConditionDuration;
+  readonly whileAffected: {
+    readonly preventsHitPointRegain: true;
+    readonly turnStartDamage: {
+      readonly damageType: DamageType;
+      readonly amount: StatBlockProcedureRolledDamageAmount;
+    };
   };
 };
 
@@ -303,7 +324,8 @@ type StatBlockProcedureEffect =
       readonly elvesAreUnaffected?: true;
       readonly onFail:
         | StatBlockTurnConditionEffect
-        | StatBlockConditionUntilRepeatedSaveEffect;
+        | StatBlockConditionUntilRepeatedSaveEffect
+        | StatBlockConditionUntilEndTurnSaveEffect;
       /** What a failure by 5 or more gives, in place of `onFail`. */
       readonly onFailByFiveOrMore?: StatBlockConditionForDurationEffect;
     };

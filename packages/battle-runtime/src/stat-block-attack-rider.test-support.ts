@@ -1,3 +1,4 @@
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { movementFeet, resourceCount } from "@dnd/shared/types";
 import type { Condition, MovementFeet } from "@dnd/shared/types";
@@ -6,6 +7,7 @@ import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { Result, Schema } from "effect";
 
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { BattleSnapshotSchema } from "./battle-reducer/battle-codecs.ts";
 import {
@@ -247,6 +249,47 @@ export const combatantHasCondition = (
 export const hpLost = (before: BattleState, after: BattleState) =>
   Number(before.combatants.get(fighterId)?.hp) -
   Number(after.combatants.get(fighterId)?.hp);
+
+/** The battle with the fighter immune to the condition for a while. */
+export const withImmunityTo = (
+  state: BattleState,
+  attackName: string,
+  condition: Condition,
+) =>
+  battleStateWithAllocatedEffectForTest({
+    state,
+    ownerId: fighterId,
+    effect: {
+      kind: "conditionImmunity",
+      condition,
+      sourceProcedureRef: attackSubject(state, attackName).procedureRef,
+      sourceCombatantId: fighterId,
+      expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(100) },
+    },
+  });
+
+/** The battle with the fighter concentrating on something. */
+export const concentrating = (
+  state: BattleState,
+  attackName: string,
+): BattleState => {
+  const target = state.combatants.get(fighterId);
+  if (target === undefined) throw new Error("Expected the target.");
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(fighterId, {
+      ...target,
+      concentration: {
+        sourceProcedureRef: attackSubject(state, attackName).procedureRef,
+        effectKind: "spellEffect",
+      },
+    }),
+  };
+};
+
+/** Whether the fighter still concentrates. */
+export const concentrates = (state: BattleState) =>
+  state.combatants.get(fighterId)?.concentration !== null;
 
 /** The battle's snapshot, encoded and read back. */
 export const snapshotRoundTrip = (state: BattleState) =>

@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- The Pit Fiend's Bite and Multiattack run. A target that fails the Bite's saving
+  throw is Poisoned for up to 1 minute: it can't regain Hit Points, takes 6d6
+  Poison damage at the start of each of its turns and repeats the save at the end
+  of each (ASSUMPTIONS A122). The damage is asked for by the `rolledDice` hole
+  with `spellTurnStartDamage`, as Ensnaring Strike's is, and the save by the
+  `savingThrowOutcome` hole with `conditionEndTurnSave`. Breaking: an authored
+  `target_saving_throw`'s `onFail` can be an
+  `apply_condition_until_end_turn_save`; the attack option's
+  `savingThrowRider.onFailure` can be a `conditionUntilEndTurnSave`; and a
+  condition effect's `turnStartDamage.castOn` is null for an attack's damage. The
+  labels of start-of-turn damage no longer call it a spell's.
 - Stat Block attacks whose saving throw on a hit has a worse failure run. 2 SRD
   attacks become executable. The Homunculus's Bite Poisons a target until the end
   of the Homunculus's next turn, or, on a failure by 5 or more, for 1 minute,

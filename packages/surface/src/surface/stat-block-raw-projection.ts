@@ -554,6 +554,19 @@ const AttackEffectProjectionSchema = Schema.Union([
           duration: ConditionDurationProjectionSchema,
         }),
       }),
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition_until_end_turn_save"),
+        condition: ConditionSchema,
+        repeatsSaveAt: Schema.Literal("target_each_turn_end"),
+        duration: ConditionDurationProjectionSchema,
+        whileAffected: Schema.Struct({
+          preventsHitPointRegain: Schema.Literal(true),
+          turnStartDamage: Schema.Struct({
+            damageType: DamageTypeSchema,
+            amount: DamageAmountProjectionSchema,
+          }),
+        }),
+      }),
     ]),
     onFailByFiveOrMore: exactOptional(
       Schema.Struct({
@@ -4087,8 +4100,11 @@ const FAILURE_BY_FIVE_OR_MORE_TEXT = String.raw`\. Failure by 5 or More: The tar
 /** The Cockatrice's Petrifying Bite. */
 const FIRST_AND_SECOND_FAILURE_TEXT = String.raw`First Failure: The target has the (?<firstCondition>[A-Z][a-z]+) condition\. The target repeats the save at the end of its next turn if it is still \k<firstCondition>, ending the effect on itself on a success\. Second Failure: The target has the (?<secondCondition>[A-Z][a-z]+) condition, instead of the \k<firstCondition> condition, for ${durationText("secondAmount", "secondUnit")}`;
 
+/** The Pit Fiend's Bite. */
+const FAILURE_UNTIL_END_TURN_SAVE_TEXT = String.raw`Failure: The target has the (?<savedCondition>[A-Z][a-z]+) condition\. While \k<savedCondition>, the target can't regain Hit Points and takes (?<turnStartDamage>\d+ \(\d+d\d+\) [A-Z][a-z]+ damage) at the start of each of its turns, and it repeats the save at the end of each of its turns, ending the effect on itself on a success\. After ${durationText("savedAmount", "savedUnit")}, it succeeds automatically`;
+
 const TARGET_SAVING_THROW_TEXT = new RegExp(
-  String.raw`(?:, and the target is|If the target is a (?:non-(?<spared>[A-Z][a-z]+) creature|creature that isn't an? (?<except>[A-Z][a-z]+)(?<orElf> or elf)?|creature), it is) subjected to the following effect\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. (?:${FAILURE_UNTIL_TURN_TEXT}(?:${FAILURE_BY_FIVE_OR_MORE_TEXT})?|${FIRST_AND_SECOND_FAILURE_TEXT})$`,
+  String.raw`(?:(?:, and the target is|If the target is a (?:non-(?<spared>[A-Z][a-z]+) creature|creature that isn't an? (?<except>[A-Z][a-z]+)(?<orElf> or elf)?|creature), it is) subjected to the following effect|If the target is a creature, it must make the following saving throw)\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. (?:${FAILURE_UNTIL_TURN_TEXT}(?:${FAILURE_BY_FIVE_OR_MORE_TEXT})?|${FIRST_AND_SECOND_FAILURE_TEXT}|${FAILURE_UNTIL_END_TURN_SAVE_TEXT})$`,
 );
 
 type TargetSavingThrowProjection = Extract<
@@ -4124,6 +4140,31 @@ const targetSavingThrowFailure = (
   field: string,
 ): TargetSavingThrowProjection["onFail"] => {
   const condition = targetSavingThrowCondition(issueContext, field);
+  const turnStartDamage = parseDamage(
+    issueContext,
+    groups.turnStartDamage ?? "",
+    `${field}.turnStartDamage`,
+  );
+  if (turnStartDamage !== undefined) {
+    return {
+      kind: "apply_condition_until_end_turn_save",
+      condition: condition(groups.savedCondition),
+      repeatsSaveAt: "target_each_turn_end",
+      duration: conditionDuration(
+        issueContext,
+        `${field}.duration`,
+        groups.savedAmount,
+        groups.savedUnit,
+      ),
+      whileAffected: {
+        preventsHitPointRegain: true,
+        turnStartDamage: {
+          damageType: turnStartDamage.damageType,
+          amount: turnStartDamage.amount,
+        },
+      },
+    };
+  }
   return groups.firstCondition === undefined
     ? {
         kind: "apply_condition",
@@ -4231,6 +4272,7 @@ const attackConditionEffects = (
 
 const attackHitResidual = (hit: string): string =>
   hit
+    .replace(TARGET_SAVING_THROW_TEXT, "")
     .replace(ALTERNATIVE_DAMAGE_TEXT, "")
     .replace(STRAIGHT_MOVEMENT_RIDER_TEXT, "")
     .replace(GRAPPLE_TARGET_TEXT, "")
@@ -4247,7 +4289,6 @@ const attackHitResidual = (hit: string): string =>
     .replace(SIZED_FORCED_MOVEMENT_TEXT, "")
     .replace(PUSHED_TARGET_TEXT, "")
     .replace(NEXT_ATTACK_ROLL_DISADVANTAGE_TEXT, "")
-    .replace(TARGET_SAVING_THROW_TEXT, "")
     .replace(
       /if (?:the attack roll|the [A-Za-z ]+) had Advantage(?: on the attack roll)?/i,
       "",
@@ -4374,7 +4415,9 @@ const parseSimpleAttack = (
   const { match, attackType, hitText, hit } = attack;
   const parsedDamages = parsedAttackDamages(
     issueContext,
-    hit.replace(STRAIGHT_MOVEMENT_RIDER_TEXT, ""),
+    hit
+      .replace(STRAIGHT_MOVEMENT_RIDER_TEXT, "")
+      .replace(TARGET_SAVING_THROW_TEXT, ""),
     entry.name,
   );
   if (parsedDamages === undefined) return undefined;
@@ -4535,27 +4578,40 @@ const parseSimpleSave = (
 const numberWordValue = (value: string | undefined): number | undefined =>
   NUMBER_WORDS.find(([word]) => word === value)?.[1];
 
-const parsePairedMultiattack = (
+/** One of the attacks a Multiattack lists: "two Devilish Claw attacks". */
+const listedMultiattackDispatches = (
+  attacks: string,
+): readonly { readonly procedureName: string; readonly count: number }[] => {
+  const match = attacks.match(/^(one|two|three) (.+?) attacks?$/);
+  const count = numberWordValue(match?.[1]);
+  return match === null || count === undefined
+    ? []
+    : [{ procedureName: matchCapture(match, 2), count }];
+};
+
+/** Projects "makes one X attack, two Y attacks, and one Z attack". */
+const parseListedMultiattack = (
   issueContext: ProjectionIssueContext,
   entry: RawEntry,
   section: ProcedureSection,
-  pair: RegExpMatchArray,
 ): ProcedureProjection | undefined => {
-  const firstCount = numberWordValue(pair[1]);
-  const secondCount = numberWordValue(pair[3]);
-  if (firstCount === undefined || secondCount === undefined) return undefined;
-  const firstProcedureName = matchCapture(pair, 2);
-  const secondProcedureName = matchCapture(pair, 4);
-  return {
-    section,
-    name: normalizedProcedureName(entry.name),
-    kind: "multiattack",
-    dispatches: [
-      { procedureName: firstProcedureName, count: firstCount },
-      { procedureName: secondProcedureName, count: secondCount },
-    ],
-    resourceLimits: parseRawResourceLimits(issueContext, entry.name),
-  };
+  const listed =
+    entry.description
+      .match(/^The .+ makes (.+)\.$/)?.[1]
+      ?.split(/,? and |, /) ?? [];
+  const dispatches = listed.flatMap(listedMultiattackDispatches);
+  const [first, second, ...rest] = dispatches;
+  return first === undefined ||
+    second === undefined ||
+    dispatches.length < listed.length
+    ? undefined
+    : {
+        section,
+        name: normalizedProcedureName(entry.name),
+        kind: "multiattack",
+        dispatches: [first, second, ...rest],
+        resourceLimits: parseRawResourceLimits(issueContext, entry.name),
+      };
 };
 
 const parseSingleMultiattack = (
@@ -4564,7 +4620,7 @@ const parseSingleMultiattack = (
   section: ProcedureSection,
 ): ProcedureProjection | undefined => {
   const match = entry.description.match(
-    /^The .+ makes (one|two|three|four) (.+) attacks\.$/,
+    /^The .+ makes (one|two|three|four) ([^,]+) attacks\.$/,
   );
   if (match === null || match[2]?.includes(" or ") === true) return undefined;
   const count = numberWordValue(match[1]);
@@ -4673,13 +4729,10 @@ const parseSimpleMultiattack = (
   if (section === undefined) return undefined;
   const choice = parseChoiceMultiattack(issueContext, entry, section);
   if (choice !== undefined) return choice;
-  if (entry.description.includes(",")) return undefined;
-  const pair = entry.description.match(
-    /^The .+ makes (one|two|three) (.+?) attacks? and (one|two|three) (.+?) attacks?\.$/,
+  return (
+    parseListedMultiattack(issueContext, entry, section) ??
+    parseSingleMultiattack(issueContext, entry, section)
   );
-  return pair === null
-    ? parseSingleMultiattack(issueContext, entry, section)
-    : parsePairedMultiattack(issueContext, entry, section, pair);
 };
 
 const splitDelimiterLength = (value: string, index: number): 0 | 1 | 4 => {
@@ -5635,6 +5688,40 @@ const projectDamage = (
   ...projectDamageFields(issueContext, damage, field),
 });
 
+const projectSavingThrowFailure = (
+  issueContext: ProjectionIssueContext,
+  onFail: Extract<
+    AttackEffect,
+    { readonly kind: "target_saving_throw" }
+  >["onFail"],
+  field: string,
+): TargetSavingThrowProjection["onFail"] =>
+  Match.value(onFail).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      apply_condition: ({ kind, condition, expiresAt }) => ({
+        kind,
+        condition,
+        expiresAt: expiresAt.kind,
+      }),
+      apply_condition_until_repeated_save: (failure) => ({
+        ...failure,
+        repeatsSaveAt: failure.repeatsSaveAt.kind,
+      }),
+      apply_condition_until_end_turn_save: (failure) => ({
+        ...failure,
+        repeatsSaveAt: failure.repeatsSaveAt.kind,
+        whileAffected: {
+          ...failure.whileAffected,
+          turnStartDamage: projectDamageFields(
+            issueContext,
+            failure.whileAffected.turnStartDamage,
+            `${field}.turnStartDamage`,
+          ),
+        },
+      }),
+    }),
+  );
+
 const projectAttackEffect = (
   issueContext: ProjectionIssueContext,
   effect: AttackEffect,
@@ -5728,14 +5815,11 @@ const projectAttackEffect = (
     ),
     Match.when({ kind: "target_saving_throw" }, ({ onFail, ...save }) => ({
       ...save,
-      onFail:
-        onFail.kind === "apply_condition"
-          ? {
-              kind: onFail.kind,
-              condition: onFail.condition,
-              expiresAt: onFail.expiresAt.kind,
-            }
-          : { ...onFail, repeatsSaveAt: onFail.repeatsSaveAt.kind },
+      onFail: projectSavingThrowFailure(
+        issueContext,
+        onFail,
+        `${field}.onFail`,
+      ),
     })),
     Match.when(
       { kind: "apply_condition", expiresAt: Match.defined },

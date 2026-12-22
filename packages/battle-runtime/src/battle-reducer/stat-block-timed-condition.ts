@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT
 // The conditions a stat block attack's hit gives its target: until a turn, or
 // for what a failed saving throw against the hit says.
 import { Match } from "effect";
@@ -15,6 +16,7 @@ import type {
 } from "../active-effect/types.ts";
 import type {
   StatBlockAttackConditionForDuration,
+  StatBlockAttackConditionUntilEndTurnSave,
   StatBlockAttackConditionUntilRepeatedSave,
   StatBlockAttackSavingThrowFailure,
   StatBlockAttackSavingThrowRider,
@@ -136,9 +138,16 @@ export function battleWithStatBlockAttackSavingThrowFailure(
           withHitCondition(
             { procedureRef: hit.procedureRef, attackerId: hit.attackerId },
             target,
-            failure.kind === "conditionUntilRepeatedSave"
-              ? conditionUntilRepeatedSave(hit, failure)
-              : conditionForDuration(hit, target, failure),
+            Match.value(failure).pipe(
+              Match.discriminatorsExhaustive("kind")({
+                conditionUntilRepeatedSave: (untilSave) =>
+                  conditionUntilRepeatedSave(hit, untilSave),
+                conditionUntilEndTurnSave: (untilSave) =>
+                  conditionUntilEndTurnSave(hit, untilSave),
+                conditionForDuration: (lasting) =>
+                  conditionForDuration(hit, target, lasting),
+              }),
+            ),
           ),
         ),
       };
@@ -175,6 +184,33 @@ function conditionUntilRepeatedSave(
   };
 }
 
+/**
+ * The failure's condition, which the target saves against at the end of each
+ * of its turns. Its duration is when the target "succeeds automatically".
+ */
+function conditionUntilEndTurnSave(
+  { rider }: SavingThrowFailureHit,
+  {
+    condition,
+    durationTicks,
+    preventsHitPointRegain,
+    turnStartDamage,
+  }: StatBlockAttackConditionUntilEndTurnSave,
+): HitCondition {
+  return {
+    conditions: [condition],
+    end: {
+      kind: "endTurnSave",
+      save: { ability: rider.ability, dc: { kind: "fixed", dc: rider.dc } },
+      heightenedSpellTargetDisadvantage: null,
+      damageSave: null,
+    },
+    expiresAt: { kind: "duration", durationTicks },
+    preventsHitPointRegain,
+    turnStartDamage: { ...turnStartDamage, castOn: null },
+  };
+}
+
 function conditionForDuration(
   hit: SavingThrowFailureHit,
   target: BattleCreatureState,
@@ -207,6 +243,7 @@ type HitConditionSource = {
 type HitConditionEnd =
   | "expiry"
   | "followUpSave"
+  | "endTurnSave"
   | "dependentConditionEndsOnDamage";
 
 /** What a hit's condition effect says besides its source. */
@@ -215,7 +252,12 @@ type HitCondition = {
     ConditionActiveEffectEndingBy<End>,
     "conditions" | "end" | "expiresAt"
   > &
-    Partial<Pick<ConditionActiveEffectEndingBy<End>, "preventsHitPointRegain">>;
+    Partial<
+      Pick<
+        ConditionActiveEffectEndingBy<End>,
+        "preventsHitPointRegain" | "turnStartDamage"
+      >
+    >;
 }[HitConditionEnd];
 
 /** The creature with the condition, in place of an earlier hit's. */

@@ -1597,3 +1597,37 @@ model reads as for as long as the Immunity lasts.
 [The table's answer](packages/battle-runtime/src/battle-reducer/saving-throw-outcome-check.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt) ·
 [Petrified](packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt).
+
+## A122: A hit's Poisoned that the target saves against each turn
+
+**Assumption:** An attack's hit can give a condition that hurts the target while
+it lasts and that the target saves against at the end of each of its turns (the
+Pit Fiend's Bite).
+
+- The table rolls the 6d6 Poison damage at the start of each of the target's
+  turns, whether the Bite's own damage was rolled or printed.
+- "After 1 minute, it succeeds automatically" is how long the effect lasts: it
+  ends 1 minute after the hit, with no saving throw left to make.
+- The same Pit Fiend's later failed save takes the place of the effect and
+  starts the minute again. A success against a later Bite changes nothing.
+  Another Pit Fiend's Bite is an effect of its own, with its own damage and its
+  own saves.
+- The damage and the ban on regaining Hit Points follow this Bite's Poisoned.
+  Whatever ends that Poisoned ends them and the saves. They stop while the target
+  is immune to Poisoned or Petrified; the target still repeats the save then,
+  which can end the effect before the Immunity does.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Pit Fiend,"
+prints "While Poisoned, the target can't regain Hit Points and takes 21 (6d6)
+Poison damage at the start of each of its turns, and it repeats the save at the
+end of each of its turns, ending the effect on itself on a success. After 1
+minute, it succeeds automatically." It doesn't say what a second failed save
+does. `.references/srd-5.2.1/rules-glossary.md`, "Condition," says a condition
+"doesn't stack with itself", which leaves open whether two creatures' damage
+does; "Damage Notation" lets the GM use the static number or the roll for any
+damage. "While Poisoned" could also mean Poisoned by anything; A112 reads such
+clauses as about the attack's own condition.
+
+[What the failure gives](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
+[The damage and the save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt).

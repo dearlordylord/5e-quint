@@ -54,6 +54,29 @@ const PETRIFYING_SAVE = {
   },
 };
 
+const LASTING_POISON_SAVE = {
+  kind: "target_saving_throw",
+  ability: "con",
+  dc: 21,
+  onFail: {
+    kind: "apply_condition_until_end_turn_save",
+    condition: "poisoned",
+    repeatsSaveAt: "target_each_turn_end",
+    duration: { unit: "minute", amount: 1 },
+    whileAffected: {
+      preventsHitPointRegain: true,
+      turnStartDamage: {
+        damageType: "poison",
+        amount: {
+          kind: "dice_expression",
+          static: 21,
+          expr: { dice: 6, dieSize: 6 },
+        },
+      },
+    },
+  },
+};
+
 describe("a hit's saving throw RAW fidelity", () => {
   test.each([
     ["Ghast", "Claw", "slashing", PARALYZING_SAVE],
@@ -65,6 +88,7 @@ describe("a hit's saving throw RAW fidelity", () => {
     ],
     ["Homunculus", "Bite", "piercing", POISONING_SAVE],
     ["Cockatrice", "Petrifying Bite", "piercing", PETRIFYING_SAVE],
+    ["Pit Fiend", "Bite", "piercing", LASTING_POISON_SAVE],
   ] as const)(
     "%s's %s calls for the saving throw its hit prints after the damage",
     (statBlock, attack, damageType, savingThrow) => {
@@ -135,6 +159,27 @@ describe("a hit's saving throw RAW fidelity", () => {
       "of its next turn if it is still Restrained",
       "of its next turn if it is still Grappled",
     ],
+    [
+      "Pit Fiend",
+      "Bite",
+      "a clause about another condition",
+      "While Poisoned, the target can't regain Hit Points",
+      "While Charmed, the target can't regain Hit Points",
+    ],
+    [
+      "Pit Fiend",
+      "Bite",
+      "damage at another time",
+      "Poison damage at the start of each of its turns",
+      "Poison damage at the end of each of its turns",
+    ],
+    [
+      "Pit Fiend",
+      "Bite",
+      "an effect without an end",
+      " After 1 minute, it succeeds automatically.",
+      "",
+    ],
   ])(
     "keeps the %s's %s text-only: %s",
     (statBlock, attack, _, printed, changed) => {
@@ -146,4 +191,32 @@ describe("a hit's saving throw RAW fidelity", () => {
       ).toMatchObject({ kind: "textOnly" });
     },
   );
+
+  test("the Pit Fiend's Multiattack runs, because each of its attacks does", () => {
+    const raw = rawProcedureProjection(MONSTERS, "Pit Fiend", "Multiattack");
+
+    expect(raw).toMatchObject({
+      kind: "multiattack",
+      dispatches: [
+        { procedureName: "Bite", count: 1 },
+        { procedureName: "Devilish Claw", count: 2 },
+        { procedureName: "Fiery Mace", count: 1 },
+      ],
+    });
+    expect(
+      authoredProcedureProjection(MONSTERS, "Pit Fiend", "Multiattack"),
+    ).toEqual(raw);
+  });
+
+  test("a Multiattack that lists something else than attacks stays text-only", () => {
+    const source = MONSTERS.source.replaceAll(
+      "two Devilish Claw attacks, and one Fiery Mace attack",
+      "two Devilish Claw attacks, and uses Fiery Mace",
+    );
+    expect(source).not.toBe(MONSTERS.source);
+
+    expect(
+      rawProcedureProjection(MONSTERS, "Pit Fiend", "Multiattack", source),
+    ).toMatchObject({ kind: "textOnly" });
+  });
 });

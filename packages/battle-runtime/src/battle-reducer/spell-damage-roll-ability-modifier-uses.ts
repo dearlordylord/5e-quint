@@ -291,13 +291,15 @@ function castSpellRuleFacts(
 /**
  * The modifiers the caster can add to a lasting spell's later damage roll:
  * those of features whose filter admits the spell that its casting hasn't
- * used on an earlier roll (ASSUMPTIONS.md A95).
+ * used on an earlier roll (ASSUMPTIONS.md A95). A roll with no source belongs
+ * to no spell, so it has none.
  */
 export function laterSpellDamageRollAbilityModifierOptions(
   state: BattleState,
-  source: LaterSpellDamageRollSource,
+  source: LaterSpellDamageRollSource | null,
   damageType: DamageType,
 ): SpellDamageRollAbilityModifierOptions {
+  if (source === null) return null;
   const caster = state.combatants.get(source.sourceCombatantId);
   const spell = castSpellRuleFacts(caster, source.sourceProcedureRef);
   return spell === undefined
@@ -317,10 +319,11 @@ export function laterSpellDamageRollAbilityModifierOptions(
  */
 export function laterSpellDamageRollAbilityModifierAmount(
   state: BattleState,
-  source: LaterSpellDamageRollSource,
+  source: LaterSpellDamageRollSource | null,
   damageType: DamageType,
   roll: Pick<BattleRolledDiceFill, "spellDamageRollAbilityModifiers">,
 ): number {
+  if (source === null) return 0;
   const caster = state.combatants.get(source.sourceCombatantId);
   const spell = castSpellRuleFacts(caster, source.sourceProcedureRef);
   const additions =
@@ -342,7 +345,7 @@ export function laterSpellDamageRollAbilityModifierAmount(
  */
 export function validateLaterSpellDamageRollFill(
   state: BattleState,
-  source: LaterSpellDamageRollSource,
+  source: LaterSpellDamageRollSource | null,
   damage: { readonly expr: DiceExpr; readonly damageType: DamageType },
   roll: BattleRolledDiceFill,
 ): string | null {
@@ -396,9 +399,10 @@ export function laterSpellDamageRollsIssue(
 /** The state with a later damage roll's modifiers recorded for its casting. */
 export function stateWithLaterSpellDamageRollAbilityModifierUses(
   state: BattleState,
-  source: LaterSpellDamageRollSource,
+  source: LaterSpellDamageRollSource | null,
   roll: BattleRolledDiceFill,
 ): BattleState {
+  if (source === null) return state;
   return stateWithSpellDamageRollAbilityModifierUses(
     state,
     source.sourceCombatantId,

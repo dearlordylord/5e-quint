@@ -94,6 +94,13 @@ let ConditionDuration : Type = { unit : Text, amount : Natural }
 let ConditionForDuration : Type =
       { condition : Text, duration : ConditionDuration }
 
+let WhileAffected : Type =
+      { condition : Optional Text
+      , endsEarlyOn : Optional Text
+      , preventsHitPointRegain : Optional Bool
+      , turnStartDamage : Optional ExtraDamage
+      }
+
 let SavingThrowFailure : Type =
       { kind : Text
       , condition : Text
@@ -101,7 +108,7 @@ let SavingThrowFailure : Type =
       , repeatsSaveAt : Optional ConditionExpirationRecord
       , onSecondFailure : Optional ConditionForDuration
       , duration : Optional ConditionDuration
-      , whileAffected : Optional { condition : Text, endsEarlyOn : Text }
+      , whileAffected : Optional WhileAffected
       }
 
 let conditionUntil :
@@ -114,7 +121,7 @@ let conditionUntil :
         , repeatsSaveAt = None ConditionExpirationRecord
         , onSecondFailure = None ConditionForDuration
         , duration = None ConditionDuration
-        , whileAffected = None { condition : Text, endsEarlyOn : Text }
+        , whileAffected = None WhileAffected
         }
 
 let conditionUntilRepeatedSave :
@@ -127,7 +134,7 @@ let conditionUntilRepeatedSave :
         , repeatsSaveAt = Some (conditionExpirationRecord targetNextTurnEnd)
         , onSecondFailure = Some input.onSecondFailure
         , duration = None ConditionDuration
-        , whileAffected = None { condition : Text, endsEarlyOn : Text }
+        , whileAffected = None WhileAffected
         }
 
 let conditionForDuration :
@@ -149,7 +156,51 @@ let conditionForDuration :
         , onSecondFailure = None ConditionForDuration
         , duration = Some input.duration
         , whileAffected = Some
-          { condition = input.conditionUntilDamage, endsEarlyOn = "any_damage" }
+          { condition = Some input.conditionUntilDamage
+          , endsEarlyOn = Some "any_damage"
+          , preventsHitPointRegain = None Bool
+          , turnStartDamage = None ExtraDamage
+          }
+        }
+
+let ConditionUntilEndTurnSaveInput : Type =
+      { condition : Text
+      , duration : ConditionDuration
+      , turnStartDamage :
+          { damageType : Text
+          , dice : Natural
+          , dieSize : Natural
+          , static : Natural
+          }
+      }
+
+let conditionUntilEndTurnSave :
+      ConditionUntilEndTurnSaveInput -> SavingThrowFailure =
+      λ(input : ConditionUntilEndTurnSaveInput) ->
+        { kind = "apply_condition_until_end_turn_save"
+        , condition = input.condition
+        , expiresAt = None ConditionExpirationRecord
+        , repeatsSaveAt = Some { kind = "target_each_turn_end" }
+        , onSecondFailure = None ConditionForDuration
+        , duration = Some input.duration
+        , whileAffected = Some
+          { condition = None Text
+          , endsEarlyOn = None Text
+          , preventsHitPointRegain = Some True
+          , turnStartDamage = Some
+            { damageType = input.turnStartDamage.damageType
+            , amount =
+                    defaultAmount
+                //  { kind = "fixed"
+                    , expr = Some
+                      { dice = input.turnStartDamage.dice
+                      , dieSize = input.turnStartDamage.dieSize
+                      , flat = None Integer
+                      }
+                    , static = Some input.turnStartDamage.static
+                    }
+            }
+          }
         }
 
 let Effect : Type =
@@ -1423,6 +1474,7 @@ in  { Effect
     , conditionUntil
     , conditionUntilRepeatedSave
     , conditionForDuration
+    , conditionUntilEndTurnSave
     , DamageInput
     , cone
     , daily
