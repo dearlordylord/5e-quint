@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "c7334ff04411620e9139592b40102d9b2447b3d6ae0316ffe01b63a23f1ca375",
+  "schemaSha256": "0668806f7cdcf03c8abb998181b9f6d746b8aa3d06084187a69d527f9e7c998d",
   "dependencyContractSha256": "9e11b752c04ae817f79809c841fee2469b111b167ed5224add770563fb8cb694",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "10e9786b08797089c2ba9bda92c8f2890cc891aeb379933d88e372f4ef33b224",
+      "inputSha256": "a10e446e5345f4a25b92472061ea9940ddae6cd8b423a81d70b9e4654f7e1ccf",
       "expected": {
         "tag": "accepted"
       }
@@ -916,13 +916,6 @@
             "targetKind": "unit",
             "targetId": "ranger_ability_score_improvement_l12",
             "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[71].mechanics.grants[1].spellId",
-            "targetKind": "unit",
-            "targetId": "magic_missile",
-            "relation": "spell-reference"
           },
           {
             "code": "dangling-authored-dependency",
@@ -2410,7 +2403,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.creature.normalForms[].statBlockId",
-      "inputSha256": "42f12259335818b1e19f9f195e98a9cfbe9ecadeddcd60b95263e6595d39ed3c",
+      "inputSha256": "517f91adebcb1cb520c47a0d8cd4b7edf096dcca65606ba8bff0ab8cd57a7bc1",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2496,7 +2489,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.deathAftermath[].statBlockId",
-      "inputSha256": "8391b4bd7753b429a07ee8a8b57eec19f8cc094b6dc5c8bde022cbf345b67aa8",
+      "inputSha256": "2c520971dd731f376210333b7a1ccea8fb729c024f3e183fbfe75b526c4e516f",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2629,7 +2622,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.menu[].options[].monsterId",
-      "inputSha256": "271a8c641a50245037395e9e97357c02c0ba5c253fd8a8cdd3ebddccacd49351",
+      "inputSha256": "5dd1099d9d546f0fac765abaa4dcc327b87cea292dc6dcfd38a6f909be3dd768",
       "expected": {
         "tag": "rejected",
         "issues": [

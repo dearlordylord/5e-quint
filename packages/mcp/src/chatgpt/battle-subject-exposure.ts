@@ -64,6 +64,9 @@ export const BATTLE_SUBJECT_EXPOSURE = {
     "resolve_fall_damage_landing",
   ),
   "runtimeCommand.resolveGrantedFlightEnd": tool("resolve_granted_flight_end"),
+  "runtimeCommand.resolveMeleeHitRetaliatoryDamage": tool(
+    "resolve_retaliatory_damage",
+  ),
   "runtimeCommand.creatureFalls": tool("report_creature_fall"),
   "runtimeCommand.dropProne": tool("drop_prone"),
   "runtimeCommand.creatureTypeProtectionConditionAttempt": tool(

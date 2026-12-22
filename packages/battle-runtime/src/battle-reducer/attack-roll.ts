@@ -17,6 +17,8 @@ import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-a
 import { Match } from "effect";
 import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
+import { ammunitionForAttackIsReady } from "../battle-ammunition.ts";
+import { attackFiresLoadingWeapon } from "./loading-weapon.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { qualifyAttackEnemyProximity } from "./attack-spatial.ts";
@@ -1365,6 +1367,10 @@ export function recordHuntersPreyHordeBreakerUsed(
       };
 }
 
+/**
+ * The Horde Breaker attack that may follow the attacker's attack, or null.
+ * `state` has the ammunition of the attack it follows already spent.
+ */
 export function huntersPreyHordeBreakerSelection(
   state: BattleState,
   attackerId: CombatantId,
@@ -1377,12 +1383,19 @@ export function huntersPreyHordeBreakerSelection(
     // Horde Breaker's second attack uses the same weapon, which a throw has
     // already sent out of the attacker's hand.
     weaponAttackIsThrown(attack) ||
+    // A Loading weapon fires one piece of ammunition per action or Bonus
+    // Action, and the attack Horde Breaker follows has fired it (SRD
+    // "Loading").
+    attackFiresLoadingWeapon(attack) ||
     !state.combatants.has(targetId)
   ) {
     return null;
   }
   const attacker = state.combatants.get(attackerId);
-  if (!isCharacterBattleCreatureState(attacker)) {
+  if (
+    !isCharacterBattleCreatureState(attacker) ||
+    !ammunitionForAttackIsReady(state, attacker, attack)
+  ) {
     return null;
   }
   const facts = attackOutcomeFactsForAttack(

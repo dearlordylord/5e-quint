@@ -107,9 +107,9 @@ import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage
 import {
   currentInterruptCheckpoint,
   interruptDecisionFrontier,
-  isTableFallResolutionFrame,
   snapshotBattle,
 } from "./battle-reducer/battle-snapshot.ts";
+import { isStandaloneInterruptFrame } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 import { SEEKING_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-seeking-facts.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
@@ -4177,7 +4177,7 @@ function battleHasUnresolvedInterruptWork(
   session: BattleRuntimeSession,
 ): boolean {
   return session.state.interruptStack.some(
-    (frame) => !isTableFallResolutionFrame(frame),
+    (frame) => !isStandaloneInterruptFrame(frame),
   );
 }
 

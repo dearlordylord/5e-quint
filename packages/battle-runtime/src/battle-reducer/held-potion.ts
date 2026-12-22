@@ -4,7 +4,6 @@ import {
   canSpendBonusAction,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
   holeInstanceKey,
@@ -49,6 +48,7 @@ import {
   currentActorId,
 } from "./creature-state-leaves.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
+import { healingDiceTotal } from "./healing-dice.ts";
 import { applyHpHealing, applyTemporaryHitPoints } from "./damage-apply.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import {
@@ -259,7 +259,7 @@ function resolvePotionHealing(
   if (rollFill === undefined)
     return needsHolesResult(state, subject, [rollHole]);
 
-  const healing = rolledPotionHealing(rollFill, rollHole, outcome);
+  const healing = rolledPotionHealing(rollFill, rollHole, outcome, recipient);
   if (Result.isFailure(healing))
     return invalidResult(state, "invalidFill", healing.failure);
   return settleHeldPotion(state, available, recipient, (creature) =>
@@ -373,6 +373,7 @@ function rolledPotionHealing(
   fill: BattleFill,
   hole: BattleUnitFeatureRollHole,
   { amount }: HealingOutcome,
+  recipient: BattleCreatureState,
 ): Result.Result<number, string> {
   if (
     fill.kind !== "rolledDice" ||
@@ -382,7 +383,9 @@ function rolledPotionHealing(
     return Result.fail("The roll does not answer this potion's healing.");
   const issue = validateRolledDiceFillForDiceExpr(fill, amount);
   return issue === null
-    ? Result.succeed(rolledDiceTotal(fill.value) + (amount.flat ?? 0))
+    ? Result.succeed(
+        healingDiceTotal(recipient, fill, amount) + (amount.flat ?? 0),
+      )
     : Result.fail(issue);
 }
 

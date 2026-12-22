@@ -36,6 +36,10 @@ import { heldItemChargeActivationActs } from "./held-item-charge-activation.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION
 import { currentInterruptFrame } from "./battle-snapshot.ts";
 import {
+  meleeHitRetaliatoryDamageInitialHole,
+  meleeHitRetaliatoryDamageSubject,
+} from "./melee-hit-retaliatory-damage.ts";
+import {
   fallDamageLandingHole,
   grantedFlightEndDispositionHole,
   spellMitigatedFallLandingActs,
@@ -270,8 +274,8 @@ function discoverBattleActCandidatesInternal(
   includeReady: boolean,
 ): readonly BattleActDiscoveryCandidate[] {
   const actorId = currentActorId(state);
-  const fallCheckpoint = discoverFallCheckpointAct(state, actorId);
-  if (fallCheckpoint !== null) return fallCheckpoint;
+  const standaloneAct = discoverStandaloneFrameAct(state, actorId);
+  if (standaloneAct !== null) return standaloneAct;
   if (state.interruptStack.length === 0) {
     if (
       participantIsDead(state, actorId) &&
@@ -290,7 +294,8 @@ function discoverBattleActCandidatesInternal(
   );
 }
 
-function discoverFallCheckpointAct(
+/** The act of a current frame that resolves on its own, resuming no procedure. */
+function discoverStandaloneFrameAct(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] | null {
@@ -318,6 +323,14 @@ function discoverFallCheckpointAct(
           targetId: frame.targetId,
         },
         initialHoles: [grantedFlightEndDispositionHole(frame)],
+      },
+    ];
+  }
+  if (frame?.kind === "meleeHitRetaliatoryDamage") {
+    return [
+      {
+        subject: meleeHitRetaliatoryDamageSubject(state, frame),
+        initialHoles: [meleeHitRetaliatoryDamageInitialHole(state, frame)],
       },
     ];
   }
