@@ -1,8 +1,12 @@
 import { Match, Option, Result } from "effect";
 import { UnitId as UnitIdSchema } from "@dnd/shared/game-facts";
 import type {
+  ArmorRecord,
+  ArmorTemplateRecord,
   MagicEquipmentVariant,
   MasteryRecord,
+  ShieldRecord,
+  ShieldTemplateRecord,
   SpellcastingClassRecord,
   Provenance,
   SrdProvenance,
@@ -119,73 +123,122 @@ export function resolveWeaponMasteryReference(
       });
 }
 
-/** A magic weapon template's variant, such as "Weapon, +1", applied to a weapon. */
-export type WeaponMagicTemplateVariantResolution = {
-  readonly template: WeaponTemplateRecord;
+/** A record that turns a base item into a magic one: "Weapon, +1", say. */
+export type MagicTemplateRecord =
+  | WeaponTemplateRecord
+  | ArmorTemplateRecord
+  | ShieldTemplateRecord;
+
+/** A base item a magic template can apply to. */
+export type MagicTemplateBaseItemRecord =
+  | WeaponRecord
+  | ArmorRecord
+  | ShieldRecord;
+
+/** A magic template's variant, such as "Weapon, +1", applied to a base item. */
+export type MagicTemplateVariantResolution = {
+  readonly template: MagicTemplateRecord;
   readonly variant: MagicEquipmentVariant;
 };
 
-export type WeaponMagicTemplateVariantIssue =
-  | { readonly tag: "missing"; readonly variantId: string }
+export type MagicTemplateVariantIssue =
+  | {
+      readonly tag: "missing";
+      readonly variantId: string;
+      readonly itemUnitId: UnitId;
+    }
   | {
       readonly tag: "ambiguous";
       readonly variantId: string;
+      readonly itemUnitId: UnitId;
       readonly matchCount: number;
     }
   | {
       readonly tag: "notApplicable";
       readonly variantId: string;
+      readonly itemUnitId: UnitId;
       readonly templateUnitId: UnitId;
-      readonly weaponUnitId: UnitId;
     };
 
 /**
- * Find the weapon template variant a variant id names, and check that its
- * template applies to the weapon. SRD 5.2.1 magic-items.md "Weapon, +1, +2,
- * or +3" is "Weapon (Any Simple or Martial)"; a template for ammunition
- * applies to no weapon.
+ * Find the template variant a variant id names, and check that its template
+ * applies to the item. SRD 5.2.1 magic-items.md gives each template's reach:
+ * "Weapon, +1, +2, or +3" is "Weapon (Any Simple or Martial)", "Mithral
+ * Armor" is "Armor (Any Medium or Heavy, Except Hide Armor)", "Shield, +1,
+ * +2, or +3" is "Armor (Shield)". A template for ammunition applies to no
+ * weapon.
  */
-export function resolveWeaponMagicTemplateVariant(input: {
-  readonly weapon: WeaponRecord;
+export function resolveMagicTemplateVariant(input: {
+  readonly item: MagicTemplateBaseItemRecord;
   readonly variantId: string;
   readonly unitCatalog: UnitCatalog;
-}): Result.Result<
-  WeaponMagicTemplateVariantResolution,
-  WeaponMagicTemplateVariantIssue
-> {
-  const { variantId, weapon } = input;
+}): Result.Result<MagicTemplateVariantResolution, MagicTemplateVariantIssue> {
+  const { item, variantId } = input;
+  const named = { variantId, itemUnitId: item.id };
   const matches = input.unitCatalog
     .listUnits()
-    .flatMap((unit) =>
-      unit.kind === "weapon_template"
+    .flatMap((unit): MagicTemplateVariantResolution[] =>
+      unit.kind === "weapon_template" ||
+      unit.kind === "armor_template" ||
+      unit.kind === "shield_template"
         ? unit.variants
             .filter((variant) => variant.id === variantId)
             .map((variant) => ({ template: unit, variant }))
         : [],
     );
   const match = matches[0];
-  if (match === undefined) return Result.fail({ tag: "missing", variantId });
+  if (match === undefined) return Result.fail({ tag: "missing", ...named });
   if (matches.length > 1)
     return Result.fail({
       tag: "ambiguous",
-      variantId,
+      ...named,
       matchCount: matches.length,
     });
-  return weaponMagicTemplateApplies(match.template, weapon)
+  return magicTemplateApplies(match.template, item)
     ? Result.succeed(match)
     : Result.fail({
         tag: "notApplicable",
-        variantId,
+        ...named,
         templateUnitId: match.template.id,
-        weaponUnitId: weapon.id,
       });
 }
 
-function weaponMagicTemplateApplies(
-  template: WeaponTemplateRecord,
+export function magicTemplateVariantIssueMessage(
+  issue: MagicTemplateVariantIssue,
+): string {
+  return issue.tag === "notApplicable"
+    ? `Magic variant ${issue.variantId} of ${issue.templateUnitId} doesn't apply to ${issue.itemUnitId}.`
+    : `Magic variant ${issue.variantId} on ${issue.itemUnitId} names no single magic template in the Unit catalog.`;
+}
+
+function magicTemplateApplies(
+  template: MagicTemplateRecord,
+  item: MagicTemplateBaseItemRecord,
+): boolean {
+  return Match.value(template).pipe(
+    Match.when(
+      { kind: "weapon_template" },
+      ({ weaponApplicability }) =>
+        item.kind === "weapon" &&
+        weaponTemplateApplies(weaponApplicability, item),
+    ),
+    Match.when(
+      { kind: "armor_template" },
+      ({ armorApplicability: { categories, excludedArmorIds } }) =>
+        item.kind === "armor" &&
+        categories.includes(item.category) &&
+        excludedArmorIds?.includes(item.id) !== true,
+    ),
+    Match.when({ kind: "shield_template" }, () => item.kind === "shield"),
+    Match.exhaustive,
+  );
+}
+
+function weaponTemplateApplies(
+  applicability: WeaponTemplateRecord["weaponApplicability"],
   weapon: WeaponRecord,
 ): boolean {
-  return Match.value(template.weaponApplicability).pipe(
+  return Match.value(applicability).pipe(
     Match.when({ kind: "any_weapon" }, ({ categories }) =>
       categories.includes(weapon.category),
     ),

@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 438,
-      "percent": "75.9%"
+      "numerator": 442,
+      "percent": "76.6%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 525,
-      "percent": "78.9%"
+      "numerator": 529,
+      "percent": "79.5%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 526
+      "value": 530
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 275,
+      "denominator": 279,
       "numerator": 261,
-      "percent": "94.9%"
+      "percent": "93.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 526,
-      "numerator": 526,
+      "denominator": 530,
+      "numerator": 530,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 204,
-      "numerator": 199,
-      "percent": "97.5%"
+      "denominator": 207,
+      "numerator": 202,
+      "percent": "97.6%"
     },
     "qntProofCoverage": {
-      "denominator": 204,
-      "numerator": 193,
-      "percent": "94.6%"
+      "denominator": 207,
+      "numerator": 196,
+      "percent": "94.7%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 250,
-      "numerator": 225,
-      "percent": "90%"
+      "denominator": 253,
+      "numerator": 228,
+      "percent": "90.1%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 250,
-      "numerator": 248,
+      "denominator": 253,
+      "numerator": 251,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 261,
-      "numerator": 214,
-      "percent": "82%"
+      "denominator": 265,
+      "numerator": 218,
+      "percent": "82.3%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 204,
-      "numerator": 199,
-      "percent": "97.5%"
+      "denominator": 207,
+      "numerator": 202,
+      "percent": "97.6%"
     },
     "runtimeParityCoverage": {
-      "denominator": 204,
-      "numerator": 199,
-      "percent": "97.5%"
+      "denominator": 207,
+      "numerator": 202,
+      "percent": "97.6%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 232,
+      "denominator": 236,
       "numerator": 212,
-      "percent": "91.4%"
+      "percent": "89.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 439,
-      "numerator": 275,
-      "percent": "62.6%"
+      "denominator": 443,
+      "numerator": 279,
+      "percent": "63%"
     }
   },
   "profiles": [
@@ -9544,18 +9544,127 @@
           "ownerPath": "packages/character-battle-runtime/src/weapon-bonus-template-sdk.test.ts"
         }
       ]
+    },
+    {
+      "id": "magic-item.armor-class-bonus-template",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/armor-magic-algebra.ts",
+        "packages/character-sheet-runtime/src/armor-magic-template.ts",
+        "packages/character-sheet-runtime/src/armor-class.ts"
+      ],
+      "sourceBoundary": "An owned suit of armor or Shield names an Armor, +1, +2, or +3 or Shield, +1, +2, or +3 variant on its base item. The Character Sheet admits the variant's nonattuned passive bonus and adds it to the Armor Class state while the armor is worn or the trained character holds the Shield; Battle also carries it as the item's magic property. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-ARMOR-MAGIC-TEMPLATE"
+      ],
+      "title": "A +1, +2 or +3 suit of armor or Shield adds its bonus to Armor Class",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.armor-burden-relief-template",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/armor-magic-algebra.ts",
+        "packages/character-sheet-runtime/src/armor-magic-template.ts",
+        "packages/character-sheet-runtime/src/armor-class.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
+        "packages/battle-runtime/src/battle-reducer/speed-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+      ],
+      "sourceBoundary": "An owned suit of armor names a variant that suppresses Stealth Disadvantage and removes the Strength requirement. Battle keeps the base armor's burdens on the loadout and skips both while the magic is in effect: the Speed reduction for low Strength and Disadvantage on Dexterity (Stealth) checks. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-ARMOR-MAGIC-TEMPLATE"
+      ],
+      "title": "Magic armor lifts its base armor's Strength requirement and Stealth Disadvantage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.critical-hit-suppression-template",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/armor-magic-algebra.ts",
+        "packages/character-sheet-runtime/src/armor-magic-template.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-resolution.ts"
+      ],
+      "sourceBoundary": "An owned suit of armor names a variant that suppresses incoming Critical Hits. While it is worn, no weapon, Stat Block or spell attack that hits the wearer is a Critical Hit, whether from the d20 or from an Unconscious wearer within 5 feet; a natural 20 still hits. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-ARMOR-MAGIC-TEMPLATE"
+      ],
+      "title": "Magic armor turns a Critical Hit on its wearer into a normal hit",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 250,
-        "numerator": 225,
-        "percent": "90%"
+        "denominator": 253,
+        "numerator": 228,
+        "percent": "90.1%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 250,
-        "numerator": 248,
+        "denominator": 253,
+        "numerator": 251,
         "percent": "99.2%"
       }
     },
@@ -13926,6 +14035,54 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+          }
+        ],
+        "profileId": "magic-item.armor-class-bonus-template",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+          }
+        ],
+        "profileId": "magic-item.armor-burden-relief-template",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+          }
+        ],
+        "profileId": "magic-item.critical-hit-suppression-template",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -13935,9 +14092,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 261,
-          "numerator": 214,
-          "percent": "82%"
+          "denominator": 265,
+          "numerator": 218,
+          "percent": "82.3%"
         }
       },
       "units": [
@@ -17707,6 +17864,94 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+                }
+              ],
+              "profileId": "magic-item.critical-hit-suppression-template",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_adamantine_armor"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+                }
+              ],
+              "profileId": "magic-item.armor-class-bonus-template",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_armor_1_2_or_3"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+                }
+              ],
+              "profileId": "magic-item.armor-burden-relief-template",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_mithral_armor"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+                }
+              ],
+              "profileId": "magic-item.armor-class-bonus-template",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_shield_1_2_or_3"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
                   "runtime": "battle",
                   "status": "covered",
@@ -21376,8 +21621,59 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 23,
+    "rowCount": 27,
     "rows": [
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "armor_template",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_adamantine_armor.json",
+        "support": {
+          "profileIds": [
+            "magic-item.critical-hit-suppression-template"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_adamantine_armor"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "armor_template",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_armor_1_2_or_3.json",
+        "support": {
+          "profileIds": [
+            "magic-item.armor-class-bonus-template"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_armor_1_2_or_3"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "armor_template",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_mithral_armor.json",
+        "support": {
+          "profileIds": [
+            "magic-item.armor-burden-relief-template"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_mithral_armor"
+      },
       {
         "catalogAdmissionStatus": "installed",
         "collectionId": "srd-5.2.1",
@@ -21598,6 +21894,23 @@
           "tag": "supported-profile"
         },
         "unitId": "mastery_slow"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "shield_template",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_shield_1_2_or_3.json",
+        "support": {
+          "profileIds": [
+            "magic-item.armor-class-bonus-template"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_shield_1_2_or_3"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -27223,6 +27536,26 @@
         "magic-item.weapon-bonus-template"
       ],
       "taskId": "GH648-WEAPON-BONUS-TEMPLATE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Armor magic template rule-core examples cover the armor and Shield bonuses worn, unworn, held and untrained, Mithral lifting both burdens, other magic keeping them, and Adamantine turning only a Critical Hit into a normal hit.",
+      "profileIds": [
+        "magic-item.armor-class-bonus-template",
+        "magic-item.armor-burden-relief-template",
+        "magic-item.critical-hit-suppression-template"
+      ],
+      "taskId": "GH648-ARMOR-MAGIC-TEMPLATE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published record reaching Battle through a character's owned item, the Armor Class of +N armor and a +N Shield, Speed and the Hide check in plain and Mithral Chain Mail, and Adamantine Armor against weapon, single spell, beam, burst, leaping and Readied spell attacks and against a hit on its Unconscious wearer.",
+      "profileIds": [
+        "magic-item.armor-class-bonus-template",
+        "magic-item.armor-burden-relief-template",
+        "magic-item.critical-hit-suppression-template"
+      ],
+      "taskId": "GH648-ARMOR-MAGIC-TEMPLATE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -62015,6 +62348,246 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "magic-item.armor-class-bonus-template"
+        ],
+        "supportedMechanics": [
+          "A suit of armor of any category owned with the +1, +2 or +3 variant adds that bonus to its wearer's Armor Class."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "armor_template",
+      "profiles": [
+        {
+          "id": "magic-item.armor-class-bonus-template",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/armor-magic-algebra.ts",
+            "packages/character-sheet-runtime/src/armor-magic-template.ts",
+            "packages/character-sheet-runtime/src/armor-class.ts"
+          ],
+          "sourceBoundary": "An owned suit of armor or Shield names an Armor, +1, +2, or +3 or Shield, +1, +2, or +3 variant on its base item. The Character Sheet admits the variant's nonattuned passive bonus and adds it to the Armor Class state while the armor is worn or the trained character holds the Shield; Battle also carries it as the item's magic property. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-ARMOR-MAGIC-TEMPLATE"
+          ],
+          "title": "A +1, +2 or +3 suit of armor or Shield adds its bonus to Armor Class",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_armor_1_2_or_3.json",
+      "unitId": "magic_item_armor_1_2_or_3"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.armor-class-bonus-template"
+        ],
+        "supportedMechanics": [
+          "A Shield owned with the +1, +2 or +3 variant adds that bonus on top of the Shield's normal bonus to Armor Class, for a character with Shield training."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "shield_template",
+      "profiles": [
+        {
+          "id": "magic-item.armor-class-bonus-template",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/armor-magic-algebra.ts",
+            "packages/character-sheet-runtime/src/armor-magic-template.ts",
+            "packages/character-sheet-runtime/src/armor-class.ts"
+          ],
+          "sourceBoundary": "An owned suit of armor or Shield names an Armor, +1, +2, or +3 or Shield, +1, +2, or +3 variant on its base item. The Character Sheet admits the variant's nonattuned passive bonus and adds it to the Armor Class state while the armor is worn or the trained character holds the Shield; Battle also carries it as the item's magic property. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-ARMOR-MAGIC-TEMPLATE"
+          ],
+          "title": "A +1, +2 or +3 suit of armor or Shield adds its bonus to Armor Class",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_shield_1_2_or_3.json",
+      "unitId": "magic_item_shield_1_2_or_3"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.armor-burden-relief-template"
+        ],
+        "supportedMechanics": [
+          "Medium or Heavy armor except Hide Armor owned with the variant imposes no Disadvantage on Dexterity (Stealth) checks and has no Strength requirement."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "armor_template",
+      "profiles": [
+        {
+          "id": "magic-item.armor-burden-relief-template",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/armor-magic-algebra.ts",
+            "packages/character-sheet-runtime/src/armor-magic-template.ts",
+            "packages/character-sheet-runtime/src/armor-class.ts",
+            "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
+            "packages/battle-runtime/src/battle-reducer/speed-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+          ],
+          "sourceBoundary": "An owned suit of armor names a variant that suppresses Stealth Disadvantage and removes the Strength requirement. Battle keeps the base armor's burdens on the loadout and skips both while the magic is in effect: the Speed reduction for low Strength and Disadvantage on Dexterity (Stealth) checks. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-ARMOR-MAGIC-TEMPLATE"
+          ],
+          "title": "Magic armor lifts its base armor's Strength requirement and Stealth Disadvantage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_mithral_armor.json",
+      "unitId": "magic_item_mithral_armor"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.critical-hit-suppression-template"
+        ],
+        "supportedMechanics": [
+          "Medium or Heavy armor except Hide Armor owned with the variant turns any Critical Hit against its wearer into a normal hit."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "armor_template",
+      "profiles": [
+        {
+          "id": "magic-item.critical-hit-suppression-template",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/armor-magic-algebra.ts",
+            "packages/character-sheet-runtime/src/armor-magic-template.ts",
+            "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-resolution.ts"
+          ],
+          "sourceBoundary": "An owned suit of armor names a variant that suppresses incoming Critical Hits. While it is worn, no weapon, Stat Block or spell attack that hits the wearer is a Critical Hit, whether from the d20 or from an Unconscious wearer within 5 feet; a natural 20 still hits. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-ARMOR-MAGIC-TEMPLATE"
+          ],
+          "title": "Magic armor turns a Critical Hit on its wearer into a normal hit",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_adamantine_armor.json",
+      "unitId": "magic_item_adamantine_armor"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
@@ -63468,24 +64041,6 @@
       },
       "evidence": [],
       "executableMechanics": true,
-      "kind": "armor_template",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_adamantine_armor.json",
-      "unitId": "magic_item_adamantine_armor"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
       "kind": "weapon_template",
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_ammunition_1_2_or_3.json",
@@ -63508,24 +64063,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_amulet_of_health.json",
       "unitId": "magic_item_amulet_of_health"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "armor_template",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_armor_1_2_or_3.json",
-      "unitId": "magic_item_armor_1_2_or_3"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -63976,24 +64513,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_medallion_of_thoughts.json",
       "unitId": "magic_item_medallion_of_thoughts"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "armor_template",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_mithral_armor.json",
-      "unitId": "magic_item_mithral_armor"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -64462,24 +64981,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_sentinel_shield.json",
       "unitId": "magic_item_sentinel_shield"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "shield_template",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_shield_1_2_or_3.json",
-      "unitId": "magic_item_shield_1_2_or_3"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

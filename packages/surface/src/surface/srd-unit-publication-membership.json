@@ -523,6 +523,10 @@
     "weapon_blowgun",
     "potion_of_healing",
     "magic_item_weapon_1_2_or_3",
+    "magic_item_armor_1_2_or_3",
+    "magic_item_shield_1_2_or_3",
+    "magic_item_mithral_armor",
+    "magic_item_adamantine_armor",
     "death_ward",
     "aura_of_life",
     "holy_aura"

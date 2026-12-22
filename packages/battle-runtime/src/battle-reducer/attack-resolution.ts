@@ -19,11 +19,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-haste-positive
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
 import { recordLoadingWeaponFireInAttackAction } from "./loading-weapon.ts";
-import {
-  combatantConditions,
-  type CombatantConditionsBattle,
-} from "./combatant-conditions.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import {
   stateWithWeaponChangeAfterAttackAllowance,
   stateWithWeaponChangeAfterUnarmedStrikeOption,
@@ -34,6 +33,7 @@ import type {
   ActionEconomyState,
   RuntimeActionResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
+import { criticalHitsOnWearerApply } from "@dnd/shared-algebras/armor-magic-algebra";
 import {
   applyCondition,
   hasCondition,
@@ -105,6 +105,7 @@ import {
 import { extendSavingThrowOngoingFeatures } from "./attack-roll.ts";
 
 import {
+  combatantArmorMagicInEffect,
   grappledBy,
   normalizeBattleGrapples,
 } from "./creature-state-leaves.ts";
@@ -2481,8 +2482,33 @@ export function attackRollIsCriticalHit(
   );
 }
 
+/**
+ * Whether the roll's d20 makes a hit on this creature a Critical Hit. A route
+ * that attacks a creature asks this, not `attackRollIsCriticalHit`, so the
+ * creature's own armor has its say.
+ */
+export function attackRollIsCriticalHitOnCreature(input: {
+  readonly state: BattleState;
+  readonly target: BattleCreatureState;
+  readonly roll: AttackRollResult;
+}): boolean {
+  return (
+    attackRollIsCriticalHit(input.roll) &&
+    combatantCanTakeCriticalHits(input.state, input.target)
+  );
+}
+
+// SRD magic-items.md, "Adamantine Armor": "While you're wearing it, any
+// Critical Hit against you becomes a normal hit."
+function combatantCanTakeCriticalHits(
+  state: BattleState,
+  target: BattleCreatureState,
+): boolean {
+  return criticalHitsOnWearerApply(combatantArmorMagicInEffect(state, target));
+}
+
 export function attackRollHitIsCritical(input: {
-  readonly battle: CombatantConditionsBattle;
+  readonly battle: BattleState;
   readonly roll: AttackRollResult;
   readonly criticalThreshold: CriticalHitThreshold;
   readonly hit: boolean;
@@ -2491,7 +2517,8 @@ export function attackRollHitIsCritical(input: {
   readonly attack: SupportedAttackActionOption;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
 }): boolean {
-  if (!input.hit) return false;
+  if (!input.hit || !combatantCanTakeCriticalHits(input.battle, input.target))
+    return false;
   if (attackRollIsCriticalHit(input.roll, input.criticalThreshold)) return true;
   if (
     !hasCondition(

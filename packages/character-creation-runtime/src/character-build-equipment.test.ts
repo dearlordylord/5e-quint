@@ -257,28 +257,81 @@ test("refuses a magic variant whose template doesn't apply to the weapon", () =>
   expect(
     issues(result).map(characterBuildEquipmentLoadoutIssueMessage),
   ).toEqual([
-    `Equipment item ${longbow} names magic variant magic_item_defender, but template magic_item_defender doesn't apply to that weapon.`,
+    `Equipment item ${longbow} names magic variant magic_item_defender, but template magic_item_defender doesn't apply to that item.`,
   ]);
 });
 
-test("refuses a variant no weapon template defines, and one on armor", () => {
+test("refuses a variant no magic template defines, and one for another kind of item", () => {
   const plusNine = magicItem(
     "main",
     "weapon_dagger",
     "magic_item_weapon_plus_9",
   );
-  const magicChainMail = magicItem(
+  const weaponMagicOnArmor = magicItem(
     "armor",
     "armor_chain_mail",
     "magic_item_weapon_plus_1",
   );
+  const mithralHide = magicItem(
+    "armor",
+    "armor_hide_armor",
+    "magic_item_mithral_armor",
+  );
   expect(
     issues(
-      validate({}, [catalogItem(plusNine), catalogItem(magicChainMail)]),
+      validate({}, [
+        catalogItem(plusNine),
+        catalogItem(weaponMagicOnArmor),
+        catalogItem(mithralHide),
+      ]),
     ).map(characterBuildEquipmentLoadoutIssueMessage),
   ).toEqual([
-    `Equipment item ${plusNine} names magic variant magic_item_weapon_plus_9, which no single weapon template defines.`,
-    `Equipment item ${magicChainMail} names magic variant magic_item_weapon_plus_1, but only a weapon takes a magic variant.`,
+    `Equipment item ${plusNine} names magic variant magic_item_weapon_plus_9, which no single magic template defines.`,
+    `Equipment item ${weaponMagicOnArmor} names magic variant magic_item_weapon_plus_1, but template magic_item_weapon_1_2_or_3 doesn't apply to that item.`,
+    `Equipment item ${mithralHide} names magic variant magic_item_mithral_armor, but template magic_item_mithral_armor doesn't apply to that item.`,
+  ]);
+});
+
+test("accepts magic armor and a magic Shield, each owned apart from the plain item", () => {
+  const mithral = magicItem(
+    "armor",
+    "armor_chain_mail",
+    "magic_item_mithral_armor",
+  );
+  const plusTwoShield = magicItem(
+    "shield",
+    "equipment_shield",
+    "magic_item_shield_plus_2",
+  );
+  const loadout = { armor: mithral, shield: plusTwoShield };
+  expect(
+    validate(loadout, [catalogItem(mithral), catalogItem(plusTwoShield)]),
+  ).toEqual(Result.succeed(undefined));
+  expect(
+    issues(
+      validate(loadout, [catalogItem(chainMail), catalogItem(plusTwoShield)]),
+    ),
+  ).toEqual([
+    {
+      tag: "equipmentItemNotOwned",
+      itemId: mithral,
+      nextAction: "useOwnedCatalogItemReference",
+    },
+  ]);
+});
+
+test("refuses a magic variant on an item that is no weapon, armor or Shield", () => {
+  const potion = magicItem(
+    "main",
+    "potion_of_healing",
+    "magic_item_weapon_plus_1",
+  );
+  expect(
+    issues(validate({}, [catalogItem(potion)])).map(
+      characterBuildEquipmentLoadoutIssueMessage,
+    ),
+  ).toEqual([
+    `Equipment item ${potion} names magic variant magic_item_weapon_plus_1, but only a weapon, a suit of armor or a Shield takes a magic variant.`,
   ]);
 });
 

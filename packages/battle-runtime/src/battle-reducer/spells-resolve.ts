@@ -116,7 +116,7 @@ import {
 } from "./battle-runtime-protocol.ts";
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
-import { attackRollIsCriticalHit } from "./attack-resolution.ts";
+import { attackRollIsCriticalHitOnCreature } from "./attack-resolution.ts";
 import {
   resolveAnyAttackHitUsesForSubject,
   spellAttackMeleeHitCreatureId,
@@ -2989,7 +2989,11 @@ function resolveSpellActInternal(
         invocation: invocationForResolution,
         target,
       });
-    const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+    const critical = attackRollIsCriticalHitOnCreature({
+      state: spellAttackCastingState,
+      target,
+      roll: effectiveAttackRoll,
+    });
     const attackRollState = stateAfterSpellAttackRollMadeForInvocation(
       spellAttackCastingState,
       subject.actorId,

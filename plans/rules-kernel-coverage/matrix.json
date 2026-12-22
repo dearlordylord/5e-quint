@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 233,
-    "covered": 217,
+    "total": 234,
+    "covered": 218,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 188,
+      "battle": 189,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 217,
+      "covered": 218,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -7333,6 +7333,10 @@
       "parityWitnesses": [
         {
           "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+        },
+        {
+          "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-ability-check-roll-mode-collector.test.ts"
         },
         {
@@ -7352,7 +7356,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/ability-check-roll-mode-collector-core.qnt"
       ],
-      "reason": "The QNT owner models how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, and the other counted Advantage and Disadvantage sources, with one of each cancelling; when Help is used up stays with the Help core. The runtime collector names each source as a contribution (the roller's condition, a size change, an ongoing feature, an active effect, a creature's mark on the roller, the roller's mark on the creature it looks for, a temporary roll mode, a skill feature, a feature on checks to end a condition, a feature's Advantage on Initiative, and Help). Every skill check hole, the escape check, the marked-damage Search route and Initiative ask it; Dispel Magic's spellcasting ability check doesn't yet, since its hole doesn't carry the ability. The contract tests pin Poisoned on Hide, escape and influence checks and on Initiative, Help cancelling it and being used up, Help for another skill staying, an escape check's Help and Poisoned, and the marked-damage Search route following the rolled check.",
+      "reason": "The QNT owner models how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, and the other counted Advantage and Disadvantage sources, with one of each cancelling; when Help is used up stays with the Help core. The runtime collector names each source as a contribution (the roller's condition, a size change, an ongoing feature, an active effect, a creature's mark on the roller, the roller's mark on the creature it looks for, a temporary roll mode, a skill feature, worn armor's Disadvantage on Stealth, a feature on checks to end a condition, a feature's Advantage on Initiative, and Help). Every skill check hole, the escape check, the marked-damage Search route and Initiative ask it; Dispel Magic's spellcasting ability check doesn't yet, since its hole doesn't carry the ability. The contract tests pin Poisoned on Hide, escape and influence checks and on Initiative, worn armor on Stealth checks only, Help cancelling it and being used up, Help for another skill staying, an escape check's Help and Poisoned, and the marked-damage Search route following the rolled check.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
@@ -7363,6 +7367,7 @@
         ".references/srd-5.2.1/rules-glossary.md#Help [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Advantage",
         ".references/srd-5.2.1/rules-glossary.md#Disadvantage",
+        ".references/srd-5.2.1/equipment.md#Stealth",
         ".references/srd-5.2.1/playing-the-game.md#Initiative",
         "UBIQUITOUS_LANGUAGE.md#D20-Rolls"
       ],
@@ -8602,6 +8607,46 @@
         ".references/srd-5.2.1/spells.md#Magic Weapon"
       ],
       "title": "Weapon, +1, +2, or +3: a magic weapon item adds its template bonus to the attack and damage rolls made with it"
+    },
+    {
+      "id": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+      "kind": "projection-scalar",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+        }
+      ],
+      "profiles": [
+        "magic-item.armor-burden-relief-template",
+        "magic-item.armor-class-bonus-template",
+        "magic-item.critical-hit-suppression-template"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+      ],
+      "reason": "The QNT owner models the magic as a property of the armor or Shield that has an effect only while the armor is worn or the Shield is held: a bonus to Armor Class (a Shield's needs Shield training, like its normal bonus), relief from the armor's Strength requirement and Stealth Disadvantage, or a Critical Hit on the wearer becoming a normal hit. The Character Sheet admits the item's variant and adds the bonus to the Armor Class state; Battle carries the property on the loadout beside the base armor's burdens, and the Speed, ability check and Critical Hit readers ask for the worn armor's magic.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/shared-algebras/src/armor-magic-algebra.ts",
+        "packages/character-sheet-runtime/src/armor-magic-template.ts",
+        "packages/character-sheet-runtime/src/armor-class.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",
+        "packages/battle-runtime/src/battle-reducer/speed-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Armor, +1, +2, or +3",
+        ".references/srd-5.2.1/magic-items.md#Shield, +1, +2, or +3",
+        ".references/srd-5.2.1/magic-items.md#Mithral Armor",
+        ".references/srd-5.2.1/magic-items.md#Adamantine Armor",
+        ".references/srd-5.2.1/equipment.md#Strength",
+        ".references/srd-5.2.1/equipment.md#Stealth",
+        ".references/srd-5.2.1/rules-glossary.md#Armor Training"
+      ],
+      "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
     }
   ],
   "battleHoleFrontier": [
@@ -12298,6 +12343,18 @@
     {
       "obligationIds": ["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"],
       "profileId": "magic-item.weapon-bonus-template"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
+      "profileId": "magic-item.armor-class-bonus-template"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
+      "profileId": "magic-item.armor-burden-relief-template"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
+      "profileId": "magic-item.critical-hit-suppression-template"
     }
   ],
   "qntOwnerRoles": [
@@ -16897,6 +16954,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns what the magic of worn armor and a held Shield does to Armor Class, the armor's Strength requirement and Stealth Disadvantage, and Critical Hits on the wearer, independently of battle or authored identity.",
+      "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover the armor and Shield bonuses with and without wearing, holding and training, Mithral lifting both burdens, other magic keeping them, and Adamantine turning only a Critical Hit into a normal hit.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18332,6 +18401,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-class-collector-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -26282,6 +26361,29 @@
         "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "pure-def",
+        "int",
+        "arithmetic",
+        "comparison",
+        "bool",
+        "boolean-connective",
+        "if-expression",
+        "variant",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26518,6 +26620,9 @@
     "character-sheet.wall-of-stone-session-invocation",
     "character-sheet.weapon-mastery-class-level-reselection",
     "character-sheet.weapon-mastery-reselection",
+    "magic-item.armor-burden-relief-template",
+    "magic-item.armor-class-bonus-template",
+    "magic-item.critical-hit-suppression-template",
     "magic-item.held-charge-healing",
     "magic-item.held-last-charge-destruction",
     "magic-item.owned-consumable-healing",

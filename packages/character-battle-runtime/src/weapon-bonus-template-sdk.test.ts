@@ -143,7 +143,7 @@ describe("an owned Weapon, +1 from the published catalog", () => {
     expect(Number(roll.attackBonus)).toBe(7);
   });
 
-  test("the sheet refuses a variant no weapon template defines, and one on armor", () => {
+  test("the sheet refuses a variant no magic template defines, and a weapon's on armor", () => {
     const unknown = magicItemId(
       "main",
       "weapon_longsword",
@@ -158,7 +158,7 @@ describe("an owned Weapon, +1 from the published catalog", () => {
     expect(
       unknownResult.failure.map(characterSheetEquipmentLoadoutIssueMessage),
     ).toEqual([
-      "Equipment item main:weapon_longsword+magic_item_weapon_plus_9 names magic variant magic_item_weapon_plus_9, which no single weapon template defines.",
+      "Equipment item main:weapon_longsword+magic_item_weapon_plus_9 names magic variant magic_item_weapon_plus_9, which no single magic template defines.",
     ]);
 
     const armor = magicItemId(
@@ -175,7 +175,7 @@ describe("an owned Weapon, +1 from the published catalog", () => {
     expect(
       armorResult.failure.map(characterSheetEquipmentLoadoutIssueMessage),
     ).toEqual([
-      "Equipment item armor:armor_chain_mail+magic_item_weapon_plus_1 names magic variant magic_item_weapon_plus_1, but only a weapon takes a magic variant.",
+      "Equipment item armor:armor_chain_mail+magic_item_weapon_plus_1 names magic variant magic_item_weapon_plus_1, but template magic_item_weapon_1_2_or_3 doesn't apply to that item.",
     ]);
   });
 
@@ -225,12 +225,12 @@ describe("an owned Weapon, +1 from the published catalog", () => {
     expect(
       startWith("weapon_longsword", "magic_item_weapon_plus_9", "one_handed"),
     ).toThrow(
-      "Magic variant magic_item_weapon_plus_9 on weapon weapon_longsword names no single weapon template in the Unit catalog.",
+      "Magic variant magic_item_weapon_plus_9 on weapon_longsword names no single magic template in the Unit catalog.",
     );
     expect(
       startWith("weapon_longbow", "magic_item_defender", "two_handed"),
     ).toThrow(
-      "Magic variant magic_item_defender of magic_item_defender doesn't apply to weapon weapon_longbow.",
+      "Magic variant magic_item_defender of magic_item_defender doesn't apply to weapon_longbow.",
     );
     expect(
       startWith("weapon_longsword", "magic_item_defender", "one_handed"),
@@ -243,7 +243,7 @@ describe("an owned Weapon, +1 from the published catalog", () => {
     ["armor", "armor_chain_mail"],
     ["shield", "equipment_shield"],
   ] as const)(
-    "battle init refuses a magic variant in the %s slot",
+    "battle init refuses a weapon's magic variant in the %s slot",
     (slot, baseUnitId) => {
       const itemId = magicItemId(slot, baseUnitId, "magic_item_weapon_plus_1");
       const build = fighterOwning(itemId);
@@ -267,7 +267,7 @@ describe("an owned Weapon, +1 from the published catalog", () => {
           monsters: [],
         }),
       ).toThrow(
-        `Equipment item ${itemId} names magic variant magic_item_weapon_plus_1, but only a weapon takes a magic variant.`,
+        `Magic variant magic_item_weapon_plus_1 of magic_item_weapon_1_2_or_3 doesn't apply to ${baseUnitId}.`,
       );
     },
   );

@@ -26,7 +26,7 @@ import {
   characterBuildArmorTraining,
   characterCreationIssueMessage,
 } from "./finalization.ts";
-import { resolveWeaponMagicTemplateVariant } from "@dnd/surface/surface/unit-catalog-core";
+import { resolveMagicTemplateVariant } from "@dnd/surface/surface/unit-catalog-core";
 import {
   CHARACTER_EQUIPMENT_ITEM_SLOTS,
   characterEquipmentItemSourceFromId,
@@ -105,7 +105,7 @@ export type CharacterBuildEquipmentLoadoutIssue =
       readonly templateUnitId: UnitRecord["id"];
     }
   | {
-      readonly tag: "equipmentMagicVariantOnNonWeapon";
+      readonly tag: "equipmentMagicVariantOnUnsupportedItem";
       readonly itemId: CharacterEquipmentItemId;
       readonly magicVariantId: CharacterEquipmentMagicVariantId;
     };
@@ -662,7 +662,7 @@ type EquipmentMagicVariantIssue = Extract<
     readonly tag:
       | "equipmentMagicVariantUnknown"
       | "equipmentMagicVariantNotApplicable"
-      | "equipmentMagicVariantOnNonWeapon";
+      | "equipmentMagicVariantOnUnsupportedItem";
   }
 >;
 
@@ -673,16 +673,17 @@ function equipmentMagicVariantIssueMessage(
   return Match.value(issue).pipe(
     Match.when(
       { tag: "equipmentMagicVariantUnknown" },
-      () => `${named}, which no single weapon template defines.`,
+      () => `${named}, which no single magic template defines.`,
     ),
     Match.when(
       { tag: "equipmentMagicVariantNotApplicable" },
       ({ templateUnitId }) =>
-        `${named}, but template ${templateUnitId} doesn't apply to that weapon.`,
+        `${named}, but template ${templateUnitId} doesn't apply to that item.`,
     ),
     Match.when(
-      { tag: "equipmentMagicVariantOnNonWeapon" },
-      () => `${named}, but only a weapon takes a magic variant.`,
+      { tag: "equipmentMagicVariantOnUnsupportedItem" },
+      () =>
+        `${named}, but only a weapon, a suit of armor or a Shield takes a magic variant.`,
     ),
     Match.exhaustive,
   );
@@ -895,8 +896,8 @@ function ownedEquipmentQuantityBySlot(
 
 /**
  * The owned items whose magic template variant the catalog can't place on
- * them. Only a weapon takes a variant so far; an owned item whose base Unit
- * is unknown is left to the loadout checks that select it.
+ * them. Only a weapon, a suit of armor or a Shield takes a variant; an owned
+ * item whose base Unit is unknown is left to the loadout checks that select it.
  */
 function ownedEquipmentMagicVariantIssues(
   owned: readonly CharacterBuildEquipment["owned"][number][],
@@ -916,10 +917,17 @@ function ownedEquipmentMagicVariantIssues(
     const unit = unitLibrary.getUnit(unitId);
     if (Option.isNone(unit)) return [];
     const variant = { itemId, magicVariantId };
-    if (unit.value.kind !== "weapon")
-      return [{ tag: "equipmentMagicVariantOnNonWeapon" as const, ...variant }];
-    const resolved = resolveWeaponMagicTemplateVariant({
-      weapon: unit.value,
+    const item = unit.value;
+    if (
+      item.kind !== "weapon" &&
+      item.kind !== "armor" &&
+      item.kind !== "shield"
+    )
+      return [
+        { tag: "equipmentMagicVariantOnUnsupportedItem" as const, ...variant },
+      ];
+    const resolved = resolveMagicTemplateVariant({
+      item,
       variantId: magicVariantId,
       unitCatalog: unitLibrary,
     });

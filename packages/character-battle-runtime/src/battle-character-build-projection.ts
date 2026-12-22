@@ -56,7 +56,6 @@ import {
   computeTotalLevel,
   characterEquipmentItemSourceFromId,
   eldritchInvocationId,
-  type CharacterBuildEquipmentLoadoutIssue,
   type CharacterBuildProjection,
   type CharacterBuildMagicInitiateSpellAccessIssue,
   type CharacterBuildProjectionCause,
@@ -70,7 +69,7 @@ import {
   characterSheetArmorClassState,
   druidCircleLandPreparedSpellAccessForBuild,
   type CharacterSheetDruidCircleLand,
-  characterSheetSelectedArmorStrengthRequirement,
+  characterSheetSelectedEquipmentFacts,
   characterSheetUnarmoredArmorClassBase,
   characterSheetSpellbookRitualAccessesForBuild,
   characterSheetSpellAccessesForBuild,
@@ -91,7 +90,6 @@ import {
   characterLevel,
   classLevel,
   type AbilityModifier,
-  type AbilityScore,
   proficiencyBonusForCharacterLevel,
   resourceCount,
   spellSlotLevel,
@@ -113,7 +111,8 @@ import {
   allCantripsFromAnyClassSpellList,
   allLeveledSpellsFromAnyClassSpellList,
   classSpellListForSpellcastingClassRecord,
-  resolveWeaponMagicTemplateVariant,
+  magicTemplateVariantIssueMessage,
+  resolveMagicTemplateVariant,
   spellcastingClassRecordForClassName,
 } from "@dnd/surface/surface/unit-catalog-core";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
@@ -876,51 +875,15 @@ function ownedWeaponCopyObjectId(
   return battleObjectId(copy === 1 ? itemId : `${itemId}#${copy}`);
 }
 
-type CharacterBattleArmorLoadoutRef = NonNullable<
-  CharacterBattleLoadoutRef["armor"]
->;
-
-function characterBattleArmorLoadoutRef(
-  armor: Omit<CharacterBattleArmorLoadoutRef, "strengthRequirement">,
-  strengthRequirement: AbilityScore | undefined,
-): CharacterBattleArmorLoadoutRef {
-  return strengthRequirement === undefined
-    ? armor
-    : { ...armor, strengthRequirement };
-}
-
-/**
- * Why Battle can't use the loadout as it stands. Only a weapon takes a magic
- * variant, so one on worn armor or a Shield is refused, not dropped.
- */
-function characterBattleLoadoutIssue(
-  equipment: CharacterBuildProjection["equipment"],
-): CharacterBuildEquipmentLoadoutIssue | undefined {
-  const heldItemIssue = characterBuildHeldItemLoadoutIssue(equipment);
-  if (heldItemIssue !== undefined) return heldItemIssue;
-  const { armor, shield } = equipment.loadout;
-  for (const itemId of [armor, shield]) {
-    if (itemId === undefined) continue;
-    const { magicVariantId } = characterEquipmentItemSourceFromId(itemId);
-    if (magicVariantId !== undefined)
-      return {
-        tag: "equipmentMagicVariantOnNonWeapon",
-        itemId,
-        magicVariantId,
-      };
-  }
-  return undefined;
-}
-
 export function characterBattleLoadoutFromBuild(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterBattleLoadoutRef, BattleCreatureInitLeafIssue> {
   const { build } = input;
-  const loadoutIssue = characterBattleLoadoutIssue(build.equipment);
-  if (loadoutIssue !== undefined) {
+  const heldItemIssue = characterBuildHeldItemLoadoutIssue(build.equipment);
+  if (heldItemIssue !== undefined) {
     return battleCreatureInitIssue(
-      characterBuildEquipmentLoadoutIssueMessage(loadoutIssue),
+      characterBuildEquipmentLoadoutIssueMessage(heldItemIssue),
     );
   }
   const { loadout } = build.equipment;
@@ -935,18 +898,19 @@ export function characterBattleLoadoutFromBuild(input: {
     loadout.offHandWeapon?.itemId,
   );
 
-  return Result.match(characterSheetSelectedArmorStrengthRequirement(input), {
+  return Result.match(characterSheetSelectedEquipmentFacts(input), {
     onFailure: ({ message }) => battleCreatureInitIssue(message),
-    onSuccess: (armorStrengthRequirement) =>
+    onSuccess: ({ armor: armorFacts, shield: shieldFacts }) =>
       Result.succeed({
         ...heldItemLoadout,
         ...(loadout.armor == null || armorUnitId == null
           ? {}
           : {
-              armor: characterBattleArmorLoadoutRef(
-                { itemId: battleObjectId(loadout.armor), unitId: armorUnitId },
-                armorStrengthRequirement,
-              ),
+              armor: {
+                itemId: battleObjectId(loadout.armor),
+                unitId: armorUnitId,
+                ...armorFacts,
+              },
             }),
         ...(loadout.shield == null || shieldUnitId == null
           ? {}
@@ -954,6 +918,7 @@ export function characterBattleLoadoutFromBuild(input: {
               shield: {
                 itemId: battleObjectId(loadout.shield),
                 unitId: shieldUnitId,
+                ...shieldFacts,
               },
             }),
         ...(loadout.weapon == null || weaponUnitId == null
@@ -1323,16 +1288,14 @@ function characterWeaponMagicForBattle(input: {
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterWeaponMagic | undefined, BattleCreatureInitIssue> {
   if (input.magicVariantId === undefined) return Result.succeed(undefined);
-  const resolved = resolveWeaponMagicTemplateVariant({
-    weapon: input.weapon,
+  const resolved = resolveMagicTemplateVariant({
+    item: input.weapon,
     variantId: input.magicVariantId,
     unitCatalog: input.unitLibrary,
   });
   if (Result.isFailure(resolved))
     return battleCreatureInitIssue(
-      resolved.failure.tag === "notApplicable"
-        ? `Magic variant ${input.magicVariantId} of ${resolved.failure.templateUnitId} doesn't apply to weapon ${input.weapon.id}.`
-        : `Magic variant ${input.magicVariantId} on weapon ${input.weapon.id} names no single weapon template in the Unit catalog.`,
+      magicTemplateVariantIssueMessage(resolved.failure),
     );
   const admitted = admitWeaponMagicTemplateVariant(resolved.success);
   return Result.isFailure(admitted)

@@ -7,7 +7,7 @@ import {
   unitMechanicsPath,
   type UnitMechanicsPath,
 } from "@dnd/surface/surface/mechanics-graph-path";
-import type { WeaponMagicTemplateVariantResolution } from "@dnd/surface/surface/unit-catalog-core";
+import type { MagicTemplateVariantResolution } from "@dnd/surface/surface/unit-catalog-core";
 
 import {
   WEAPON_MAGIC_BONUSES,
@@ -70,7 +70,7 @@ const decodeWeaponBonusTemplateVariantMagic = Schema.decodeUnknownResult(
  * other variant (Defender's AC transfer, say) is refused.
  */
 export function admitWeaponMagicTemplateVariant(
-  resolution: WeaponMagicTemplateVariantResolution,
+  resolution: MagicTemplateVariantResolution,
 ): Result.Result<
   CharacterWeaponMagic,
   readonly [WeaponMagicTemplateAdmissionIssue]
