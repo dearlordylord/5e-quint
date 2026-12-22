@@ -3957,30 +3957,27 @@ const multiattackChoiceNames = (
 type ChoiceMultiattackWords = {
   readonly fixedCount?: string | undefined;
   readonly fixedName?: string | undefined;
-  readonly choiceCount: string | undefined;
-  readonly choiceList: string | undefined;
+  readonly choiceCount: string;
+  readonly choiceList: string;
 };
 
 const choiceMultiattackWords = (
   description: string,
 ): ChoiceMultiattackWords | undefined => {
-  const anyCombination = description.match(
-    /^The .+? makes (?:(one|two|three|four) ([^,]+?) attacks? and )?(one|two|three|four) (?:other )?attacks, using (.+) in any combination\.$/,
-  );
-  if (anyCombination !== null) {
-    return {
-      fixedCount: anyCombination[1],
-      fixedName: anyCombination[2],
-      choiceCount: anyCombination[3],
-      choiceList: anyCombination[4],
-    };
+  const [, fixedCount, fixedName, choiceCount, choiceList] =
+    description.match(
+      /^The .+? makes (?:(one|two|three|four) ([^,]+?) attacks? and )?(one|two|three|four) (?:other )?attacks, using (.+) in any combination\.$/,
+    ) ?? [];
+  if (choiceCount !== undefined && choiceList !== undefined) {
+    return { fixedCount, fixedName, choiceCount, choiceList };
   }
-  const either = description.match(
-    /^The .+? makes (one|two|three|four) ([^,]+? or [^,]+?) attacks\.$/,
-  );
-  return either === null
+  const [, eitherCount, eitherList] =
+    description.match(
+      /^The .+? makes (one|two|three|four) ([^,]+? or [^,]+?) attacks\.$/,
+    ) ?? [];
+  return eitherCount === undefined || eitherList === undefined
     ? undefined
-    : { choiceCount: either[1], choiceList: either[2] };
+    : { choiceCount: eitherCount, choiceList: eitherList };
 };
 
 /** Projects "makes N X or Y attacks" and "makes N attacks, using X or Y in any combination". */
@@ -3992,7 +3989,7 @@ const parseChoiceMultiattack = (
   const words = choiceMultiattackWords(entry.description);
   if (words === undefined) return undefined;
   const choiceCount = numberWordValue(words.choiceCount);
-  const choiceNames = multiattackChoiceNames(words.choiceList ?? "");
+  const choiceNames = multiattackChoiceNames(words.choiceList);
   if (choiceCount === undefined || choiceNames === undefined) return undefined;
   const choice: MultiattackDispatchProjection = {
     procedureNames: choiceNames,
@@ -5373,14 +5370,14 @@ const projectExecutableProcedure = (
               return name === undefined ? [] : [normalizedProcedureName(name)];
             });
             const [first, second, ...rest] = names.sort();
-            const unresolvedOrdinal = ordinals.find(
+            const unresolvedOrdinals = ordinals.filter(
               (procedureOrdinal) => !namesByOrdinal.has(procedureOrdinal),
             );
-            if (unresolvedOrdinal !== undefined || first === undefined) {
+            if (unresolvedOrdinals.length > 0 || first === undefined) {
               return unresolvedReference(
                 issueContext,
                 `procedures.${multiattack.name}.dispatches`,
-                `procedure ordinal ${unresolvedOrdinal ?? ordinals[0]}`,
+                `procedure ordinal ${unresolvedOrdinals.join(", ")}`,
                 {
                   procedureName: normalizedProcedureName(multiattack.name),
                   count: 1,
