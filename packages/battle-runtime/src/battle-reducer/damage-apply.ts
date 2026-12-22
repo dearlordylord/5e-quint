@@ -1921,8 +1921,11 @@ export function deathSavingThrowHole(
     label: "Death Saving Throw",
     combatantId: actor.combatantId,
     // A Death Saving Throw is a saving throw: Bless's d4, an aura's bonus
-    // and Holy Aura's Advantage reach it.
-    ...(emanationAuraGrantsSavingThrowAdvantage(state, actor.combatantId)
+    // and Holy Aura's Advantage reach it. Beacon of Hope names it.
+    ...(emanationAuraGrantsSavingThrowAdvantage(state, actor.combatantId) ||
+    actor.activeEffects.some(
+      (effect) => effect.kind === "deathSavingThrowAdvantage",
+    )
       ? { rollMode: "advantage" as const }
       : {}),
     ...savingThrowD20RollModifierHoleField(state, actor),

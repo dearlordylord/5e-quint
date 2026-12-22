@@ -395,7 +395,7 @@ function resolveObjectTargetSpellAttackCore(
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
     // An object is no creature.
-    meleeHitCreatureId: null,
+    meleeHit: null,
   });
   if (hitUses.tag === "result") return hitUses.result;
   const postAttackHitUsesState = hitUses.state;

@@ -100,7 +100,7 @@ module battleRuntimeOpportunityAttack {
             naturalD20,
             combatantArmorClass(defender),
             20,
-            defender.unconscious,
+            defender,
             5,
           )) 2 else 1,
           concentrationSaveSucceeded,

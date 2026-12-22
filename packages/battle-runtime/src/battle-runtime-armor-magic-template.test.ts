@@ -7,7 +7,7 @@
 // Armor" ("If the armor normally imposes Disadvantage on Dexterity (Stealth)
 // checks or has a Strength requirement, the mithral version of the armor
 // doesn't"); equipment.md, "Strength" and "Stealth".
-import { abilityScore } from "@dnd/shared/types";
+import { abilityScore, movementFeet } from "@dnd/shared/types";
 import { unitId } from "@dnd/shared/game-facts";
 import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import type { ArmorMagic } from "@dnd/shared-algebras/armor-magic-algebra";
@@ -97,7 +97,7 @@ function chainMail({ magic, worn }: ChainMail) {
 
 function attackedWearerSession(
   armor: ChainMail,
-  options: { readonly unconscious?: true } = {},
+  condition?: "paralyzed" | "unconscious",
 ) {
   return startBattleSessionRight({
     battleId: battleId("armor-magic-template"),
@@ -127,9 +127,7 @@ function attackedWearerSession(
         attack: null,
         currentHp: 40,
         maxHp: 40,
-        ...(options.unconscious === true
-          ? { conditions: ["unconscious" as const] }
-          : {}),
+        ...(condition !== undefined ? { conditions: [condition] } : {}),
         ...chainMail(armor),
       }),
       statBlockCreatureInit({ initiative: 5 }),
@@ -160,7 +158,17 @@ function attackFill(
   hole: BattleHole,
   roll: Parameters<typeof attackRollFill>[1],
 ): BattleFill {
-  if (hole.kind === "targetChoice") return targetFill(hole, wearerId);
+  if (hole.kind === "targetChoice") {
+    const fill = targetFill(hole, wearerId);
+    return {
+      ...fill,
+      spatialFacts: (fill.spatialFacts ?? []).map((fact) =>
+        fact.kind === "spellTarget" || fact.kind === "attackTargetDistance"
+          ? { ...fact, distanceFeet: movementFeet(5) }
+          : fact,
+      ),
+    };
+  }
   if (hole.kind === "attackRoll") return attackRollFill(hole, roll);
   if (hole.kind === "damageTypeChoice")
     return { kind: "damageTypeChoice", holeId: hole.holeId, value: "fire" };
@@ -172,15 +180,18 @@ const natural20 = { total: 5, naturalD20: 20 };
 
 type AttackRoute = {
   readonly route: string;
-  readonly attack: (armor: ChainMail) => {
+  readonly attack: (
+    armor: ChainMail,
+    condition?: "paralyzed" | "unconscious",
+  ) => {
     readonly state: BattleState;
     readonly subject: BattleSubject;
   };
 };
 
 function castAtWearer(spellId: string): AttackRoute["attack"] {
-  return (armor) => {
-    const session = attackedWearerSession(armor);
+  return (armor, condition) => {
+    const session = attackedWearerSession(armor, condition);
     const { state } = requireResolved(
       endTurn({ state: session.state, actorId: fighterId }),
     );
@@ -197,18 +208,18 @@ function castAtWearer(spellId: string): AttackRoute["attack"] {
 const attackRoutes: readonly AttackRoute[] = [
   {
     route: "a weapon attack",
-    attack: (armor) => {
-      const { state } = attackedWearerSession(armor);
+    attack: (armor, condition) => {
+      const { state } = attackedWearerSession(armor, condition);
       return { state, subject: fighterAttackSubject(state) };
     },
   },
   {
     route: "a Stat Block attack",
-    attack: (armor) => {
+    attack: (armor, condition) => {
       const state = [fighterId, wizardId, wearerId].reduce(
         (current, actorId) =>
           requireResolved(endTurn({ state: current, actorId })).state,
-        attackedWearerSession(armor).state,
+        attackedWearerSession(armor, condition).state,
       );
       return { state, subject: goblinAttackSubject(state, "Scimitar") };
     },
@@ -219,8 +230,8 @@ const attackRoutes: readonly AttackRoute[] = [
   { route: "a leaping spell attack", attack: castAtWearer("chromatic_orb") },
   {
     route: "a Readied spell's attack",
-    attack: (armor) => {
-      const session = attackedWearerSession(armor);
+    attack: (armor, condition) => {
+      const session = attackedWearerSession(armor, condition);
       const wizardTurn = requireResolved(
         endTurn({ state: session.state, actorId: fighterId }),
       );
@@ -269,18 +280,26 @@ describe("Adamantine Armor in Battle", () => {
     },
   );
 
-  test("a hit on its Unconscious wearer from within 5 feet is a normal hit", () => {
-    const critical = (armor: ChainMail) => {
-      const { state } = attackedWearerSession(armor, { unconscious: true });
-      return hitIsCritical(state, fighterAttackSubject(state), {
-        total: 18,
-        naturalD20: 13,
-        rollMode: "advantage",
-      });
-    };
-    expect(critical({ magic: adamantine })).toBe(false);
-    expect(critical({ magic: mithral })).toBe(true);
-  });
+  describe.each(["paralyzed", "unconscious"] as const)(
+    "a %s wearer",
+    (condition) => {
+      test.each(attackRoutes)(
+        "a hit within 5 feet with $route is critical only without Adamantine",
+        ({ attack }) => {
+          const critical = (armor: ChainMail) => {
+            const { state, subject } = attack(armor, condition);
+            return hitIsCritical(state, subject, {
+              total: 25,
+              naturalD20: 13,
+              rollMode: "advantage",
+            });
+          };
+          expect(critical({})).toBe(true);
+          expect(critical({ magic: adamantine })).toBe(false);
+        },
+      );
+    },
+  );
 });
 
 function wearerBattle(armor: ChainMail): BattleState {
