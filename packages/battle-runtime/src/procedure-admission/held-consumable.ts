@@ -102,7 +102,7 @@ type TimedEffects = ReadonlyNonEmptyArray<HeldConsumableTimedEffect>;
 
 // The spell gives only its effect: the item sets how long it lasts, and no one
 // concentrates on it. The spell's combining key comes along, so the item and a
-// casting of the same spell don't add up (ASSUMPTIONS A122).
+// casting of the same spell don't add up (ASSUMPTIONS A123).
 function effectOfSpell(
   spellId: string,
   unitCatalog: Pick<UnitCatalog, "getUnit">,

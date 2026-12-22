@@ -56,7 +56,7 @@
   then used up. They ask for no roll: their effects last on the creature that
   swallowed them, with nobody concentrating. Heroism gives 10 Temporary Hit
   Points and the effect of Bless, which adds no second d4 to a casting of Bless
-  (ASSUMPTIONS A122). Invisibility ends early like the spell. An owned Potion of
+  (ASSUMPTIONS A123). Invisibility ends early like the spell. An owned Potion of
   Resistance names its damage type in `damageType`, like the Ring of Resistance.
   The Potion Miscibility table is left to the table.
 - Breaking: the held potion's names no longer say healing. The subject command

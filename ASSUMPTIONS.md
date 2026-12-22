@@ -1461,7 +1461,7 @@ don't say how a merged amulet and the retained Hit Points fit together.
 [Wild Shape equipment](packages/battle-runtime/src/battle-reducer/wild-shape-equipment.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/worn-item-core.qnt).
 
-## A122: A potion's spell effect combines like a casting, and the table mixes potions
+## A123: A potion's spell effect combines like a casting, and the table mixes potions
 
 **Assumption:** A Potion of Heroism puts its drinker "under the effect of the
 Bless spell". That effect counts as one more casting of Bless: a creature that
