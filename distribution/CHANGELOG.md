@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- A grapple now ends as soon as anything leaves its grappler Incapacitated.
+  Turn Undead, Stunning Strike ordered after the damage, spells such as Hold
+  Person and Sleep, Haste's lethargy and a spell's damage that drops the
+  grappler to 0 Hit Points used to leave the target Grappled, with Speed 0,
+  until some later attack or movement checked the grapple.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

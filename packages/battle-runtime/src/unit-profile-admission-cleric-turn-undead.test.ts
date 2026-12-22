@@ -193,6 +193,35 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
     ).toBe(false);
   });
 
+  // RAW rules-glossary.md, "Grappling": the condition ends "if the grappler has
+  // the Incapacitated condition".
+  test("ends the grapple of each Undead that fails", () => {
+    const session = turnUndeadBattle();
+    const grapple = (grapplerId: CombatantId, targetId: CombatantId) => ({
+      grapplerId,
+      targetId,
+      escapeDc: difficultyClass(12),
+      reachFeet: movementFeet(5),
+      hand: "left" as const,
+    });
+    const held = grapple(skeletonId, spellCasterId);
+    const resolved = turnUndead(
+      battleRuntimeSessionForTest({
+        ...session,
+        state: {
+          ...session.state,
+          grapples: [grapple(zombieId, allyId), held],
+        },
+      }),
+      [
+        failed(zombieId),
+        { targetId: skeletonId, succeeded: true, withoutRoll: true },
+      ],
+    );
+
+    expect(resolved.grapples).toEqual([held]);
+  });
+
   test("ends on an Undead that takes damage and keeps it on the others", () => {
     const session = turnUndeadBattle();
     const resolved = turnUndead(session, [
