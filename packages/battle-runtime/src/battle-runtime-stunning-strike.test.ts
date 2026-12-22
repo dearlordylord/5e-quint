@@ -4,6 +4,7 @@ import {
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
 import { attackRollModeForTest } from "./attack-roll-spatial.test-support.ts";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   battleResolutionHolesForTest,
@@ -36,6 +37,7 @@ import { statBlockCatalog } from "./unit-profile-admission-catalog.test-support.
 import {
   attackRollFill,
   battleId,
+  battleProcedureExecutionRefForTest,
   characterSeed,
   discoverBattleActCandidates,
   endTurn,
@@ -331,47 +333,79 @@ describe("battle runtime: Stunning Strike", () => {
 
   // RAW rules-glossary.md, "Immunity": a condition you have Immunity to
   // "doesn't affect you in any way."
-  test("failed save spends Focus but doesn't Stun a Stat Block immune to Stunned", () => {
-    const window = stunningStrikeHitWindow(
-      stunningStrikeBattle({
-        targetStatBlock: assertStatBlockForTest(
-          statBlockCatalog,
-          statBlockId("stat_block_hydra"),
-        ),
-      }),
-    );
-    const used = [
-      ...window.hitFills,
-      triggeredUseDecisionFill(window.decision, "use"),
-    ];
-    const save = requireHole(
-      resolveBattleSubject({
-        state: window.state,
-        subject: window.subject,
-        fills: used,
-      }),
-      "savingThrowOutcome",
-    );
-    const resolved = requireResolved(
-      resolveBattleSubject({
-        state: window.state,
-        subject: window.subject,
-        fills: [...used, stunningStrikeSavingThrowFill(save, false)],
-      }),
-    );
+  test.each([
+    {
+      source: "Stat Block",
+      state: () =>
+        stunningStrikeBattle({
+          targetStatBlock: assertStatBlockForTest(
+            statBlockCatalog,
+            statBlockId("stat_block_hydra"),
+          ),
+        }),
+    },
+    {
+      source: "active effect",
+      state: () =>
+        battleStateWithAllocatedEffectForTest({
+          state: stunningStrikeBattle(),
+          ownerId: goblinId,
+          effect: {
+            kind: "conditionImmunity",
+            condition: "stunned",
+            expiresAt: { kind: "untilDispelled" },
+            sourceCombatantId: goblinId,
+            sourceProcedureRef: battleProcedureExecutionRefForTest(
+              "stunning-strike-target-immunity",
+            ),
+          },
+        }),
+    },
+  ])(
+    "failed save spends Focus but doesn't Stun a creature with Immunity to Stunned from its $source",
+    ({ state }) => {
+      const window = stunningStrikeHitWindow(state());
+      const used = [
+        ...window.hitFills,
+        triggeredUseDecisionFill(window.decision, "use"),
+      ];
+      const save = requireHole(
+        resolveBattleSubject({
+          state: window.state,
+          subject: window.subject,
+          fills: used,
+        }),
+        "savingThrowOutcome",
+      );
+      const resolved = requireResolved(
+        resolveBattleSubject({
+          state: window.state,
+          subject: window.subject,
+          fills: [...used, stunningStrikeSavingThrowFill(save, false)],
+        }),
+      ).state;
+      const { origin } = requireCombatant(resolved, fighterId);
 
-    expect(requireCombatant(resolved.state, goblinId).activeEffects).toEqual(
-      [],
-    );
-    expect(
-      resolved.state.currentTurnResources.stunningStrikesUsedThisTurn,
-    ).toEqual([
-      {
-        attackerId: fighterId,
-        procedureRef: stunningStrikeProcedureRef(window.state),
-      },
-    ]);
-  });
+      expect(requireCombatant(resolved, goblinId).activeEffects).toEqual(
+        requireCombatant(window.state, goblinId).activeEffects,
+      );
+      expect(origin.kind === "character" ? origin.resources : []).toEqual([
+        expect.objectContaining({
+          resourcePoolRef: stunningStrikeBinding(window.state).execution.spends
+            .resourcePoolRef,
+          usesRemaining: 1,
+        }),
+      ]);
+      expect(resolved.currentTurnResources.stunningStrikesUsedThisTurn).toEqual(
+        [
+          {
+            attackerId: fighterId,
+            procedureRef: stunningStrikeProcedureRef(window.state),
+          },
+        ],
+      );
+    },
+  );
 
   test("a stored hit replay is rejected after the last Focus Point is spent", () => {
     const window = stunningStrikeHitWindow(

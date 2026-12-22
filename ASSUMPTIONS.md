@@ -1134,7 +1134,8 @@ Command's Approach or Flee may be shorter than the order asks, or no route at
 all; once an Approach that didn't end its turn is done, it moves away from the
 Cleric with the movement it has left. Grovel, Drop and Halt are followed as
 written. It moves away again on its next turn. An Undead with Immunity to
-Frightened that fails its save still has Incapacitated and still moves away.
+Frightened that fails its save still has Incapacitated and still moves away,
+but it follows a Command order in full, since nothing it fears limits its route.
 One with Immunity to both conditions (Swarm of Crawling Claws) isn't turned.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2: Channel

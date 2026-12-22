@@ -313,25 +313,18 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
   // RAW rules-glossary.md, "Immunity": a condition you have Immunity to
   // "doesn't affect you in any way."
   test("gives an Undead immune to Frightened only Incapacitated, and it still moves away", () => {
-    const session = turnUndeadBattle([
-      statBlockCreature({
-        combatantId: ghostId,
-        statBlock: assertStatBlockForTest(
-          statBlockCatalog,
-          statBlockId("stat_block_ghost"),
-        ),
-        initiative: 3,
-      }),
-    ]);
-    const resolved = turnUndead(session, [failed(ghostId)]);
+    const ghostTurn = turnedGhostTurn();
 
-    expect(requireCombatant(resolved, ghostId).activeEffects).toEqual([
+    expect(requireCombatant(ghostTurn, ghostId).activeEffects).toEqual([
       expect.objectContaining({
         kind: "condition",
         conditions: ["incapacitated"],
         turnRestriction: { kind: "moveAwayFromSource" },
       }),
     ]);
+    expect(
+      discoverBattleActCandidates(ghostTurn).map(({ subject }) => subject),
+    ).toEqual([requireFleeAct(ghostTurn).subject]);
   });
 
   // ASSUMPTIONS.md A96
@@ -814,6 +807,32 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
     expect(turned(fled, zombieId)).toBe(true);
   });
 
+  test("follows a Command Flee in full when it isn't Frightened", () => {
+    const commanded = withCommandOrder(turnedGhostTurn(), ghostId, "flee");
+    const flee = requireFleeAct(commanded);
+    const flying = (distanceFeet: number) => {
+      const fill = executeCompelledFleeMovementFill(
+        requireHole(flee.initialHoles, "movement"),
+        { distanceFeet, provokedOpportunityAttacks: [] },
+      );
+      return resolveBattleSubject({
+        state: commanded,
+        subject: flee.subject,
+        fills: [{ ...fill, value: { ...fill.value, speedKind: "fly" } }],
+      });
+    };
+
+    expect(flying(10)).toMatchObject({
+      tag: "invalid",
+      message:
+        "Command's Flee must spend the selected remaining Movement budget.",
+    });
+    const fled = recordResolvedState(flying(40));
+    expect(requireCombatant(fled, ghostId).movementSpentFeet).toBe(
+      movementFeet(40),
+    );
+  });
+
   test("ends its turn on a Command Flee when it can get no farther", () => {
     const commanded = withCommandOrder(turnedZombieTurn(), zombieId, "flee");
     const stayed = recordResolvedState(
@@ -1133,6 +1152,26 @@ function turnedZombieTurn(): BattleState {
   const resolved = turnUndead(session, [failed(zombieId)]);
   return recordResolvedState(
     endTurn({ state: resolved, actorId: spellCasterId }),
+  );
+}
+
+/** The turn of a turned Ghost, which is immune to Frightened. */
+function turnedGhostTurn(): BattleState {
+  const session = turnUndeadBattle([
+    statBlockCreature({
+      combatantId: ghostId,
+      statBlock: assertStatBlockForTest(
+        statBlockCatalog,
+        statBlockId("stat_block_ghost"),
+      ),
+      initiative: 15,
+    }),
+  ]);
+  return recordResolvedState(
+    endTurn({
+      state: turnUndead(session, [failed(ghostId)]),
+      actorId: spellCasterId,
+    }),
   );
 }
 

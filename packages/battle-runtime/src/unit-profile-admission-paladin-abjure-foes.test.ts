@@ -152,6 +152,11 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
     );
 
     expect(requireCombatant(resolved, ghostId).activeEffects).toEqual([]);
+    expect(
+      channelDivinityUsesRemaining(
+        battleRuntimeSessionForTest({ ...session, state: resolved }),
+      ),
+    ).toBe(1);
   });
 
   test("replaces an existing condition effect from the same procedure", () => {
