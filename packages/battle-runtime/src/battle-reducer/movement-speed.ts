@@ -120,6 +120,29 @@ export function halfCurrentSpeedMovementBudget(
   };
 }
 
+/**
+ * The movement left with one speed. A creature's Speed is "the distance in feet
+ * the creature can cover when it moves on its turn" (SRD 5.2.1 Rules Glossary,
+ * "Speed"), so at Speed 0 the extra movement from a Dash earlier in the turn
+ * doesn't let it move.
+ */
+function remainingMovementFeet(
+  combatant: BattleCreatureState,
+  speedFeet: MovementFeet,
+  movementBonusFeet: MovementFeet,
+): MovementFeet {
+  return movementFeet(
+    Number(speedFeet) === 0
+      ? 0
+      : Math.max(
+          0,
+          Number(speedFeet) +
+            Number(movementBonusFeet) -
+            Number(combatant.movementSpentFeet),
+        ),
+  );
+}
+
 export function battleMovementBudget(
   state: BattleState,
   combatant: BattleCreatureState | undefined,
@@ -144,9 +167,10 @@ export function battleMovementBudget(
     };
   }
   const speedFeet = effectiveMovementSpeed(state, combatant, speedKind);
-  const movementBudgetFeet = Number(speedFeet) + Number(movementBonusFeet);
-  const remainingFeet = movementFeet(
-    Math.max(0, movementBudgetFeet - Number(combatant.movementSpentFeet)),
+  const remainingFeet = remainingMovementFeet(
+    combatant,
+    speedFeet,
+    movementBonusFeet,
   );
   const speedKinds = representedMovementSpeedKinds(state, combatant).map(
     (kind) => {
@@ -154,13 +178,10 @@ export function battleMovementBudget(
       return {
         kind,
         speedFeet: kindSpeedFeet,
-        remainingFeet: movementFeet(
-          Math.max(
-            0,
-            Number(kindSpeedFeet) +
-              Number(movementBonusFeet) -
-              Number(combatant.movementSpentFeet),
-          ),
+        remainingFeet: remainingMovementFeet(
+          combatant,
+          kindSpeedFeet,
+          movementBonusFeet,
         ),
       };
     },

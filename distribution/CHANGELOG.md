@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- A creature that took the Dash action has no movement left while its Speed is
+  0 (Grappled, Restrained, Unconscious, Steady Aim). Before, it could still
+  move the Dash's extra distance. A combatant's `movement.remainingFeet`, the
+  remaining feet of each of its `speedKinds` and the movement hole's budget
+  are 0 until the Speed is back; `dashMovementBonusFeet` doesn't change.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental
