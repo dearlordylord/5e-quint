@@ -406,7 +406,6 @@ function unsupportedMechanics(): readonly {
   if (
     retaliation.trigger.kind !== "on_attached_hit_by_attack_roll" ||
     retaliation.effect.kind !== "retaliatory_damage" ||
-    retaliation.effect.amount.kind !== "fixed" ||
     resistance.effect.kind !== "grant_resistance"
   )
     throw new Error("Expected the shield's Resistance and its damage.");
@@ -415,7 +414,9 @@ function unsupportedMechanics(): readonly {
   ): SpellMechanics => ({ ...mechanics, operations });
   const { attackerWithinFeet: _, ...anyDistance } = retaliation.trigger;
   const retaliationEffect = retaliation.effect;
-  const retaliationAmount = retaliation.effect.amount;
+  const retaliationAmount = retaliationEffect.amount;
+  if (retaliationAmount.kind !== "fixed")
+    throw new Error("Expected fixed retaliation dice.");
   return [
     {
       variant: "a Bonus Action to cast",
