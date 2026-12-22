@@ -94,7 +94,7 @@
       {
         "kind": "executable",
         "procedure": {
-          "attackAbility": "str",
+          "attackAbility": "cha",
           "attackBonus": {
             "kind": "literal",
             "value": 9

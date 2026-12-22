@@ -38,6 +38,7 @@ import {
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { elapsedTimeTicksFromTimeSpanDuration } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { healingDiceTotal } from "./healing-dice.ts";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { HoleInstanceKey } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
@@ -828,6 +829,7 @@ function resolveMagicActionAreaSaveDamageHealingUnitFeature(
     healingTargetId: fills.value.healingTarget.value,
     damageRoll: fills.value.damageRoll,
     healingRoll: fills.value.healingRoll,
+    healingDice: unitFeature.damageHealing.healing.amount.expr,
     savingThrows: fills.value.savingThrows,
     damageRepeatSaves: fills.value.damageRepeatSaves,
     stateAfterSpend,
@@ -1001,6 +1003,7 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
   readonly damageType: DamageType;
   readonly damageRoll: MagicActionAreaSaveDamageHealingRollFill;
   readonly healingRoll: MagicActionAreaSaveDamageHealingRollFill;
+  readonly healingDice: Pick<DiceExpr, "dice" | "dieSize">;
   readonly savingThrows: MagicActionAreaSaveDamageHealingSavingThrowFill;
   readonly damageRepeatSaves: readonly MagicActionAreaSaveDamageHealingSavingThrowFill[];
 }): BattleResolutionResult {
@@ -1056,7 +1059,10 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
     ...stateAfterDamage,
     combatants: new Map(stateAfterDamage.combatants).set(
       input.healingTargetId,
-      applyHpHealing(healingTarget, rolledDiceTotal(input.healingRoll.value)),
+      applyHpHealing(
+        healingTarget,
+        healingDiceTotal(healingTarget, input.healingRoll, input.healingDice),
+      ),
     ),
   };
   return {
@@ -3454,16 +3460,13 @@ export function resolveSelfBonusActionHealingUnitFeature(
     healingRoll.value,
   );
   if (roll.tag === "result") return roll.result;
-  const healingAmount = selfBonusActionHealingAmount(
-    unitFeature,
-    roll.roll,
-    actor,
-  );
+  const healingAmountFor = (healed: CharacterBattleCreatureState) =>
+    selfBonusActionHealingAmount(unitFeature, roll.roll, healed);
   const healedState = {
     ...input.state,
     combatants: new Map(input.state.combatants).set(
       input.subject.actorId,
-      applyHpHealing(actor, healingAmount),
+      applyHpHealing(actor, healingAmountFor(actor)),
     ),
   };
 
@@ -3480,7 +3483,7 @@ export function resolveSelfBonusActionHealingUnitFeature(
     input,
     resource,
     movement,
-    healingAmount,
+    healingAmountFor,
     spent.success,
     roll.spendsHeroicInspiration,
   );
@@ -3509,7 +3512,7 @@ function finishSelfBonusActionHealingUnitFeature(
     ReturnType<typeof resolveBonusActionHealingMovement>,
     { readonly tag: "result" }
   >,
-  healingAmount: number,
+  healingAmountFor: (healed: CharacterBattleCreatureState) => number,
   currentTurnResources: BattleState["currentTurnResources"],
   spendsHeroicInspiration: boolean,
 ): BattleResolutionResult {
@@ -3542,11 +3545,11 @@ function finishSelfBonusActionHealingUnitFeature(
       ? Match.value(movement.order).pipe(
           Match.when("healFirst", () => resourcedActor),
           Match.when("moveFirst", () =>
-            applyHpHealing(resourcedActor, healingAmount),
+            applyHpHealing(resourcedActor, healingAmountFor(resourcedActor)),
           ),
           Match.exhaustive,
         )
-      : applyHpHealing(resourcedActor, healingAmount);
+      : applyHpHealing(resourcedActor, healingAmountFor(resourcedActor));
   const nextState = {
     ...movement.state,
     combatants: new Map(movement.state.combatants).set(
@@ -3779,15 +3782,7 @@ export function selfBonusActionHealingAmount(
   healingRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   actor: CharacterBattleCreatureState,
 ): number {
-  const diceTotal = healingRoll.value.reduce(
-    (total, group) =>
-      total +
-      group.results.reduce(
-        (groupTotal, dieResult) => groupTotal + Number(dieResult),
-        0,
-      ),
-    0,
-  );
+  const diceTotal = healingDiceTotal(actor, healingRoll, unitFeature);
   if (unitFeature.abilityHealing !== undefined) {
     const { ability, minimum } = unitFeature.abilityHealing;
     return Math.max(

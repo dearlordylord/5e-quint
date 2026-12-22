@@ -18,6 +18,7 @@ import {
   attackRollHits,
   attackRollResultIsValid,
 } from "@dnd/shared-algebras/attack-roll-algebra";
+import type { AttackRollResult } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   damageAmount as toDamageAmount,
   type DamageType,
@@ -40,7 +41,10 @@ import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_TARGET_HOLE_ID,
 } from "./battle-runtime-protocol.ts";
-import { attackRollIsCriticalHit } from "./attack-resolution.ts";
+import {
+  attackRollIsCriticalHit,
+  spellAttackRollHitIsCritical,
+} from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
@@ -51,7 +55,6 @@ import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
 import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
@@ -92,10 +95,11 @@ import {
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
-  resolveAnyAttackHitUsesForSubject,
-  spellAttackMeleeHitCreatureId,
-} from "./attack-hit-uses.ts";
+  spellAttackMeleeHit,
+  type MeleeHitOnCreature,
+} from "./melee-hit-on-creature.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import {
   targetingSaveInterdictionCheck,
@@ -432,15 +436,27 @@ function attackBurstBurstDamageRollResolution(input: {
 }
 
 /**
- * The creature a burst's melee spell attack hit, or null when the roll missed
- * or a duplicate took the hit instead of the target.
+ * A burst's melee spell attack's hit on its target, or null when the roll
+ * missed or a duplicate took the hit instead of the target.
  */
-function burstMeleeHitCreatureId(
+function burstMeleeHit(
   hitTarget: boolean,
-  attackKind: SpellAttackKind,
-  targetId: CombatantId,
-): CombatantId | null {
-  return hitTarget ? spellAttackMeleeHitCreatureId(attackKind, targetId) : null;
+  hit: Parameters<typeof spellAttackMeleeHit>[0],
+): MeleeHitOnCreature | null {
+  return hitTarget ? spellAttackMeleeHit(hit) : null;
+}
+
+/**
+ * Whether a burst's attack hit is a Critical Hit against what it struck. A
+ * duplicate that took the hit has none of the target's conditions, so only the
+ * roll itself counts.
+ */
+function burstHitIsCritical(
+  hitTarget: boolean,
+  criticalAgainstTarget: boolean,
+  roll: AttackRollResult,
+): boolean {
+  return hitTarget ? criticalAgainstTarget : attackRollIsCriticalHit(roll);
 }
 
 function resolveAttackBurstSaveDamageSpellAct(input: {
@@ -765,7 +781,15 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   const hit = ordinaryHit || missToHitReplacement !== null;
-  const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+  const critical = spellAttackRollHitIsCritical({
+    battle: input.input.state,
+    roll: effectiveAttackRoll,
+    hit,
+    attackerId: input.actorId,
+    target,
+    invocation: input.invocation,
+    targetSpatialFacts: input.fillSet.targetSpatialFacts,
+  });
   const attackRolledState = recordAttackRollMissToHitReplacementUsed(
     consumeHelpAttackForAttackRoll(
       recordAttackRollOngoingFeatures(
@@ -901,13 +925,14 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     actorId: input.actorId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     hit,
-    criticalHit: critical,
+    criticalHit: burstHitIsCritical(hitTarget, critical, effectiveAttackRoll),
     fills: input.fillSet.triggeredUseFills,
-    meleeHitCreatureId: burstMeleeHitCreatureId(
-      hitTarget,
-      input.invocation.attackKind,
-      target.combatantId,
-    ),
+    meleeHit: burstMeleeHit(hitTarget, {
+      attackKind: input.invocation.attackKind,
+      casterId: input.actorId,
+      targetId: target.combatantId,
+      targetSpatialFacts: input.fillSet.targetSpatialFacts,
+    }),
   });
   if (hitUses.tag === "result") return hitUses.result;
   const postAttackHitUsesState = hitUses.state;

@@ -54,6 +54,7 @@ import {
   type BattleActDiscoveryCandidate,
   type BattleExecutableSpellInvocation,
   type BattleResolutionResult,
+  type BattleCreatureState,
   type BattleState,
   type HealingSpellActionCost,
   type HealingSpellTargeting,
@@ -983,10 +984,7 @@ function resolveDirectHitPointRestoration(
     return invalidResult(input.input.state, "invalidFill", healingValidation);
   }
   /* v8 ignore stop -- @preserve */
-  const healingAmount = spellHealingAmount(
-    input.invocation,
-    input.fillSet.healingRoll,
-  );
+  const { healingRoll } = input.fillSet;
   const healingModifierAmount = spellSlotHealingModifierAmount(
     input.input.state,
     input.actorId,
@@ -996,7 +994,9 @@ function resolveDirectHitPointRestoration(
     input.input.state,
     input.actorId,
     targetSelection.targetIds,
-    healingAmount + healingModifierAmount,
+    (target) =>
+      spellHealingAmount(input.invocation, healingRoll, target) +
+      healingModifierAmount,
   );
   const settled = spendSpellCastResources({
     state: healing.state,
@@ -1018,14 +1018,14 @@ function applyDirectSpellHealing(
   state: BattleState,
   actorId: CombatantId,
   targetIds: readonly CombatantId[],
-  amount: number,
+  amountFor: (target: BattleCreatureState) => number,
 ): { readonly state: BattleState; readonly restoredOther: boolean } {
   const combatants = new Map(state.combatants);
   let restoredOther = false;
   for (const targetId of targetIds) {
     const target = combatants.get(targetId);
     if (target === undefined) continue;
-    const healed = applyHpHealing(target, amount);
+    const healed = applyHpHealing(target, amountFor(target));
     combatants.set(targetId, healed);
     restoredOther ||= targetId !== actorId && healed.hp > target.hp;
   }
