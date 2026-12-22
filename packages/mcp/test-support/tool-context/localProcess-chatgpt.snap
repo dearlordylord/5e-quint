@@ -1,4 +1,4 @@
-{"toolCount":140,"totalBytes":235648,"definitionCount":148,"responseBytes":235682}
+{"toolCount":140,"totalBytes":235740,"definitionCount":148,"responseBytes":235774}
 {"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
 {"name":"add_combatant","totalBytes":3018,"inputBytes":2635,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"a22f4013a3a226e20c5580f4e3b92194eb7ea59dee13ecf7ba21bd46c7ce2ed2"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -11,7 +11,7 @@
 {"name":"apply_lay_on_hands","totalBytes":1261,"inputBytes":842,"outputBytes":0,"descriptionBytes":140,"definitionCount":1,"sha256":"3b6f8b0c61fb96df63c87e2cecd8e1dbdbca5431e70f0eab1f44334ba1e9ca3d"}
 {"name":"apply_spell_rest_benefit","totalBytes":2861,"inputBytes":2436,"outputBytes":0,"descriptionBytes":134,"definitionCount":6,"sha256":"51e98e36ce7c6f49303c95291601ab172018d9518a4a934c711cb0a7cf46406b"}
 {"name":"assume_beast_form","totalBytes":1277,"inputBytes":651,"outputBytes":0,"descriptionBytes":349,"definitionCount":0,"sha256":"eb7fbabeb3b2f72a1edb90cbaa71180cae1c7cbdd5251971f7aafc8df12536f6"}
-{"name":"attack","totalBytes":4994,"inputBytes":4354,"outputBytes":0,"descriptionBytes":385,"definitionCount":14,"sha256":"494e1410efd0881953d752c5a3d51b6cae8c5ab2a22de3668eca3046862a8c69"}
+{"name":"attack","totalBytes":5086,"inputBytes":4446,"outputBytes":0,"descriptionBytes":385,"definitionCount":14,"sha256":"56511a1dc81215c91b2601637bdf0e2ab2e72165a32267bca4258ab0f4d47493"}
 {"name":"begin_flurry","totalBytes":1288,"inputBytes":651,"outputBytes":0,"descriptionBytes":370,"definitionCount":0,"sha256":"7692ad6ffc7357ad4ed95f2da19117c5343510cdc651c1ebbbbd4be53ae45d3b"}
 {"name":"cancel_battle_action","totalBytes":1032,"inputBytes":480,"outputBytes":0,"descriptionBytes":258,"definitionCount":0,"sha256":"1e37799bc0a73f53ad48de031c0adf734cadc2ac4ee6edb369f01a2843d91d91"}
 {"name":"cast_find_familiar_ritual","totalBytes":4342,"inputBytes":3876,"outputBytes":0,"descriptionBytes":173,"definitionCount":4,"sha256":"9933760793207b814662ae24dc3b627b0ea0ad81f0743dad2c5d4d87f68fd106"}
