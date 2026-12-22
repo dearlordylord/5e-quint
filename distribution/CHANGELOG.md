@@ -39,6 +39,15 @@
   refuses a variant no single magic template defines and a template that
   doesn't apply to the item. Breaking: an equipment item Unit id can no longer hold a `+`.
 
+- A hit on a Paralyzed creature from within 5 feet is a Critical Hit, as a hit
+  on an Unconscious one already was, and spell attacks now follow that rule for
+  both conditions. The distance is the caster's: a spell attack reads
+  `distanceFeet` on its `spellTarget` fact, and without it the hit is a
+  Critical Hit only on a natural 20. For Spiritual Weapon, add that fact beside
+  `spatialMeleeSpellAttackProxyTargetWithinReach`, which measures from the
+  force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
+  its roll.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental
