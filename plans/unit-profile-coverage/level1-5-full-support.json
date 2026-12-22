@@ -336,48 +336,6 @@
       "unitId": "augury"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
-      "closureKinds": [
-        "outside-battle-runtime"
-      ],
-      "collectionId": "srd-5.2.1",
-      "executableMechanics": true,
-      "kind": "spell",
-      "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws.",
-      "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
-      },
-      "sourceRecordPath": "packages/surface/content/beacon_of_hope.json",
-      "sourceRows": [
-        {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
-          "category": "spell Unit pressure",
-          "concept": "Cleric spell list Beacon of Hope",
-          "finalDisposition": "catalog-only/dead-for-now",
-          "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_beacon_of_hope",
-          "levelBand": "spell-level-3",
-          "rowKind": "spell-unit-pressure",
-          "source": {
-            "lineEnd": 2524,
-            "lineStart": 2524,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "unitProfileDisposition": "unsupported-profile"
-        }
-      ],
-      "status": "closed-outside-battle-runtime-boundary",
-      "strictTargetClosed": true,
-      "unitId": "beacon_of_hope"
-    },
-    {
       "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
@@ -6046,7 +6004,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 186,
+      "count": 187,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -6074,6 +6032,7 @@
         "bard_font_of_inspiration",
         "bard_jack_of_all_trades",
         "barkskin",
+        "beacon_of_hope",
         "bless",
         "blindness_deafness",
         "blur",
@@ -6301,11 +6260,10 @@
       ]
     },
     {
-      "count": 19,
+      "count": 18,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
-        "beacon_of_hope",
         "bestow_curse",
         "call_lightning",
         "continual_flame",
@@ -6378,25 +6336,25 @@
       "numerator": 789,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 519,
-        "accepted-no-battle-effect": 270,
+        "accepted": 520,
+        "accepted-no-battle-effect": 269,
         "owner-evidence-required": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 128,
-      "numerator": 116,
-      "percent": "90.6%"
+      "denominator": 129,
+      "numerator": 117,
+      "percent": "90.7%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 128,
-      "numerator": 128,
+      "denominator": 129,
+      "numerator": 129,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 184,
-      "numerator": 147,
-      "percent": "79.9%"
+      "denominator": 185,
+      "numerator": 148,
+      "percent": "80%"
     },
     "strictFinalSupport": {
       "denominator": 283,
@@ -6405,8 +6363,8 @@
     },
     "strictRuntimeProfileSupport": {
       "denominator": 277,
-      "numerator": 186,
-      "percent": "67.1%"
+      "numerator": 187,
+      "percent": "67.5%"
     },
     "strictTargetClosure": {
       "denominator": 277,
@@ -10010,9 +9968,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 184,
-        "numerator": 147,
-        "percent": "79.9%"
+        "denominator": 185,
+        "numerator": 148,
+        "percent": "80%"
       }
     },
     "units": [
@@ -10670,6 +10628,28 @@
           }
         ],
         "unitId": "barkskin"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.SPELL.MAXIMIZED_HEALING",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Spell gives its targets Advantage on one ability's saving throws and Death Saving Throws and makes every die of a healing roll count as its highest number for them"
+              }
+            ],
+            "profileId": "spell.invocation-saving-throw-advantage-and-maximized-healing",
+            "profileKind": "spell-invocation",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "beacon_of_hope"
       },
       {
         "joinStatus": "covered",
@@ -15448,18 +15428,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 212,
-      "numerator": 212,
+      "denominator": 213,
+      "numerator": 213,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 24,
-      "witness-present": 188
+      "witness-present": 189
     },
     "rowsByStatus": {
       "not-applicable": 24,
-      "not-required": 65,
-      "witness-present": 188
+      "not-required": 64,
+      "witness-present": 189
     }
   },
   "sourceArtifacts": {
@@ -17077,19 +17057,19 @@
     "candidateUnitIdsBeforeExclusions": 296,
     "groupsByClaimTag": {
       "profile-subset-supported": 26,
-      "supported-profile": 186,
-      "unsupported-profile": 65
+      "supported-profile": 187,
+      "unsupported-profile": 64
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 3,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 19,
+      "closed-outside-battle-runtime-boundary": 18,
       "closed-runtime-detached-table-adjudication": 55,
-      "supported-profile": 186
+      "supported-profile": 187
     },
-    "nonSupportedFrontier": 91,
+    "nonSupportedFrontier": 90,
     "strictDenominator": 277
   }
 }

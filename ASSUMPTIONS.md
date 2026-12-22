@@ -1396,3 +1396,23 @@ don't say whether they add up or the higher one counts. `equipment.md`,
 [Attack options](packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts) ·
 [Ammunition](packages/battle-runtime/src/battle-ammunition.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt).
+
+## A108: Maximized healing changes only the dice rolled for the healing
+
+**Assumption:** While Beacon of Hope is on a creature, each die rolled to heal
+it counts as its highest number, whatever was rolled, and any modifier is added
+as usual. Healing that rolls no dice of its own is unchanged: half of the
+Necrotic damage Vampiric Touch dealt, a share of Preserve Life's Hit Points, the
+flat Hit Points of Disciple of Life or Blessed Healer, the 1 Hit Point of a
+natural 20 on a Death Saving Throw. When one roll heals several creatures, each
+reads it for itself, so the roll is still made even if every creature it heals
+is a target of the spell.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Beacon of Hope":
+"regains the maximum number of Hit Points possible from any healing". The rules
+don't say whether "possible" reaches back past the healing to a roll it depends
+on, such as Vampiric Touch's damage. This reading stops at the healing: that
+damage has already been dealt, and half of it is the only amount possible.
+
+[Healing dice](packages/battle-runtime/src/battle-reducer/healing-dice.ts) ·
+[Spell](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts).

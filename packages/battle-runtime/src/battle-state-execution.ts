@@ -39,6 +39,8 @@ import type {
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
   SpellSavingThrowRollModeRule,
+  SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
+  SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
 } from "./procedure-execution/spell-execution-vocabulary.ts";
 export type {
@@ -3350,6 +3352,18 @@ type SpellDamageZeroHitPointProtectionInvocationShape = {
 };
 export type SpellDamageZeroHitPointProtectionInvocation =
   CanonicalAuthoredSpellInvocation<SpellDamageZeroHitPointProtectionInvocationShape>;
+type SavingThrowAdvantageAndMaximizedHealingSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "savingThrowAdvantageAndMaximizedHealing";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly targeting: SpellAnyNumberOfTargetsTargeting;
+  readonly activeEffects: SavingThrowAdvantageAndMaximizedHealingEffectTemplates;
+  readonly rangeFeet: MovementFeet;
+};
+export type SavingThrowAdvantageAndMaximizedHealingSpellInvocation =
+  CanonicalAuthoredSpellInvocation<SavingThrowAdvantageAndMaximizedHealingSpellInvocationShape>;
 type ConditionRemovalProtectionSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4610,6 +4624,7 @@ type SupportedSpellInvocationShape =
   | DuplicateHitInterceptionSpellInvocation
   | ConditionRemovalProtectionSpellInvocation
   | SpellDamageZeroHitPointProtectionInvocation
+  | SavingThrowAdvantageAndMaximizedHealingSpellInvocation
   | DirectConditionRemovalSpellInvocation
   | ConditionImmunityAndTurnStartTemporaryHitPointsSpellInvocation
   | SelfTransformationModeSpellInvocation
@@ -4779,6 +4794,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "duplicateHitInterception"
       | "conditionRemovalProtection"
       | "spellDamageZeroHitPointProtection"
+      | "savingThrowAdvantageAndMaximizedHealing"
       | "chosenDamageResistance"
       | "spellEmanationAura"
       | "conditionImmunityAndTurnStartTemporaryHitPoints"

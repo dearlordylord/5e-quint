@@ -464,6 +464,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "duplicateHitInterception",
   "conditionRemovalProtection",
   "spellDamageZeroHitPointProtection",
+  "savingThrowAdvantageAndMaximizedHealing",
   "chosenDamageResistance",
   "spellEmanationAura",
   "compositeTargetBuffWithAftermath",

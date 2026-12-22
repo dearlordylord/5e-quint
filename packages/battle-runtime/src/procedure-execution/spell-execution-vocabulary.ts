@@ -266,6 +266,26 @@ export type SpellTargetListTargeting = {
   readonly maxTargets: number;
 };
 
+/** "Choose any number of creatures within range" (Beacon of Hope). */
+export type SpellAnyNumberOfTargetsTargeting = {
+  readonly kind: "targetList";
+  readonly minTargets: 1;
+  readonly maxTargets: "allLegalTargets";
+};
+
+/** What each target of the spell gets while the caster concentrates. */
+export type SavingThrowAdvantageAndMaximizedHealingEffectTemplates = {
+  readonly savingThrowAdvantage: BattleSpellActiveEffectTemplate<
+    Extract<BattleActiveEffect, { readonly kind: "savingThrowRollMode" }>
+  >;
+  readonly deathSavingThrowAdvantage: BattleSpellActiveEffectTemplate<
+    Extract<BattleActiveEffect, { readonly kind: "deathSavingThrowAdvantage" }>
+  >;
+  readonly maximizedHealing: BattleSpellActiveEffectTemplate<
+    Extract<BattleActiveEffect, { readonly kind: "hitPointRegainMaximized" }>
+  >;
+};
+
 export type CreatureTypeProtectionSpellTargeting =
   | { readonly kind: "self" }
   | (SpellTargetListTargeting & {
