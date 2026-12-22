@@ -119,6 +119,7 @@ import {
   resolveAmmunitionMagicTemplateVariant,
   resolveMagicTemplateVariant,
   spellcastingClassRecordForClassName,
+  type MagicTemplateVariantResolution,
 } from "@dnd/surface/surface/unit-catalog-core";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import {
@@ -1293,24 +1294,18 @@ function characterWeaponMagicForBattle(input: {
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterWeaponMagic | undefined, BattleCreatureInitIssue> {
   if (input.magicVariantId === undefined) return Result.succeed(undefined);
-  const resolved = resolveMagicTemplateVariant({
-    item: input.weapon,
-    variantId: input.magicVariantId,
-    unitCatalog: input.unitLibrary,
-  });
-  if (Result.isFailure(resolved))
-    return battleCreatureInitIssue(
-      magicTemplateVariantIssueMessage(resolved.failure),
-    );
-  const admitted = admitWeaponMagicTemplateVariant(resolved.success);
-  return Result.isFailure(admitted)
-    ? battleCreatureInitIssueFromLeaves(
-        battleWeaponDefinitionAdmissionIssues(
-          input.weapon.id,
-          admitted.failure,
-        ),
-      )
-    : Result.succeed(admitted.success);
+  return magicTemplateVariantForBattle(
+    Result.mapError(
+      resolveMagicTemplateVariant({
+        item: input.weapon,
+        variantId: input.magicVariantId,
+        unitCatalog: input.unitLibrary,
+      }),
+      magicTemplateVariantIssueMessage,
+    ),
+    admitWeaponMagicTemplateVariant,
+    () => input.weapon.id,
+  );
 }
 
 /** The magic template variant a stock of ammunition carries, admitted for Battle. */
@@ -1319,22 +1314,34 @@ export function ammunitionMagicForBattle(
   unitCatalog: UnitCatalog,
 ): Result.Result<CharacterWeaponMagic | undefined, BattleCreatureInitIssue> {
   if (variantId === undefined) return Result.succeed(undefined);
-  const resolved = resolveAmmunitionMagicTemplateVariant({
-    variantId,
-    unitCatalog,
-  });
+  return magicTemplateVariantForBattle(
+    Result.mapError(
+      resolveAmmunitionMagicTemplateVariant({ variantId, unitCatalog }),
+      ammunitionMagicVariantIssueMessage,
+    ),
+    admitAmmunitionMagicTemplateVariant,
+    ({ template }) => template.id,
+  );
+}
+
+function magicTemplateVariantForBattle(
+  resolved: Result.Result<MagicTemplateVariantResolution, string>,
+  admit: typeof admitWeaponMagicTemplateVariant,
+  refusedUnitId: (
+    resolution: MagicTemplateVariantResolution,
+  ) => UnitRecord["id"],
+): Result.Result<CharacterWeaponMagic, BattleCreatureInitIssue> {
   if (Result.isFailure(resolved))
-    return battleCreatureInitIssue(
-      ammunitionMagicVariantIssueMessage(resolved.failure),
-    );
-  const { template } = resolved.success;
-  return Result.match(admitAmmunitionMagicTemplateVariant(resolved.success), {
-    onFailure: (issues) =>
-      battleCreatureInitIssueFromLeaves(
-        battleWeaponDefinitionAdmissionIssues(template.id, issues),
-      ),
-    onSuccess: (magic) => Result.succeed(magic),
-  });
+    return battleCreatureInitIssue(resolved.failure);
+  const admitted = admit(resolved.success);
+  return Result.isFailure(admitted)
+    ? battleCreatureInitIssueFromLeaves(
+        battleWeaponDefinitionAdmissionIssues(
+          refusedUnitId(resolved.success),
+          admitted.failure,
+        ),
+      )
+    : Result.succeed(admitted.success);
 }
 
 type CharacterEquippedWeaponBattleBlocker = {
