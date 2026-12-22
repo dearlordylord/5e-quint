@@ -579,30 +579,18 @@ export function prepareBattleHitPointDamage(
   const { drained, targetReducedToZeroHitPoints } =
     damagedAndDrainedCreature(input);
   const targetId = input.target.combatantId;
-  const nextState = {
-    ...input.state,
-    combatants: new Map(input.state.combatants).set(targetId, drained),
-  };
-  const afterMarkDrop = markMarkedDamageRiderTransferAvailable(
-    nextState,
-    targetId,
-    input.target.hp,
-    drained.hp,
-  );
-  const afterConcentration =
-    input.damageAmount > 0 &&
-    concentrationEndsAfterDamage(
-      input.target,
-      drained,
-      input.concentrationSavingThrow,
-    )
-      ? breakBattleConcentrationAfterDamage({
-          state: afterMarkDrop,
-          combatantId: targetId,
-          priorConcentration: input.target.concentration,
-          priorCombatant: input.target,
-        })
-      : afterMarkDrop;
+  const afterConcentration = battleWithReducedCreature({
+    state: input.state,
+    target: input.target,
+    reduced: drained,
+    concentrationEnds:
+      input.damageAmount > 0 &&
+      concentrationEndsAfterDamage(
+        input.target,
+        drained,
+        input.concentrationSavingThrow,
+      ),
+  });
   const afterTargetActionEarlyEnd = damageAttributedConditionEscapes(
     afterConcentration,
     input,
@@ -634,6 +622,53 @@ export function prepareBattleHitPointDamage(
     targetHpAfterDamage: drained.hp,
     targetReducedToZeroHitPoints,
   };
+}
+
+/** The battle with the creature its damage or Hit Point loss leaves. */
+function battleWithReducedCreature(input: {
+  readonly state: BattleState;
+  readonly target: BattleCreatureState;
+  readonly reduced: BattleCreatureState;
+  readonly concentrationEnds: boolean;
+}): BattleState {
+  const { state, target, reduced } = input;
+  const targetId = target.combatantId;
+  const afterMarkDrop = markMarkedDamageRiderTransferAvailable(
+    { ...state, combatants: new Map(state.combatants).set(targetId, reduced) },
+    targetId,
+    target.hp,
+    reduced.hp,
+  );
+  return input.concentrationEnds
+    ? breakBattleConcentrationAfterDamage({
+        state: afterMarkDrop,
+        combatantId: targetId,
+        priorConcentration: target.concentration,
+        priorCombatant: target,
+      })
+    : afterMarkDrop;
+}
+
+/**
+ * What a creature's drop to 0 Hit Points does to others, from damage or a Hit
+ * Point loss. `shareDamage` deals the damage that others take with it.
+ */
+function battleAfterZeroHitPointConsequences(input: {
+  readonly state: BattleState;
+  readonly target: BattleCreatureState;
+  readonly nextHp: Hp;
+  readonly shareDamage: (state: BattleState) => BattleState;
+}): BattleState {
+  return battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitPoints(
+    input.shareDamage(
+      applySpawnedCompanionZeroHitPointDisappearanceAfterDamage({
+        state: input.state,
+        targetId: input.target.combatantId,
+        priorHp: input.target.hp,
+        nextHp: input.nextHp,
+      }),
+    ),
+  );
 }
 
 /**
@@ -769,18 +804,11 @@ export function finishBattleHitPointDamage(
           relationshipDecisions: input.relationshipDecisions ?? [],
         })
       : beforeAwards;
-  const afterFamiliar =
-    applySpawnedCompanionZeroHitPointDisappearanceAfterDamage({
-      state: afterEnemyZeroHitPointTemporaryHitPoints,
-      targetId,
-      priorHp: input.target.hp,
-      nextHp: prepared.targetHpAfterDamage,
-    });
-  const afterLinkedDefenseResistanceDamageShareDamageShare =
+  const shareDamage = (state: BattleState): BattleState =>
     input.damageAmount > 0 &&
     input.suppressLinkedDefenseResistanceDamageShareDamageShare !== true
       ? applyLinkedDefenseResistanceDamageShareDamageShare({
-          state: afterFamiliar,
+          state,
           target: input.target,
           damageAmount: input.damageAmount,
           concentrationSavingThrows:
@@ -789,10 +817,13 @@ export function finishBattleHitPointDamage(
           saveGatedConditionDamageRepeatSave:
             input.saveGatedConditionDamageRepeatSave,
         })
-      : afterFamiliar;
-  return battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitPoints(
-    afterLinkedDefenseResistanceDamageShareDamageShare,
-  );
+      : state;
+  return battleAfterZeroHitPointConsequences({
+    state: afterEnemyZeroHitPointTemporaryHitPoints,
+    target: input.target,
+    nextHp: prepared.targetHpAfterDamage,
+    shareDamage,
+  });
 }
 
 function applyEnemyZeroHitPointTemporaryHitPointsAwards(input: {
@@ -1641,7 +1672,6 @@ export function applyBattleHitPointLoss(input: {
   readonly disposition: BattleAttackDamageDisposition;
 }): BattleState {
   const { state, target, hitPoints } = input;
-  const targetId = target.combatantId;
   const projection = hitPointLossProjection(target, hitPoints);
   const reduced = creatureAfterLosingHitPoints(
     target,
@@ -1649,27 +1679,21 @@ export function applyBattleHitPointLoss(input: {
     projectPositiveHpDamageOutcome({ state, target, projection }),
     input.disposition,
   );
-  const afterMarkDrop = markMarkedDamageRiderTransferAvailable(
-    { ...state, combatants: new Map(state.combatants).set(targetId, reduced) },
-    targetId,
-    target.hp,
-    reduced.hp,
-  );
-  return battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitPoints(
-    applySpawnedCompanionZeroHitPointDisappearanceAfterDamage({
-      state: concentrationEndsAfterDamage(target, reduced, undefined)
-        ? breakBattleConcentrationAfterDamage({
-            state: afterMarkDrop,
-            combatantId: targetId,
-            priorConcentration: target.concentration,
-            priorCombatant: target,
-          })
-        : afterMarkDrop,
-      targetId,
-      priorHp: target.hp,
-      nextHp: reduced.hp,
+  return battleAfterZeroHitPointConsequences({
+    state: battleWithReducedCreature({
+      state,
+      target,
+      reduced,
+      concentrationEnds: concentrationEndsAfterDamage(
+        target,
+        reduced,
+        undefined,
+      ),
     }),
-  );
+    target,
+    nextHp: reduced.hp,
+    shareDamage: (reducedState) => reducedState,
+  });
 }
 
 function applyDamageToZeroHitPointCreature(

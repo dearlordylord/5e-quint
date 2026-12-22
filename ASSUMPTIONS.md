@@ -1658,7 +1658,8 @@ Devil's Infernal Glaive).
   wound open. So does healing from a class feature, a potion or a magic item's
   own charges, and Aid, which raises Hit Points without restoring them.
 - Stanching takes the whole action and isn't a Utilize action. The table says
-  whether another creature is within 5 feet.
+  whether another creature is within 5 feet. A dead creature's wound can't be
+  stanched.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Bearded Devil,"
 prints "the target loses 5 (1d10) Hit Points at the start of each of its turns"

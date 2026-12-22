@@ -3466,6 +3466,32 @@ const parsedDamageFlat = (
   return { flat: Number(match[5]) * sign };
 };
 
+const parsedDice = (
+  issueContext: ProjectionIssueContext,
+  dice: string,
+  dieSize: string,
+  field: string,
+) => ({
+  dice: decodeEvidenceValue(
+    issueContext,
+    PositiveIntegerSchema,
+    Number(dice),
+    dice,
+    `${field}.dice`,
+    "a positive integer damage die count",
+    1,
+  ),
+  dieSize: decodeEvidenceValue(
+    issueContext,
+    DamageDieSizeSchema,
+    Number(dieSize),
+    dieSize,
+    `${field}.dieSize`,
+    "a canonical damage die size",
+    4,
+  ),
+});
+
 const parsedDamageAmount = (
   issueContext: ProjectionIssueContext,
   match: RegExpMatchArray,
@@ -3479,31 +3505,11 @@ const parsedDamageAmount = (
     kind: "dice_expression",
     static: staticDamage,
     expr: {
-      dice: decodeEvidenceValue(
-        issueContext,
-        PositiveIntegerSchema,
-        Number(match[2]),
-        match[2],
-        `${field}.dice`,
-        "a positive integer damage die count",
-        1,
-      ),
-      dieSize: decodeEvidenceValue(
-        issueContext,
-        DamageDieSizeSchema,
-        Number(match[3]),
-        match[3],
-        `${field}.dieSize`,
-        "a canonical damage die size",
-        4,
-      ),
+      ...parsedDice(issueContext, match[2], match[3], field),
       ...parsedDamageFlat(match),
     },
   };
 };
-
-/** "5 (1d10)", with the captures that parsedDamageAmount reads. */
-const ROLLED_AMOUNT_TEXT = /^(\d+) \((\d+)d(\d+)\)$/;
 
 const parseDamage = (
   issueContext: ProjectionIssueContext,
@@ -4127,7 +4133,7 @@ const TARGET_SAVING_THROW_TEXT = new RegExp(
 
 /** The Bearded Devil's Infernal Glaive. */
 const WOUND_SAVING_THROW_TEXT = new RegExp(
-  String.raw`If the target is a creature and doesn't already have an infernal wound, it is subjected to the following effect\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. Failure: The target receives an infernal wound\. While wounded, the target loses (?<hitPointLoss>\d+ \(\d+d\d+\)) Hit Points at the start of each of its turns\. The wound closes after ${durationText("woundAmount", "woundUnit")}, after a spell restores Hit Points to the target, or after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC (?<stanchDc>\d+) Wisdom \(Medicine\) check$`,
+  String.raw`If the target is a creature and doesn't already have an infernal wound, it is subjected to the following effect\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. Failure: The target receives an infernal wound\. While wounded, the target loses (?<staticLoss>\d+) \((?<lossDice>\d+)d(?<lossDieSize>\d+)\) Hit Points at the start of each of its turns\. The wound closes after ${durationText("woundAmount", "woundUnit")}, after a spell restores Hit Points to the target, or after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC (?<stanchDc>\d+) Wisdom \(Medicine\) check$`,
 );
 
 type TargetSavingThrowProjection = Extract<
@@ -4135,6 +4141,10 @@ type TargetSavingThrowProjection = Extract<
   { readonly kind: "target_saving_throw" }
 >;
 type TargetSavingThrowGroups = NonNullable<RegExpMatchArray["groups"]>;
+type TargetSavingThrowText = {
+  readonly failure: "condition" | "wound";
+  readonly groups: TargetSavingThrowGroups;
+};
 
 const conditionDuration = (
   issueContext: ProjectionIssueContext,
@@ -4160,54 +4170,50 @@ const receivedWound = (
   issueContext: ProjectionIssueContext,
   groups: TargetSavingThrowGroups,
   field: string,
-): TargetSavingThrowProjection["onFail"] | undefined => {
+): TargetSavingThrowProjection["onFail"] => {
+  const { staticLoss = "", lossDice = "", lossDieSize = "" } = groups;
   const lossField = `${field}.turnStartHitPointLoss`;
-  const loss = groups.hitPointLoss?.match(ROLLED_AMOUNT_TEXT);
-  return loss === undefined || loss === null
-    ? undefined
-    : {
-        kind: "receive_wound",
-        wound: "infernal",
-        onePerCreature: true,
-        duration: conditionDuration(
-          issueContext,
-          `${field}.duration`,
-          groups.woundAmount,
-          groups.woundUnit,
-        ),
-        turnStartHitPointLoss: parsedDamageAmount(
-          issueContext,
-          loss,
-          lossField,
-          positiveIntegerEvidence(
-            issueContext,
-            matchCapture(loss, 1),
-            `${lossField}.static`,
-          ),
-        ),
-        closesOnSpellHealing: true,
-        stanch: {
-          cost: "action",
-          actor: "target_or_creature_within_5_feet",
-          ability: "wis",
-          skill: "medicine",
-          dc: positiveIntegerEvidence(
-            issueContext,
-            groups.stanchDc ?? "",
-            `${field}.stanchDc`,
-          ),
-        },
-      };
+  return {
+    kind: "receive_wound",
+    wound: "infernal",
+    onePerCreature: true,
+    duration: conditionDuration(
+      issueContext,
+      `${field}.duration`,
+      groups.woundAmount,
+      groups.woundUnit,
+    ),
+    turnStartHitPointLoss: {
+      kind: "dice_expression",
+      static: positiveIntegerEvidence(
+        issueContext,
+        staticLoss,
+        `${lossField}.static`,
+      ),
+      expr: parsedDice(issueContext, lossDice, lossDieSize, lossField),
+    },
+    closesOnSpellHealing: true,
+    stanch: {
+      cost: "action",
+      actor: "target_or_creature_within_5_feet",
+      ability: "wis",
+      skill: "medicine",
+      dc: positiveIntegerEvidence(
+        issueContext,
+        groups.stanchDc ?? "",
+        `${field}.stanchDc`,
+      ),
+    },
+  };
 };
 
 /** What the first printed failure does. */
 const targetSavingThrowFailure = (
   issueContext: ProjectionIssueContext,
-  groups: TargetSavingThrowGroups,
+  { failure, groups }: TargetSavingThrowText,
   field: string,
 ): TargetSavingThrowProjection["onFail"] => {
-  const wound = receivedWound(issueContext, groups, field);
-  if (wound !== undefined) return wound;
+  if (failure === "wound") return receivedWound(issueContext, groups, field);
   const condition = targetSavingThrowCondition(issueContext, field);
   const turnStartDamage = parseDamage(
     issueContext,
@@ -4282,11 +4288,16 @@ const targetSavingThrowFailureByFiveOrMore = (
   };
 };
 
-const targetSavingThrowGroups = (
+const targetSavingThrowText = (
   hit: string,
-): TargetSavingThrowGroups | undefined =>
-  (hit.match(TARGET_SAVING_THROW_TEXT) ?? hit.match(WOUND_SAVING_THROW_TEXT))
-    ?.groups;
+): TargetSavingThrowText | undefined => {
+  const condition = hit.match(TARGET_SAVING_THROW_TEXT)?.groups;
+  if (condition !== undefined) {
+    return { failure: "condition", groups: condition };
+  }
+  const wound = hit.match(WOUND_SAVING_THROW_TEXT)?.groups;
+  return wound === undefined ? undefined : { failure: "wound", groups: wound };
+};
 
 /** The saving throw a hit calls for, as its last sentences. */
 const targetSavingThrowAttackEffect = (
@@ -4294,8 +4305,9 @@ const targetSavingThrowAttackEffect = (
   hit: string,
   entryName: string,
 ): readonly AttackEffectProjection[] => {
-  const groups = targetSavingThrowGroups(hit);
-  if (groups === undefined) return [];
+  const text = targetSavingThrowText(hit);
+  if (text === undefined) return [];
+  const { groups } = text;
   const field = `procedures.${entryName}.targetSavingThrow`;
   const { ability = "", dc = "" } = groups;
   const unaffectedCreatureType = groups.spared ?? groups.except;
@@ -4319,7 +4331,7 @@ const targetSavingThrowAttackEffect = (
       ...(groups.orElf === undefined
         ? {}
         : { elvesAreUnaffected: true as const }),
-      onFail: targetSavingThrowFailure(issueContext, groups, field),
+      onFail: targetSavingThrowFailure(issueContext, text, field),
       ...targetSavingThrowFailureByFiveOrMore(issueContext, groups, field),
     },
   ];

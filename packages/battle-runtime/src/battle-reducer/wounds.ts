@@ -19,10 +19,10 @@ import type {
 } from "../battle-state-execution.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import type {
-  BattleEffectExecutionRef,
   BattleStatBlockProcedureExecutionRef,
   CombatantId,
 } from "../identity.ts";
+import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { applyHpHealing } from "./damage-apply.ts";
 
 function isWoundEffect(
@@ -44,14 +44,13 @@ export function creatureHasWound(
   return woundEffects(creature).some((wound) => wound.woundKind === woundKind);
 }
 
-export function woundEffectFor(
-  state: BattleState,
-  targetId: CombatantId,
-  effectRef: BattleEffectExecutionRef,
-): WoundActiveEffect | undefined {
-  return woundEffects(state.combatants.get(targetId)).find(
-    (wound) => wound.effectRef === effectRef,
-  );
+/** The wounds a creature can have stanched: a dead one's stay as they are. */
+export function stanchableWounds(
+  creature: BattleCreatureState | undefined,
+): readonly WoundActiveEffect[] {
+  return creature === undefined || zeroHpLifecycleIsTerminal(creature)
+    ? []
+    : woundEffects(creature);
 }
 
 /** The battle once a hit has left its wound on the target. */

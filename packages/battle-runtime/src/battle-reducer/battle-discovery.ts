@@ -234,7 +234,7 @@ import type {
   StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
 import type { SelfTransformationModeKind } from "./domain-constants.ts";
-import { woundEffects } from "./wounds.ts";
+import { stanchableWounds } from "./wounds.ts";
 
 type EnvironmentEndedPersistentAreaTraitEffect = Extract<
   BattleActiveEffect,
@@ -2495,7 +2495,7 @@ function stanchWoundActs(
     return [];
   }
   return [...state.combatants.values()].flatMap((target) =>
-    woundEffects(target).map((wound) => ({
+    stanchableWounds(target).map((wound) => ({
       subject: {
         tag: "action" as const,
         actorId,

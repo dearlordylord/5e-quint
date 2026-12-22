@@ -46,6 +46,7 @@ import {
   BattleHoleSchema,
   combatantId,
   discoverBattleActCandidates,
+  snapshotBattle,
   type BattleFill,
   type BattleResolutionResult,
   type BattleState,
@@ -193,7 +194,7 @@ describe("battle runtime: a hit's infernal wound", () => {
       stanchCheck: { ability: "wis", skill: "medicine", dc: STANCH_DC },
       expiresAt: { kind: "duration", durationTicks: 10 },
     });
-    expect(() => snapshotRoundTrip(hit)).not.toThrow();
+    expect(snapshotRoundTrip(hit)).toEqual(snapshotBattle(hit));
   });
 
   test("a success leaves the damage alone", () => {
@@ -609,6 +610,37 @@ describe("battle runtime: stanching a wound", () => {
         Schema.encodeSync(BattleFillSchema)(fill),
       ),
     ).toEqual(fill);
+  });
+
+  test("a dead creature's wound can't be stanched, but a dying one's can", () => {
+    const turn = afterTurnOf(
+      fightersTurn(afterGlaive(beardedDevil()), 5),
+      fighterId,
+    );
+    const [act] = stanchActs(turn);
+    if (act === undefined) throw new Error("Expected Stanch Wound.");
+    const dying = withHitPoints(turn, { hp: 0 });
+    const dead: BattleState = {
+      ...dying,
+      combatants: new Map(dying.combatants).set(fighterId, {
+        ...requireCombatant(dying, fighterId),
+        zeroHpLifecycle: {
+          policy: "usesDeathSavingThrows",
+          deathSaves: { tag: "dead" },
+        },
+      }),
+    };
+
+    expect(isWounded(dead)).toBe(true);
+    expect(stanchActs(dead)).toEqual([]);
+    expect(
+      resolveBattleSubject({
+        state: dead,
+        subject: act.subject,
+        fills: [],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+    expect(stanchActs(dying)).toHaveLength(1);
   });
 
   test("a closed wound can't be stanched, nor one without an action", () => {

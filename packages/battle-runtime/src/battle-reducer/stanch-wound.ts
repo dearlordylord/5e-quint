@@ -12,16 +12,22 @@ import { spendTurnAction } from "./battle-discovery.ts";
 import { stanchWoundSkillCheck } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
-import { battleWithWoundClosed, woundEffectFor } from "./wounds.ts";
+import { battleWithWoundClosed, stanchableWounds } from "./wounds.ts";
 
 export function resolveStanchWound(
   input: StanchWoundBattleResolutionInput,
 ): BattleResolutionResult {
   const { state, subject, fills } = input;
   const { actorId, targetId, effectRef } = subject;
-  const wound = woundEffectFor(state, targetId, effectRef);
+  const wound = stanchableWounds(state.combatants.get(targetId)).find(
+    (candidate) => candidate.effectRef === effectRef,
+  );
   if (wound === undefined) {
-    return invalidResult(state, "staleSubject", "The wound is closed.");
+    return invalidResult(
+      state,
+      "staleSubject",
+      "The wound can no longer be stanched.",
+    );
   }
   const { hole, stateAfterCheck } = stanchWoundSkillCheck(state, wound, {
     actorId,
