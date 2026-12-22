@@ -20,7 +20,11 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
-import type { BattleObjectId, CombatantId } from "../identity.ts";
+import type {
+  BattleObjectId,
+  BattleTablePositionId,
+  CombatantId,
+} from "../identity.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 import { canonicalHeldObjectIdsForActor } from "./compelled-behavior-discovery.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
@@ -169,12 +173,8 @@ type ForcedDrop = {
   readonly actorId: CombatantId;
   readonly objectId: BattleObjectId;
   /** Where Battle keeps the object on the ground, for a character's equipment. */
-  readonly positionId: BattlePositionId | null;
+  readonly positionId: BattleTablePositionId | null;
 };
-type BattlePositionId = Extract<
-  BattleFill,
-  { readonly kind: "compelledDropPosition" }
->["value"]["positionId"];
 
 function forcedDrops(
   hole: SpellForcedDropHole,

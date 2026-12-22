@@ -1134,9 +1134,9 @@ function resolveCompelledFleeCommand(
   if (nonEmptyMovementFills === null) {
     return resolveCompelledFleeWithoutRoute(input, fleeEffect);
   }
-  if (fleeEffect === null && input.handledInterruptTrigger === undefined) {
-    return staleCompelledFleeResult(input.state);
-  }
+  const stopped =
+    fleeEffect === null ? compelledFleeWithNothingPending(input) : null;
+  if (stopped !== null) return stopped;
   const fleeing = compelledFleeInputWithDash(
     input,
     fleeEffect,
@@ -1181,6 +1181,23 @@ function resolveCompelledFleeCommand(
 }
 
 /**
+ * How a route ends when nothing on the creature makes it flee, or null when the
+ * route goes on because the effect ended during an Opportunity Attack. Fear
+ * still on the creature then means that the attack left it unable to move, so
+ * it stays where it is.
+ */
+function compelledFleeWithNothingPending(
+  input: CompelledFleeInput,
+): BattleResolutionResult | null {
+  if (input.handledInterruptTrigger === undefined) {
+    return staleCompelledFleeResult(input.state);
+  }
+  return subjectAnswersDashAwayCondition(input.state, input.subject)
+    ? resolvedResult(input.state)
+    : null;
+}
+
+/**
  * Fear's flight takes the Dash before the route, so an Opportunity Attack's
  * window already holds the battle with it.
  */
@@ -1214,7 +1231,7 @@ function flightGoesNowhere(
 /**
  * A route the creature can't take. When an Opportunity Attack left a creature
  * unable to follow the route it had declared for Fear, it stays where it is,
- * and is asked again where it flees if it can still move.
+ * and is asked again where it flees.
  */
 function compelledFleeWithUnfitRoute(
   input: CompelledFleeInput,

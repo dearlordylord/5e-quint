@@ -16,6 +16,7 @@ import {
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
+  attackDamageDispositionFill,
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   battleEffectExecutionRefForTest,
@@ -27,6 +28,7 @@ import {
   statBlockRecord,
 } from "./battle-runtime.test-support.ts";
 import { battleObjectId, battleTablePositionId } from "./identity.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { battleGroundObjectPlacements } from "./battle-reducer/battle-object-lifecycle.ts";
 import { breakBattleConcentration } from "./battle-reducer/damage-apply.ts";
@@ -49,6 +51,7 @@ import {
   executeCompelledFleeMovementFill,
   inspectRegisteredSpellMechanicsForTest,
   interruptDecisionFill,
+  movementDeltaFeet,
   movementFeet,
   requireCombatant,
   requireHole,
@@ -228,6 +231,19 @@ const RESTRAINED = {
   speed: null,
   expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
   end: { kind: "expiry" },
+} as const satisfies BattleActiveEffect;
+
+const SLOWED = {
+  kind: "speedModifier",
+  change: { kind: "delta", deltaFeet: movementDeltaFeet(-10) },
+  overlap: {
+    kind: "sameSpell",
+    spellCombiningKey: SpellCombiningKeySchema.make("fear-slowed"),
+  },
+  effectRef: battleEffectExecutionRefForTest("fear-slowed"),
+  sourceProcedureRef: battleProcedureExecutionRefForTest("fear-slowed"),
+  sourceCombatantId: spellCasterId,
+  expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
 } as const satisfies BattleActiveEffect;
 
 function withRestrained(state: BattleState): BattleState {
@@ -441,9 +457,13 @@ describe("Fear on each of the creature's turns", () => {
     const result = resolved(flee(targetTurn(), ROUTE_FEET));
     const fled = result.state;
 
-    expect(JSON.stringify(result.routeEvents)).not.toContain(
-      "battleTurnBoundary",
-    );
+    expect(result.routeEvents?.map(({ owner }) => owner)).toEqual([
+      "battleMovementResource",
+      "battleMovementResource",
+      "battleActionEconomy",
+      "battleInterruptStack",
+      "battleActiveEffect",
+    ]);
     expect(fled.currentTurnResources.actionResources).toHaveLength(0);
     expect(requireCombatant(fled, spellTargetId).movementSpentFeet).toBe(
       movementFeet(ROUTE_FEET),
@@ -628,10 +648,35 @@ describe("Fear's save at the end of the creature's turn", () => {
   });
 });
 
+test("the casting's own save takes no ruling on line of sight", () => {
+  const session = battle();
+  const act = spellAct({ session, spellId: fearUnitId, slotLevel: 3 });
+
+  for (const sight of ["withinLineOfSight", "outOfLineOfSight"] as const) {
+    expect(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          sightFill(
+            requireHole(act.initialHoles, "savingThrowOutcome"),
+            sight,
+            outcome(spellTargetId, false),
+          ),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "This Saving Throw doesn't depend on line of sight to its source.",
+    });
+  }
+});
+
 describe("Fear's flight through an Opportunity Attack", () => {
-  function fleePastAlly() {
-    const state = targetTurn(battle({ extraTargetIds: [allyId] }));
-    const fled = flee(state, ROUTE_FEET, [
+  function fleePastAlly({ targetHp = 50, routeFeet = ROUTE_FEET } = {}) {
+    const state = targetTurn(battle({ extraTargetIds: [allyId], targetHp }));
+    const fled = flee(state, routeFeet, [
       {
         reactorId: allyId,
         distanceFeet: movementFeet(5),
@@ -647,8 +692,10 @@ describe("Fear's flight through an Opportunity Attack", () => {
     };
   }
 
-  function hitByAlly(): BattleState {
-    const { interrupted, reaction } = fleePastAlly();
+  function hitByAlly(
+    flight: Parameters<typeof fleePastAlly>[0] = {},
+  ): BattleState {
+    const { interrupted, reaction } = fleePastAlly(flight);
     const choice = reactionChoiceWithSubject(
       battleFrontierInterruptDecisionForState(interrupted)!.choices,
     );
@@ -661,17 +708,26 @@ describe("Fear's flight through an Opportunity Attack", () => {
       }),
     });
     if (attack.tag !== "needsHoles") throw new Error("Expected an attack.");
-    return resolved(
+    const roll = attackRollFill(requireResultHole(attack, "attackRoll"), {
+      total: 20,
+      naturalD20: 15,
+    });
+    const hit = (...fills: readonly BattleFill[]) =>
       resolveBattleSubject({
         state: attack.state,
         subject: choice.subject,
-        fills: [
-          attackRollFill(requireResultHole(attack, "attackRoll"), {
-            total: 20,
-            naturalD20: 15,
-          }),
-        ],
-      }),
+        fills: [roll, ...fills],
+      });
+    const result = hit();
+    return resolved(
+      result.tag === "resolved"
+        ? result
+        : hit(
+            attackDamageDispositionFill(
+              requireResultHole(result, "attackDamageDisposition"),
+              { kind: "ordinaryDamage" },
+            ),
+          ),
     ).state;
   }
 
@@ -705,11 +761,25 @@ describe("Fear's flight through an Opportunity Attack", () => {
     });
   });
 
+  test.each([ROUTE_FEET, 30])(
+    "a creature the attack drops to 0 Hit Points stays where it is, on a route of %i feet",
+    (routeFeet) => {
+      const state = hitByAlly({ targetHp: 1, routeFeet });
+
+      expect(state.interruptStack).toEqual([]);
+      expect(requireCombatant(state, spellTargetId)).toMatchObject({
+        hp: 0,
+        movementSpentFeet: movementFeet(0),
+      });
+      expect(runtimeCommands(state)).not.toContain("executeCompelledFlee");
+    },
+  );
+
   test("a creature left too slow for its route is asked again where it flees", () => {
     const { interrupted, reaction } = fleePastAlly();
     const { state } = resolved(
       resolveBattleInterrupt({
-        state: withRestrained(interrupted),
+        state: withActiveEffect(interrupted, spellTargetId, SLOWED),
         fill: interruptDecisionFill(reaction, {
           kind: "decline",
           responderId: allyId,
@@ -721,10 +791,10 @@ describe("Fear's flight through an Opportunity Attack", () => {
     expect(requireCombatant(state, spellTargetId).movementSpentFeet).toBe(0);
     expect(state.currentTurnResources.actionResources).toHaveLength(0);
     expect(requireHole(fleeAct(state).initialHoles, "movement")).toMatchObject({
-      movementBudgetFeet: movementFeet(30),
+      movementBudgetFeet: movementFeet(50),
     });
 
-    const fled = resolved(flee(state, 30)).state;
+    const fled = resolved(flee(state, 50)).state;
     expect(runtimeCommands(fled)).not.toContain("executeCompelledFlee");
   });
 

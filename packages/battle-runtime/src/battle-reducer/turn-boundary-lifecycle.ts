@@ -33,6 +33,7 @@ import type {
   SpellConditionTurnStartDamage,
 } from "../active-effect/types.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
+import { savingThrowLineOfSightIssue } from "./saving-throw-outcome-check.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-LIMITED-USAGE-001
@@ -2568,17 +2569,12 @@ function validateConditionEndTurnSaveForHole(
   targetId: CombatantId,
   hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
 ): string | null {
-  const lineOfSight =
-    "lineOfSightToSource" in value ? value.lineOfSightToSource : undefined;
-  const gated =
-    "conditionEndTurnSave" in hole &&
-    hole.conditionEndTurnSave.onlyWithoutLineOfSightToSource === true;
-  if (gated !== (lineOfSight !== undefined)) {
-    return gated
-      ? "This end-turn Saving Throw needs the ruling on line of sight to its source."
-      : "This end-turn Saving Throw doesn't depend on line of sight to its source.";
-  }
-  if (lineOfSight === "withinLineOfSight") {
+  const lineOfSightIssue = savingThrowLineOfSightIssue({ value, hole });
+  if (lineOfSightIssue !== null) return lineOfSightIssue;
+  if (
+    "lineOfSightToSource" in value &&
+    value.lineOfSightToSource === "withinLineOfSight"
+  ) {
     return value.outcomes.length === 0
       ? null
       : "A creature within line of sight of the source makes no end-turn Saving Throw.";

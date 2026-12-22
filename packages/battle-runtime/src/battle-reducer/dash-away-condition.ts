@@ -9,6 +9,7 @@ import {
   canSpendMovement,
   spendAction,
 } from "@dnd/shared-algebras/action-economy-algebra";
+import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 
 import type {
@@ -32,6 +33,7 @@ import {
   battleMovementBudgetForActor,
   combatantCanMoveWithBudget,
 } from "./movement-speed.ts";
+import { effectiveMovementSpeed } from "./movement-speed-facts.ts";
 import { currentTurnAnchor } from "./spell-casting-turn.ts";
 
 export type DashAwayConditionEffect = Extract<
@@ -116,11 +118,7 @@ export function dashAwayMovementHole(
   const speedKinds = movementHole(state, actorId).speedKinds.map(
     ({ kind }) => ({
       kind,
-      movementBudgetFeet: battleMovementBudgetForActor(
-        stateAfterFlightDash(state, actorId, kind),
-        actorId,
-        kind,
-      ).remainingFeet,
+      movementBudgetFeet: flightBudgetFeet(state, actorId, kind),
     }),
   );
   const walk = speedKinds.find(({ kind }) => kind === "walk") ?? speedKinds[0];
@@ -130,6 +128,26 @@ export function dashAwayMovementHole(
   )
     ? movementHoleWithBudget(actorId, walk.movementBudgetFeet, speedKinds)
     : null;
+}
+
+/**
+ * The movement left with one speed. A Dash already taken gives none to a
+ * creature whose Speed has since become 0.
+ */
+function flightBudgetFeet(
+  state: BattleState,
+  actorId: CombatantId,
+  speedKind: BattleMovementSpeedKind,
+): MovementFeet {
+  const actor = state.combatants.get(actorId);
+  return actor === undefined ||
+    Number(effectiveMovementSpeed(state, actor, speedKind)) <= 0
+    ? movementFeet(0)
+    : battleMovementBudgetForActor(
+        stateAfterFlightDash(state, actorId, speedKind),
+        actorId,
+        speedKind,
+      ).remainingFeet;
 }
 
 /**
