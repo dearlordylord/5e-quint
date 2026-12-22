@@ -257,7 +257,7 @@ function targetSightInstructions(hole: BattleHole): readonly string[] {
       Match.when(
         "targetSeesOrHearsActor",
         () =>
-          `The chosen target must see or hear the acting creature. When it hears it, that spatial fact is enough. Otherwise, when distance, cover, the sight line, light or obscurement could stop the target from seeing the acting creature, state the table's sightFacts for the acting creature on the target's range entry.${required}`,
+          `The chosen target must see or hear the acting creature. The target's range entry is always required. When the target hears the acting creature, add the hearing fact and no sightFacts are needed. Otherwise, when distance, cover, the sight line, light or obscurement could stop the target from seeing the acting creature, state the table's sightFacts for the acting creature on that range entry.${required}`,
       ),
       Match.exhaustive,
     ),

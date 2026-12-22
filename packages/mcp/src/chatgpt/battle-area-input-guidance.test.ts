@@ -291,7 +291,7 @@ describe("Battle area input guidance", () => {
     expect(validate(fillWith(withoutCover)).valid).toBe(false);
   });
 
-  it("asks whether a target hears the actor before what it sees", () => {
+  it("asks for the range entry, then hearing or sight, when the target must perceive the actor", () => {
     const [guidance] = battleInputGuidance({
       kind: "targetChoice",
       holeId: holeBase.holeId,
@@ -306,7 +306,7 @@ describe("Battle area input guidance", () => {
       },
     } satisfies BattleHole);
     expect(guidance?.instructions).toContain(
-      "The chosen target must see or hear the acting creature. When it hears it, that spatial fact is enough. Otherwise, when distance, cover, the sight line, light or obscurement could stop the target from seeing the acting creature, state the table's sightFacts for the acting creature on the target's range entry.",
+      "The chosen target must see or hear the acting creature. The target's range entry is always required. When the target hears the acting creature, add the hearing fact and no sightFacts are needed. Otherwise, when distance, cover, the sight line, light or obscurement could stop the target from seeing the acting creature, state the table's sightFacts for the acting creature on that range entry.",
     );
   });
 
