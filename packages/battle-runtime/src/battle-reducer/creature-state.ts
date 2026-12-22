@@ -19,10 +19,8 @@ import { admitVersatileMeleeDamage } from "../weapon-melee-grip-damage.ts";
 // creature-state-leaves.ts to break the cluster_state ↔ movement_speed cycle.
 
 import { optionalProperty } from "../optional-property.ts";
-import {
-  ammunitionStockIssues,
-  missingRequiredAmmunitionKinds,
-} from "../battle-ammunition.ts";
+import { carriedAmmunitionStockIssues } from "../ammunition-stock.ts";
+import { missingRequiredAmmunitionKinds } from "../battle-ammunition.ts";
 import { statBlockAttackActionOptions } from "../stat-block-execution.ts";
 import { Match, Result } from "effect";
 import {
@@ -210,6 +208,13 @@ function characterInitLoadoutWeaponAttackWithExecutionRefs(
   });
 }
 
+/** What Battle works out for a weapon attack; battle init must not supply it. */
+const DERIVED_WEAPON_ATTACK_FACTS = [
+  "meleeGripDamage",
+  "weaponDelivery",
+  "ammunitionMagic",
+] as const;
+
 /**
  * The attack Battle binds for one owned weapon. Its Versatile damage is
  * admitted whichever slot the weapon starts in, because the weapon can be
@@ -224,9 +229,9 @@ function characterInitWeaponAttackWithExecutionRefs(input: {
   readonly weaponMasteries: readonly CharacterBattleWeaponMasterySelection[];
 }): Result.Result<CharacterWeaponAttackActionOption, BattleStateInitLeafIssue> {
   const { attack } = input;
-  if ("meleeGripDamage" in attack || "weaponDelivery" in attack)
+  if (DERIVED_WEAPON_ATTACK_FACTS.some((fact) => fact in attack))
     return battleStateInitIssue(
-      "Character battle init weapon attacks must not supply derived grip or delivery evidence.",
+      "Character battle init weapon attacks must not supply derived grip, delivery or ammunition evidence.",
     );
   const masteryIsSelected = weaponMasteryIsSelectedForWeapon(
     attack.weapon.weaponUnitId,
@@ -501,41 +506,16 @@ export function battleCreatureStateAdmissionFromInit(
       >;
     } {
   const creatureInit = input.creatureInit;
-  const ammunitionIssues = ammunitionStockIssues(creatureInit.ammunitionStocks);
-  if (ammunitionIssues.length > 0) {
-    const duplicateAmmunitionKinds = creatureInit.ammunitionStocks.flatMap(
-      (stock, index, stocks) =>
-        stocks
-          .slice(0, index)
-          .some((previous) => previous.ammunition === stock.ammunition)
-          ? [stock.ammunition]
-          : [],
-    );
-    const [firstIssue, ...remainingIssues] = ammunitionIssues;
-    const issueForIndex = (message: string, issueIndex: number) => {
-      const ammunition = duplicateAmmunitionKinds[issueIndex];
-      return {
-        tag: "battleStateInitIssue" as const,
-        message,
-        ...(ammunition === undefined
-          ? {}
-          : {
-              kind: "ammunitionStockInvalid" as const,
-              combatantId: input.combatantId,
-              ammunition,
-            }),
-      };
-    };
-    return {
-      tag: "invalid",
-      issues: [
-        issueForIndex(firstIssue, 0),
-        ...remainingIssues.map((message, index) =>
-          issueForIndex(message, index + 1),
-        ),
-      ],
-    };
-  }
+  const issues = carriedAmmunitionStockIssues(
+    creatureInit.kind,
+    creatureInit.ammunitionStocks,
+  ).map((issue) => ({
+    tag: "battleStateInitIssue" as const,
+    kind: "ammunitionStockInvalid" as const,
+    combatantId: input.combatantId,
+    ...issue,
+  }));
+  if (isNonEmptyReadonlyArray(issues)) return { tag: "invalid", issues };
   const maxHp = Match.value(creatureInit).pipe(
     Match.when({ kind: "character" }, ({ maxHp }) => maxHp),
     Match.when({ kind: "statBlock" }, ({ source }) =>

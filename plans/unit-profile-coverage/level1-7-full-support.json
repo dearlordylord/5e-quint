@@ -538,48 +538,6 @@
       "unitId": "banishment"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
-      "closureKinds": [
-        "outside-battle-runtime"
-      ],
-      "collectionId": "srd-5.2.1",
-      "executableMechanics": true,
-      "kind": "spell",
-      "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws.",
-      "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
-      },
-      "sourceRecordPath": "packages/surface/content/beacon_of_hope.json",
-      "sourceRows": [
-        {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
-          "category": "spell Unit pressure",
-          "concept": "Cleric spell list Beacon of Hope",
-          "finalDisposition": "catalog-only/dead-for-now",
-          "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_beacon_of_hope",
-          "levelBand": "spell-level-3",
-          "rowKind": "spell-unit-pressure",
-          "source": {
-            "lineEnd": 2524,
-            "lineStart": 2524,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "unitProfileDisposition": "unsupported-profile"
-        }
-      ],
-      "status": "closed-outside-battle-runtime-boundary",
-      "strictTargetClosed": true,
-      "unitId": "beacon_of_hope"
-    },
-    {
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
@@ -649,32 +607,28 @@
       "unitId": "bestow_curse"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must admit creature targeting, Constitution Saving Throw damage with half damage on success, slot-scaled d8 damage, and Plant creature auto-failure through typed creature-kind facts. The noncreature plant wither branch belongs to an object/environment owner for trees, shrubs, and other nonmagical plants rather than a battle creature damage shortcut.",
+      "reason": "Plants that aren't creatures are table objects the battle doesn't hold; the Surface record doesn't author the wither as a battle mechanic.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Blight admission owner",
+        "reason": "Blight support is a spell-slot save-gated damage procedure with table-supplied target or area facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/blight.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Blight",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_blight",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -683,14 +637,14 @@
             "lineStart": 4026,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Blight",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_blight",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -699,14 +653,14 @@
             "lineStart": 8284,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Warlock spell list Blight",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:warlock_spell_list_blight",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -715,14 +669,14 @@
             "lineStart": 9511,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Blight",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_blight",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -731,7 +685,7 @@
             "lineStart": 10918,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -3463,32 +3417,28 @@
       "unitId": "find_traps"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry the 10-minute self effect, selected warm/chill mode, Bright/Dim light emitter, corresponding damage Resistance, and melee-hit retaliation against attackers within 5 feet. It must consume existing attack-hit, range, damage adjustment, and light owners without duplicating hit history, positions, or damage state.",
+      "reason": "Those owners end or suppress the ongoing spell occurrences they track. The shield isn't one of them yet, so the table settles both.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Fire Shield admission owner",
+        "reason": "Fire Shield support is a self spell with one damage type choice. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/fire_shield.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Fire Shield",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_fire_shield",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3497,14 +3447,14 @@
             "lineStart": 4066,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Fire Shield",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_fire_shield",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3513,14 +3463,14 @@
             "lineStart": 8309,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Fire Shield",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_fire_shield",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3529,7 +3479,7 @@
             "lineStart": 10963,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -3537,12 +3487,7 @@
       "unitId": "fire_shield"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "outside-battle-runtime"
@@ -3559,7 +3504,7 @@
       "sourceRows": [
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Freedom of Movement",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -3575,7 +3520,7 @@
         },
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Freedom of Movement",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -3591,7 +3536,7 @@
         },
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Freedom of Movement",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -3607,7 +3552,7 @@
         },
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Ranger spell list Freedom of Movement",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -3999,26 +3944,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must admit Cylinder affected creatures, Dexterity Saving Throws, mixed damage entries with half damage on success, slot-scaled Bludgeoning dice, and a short-lived Difficult Terrain area. Table/spatial ownership must supply Cylinder placement, area membership, ground affected, terrain movement costs, and cleanup at the caster next-turn boundary without duplicating map geometry.",
+      "reason": "The runtime consumes the table's Cylinder placement and affected-creature reports; it doesn't measure the Cylinder or check Total Cover.; The invocation names the area as Difficult Terrain until the end of the caster's next turn; the table keeps the terrain and reports moves across it as tableTerrain path segments, so battle holds no area state for it.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Ice Storm admission owner",
+        "reason": "Ice Storm support is a spell-slot save-gated damage procedure with table-supplied target or area facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/ice_storm.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Ice Storm",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_ice_storm",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -4027,14 +3973,14 @@
             "lineStart": 4086,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Ice Storm",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_ice_storm",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -4043,14 +3989,14 @@
             "lineStart": 8319,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Ice Storm",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_ice_storm",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -4059,10 +4005,10 @@
             "lineStart": 10978,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "ice_storm"
     },
@@ -5744,12 +5690,7 @@
       "unitId": "plant_growth"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "outside-battle-runtime"
@@ -5766,7 +5707,7 @@
       "sourceRows": [
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Polymorph",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -5782,7 +5723,7 @@
         },
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Polymorph",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -5798,7 +5739,7 @@
         },
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Polymorph",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -5814,7 +5755,7 @@
         },
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Polymorph",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -7036,12 +6977,7 @@
       "unitId": "spirit_guardians"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "outside-battle-runtime"
@@ -7058,7 +6994,7 @@
       "sourceRows": [
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Stinking Cloud",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -7074,7 +7010,7 @@
         },
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Stinking Cloud",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -7090,7 +7026,7 @@
         },
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Stinking Cloud",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -7546,26 +7482,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must admit Sphere affected creatures, Dexterity saves, initial Acid damage with half damage on success, failed-save-only delayed Acid damage at each target next-turn end, slot scaling, and cleanup. Table/spatial ownership must provide area membership while target-turn timing and delayed damage use existing active-effect and damage owners.",
+      "reason": "The runtime consumes the table's Sphere placement and affected-creature reports; it doesn't measure the Sphere or check Total Cover.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Vitriolic Sphere admission owner",
+        "reason": "Vitriolic Sphere support is a spell-slot save-gated damage procedure with table-supplied target or area facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/vitriolic_sphere.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Vitriolic Sphere",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_vitriolic_sphere",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -7574,14 +7511,14 @@
             "lineStart": 8334,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Vitriolic Sphere",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_vitriolic_sphere",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -7590,7 +7527,7 @@
             "lineStart": 11023,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-runtime-detached-table-adjudication",
@@ -8004,7 +7941,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 204,
+      "count": 205,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -8036,6 +7973,7 @@
         "bard_jack_of_all_trades",
         "bard_magical_discoveries",
         "barkskin",
+        "beacon_of_hope",
         "bless",
         "blindness_deafness",
         "blur",
@@ -8215,7 +8153,7 @@
       ]
     },
     {
-      "count": 66,
+      "count": 67,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -8249,6 +8187,7 @@
         "find_traps",
         "gentle_repose",
         "gust_of_wind",
+        "ice_storm",
         "identify",
         "illusory_script",
         "knock",
@@ -8288,12 +8227,11 @@
       ]
     },
     {
-      "count": 35,
+      "count": 33,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
         "banishment",
-        "beacon_of_hope",
         "bestow_curse",
         "blight",
         "call_lightning",
@@ -8309,7 +8247,6 @@
         "fire_shield",
         "freedom_of_movement",
         "greater_invisibility",
-        "ice_storm",
         "levitate",
         "moonbeam",
         "phantasmal_force",
@@ -8382,26 +8319,26 @@
       "numerator": 924,
       "percent": "99.4%",
       "rowsByStatus": {
-        "accepted": 548,
-        "accepted-no-battle-effect": 376,
+        "accepted": 561,
+        "accepted-no-battle-effect": 363,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 142,
-      "numerator": 130,
-      "percent": "91.5%"
+      "denominator": 143,
+      "numerator": 131,
+      "percent": "91.6%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 142,
-      "numerator": 142,
+      "denominator": 143,
+      "numerator": 143,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 202,
-      "numerator": 161,
-      "percent": "79.7%"
+      "denominator": 203,
+      "numerator": 162,
+      "percent": "79.8%"
     },
     "strictFinalSupport": {
       "denominator": 340,
@@ -8410,8 +8347,8 @@
     },
     "strictRuntimeProfileSupport": {
       "denominator": 323,
-      "numerator": 204,
-      "percent": "63.2%"
+      "numerator": 205,
+      "percent": "63.5%"
     },
     "strictTargetClosure": {
       "denominator": 323,
@@ -12949,9 +12886,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 202,
-        "numerator": 161,
-        "percent": "79.7%"
+        "denominator": 203,
+        "numerator": 162,
+        "percent": "79.8%"
       }
     },
     "units": [
@@ -13697,6 +13634,28 @@
           }
         ],
         "unitId": "barkskin"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.SPELL.MAXIMIZED_HEALING",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Spell gives its targets Advantage on one ability's saving throws and Death Saving Throws and makes every die of a healing roll count as its highest number for them"
+              }
+            ],
+            "profileId": "spell.invocation-saving-throw-advantage-and-maximized-healing",
+            "profileKind": "spell-invocation",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "beacon_of_hope"
       },
       {
         "joinStatus": "covered",
@@ -18952,18 +18911,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 237,
-      "numerator": 237,
+      "denominator": 242,
+      "numerator": 242,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 33,
-      "witness-present": 204
+      "not-applicable": 37,
+      "witness-present": 205
     },
     "rowsByStatus": {
-      "not-applicable": 33,
-      "not-required": 86,
-      "witness-present": 204
+      "not-applicable": 37,
+      "not-required": 81,
+      "witness-present": 205
     }
   },
   "sourceArtifacts": {
@@ -20679,20 +20638,20 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
-      "profile-subset-supported": 33,
-      "supported-profile": 204,
-      "unsupported-profile": 86
+      "profile-subset-supported": 37,
+      "supported-profile": 205,
+      "unsupported-profile": 81
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 35,
-      "closed-runtime-detached-table-adjudication": 66,
-      "supported-profile": 204
+      "closed-outside-battle-runtime-boundary": 33,
+      "closed-runtime-detached-table-adjudication": 67,
+      "supported-profile": 205
     },
-    "nonSupportedFrontier": 119,
+    "nonSupportedFrontier": 118,
     "strictDenominator": 323
   }
 }

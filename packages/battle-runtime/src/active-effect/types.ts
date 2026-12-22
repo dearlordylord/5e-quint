@@ -231,6 +231,10 @@ export type SpellTurnEndDamage = {
   readonly expr: DiceExpr;
   readonly damageType: DamageType;
 };
+export type SpellMeleeHitRetaliatoryDamage = {
+  readonly expr: DiceExpr;
+  readonly damageType: DamageType;
+};
 export type SpellTurnStartDamageSave = {
   readonly ability: Ability;
   readonly dc: DcSource;
@@ -870,6 +874,28 @@ export type BattleActiveEffect = (
         { readonly kind: "endOfTurn" }
       >;
     })
+  | (BattleSpellEffectBase & {
+      /**
+       * A spell on its caster that deals damage back to a creature whose melee
+       * attack roll hits the caster from within a distance, and that sheds
+       * light while it lasts.
+       */
+      readonly kind: "meleeHitRetaliatoryDamage";
+      readonly damage: SpellMeleeHitRetaliatoryDamage;
+      readonly attackerWithinFeet: MovementFeet;
+      readonly light: {
+        readonly brightRadiusFeet: MovementFeet;
+        readonly dimAdditionalFeet: MovementFeet;
+      };
+      /** The spell that made it: castings of one spell don't combine. */
+      readonly spellCombiningKey: SpellCombiningKey;
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
   | ((BattleSpellEffectBase | BattleUnitFeatureEffectBase) & {
       readonly kind: "opportunityAttackDenied";
       readonly expiresAt: BattleActiveEffectExpiration;
@@ -911,6 +937,21 @@ export type BattleActiveEffect = (
   | (BattleSpellEffectBase & {
       readonly kind: "hitPointRegainPrevented";
       readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  /** Dice rolled for Hit Points its creature regains count as their maximum. */
+  | (BattleSpellEffectBase & {
+      readonly kind: "hitPointRegainMaximized";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "deathSavingThrowAdvantage";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "invisibleBenefitDenied";
@@ -1197,6 +1238,8 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "heldLight",
   "hitPointMaximumIncrease",
   "hitPointRegainPrevented",
+  "hitPointRegainMaximized",
+  "deathSavingThrowAdvantage",
   "invisibleBenefitDenied",
   "fixedCostMovementReplacement",
   "magicalDarknessPointOrigin",
@@ -1237,6 +1280,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellObjectContactDamage",
   "spellShapeShiftedForm",
   "spellTurnEndDamage",
+  "meleeHitRetaliatoryDamage",
   "spellTurnStartDamageAndSave",
   "spellWeaponAttackOverride",
   "spellWeaponDamageRider",

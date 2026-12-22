@@ -44,11 +44,37 @@
         }
       },
       {
-        "description": "Ranged Attack Roll: +9, range 60 ft. Hit: 25 (6d6 + 4) Necrotic damage.",
-        "kind": "textOnly",
-        "name": "Channel Negative Energy",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "wis",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 9
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Channel Negative Energy",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 6,
+                  "dieSize": 6,
+                  "flat": 4
+                },
+                "kind": "fixed",
+                "static": 25
+              },
+              "damageType": "necrotic",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 60,
+            "normal": 60
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

@@ -4,6 +4,7 @@ import {
 } from "./battle-runtime-transaction.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import { withMaximizedHealing } from "./beacon-of-hope.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
   statBlockId,
@@ -181,6 +182,30 @@ describe("Druid Land's Aid area save damage and healing", () => {
     expect(currentHp(resolved, healingTargetId)).toBe(12);
     expect(wildShapeUsesRemaining(resolved)).toBe(1);
     expect(resolved.currentTurnResources.actionResources).toHaveLength(0);
+  });
+
+  test("heals the most its dice can roll when the creature's healing is maximized", () => {
+    const state = withMaximizedHealing(
+      landsAidBattle({ healingTargetHp: 1 }),
+      healingTargetId,
+    );
+    const resolved = recordResolvedState(
+      resolveLandsAid(state, {
+        outcomes: [
+          {
+            targetId: spellTargetId,
+            succeeded: false,
+            withoutRoll: true as const,
+          },
+        ],
+        areaTargetIds: [spellTargetId, healingTargetId],
+        healingTargetId,
+        damageRolls: [1, 1],
+        healingRolls: [1, 1],
+      }),
+    );
+    expect(currentHp(resolved, healingTargetId)).toBe(1 + 12);
+    expect(currentHp(resolved, spellTargetId)).toBe(18);
   });
 
   test.each([

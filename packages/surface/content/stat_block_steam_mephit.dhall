@@ -11,13 +11,7 @@ in  { challengeRating = 0.25
         { str = 5, dex = 11, con = 10, int = 11, wis = 10, cha = 12 }
       , ac.value = { kind = "literal", value = 10 }
       , actions =
-        [ T.textOnly
-            { procedureOrdinal = 1
-            , name = "Claw"
-            , description =
-                "Melee Attack Roll: +2, reach 5 ft. Hit: 2 (1d4) Slashing damage plus 2 (1d4) Fire damage."
-            , reason = "unsupported_action_shape"
-            }
+        [ T.executable { procedureOrdinal = 1, procedure = T.meleeAttack { name = "Claw", attackAbility = "dex", attackBonus = +2, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 1, dieSize = 4, flat = None Integer, static = 2 }, rest = [ T.damage { damageType = "fire", dice = 1, dieSize = 4, flat = None Integer, static = 2 } ] } } }
         , T.resourceTextOnly
             { procedureOrdinal = 2
             , name = "Steam Breath (Recharge 6)"
