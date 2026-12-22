@@ -405,6 +405,7 @@ function unsupportedMechanics(): readonly {
   if (
     retaliation.trigger.kind !== "on_attached_hit_by_attack_roll" ||
     retaliation.effect.kind !== "retaliatory_damage" ||
+    retaliation.effect.amount.kind !== "fixed" ||
     resistance.effect.kind !== "grant_resistance"
   )
     throw new Error("Expected the shield's Resistance and its damage.");
@@ -412,6 +413,7 @@ function unsupportedMechanics(): readonly {
     ...operations: OngoingMechanics["operations"]
   ): SpellMechanics => ({ ...mechanics, operations });
   const { attackerWithinFeet: _, ...anyDistance } = retaliation.trigger;
+  const retaliationAmount = retaliation.effect.amount;
   return [
     {
       variant: "a Bonus Action to cast",
@@ -449,6 +451,21 @@ function unsupportedMechanics(): readonly {
         trigger: { ...retaliation.trigger, attackerTypeFilter: ["undead"] },
       }),
     },
+    ...([{ spellcastingMod: true }, { abilityModifier: "str" }] as const).map(
+      (modifier) => ({
+        variant: `retaliation dice with ${Object.keys(modifier)[0]}`,
+        mechanics: withOperations(light, resistance, {
+          ...retaliation,
+          effect: {
+            ...retaliation.effect,
+            amount: {
+              ...retaliationAmount,
+              expr: { ...retaliationAmount.expr, ...modifier },
+            },
+          },
+        }),
+      }),
+    ),
     {
       variant: "no distance the attacker must be within",
       mechanics: withOperations(light, resistance, {
@@ -460,6 +477,78 @@ function unsupportedMechanics(): readonly {
 }
 
 describe("Fire Shield", () => {
+  test("stock retaliation deals the two rolled d8 results", () => {
+    const session = fireShieldBattle();
+    const state = castFireShield(session, "fire");
+    const hit = requireResolvedState(attackerSwings(session, state).result);
+    const after = requireResolvedState(retaliate(hit, 2).result);
+    expect(hp(state, attackerId) - hp(after, attackerId)).toBe(4);
+  });
+
+  test.each([0, 3])(
+    "a renamed record preserves flat retaliation damage %i",
+    (flat) => {
+      const original = spellRecord(fireShieldUnitId);
+      if (original.mechanics.family !== "ongoing_effect")
+        throw new Error("Expected an ongoing effect.");
+      const synthetic = {
+        ...original,
+        id: `synthetic_retaliation_flat_${flat}`,
+        name: `Synthetic retaliation ${flat}`,
+        mechanics: {
+          ...original.mechanics,
+          operations: original.mechanics.operations.map((operation) => {
+            if (operation.effect.kind !== "retaliatory_damage")
+              return operation;
+            if (operation.effect.amount.kind !== "fixed")
+              throw new Error("Expected fixed retaliation dice.");
+            return {
+              ...operation,
+              effect: {
+                ...operation.effect,
+                amount: {
+                  ...operation.effect.amount,
+                  expr: { ...operation.effect.amount.expr, flat },
+                },
+              },
+            };
+          }),
+        },
+      };
+      expect(spellBattleSupport(synthetic.mechanics)).toMatchObject({
+        tag: "admitted",
+      });
+      const session = fireShieldBattle({
+        battle: { preparedSpells: [synthetic] },
+      });
+      const act = spellAct({
+        session: battleRuntimeSessionForTest(session),
+        spellId: synthetic.id,
+        slotLevel: 4,
+      });
+      const cast = resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [],
+      });
+      const state = requireResolvedState(
+        resolveBattleSubject({
+          state: session.state,
+          subject: act.subject,
+          fills: [
+            damageTypeChoiceFill(
+              requireResultHole(cast, "damageTypeChoice"),
+              "fire",
+            ),
+          ],
+        }),
+      );
+      const hit = requireResolvedState(attackerSwings(session, state).result);
+      const after = requireResolvedState(retaliate(hit, 2).result);
+      expect(hp(state, attackerId) - hp(after, attackerId)).toBe(4 + flat);
+    },
+  );
+
   test.each([
     { dealt: "fire", resisted: "cold" },
     { dealt: "cold", resisted: "fire" },
