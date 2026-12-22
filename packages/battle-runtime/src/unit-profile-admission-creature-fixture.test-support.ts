@@ -283,6 +283,7 @@ export function characterCreature(input: {
 
 export function statBlockWithCreatureType(
   creatureType: StatBlockRecord["statBlock"]["creatureType"],
+  senses?: NonNullable<StatBlockRecord["statBlock"]["senses"]>,
 ): StatBlockRecord {
   const base = assertStatBlockForTest(
     statBlockCatalog,
@@ -295,6 +296,7 @@ export function statBlockWithCreatureType(
     statBlock: {
       ...base.statBlock,
       creatureType,
+      ...(senses === undefined ? {} : { senses }),
     },
   };
 }
@@ -754,6 +756,7 @@ export function attackTargetFill(
     BattleFill,
     { readonly kind: "targetChoice" }
   >["spatialFacts"] = [],
+  distanceFeet = 5,
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
   if (hole.attack === undefined) {
     throw new Error("Expected bound creature-fixture attack selection.");
@@ -780,7 +783,7 @@ export function attackTargetFill(
         actorId,
         targetId,
         ...hole.attack.selection,
-        distanceFeet: movementFeet(5),
+        distanceFeet: movementFeet(distanceFeet),
       },
       ...rangedAttackEnemyProximityFactsForTest(hole, extraSpatialFacts),
       ...extraSpatialFacts,

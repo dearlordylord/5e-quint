@@ -40,7 +40,7 @@ export type BattleAttackContinuationResolutionInput = {
   readonly primaryHitAfterHordeBreaker?: BattlePrimaryHitAfterHordeBreaker;
 };
 
-export type BattleAttackResolverFunctions = {
+export type BattleAttackResolvers = {
   readonly resolveAttack: (
     input: AttackBattleResolutionInput,
   ) => BattleResolutionResult;
@@ -82,14 +82,15 @@ export type BattleAttackResolverFunctions = {
 };
 
 /**
- * The attack resolvers an interrupted procedure resumes with, and the session's
- * senses that its later attack rolls read.
+ * What an interrupted procedure resumes its attacks with: the resolvers, and
+ * the session's senses that the later attack rolls read.
  */
-export type BattleAttackResolvers = BattleAttackResolverFunctions & {
+export type BattleAttackExecution = {
+  readonly resolvers: BattleAttackResolvers;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 };
 
-export type BattleAttackRouteResolvers = BattleAttackResolverFunctions & {
+export type BattleAttackRouteResolvers = BattleAttackResolvers & {
   readonly resolveMonkFocusFlurryOfBlowsStrike: (
     input: AdmittedMonkFocusFlurryOfBlowsStrikeBattleResolutionInput,
   ) => BattleResolutionResult;
@@ -114,7 +115,7 @@ export type BattleAttackRouteResolvers = BattleAttackResolverFunctions & {
  */
 export function resolveAttackFollowUpContinuations(
   attackResolvers: Pick<
-    BattleAttackResolverFunctions,
+    BattleAttackResolvers,
     | "resolveHuntersPreyHordeBreakerContinuation"
     | "resolveAttackHitUsesAfterDamageContinuation"
   >,

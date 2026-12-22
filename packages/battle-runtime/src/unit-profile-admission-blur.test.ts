@@ -3,8 +3,7 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-blur-attack-roll-defense
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.BLUR_ATTACK_ROLL_DEFENSE_LIFECYCLE
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
-import { movementFeet, PositiveInteger } from "@dnd/shared/types";
-import type { StatBlockRecord } from "@dnd/surface/surface/types";
+import { PositiveInteger } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   blurUnitId,
@@ -28,14 +27,11 @@ import {
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
 import type {
-  BattleFill,
   BattleHole,
   BattleRuntimeSession,
   BattleTargetSpatialFact,
   CombatantId,
 } from "./unit-profile-admission.test-support.ts";
-
-type AttackerSenses = NonNullable<StatBlockRecord["statBlock"]["senses"]>;
 
 describe("L12G-SPELL-BLUR deterministic Blur admission", () => {
   test("blur casts as a self concentration effect and imposes attack Disadvantage against the caster", () => {
@@ -90,6 +86,7 @@ describe("L12G-SPELL-BLUR deterministic Blur admission", () => {
         session: battleRuntimeSessionForTest({ ...state, state: cast.state }),
         attackerId,
         targetId: spellCasterId,
+        attackName: "Shortbow",
         distanceFeet,
       });
       expect(attackRoll.rollMode).toBe(rollMode);
@@ -109,6 +106,7 @@ describe("L12G-SPELL-BLUR deterministic Blur admission", () => {
         }),
         attackerId,
         targetId: spellCasterId,
+        attackName: "Shortbow",
         distanceFeet: 30,
         extraFacts: [
           {
@@ -254,22 +252,15 @@ describe("L12G-SPELL-BLUR deterministic Blur admission", () => {
 
 function blurBattle(
   attackerId: CombatantId,
-  senses?: AttackerSenses,
+  senses?: Parameters<typeof statBlockWithCreatureType>[1],
 ): BattleRuntimeSession {
-  const attacker = statBlockWithCreatureType("humanoid");
   return spellBattle({
     preparedSpells: [spellRecord(blurUnitId)],
     spellSlots: [{ spellLevel: 2, count: 1 }],
     statBlockTargets: [
       {
         combatantId: attackerId,
-        statBlock: {
-          ...attacker,
-          statBlock: {
-            ...attacker.statBlock,
-            ...(senses === undefined ? {} : { senses }),
-          },
-        },
+        statBlock: statBlockWithCreatureType("humanoid", senses),
         initiative: 19,
       },
     ],
@@ -306,6 +297,7 @@ function attackerAttackRollHole(input: {
   readonly session: BattleRuntimeSession;
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
+  readonly attackName?: "Scimitar" | "Shortbow";
   readonly distanceFeet?: number;
   readonly extraFacts?: readonly BattleTargetSpatialFact[];
 }): Extract<BattleHole, { readonly kind: "attackRoll" }> {
@@ -325,7 +317,7 @@ function attackerAttackRollHole(input: {
   const attack = statBlockAttackAct(
     attackerSession,
     input.attackerId,
-    input.distanceFeet === undefined ? "Scimitar" : "Shortbow",
+    input.attackName ?? "Scimitar",
   );
   const target = requireResultHole(
     resolveBattleSubject({
@@ -340,36 +332,15 @@ function attackerAttackRollHole(input: {
       state: attackerTurn.state,
       subject: attack.subject,
       fills: [
-        attackTargetFillWithFacts({
-          hole: target,
-          attackerId: input.attackerId,
-          targetId: input.targetId,
-          distanceFeet: input.distanceFeet ?? 5,
-          extraFacts: input.extraFacts ?? [],
-        }),
+        attackTargetFill(
+          target,
+          input.attackerId,
+          input.targetId,
+          input.extraFacts,
+          input.distanceFeet,
+        ),
       ],
     }),
     "attackRoll",
   );
-}
-
-function attackTargetFillWithFacts(input: {
-  readonly hole: Extract<BattleHole, { readonly kind: "targetChoice" }>;
-  readonly attackerId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly distanceFeet: number;
-  readonly extraFacts: readonly BattleTargetSpatialFact[];
-}): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  const base = attackTargetFill(input.hole, input.attackerId, input.targetId);
-  return {
-    ...base,
-    spatialFacts: [
-      ...(base.spatialFacts ?? []).map((fact) =>
-        fact.kind === "attackTargetDistance"
-          ? { ...fact, distanceFeet: movementFeet(input.distanceFeet) }
-          : fact,
-      ),
-      ...input.extraFacts,
-    ],
-  };
 }

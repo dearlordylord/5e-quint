@@ -13,11 +13,9 @@ import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
 import {
   classLevel,
-  movementFeet,
   PositiveInteger,
   proficiencyBonus,
 } from "@dnd/shared/types";
-import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { describe, expect, test } from "vitest";
 import {
   unitLibrary,
@@ -62,7 +60,6 @@ import type {
   CombatantId,
 } from "./unit-profile-admission.test-support.ts";
 
-type AttackerSenses = NonNullable<StatBlockRecord["statBlock"]["senses"]>;
 type MirrorImageDuplicateRollHole = Extract<
   BattleHole,
   { readonly kind: "rolledDice" }
@@ -426,6 +423,7 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
       const damageHole = attackDamageHole({
         session: cast,
         attackerId,
+        attackName: "Shortbow",
         distanceFeet,
       });
 
@@ -467,22 +465,15 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
 
 function mirrorImageBattle(
   attackerId: CombatantId,
-  senses?: AttackerSenses,
+  senses?: Parameters<typeof statBlockWithCreatureType>[1],
 ): BattleRuntimeSession {
-  const attacker = statBlockWithCreatureType("humanoid");
   return spellBattle({
     preparedSpells: [spellRecord(mirrorImageUnitId)],
     spellSlots: [{ spellLevel: 2, count: 1 }],
     statBlockTargets: [
       {
         combatantId: attackerId,
-        statBlock: {
-          ...attacker,
-          statBlock: {
-            ...attacker.statBlock,
-            ...(senses === undefined ? {} : { senses }),
-          },
-        },
+        statBlock: statBlockWithCreatureType("humanoid", senses),
         initiative: 19,
       },
     ],
@@ -595,6 +586,7 @@ function attackThroughRoll(input: {
 function attackDamageHole(input: {
   readonly session: BattleRuntimeSession;
   readonly attackerId: CombatantId;
+  readonly attackName?: "Scimitar" | "Shortbow";
   readonly distanceFeet?: number;
 }): Extract<BattleHole, { readonly kind: "rolledDice" }> {
   const attackerTurn = attackerTurnState(input.session.state);
@@ -605,7 +597,7 @@ function attackDamageHole(input: {
   const attack = statBlockAttackAct(
     attackerSession,
     input.attackerId,
-    input.distanceFeet === undefined ? "Scimitar" : "Shortbow",
+    input.attackName ?? "Scimitar",
   );
   const target = requireResultHole(
     resolveBattleSubject({
@@ -615,19 +607,13 @@ function attackDamageHole(input: {
     }),
     "targetChoice",
   );
-  const adjacentTargetFill = attackTargetFill(
+  const targetFill = attackTargetFill(
     target,
     input.attackerId,
     spellCasterId,
+    [],
+    input.distanceFeet,
   );
-  const targetFill = {
-    ...adjacentTargetFill,
-    spatialFacts: (adjacentTargetFill.spatialFacts ?? []).map((fact) =>
-      fact.kind === "attackTargetDistance"
-        ? { ...fact, distanceFeet: movementFeet(input.distanceFeet ?? 5) }
-        : fact,
-    ),
-  };
   const attackRoll = requireResultHole(
     resolveBattleSubject({
       state: attackerTurn.state,

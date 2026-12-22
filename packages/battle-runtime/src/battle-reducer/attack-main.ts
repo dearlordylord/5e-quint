@@ -199,7 +199,7 @@ import { resumeInterruptedProcedure } from "./interrupt-continuation.ts";
 import {
   resolveAttackFollowUpContinuations,
   type BattleAttackContinuationResolutionInput,
-  type BattleAttackResolverFunctions,
+  type BattleAttackResolvers,
 } from "./attack-resolvers.ts";
 import {
   maybeOpenInterruptWindow,
@@ -3894,8 +3894,8 @@ function resolvePrimaryAttackAfterDamage(input: {
     objectIgnitions: [],
     droppedObjects: [],
     handledInterruptTrigger: input.handledInterruptTrigger,
-    attackResolvers: {
-      ...ATTACK_RESOLVERS,
+    attackExecution: {
+      resolvers: ATTACK_RESOLVERS,
       battleObserverSenses: input.battleObserverSenses,
     },
     ...nonEmptyArrayProperty("shovePushesBeforeDamage", input.shovePushes),
@@ -6146,7 +6146,7 @@ function resolveAdditionalWeaponAttackDamage(
       continuation,
       input.handledInterruptTrigger ?? "attackDamage",
       {
-        ...ATTACK_RESOLVERS,
+        resolvers: ATTACK_RESOLVERS,
         battleObserverSenses: input.battleObserverSenses,
       },
     )
@@ -7655,7 +7655,7 @@ export const ATTACK_RESOLVERS = {
   resolvePrimaryAttackFollowUp,
   resumePrimaryAttackFollowUp,
   resumeFollowUpAttack,
-} satisfies BattleAttackResolverFunctions;
+} satisfies BattleAttackResolvers;
 
 function hordeBreakerFillIsAbsent(
   fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>,

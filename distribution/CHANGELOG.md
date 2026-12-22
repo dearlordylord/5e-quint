@@ -10,8 +10,10 @@
   Blur and against Invisible creatures. Breaking: the target facts
   `attackerPerceivesObscuredTargetWithSense` and
   `attackerUnaffectedByDuplicateHitInterceptionWithSense` are gone, and a fill
-  that carries one is rejected. Give the combatant its sense instead: a Stat
-  Block's `senses`, or a class feature or species trait that grants it.
+  that carries one is rejected; a battle or continuation saved while an attack
+  with such a fill was in progress no longer loads. Give the combatant its
+  sense instead: a Stat Block's `senses`, or a class feature or species trait
+  that grants it.
 
 - An Elf's chosen lineage and a Warlock's Devil's Sight reach the shared sight
   decision. A Drow's Darkvision reaches 120 feet instead of the Elf's 60, and a

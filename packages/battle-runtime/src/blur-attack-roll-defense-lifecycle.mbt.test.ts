@@ -39,8 +39,6 @@ import {
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import type {
-  BattleFill,
-  BattleHole,
   BattleResolutionResult,
   BattleRuntimeSession,
   BattleState,
@@ -309,7 +307,6 @@ describe("Blur attack-roll defense lifecycle MBT parity", () => {
 });
 
 function initialRuntimeState(): BlurAttackRollDefenseRuntimeState {
-  const attacker = statBlockWithCreatureType("humanoid");
   return {
     battle: spellBattle({
       preparedSpells: [spellRecord(blurUnitId)],
@@ -317,16 +314,10 @@ function initialRuntimeState(): BlurAttackRollDefenseRuntimeState {
       statBlockTargets: [
         {
           combatantId: BLUR_ATTACKER_ID,
-          statBlock: {
-            ...attacker,
-            statBlock: {
-              ...attacker.statBlock,
-              senses: [
-                { kind: "blindsight", rangeFeet: PositiveInteger(30) },
-                { kind: "truesight", rangeFeet: PositiveInteger(40) },
-              ],
-            },
-          },
+          statBlock: statBlockWithCreatureType("humanoid", [
+            { kind: "blindsight", rangeFeet: PositiveInteger(30) },
+            { kind: "truesight", rangeFeet: PositiveInteger(40) },
+          ]),
           initiative: 19,
         },
       ],
@@ -461,13 +452,13 @@ function attackerAttackRollMode(
       kind: "ordinarySubject",
       subject: attack.subject,
       fills: [
-        attackTargetFillWithFacts({
-          hole: target,
-          attackerId: state.attackerId,
-          targetId: spellCasterId,
-          distanceFeet: state.attackDistanceFeet,
-          extraFacts: attackTargetFacts(state),
-        }),
+        attackTargetFill(
+          target,
+          state.attackerId,
+          spellCasterId,
+          attackTargetFacts(state),
+          state.attackDistanceFeet,
+        ),
       ],
     },
   });
@@ -522,27 +513,6 @@ function attackTargetFacts(
     });
   }
   return facts;
-}
-
-function attackTargetFillWithFacts(input: {
-  readonly hole: Extract<BattleHole, { readonly kind: "targetChoice" }>;
-  readonly attackerId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly extraFacts: readonly BattleTargetSpatialFact[];
-  readonly distanceFeet: MovementFeet;
-}): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  const base = attackTargetFill(input.hole, input.attackerId, input.targetId);
-  return {
-    ...base,
-    spatialFacts: [
-      ...(base.spatialFacts ?? []).map((fact) =>
-        fact.kind === "attackTargetDistance"
-          ? { ...fact, distanceFeet: input.distanceFeet }
-          : fact,
-      ),
-      ...input.extraFacts,
-    ],
-  };
 }
 
 function casterSpellSlotExpended(state: BattleState): number {

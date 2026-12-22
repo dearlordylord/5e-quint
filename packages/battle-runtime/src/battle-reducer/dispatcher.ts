@@ -455,7 +455,7 @@ function interruptContinuationExecution(
       attackResolvers,
       battleObserverSenses,
     ),
-    { ...attackResolvers, battleObserverSenses },
+    { resolvers: attackResolvers, battleObserverSenses },
   );
 }
 

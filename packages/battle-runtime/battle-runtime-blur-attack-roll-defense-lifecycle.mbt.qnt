@@ -129,6 +129,11 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
         { ...truesightOnly, spatial: { ...truesightOnly.spatial, obscuredBy: "heavyObscurement" } }) == DisadvantageSpellAttackRoll),
       assert(blurAttackRollDefenseAttackRollMode(Set(), blurred, false,
         { ...blindsightOnly, observerBlinded: true }) == NormalSpellAttackRoll),
+      // The runtime reads "the attacker can't see the target" as a closed line.
+      assert(blurAttackRollDefenseAttackRollMode(Set(), blurred, false,
+        { ...truesightOnly, spatial: { ...truesightOnly.spatial, hasSightLine: false } }) == DisadvantageSpellAttackRoll),
+      assert(blurAttackRollDefenseAttackRollMode(Set(), blurred, false,
+        { ...blindsightOnly, spatial: { ...blindsightOnly.spatial, hasSightLine: false } }) == NormalSpellAttackRoll),
       // Ordinary sight, or a sense with no geometry, is no immunity.
       assert(blurAttackRollDefenseAttackRollMode(Set(), blurred, true, plainSight) == DisadvantageSpellAttackRoll),
       assert(blurAttackRollDefenseAttackRollMode(Set(), blurred, true,

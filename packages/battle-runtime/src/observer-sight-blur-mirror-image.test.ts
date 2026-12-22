@@ -1,9 +1,7 @@
 // Blur and Mirror Image ask about the attacker's special senses, and the battle
 // owns those: a character's come from its features through the runtime session.
 // Every attack route has to read them, the Reaction and follow-up ones too.
-import { unitId } from "@dnd/shared/game-facts";
-import { movementFeet, PositiveInteger } from "@dnd/shared/types";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import { movementFeet } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -47,8 +45,10 @@ import type {
   BattleSubject,
   CombatantId,
 } from "./index.ts";
-import { FIRE_BOLT_ID } from "./spell-attack-rider-modifier.test-support.ts";
 import {
+  fireBoltUnitId,
+  iceKnifeUnitId,
+  scorchingRayUnitId,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -61,21 +61,6 @@ import { spellRecord } from "./unit-profile-admission-spell-record.test-support.
 
 type SpecialSense = "blindsight" | "truesight";
 const SENSE_RANGE_FEET = 30;
-
-function fighterSense(sense: SpecialSense): UnitRecord {
-  return {
-    kind: "class_feature",
-    id: unitId(`synthetic_fighter_${sense}`),
-    name: `Synthetic Fighter ${sense}`,
-    provenance: { kind: "synthetic-test", section: "Synthetic test fixture" },
-    className: "fighter",
-    acquiredAtLevel: PositiveInteger(1),
-    mechanics: {
-      family: "passive",
-      grants: [{ kind: "grant_sense", sense, rangeFeet: SENSE_RANGE_FEET }],
-    },
-  } satisfies UnitRecord;
-}
 
 function withDefense(
   state: BattleState,
@@ -170,7 +155,12 @@ function fighterBattle(input: {
             : [huntersPreyUnitRef("hordeBreaker")]),
           ...(input.sense === undefined
             ? []
-            : [{ unit: fighterSense(input.sense), supportProfiles: [] }]),
+            : [
+                {
+                  unit: senseFeature(input.sense, SENSE_RANGE_FEET, "fighter"),
+                  supportProfiles: [],
+                },
+              ]),
         ],
       }),
       statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
@@ -348,15 +338,24 @@ test.each(
   },
 );
 
-/** A Fire Bolt from 60 feet or nearer, up to its hit's next roll. */
-function fireBolt(input: {
+/** A spell attack from 60 feet or nearer, up to its attack roll. */
+function spellAttack(input: {
+  readonly spellId: string;
   readonly sense: SpecialSense | undefined;
   readonly defense: "blur" | "mirrorImage";
   readonly distanceFeet: number;
 }) {
   const session = spellBattle({
-    cantrips: [spellRecord(FIRE_BOLT_ID)],
-    casterClassLevels: [{ className: "wizard", level: 1 }],
+    cantrips: [spellRecord(fireBoltUnitId)],
+    preparedSpells: [
+      spellRecord(scorchingRayUnitId),
+      spellRecord(iceKnifeUnitId),
+    ],
+    spellSlots: [
+      { spellLevel: 1, count: 1 },
+      { spellLevel: 2, count: 1 },
+    ],
+    casterClassLevels: [{ className: "wizard", level: 3 }],
     casterUnitRefs:
       input.sense === undefined
         ? []
@@ -372,28 +371,30 @@ function fireBolt(input: {
     state: withDefense(session.state, spellTargetId, input.defense),
   });
   const table = battleTable(defended);
-  const act = spellAct({ session: defended, spellId: FIRE_BOLT_ID });
-  const fill = spellTargetFill(
-    findHole(act.initialHoles, "targetChoice"),
-    FIRE_BOLT_ID,
-    spellCasterId,
-    spellTargetId,
-  );
-  const roll = table.hole(
-    table.answer(act.subject, {
-      ...fill,
-      spatialFacts: (fill.spatialFacts ?? []).map((fact) =>
-        fact.kind === "spellTarget"
-          ? {
-              ...fact,
-              distanceFeet: movementFeet(input.distanceFeet),
-              cover: "none" as const,
-            }
-          : fact,
-      ),
-    }),
-    "attackRoll",
-  );
+  const act = spellAct({ session: defended, spellId: input.spellId });
+  const fills = act.initialHoles
+    .filter((hole) => hole.kind === "targetChoice")
+    .map((hole) => {
+      const fill = spellTargetFill(
+        hole,
+        input.spellId,
+        spellCasterId,
+        spellTargetId,
+      );
+      return {
+        ...fill,
+        spatialFacts: (fill.spatialFacts ?? []).map((fact) =>
+          fact.kind === "spellTarget"
+            ? {
+                ...fact,
+                distanceFeet: movementFeet(input.distanceFeet),
+                cover: "none" as const,
+              }
+            : fact,
+        ),
+      };
+    });
+  const roll = table.hole(table.answer(act.subject, ...fills), "attackRoll");
   return { table, subject: act.subject, roll };
 }
 
@@ -406,9 +407,10 @@ test.each([
 ] as const)(
   "a spell attack at $distanceFeet feet by a caster with $sense against Blur rolls $rollMode",
   ({ rollMode, ...input }) => {
-    expect(fireBolt({ ...input, defense: "blur" }).roll.rollMode).toBe(
-      rollMode,
-    );
+    expect(
+      spellAttack({ ...input, spellId: fireBoltUnitId, defense: "blur" }).roll
+        .rollMode,
+    ).toBe(rollMode);
   },
 );
 
@@ -418,10 +420,15 @@ const MIRROR_IMAGE_INTERCEPTS = [
   { sense: "truesight", intercepts: false },
 ] as const;
 
-test.each(MIRROR_IMAGE_INTERCEPTS)(
-  "a spell attack past the range of a caster's $sense meets Mirror Image: $intercepts",
-  ({ sense, intercepts }) => {
-    const { table, subject, roll } = fireBolt({
+test.each(
+  [fireBoltUnitId, scorchingRayUnitId, iceKnifeUnitId].flatMap((spellId) =>
+    MIRROR_IMAGE_INTERCEPTS.map((row) => ({ ...row, spellId })),
+  ),
+)(
+  "$spellId past the range of a caster's $sense meets Mirror Image: $intercepts",
+  ({ spellId, sense, intercepts }) => {
+    const { table, subject, roll } = spellAttack({
+      spellId,
       sense,
       defense: "mirrorImage",
       distanceFeet: 60,

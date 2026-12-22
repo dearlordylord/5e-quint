@@ -100,7 +100,7 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { BattleAttackResolvers } from "./attack-resolvers.ts";
+import type { BattleAttackExecution } from "./attack-resolvers.ts";
 
 export function openBattleInterruptWindow(input: {
   readonly state: BattleState;
@@ -191,7 +191,7 @@ type AfterDamageSequenceContinuation =
       readonly shovePushesBeforeDamage?: BattlePrimaryAttackFollowUp["shovePushesBeforeDamage"];
       readonly hordeBreakerDamage?: BattlePrimaryAttackFollowUp["hordeBreakerDamage"];
       readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
-      readonly attackResolvers: BattleAttackResolvers;
+      readonly attackExecution: BattleAttackExecution;
     };
 
 type AfterDamageSequenceWindowInput = {
@@ -271,7 +271,7 @@ type PrimaryAttackAfterDamageSequenceInput = {
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
   readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
-  readonly attackResolvers: BattleAttackResolvers;
+  readonly attackExecution: BattleAttackExecution;
   /** What the attack's hit left for once a Reaction to its damage has had its turn. */
   readonly shovePushesBeforeDamage?: BattlePrimaryAttackFollowUp["shovePushesBeforeDamage"];
   readonly hordeBreakerDamage?: BattlePrimaryAttackFollowUp["hordeBreakerDamage"];
@@ -293,7 +293,7 @@ function primaryAttackAfterDamageSequenceWindowInput(
     ),
     ...optionalProperty("hordeBreakerDamage", input.hordeBreakerDamage),
     ...optionalProperty("hitUsesAfterDamage", input.hitUsesAfterDamage),
-    attackResolvers: input.attackResolvers,
+    attackExecution: input.attackExecution,
   };
   return {
     state: input.state,
@@ -397,33 +397,35 @@ function openAfterDamageSequenceInterruptWindowInternal(
         "primaryAttackFollowUp",
         (continuation) =>
           continueWithObjectOutcomes(
-            continuation.attackResolvers.resolvePrimaryAttackFollowUp({
-              battleObserverSenses:
-                continuation.attackResolvers.battleObserverSenses,
-              state: input.state,
-              work: {
-                subject: continuation.subject,
-                firstTargetId: continuation.firstTargetId,
-                attack: continuation.attack,
-                fills: continuation.fills,
-                ...optionalProperty(
-                  "hordeBreakerDamage",
-                  continuation.hordeBreakerDamage,
-                ),
-                ...optionalProperty(
-                  "shovePushesBeforeDamage",
-                  continuation.shovePushesBeforeDamage,
-                ),
-                ...optionalProperty(
-                  "hitUsesAfterDamage",
-                  continuation.hitUsesAfterDamage,
-                ),
+            continuation.attackExecution.resolvers.resolvePrimaryAttackFollowUp(
+              {
+                battleObserverSenses:
+                  continuation.attackExecution.battleObserverSenses,
+                state: input.state,
+                work: {
+                  subject: continuation.subject,
+                  firstTargetId: continuation.firstTargetId,
+                  attack: continuation.attack,
+                  fills: continuation.fills,
+                  ...optionalProperty(
+                    "hordeBreakerDamage",
+                    continuation.hordeBreakerDamage,
+                  ),
+                  ...optionalProperty(
+                    "shovePushesBeforeDamage",
+                    continuation.shovePushesBeforeDamage,
+                  ),
+                  ...optionalProperty(
+                    "hitUsesAfterDamage",
+                    continuation.hitUsesAfterDamage,
+                  ),
+                },
+                handledInterruptTrigger:
+                  input.handledInterruptTrigger === "afterDamage"
+                    ? undefined
+                    : input.handledInterruptTrigger,
               },
-              handledInterruptTrigger:
-                input.handledInterruptTrigger === "afterDamage"
-                  ? undefined
-                  : input.handledInterruptTrigger,
-            }),
+            ),
             appendObjectOutcomeAccumulation(undefined, {
               ...nonEmptyArrayProperty("objectDamages", input.objectDamages),
               ...nonEmptyArrayProperty(
@@ -566,12 +568,12 @@ export function resumeMarkedSecondaryAfterPrimary(
   state: BattleState,
   continuation: BattleMarkedSecondaryAfterPrimaryFrame["continuation"],
   fills: readonly BattleFill[],
-  attackResolvers: BattleAttackResolvers,
+  attackExecution: BattleAttackExecution,
 ): BattleResolutionResult {
   const completion: AfterDamageSequenceContinuation =
     continuation.kind === "afterDamageSequence"
       ? { kind: "ordinary", subject: continuation.subject }
-      : { ...continuation, kind: "primaryAttackFollowUp", attackResolvers };
+      : { ...continuation, kind: "primaryAttackFollowUp", attackExecution };
   return resolveMarkedSecondaryAfterPrimary(
     {
       ...continuation,

@@ -51,13 +51,17 @@ export const NEAR: ObserverSightSpatialFacts = {
   illumination: "brightLight",
 };
 
-export function senseFeature(sense: Sense, rangeFeet: number): UnitRecord {
+export function senseFeature(
+  sense: Sense,
+  rangeFeet: number,
+  className: "wizard" | "fighter" = "wizard",
+): UnitRecord {
   return {
     kind: "class_feature",
-    id: unitId(`synthetic_wizard_${sense}`),
-    name: `Synthetic Wizard ${sense}`,
+    id: unitId(`synthetic_${className}_${sense}`),
+    name: `Synthetic ${className} ${sense}`,
     provenance: { kind: "synthetic-test", section: "Synthetic test fixture" },
-    className: "wizard",
+    className,
     acquiredAtLevel: PositiveInteger(1),
     mechanics: {
       family: "passive",
