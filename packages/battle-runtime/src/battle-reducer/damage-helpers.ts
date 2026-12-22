@@ -337,7 +337,7 @@ export function attackDamageByType(
       components,
       damageRoll,
     );
-  const curseDamage: SpellCurseDamage[] = [];
+  let curseDamage: readonly SpellCurseDamage[] = [];
   const damageByType = damageRoll.value.reduce<ReadonlyMap<DamageType, number>>(
     (totals, group, index) => {
       const component = components[index];
@@ -370,11 +370,14 @@ export function attackDamageByType(
         modifier +
         additionAmountForGroup(spellDamageRollAdditions, index);
       if (component.curseDamageTo !== undefined) {
-        const _added: number = curseDamage.push({
-          targetId: component.curseDamageTo,
-          damageType: component.damageType,
-          amount: unadjusted,
-        });
+        curseDamage = [
+          ...curseDamage,
+          {
+            targetId: component.curseDamageTo,
+            damageType: component.damageType,
+            amount: unadjusted,
+          },
+        ];
         return totals;
       }
       return addDamageAmountForType(totals, component.damageType, unadjusted);
