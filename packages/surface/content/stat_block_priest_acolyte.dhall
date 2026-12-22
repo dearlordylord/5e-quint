@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 0.25
 , id = "stat_block_priest_acolyte"
 , kind = "statBlock"
@@ -9,64 +11,9 @@
     { cha = 11, con = 12, dex = 10, int = 10, str = 14, wis = 14 }
   , ac.value = { kind = "literal", value = 13 }
   , actions =
-    [ { description = Some
-          "Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Bludgeoning damage plus 2 (1d4) Radiant damage."
-      , kind = "textOnly"
-      , name = Some "Mace"
-      , procedure =
-          None
-            { ability : Text
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs : { kind : Text }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Ranged Attack Roll: +4, range 60 ft. Hit: 7 (2d6) Radiant damage."
-      , kind = "textOnly"
-      , name = Some "Radiant Flame"
-      , procedure =
-          None
-            { ability : Text
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs : { kind : Text }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            }
-      , procedureOrdinal = 2
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { ability = "wis"
-        , groups =
-          [ { kind = "at_will"
-            , resourceRefs.kind = "none"
-            , spells = [ { spellId = "light" }, { spellId = "thaumaturgy" } ]
-            }
-          ]
-        , kind = "spellcasting"
-        , name = "Spellcasting"
-        }
-      , procedureOrdinal = 3
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
+    [ T.executable { procedureOrdinal = 1, procedure = T.meleeAttack { name = "Mace", attackAbility = "str", attackBonus = +4, reachFeet = 5, onHit = { first = T.damage { damageType = "bludgeoning", dice = 1, dieSize = 6, flat = Some +2, static = 5 }, rest = [ T.damage { damageType = "radiant", dice = 1, dieSize = 4, flat = None Integer, static = 2 } ] } } }
+    , T.executable { procedureOrdinal = 2, procedure = T.rangedAttack { name = "Radiant Flame", attackAbility = "wis", attackBonus = +4, rangeFeet = { normal = 60, long = 60 }, ammunition = None Text, onHit = { first = T.damage { damageType = "radiant", dice = 2, dieSize = 6, flat = None Integer, static = 7 }, rest = [] : List T.Effect } } }
+    , T.executable { procedureOrdinal = 3, procedure = T.spellcasting { name = "Spellcasting", ability = "wis", spellSaveDc = None { kind : Text, dc : Natural }, spellAttackBonus = None { kind : Text, value : Integer }, components = T.spellDefinitionComponents, groups = { first = T.atWill { spells = { first = T.spellRef { spellId = "light", count = None Natural, castAtLevel = None Natural }, rest = [ T.spellRef { spellId = "thaumaturgy", count = None Natural, castAtLevel = None Natural } ] } }, rest = [] : List T.Group } } }
     ]
   , alignment = { morality = "neutral", order = "neutral" }
   , bonusActions =
