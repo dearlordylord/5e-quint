@@ -348,6 +348,31 @@ export function fallingCreatureMitigationLandingCleanupForCombatant(
   };
 }
 
+// Spell damage the target takes when its next turn ends (Acid Arrow's hit,
+// Vitriolic Sphere's failed save), cast on the current turn.
+function spellTurnEndDamageEffect({
+  state,
+  targetId,
+  ...source
+}: {
+  readonly state: BattleState;
+  readonly targetId: CombatantId;
+} & Pick<
+  Extract<BattleActiveEffect, { readonly kind: "spellTurnEndDamage" }>,
+  "sourceProcedureRef" | "sourceCombatantId" | "damage"
+>) {
+  return {
+    kind: "spellTurnEndDamage" as const,
+    ...source,
+    castOn: currentTurnAnchor(state),
+    expiresAt: endOfNextTurnExpiration(
+      state,
+      targetId,
+      END_OF_NEXT_TURN_DURING_TURN,
+    ),
+  };
+}
+
 export function applyCreatureSpellAttackHitEffects(
   state: BattleState,
   actorId: CombatantId,
@@ -379,18 +404,13 @@ export function applyCreatureSpellAttackHitEffects(
     }
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
-      effect: {
-        kind: "spellTurnEndDamage",
+      effect: spellTurnEndDamageEffect({
+        state,
+        targetId,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         damage: invocation.laterDamage,
-        castOn: currentTurnAnchor(state),
-        expiresAt: endOfNextTurnExpiration(
-          state,
-          targetId,
-          END_OF_NEXT_TURN_DURING_TURN,
-        ),
-      },
+      }),
     });
     return {
       state: {
@@ -1673,8 +1693,10 @@ export function applyFailedSaveSpellActiveEffects(
       rider,
     ): rider is Extract<
       SpellFailedSavePostDamageRider,
-      { readonly kind: "nextAttackRollByTarget" }
-    > => rider.kind === "nextAttackRollByTarget",
+      { readonly kind: "nextAttackRollByTarget" | "targetTurnEndDamage" }
+    > =>
+      rider.kind === "nextAttackRollByTarget" ||
+      rider.kind === "targetTurnEndDamage",
   );
   if (activeEffectRiders.length === 0) {
     return state;
@@ -1692,6 +1714,21 @@ export function applyFailedSaveSpellActiveEffects(
     let allocatedTarget = target;
     let activeEffects = target.activeEffects;
     for (const rider of activeEffectRiders) {
+      if (rider.kind === "targetTurnEndDamage") {
+        const allocation = allocateBattleEffectOccurrenceForCreature({
+          owner: allocatedTarget,
+          effect: spellTurnEndDamageEffect({
+            state,
+            targetId,
+            sourceProcedureRef,
+            sourceCombatantId,
+            damage: rider.damage,
+          }),
+        });
+        allocatedTarget = allocation.owner;
+        activeEffects = [...activeEffects, allocation.effect];
+        continue;
+      }
       const allocation = allocateBattleEffectOccurrenceForCreature({
         owner: allocatedTarget,
         effect: {

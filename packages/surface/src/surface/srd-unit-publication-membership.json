@@ -531,6 +531,7 @@
     "magic_item_adamantine_armor",
     "death_ward",
     "aura_of_life",
-    "holy_aura"
+    "holy_aura",
+    "blight"
   ]
 }

@@ -1776,7 +1776,10 @@
         "SRDINV84A",
         "SRDINV84B",
         "SRDINV89A",
-        "L19E-01-L5-AREA-SAVE-DAMAGE"
+        "L19E-01-L5-AREA-SAVE-DAMAGE",
+        "GH970-BLIGHT",
+        "GH970-ICE-STORM",
+        "SPELLS-L4-VITRIOLIC-SPHERE"
       ],
       "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
       "verificationOwners": [
@@ -45190,7 +45193,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -45309,18 +45315,116 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future area save-damage plus temporary terrain Spell Effect owner",
-          "reason": "A future owner must admit Cylinder affected creatures, Dexterity Saving Throws, mixed damage entries with half damage on success, slot-scaled Bludgeoning dice, and a short-lived Difficult Terrain area. Table/spatial ownership must supply Cylinder placement, area membership, ground affected, terrain movement costs, and cleanup at the caster next-turn boundary without duplicating map geometry."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime save-gated damage owner plus table/spatial terrain owner",
+          "reason": "The promoted runtime owns spell admission, resource spend, Saving Throw outcomes, half-success damage and slot-scaled damage. Cylinder placement and membership are caller-supplied; the hail-covered ground is the table's terrain, which prices moves across it as tableTerrain path segments until the end of the caster's next turn, so battle keeps no area state for it."
         },
-        "reason": "Ice Storm is an SRD level-4 Spell Definition whose local SRD text creates a Cylinder, deals mixed Bludgeoning and Cold save-gated damage, leaves temporary Difficult Terrain until the end of the caster's next turn, and scales Bludgeoning damage by slot. No promoted profile is claimed until direct area damage can create temporary terrain effects.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's Cylinder placement and affected-creature reports; it doesn't measure the Cylinder or check Total Cover."
+            },
+            "mechanic": "automatic Cylinder geometry and affected-creature derivation"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table/spatial terrain owner",
+              "reason": "The invocation names the area as Difficult Terrain until the end of the caster's next turn; the table keeps the terrain and reports moves across it as tableTerrain path segments, so battle holds no area state for it."
+            },
+            "mechanic": "pricing movement through the hail-covered Cylinder as Difficult Terrain until the end of the caster's next turn"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-damage-save-or-attack"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Ice Storm admission owner",
+          "reason": "Ice Storm support is a spell-slot save-gated damage procedure with table-supplied target or area facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Ice Storm Unit",
+          "caller-supplied 20-foot-radius, 40-foot-high point-origin Cylinder affected-creature boundary within 300 feet",
+          "Dexterity save-gated Bludgeoning and Cold damage with half damage on successful saves, each component halved",
+          "slot-scaled Bludgeoning damage dice (2d10 plus 1d10 per Spell Slot level above 4) and fixed 4d6 Cold damage in one damage roll",
+          "the invocation names the Cylinder's ground as Difficult Terrain until the end of the caster's next turn (postSaveAreaEffect areaDifficultTerrain), for the table to price moves across"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-ice-storm.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH970-ICE-STORM"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-damage-save-or-attack",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE10",
+            "QMBT5",
+            "SRDINV29E",
+            "SRDINV32B",
+            "SRDINV34",
+            "SRDINV59A",
+            "SRDINV59B",
+            "SRDINV79",
+            "SRDINV51",
+            "SRDINV52",
+            "SRDINV64",
+            "SRDINV67",
+            "SRDINV69B",
+            "SRDINV84A",
+            "SRDINV84B",
+            "SRDINV89A",
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
+          ],
+          "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-resolution-tests.qnt"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/ice_storm.json",
       "unitId": "ice_storm"
     },
@@ -45730,17 +45834,107 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
-          "owner": "future area save-damage plus delayed target damage Spell Effect owner",
-          "reason": "A future owner must admit Sphere affected creatures, Dexterity saves, initial Acid damage with half damage on success, failed-save-only delayed Acid damage at each target next-turn end, slot scaling, and cleanup. Table/spatial ownership must provide area membership while target-turn timing and delayed damage use existing active-effect and damage owners."
+          "owner": "battle-runtime save-gated damage owner plus table/spatial Sphere membership owner",
+          "reason": "The promoted runtime owns spell admission, resource spend, Saving Throw outcomes, half-success initial damage, slot scaling and the failed-save turn-end Acid damage. Sphere placement, Total Cover and affected-creature derivation remain caller-supplied table/spatial facts."
         },
-        "reason": "Vitriolic Sphere is an authored SRD Surface Spell Definition installed in this corpus. It deals Dexterity save-gated Acid damage in a Sphere and applies delayed end-of-next-turn Acid damage only to failed-save creatures, with slot-scaled initial damage. No promoted profile is claimed until a delayed-damage area spell owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's Sphere placement and affected-creature reports; it doesn't measure the Sphere or check Total Cover."
+            },
+            "mechanic": "automatic Sphere geometry and affected-creature derivation"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-damage-save-or-attack"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Vitriolic Sphere admission owner",
+          "reason": "Vitriolic Sphere support is a spell-slot save-gated damage procedure with table-supplied target or area facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Vitriolic Sphere Unit",
+          "caller-supplied 20-foot-radius point-origin Sphere affected-creature boundary within 150 feet",
+          "Dexterity save-gated Acid damage of 10d4 plus 2d4 per Spell Slot level above 4, halved on a successful save",
+          "a failed save adds a target-attached turn-end damage effect: 5d4 Acid damage at the end of the target's next turn, rolled and applied through the shared spell turn-end damage lifecycle",
+          "a successful save takes half the initial damage only"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-vitriolic-sphere.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-VITRIOLIC-SPHERE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-damage-save-or-attack",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE10",
+            "QMBT5",
+            "SRDINV29E",
+            "SRDINV32B",
+            "SRDINV34",
+            "SRDINV59A",
+            "SRDINV59B",
+            "SRDINV79",
+            "SRDINV51",
+            "SRDINV52",
+            "SRDINV64",
+            "SRDINV67",
+            "SRDINV69B",
+            "SRDINV84A",
+            "SRDINV84B",
+            "SRDINV89A",
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
+          ],
+          "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-resolution-tests.qnt"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/vitriolic_sphere.json",
       "unitId": "vitriolic_sphere"
     },
@@ -45895,7 +46089,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -47572,7 +47769,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -47781,7 +47981,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -48759,7 +48962,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -49794,7 +50000,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -51068,7 +51277,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -51168,7 +51380,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -51376,7 +51591,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -52113,7 +52331,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -52859,7 +53080,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -52948,7 +53172,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -53602,7 +53829,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -54858,7 +55088,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -55316,7 +55549,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -55574,7 +55810,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -55691,7 +55930,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -56201,7 +56443,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -56806,7 +57051,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -56930,7 +57178,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -57078,7 +57329,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -57575,7 +57829,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -57944,7 +58201,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -58234,7 +58494,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -58899,7 +59162,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -60456,7 +60722,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -60831,7 +61100,10 @@
             "SRDINV84A",
             "SRDINV84B",
             "SRDINV89A",
-            "L19E-01-L5-AREA-SAVE-DAMAGE"
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
           ],
           "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
           "verificationOwners": [
@@ -63179,6 +63451,119 @@
       "unitId": "holy_aura"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime save-gated damage owner plus table object/environment owner",
+          "reason": "The promoted runtime owns spell admission, resource spend, the Plant automatic failure, Saving Throw outcomes, half-success damage and slot-scaled damage. Seeing the target and range remain caller-supplied target facts; the alternative target, a nonmagical plant that isn't a creature withering, belongs to the table's object and environment state."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table object and environment owner",
+              "reason": "Plants that aren't creatures are table objects the battle doesn't hold; the Surface record doesn't author the wither as a battle mechanic."
+            },
+            "mechanic": "a nonmagical plant that isn't a creature, such as a tree or shrub, withers and dies"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-damage-save-or-attack"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Blight admission owner",
+          "reason": "Blight support is a spell-slot save-gated damage procedure with table-supplied target or area facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Blight Unit",
+          "one caller-supplied creature target within 30 feet",
+          "Constitution save-gated Necrotic damage with half damage on successful saves",
+          "slot-scaled Necrotic damage dice: 8d8 plus 1d8 per Spell Slot level above 4",
+          "a Plant creature target fails the save without rolling, from the authored autoFailIfTarget creature type"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-blight.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH970-BLIGHT"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-damage-save-or-attack",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE10",
+            "QMBT5",
+            "SRDINV29E",
+            "SRDINV32B",
+            "SRDINV34",
+            "SRDINV59A",
+            "SRDINV59B",
+            "SRDINV79",
+            "SRDINV51",
+            "SRDINV52",
+            "SRDINV64",
+            "SRDINV67",
+            "SRDINV69B",
+            "SRDINV84A",
+            "SRDINV84B",
+            "SRDINV89A",
+            "L19E-01-L5-AREA-SAVE-DAMAGE",
+            "GH970-BLIGHT",
+            "GH970-ICE-STORM",
+            "SPELLS-L4-VITRIOLIC-SPHERE"
+          ],
+          "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-resolution-tests.qnt"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/blight.json",
+      "unitId": "blight"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -63512,34 +63897,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/blade_barrier.json",
       "unitId": "blade_barrier"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-gated single-target damage owner plus plant object/environment owner",
-          "reason": "A future owner must admit creature targeting, Constitution Saving Throw damage with half damage on success, slot-scaled d8 damage, and Plant creature auto-failure through typed creature-kind facts. The noncreature plant wither branch belongs to an object/environment owner for trees, shrubs, and other nonmagical plants rather than a battle creature damage shortcut."
-        },
-        "reason": "Blight is an SRD level-4 Spell Definition whose local SRD text is a Constitution save-gated Necrotic damage spell with Plant creature automatic failure, a nonmagical plant object wither branch, and slot-scaled damage. No promoted profile is claimed until the direct damage owner can consume Plant and object/environment branches.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/blight.json",
-      "unitId": "blight"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

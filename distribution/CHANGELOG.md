@@ -61,6 +61,22 @@
   and Potions of Healing. Healing without dice of its own (half of Vampiric
   Touch's damage) stays as it is (ASSUMPTIONS A108). The Death Saving Throw
   hole's Advantage comes from the new active effect `deathSavingThrowAdvantage`.
+
+- Blight, Ice Storm and Vitriolic Sphere run in battle. Blight joins the SRD
+  unit catalog, so a Circle of the Land (arid) Druid 7 can enter battle
+  (#970); a polar Land Druid 7 no longer fails on Ice Storm. A Plant target
+  of Blight fails its save without a roll. Breaking: a
+  `targetAutomaticFailures` entry carries either `conditions` or
+  `creatureType`. A spell whose save gate names a failing creature type is
+  `notBattleOwned` (facet `autoFailIfTarget`) unless its procedure carries
+  that rule. Ice Storm deals Bludgeoning and Cold damage, each halved on a
+  success, and its invocation carries `postSaveAreaEffect`
+  `areaDifficultTerrain` (the table prices moves through the hail as
+  `tableTerrain` until the end of the caster's next turn). A creature that
+  fails Vitriolic Sphere's save takes 5d4 Acid damage at the end of its next
+  turn. Save-gated damage now takes a point-origin Sphere of any whole-foot
+  radius.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental
