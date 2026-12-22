@@ -348,6 +348,31 @@ export function fallingCreatureMitigationLandingCleanupForCombatant(
   };
 }
 
+// Spell damage the target takes when its next turn ends (Acid Arrow's hit,
+// Vitriolic Sphere's failed save), cast on the current turn.
+function spellTurnEndDamageEffect({
+  state,
+  targetId,
+  ...source
+}: {
+  readonly state: BattleState;
+  readonly targetId: CombatantId;
+} & Pick<
+  Extract<BattleActiveEffect, { readonly kind: "spellTurnEndDamage" }>,
+  "sourceProcedureRef" | "sourceCombatantId" | "damage"
+>) {
+  return {
+    kind: "spellTurnEndDamage" as const,
+    ...source,
+    castOn: currentTurnAnchor(state),
+    expiresAt: endOfNextTurnExpiration(
+      state,
+      targetId,
+      END_OF_NEXT_TURN_DURING_TURN,
+    ),
+  };
+}
+
 export function applyCreatureSpellAttackHitEffects(
   state: BattleState,
   actorId: CombatantId,
@@ -379,18 +404,13 @@ export function applyCreatureSpellAttackHitEffects(
     }
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
-      effect: {
-        kind: "spellTurnEndDamage",
+      effect: spellTurnEndDamageEffect({
+        state,
+        targetId,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         damage: invocation.laterDamage,
-        castOn: currentTurnAnchor(state),
-        expiresAt: endOfNextTurnExpiration(
-          state,
-          targetId,
-          END_OF_NEXT_TURN_DURING_TURN,
-        ),
-      },
+      }),
     });
     return {
       state: {
@@ -464,6 +484,41 @@ export function applyCreatureSpellAttackHitEffects(
   );
 }
 
+/** The light a creature's spell effect sheds around it as it moves, if any. */
+function carriedIlluminationEmitters(
+  combatantId: CombatantId,
+  effect: BattleActiveEffect,
+): readonly BattleLightEmitter[] {
+  const carried = carriedIllumination(effect);
+  return carried === null
+    ? []
+    : [
+        {
+          kind: "spellLightEmitter",
+          sourceProcedureRef: carried.effect.sourceProcedureRef,
+          sourceCombatantId: carried.effect.sourceCombatantId,
+          attachment: { kind: "combatant", combatantId },
+          emission: {
+            kind: "brightAndDim",
+            brightRadiusFeet: carried.light.brightRadiusFeet,
+            dimAdditionalFeet: carried.light.dimAdditionalFeet,
+          },
+          opaqueCoverInteraction: { kind: "doesNotBlockEmission" },
+          expiresAt: carried.effect.expiresAt,
+        },
+      ];
+}
+
+function carriedIllumination(effect: BattleActiveEffect) {
+  if (effect.kind === "heldLight") return { effect, light: effect };
+  if (effect.kind === "meleeHitRetaliatoryDamage")
+    return { effect, light: effect.light };
+  return effect.kind === "spellCreatedHeldObject" &&
+    effect.objectState.kind === "held"
+    ? { effect, light: effect.light }
+    : null;
+}
+
 export function battleLightEmitters(
   state: BattleState,
 ): readonly BattleLightEmitter[] {
@@ -484,70 +539,29 @@ export function battleLightEmitters(
                   combatant.combatantId,
                   effect,
                 )
-              : effect.kind === "heldLight"
-                ? [
-                    {
-                      kind: "spellLightEmitter",
+              : effect.kind === "paladinSacredWeapon"
+                ? paladinSacredWeaponLightEmitters(combatant, effect)
+                : effect.kind === "movableLightManifestation"
+                  ? movableLightFromEffect(effect).map((light) => ({
+                      kind: "spellLightEmitter" as const,
                       sourceProcedureRef: effect.sourceProcedureRef,
                       sourceCombatantId: effect.sourceCombatantId,
                       attachment: {
-                        kind: "combatant",
-                        combatantId: combatant.combatantId,
+                        kind: "movableLight" as const,
+                        lightId: light.lightId,
+                        positionId: light.positionId,
+                        form: effect.form,
                       },
                       emission: {
-                        kind: "brightAndDim",
-                        brightRadiusFeet: effect.brightRadiusFeet,
-                        dimAdditionalFeet: effect.dimAdditionalFeet,
+                        kind: "dim" as const,
+                        radiusFeet: MOVABLE_LIGHT_DIM_LIGHT_RADIUS_FEET,
                       },
-                      opaqueCoverInteraction: { kind: "doesNotBlockEmission" },
+                      opaqueCoverInteraction: {
+                        kind: "doesNotBlockEmission" as const,
+                      },
                       expiresAt: effect.expiresAt,
-                    },
-                  ]
-                : effect.kind === "spellCreatedHeldObject" &&
-                    effect.objectState.kind === "held"
-                  ? [
-                      {
-                        kind: "spellLightEmitter" as const,
-                        sourceProcedureRef: effect.sourceProcedureRef,
-                        sourceCombatantId: effect.sourceCombatantId,
-                        attachment: {
-                          kind: "combatant" as const,
-                          combatantId: combatant.combatantId,
-                        },
-                        emission: {
-                          kind: "brightAndDim" as const,
-                          brightRadiusFeet: effect.light.brightRadiusFeet,
-                          dimAdditionalFeet: effect.light.dimAdditionalFeet,
-                        },
-                        opaqueCoverInteraction: {
-                          kind: "doesNotBlockEmission" as const,
-                        },
-                        expiresAt: effect.expiresAt,
-                      },
-                    ]
-                  : effect.kind === "paladinSacredWeapon"
-                    ? paladinSacredWeaponLightEmitters(combatant, effect)
-                    : effect.kind === "movableLightManifestation"
-                      ? movableLightFromEffect(effect).map((light) => ({
-                          kind: "spellLightEmitter" as const,
-                          sourceProcedureRef: effect.sourceProcedureRef,
-                          sourceCombatantId: effect.sourceCombatantId,
-                          attachment: {
-                            kind: "movableLight" as const,
-                            lightId: light.lightId,
-                            positionId: light.positionId,
-                            form: effect.form,
-                          },
-                          emission: {
-                            kind: "dim" as const,
-                            radiusFeet: MOVABLE_LIGHT_DIM_LIGHT_RADIUS_FEET,
-                          },
-                          opaqueCoverInteraction: {
-                            kind: "doesNotBlockEmission" as const,
-                          },
-                          expiresAt: effect.expiresAt,
-                        }))
-                      : [],
+                    }))
+                  : carriedIlluminationEmitters(combatant.combatantId, effect),
       ),
   );
   const storedEmitters =
@@ -1673,8 +1687,10 @@ export function applyFailedSaveSpellActiveEffects(
       rider,
     ): rider is Extract<
       SpellFailedSavePostDamageRider,
-      { readonly kind: "nextAttackRollByTarget" }
-    > => rider.kind === "nextAttackRollByTarget",
+      { readonly kind: "nextAttackRollByTarget" | "targetTurnEndDamage" }
+    > =>
+      rider.kind === "nextAttackRollByTarget" ||
+      rider.kind === "targetTurnEndDamage",
   );
   if (activeEffectRiders.length === 0) {
     return state;
@@ -1692,6 +1708,21 @@ export function applyFailedSaveSpellActiveEffects(
     let allocatedTarget = target;
     let activeEffects = target.activeEffects;
     for (const rider of activeEffectRiders) {
+      if (rider.kind === "targetTurnEndDamage") {
+        const allocation = allocateBattleEffectOccurrenceForCreature({
+          owner: allocatedTarget,
+          effect: spellTurnEndDamageEffect({
+            state,
+            targetId,
+            sourceProcedureRef,
+            sourceCombatantId,
+            damage: rider.damage,
+          }),
+        });
+        allocatedTarget = allocation.owner;
+        activeEffects = [...activeEffects, allocation.effect];
+        continue;
+      }
       const allocation = allocateBattleEffectOccurrenceForCreature({
         owner: allocatedTarget,
         effect: {

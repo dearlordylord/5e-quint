@@ -24,11 +24,24 @@
     },
     "actions": [
       {
-        "description": "The knight makes two attacks, using Greatsword or Heavy Crossbow in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinals": [
+                2,
+                3
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -79,11 +92,49 @@
         }
       },
       {
-        "description": "Ranged Attack Roll: +2, range 100/400 ft. Hit: 11 (2d10) Piercing damage plus 4 (1d8) Radiant damage.",
-        "kind": "textOnly",
-        "name": "Heavy Crossbow",
+        "kind": "executable",
+        "procedure": {
+          "ammunition": "bolt",
+          "attackAbility": "dex",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 2
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Heavy Crossbow",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 10
+                },
+                "kind": "fixed",
+                "static": 11
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 8
+                },
+                "kind": "fixed",
+                "static": 4
+              },
+              "damageType": "radiant",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 400,
+            "normal": 100
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

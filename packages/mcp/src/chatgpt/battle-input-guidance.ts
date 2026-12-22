@@ -163,19 +163,29 @@ function contextualInputInstructions(
   ];
 }
 
+/** The spatial fact a hole asks for, and whether it takes just one answer. */
+function spatialFactRequest(hole: BattleHole) {
+  if ("sphereFactRequest" in hole)
+    return { request: hole.sphereFactRequest, one: true };
+  if ("sizeChangeSpaceRequest" in hole)
+    return { request: hole.sizeChangeSpaceRequest, one: true };
+  if ("meleeAttackerDistanceRequest" in hole)
+    return { request: hole.meleeAttackerDistanceRequest, one: true };
+  return {
+    request:
+      "targetSpatialFactRequest" in hole
+        ? hole.targetSpatialFactRequest
+        : undefined,
+    one: false,
+  };
+}
+
 function requestedSpatialFacts(
   schema: McpOutputSchema,
   hole: BattleHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema | undefined {
-  const request =
-    "sphereFactRequest" in hole
-      ? hole.sphereFactRequest
-      : "sizeChangeSpaceRequest" in hole
-        ? hole.sizeChangeSpaceRequest
-        : "targetSpatialFactRequest" in hole
-          ? hole.targetSpatialFactRequest
-          : undefined;
+  const { request, one } = spatialFactRequest(hole);
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
   const facts = alternatives(record(array.items), definitions).filter((fact) =>
@@ -188,9 +198,7 @@ function requestedSpatialFacts(
   return {
     ...array,
     minItems: 1,
-    ...("sphereFactRequest" in hole || "sizeChangeSpaceRequest" in hole
-      ? { maxItems: 1 }
-      : {}),
+    ...(one ? { maxItems: 1 } : {}),
     items: {
       anyOf: facts.map((fact) => ({
         ...fact,
@@ -216,6 +224,10 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sizeChangeSpaceRequest" in hole)
     return [
       "Supply exactly one spatialFacts entry matching sizeChangeSpaceRequest, with bigEnough true when the table rules that the creature's space has room for it at that size and false when it doesn't.",
+    ];
+  if ("meleeAttackerDistanceRequest" in hole)
+    return [
+      "Supply exactly one spatialFacts entry matching meleeAttackerDistanceRequest, with distanceFeet the table's distance between the two creatures.",
     ];
   if (
     "targetSpatialFactRequest" in hole &&
