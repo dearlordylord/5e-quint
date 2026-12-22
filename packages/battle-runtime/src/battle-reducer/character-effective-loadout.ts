@@ -18,6 +18,7 @@ import {
   type BattleObjectCustodyQuery,
 } from "./object-custody-queries.ts";
 
+/** The Battle object of an owned item instance, whether it is held or worn. */
 export function heldItemBattleObjectId(
   scopeRef: BattleCharacterExecutionScopeRef,
   instanceId: HeldOwnedItem["instanceId"],
@@ -102,7 +103,24 @@ export function characterEffectiveLoadoutFromOrigin(
     !loadoutWeaponIsHeld(state, actorId, selected.offHandWeapon.itemId)
       ? {}
       : { offHandWeapon: selected.offHandWeapon }),
+    ...wornItemsOffGround(state, actorId, origin),
   };
+}
+
+function wornItemsOffGround(
+  state: BattleObjectCustodyQuery,
+  actorId: CombatantId,
+  origin: CharacterBattleCreatureState["origin"],
+): Pick<CharacterBattleLoadoutRef, "wornItems"> {
+  const [first, ...rest] = (origin.selectedLoadout.wornItems ?? []).filter(
+    ({ instanceId }) =>
+      !battleObjectIsOnGround(
+        state,
+        actorId,
+        heldItemBattleObjectId(origin.execution.scopeRef, instanceId),
+      ),
+  );
+  return first === undefined ? {} : { wornItems: [first, ...rest] };
 }
 
 /** Whether the character has sheathed or stowed this loadout weapon. */

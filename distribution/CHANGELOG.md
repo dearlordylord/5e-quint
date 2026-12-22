@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Characters can wear magic items. The Cloak of Protection, the Ring of
+  Protection and Bracers of Defense are published. A worn item is an owned
+  `itemInstance` with `remaining: 0`, and `loadout.wornItems` lists the
+  instance ids of the ones on the character; `setCharacterSheetEquipmentLoadout`
+  and MCP's `setEquipmentLoadout` take the whole list, or `null` for none.
+  While its attuned owner wears it, a Cloak or Ring adds 1 to Armor Class and
+  saving throws, and the Bracers add 2 to Armor Class without armor or a
+  Shield. Each saving throw's hole shows the bonus as a roll modifier term
+  with `source: "wornItem"`, Death Saving Throws included, for the table to
+  add. In Wild Shape a worn item falls, merges or stays on like other
+  equipment, and an item that fell is no longer worn after the battle. The
+  table decides how many rings or cloaks fit at once.
+- Breaking: a battle's roll modifier terms and `targetBonuses` have the new
+  source `wornItem`, which names a `sourceUnitId` and no procedure. The
+  unpublished duplicate Unit `cloak_of_protection` is gone; use
+  `magic_item_cloak_of_protection`.
 - Characters can be attuned to magic items. `build.equipment.attunements` names
   the attuned items: `{ kind: "itemInstance", instanceId }` for one with
   charges, or `{ kind: "catalogItem", itemId }` for a magic weapon, armor or

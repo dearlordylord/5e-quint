@@ -29,6 +29,7 @@ type EquipmentLoadoutPatchInput = {
     readonly grip: WeaponGrip;
   } | null;
   readonly offHandWeapon?: { readonly itemId: string } | null;
+  readonly wornItems?: CharacterSheetEquipmentLoadoutPatch["wornItems"];
 };
 
 type EquipmentLoadoutOperationIssue =
@@ -151,6 +152,11 @@ function parseEquipmentLoadoutPatch(
         offHandWeaponItemId,
         (itemId) => ({ itemId }),
       ),
+    ),
+    ...equipmentLoadoutPatchProperty(
+      "wornItems",
+      Object.prototype.hasOwnProperty.call(input, "wornItems"),
+      input.wornItems,
     ),
   };
   return Result.succeed(patch);

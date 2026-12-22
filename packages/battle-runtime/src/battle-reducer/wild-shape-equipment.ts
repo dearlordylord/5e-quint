@@ -90,7 +90,7 @@ export function wildShapeLoadoutObjectRefs(
   ];
 }
 
-/** The effective loadout and carried weapons that still accompany this character. */
+/** The effective loadout, worn magic items and carried weapons that still accompany this character. */
 export function wildShapeEquipmentObjectRefs(
   state: BattleState,
   actor: CharacterBattleCreatureState,
@@ -103,17 +103,16 @@ export function wildShapeEquipmentObjectRefs(
   );
   return [
     ...wildShapeLoadoutObjectRefs(carried),
-    ...(carried.heldItem === undefined
-      ? []
-      : [
-          {
-            kind: "ownedItem" as const,
-            objectId: heldItemBattleObjectId(
-              actor.origin.execution.scopeRef,
-              carried.heldItem.instanceId,
-            ),
-          },
-        ]),
+    ...[
+      ...(carried.heldItem === undefined ? [] : [carried.heldItem]),
+      ...(carried.wornItems ?? []),
+    ].map(({ instanceId }) => ({
+      kind: "ownedItem" as const,
+      objectId: heldItemBattleObjectId(
+        actor.origin.execution.scopeRef,
+        instanceId,
+      ),
+    })),
     ...ownedWeaponObjectIds(actor).flatMap((objectId) =>
       battleObjectIsOnGround(state, actor.combatantId, objectId) ||
       (selected.some((item) => item.objectId === objectId) &&

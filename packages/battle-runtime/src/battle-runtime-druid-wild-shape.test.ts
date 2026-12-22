@@ -21,6 +21,7 @@ import {
 } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.druid-wild-shape-known-form
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WILD_SHAPE_FORM_LIFECYCLE
+// KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-D20-STAT-PROJECTION druid_wild_shape
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-BEAST-SPELLS-CASTING druid_wild_shape
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-STAT-BLOCK-MULTI-DAMAGE druid_wild_shape
@@ -40,6 +41,10 @@ import {
   defaultUnarmoredArmorClassBase,
   type ArmorClassState,
 } from "@dnd/shared-algebras/armor-class-algebra";
+import {
+  wornItemArmorClassBonuses,
+  type WornItem,
+} from "@dnd/shared-algebras/worn-item-algebra";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   abilityModifier,
@@ -174,6 +179,7 @@ import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle
 import { shillelaghUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import { bonusSpellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 
+import { wornItemSavingThrowTerms } from "./battle-reducer/worn-items.ts";
 import { stateWithOwnedWeaponChange } from "./battle-reducer/owned-weapon-custody.ts";
 
 const druidId = combatantId("wild-shape-druid");
@@ -933,7 +939,7 @@ test("Battle admission rejects a spare weapon using the held copy's object ident
   if (Result.isSuccess(result))
     throw new Error("Expected held item object identity conflict.");
   expect(battleInitializationIssueMessage(result.failure)).toBe(
-    "A held item instance must have a distinct Battle object identity.",
+    "Each held or worn item instance must have a distinct Battle object identity.",
   );
 });
 
@@ -1068,6 +1074,94 @@ test.each([
     ).toBe(falls ? "free" : "ownedItem");
     expect(canonicalHeldObjectIdsForActor(reverted.state, druidId)).toEqual(
       falls ? [] : [objectId],
+    );
+  },
+);
+
+// RAW: classes.md, "Wild Shape": "Worn equipment functions as normal" and
+// "Equipment that merges with the form has no effect while you're in that
+// form."
+test.each(["falls", "merges", "worn"] as const)(
+  "a worn magic item that %s counts in Wild Shape form only while worn",
+  (disposition) => {
+    const cloak: WornItem = {
+      instanceId: OwnedItemInstanceIdSchema.make("cloak:one"),
+      unitId: parseSharedUnitId("magic_item_cloak_of_protection"),
+      benefits: [
+        { kind: "armorClassBonus", bonus: 1 },
+        { kind: "savingThrowBonus", bonus: 1 },
+      ],
+    };
+    const initial = druidWildShapeBattle({
+      armorClass: {
+        ...defaultArmorClassState(),
+        bonuses: wornItemArmorClassBonuses(cloak),
+      },
+      selectedLoadout: { wornItems: [cloak] },
+    });
+    const subject = wildShapeSubject(initial, {
+      action: "assumeForm",
+      formStatBlockId: ridingHorseId,
+    });
+    const requested = resolveDruidWildShape(initial, subject);
+    if (requested.tag !== "needsHoles")
+      throw new Error("Expected Wild Shape equipment choice.");
+    const hole = requireWildShapeEquipmentDispositionHole(
+      battleResolutionHolesForTest(requested),
+    );
+    const item = {
+      kind: "ownedItem",
+      objectId: heldItemBattleObjectId(
+        requireCharacter(initial, druidId).origin.execution.scopeRef,
+        cloak.instanceId,
+      ),
+    } as const;
+    expect(hole.candidates).toEqual([item]);
+    const choices = {
+      falls: {
+        item,
+        disposition: "falls",
+        fallInActorSpace: {
+          kind: "actorSpace",
+          positionId: druidGroundPositionId,
+        },
+      },
+      merges: { item, disposition: "merges" },
+      worn: {
+        item,
+        disposition: "worn",
+        practicality: { kind: "practicalToWear" },
+      },
+    } as const;
+    const assumed = requireResolved(
+      resolveDruidWildShape(initial, subject, [
+        wildShapeDispositionFill(hole, [choices[disposition]]),
+      ]),
+    );
+    const armorClassAndSaves = (state: BattleState) => ({
+      armorClass: Number(
+        snapshotCreature(snapshotBattle(state), druidId).armorClass,
+      ),
+      saves: wornItemSavingThrowTerms(state, requireCharacter(state, druidId))
+        .length,
+    });
+    const without = { armorClass: 11, saves: 0 };
+    // The horse's Armor Class is 11.
+    expect(armorClassAndSaves(assumed.state)).toEqual(
+      disposition === "worn" ? { armorClass: 12, saves: 1 } : without,
+    );
+
+    const reverted = requireResolved(
+      resolveDruidWildShape(
+        nextDruidTurn(assumed.state),
+        wildShapeSubject(nextDruidTurn(assumed.state), { action: "dismiss" }),
+      ),
+    ).state;
+    // Unarmored, 10 and the cloak's 1.
+    expect(armorClassAndSaves(reverted)).toEqual(
+      disposition === "falls"
+        ? { armorClass: 10, saves: 0 }
+        : { armorClass: 11, saves: 1 },
     );
   },
 );

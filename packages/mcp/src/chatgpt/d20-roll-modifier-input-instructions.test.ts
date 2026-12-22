@@ -1,3 +1,4 @@
+import { unitId } from "@dnd/shared/game-facts";
 import { describe, expect, it } from "vitest";
 import { difficultyClass } from "@dnd/shared/types";
 import {
@@ -149,6 +150,22 @@ describe("roll modifier input guidance", () => {
     };
     expect(guidanceFor(hole).instructions.join(" ")).toContain(
       "Roll modifier terms reach this Death Saving Throw: +3 (aura).",
+    );
+  });
+
+  it("names a worn magic item's bonus on a Death Saving Throw", () => {
+    const hole: BattleHole = {
+      ...fighterDeathSavingThrowHole(),
+      d20RollModifiers: [
+        {
+          source: "wornItem",
+          sourceUnitId: unitId("magic_item_ring_of_protection"),
+          delta: { kind: "fixedNumber", sign: "+", amount: 1 },
+        },
+      ],
+    };
+    expect(guidanceFor(hole).instructions.join(" ")).toContain(
+      "Roll modifier terms reach this Death Saving Throw: +1 (worn magic item).",
     );
   });
 

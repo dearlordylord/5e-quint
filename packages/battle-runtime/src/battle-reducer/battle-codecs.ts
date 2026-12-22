@@ -50,6 +50,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { ArmorClassSchema as BattleArmorClassSchema } from "@dnd/shared-algebras/armor-class-algebra";
 import { COVER_BONUS_BY_DEGREE } from "@dnd/shared-algebras/cover-algebra";
+import { WORN_ITEM_BONUSES } from "@dnd/shared-algebras/worn-item-algebra";
 import { STRENGTH_AND_DEXTERITY_SAVE_FAILING_CONDITIONS } from "@dnd/shared-algebras/conditions-algebra";
 import {
   AttackOnceOrDashDisengageHideUtilizeActionRestrictionSchema,
@@ -1595,10 +1596,20 @@ const BattleD20RollModifierEmanationAuraTermFields = {
     ),
   }),
 };
+const BattleD20RollModifierWornItemTermFields = {
+  source: Schema.Literal("wornItem"),
+  sourceUnitId: UnitId,
+  delta: Schema.Struct({
+    kind: Schema.Literal("fixedNumber"),
+    sign: Schema.Literal("+"),
+    amount: Schema.Literals(WORN_ITEM_BONUSES),
+  }),
+};
 const BattleD20RollModifierTermSchema = Schema.Union([
   Schema.Struct(BattleD20RollModifierEffectTermFields),
   Schema.Struct(BattleD20RollModifierExhaustionTermFields),
   Schema.Struct(BattleD20RollModifierEmanationAuraTermFields),
+  Schema.Struct(BattleD20RollModifierWornItemTermFields),
 ]);
 const BattleD20RollModifierTermsField = {
   d20RollModifiers: Schema.optionalKey(
@@ -1621,6 +1632,11 @@ const BattleSavingThrowBonusProjectionSchema = Schema.Union([
     kind: Schema.Literal("rollModifier"),
     targetId: CombatantId,
     ...BattleD20RollModifierEmanationAuraTermFields,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("rollModifier"),
+    targetId: CombatantId,
+    ...BattleD20RollModifierWornItemTermFields,
   }),
   Schema.Struct({
     kind: Schema.Literal("effect"),
@@ -9539,7 +9555,7 @@ function savingThrowBonusReferences(
 }
 
 // An effect's or an aura's term names the procedure its creature owns; an
-// Exhaustion term names none.
+// Exhaustion or worn item term names none.
 function d20RollModifierTermReferences(
   terms:
     | readonly (
@@ -9548,12 +9564,12 @@ function d20RollModifierTermReferences(
             readonly sourceProcedureRef: BattleProcedureExecutionRef;
             readonly sourceCombatantId: CombatantId;
           }
-        | { readonly source: "exhaustion" }
+        | { readonly source: "exhaustion" | "wornItem" }
       )[]
     | undefined,
 ): readonly SerializedExecutionReferenceOwnership[] {
   return (terms ?? []).flatMap((term) =>
-    term.source !== "exhaustion"
+    "sourceProcedureRef" in term
       ? [
           serializedExecutionReference(
             term.sourceProcedureRef,

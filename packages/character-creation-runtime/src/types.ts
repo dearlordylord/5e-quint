@@ -42,6 +42,7 @@ import {
   type HP,
   type Index as IndexType,
   type NonNegativeInteger as NonNegativeIntegerType,
+  type OwnedItemInstanceId,
   type PositiveInteger as PositiveIntegerType,
   type WeaponGrip,
 } from "@dnd/shared/types";
@@ -1715,6 +1716,8 @@ export type CharacterBuildLoadout = {
   readonly offHandWeapon?: {
     readonly itemId: CharacterEquipmentItemId<"off">;
   };
+  /** The owned magic items the character wears. Omission means none. */
+  readonly wornItems?: NonEmptyReadonlyArray<OwnedItemInstanceId>;
 };
 
 export const CHARACTER_SPELLCASTING_FOCUS_KINDS = ["arcane"] as const;

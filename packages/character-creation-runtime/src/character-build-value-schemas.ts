@@ -171,6 +171,10 @@ export const RetainedCharacterEquipmentSchema = Schema.Struct({
     offHandWeapon: Schema.optionalKey(
       Schema.Struct({ itemId: characterEquipmentItemIdSchema("off") }),
     ),
+    /** The owned magic items the character wears. Omission means none. */
+    wornItems: Schema.optionalKey(
+      Schema.NonEmptyArray(OwnedItemInstanceIdSchema),
+    ),
   }),
   /** The owned items the character is attuned to. Omission means none. */
   attunements: Schema.optionalKey(

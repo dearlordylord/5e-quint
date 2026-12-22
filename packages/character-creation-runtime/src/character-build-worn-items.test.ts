@@ -1,0 +1,256 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-armor-class-bonus
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-saving-throw-bonus
+// KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
+// RAW: .references/srd-5.2.1/magic-items.md, "Cloak of Protection", "Ring of
+// Protection" and "Bracers of Defense"; equipment.md, "Attunement".
+import { Result } from "effect";
+import { describe, expect, test } from "vitest";
+
+import { characterBuildEquipmentIssueMessage } from "./character-build-equipment.ts";
+import {
+  characterBuildWornItems,
+  wornItemDefinitionBenefits,
+} from "./character-build-worn-items.ts";
+import type { RetainedCharacterEquipment } from "./character-development-types.ts";
+import {
+  decodeStoredCharacterBuild,
+  restoreCharacterBuild,
+  retainCharacterBuild,
+} from "./index.ts";
+import { unitCatalogWith } from "./magic-item.test-support.ts";
+import { ownedChargedItemFixture } from "./owned-charged-item.test-support.ts";
+import { buildFor, unitLibrary } from "./repeated-feat-grants.test-support.ts";
+import {
+  attunedWornItem,
+  ownedWornItem,
+  wornItemBonus,
+  wornItemInstanceId,
+  wornItemUnit,
+} from "./worn-item.test-support.ts";
+
+const cloakId = "magic_item_cloak_of_protection";
+const ringId = "magic_item_ring_of_protection";
+const bracersId = "magic_item_bracers_of_defense";
+const { unitCatalog, first: chargedItem } =
+  ownedChargedItemFixture(unitLibrary);
+const catalog = unitCatalogWith(unitCatalog, [
+  wornItemUnit("synthetic_plain_cloak", { requiresAttunement: false }),
+]);
+
+const cloak = ownedWornItem("cloak:one", cloakId);
+const ring = ownedWornItem("ring:one", ringId);
+
+type Worn = {
+  readonly owned: readonly unknown[];
+  readonly wornItems: readonly string[];
+  readonly attunements?: readonly ReturnType<typeof attunedWornItem>[];
+};
+
+/** The fighter's stored build with these items owned and worn. */
+function storedWearing({ owned, wornItems, attunements }: Worn) {
+  const stored = Result.getOrThrow(
+    retainCharacterBuild({ build: buildFor("fighter", 1), unitLibrary }),
+  );
+  return {
+    ...stored,
+    equipment: {
+      ...stored.equipment,
+      owned: [...stored.equipment.owned, ...owned],
+      loadout: { ...stored.equipment.loadout, wornItems },
+      ...(attunements === undefined ? {} : { attunements }),
+    },
+  };
+}
+
+function restored(worn: Worn) {
+  return restoreCharacterBuild({
+    retained: Result.getOrThrow(
+      decodeStoredCharacterBuild(storedWearing(worn)),
+    ),
+    unitLibrary: catalog,
+  });
+}
+
+function causesOf(worn: Worn) {
+  const result = restored(worn);
+  if (
+    Result.isSuccess(result) ||
+    result.failure.tag !== "invalidRetainedEquipment"
+  )
+    throw new Error("Expected refused equipment.");
+  return result.failure.causes;
+}
+
+const wornItemsOf = (equipment: RetainedCharacterEquipment) =>
+  Result.getOrThrow(
+    characterBuildWornItems({ equipment, unitLibrary: catalog }),
+  );
+
+describe("what a worn magic item's record gives", () => {
+  const benefitsOf = (id: string) =>
+    wornItemDefinitionBenefits(unitLibrary.requireUnit(id));
+  const protection = [
+    { kind: "armorClassBonus", bonus: 1 },
+    { kind: "savingThrowBonus", bonus: 1 },
+  ];
+
+  test("the Cloak and the Ring of Protection add 1 to Armor Class and saves", () => {
+    expect(benefitsOf(cloakId)).toEqual(protection);
+    expect(benefitsOf(ringId)).toEqual(protection);
+  });
+
+  test("Bracers of Defense add 2 to Armor Class without armor or a Shield", () => {
+    expect(benefitsOf(bracersId)).toEqual([
+      { kind: "armorClassBonus", bonus: 2, requires: "noArmorOrShield" },
+    ]);
+  });
+
+  test("a Unit that isn't worn for a benefit gives none", () => {
+    expect(benefitsOf("weapon_longsword")).toBeUndefined();
+    expect(benefitsOf("magic_item_mithral_armor")).toBeUndefined();
+    expect(
+      wornItemDefinitionBenefits(
+        unitCatalog.requireUnit("synthetic_glimmer_coil"),
+      ),
+    ).toBeUndefined();
+  });
+
+  test("a record with a mechanic that doesn't run gives none of its benefits", () => {
+    const saveBonus = {
+      kind: "modify_roll_numeric",
+      delta: wornItemBonus(1),
+      on: ["saving_throw"],
+    };
+    const wearing = { kind: "wearing_item" };
+    const passive = (condition: object, grants: readonly object[]) =>
+      wornItemDefinitionBenefits(
+        wornItemUnit("synthetic_worn_item", {
+          mechanics: { family: "passive", condition, grants },
+        }),
+      );
+    expect(passive(wearing, [saveBonus])).toEqual([
+      { kind: "savingThrowBonus", bonus: 1 },
+    ]);
+    // Ability checks as well, a bonus no item gives, and a save bonus that
+    // depends on armor.
+    expect(
+      passive(wearing, [
+        { ...saveBonus, on: ["saving_throw", "ability_check"] },
+      ]),
+    ).toBeUndefined();
+    expect(
+      passive(wearing, [{ kind: "modify_ac", delta: wornItemBonus(3) }]),
+    ).toBeUndefined();
+    expect(
+      passive(
+        {
+          kind: "all_of",
+          predicates: [
+            wearing,
+            { kind: "unarmored" },
+            { kind: "not_wielding_shield" },
+          ],
+        },
+        [saveBonus],
+      ),
+    ).toBeUndefined();
+  });
+});
+
+describe("which magic items a character wears", () => {
+  test("owned items keep their place in the loadout through a save", () => {
+    const worn = {
+      owned: [cloak, ring],
+      wornItems: [cloak.instanceId, ring.instanceId],
+      attunements: [attunedWornItem("cloak:one")],
+    };
+    const build = Result.getOrThrow(restored(worn));
+    expect(
+      Result.getOrThrow(retainCharacterBuild({ build, unitLibrary: catalog })),
+    ).toEqual(storedWearing(worn));
+    // Only the item the character isn't attuned to is marked.
+    expect(
+      wornItemsOf(build.equipment).map(({ unitId, unattuned }) => [
+        unitId,
+        unattuned,
+      ]),
+    ).toEqual([
+      [cloakId, undefined],
+      [ringId, true],
+    ]);
+  });
+
+  test("an item that asks for no Attunement works without it", () => {
+    const plain = ownedWornItem("cloak:plain", "synthetic_plain_cloak");
+    const { equipment } = Result.getOrThrow(
+      restored({ owned: [plain], wornItems: [plain.instanceId] }),
+    );
+    expect(wornItemsOf(equipment)).toEqual([
+      expect.not.objectContaining({ unattuned: true }),
+    ]);
+  });
+
+  test("an item that isn't owned, is listed twice or does nothing worn is refused", () => {
+    const causes = causesOf({
+      owned: [cloak, chargedItem],
+      wornItems: ["cloak:one", "cloak:one", "cloak:absent", "copy:one"],
+    });
+    expect(causes).toEqual([
+      { tag: "wornItemRepeated", instanceId: "cloak:one" },
+      { tag: "wornItemNotOwned", instanceId: "cloak:absent" },
+      { tag: "wornItemUnsupported", instanceId: "copy:one" },
+    ]);
+    expect(causes.map(characterBuildEquipmentIssueMessage)).toEqual([
+      "Worn item instance cloak:one is worn twice.",
+      "Worn item instance cloak:absent is not owned.",
+      "Owned item instance copy:one has no supported benefits while worn.",
+    ]);
+  });
+
+  test("an item whose Unit is unknown has no benefits to wear it for", () => {
+    const build = buildFor("fighter", 1);
+    const lost = ownedWornItem("cloak:lost", "synthetic_lost_cloak");
+    expect(
+      characterBuildWornItems({
+        equipment: {
+          ...build.equipment,
+          owned: [lost],
+          loadout: { wornItems: [wornItemInstanceId("cloak:lost")] },
+        },
+        unitLibrary: catalog,
+      }),
+    ).toEqual(
+      Result.fail([{ tag: "wornItemUnsupported", instanceId: "cloak:lost" }]),
+    );
+  });
+
+  test("an item without charges can't hold any, or have recharged at dawn", () => {
+    expect(
+      causesOf({
+        owned: [
+          {
+            ...cloak,
+            remaining: 1,
+            dawnRecharge: {
+              poolId: "synthetic_pool",
+              consumedOccurrenceIds: ["dawn:one"],
+            },
+          },
+        ],
+        wornItems: [cloak.instanceId],
+      }),
+    ).toEqual([
+      {
+        tag: "ownedItemBalanceAboveCap",
+        instanceId: "cloak:one",
+        remaining: 1,
+        cap: 0,
+      },
+      {
+        tag: "ownedItemDawnHistoryIncompatible",
+        instanceId: "cloak:one",
+        poolId: "synthetic_pool",
+      },
+    ]);
+  });
+});

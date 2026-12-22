@@ -69,6 +69,10 @@ import { PlaySessionIdSchema } from "./play-session.ts";
 import { decodePrincipalId } from "./play-session-access.ts";
 import { openSqlitePlaySessionRepository } from "./recoverable-play-session.ts";
 import { jsonContentPayload } from "./tool-content.ts";
+import {
+  attunedWornItem,
+  ownedWornItem,
+} from "../../character-creation-runtime/src/worn-item.test-support.ts";
 
 function fixture(
   includeSyntheticFlatWeapon = false,
@@ -730,7 +734,7 @@ test("a held copy blocks a two-handed grip and keeps its own charges through Bat
               heldItem: { ...heldItem, instanceId },
             },
           },
-          issue: "Saved Battle held-item ownership is contradictory",
+          issue: "Saved Battle item ownership is contradictory",
         }),
       );
       const wrongPools = [
@@ -914,6 +918,120 @@ test("a held copy blocks a two-handed grip and keeps its own charges through Bat
       withCopies.success.build.equipment.owned,
     );
   }
+});
+
+test("worn items are chosen by loadout and must match the saved Battle", () => {
+  const seed = decodeDiceSeed(["12345678", "87654321", "11223344", "55667788"]);
+  assert(Result.isSuccess(seed));
+  const { root, characterId, equip } = fixture();
+  const sheet = root.sessionStore.characters.get(characterId);
+  assert(sheet?.tag === "available");
+  const cloak = ownedWornItem("cloak:one", "magic_item_cloak_of_protection");
+  const ring = ownedWornItem("ring:one", "magic_item_ring_of_protection");
+  const withItems = rebuildCharacterSheetForOperation(root, {
+    sheet,
+    build: {
+      ...sheet.build,
+      equipment: {
+        ...sheet.build.equipment,
+        owned: [...sheet.build.equipment.owned, cloak, ring],
+        attunements: [
+          attunedWornItem(cloak.instanceId),
+          attunedWornItem(ring.instanceId),
+        ],
+      },
+    },
+  });
+  assert(Result.isSuccess(withItems));
+  root.sessionStore.characters.set(withItems.success);
+
+  const wornItems = [cloak.instanceId, ring.instanceId];
+  expect(
+    jsonContentPayload(equip({ wornItems: ["cloak:missing"] })),
+  ).toMatchObject({
+    details: {
+      code: "CHARACTER_SESSION_OPERATION_INVALID",
+      issues: [{ tag: "wornItemNotOwned", instanceId: "cloak:missing" }],
+    },
+  });
+  expect(equip({ wornItems })).not.toHaveProperty("isError", true);
+  expect(
+    jsonContentPayload(
+      handleToolCall(root, "query_character_session", {
+        characterId,
+        query: { kind: "armorClass" },
+      }),
+    ),
+  ).toMatchObject({
+    query: {
+      projection: {
+        state: {
+          bonuses: wornItems.map((wornItemInstanceId) => ({
+            kind: "flat",
+            bonus: 1,
+            wornItemInstanceId,
+          })),
+        },
+      },
+    },
+  });
+
+  expect(
+    handleToolCall(root, "start_battle", heldChargeBattleArgs(characterId)),
+  ).not.toHaveProperty("isError", true);
+  const stored = Result.getOrThrow(retainPlaySessionContinuation(root));
+  assert(stored.battle.tag === "activeBattle");
+  const { battle } = stored;
+  const wearer = root.sessionStore.battleSession?.state.combatants.get(
+    combatantId("rogue"),
+  );
+  assert(wearer?.origin.kind === "character");
+  const { origin } = wearer;
+  const { selectedLoadout } = origin;
+  const { wornItems: inBattle } = selectedLoadout;
+  assert(inBattle !== undefined);
+  const restoredWearing = (kept: typeof inBattle) =>
+    decodePlaySessionContinuation(
+      root,
+      seed.success,
+      Result.getOrThrow(
+        encodeContinuationGraph(root, {
+          ...stored,
+          battle: {
+            ...battle,
+            battle: {
+              ...battle.battle,
+              sessions: battle.battle.sessions.map((session) => ({
+                ...session,
+                state: {
+                  ...session.state,
+                  combatants: new Map(session.state.combatants).set(
+                    wearer.combatantId,
+                    {
+                      ...wearer,
+                      origin: {
+                        ...origin,
+                        selectedLoadout: {
+                          ...selectedLoadout,
+                          wornItems: kept,
+                        },
+                      },
+                    },
+                  ),
+                },
+              })),
+            },
+          },
+        }),
+      ),
+    );
+  expect(restoredWearing(inBattle)).toMatchObject({ _tag: "Success" });
+  expect(restoredWearing([inBattle[0]])).toMatchObject({
+    _tag: "Failure",
+    failure: expect.stringContaining(
+      "Battle worn items do not match the Character Sheet loadout.",
+    ),
+  });
 });
 
 function replayHeldItemActivation(

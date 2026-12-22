@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.critical-hit-suppression-template
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-armor-class-bonus
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV91B barbarian_unarmored_defense monk_unarmored_defense
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L13UG-A15 sorcerer_draconic_resilience
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
@@ -14,6 +15,10 @@ import {
   equipmentItemIdForTest,
   unitCatalogWith,
 } from "../../character-creation-runtime/src/magic-item.test-support.ts";
+import {
+  attunedWornItem,
+  ownedWornItem,
+} from "../../character-creation-runtime/src/worn-item.test-support.ts";
 import armorTemplateInput from "../../surface/content/magic_item_armor_1_2_or_3.json";
 import sentinelShieldInput from "../../surface/content/magic_item_sentinel_shield.json";
 import shieldTemplateInput from "../../surface/content/magic_item_shield_1_2_or_3.json";
@@ -682,5 +687,88 @@ describe("Character Sheet runtime / armor class", () => {
         owner: "buildProjection",
       },
     ]);
+  });
+
+  describe("worn magic items", () => {
+    const cloak = ownedWornItem("cloak:one", "magic_item_cloak_of_protection");
+    const ring = ownedWornItem("ring:one", "magic_item_ring_of_protection");
+    const bracers = ownedWornItem(
+      "bracers:one",
+      "magic_item_bracers_of_defense",
+    );
+
+    /** Dexterity 14; every worn item is attuned unless told otherwise. */
+    function armorClassWearing(
+      items: readonly ReturnType<typeof ownedWornItem>[],
+      loadout: MagicLoadout = {},
+      attuned = true,
+    ) {
+      const { build } = magicLoadoutInput(loadout);
+      const [first, ...rest] = items.map(({ instanceId }) => instanceId);
+      const [firstAttuned, ...restAttuned] = items.map(({ instanceId }) =>
+        attunedWornItem(instanceId),
+      );
+      return requireSuccess(
+        characterSheetArmorClass({
+          build: {
+            ...build,
+            equipment: {
+              ...build.equipment,
+              owned: [...build.equipment.owned, ...items],
+              loadout: {
+                ...build.equipment.loadout,
+                ...(first === undefined ? {} : { wornItems: [first, ...rest] }),
+              },
+              ...(attuned && firstAttuned !== undefined
+                ? { attunements: [firstAttuned, ...restAttuned] }
+                : {}),
+            },
+          },
+          unitLibrary,
+        }),
+      );
+    }
+
+    test("a Cloak and a Ring of Protection each add 1", () => {
+      expect(armorClassWearing([])).toBe(12);
+      expect(armorClassWearing([cloak])).toBe(13);
+      expect(armorClassWearing([cloak, ring])).toBe(14);
+      expect(armorClassWearing([cloak], { armor: ["armor_chain_mail"] })).toBe(
+        17,
+      );
+    });
+
+    test("Bracers of Defense add 2 only without armor and a Shield", () => {
+      expect(armorClassWearing([bracers])).toBe(14);
+      expect(
+        armorClassWearing([bracers], { armor: ["armor_chain_mail"] }),
+      ).toBe(16);
+      expect(
+        armorClassWearing([bracers], { shield: ["equipment_shield"] }),
+      ).toBe(14);
+    });
+
+    test("they add nothing to a wearer who isn't attuned to them", () => {
+      expect(armorClassWearing([cloak, ring, bracers], {}, false)).toBe(12);
+    });
+
+    // A sheet built outside the loadout operation can list any item.
+    test("an item the character doesn't own has no Armor Class", () => {
+      const { build } = magicLoadoutInput({});
+      expect(
+        characterSheetArmorClass({
+          build: {
+            ...build,
+            equipment: {
+              ...build.equipment,
+              loadout: { wornItems: [cloak.instanceId] },
+            },
+          },
+          unitLibrary,
+        }),
+      ).toMatchObject({
+        failure: { message: "Worn item instance cloak:one is not owned." },
+      });
+    });
   });
 });

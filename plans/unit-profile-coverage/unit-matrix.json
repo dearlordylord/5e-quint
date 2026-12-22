@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 577,
-      "numerator": 443,
-      "percent": "76.8%"
+      "denominator": 576,
+      "numerator": 446,
+      "percent": "77.4%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 665,
-      "numerator": 530,
-      "percent": "79.7%"
+      "denominator": 664,
+      "numerator": 533,
+      "percent": "80.3%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 531
+      "value": 534
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 280,
+      "denominator": 283,
       "numerator": 261,
-      "percent": "93.2%"
+      "percent": "92.2%"
     },
     "profileClassificationCoverage": {
-      "denominator": 531,
-      "numerator": 531,
+      "denominator": 534,
+      "numerator": 534,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 208,
-      "numerator": 203,
+      "denominator": 210,
+      "numerator": 205,
       "percent": "97.6%"
     },
     "qntProofCoverage": {
-      "denominator": 208,
-      "numerator": 197,
-      "percent": "94.7%"
+      "denominator": 210,
+      "numerator": 199,
+      "percent": "94.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 254,
-      "numerator": 229,
+      "denominator": 256,
+      "numerator": 231,
       "percent": "90.2%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 254,
-      "numerator": 252,
+      "denominator": 256,
+      "numerator": 254,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 266,
-      "numerator": 219,
-      "percent": "82.3%"
+      "denominator": 269,
+      "numerator": 222,
+      "percent": "82.5%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 208,
-      "numerator": 203,
+      "denominator": 210,
+      "numerator": 205,
       "percent": "97.6%"
     },
     "runtimeParityCoverage": {
-      "denominator": 208,
-      "numerator": 203,
+      "denominator": 210,
+      "numerator": 205,
       "percent": "97.6%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 237,
+      "denominator": 240,
       "numerator": 212,
-      "percent": "89.5%"
+      "percent": "88.3%"
     },
     "supportedProfileCoverage": {
-      "denominator": 444,
-      "numerator": 280,
-      "percent": "63.1%"
+      "denominator": 447,
+      "numerator": 283,
+      "percent": "63.3%"
     }
   },
   "profiles": [
@@ -9681,18 +9681,93 @@
           "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
         }
       ]
+    },
+    {
+      "id": "magic-item.worn-armor-class-bonus",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/worn-item-algebra.ts",
+        "packages/character-creation-runtime/src/character-build-worn-items.ts",
+        "packages/character-sheet-runtime/src/armor-class.ts",
+        "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+      ],
+      "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item with a passive bonus to Armor Class. The bonus is in effect while the item is worn and attuned; the Bracers' bonus also asks for no armor and no Shield. An item that fell to the ground or merged with a Wild Shape form gives nothing. How many items of one kind fit at once, and putting an item on or taking it off during a battle, are not modelled. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-WORN-ITEM-BONUSES"
+      ],
+      "title": "A worn magic item adds its bonus to Armor Class",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.worn-saving-throw-bonus",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/shared-algebras/src/worn-item-algebra.ts",
+        "packages/character-creation-runtime/src/character-build-worn-items.ts",
+        "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+      ],
+      "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item with a passive bonus to saving throws. While the item is worn and attuned, each saving throw its wearer makes, a Concentration save and a Death Saving Throw among them, shows the bonus as its own term for the table to add. Suppression by Antimagic Field is not modelled.",
+      "taskRefs": [
+        "GH648-WORN-ITEM-BONUSES"
+      ],
+      "title": "A worn magic item adds its bonus to every saving throw",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 254,
-        "numerator": 229,
+        "denominator": 256,
+        "numerator": 231,
         "percent": "90.2%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 254,
-        "numerator": 252,
+        "denominator": 256,
+        "numerator": 254,
         "percent": "99.2%"
       }
     },
@@ -14133,6 +14208,38 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+          }
+        ],
+        "profileId": "magic-item.worn-armor-class-bonus",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+          }
+        ],
+        "profileId": "magic-item.worn-saving-throw-bonus",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -14142,9 +14249,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 266,
-          "numerator": 219,
-          "percent": "82.3%"
+          "denominator": 269,
+          "numerator": 222,
+          "percent": "82.5%"
         }
       },
       "units": [
@@ -17986,6 +18093,66 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-armor-class-bonus",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_bracers_of_defense"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-armor-class-bonus",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-saving-throw-bonus",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_cloak_of_protection"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
                   "runtime": "battle",
                   "status": "covered",
@@ -18000,6 +18167,44 @@
             }
           ],
           "unitId": "magic_item_mithral_armor"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-armor-class-bonus",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
+                }
+              ],
+              "profileId": "magic-item.worn-saving-throw-bonus",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_ring_of_protection"
         },
         {
           "joinStatus": "covered",
@@ -21699,7 +21904,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 28,
+    "rowCount": 31,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -21904,6 +22109,59 @@
           "tag": "supported-profile"
         },
         "unitId": "feat_magic_initiate_wizard"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_bracers_of_defense.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-armor-class-bonus"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_bracers_of_defense"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_cloak_of_protection.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-armor-class-bonus",
+            "magic-item.worn-saving-throw-bonus"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_cloak_of_protection"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_ring_of_protection.json",
+        "support": {
+          "profileIds": [
+            "magic-item.worn-armor-class-bonus",
+            "magic-item.worn-saving-throw-bonus"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_ring_of_protection"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -27667,6 +27925,24 @@
         "magic-item.critical-hit-suppression-template"
       ],
       "taskId": "GH648-ARMOR-MAGIC-TEMPLATE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Worn item rule-core examples cover a cloak's bonuses with and without armor and a Shield, the bracers' condition, an unattuned wearer, an item that asks for no Attunement, and an item merged with a form or on the ground.",
+      "profileIds": [
+        "magic-item.worn-armor-class-bonus",
+        "magic-item.worn-saving-throw-bonus"
+      ],
+      "taskId": "GH648-WORN-ITEM-BONUSES"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published record reaching Battle through a character's owned item, the wearer's Armor Class with and without armor, a Shield and Mage Armor, every ability's saving throw, a Concentration save and a Death Saving Throw, Wild Shape equipment that falls, merges or is worn, and settlement back to the Character Sheet.",
+      "profileIds": [
+        "magic-item.worn-armor-class-bonus",
+        "magic-item.worn-saving-throw-bonus"
+      ],
+      "taskId": "GH648-WORN-ITEM-BONUSES"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -62747,6 +63023,270 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "magic-item.worn-armor-class-bonus",
+          "magic-item.worn-saving-throw-bonus"
+        ],
+        "supportedMechanics": [
+          "Worn by its attuned owner, the item adds 1 to Armor Class and to every saving throw."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-armor-class-bonus",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/character-sheet-runtime/src/armor-class.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item with a passive bonus to Armor Class. The bonus is in effect while the item is worn and attuned; the Bracers' bonus also asks for no armor and no Shield. An item that fell to the ground or merged with a Wild Shape form gives nothing. How many items of one kind fit at once, and putting an item on or taking it off during a battle, are not modelled. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-BONUSES"
+          ],
+          "title": "A worn magic item adds its bonus to Armor Class",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.worn-saving-throw-bonus",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item with a passive bonus to saving throws. While the item is worn and attuned, each saving throw its wearer makes, a Concentration save and a Death Saving Throw among them, shows the bonus as its own term for the table to add. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-BONUSES"
+          ],
+          "title": "A worn magic item adds its bonus to every saving throw",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_cloak_of_protection.json",
+      "unitId": "magic_item_cloak_of_protection"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.worn-armor-class-bonus",
+          "magic-item.worn-saving-throw-bonus"
+        ],
+        "supportedMechanics": [
+          "Worn by its attuned owner, the item adds 1 to Armor Class and to every saving throw."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-armor-class-bonus",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/character-sheet-runtime/src/armor-class.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item with a passive bonus to Armor Class. The bonus is in effect while the item is worn and attuned; the Bracers' bonus also asks for no armor and no Shield. An item that fell to the ground or merged with a Wild Shape form gives nothing. How many items of one kind fit at once, and putting an item on or taking it off during a battle, are not modelled. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-BONUSES"
+          ],
+          "title": "A worn magic item adds its bonus to Armor Class",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.worn-saving-throw-bonus",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item with a passive bonus to saving throws. While the item is worn and attuned, each saving throw its wearer makes, a Concentration save and a Death Saving Throw among them, shows the bonus as its own term for the table to add. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-BONUSES"
+          ],
+          "title": "A worn magic item adds its bonus to every saving throw",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_ring_of_protection.json",
+      "unitId": "magic_item_ring_of_protection"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.worn-armor-class-bonus"
+        ],
+        "supportedMechanics": [
+          "Worn by their attuned owner, the bracers add 2 to Armor Class while the owner wears no armor and uses no Shield."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.worn-armor-class-bonus",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/shared-algebras/src/worn-item-algebra.ts",
+            "packages/character-creation-runtime/src/character-build-worn-items.ts",
+            "packages/character-sheet-runtime/src/armor-class.ts",
+            "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+          ],
+          "sourceBoundary": "An owned item instance on the loadout's list of worn items names a published magic item with a passive bonus to Armor Class. The bonus is in effect while the item is worn and attuned; the Bracers' bonus also asks for no armor and no Shield. An item that fell to the ground or merged with a Wild Shape form gives nothing. How many items of one kind fit at once, and putting an item on or taking it off during a battle, are not modelled. Suppression by Antimagic Field is not modelled.",
+          "taskRefs": [
+            "GH648-WORN-ITEM-BONUSES"
+          ],
+          "title": "A worn magic item adds its bonus to Armor Class",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/armor-class.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_bracers_of_defense.json",
+      "unitId": "magic_item_bracers_of_defense"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
@@ -63519,24 +64059,6 @@
       "authoredSurfaceDuplicateIdCount": 1,
       "catalogAdmission": {
         "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/cloak_of_protection.json",
-      "unitId": "cloak_of_protection"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
           "category": "srd-candidate",
           "planningLane": "QMBT14-QMBT16",
           "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
@@ -64238,24 +64760,6 @@
       "executableMechanics": true,
       "kind": "magic_item",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_bracers_of_defense.json",
-      "unitId": "magic_item_bracers_of_defense"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_brazier_of_commanding_fire_elementals.json",
       "unitId": "magic_item_brazier_of_commanding_fire_elementals"
     },
@@ -64330,24 +64834,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_cloak_of_arachnida.json",
       "unitId": "magic_item_cloak_of_arachnida"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_cloak_of_protection.json",
-      "unitId": "magic_item_cloak_of_protection"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -64906,24 +65392,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_ring_of_jumping.json",
       "unitId": "magic_item_ring_of_jumping"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_ring_of_protection.json",
-      "unitId": "magic_item_ring_of_protection"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

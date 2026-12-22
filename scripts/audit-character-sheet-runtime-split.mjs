@@ -14,6 +14,7 @@ const baseRef = process.argv[2] ?? null;
 
 const EXPECTED_EXPORTS = [
   "CharacterSheetAttunementFocus",
+  "characterSheetWithEquipment",
   "characterSheetWithoutAttunementsIfDead",
   "endCharacterSheetAttunement",
   "applyCharacterSheetOwnedItemDawnRecharge",
@@ -335,6 +336,11 @@ const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
     name: "CharacterSheetAttunementFocus",
     reason:
       "Callers name the one magic item a Short Rest is focused on, to attune to it or end its Attunement.",
+  },
+  {
+    name: "characterSheetWithEquipment",
+    reason:
+      "Sheet keeps a character's build and spell state paired; battle settlement reuses it when an owned item changed in the battle.",
   },
   {
     name: "characterSheetWithoutAttunementsIfDead",

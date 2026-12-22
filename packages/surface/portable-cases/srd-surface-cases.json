@@ -37918,6 +37918,137 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Adamantine Armor\n\n_Armor (Any Medium or Heavy, Except Hide Armor), Uncommon_\n\nThis suit of armor is reinforced with adamantine, one of the hardest substances in existence. While you're wearing it, any Critical Hit against you becomes a normal hit."
           },
           {
+            "id": "magic_item_cloak_of_protection",
+            "name": "Cloak of Protection",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "modify_ac",
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 1,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                },
+                {
+                  "kind": "modify_roll_numeric",
+                  "on": [
+                    "saving_throw"
+                  ],
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 1,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Cloak of Protection"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Cloak of Protection\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nYou gain a +1 bonus to Armor Class and saving throws while you wear this cloak."
+          },
+          {
+            "id": "magic_item_ring_of_protection",
+            "name": "Ring of Protection",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "modify_ac",
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 1,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                },
+                {
+                  "kind": "modify_roll_numeric",
+                  "on": [
+                    "saving_throw"
+                  ],
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 1,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Ring of Protection"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Ring of Protection\n\n_Ring, Rare (Requires Attunement)_\n\nYou gain a +1 bonus to Armor Class and saving throws while wearing this ring."
+          },
+          {
+            "id": "magic_item_bracers_of_defense",
+            "name": "Bracers of Defense",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "all_of",
+                "predicates": [
+                  {
+                    "kind": "wearing_item"
+                  },
+                  {
+                    "kind": "unarmored"
+                  },
+                  {
+                    "kind": "not_wielding_shield"
+                  }
+                ]
+              },
+              "grants": [
+                {
+                  "kind": "modify_ac",
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 2,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Bracers of Defense"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Bracers of Defense\n\n_Wondrous Item, Rare (Requires Attunement)_\n\nWhile wearing these bracers, you gain a +2 bonus to Armor Class if you are wearing no armor and using no Shield."
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",

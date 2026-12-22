@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 235,
-    "covered": 219,
+    "total": 236,
+    "covered": 220,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 189,
+      "battle": 190,
       "character-creation": 20,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 219,
+      "covered": 220,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8701,6 +8701,48 @@
         ".references/srd-5.2.1/rules-glossary.md#Dead"
       ],
       "title": "Attunement: a Short Rest focused on one owned magic item attunes a character who meets its prerequisites, to three items at most and one copy of each; an unattuned item gives only its nonmagical benefits"
+    },
+    {
+      "id": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+      "kind": "projection-scalar",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-worn-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-worn-magic-items.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/worn-item-sdk.test.ts"
+        }
+      ],
+      "profiles": [
+        "magic-item.worn-armor-class-bonus",
+        "magic-item.worn-saving-throw-bonus"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+      ],
+      "reason": "The QNT owner models the bonuses as a property of the item that has an effect only while the item is worn, not merged with a Wild Shape form or on the ground, by a creature attuned to it if it requires Attunement; the Bracers' bonus also asks for no armor and no Shield. The character build admits the owned item's record, the Character Sheet adds the bonus to the Armor Class state under the item's own instance, and Battle keeps the items still worn when it reads Armor Class and lists each item's bonus on every saving throw.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/shared-algebras/src/worn-item-algebra.ts",
+        "packages/character-creation-runtime/src/character-build-worn-items.ts",
+        "packages/character-sheet-runtime/src/armor-class.ts",
+        "packages/battle-runtime/src/battle-reducer/worn-items.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Cloak of Protection",
+        ".references/srd-5.2.1/magic-items.md#Ring of Protection",
+        ".references/srd-5.2.1/magic-items.md#Bracers of Defense",
+        ".references/srd-5.2.1/equipment.md#Attunement",
+        ".references/srd-5.2.1/classes.md#Level 2: Wild Shape"
+      ],
+      "title": "Cloak of Protection, Ring of Protection and Bracers of Defense: a worn magic item adds to Armor Class and saving throws while it is worn and its wearer has the Attunement it asks for"
     }
   ],
   "battleHoleFrontier": [
@@ -12416,6 +12458,14 @@
     {
       "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
       "profileId": "magic-item.critical-hit-suppression-template"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.WORN_ITEM_BENEFITS"],
+      "profileId": "magic-item.worn-armor-class-bonus"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.WORN_ITEM_BENEFITS"],
+      "profileId": "magic-item.worn-saving-throw-bonus"
     }
   ],
   "qntOwnerRoles": [
@@ -17039,6 +17089,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/attunement-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns when a worn magic item's bonuses to Armor Class and saving throws are in effect: where the item is, its wearer's Attunement, and the wearer's armor and Shield, independently of battle or authored identity.",
+      "obligationIds": ["BATTLE.ITEM.WORN_ITEM_BENEFITS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover a cloak's bonuses with and without armor and a Shield, the bracers' bonus without either, an unattuned wearer, an item that asks for no Attunement, and an item merged with a form or on the ground.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -19909,6 +19971,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/wizard-spellcasting-gains.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -26497,6 +26569,27 @@
         "packages/shared-algebras/proofs/rule-core/attunement-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "pure-def",
+        "int",
+        "comparison",
+        "bool",
+        "boolean-connective",
+        "if-expression",
+        "variant"
+      ],
+      "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/worn-item-core.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26741,6 +26834,8 @@
     "magic-item.held-last-charge-destruction",
     "magic-item.owned-consumable-healing",
     "magic-item.weapon-bonus-template",
+    "magic-item.worn-armor-class-bonus",
+    "magic-item.worn-saving-throw-bonus",
     "spell.companion-lifecycle",
     "spell.creature-type-protection-and-charm",
     "spell.hit-point-restoration",

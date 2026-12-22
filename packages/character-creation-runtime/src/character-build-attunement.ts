@@ -339,6 +339,24 @@ export function equipmentIsAttunedToItem(
   );
 }
 
+/** Whether this item instance's Unit requires Attunement that its owner lacks. */
+export function itemInstanceLacksAttunement(input: {
+  readonly unit: UnitRecord;
+  readonly instanceId: Extract<
+    CharacterItemAttunement,
+    { readonly kind: "itemInstance" }
+  >["instanceId"];
+  readonly equipment: Pick<RetainedCharacterEquipment, "attunements">;
+}): boolean {
+  const { unit, instanceId, equipment } = input;
+  return (
+    unit.kind === "magic_item" &&
+    "requiresAttunement" in unit &&
+    unit.requiresAttunement &&
+    !equipmentIsAttunedToItem(equipment, { kind: "itemInstance", instanceId })
+  );
+}
+
 /**
  * Whether the item the loadout names in this slot is the attuned one. Two
  * copies of one weapon, one in each hand, share an item reference, and the
@@ -346,7 +364,7 @@ export function equipmentIsAttunedToItem(
  */
 export function loadoutItemIsAttuned(
   equipment: Pick<RetainedCharacterEquipment, "attunements" | "loadout">,
-  slot: Exclude<keyof CharacterBuildLoadout, "heldItem">,
+  slot: Exclude<keyof CharacterBuildLoadout, "heldItem" | "wornItems">,
 ): boolean {
   const { loadout } = equipment;
   const itemId = Match.value(slot).pipe(

@@ -1,4 +1,4 @@
-{"toolCount":140,"totalBytes":236419,"definitionCount":149,"responseBytes":236453}
+{"toolCount":140,"totalBytes":236557,"definitionCount":149,"responseBytes":236591}
 {"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
 {"name":"add_combatant","totalBytes":3419,"inputBytes":3036,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"a9294b7cbb80af0b12defdb385bbc3eaa6b6d781912b82b3b1962b501a4ebe98"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -124,7 +124,7 @@
 {"name":"roll_dice","totalBytes":1695,"inputBytes":812,"outputBytes":0,"descriptionBytes":621,"definitionCount":1,"sha256":"14f1b6c45570b43351a0e64bf5c2be645e62e841dbfe35920ac2e9d2be973eee"}
 {"name":"search","totalBytes":1950,"inputBytes":1457,"outputBytes":0,"descriptionBytes":238,"definitionCount":2,"sha256":"112fa89a586f112ca50ef405e232a70718777a3d05a88df975498ffff4b1f7d1"}
 {"name":"select_stat_block","totalBytes":850,"inputBytes":524,"outputBytes":0,"descriptionBytes":50,"definitionCount":0,"sha256":"0d7b2ce376fdb4cd6781a8ad309651884fdf59762309bbc79b689bef0a1a7c7a"}
-{"name":"set_equipment_loadout","totalBytes":1825,"inputBytes":1443,"outputBytes":0,"descriptionBytes":97,"definitionCount":2,"sha256":"2d5eec95e3673c93a6a6601f1fb4a52590d24acec5d8aed923cf2704477168a7"}
+{"name":"set_equipment_loadout","totalBytes":1963,"inputBytes":1581,"outputBytes":0,"descriptionBytes":97,"definitionCount":2,"sha256":"51841e4e0b762e5bdacab5dde5e4cffce9cc2f4eaac76cecddf5e9f2f64de2a5"}
 {"name":"shake_awake","totalBytes":2019,"inputBytes":1457,"outputBytes":0,"descriptionBytes":297,"definitionCount":2,"sha256":"b6ad34c558c159825bf87e47415d3b456f94278f6e5c648cd959b382eaf11b6e"}
 {"name":"share_companion_senses","totalBytes":1298,"inputBytes":651,"outputBytes":0,"descriptionBytes":360,"definitionCount":0,"sha256":"3786d3b37b063b54df0b29f0d0581acfac32ed1a5cd878fb1ca552d468ec712b"}
 {"name":"shove","totalBytes":2618,"inputBytes":2132,"outputBytes":0,"descriptionBytes":233,"definitionCount":4,"sha256":"cf2566e1ed5e0a26a7d1e2669f6c44dd2ac498826980307122aa00aefaffd005"}

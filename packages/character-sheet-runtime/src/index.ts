@@ -338,6 +338,7 @@ export {
   convertFontOfMagicSpellSlotToSorceryPoints,
 } from "./font-of-magic-exchanges.ts";
 
+export { characterSheetWithEquipment } from "./equipment-loadout.ts";
 export {
   characterSheetWithoutAttunementsIfDead,
   endCharacterSheetAttunement,

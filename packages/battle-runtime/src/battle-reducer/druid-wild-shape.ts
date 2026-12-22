@@ -69,6 +69,8 @@ import type {
   WildShapeFormLimbObjectHandlingWitness,
 } from "./wild-shape-equipment.ts";
 import { wildShapeEquipmentDispositionWearsKind } from "./wild-shape-equipment.ts";
+import { wornItemArmorClassBonusesInEffect } from "./worn-items.ts";
+import type { BattleObjectCustodyQuery } from "./object-custody-queries.ts";
 import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 import { SKILL_ABILITIES } from "../skill-abilities.ts";
 import { activeOngoingFeatureSizeSetting } from "./creature-state-queries.ts";
@@ -166,7 +168,7 @@ function shiftedCreatureSize(
 }
 
 export function combatantDruidWildShapeArmorClassState(
-  state: CombatantConditionsBattle,
+  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): ArmorClassState | null {
   const active = activeDruidWildShape(state, combatant);
@@ -193,11 +195,14 @@ export function combatantDruidWildShapeArmorClassState(
       formArmorClass: formArmorClassState,
       armorWorn,
     }),
-    bonuses: wildShapeEffectiveArmorClassBonuses({
-      characterArmorClass: combatant.armorClass,
-      armorWorn,
-      shieldWorn,
-    }),
+    bonuses: [
+      ...wildShapeEffectiveArmorClassBonuses({
+        characterArmorClass: combatant.armorClass,
+        armorWorn,
+        shieldWorn,
+      }),
+      ...wornItemArmorClassBonusesInEffect(state, combatant),
+    ],
     armorTraining: combatant.armorClass.armorTraining,
     leftHandUse: shieldWorn ? combatant.armorClass.leftHandUse : "free",
     rightHandUse: shieldWorn ? combatant.armorClass.rightHandUse : "free",

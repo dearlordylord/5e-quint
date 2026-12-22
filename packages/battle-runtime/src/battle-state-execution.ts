@@ -155,6 +155,7 @@ import type {
   ArmorClassBaseSource,
   ArmorClassState,
 } from "@dnd/shared-algebras/armor-class-algebra";
+import type { WornItemBonus } from "@dnd/shared-algebras/worn-item-algebra";
 import type {
   ConditionState,
   StrengthAndDexteritySaveFailingCondition,
@@ -7811,7 +7812,9 @@ export type BattleSavingThrowRollModeProjection = {
  * - a roll modifier effect that reaches the roll (Bless's d4, Bane's d4,
  *   Guidance's d4 on its skill, Pass without Trace's +10 on Stealth);
  * - the roller's Exhaustion, which reduces every D20 Test by 2 times its
- *   level.
+ *   level;
+ * - an Emanation aura the roller is in (Aura of Protection);
+ * - a magic item the roller wears (Ring of Protection).
  * The table rolls any dice and includes them in the total it supplies.
  */
 export type BattleD20RollModifierTerm =
@@ -7827,7 +7830,19 @@ export type BattleD20RollModifierTerm =
         readonly amount: ExhaustionD20TestPenalty;
       };
     }
-  | BattleD20RollModifierEmanationAuraTerm;
+  | BattleD20RollModifierEmanationAuraTerm
+  | BattleD20RollModifierWornItemTerm;
+
+/** A bonus from a magic item the roller wears, and the item's Unit. */
+export type BattleD20RollModifierWornItemTerm = {
+  readonly source: "wornItem";
+  readonly sourceUnitId: UnitId;
+  readonly delta: {
+    readonly kind: "fixedNumber";
+    readonly sign: "+";
+    readonly amount: WornItemBonus;
+  };
+};
 
 /**
  * The saving throw bonus an active Emanation aura gives a creature in it

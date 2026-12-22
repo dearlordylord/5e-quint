@@ -18,6 +18,8 @@ function d20RollModifierTermText(term: D20RollModifierTerm): string {
       exhaustion: ({ delta }) =>
         `${d20RollModifierDeltaText(delta)} (Exhaustion)`,
       emanationAura: ({ delta }) => `${d20RollModifierDeltaText(delta)} (aura)`,
+      wornItem: ({ delta }) =>
+        `${d20RollModifierDeltaText(delta)} (worn magic item)`,
     }),
   );
 }
@@ -25,7 +27,7 @@ function d20RollModifierTermText(term: D20RollModifierTerm): string {
 /**
  * The table's instructions for the roll modifier terms that reach a hole:
  * Bless, Bane, Guidance and the like, which the table rolls and adds, the
- * roller's Exhaustion, and an aura's bonus.
+ * roller's Exhaustion, and the bonus of an aura or a worn magic item.
  */
 export function d20RollModifierInstructions(
   hole: BattleHole,
@@ -52,7 +54,7 @@ export function d20RollModifierInstructions(
     ...(saveTerms.length === 0
       ? []
       : [
-          "Each rollModifier entry in targetBonuses is a roll modifier term on that target, from an effect, its Exhaustion or an aura: roll its dice and add or subtract it, with any fixed amount, before deciding succeeded.",
+          "Each rollModifier entry in targetBonuses is a roll modifier term on that target, from an effect, its Exhaustion, an aura or a worn magic item: roll its dice and add or subtract it, with any fixed amount, before deciding succeeded.",
         ]),
   ];
 }

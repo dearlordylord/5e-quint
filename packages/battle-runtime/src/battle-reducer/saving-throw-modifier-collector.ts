@@ -51,6 +51,7 @@ import { mechanicalD20TestRollMode } from "../d20-test-circumstance.ts";
 import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
 import { emanationAuraSavingThrowTerms } from "./emanation-aura.ts";
 import { emanationAuraGrantsSavingThrowAdvantage } from "./emanation-aura-membership.ts";
+import { wornItemSavingThrowTerms } from "./worn-items.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 
 /** Where a saving throw's Advantage or Disadvantage comes from. */
@@ -78,6 +79,7 @@ export const SAVING_THROW_BONUS_SOURCES = [
   "turnConstraint",
   "cover",
   "emanationAura",
+  "wornItem",
 ] as const;
 export type SavingThrowBonusSource =
   (typeof SAVING_THROW_BONUS_SOURCES)[number];
@@ -448,6 +450,19 @@ function emanationAuraContributions(
   }));
 }
 
+// The bonus of a magic item the target wears (Ring of Protection), which
+// reaches every saving throw.
+function wornItemContributions(
+  state: BattleState,
+  target: BattleCreatureState,
+): readonly SavingThrowContribution[] {
+  return wornItemSavingThrowTerms(state, target).map((term) => ({
+    role: "bonus",
+    source: "wornItem",
+    bonus: { kind: "rollModifier", targetId: target.combatantId, ...term },
+  }));
+}
+
 // The Advantage an active spell aura the target benefits from gives every
 // saving throw it makes (Holy Aura).
 function emanationAuraRollModeContributions(
@@ -478,6 +493,7 @@ export function savingThrowContributions(
     ...spellSaveRuleContributions(state, target, context.spellSaveRollModeRule),
     ...turnConstraintBonusContributions(state, target, context.ability),
     ...emanationAuraContributions(state, target),
+    ...wornItemContributions(state, target),
     ...emanationAuraRollModeContributions(state, target),
   ];
 }

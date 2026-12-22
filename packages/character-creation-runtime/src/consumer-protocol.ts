@@ -208,6 +208,11 @@ export {
 } from "./character-build-attunement.ts";
 
 export {
+  characterBuildWornItemIssueMessage,
+  characterBuildWornItems,
+} from "./character-build-worn-items.ts";
+
+export {
   ownedItemChargePoolDefinition,
   ownedItemChargePoolInHand,
   ownedConsumableHealingDefinition,

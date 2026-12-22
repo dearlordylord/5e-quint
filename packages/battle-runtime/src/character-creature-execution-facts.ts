@@ -2,6 +2,7 @@ import type {
   AbilityScore,
   HeldOwnedItem,
   MovementFeet,
+  ReadonlyNonEmptyArray,
   WeaponGrip,
 } from "@dnd/shared/types";
 import type { UnitId } from "@dnd/shared/game-facts";
@@ -9,6 +10,7 @@ import type {
   ArmorMagic,
   ArmorClassMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
+import type { WornItem } from "@dnd/shared-algebras/worn-item-algebra";
 import type {
   Ability,
   SixAbilityScores,
@@ -57,6 +59,11 @@ export type CharacterBattleLoadoutRef = {
     readonly itemId: BattleObjectId;
     readonly unitId: UnitId;
   };
+  /**
+   * The magic items the character wears. Their Armor Class bonuses are in the
+   * wearer's Armor Class state; `wornItemsInEffect` says which items count.
+   */
+  readonly wornItems?: ReadonlyNonEmptyArray<WornItem>;
 };
 
 export type CharacterBattleWeaponMasterySelection = {

@@ -6,7 +6,7 @@
 -- Reference encoding for set_ability_score with floor semantics. The
 -- "no effect if already ≥ 19" clause is exactly the `floor` mode:
 -- raises the score to 19 but never lowers it. Paired with attunement
--- slot consumption (as with cloak_of_protection).
+-- slot consumption (as with magic_item_cloak_of_protection).
 
 let amulet =
       { kind = "magic_item"

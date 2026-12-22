@@ -51,6 +51,8 @@ import {
   characterBuildCastsSpells,
   characterBuildEquipmentLoadoutIssueMessage,
   characterBuildHeldItemLoadoutIssue,
+  characterBuildWornItemIssueMessage,
+  characterBuildWornItems,
   characterBuildProficiencies,
   characterCreationIssueMessage,
   characterBuildFeatureUnitIds,
@@ -897,16 +899,9 @@ export function characterBattleLoadoutFromBuild(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterBattleLoadoutRef, BattleCreatureInitLeafIssue> {
-  const { build } = input;
-  const heldItemIssue = characterBuildHeldItemLoadoutIssue(build.equipment);
-  if (heldItemIssue !== undefined) {
-    return battleCreatureInitIssue(
-      characterBuildEquipmentLoadoutIssueMessage(heldItemIssue),
-    );
-  }
-  const { loadout } = build.equipment;
-  const { heldItem } = loadout;
-  const heldItemLoadout = heldItem === undefined ? {} : { heldItem };
+  const { loadout } = input.build.equipment;
+  const ownedItems = ownedItemLoadoutFromBuild(input);
+  if (Result.isFailure(ownedItems)) return Result.fail(ownedItems.failure);
   const armorUnitId = characterBuildEquipmentItemUnitId(loadout.armor);
   const shieldUnitId = characterBuildEquipmentItemUnitId(loadout.shield);
   const weaponUnitId = characterBuildEquipmentItemUnitId(
@@ -920,7 +915,7 @@ export function characterBattleLoadoutFromBuild(input: {
     onFailure: ({ message }) => battleCreatureInitIssue(message),
     onSuccess: ({ armor: armorFacts, shield: shieldFacts }) =>
       Result.succeed({
-        ...heldItemLoadout,
+        ...ownedItems.success,
         ...(loadout.armor == null || armorUnitId == null
           ? {}
           : {
@@ -957,6 +952,38 @@ export function characterBattleLoadoutFromBuild(input: {
               },
             }),
       }),
+  });
+}
+
+/** The held item and the worn magic items, which are owned item instances. */
+function ownedItemLoadoutFromBuild(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  Pick<CharacterBattleLoadoutRef, "heldItem" | "wornItems">,
+  BattleCreatureInitLeafIssue
+> {
+  const { equipment } = input.build;
+  const heldItemIssue = characterBuildHeldItemLoadoutIssue(equipment);
+  if (heldItemIssue !== undefined)
+    return battleCreatureInitIssue(
+      characterBuildEquipmentLoadoutIssueMessage(heldItemIssue),
+    );
+  const wornItems = characterBuildWornItems({
+    equipment,
+    unitLibrary: input.unitLibrary,
+  });
+  if (Result.isFailure(wornItems))
+    return battleCreatureInitIssue(
+      characterBuildWornItemIssueMessage(wornItems.failure[0]),
+    );
+  const { heldItem } = equipment.loadout;
+  const [firstWorn, ...otherWorn] = wornItems.success;
+  return Result.succeed({
+    ...(heldItem === undefined ? {} : { heldItem }),
+    ...(firstWorn === undefined
+      ? {}
+      : { wornItems: [firstWorn, ...otherWorn] }),
   });
 }
 

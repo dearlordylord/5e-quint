@@ -330,23 +330,26 @@ function selectedGearObjectIds({
   );
 }
 
-function heldItemIdentityIssues(
+function ownedItemIdentityIssues(
   init: CharacterBattleCreatureInit,
   scopeRef: BattleCharacterExecutionScopeRef,
 ): BattleStateInitLeafIssue[] {
-  const item = init.selectedLoadout.heldItem;
-  if (item === undefined) return [];
-  const objectId = heldItemBattleObjectId(scopeRef, item.instanceId);
+  const { heldItem, wornItems = [] } = init.selectedLoadout;
+  const itemIds = [
+    ...(heldItem === undefined ? [] : [heldItem]),
+    ...wornItems,
+  ].map(({ instanceId }) => heldItemBattleObjectId(scopeRef, instanceId));
   const otherIds = [
     ...selectedGearObjectIds(init.selectedLoadout),
     ...(init.otherOwnedWeapons ?? []).map(({ itemId }) => itemId),
   ];
-  return otherIds.includes(objectId)
+  return new Set(itemIds).size < itemIds.length ||
+    itemIds.some((objectId) => otherIds.includes(objectId))
     ? [
         {
           tag: "battleStateInitIssue",
           message:
-            "A held item instance must have a distinct Battle object identity.",
+            "Each held or worn item instance must have a distinct Battle object identity.",
         },
       ]
     : [];
@@ -660,7 +663,7 @@ export function battleCreatureStateAdmissionFromInit(
     );
     const initInvariantIssues = [
       ...characterBattleInitInvariantIssues(input.combatantId, creatureInit),
-      ...heldItemIdentityIssues(
+      ...ownedItemIdentityIssues(
         creatureInit,
         battleCharacterExecutionScopeRef(
           battleId,

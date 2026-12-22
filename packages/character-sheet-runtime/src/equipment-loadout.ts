@@ -30,6 +30,8 @@ export type CharacterSheetEquipmentLoadoutPatch = {
   readonly offHandWeapon?: {
     readonly itemId: CharacterEquipmentItemId<"off">;
   } | null;
+  /** Every item the character now wears, not only the ones it puts on. */
+  readonly wornItems?: NonNullable<CharacterBuildLoadout["wornItems"]> | null;
 };
 
 export type CharacterSheetEquipmentLoadoutIssue =
@@ -112,6 +114,11 @@ function mergeEquipmentLoadout(
       patch.offHandWeapon,
       Object.prototype.hasOwnProperty.call(patch, "offHandWeapon"),
     ),
+    wornItems: mergeEquipmentLoadoutField(
+      current.wornItems,
+      patch.wornItems,
+      Object.prototype.hasOwnProperty.call(patch, "wornItems"),
+    ),
   };
   return {
     ...(next.heldItem === undefined ? {} : { heldItem: next.heldItem }),
@@ -121,6 +128,7 @@ function mergeEquipmentLoadout(
     ...(next.offHandWeapon === undefined
       ? {}
       : { offHandWeapon: next.offHandWeapon }),
+    ...(next.wornItems === undefined ? {} : { wornItems: next.wornItems }),
   };
 }
 

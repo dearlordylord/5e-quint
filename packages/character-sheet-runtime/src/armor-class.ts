@@ -1,11 +1,15 @@
 // KERNEL-COVERAGE: runtime-owner SHEET.ARMOR_CLASS.BASE_FORMULA_CHOICE
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.armor-class-base-formula
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
 import {
   characterBuildArmorTraining,
   characterBuildFeatureUnitIds,
+  characterBuildWornItemIssueMessage,
+  characterBuildWornItems,
   characterCreationIssueMessage,
   characterEquipmentItemSourceFromId,
   loadoutItemIsAttuned,
@@ -31,6 +35,7 @@ import type {
   ArmorClassMagic,
   UnattunedTemplateMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
+import { wornItemArmorClassBonuses } from "@dnd/shared-algebras/worn-item-algebra";
 import { abilityScoreToMod } from "@dnd/shared-algebras/ability-score-algebra";
 import type {
   ClassFeatureComponentMechanics,
@@ -104,6 +109,15 @@ export function characterSheetArmorClassState(
   }
   const { armor, shield } = equipment.success;
 
+  const wornItems = characterBuildWornItems({
+    equipment: build.equipment,
+    unitLibrary,
+  });
+  if (Result.isFailure(wornItems))
+    return characterSheetIssue(
+      wornItems.failure.map(characterBuildWornItemIssueMessage).join(" "),
+    );
+
   const base = selectedArmorClassBase(input, armor?.facts, shield?.facts);
   /* v8 ignore next -- @preserve -- Base selection rejection is malformed stored choice or build/catalog input. */
   if (Result.isFailure(base)) return Result.fail(base.failure);
@@ -115,6 +129,7 @@ export function characterSheetArmorClassState(
     bonuses: [
       ...selectedArmorMagicBonuses(armor),
       ...selectedShieldBonuses(shield),
+      ...wornItems.success.flatMap(wornItemArmorClassBonuses),
     ],
     armorTraining: new Set(armorTraining.success),
     ...loadoutHandUses({
