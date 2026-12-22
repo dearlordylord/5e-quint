@@ -29,7 +29,8 @@ const QUESTION_LIMIT = 24;
 
 /**
  * Casts a spell through battle transactions, one answer at a time, and decides
- * each Reaction window on the way. `reopen` can save and restore the battle
+ * each Reaction window on the way. A spell cast in a window asks `answer` too.
+ * `reopen` can save and restore the battle
  * before each answer.
  */
 export function castThroughReactions({
@@ -81,7 +82,7 @@ export function castThroughReactions({
           }
         : {
             kind: "ordinarySubject",
-            subject,
+            subject: frontier.replaySubject,
             fills: [answer(frontier.holes[0])],
           };
     latest = settleBattleRuntimeTransaction({ ...pending, operation });

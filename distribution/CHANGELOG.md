@@ -32,6 +32,14 @@
   answer to Magic Missile because of its target allocation. The resumed cast now
   counts a resubmitted answer of any kind once.
 
+- A spell isn't paid for twice after a Reaction to its casting. Spiritual Weapon
+  was refused at its damage roll ("Bonus Action spell is no longer available"),
+  or at the duplicates' roll of Mirror Image, because the resumed cast had
+  already spent the Bonus Action and the spell slot. Ice Knife's hit dealt its
+  damage twice, and Scorching Ray's rays after the first were refused when Help
+  gave the first Advantage. A spell's question now leaves the battle as the
+  window left it until the cast finishes.
+
 - Chromatic Orb deals each hit's damage once when a Reaction interrupts it. When
   the creature it leaps to could react to the hit, the first target took its
   damage a second time. Each leap's hit now opens its own Reactions, on a battle
