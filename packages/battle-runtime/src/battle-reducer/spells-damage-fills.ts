@@ -1506,6 +1506,7 @@ function spellSavingThrowAreaInput(
                 areaObjectIgnition: () => ({
                   kind: "pointOriginSphereSaveDamageArea" as const,
                 }),
+                areaDifficultTerrain: areaMembership,
                 areaObjectDamage: () => ({
                   kind: "pointOriginSphereObjectDamageArea" as const,
                 }),

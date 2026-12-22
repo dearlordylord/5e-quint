@@ -7869,13 +7869,19 @@ export type BattleSavingThrowBonusProjection =
       readonly targetId: CombatantId;
     } & CoverBenefit);
 /**
- * A target that fails this saving throw without rolling, and the conditions
- * that make it fail. Its outcome is a failure without a roll.
+ * A target that fails this saving throw without rolling, and why: the
+ * conditions that make it fail, or else the creature type the spell says
+ * fails (Blight's Plants). Its outcome is a failure without a roll.
  */
-export type BattleSavingThrowAutomaticFailureProjection = {
-  readonly targetId: CombatantId;
-  readonly conditions: ReadonlyNonEmptyArray<StrengthAndDexteritySaveFailingCondition>;
-};
+export type BattleSavingThrowAutomaticFailureProjection =
+  | {
+      readonly targetId: CombatantId;
+      readonly conditions: ReadonlyNonEmptyArray<StrengthAndDexteritySaveFailingCondition>;
+    }
+  | {
+      readonly targetId: CombatantId;
+      readonly creatureType: CreatureType;
+    };
 export type BattleSpellAreaInputRequest = {
   readonly kind:
     | "areaMembership"

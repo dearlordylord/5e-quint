@@ -2144,6 +2144,9 @@ type SaveGateTargetAutoSuccessPredicate = Schema.Schema.Type<
 type AnySaveGateTargetAutoSuccessPredicate = Schema.Schema.Type<
   typeof AnySaveGateTargetAutoSuccessPredicateSchema
 >;
+type SaveGateTargetAutoFailurePredicate = Schema.Schema.Type<
+  typeof SaveGateTargetAutoFailurePredicateSchema
+>;
 type CourierTaskEffect = Schema.Schema.Type<typeof CourierTaskEffectSchema>;
 
 type ActivationPhase =
@@ -2165,6 +2168,7 @@ type ActivationPhase =
       readonly repeatSaves?: ReadonlyNonEmptyArray<RepeatSaveSpec>;
       readonly autoSuccessIfCasterSlotGte?: "triggering_spell_level";
       readonly autoSuccessIfTarget?: never;
+      readonly autoFailIfTarget?: SaveGateTargetAutoFailurePredicate;
       readonly saveAppliesIf?: "unwilling_target" | "unwilling_creature_target";
       readonly saveCoverBenefit?: SaveCoverBenefitDenial;
       readonly usageLimit?: UsageLimit;
@@ -3109,6 +3113,12 @@ const SaveGateTargetPredicateLeafSchema = Schema.Union([
 const AnySaveGateTargetAutoSuccessPredicateSchema = Schema.Struct({
   kind: Schema.Literal("any"),
   predicates: nonEmpty(SaveGateTargetPredicateLeafSchema),
+});
+
+/** A target that fails the save without rolling: "A Plant creature automatically fails the save" (Blight). */
+export const SaveGateTargetAutoFailurePredicateSchema = Schema.Struct({
+  kind: Schema.Literal("creature_type"),
+  creatureType: CreatureTypeSchema,
 });
 
 export const SaveGateTargetAutoSuccessPredicateSchema = Schema.Union([
@@ -4994,6 +5004,9 @@ export const ActivationPhaseSchema: Schema.Codec<
           Schema.Literal("triggering_spell_level"),
         ),
         autoSuccessIfTarget: optionalExact(ForbiddenValueSchema),
+        autoFailIfTarget: optionalExact(
+          SaveGateTargetAutoFailurePredicateSchema,
+        ),
         saveAppliesIf: optionalExact(
           Schema.Literals(["unwilling_target", "unwilling_creature_target"]),
         ),

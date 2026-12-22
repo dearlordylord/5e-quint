@@ -16,8 +16,8 @@
       "spell-level-4": 81
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 16,
-      "catalog-only/dead-for-now": 52,
+      "catalog-installed-owner-evidence-present": 19,
+      "catalog-only/dead-for-now": 49,
       "missing-authored-runtime-closed": 8
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -31,14 +31,14 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 540,
-      "accepted-no-battle-effect": 358,
+      "accepted": 549,
+      "accepted-no-battle-effect": 349,
       "owner-evidence-required": 2,
       "partial-battle-runtime": 3
     },
     "rowsByCatalogAdmission": {
-      "installed": 819,
-      "not-installed": 84
+      "installed": 823,
+      "not-installed": 80
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 172,
@@ -52,9 +52,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 544,
+      "catalog-installed-owner-evidence-present": 553,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 262,
+      "catalog-only/dead-for-now": 253,
       "missing-authored-runtime-closed": 11,
       "non-runtime": 84
     },
@@ -88,9 +88,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 64,
+      "profile-subset-supported": 73,
       "supported-profile": 351,
-      "unsupported-profile": 477
+      "unsupported-profile": 468
     }
   },
   "rows": [
@@ -41728,22 +41728,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-gated single-target damage owner plus plant object/environment owner",
-          "reason": "A future owner must admit creature targeting, Constitution Saving Throw damage with half damage on success, slot-scaled d8 damage, and Plant creature auto-failure through typed creature-kind facts. The noncreature plant wither branch belongs to an object/environment owner for trees, shrubs, and other nonmagical plants rather than a battle creature damage shortcut.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table object and environment owner",
+          "reason": "Plants that aren't creatures are table objects the battle doesn't hold; the Surface record doesn't author the wither as a battle mechanic.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "blight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -42384,22 +42384,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future area save-damage plus temporary terrain Spell Effect owner",
-          "reason": "A future owner must admit Cylinder affected creatures, Dexterity Saving Throws, mixed damage entries with half damage on success, slot-scaled Bludgeoning dice, and a short-lived Difficult Terrain area. Table/spatial ownership must supply Cylinder placement, area membership, ground affected, terrain movement costs, and cleanup at the caster next-turn boundary without duplicating map geometry.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table/spatial terrain owner",
+          "reason": "The runtime consumes the table's Cylinder placement and affected-creature reports; it doesn't measure the Cylinder or check Total Cover.; The invocation names the area as Difficult Terrain until the end of the caster's next turn; the table keeps the terrain and reports moves across it as tableTerrain path segments, so battle holds no area state for it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "ice_storm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -42769,22 +42769,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-gated single-target damage owner plus plant object/environment owner",
-          "reason": "A future owner must admit creature targeting, Constitution Saving Throw damage with half damage on success, slot-scaled d8 damage, and Plant creature auto-failure through typed creature-kind facts. The noncreature plant wither branch belongs to an object/environment owner for trees, shrubs, and other nonmagical plants rather than a battle creature damage shortcut.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table object and environment owner",
+          "reason": "Plants that aren't creatures are table objects the battle doesn't hold; the Surface record doesn't author the wither as a battle mechanic.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "blight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -43154,22 +43154,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future area save-damage plus temporary terrain Spell Effect owner",
-          "reason": "A future owner must admit Cylinder affected creatures, Dexterity Saving Throws, mixed damage entries with half damage on success, slot-scaled Bludgeoning dice, and a short-lived Difficult Terrain area. Table/spatial ownership must supply Cylinder placement, area membership, ground affected, terrain movement costs, and cleanup at the caster next-turn boundary without duplicating map geometry.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table/spatial terrain owner",
+          "reason": "The runtime consumes the table's Cylinder placement and affected-creature reports; it doesn't measure the Cylinder or check Total Cover.; The invocation names the area as Difficult Terrain until the end of the caster's next turn; the table keeps the terrain and reports moves across it as tableTerrain path segments, so battle holds no area state for it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "ice_storm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -43319,22 +43319,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future area save-damage plus delayed target damage Spell Effect owner",
-          "reason": "A future owner must admit Sphere affected creatures, Dexterity saves, initial Acid damage with half damage on success, failed-save-only delayed Acid damage at each target next-turn end, slot scaling, and cleanup. Table/spatial ownership must provide area membership while target-turn timing and delayed damage use existing active-effect and damage owners.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's Sphere placement and affected-creature reports; it doesn't measure the Sphere or check Total Cover.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "vitriolic_sphere"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -43484,22 +43484,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-gated single-target damage owner plus plant object/environment owner",
-          "reason": "A future owner must admit creature targeting, Constitution Saving Throw damage with half damage on success, slot-scaled d8 damage, and Plant creature auto-failure through typed creature-kind facts. The noncreature plant wither branch belongs to an object/environment owner for trees, shrubs, and other nonmagical plants rather than a battle creature damage shortcut.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table object and environment owner",
+          "reason": "Plants that aren't creatures are table objects the battle doesn't hold; the Surface record doesn't author the wither as a battle mechanic.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "blight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -43865,22 +43865,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-gated single-target damage owner plus plant object/environment owner",
-          "reason": "A future owner must admit creature targeting, Constitution Saving Throw damage with half damage on success, slot-scaled d8 damage, and Plant creature auto-failure through typed creature-kind facts. The noncreature plant wither branch belongs to an object/environment owner for trees, shrubs, and other nonmagical plants rather than a battle creature damage shortcut.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table object and environment owner",
+          "reason": "Plants that aren't creatures are table objects the battle doesn't hold; the Surface record doesn't author the wither as a battle mechanic.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "blight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -44521,22 +44521,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future area save-damage plus temporary terrain Spell Effect owner",
-          "reason": "A future owner must admit Cylinder affected creatures, Dexterity Saving Throws, mixed damage entries with half damage on success, slot-scaled Bludgeoning dice, and a short-lived Difficult Terrain area. Table/spatial ownership must supply Cylinder placement, area membership, ground affected, terrain movement costs, and cleanup at the caster next-turn boundary without duplicating map geometry.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table/spatial terrain owner",
+          "reason": "The runtime consumes the table's Cylinder placement and affected-creature reports; it doesn't measure the Cylinder or check Total Cover.; The invocation names the area as Difficult Terrain until the end of the caster's next turn; the table keeps the terrain and reports moves across it as tableTerrain path segments, so battle holds no area state for it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "ice_storm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -45010,22 +45010,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future area save-damage plus delayed target damage Spell Effect owner",
-          "reason": "A future owner must admit Sphere affected creatures, Dexterity saves, initial Acid damage with half damage on success, failed-save-only delayed Acid damage at each target next-turn end, slot scaling, and cleanup. Table/spatial ownership must provide area membership while target-turn timing and delayed damage use existing active-effect and damage owners.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's Sphere placement and affected-creature reports; it doesn't measure the Sphere or check Total Cover.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "vitriolic_sphere"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -48269,22 +48269,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-gated single-target damage owner plus plant object/environment owner",
-          "reason": "A future owner must admit creature targeting, Constitution Saving Throw damage with half damage on success, slot-scaled d8 damage, and Plant creature auto-failure through typed creature-kind facts. The noncreature plant wither branch belongs to an object/environment owner for trees, shrubs, and other nonmagical plants rather than a battle creature damage shortcut.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table object and environment owner",
+          "reason": "Plants that aren't creatures are table objects the battle doesn't hold; the Surface record doesn't author the wither as a battle mechanic.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "blight"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -49443,22 +49443,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future area save-damage plus temporary terrain Spell Effect owner",
-          "reason": "A future owner must admit Cylinder affected creatures, Dexterity Saving Throws, mixed damage entries with half damage on success, slot-scaled Bludgeoning dice, and a short-lived Difficult Terrain area. Table/spatial ownership must supply Cylinder placement, area membership, ground affected, terrain movement costs, and cleanup at the caster next-turn boundary without duplicating map geometry.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table/spatial terrain owner",
+          "reason": "The runtime consumes the table's Cylinder placement and affected-creature reports; it doesn't measure the Cylinder or check Total Cover.; The invocation names the area as Difficult Terrain until the end of the caster's next turn; the table keeps the terrain and reports moves across it as tableTerrain path segments, so battle holds no area state for it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "ice_storm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -49989,22 +49989,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future area save-damage plus delayed target damage Spell Effect owner",
-          "reason": "A future owner must admit Sphere affected creatures, Dexterity saves, initial Acid damage with half damage on success, failed-save-only delayed Acid damage at each target next-turn end, slot scaling, and cleanup. Table/spatial ownership must provide area membership while target-turn timing and delayed damage use existing active-effect and damage owners.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's Sphere placement and affected-creature reports; it doesn't measure the Sphere or check Total Cover.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "vitriolic_sphere"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

@@ -588,6 +588,9 @@ says “A chosen creature automatically succeeds on its saving throw against the
 Stunned and Unconscious say “You automatically fail Strength and Dexterity saving throws.”
 The SRD does not order these automatic outcomes; the chosen reading treats
 this spell-specific protection as the exception.
+[Blight](.references/srd-5.2.1/spells.md#blight) says “A Plant creature automatically
+fails the save.” Careful Spell's success wins over that failure too: Careful Spell
+is the casting's own exception to what the spell does, as it is to its damage.
 
 [Automatic-success precedence](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts) ·
 [Protected/unprotected Unconscious-target witness](packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts).
@@ -1277,6 +1280,7 @@ either route.
 [Off-hand attacks](packages/battle-runtime/src/battle-reducer/attack-offhand.ts) ·
 [Nick lookup](packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core.qnt).
+
 ## A106: Sight is one decision; the table gives the geometry it turns on
 
 **Assumption:** Whether a creature sees another is one shared decision. It reads

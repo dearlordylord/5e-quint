@@ -167,6 +167,10 @@ export const SpellPostSaveAreaEffectSchema = Schema.Union([
     kind: Schema.Literal("areaObjectIgnition"),
   }),
   Schema.Struct({
+    kind: Schema.Literal("areaDifficultTerrain"),
+    until: Schema.Literal("endOfCasterNextTurn"),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("areaObjectDamage"),
   }),
   Schema.Struct({
@@ -192,7 +196,7 @@ export const SpellSavingThrowRollModeRuleSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("creatureType"),
     creatureType: Schema.Literals(CREATURE_TYPES),
-    mode: Schema.Literal("disadvantage"),
+    mode: Schema.Literals(["disadvantage", "automaticFailure"]),
   }),
 ]);
 
@@ -217,6 +221,13 @@ export const SpellFailedSavePostDamageRiderSchema = Schema.Union([
     route: Schema.Literal("safest"),
     distance: Schema.Literal("asFarAsPossible"),
     cost: Schema.Literal("targetReactionIfAvailable"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("targetTurnEndDamage"),
+    damage: Schema.Struct({
+      expr: DiceExprSchema,
+      damageType: DamageTypeSchema,
+    }),
   }),
 ]);
 

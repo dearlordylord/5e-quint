@@ -59,6 +59,7 @@ import {
 import { RETAINED_COMPANION_PROTOCOL_TAGS } from "@dnd/shared-algebras/companion-protocol-algebra";
 import {
   AmmunitionKindSchema,
+  CREATURE_TYPES,
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
   STANDARD_ACTION_KINDS,
@@ -1636,12 +1637,18 @@ const BattleSavingThrowBonusProjectionSchema = Schema.Union([
   }),
 ]);
 
-const BattleSavingThrowAutomaticFailureProjectionSchema = Schema.Struct({
-  targetId: CombatantId,
-  conditions: Schema.NonEmptyArray(
-    Schema.Literals(STRENGTH_AND_DEXTERITY_SAVE_FAILING_CONDITIONS),
-  ),
-});
+const BattleSavingThrowAutomaticFailureProjectionSchema = Schema.Union([
+  Schema.Struct({
+    targetId: CombatantId,
+    conditions: Schema.NonEmptyArray(
+      Schema.Literals(STRENGTH_AND_DEXTERITY_SAVE_FAILING_CONDITIONS),
+    ),
+  }),
+  Schema.Struct({
+    targetId: CombatantId,
+    creatureType: Schema.Literals(CREATURE_TYPES),
+  }),
+]);
 
 function battleSavingThrowChoiceSchema<const SaveAbility extends "str" | "dex">(
   ability: SaveAbility,
