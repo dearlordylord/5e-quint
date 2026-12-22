@@ -1,6 +1,6 @@
 import { statBlockId } from "@dnd/shared/game-facts";
 import { movementFeet, resourceCount } from "@dnd/shared/types";
-import type { Condition } from "@dnd/shared/types";
+import type { Condition, MovementFeet } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { Result, Schema } from "effect";
@@ -194,6 +194,8 @@ export const rolledAttack = (input: {
   readonly facts?: readonly TargetFact[];
   readonly notation?: StatBlockDamageComponentNotation;
   readonly roll?: TestAttackRoll;
+  /** How far apart the table says the two are, 5 feet when omitted. */
+  readonly distanceFeet?: MovementFeet;
 }) => {
   const { state } = input;
   const subject = attackSubject(
@@ -210,6 +212,7 @@ export const rolledAttack = (input: {
     input.targetId ?? fighterId,
     undefined,
     input.facts ?? [],
+    input.distanceFeet,
   );
   const roll = attackRollFill(
     requireHole(

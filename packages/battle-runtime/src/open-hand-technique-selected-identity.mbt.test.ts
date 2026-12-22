@@ -10,7 +10,7 @@ import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import { battleTablePositionId } from "./index.ts";
 import type { BattleResolutionResult } from "./index.ts";
-import type { BattlePushOutcome } from "./battle-state-execution.ts";
+import type { BattlePushAwayOutcome } from "./battle-state-execution.ts";
 import {
   attackRollFill,
   battleId,
@@ -195,7 +195,7 @@ function projectSaveChoice(
   choice: "pushAwayOnFailedSave" | "applyConditionOnFailedSave",
   succeeded: boolean,
   lastResult: string,
-  push?: BattlePushOutcome,
+  push?: BattlePushAwayOutcome,
 ): OpenHandTechniqueProjection {
   const window = openHandTechniqueHitWindow();
   const save = requireHole(
@@ -449,7 +449,7 @@ function openHandSubject(
 function openHandSavingThrowFill(
   hole: BattleHole,
   succeeded: boolean,
-  push?: BattlePushOutcome,
+  push?: BattlePushAwayOutcome,
 ): Extract<BattleFill, { readonly kind: "savingThrowOutcome" }> {
   const fill = savingThrowOutcomeFill(hole, [
     { targetId: goblinId, succeeded, withoutRoll: true as const },
@@ -459,7 +459,7 @@ function openHandSavingThrowFill(
     : { ...fill, value: { ...fill.value, openHandTechniquePush: push } };
 }
 
-function openHandPush(distanceFeet = 15): BattlePushOutcome {
+function openHandPush(distanceFeet = 15): BattlePushAwayOutcome {
   return {
     targetId: goblinId,
     disposition: {

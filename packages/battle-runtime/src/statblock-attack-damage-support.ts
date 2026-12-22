@@ -38,8 +38,8 @@ import {
   supportedStatBlockAttackStraightMovementRiderEffects,
 } from "./statblock-attack-straight-movement-support.ts";
 import {
-  statBlockAttackHitEffectIsForcedMovementRider,
-  supportedStatBlockAttackForcedMovementRiders,
+  statBlockAttackHitEffectIsMovementOrNextAttackRider,
+  supportedStatBlockAttackMovementAndNextAttackRiders,
 } from "./statblock-attack-forced-movement-support.ts";
 import {
   statBlockAttackHitEffectIsTimedCondition,
@@ -202,7 +202,7 @@ export function statBlockAttackHitEffectIsRider(
     statBlockAttackHitEffectIsStraightMovementRider(effect) ||
     statBlockAttackHitEffectIsGrapple(effect) ||
     statBlockAttackHitEffectIsTimedCondition(effect) ||
-    statBlockAttackHitEffectIsForcedMovementRider(effect)
+    statBlockAttackHitEffectIsMovementOrNextAttackRider(effect)
   );
 }
 
@@ -356,7 +356,7 @@ export function selectedStatBlockAttackRollOptions(
     supportedStatBlockAttackTimedConditionRiders(attack),
   );
   const forcedMovementRiders =
-    supportedStatBlockAttackForcedMovementRiders(attack);
+    supportedStatBlockAttackMovementAndNextAttackRiders(attack);
   return selectedStatBlockAttackDamageOptions(damage).flatMap(
     (selectedDamage): readonly SelectedStatBlockAttackRollMechanics[] => {
       const onHit = {

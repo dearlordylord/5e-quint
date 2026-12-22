@@ -4,7 +4,7 @@ import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import { describe, expect, test } from "vitest";
 
 import { statBlockAttackMechanicsSupport } from "./statblock-attack-execution-mechanics.ts";
-import { supportedStatBlockAttackForcedMovementRiders } from "./statblock-attack-forced-movement-support.ts";
+import { supportedStatBlockAttackMovementAndNextAttackRiders } from "./statblock-attack-forced-movement-support.ts";
 
 type HitEffect = CreatureAttackRollMechanics["onHit"][number];
 
@@ -103,7 +103,7 @@ describe("Stat Block push, pull and next-attack-roll support", () => {
       kind: "supported",
     });
     expect(
-      supportedStatBlockAttackForcedMovementRiders(attackWith(onHit)),
+      supportedStatBlockAttackMovementAndNextAttackRiders(attackWith(onHit)),
     ).toEqual(riders);
   });
 
@@ -116,7 +116,7 @@ describe("Stat Block push, pull and next-attack-roll support", () => {
     ["after alternative damage", [alternative, push]],
   ])("refuses a push or pull %s", (_place, onHit) => {
     expect(
-      supportedStatBlockAttackForcedMovementRiders(attackWith(onHit)),
+      supportedStatBlockAttackMovementAndNextAttackRiders(attackWith(onHit)),
     ).toBeNull();
     expect(statBlockAttackMechanicsSupport(attackWith(onHit)).kind).toBe(
       "unsupported",

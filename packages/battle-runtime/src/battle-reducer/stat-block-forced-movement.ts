@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT
 // A stat block attack's push or pull of its target, and the Disadvantage it
 // gives the target's next attack roll.
+import { movementFeet } from "@dnd/shared/types";
 import type {
   StatBlockAttackActionOption,
   StatBlockAttackForcedMovementRider,
@@ -12,11 +13,12 @@ import type {
   BattleState,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
-import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import type { CombatantId } from "../identity.ts";
 import { creatureSizeIsAtMost } from "../statblock-attack-hit-condition-support.ts";
+import { attackTargetDistanceFeet } from "./attack-spatial.ts";
 import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
+import { battleWithNextAttackRollDisadvantage } from "./next-attack-roll-disadvantage.ts";
 import {
   END_OF_NEXT_TURN_DURING_TURN,
   endOfNextTurnExpiration,
@@ -115,25 +117,32 @@ function forcedMovementIssue(
     : null;
 }
 
-/** A push out of a grapple's reach ends it; a pull brings the target closer. */
+/**
+ * A push out of a grapple's reach ends it; a pull brings the target closer. A
+ * push straight away adds to the distance the table stated for the attack.
+ */
 function stateAfterForcedMovement(
   hit: StatBlockAttackHit,
   disposition: BattleForcedMovementDisposition,
 ): BattleState {
-  return disposition.kind === "pushed"
-    ? endGrapplesAfterStraightAwayPush(
-        hit.state,
-        hit.attackerId,
-        hit.target.combatantId,
-        disposition.distanceFeet,
-      )
-    : hit.state;
+  if (disposition.kind !== "pushed") return hit.state;
+  const { state, attackerId, target, attack, targetSpatialFacts } = hit;
+  const distanceBeforeFeet =
+    attackTargetDistanceFeet(
+      targetSpatialFacts,
+      attackerId,
+      target.combatantId,
+      attack,
+    ) ?? 0;
+  return endGrapplesAfterStraightAwayPush(
+    state,
+    attackerId,
+    target.combatantId,
+    movementFeet(distanceBeforeFeet + disposition.distanceFeet),
+  );
 }
 
-/**
- * The battle once the target has Disadvantage on its next attack roll, in place
- * of the same attack's earlier hit.
- */
+/** The battle with the Disadvantage the hit gives its target's next attack roll. */
 export function battleWithStatBlockAttackNextAttackRollRider(input: {
   readonly state: BattleState;
   readonly attackerId: CombatantId;
@@ -144,37 +153,15 @@ export function battleWithStatBlockAttackNextAttackRollRider(input: {
   const rider = attack.attack.onHit.nextAttackRollRider;
   const target = state.combatants.get(targetId);
   if (rider === undefined || target === undefined) return state;
-  const { owner, effect } = allocateBattleEffectOccurrenceForCreature({
-    owner: target,
-    effect: {
-      kind: "nextAttackRollBySelf",
-      sourceProcedureRef: attack.procedureRef,
-      sourceCombatantId: attackerId,
-      mode: rider.mode,
-      expiresAt: endOfNextTurnExpiration(
-        state,
-        targetId,
-        END_OF_NEXT_TURN_DURING_TURN,
-      ),
-    },
-  });
-  const activeEffects = [
-    ...owner.activeEffects.filter(
-      (earlier) =>
-        !(
-          earlier.kind === "nextAttackRollBySelf" &&
-          "sourceProcedureRef" in earlier &&
-          earlier.sourceProcedureRef === attack.procedureRef &&
-          earlier.sourceCombatantId === attackerId
-        ),
+  return battleWithNextAttackRollDisadvantage({
+    state,
+    target,
+    sourceProcedureRef: attack.procedureRef,
+    sourceCombatantId: attackerId,
+    expiresAt: endOfNextTurnExpiration(
+      state,
+      targetId,
+      END_OF_NEXT_TURN_DURING_TURN,
     ),
-    effect,
-  ];
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(targetId, {
-      ...owner,
-      activeEffects,
-    }),
-  };
+  });
 }

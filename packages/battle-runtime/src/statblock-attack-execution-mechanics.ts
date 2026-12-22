@@ -14,7 +14,7 @@ import {
 } from "./statblock-attack-hit-condition-support.ts";
 import { supportedStatBlockAttackHitPointMaximumDecreases } from "./statblock-attack-hit-point-maximum-support.ts";
 import { supportedStatBlockAttackGrappleRiders } from "./statblock-attack-grapple-support.ts";
-import { supportedStatBlockAttackForcedMovementRiders } from "./statblock-attack-forced-movement-support.ts";
+import { supportedStatBlockAttackMovementAndNextAttackRiders } from "./statblock-attack-forced-movement-support.ts";
 import { supportedStatBlockAttackTimedConditionRiders } from "./statblock-attack-timed-condition-support.ts";
 import { supportedStatBlockAttackStraightMovementRiderEffects } from "./statblock-attack-straight-movement-support.ts";
 
@@ -72,7 +72,7 @@ function statBlockAttackHitRidersAreSupported(
     supportedStatBlockAttackStraightMovementRiderEffects(attack) !== null &&
     supportedStatBlockAttackGrappleRiders(attack) !== null &&
     supportedStatBlockAttackTimedConditionRiders(attack) !== null &&
-    supportedStatBlockAttackForcedMovementRiders(attack) !== null
+    supportedStatBlockAttackMovementAndNextAttackRiders(attack) !== null
   );
 }
 

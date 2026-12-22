@@ -2914,12 +2914,12 @@ export type BattleForcedMovementDisposition =
       readonly destinationId: BattleTablePositionId;
       readonly provokesOpportunityAttacks: false;
     };
-/** A creature pushed away, as Open Hand Technique's push states it. */
-export type BattlePushOutcome = {
+/** A creature pushed away, as Open Hand Technique's Push states it. */
+export type BattlePushAwayOutcome = {
   readonly targetId: CombatantId;
   readonly disposition: BattleShovePushDisposition;
 };
-/** A creature an attack or a Shove pushed or pulled. */
+/** A creature a Shove or a hit pushed, or a hit pulled. */
 export type BattleShovePushOutcome = {
   readonly targetId: CombatantId;
   readonly disposition: BattleForcedMovementDisposition;
@@ -7790,7 +7790,7 @@ export type BattleSpellSavingThrowOutcomeValue =
   | BattleSpellTargetSavingThrowOutcomeValue;
 export type BattleUnitFeatureSavingThrowOutcomeValue = {
   readonly outcomes: readonly BattleSavingThrowOutcome[];
-  readonly openHandTechniquePush?: BattlePushOutcome;
+  readonly openHandTechniquePush?: BattlePushAwayOutcome;
 };
 export type BattleSavingThrowOutcomeValue =
   | BattleSpellSavingThrowOutcomeValue

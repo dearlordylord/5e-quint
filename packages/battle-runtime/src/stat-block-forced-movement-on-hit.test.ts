@@ -36,6 +36,7 @@ import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-appl
 import { battleTablePositionId } from "./identity.ts";
 import {
   discoverBattleActCandidates,
+  snapshotBattle,
   spellSlotInvocationRef,
   type BattleResolutionResult,
   type BattleState,
@@ -239,6 +240,12 @@ describe("battle runtime: a Stat Block attack's hit pushes or pulls its target",
     });
   });
 
+  test("refuses two statements about one target", () => {
+    expect(() => attacked("satyr", "Hooves", [pushed(10), pulled(5)])).toThrow(
+      "at most one movement for each attacker and target",
+    );
+  });
+
   test("a push out of reach ends a grapple between the two, a shorter one doesn't", () => {
     const start = battleWith("tough_boss");
     const state: BattleState = {
@@ -253,13 +260,18 @@ describe("battle runtime: a Stat Block attack's hit pushes or pulls its target",
         },
       ],
     };
-    const grapplesAfter = (fact: ForcedMovementFact) =>
-      battleAfterAttack({ state, attackName: "Warhammer", facts: [fact] })
-        .grapples;
+    const grapplesAfter = (distanceFeet: number, fact: ForcedMovementFact) =>
+      battleAfterAttack({
+        state,
+        attackName: "Warhammer",
+        facts: [fact],
+        distanceFeet: movementFeet(distanceFeet),
+      }).grapples;
 
-    expect(grapplesAfter(pushed(5))).toHaveLength(1);
-    expect(grapplesAfter(blocked(10))).toHaveLength(1);
-    expect(grapplesAfter(pushed(10))).toHaveLength(0);
+    expect(grapplesAfter(5, pushed(5))).toHaveLength(0);
+    expect(grapplesAfter(5, blocked(10))).toHaveLength(1);
+    expect(grapplesAfter(0, pushed(5))).toHaveLength(1);
+    expect(grapplesAfter(0, pushed(10))).toHaveLength(0);
   });
 
   test("an object is no target for an attack that moves its target", () => {
@@ -410,14 +422,19 @@ describe("battle runtime: a hit gives its target Disadvantage on its next attack
     expect(nextAttackEffects(second)).toHaveLength(1);
   });
 
-  test("the snapshot keeps the battle readable", () => {
+  test("the snapshot keeps it", () => {
     const hit = battleAfterAttack({
       state: battleWith("fire_giant"),
       attackName: "Hammer Throw",
       facts: [pushed(15)],
     });
+    const readBack = snapshotRoundTrip(hit);
 
-    expect(snapshotRoundTrip(hit).combatants).toHaveLength(2);
+    expect(readBack).toEqual(snapshotBattle(hit));
+    expect(
+      readBack.combatants.find(({ combatantId }) => combatantId === fighterId)
+        ?.activeEffectOccurrences,
+    ).toMatchObject([{ activeEffectKind: "nextAttackRollBySelf" }]);
   });
 });
 

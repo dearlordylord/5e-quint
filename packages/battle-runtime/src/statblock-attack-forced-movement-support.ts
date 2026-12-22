@@ -18,7 +18,7 @@ type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
 type CreatureAttackHitEffects = Pick<CreatureAttackRollMechanics, "onHit">;
 
 /** What a hit does to where its target is and how it attacks next. */
-type StatBlockAttackForcedMovementRiders = {
+type StatBlockAttackMovementAndNextAttackRiders = {
   readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
   readonly nextAttackRollRider?: StatBlockAttackNextAttackRollRider;
 };
@@ -42,7 +42,7 @@ const isNextAttackRollDisadvantage = (
 ): effect is StatBlockAttackNextAttackRollEffect =>
   effect.kind === "next_attack_roll_disadvantage";
 
-export function statBlockAttackHitEffectIsForcedMovementRider(
+export function statBlockAttackHitEffectIsMovementOrNextAttackRider(
   effect: CreatureAttackHitEffect,
 ): effect is
   | StatBlockAttackForcedMovementEffect
@@ -55,17 +55,18 @@ export function statBlockAttackHitEffectIsForcedMovementRider(
  * damage alone. A hit with neither has no riders; `null` is one the battle
  * can't place.
  */
-export function supportedStatBlockAttackForcedMovementRiders(
+export function supportedStatBlockAttackMovementAndNextAttackRiders(
   attack: SupportedCreatureAttackRollMechanics,
-): StatBlockAttackForcedMovementRiders;
-export function supportedStatBlockAttackForcedMovementRiders(
+): StatBlockAttackMovementAndNextAttackRiders;
+export function supportedStatBlockAttackMovementAndNextAttackRiders(
   attack: CreatureAttackHitEffects,
-): StatBlockAttackForcedMovementRiders | null;
-export function supportedStatBlockAttackForcedMovementRiders(
+): StatBlockAttackMovementAndNextAttackRiders | null;
+export function supportedStatBlockAttackMovementAndNextAttackRiders(
   attack: CreatureAttackHitEffects,
-): StatBlockAttackForcedMovementRiders | null {
+): StatBlockAttackMovementAndNextAttackRiders | null {
   const effects: readonly CreatureAttackHitEffect[] = attack.onHit;
-  if (!effects.some(statBlockAttackHitEffectIsForcedMovementRider)) return {};
+  if (!effects.some(statBlockAttackHitEffectIsMovementOrNextAttackRider))
+    return {};
   if (!ridersAreInSupportedSequence(effects)) return null;
   return {
     ...optionalProperty(

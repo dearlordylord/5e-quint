@@ -60,6 +60,7 @@ import type {
   CombatantId,
 } from "../identity.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
+import { battleWithNextAttackRollDisadvantage } from "./next-attack-roll-disadvantage.ts";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
   characterUnitProcedure,
@@ -651,35 +652,13 @@ export function applyWeaponMasterySapOnHit(input: {
   if (selectedMastery === null) {
     return state;
   }
-  const allocation = allocateBattleEffectOccurrenceForCreature({
-    owner: target,
-    effect: {
-      kind: "nextAttackRollBySelf",
-      sourceProcedureRef: selectedMastery.procedureRef,
-      sourceCombatantId: attackerId,
-      mode: "disadvantage",
-      expiresAt: { kind: "startOfTurn", combatantId: attackerId },
-    },
+  return battleWithNextAttackRollDisadvantage({
+    state,
+    target,
+    sourceProcedureRef: selectedMastery.procedureRef,
+    sourceCombatantId: attackerId,
+    expiresAt: { kind: "startOfTurn", combatantId: attackerId },
   });
-  const activeEffects = [
-    ...allocation.owner.activeEffects.filter(
-      (effect) =>
-        !(
-          effect.kind === "nextAttackRollBySelf" &&
-          "sourceProcedureRef" in effect &&
-          effect.sourceProcedureRef === selectedMastery.procedureRef &&
-          effect.sourceCombatantId === attackerId
-        ),
-    ),
-    allocation.effect,
-  ];
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(target.combatantId, {
-      ...allocation.owner,
-      activeEffects,
-    }),
-  };
 }
 
 type TacticalMasterReplacementSelection = {

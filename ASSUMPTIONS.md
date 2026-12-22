@@ -1512,16 +1512,17 @@ for the Shambling Mound's Charged Tendril ("pulls the target 5 feet"). It
 doesn't check the place, so the table sees that the line is straight and the
 space is free. The statement counts only on a hit, and only for a target within
 the attack's size limit. The movement comes after the attack's damage and
-doesn't provoke Opportunity Attacks, and a push beyond a grapple's reach ends a
-grapple between the two. The Balor's Prone condition and the Fire Giant's
-Disadvantage don't depend on whether the target moved.
+doesn't provoke Opportunity Attacks. A push that leaves the two farther apart
+than a grapple's reach ends a grapple between them: the engine adds the push to
+the distance the table stated for the attack. The Balor's Prone condition and
+the Fire Giant's Disadvantage don't depend on whether the target moved.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` gives the size
 limit, the direction and the distance, but not what happens when a wall or a
-creature is in the way.
-`.references/srd-5.2.1/playing-the-game.md`, "Opportunity Attacks," says you
-don't provoke one when you are "moved without using your movement, action, Bonus
-Action, or Reaction." The engine keeps no map to measure the line on.
+creature is in the way. `.references/srd-5.2.1/playing-the-game.md`,
+"Opportunity Attacks," says you don't provoke one when you are "moved without
+using your movement, action, Bonus Action, or Reaction." The engine keeps no map
+to measure the line on.
 
 [Pushing and pulling](packages/battle-runtime/src/battle-reducer/stat-block-forced-movement.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt).

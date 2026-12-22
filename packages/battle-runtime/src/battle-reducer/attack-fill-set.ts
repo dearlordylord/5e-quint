@@ -1398,8 +1398,22 @@ function validateUniqueAttackTargetSpatialFacts(
 ): string | null {
   return (
     validateUniqueAttackTargetDistanceFacts(spatialFacts) ??
-    validateUniqueAttackSightFacts(spatialFacts)
+    validateUniqueAttackSightFacts(spatialFacts) ??
+    validateUniqueAttackForcedMovementFacts(spatialFacts)
   );
+}
+
+function validateUniqueAttackForcedMovementFacts(
+  facts: readonly BattleTargetSpatialFact[],
+): string | null {
+  const movedCreatures = facts.flatMap((fact) =>
+    fact.kind === "attackForcedMovement"
+      ? [JSON.stringify([fact.attackerId, fact.targetId])]
+      : [],
+  );
+  return new Set(movedCreatures).size === movedCreatures.length
+    ? null
+    : "Attack forced movement facts must contain at most one movement for each attacker and target.";
 }
 
 function validateUniqueAttackTargetDistanceFacts(

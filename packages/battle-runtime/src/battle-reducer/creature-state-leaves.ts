@@ -363,17 +363,20 @@ function handUseForOccupancy(
   return occupancy;
 }
 
-/** The push alone proves separation when its distance exceeds the link's reach. */
+/**
+ * `separationFeet` is the least distance the push leaves between the two: the
+ * push alone, or added to a known distance before it.
+ */
 export function endGrapplesAfterStraightAwayPush(
   state: BattleState,
   pusherId: CombatantId,
   pushedId: CombatantId,
-  distanceFeet: MovementFeet,
+  separationFeet: MovementFeet,
 ): BattleState {
   const grapples = state.grapples.filter(
     (link) =>
       !(
-        distanceFeet > link.reachFeet &&
+        separationFeet > link.reachFeet &&
         ((link.grapplerId === pusherId && link.targetId === pushedId) ||
           (link.grapplerId === pushedId && link.targetId === pusherId))
       ),
