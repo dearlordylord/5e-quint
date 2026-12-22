@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "ce738387151d7707f0c1e5d2f6fcc0fd8b7112e8",
+    "registryCommit": "b42097de0227f5921e6c3a447dcaf82c128a6ccf",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "5f141e34a28f847a30890b4d37db1443c525ef66984727014bb7337a0de96e0e"
+        "sha256": "8e018cd66c0efb2b4ae2de8253bb3786bc061f748c74c3143b08f3a92193281e"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "ffb04a8a7eada6dd483d7f3fc7f5f06bfc8d2a8d38f817450419397b8e3acd8b"
+        "sha256": "4883be201c9631181bc25a904a2f1c2e3cc9eccaa075a1877dddb52a30e3d221"
       }
     ]
   },
@@ -366,6 +366,7 @@
     "packages/battle-runtime/battle-runtime-duplicate-hit-interception.qnt",
     "packages/battle-runtime/battle-runtime-end-of-turn-light-expiration.qnt",
     "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+    "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
     "packages/battle-runtime/battle-runtime-falling-creature-mitigation-reaction.qnt",
     "packages/battle-runtime/battle-runtime-feather-fall.qnt",
     "packages/battle-runtime/battle-runtime-fighter-ongoing-feature-lifecycle.qnt",
@@ -775,13 +776,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 136,
+      "semanticCore": 137,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 155
+      "totalResolvedOwnerPaths": 156
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -804,6 +805,7 @@
       "packages/battle-runtime/battle-runtime-duplicate-hit-interception.qnt",
       "packages/battle-runtime/battle-runtime-end-of-turn-light-expiration.qnt",
       "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+      "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
       "packages/battle-runtime/battle-runtime-falling-creature-mitigation-reaction.qnt",
       "packages/battle-runtime/battle-runtime-feather-fall.qnt",
       "packages/battle-runtime/battle-runtime-fighter-ongoing-feature-lifecycle.qnt",
@@ -995,7 +997,7 @@
   ],
   "pathCounts": {
     "obligationCount": 61,
-    "sourceOrPure": 261,
+    "sourceOrPure": 262,
     "parityOrFixture": 112,
     "qntFixtureSpec": 48,
     "deferredLaterIssue": 2
