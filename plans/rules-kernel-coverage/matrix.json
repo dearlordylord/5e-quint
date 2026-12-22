@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 232,
-    "covered": 216,
+    "total": 233,
+    "covered": 217,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 187,
+      "battle": 188,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 216,
+      "covered": 217,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8261,6 +8261,37 @@
       "title": "Spell-owned damage protection prevents a positive-to-zero drop and consumes one occurrence"
     },
     {
+      "id": "BATTLE.SPELL.MAXIMIZED_HEALING",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "deterministicReplayRationale": "One healing roll on a target of the spell and on another creature, at its lowest and highest results, from 0 Hit Points and near the Hit Point maximum, covers what the dice count as for each.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/spell-maximized-healing.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts"
+        }
+      ],
+      "profiles": [
+        "spell.invocation-saving-throw-advantage-and-maximized-healing"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts",
+        "packages/battle-runtime/src/battle-reducer/healing-dice.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Beacon of Hope"],
+      "title": "Spell gives its targets Advantage on one ability's saving throws and Death Saving Throws and makes every die of a healing roll count as its highest number for them"
+    },
+    {
       "id": "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
       "kind": "resource-sequencing",
       "parityWitnesses": [
@@ -12216,6 +12247,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"],
       "profileId": "spell.invocation-damage-zero-hit-point-protection"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.MAXIMIZED_HEALING"],
+      "profileId": "spell.invocation-saving-throw-advantage-and-maximized-healing"
     },
     {
       "obligationIds": ["BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST"],
@@ -16757,6 +16792,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Pure rules for what healing dice count as for a creature whose healing is maximized, and which saving throws the spell gives Advantage on.",
+      "obligationIds": ["BATTLE.SPELL.MAXIMIZED_HEALING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples compare maximized dice with every legal roll and check the saving throws covered.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Models which Emanation auras a creature benefits from under table-reported membership, one aura of a feature per creature, the aura's size, its saving throw bonus and the condition Immunities it gives.",
       "obligationIds": [
         "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
@@ -18927,6 +18974,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-long-casting.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -25903,6 +25960,30 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "pattern-match",
+        "arithmetic",
+        "all-block",
+        "comparison"
+      ],
+      "obligationId": "BATTLE.SPELL.MAXIMIZED_HEALING",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "all-block",
         "arithmetic",
         "bool",
@@ -26520,6 +26601,7 @@
     "spell.invocation-roll-modifier",
     "spell.invocation-sanctuary-targeting-interdiction",
     "spell.invocation-save-gated-condition-immunity",
+    "spell.invocation-saving-throw-advantage-and-maximized-healing",
     "spell.invocation-see-invisible-observer-sight",
     "spell.invocation-self-ability-check-advantage",
     "spell.invocation-self-teleport",

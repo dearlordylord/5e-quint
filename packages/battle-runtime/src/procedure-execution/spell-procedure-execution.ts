@@ -73,6 +73,8 @@ import type {
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
   SpellSavingThrowRollModeRule,
+  SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
+  SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
 } from "./spell-execution-vocabulary.ts";
 import type { SpellRuleExecutionFacts } from "./spell-rule-facts.ts";
@@ -372,6 +374,17 @@ export type SpellDamageZeroHitPointProtectionProcedureExecution =
     readonly activeEffect: SpellActiveEffectTemplate<"spellDamageZeroHitPointProtection">;
     readonly rangeFeet: MovementFeet;
     readonly targeting: SpellTargetListTargeting;
+  };
+
+export type SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "savingThrowAdvantageAndMaximizedHealing";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly activeEffects: SavingThrowAdvantageAndMaximizedHealingEffectTemplates;
+    readonly rangeFeet: MovementFeet;
+    readonly targeting: SpellAnyNumberOfTargetsTargeting;
   };
 
 export type ConditionRemovalProtectionSpellProcedureExecution =
@@ -1849,6 +1862,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly conditionImmunityAndTurnStartTemporaryHitPoints: ConditionImmunityAndTurnStartTemporaryHitPointsSpellProcedureExecution;
   readonly conditionRemovalProtection: ConditionRemovalProtectionSpellProcedureExecution;
   readonly spellDamageZeroHitPointProtection: SpellDamageZeroHitPointProtectionProcedureExecution;
+  readonly savingThrowAdvantageAndMaximizedHealing: SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution;
   readonly spellCastInterruptionReaction: SpellCastInterruptionReactionSpellProcedureExecution;
   readonly creatureSizeDecrease: CreatureSizeDecreaseSpellProcedureExecution;
   readonly creatureSizeIncrease: CreatureSizeIncreaseSpellProcedureExecution;

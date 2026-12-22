@@ -97,6 +97,13 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      savingThrowAdvantageAndMaximizedHealing: (value) => ({
+        activeEffects: value.activeEffects,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       chosenDamageResistance: (value) => ({
         damageTypeChoices: value.damageTypeChoices,
         expiresAt: value.expiresAt,

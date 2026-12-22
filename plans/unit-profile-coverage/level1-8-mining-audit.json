@@ -17,8 +17,8 @@
       "spell-level-4": 81
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 16,
-      "catalog-only/dead-for-now": 52,
+      "catalog-installed-owner-evidence-present": 17,
+      "catalog-only/dead-for-now": 51,
       "missing-authored-runtime-closed": 8
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -32,14 +32,14 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 552,
-      "accepted-no-battle-effect": 370,
+      "accepted": 553,
+      "accepted-no-battle-effect": 369,
       "owner-evidence-required": 2,
       "partial-battle-runtime": 3
     },
     "rowsByCatalogAdmission": {
-      "installed": 843,
-      "not-installed": 84
+      "installed": 844,
+      "not-installed": 83
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 184,
@@ -53,9 +53,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 556,
+      "catalog-installed-owner-evidence-present": 557,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 262,
+      "catalog-only/dead-for-now": 261,
       "missing-authored-runtime-closed": 11,
       "non-runtime": 96
     },
@@ -91,8 +91,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
       "profile-subset-supported": 64,
-      "supported-profile": 363,
-      "unsupported-profile": 489
+      "supported-profile": 364,
+      "unsupported-profile": 488
     }
   },
   "rows": [
@@ -37159,22 +37159,18 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active spell-effect healing-maximization and saving-throw roll-mode owner",
-          "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "beacon_of_hope"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -46890,22 +46886,18 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active spell-effect healing-maximization and saving-throw roll-mode owner",
-          "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "beacon_of_hope"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

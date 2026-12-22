@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Beacon of Hope joins the SRD unit catalog and runs in battle, as the new
+  spell procedure `savingThrowAdvantageAndMaximizedHealing`. The caster picks
+  any number of creatures within 30 feet (`spellTargetList`); while it
+  concentrates, up to 1 minute, each has Advantage on Wisdom saving throws and
+  Death Saving Throws and regains the most Hit Points a healing roll can give.
+  The healing roll is still asked for, since it can heal other creatures too,
+  and its dice count as their highest numbers for a creature with the new
+  active effect `hitPointRegainMaximized`: from healing spells, Second Wind and
+  the other Bonus Action self-healing features, Land's Aid, held charge items
+  and Potions of Healing. Healing without dice of its own (half of Vampiric
+  Touch's damage) stays as it is (ASSUMPTIONS A108). The Death Saving Throw
+  hole's Advantage comes from the new active effect `deathSavingThrowAdvantage`.
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

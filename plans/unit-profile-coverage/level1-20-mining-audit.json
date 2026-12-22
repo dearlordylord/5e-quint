@@ -35,8 +35,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 28,
-      "catalog-installed-owner-evidence-present": 57,
-      "catalog-only/dead-for-now": 67,
+      "catalog-installed-owner-evidence-present": 58,
+      "catalog-only/dead-for-now": 66,
       "missing-authored-record": 38,
       "missing-authored-runtime-closed": 8
     },
@@ -56,15 +56,15 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 688,
-      "accepted-no-battle-effect": 591,
+      "accepted": 689,
+      "accepted-no-battle-effect": 590,
       "battle-runtime-required": 82,
       "owner-evidence-required": 146,
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1187,
-      "not-installed": 324
+      "installed": 1188,
+      "not-installed": 323
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 328,
@@ -79,9 +79,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 63,
-      "catalog-installed-owner-evidence-present": 692,
+      "catalog-installed-owner-evidence-present": 693,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 340,
+      "catalog-only/dead-for-now": 339,
       "class-progression-follow-up-required": 79,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 11,
@@ -136,8 +136,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 235,
       "profile-subset-supported": 160,
-      "supported-profile": 406,
-      "unsupported-profile": 710
+      "supported-profile": 407,
+      "unsupported-profile": 709
     }
   },
   "rows": [
@@ -53758,22 +53758,18 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active spell-effect healing-maximization and saving-throw roll-mode owner",
-          "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "beacon_of_hope"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -80016,22 +80012,18 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active spell-effect healing-maximization and saving-throw roll-mode owner",
-          "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "beacon_of_hope"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

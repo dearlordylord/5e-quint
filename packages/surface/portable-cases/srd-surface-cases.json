@@ -19500,6 +19500,80 @@
             "rulesExcerpt": "## Spell Descriptions\n#### Bane\n\n_Level 1 Enchantment (Bard, Cleric, Warlock)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S, M (a drop of blood)\n**Duration:** Concentration, up to 1 minute\n\nUp to three creatures of your choice that you can see within range must each make a Charisma saving throw. Whenever a target that fails this save makes an attack roll or a saving throw before the spell ends, the target must subtract 1d4 from the attack roll or save.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 1."
           },
           {
+            "id": "beacon_of_hope",
+            "name": "Beacon of Hope",
+            "kind": "spell",
+            "mechanics": {
+              "level": 3,
+              "school": "abjuration",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "beacon_of_hope_target",
+                "value": {
+                  "kind": "target",
+                  "selection": {
+                    "mode": "any_number",
+                    "targetKinds": [
+                      "creature"
+                    ]
+                  }
+                },
+                "label": "target"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "modify_roll_advantage",
+                    "mode": "advantage",
+                    "on": [
+                      "saving_throw",
+                      "death_saving_throw"
+                    ],
+                    "saveAbilityFilter": [
+                      "wis"
+                    ]
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "maximize_healing_received"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Beacon of Hope"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Beacon of Hope\n\n_Level 3 Abjuration (Cleric)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nChoose any number of creatures within range. For the duration, each target has Advantage on Wisdom saving throws and Death Saving Throws and regains the maximum number of Hit Points possible from any healing."
+          },
+          {
             "id": "bestow_curse",
             "name": "Bestow Curse",
             "kind": "spell",

@@ -872,6 +872,21 @@ export type BattleActiveEffect = (
       readonly kind: "hitPointRegainPrevented";
       readonly expiresAt: BattleActiveEffectExpiration;
     })
+  /** Dice rolled for Hit Points its creature regains count as their maximum. */
+  | (BattleSpellEffectBase & {
+      readonly kind: "hitPointRegainMaximized";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "deathSavingThrowAdvantage";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
+    })
   | (BattleSpellEffectBase & {
       readonly kind: "invisibleBenefitDenied";
       readonly expiresAt: BattleActiveEffectExpiration;
@@ -1157,6 +1172,8 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "heldLight",
   "hitPointMaximumIncrease",
   "hitPointRegainPrevented",
+  "hitPointRegainMaximized",
+  "deathSavingThrowAdvantage",
   "invisibleBenefitDenied",
   "fixedCostMovementReplacement",
   "magicalDarknessPointOrigin",

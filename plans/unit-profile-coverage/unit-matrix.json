@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 437,
-      "percent": "75.7%"
+      "numerator": 438,
+      "percent": "75.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 524,
-      "percent": "78.8%"
+      "numerator": 525,
+      "percent": "78.9%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,61 +135,61 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 525
+      "value": 526
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 274,
-      "numerator": 261,
+      "denominator": 275,
+      "numerator": 262,
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 525,
-      "numerator": 525,
+      "denominator": 526,
+      "numerator": 526,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 203,
-      "numerator": 192,
+      "denominator": 204,
+      "numerator": 193,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 249,
-      "numerator": 224,
+      "denominator": 250,
+      "numerator": 225,
       "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 249,
-      "numerator": 247,
+      "denominator": 250,
+      "numerator": 248,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 260,
-      "numerator": 213,
-      "percent": "81.9%"
+      "denominator": 261,
+      "numerator": 214,
+      "percent": "82%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 231,
-      "numerator": 212,
+      "denominator": 232,
+      "numerator": 213,
       "percent": "91.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 438,
-      "numerator": 274,
+      "denominator": 439,
+      "numerator": 275,
       "percent": "62.6%"
     }
   },
@@ -9160,6 +9160,36 @@
       ]
     },
     {
+      "id": "spell.invocation-saving-throw-advantage-and-maximized-healing",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts",
+        "packages/battle-runtime/src/battle-reducer/healing-dice.ts"
+      ],
+      "sourceBoundary": "The runtime consumes an Action spell with Concentration on any number of creatures within a point range, one passive Advantage on one ability's saving throws and Death Saving Throws, and one passive maximization of healing received. It owns the target list, the Magic action and Spell Slot, Concentration, the three effects on each target and what a healing roll's dice count as for a creature with the last of them: healing spells, Second Wind and the other Bonus Action self-healing features, Land's Aid, held charge items and Potions of Healing. Healing without dice of its own, such as Vampiric Touch's half of the damage dealt, is unchanged (ASSUMPTIONS A108). The table says who is within range.",
+      "taskRefs": [
+        "SPELLS-L3-BEACON-OF-HOPE"
+      ],
+      "title": "Spell invocation gives saving throw Advantage and maximizes the healing dice of its targets",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts"
+        }
+      ]
+    },
+    {
       "id": "unit-feature.activation-alternate-cost",
       "profileKind": "resource",
       "qntOwners": [
@@ -9518,13 +9548,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 249,
-        "numerator": 224,
+        "denominator": 250,
+        "numerator": 225,
         "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 249,
-        "numerator": 247,
+        "denominator": 250,
+        "numerator": 248,
         "percent": "99.2%"
       }
     },
@@ -13702,6 +13732,22 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.SPELL.MAXIMIZED_HEALING",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Spell gives its targets Advantage on one ability's saving throws and Death Saving Throws and makes every die of a healing roll count as its highest number for them"
+          }
+        ],
+        "profileId": "spell.invocation-saving-throw-advantage-and-maximized-healing",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
             "runtime": "battle",
             "status": "covered",
@@ -13888,9 +13934,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 260,
-          "numerator": 213,
-          "percent": "81.9%"
+          "denominator": 261,
+          "numerator": 214,
+          "percent": "82%"
         }
       },
       "units": [
@@ -14708,6 +14754,28 @@
             }
           ],
           "unitId": "barkskin"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.SPELL.MAXIMIZED_HEALING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Spell gives its targets Advantage on one ability's saving throws and Death Saving Throws and makes every die of a healing roll count as its highest number for them"
+                }
+              ],
+              "profileId": "spell.invocation-saving-throw-advantage-and-maximized-healing",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "beacon_of_hope"
         },
         {
           "joinStatus": "covered",
@@ -26856,6 +26924,22 @@
       "taskId": "GH-944"
     },
     {
+      "claimKind": "qnt-proof",
+      "note": "The core counts each healing die as its highest number for a maximized creature, never less than any legal roll, and gives Advantage on the named ability's saving throws and Death Saving Throws only.",
+      "profileIds": [
+        "spell.invocation-saving-throw-advantage-and-maximized-healing"
+      ],
+      "taskId": "SPELLS-L3-BEACON-OF-HOPE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "The focused replay casts Beacon of Hope from its Surface record and heals a target of it and another creature with one Mass Healing Word roll, comparing Hit Points and saving throw modes with the core.",
+      "profileIds": [
+        "spell.invocation-saving-throw-advantage-and-maximized-healing"
+      ],
+      "taskId": "SPELLS-L3-BEACON-OF-HOPE"
+    },
+    {
       "claimKind": "completed-runtime-parity",
       "note": "Focused Character Sheet runtime tests cover the feature-owned resource exchanges: Font of Inspiration spends a Spell Slot to regain one expended Bardic Inspiration use; Wild Resurgence spends a Spell Slot to regain one Wild Shape use only with none left, once on each of the Druid's own turns (caller-supplied turn facts), and spends one Wild Shape use to create one extra level 1 Spell Slot once until a Long Rest, with the created slot and lockout kept across save and cleared by a Long Rest.",
       "profileIds": [
@@ -27167,17 +27251,17 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 235,
-        "installedUnitDenominator": 235,
+        "executableUnitDenominator": 236,
+        "installedUnitDenominator": 236,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
+        "profileFactDenominator": 219,
         "profileSubsetSupportedUnits": 57,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 151,
+        "selectedIdentityReplayDenominator": 152,
         "selectedIdentityReplayGapUnits": 1,
-        "selectedIdentityReplayWitnessUnits": 150,
-        "supportedProfileUnits": 101,
+        "selectedIdentityReplayWitnessUnits": 151,
+        "supportedProfileUnits": 102,
         "unsupportedOrOtherUnits": 77
       },
       {
@@ -46624,6 +46708,78 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "spell.invocation-saving-throw-advantage-and-maximized-healing"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Magic Action and level-3-or-higher Spell Slot casting from the authored SRD Beacon of Hope Unit",
+          "any number of creature targets within 30 feet, the caster among them, through one target list the table answers",
+          "caster-owned Concentration up to 1 minute, whose end removes the effects from every target",
+          "Advantage on Wisdom Saving Throws and Death Saving Throws for each target",
+          "every die of a healing roll counts as its highest number for a target, while other creatures healed by the same roll regain what was rolled"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-BEACON-OF-HOPE"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "SPELLS-L3-BEACON-OF-HOPE"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-saving-throw-advantage-and-maximized-healing",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts",
+            "packages/battle-runtime/src/battle-reducer/healing-dice.ts"
+          ],
+          "sourceBoundary": "The runtime consumes an Action spell with Concentration on any number of creatures within a point range, one passive Advantage on one ability's saving throws and Death Saving Throws, and one passive maximization of healing received. It owns the target list, the Magic action and Spell Slot, Concentration, the three effects on each target and what a healing roll's dice count as for a creature with the last of them: healing spells, Second Wind and the other Bonus Action self-healing features, Land's Aid, held charge items and Potions of Healing. Healing without dice of its own, such as Vampiric Touch's half of the damage dealt, is unchanged (ASSUMPTIONS A108). The table says who is within range.",
+          "taskRefs": [
+            "SPELLS-L3-BEACON-OF-HOPE"
+          ],
+          "title": "Spell invocation gives saving throw Advantage and maximizes the healing dice of its targets",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/beacon_of_hope.json",
+      "unitId": "beacon_of_hope"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "battleReadinessClosure": {
           "kind": "outside-battle-runtime",
           "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
@@ -62449,34 +62605,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/bard_words_of_creation.json",
       "unitId": "bard_words_of_creation"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active spell-effect healing-maximization and saving-throw roll-mode owner",
-          "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws."
-        },
-        "reason": "Beacon of Hope is an SRD level-3 Spell Definition whose Surface record models Action Spell Slot casting, 30-foot range, V/S components, Concentration up to 1 minute, any-number creature target selection, passive Advantage on Wisdom Saving Throws and Death Saving Throws, and passive maximization of Hit Points regained from any healing. No promoted battle-runtime profile is claimed because the current Spell Invocation and Hit Point restoration reducers do not own an active concentration Spell Effect that stores selected targets and intercepts later healing resolution plus Wisdom and Death Saving Throw roll-mode projection.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/beacon_of_hope.json",
-      "unitId": "beacon_of_hope"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

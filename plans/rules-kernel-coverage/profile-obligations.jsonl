@@ -233,6 +233,7 @@
 {"profileId":"unit-feature.feature-failed-save-damage-roll","obligationIds":["BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL"]}
 {"profileId":"unit-feature.weapon-mastery-vex","obligationIds":["BATTLE.FEATURE.WEAPON_MASTERY_VEX"]}
 {"profileId":"spell.invocation-damage-zero-hit-point-protection","obligationIds":["BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"]}
+{"profileId":"spell.invocation-saving-throw-advantage-and-maximized-healing","obligationIds":["BATTLE.SPELL.MAXIMIZED_HEALING"]}
 {"profileId":"unit-feature.activation-alternate-cost","obligationIds":["BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST"]}
 {"profileId":"unit-feature.ongoing-feature-metamagic-options-per-spell","obligationIds":["BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL"]}
 {"profileId":"unit-feature.emanation-aura","obligationIds":["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"]}

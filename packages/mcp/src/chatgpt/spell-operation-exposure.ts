@@ -58,6 +58,10 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "spellOperations",
     "spellDamageZeroHitPointProtection",
   ),
+  savingThrowAdvantageAndMaximizedHealing: refineOperations(
+    "spellOperations",
+    "savingThrowAdvantageAndMaximizedHealing",
+  ),
   controlledVerticalSuspension: refineOperations(
     "spellOperations",
     "controlledVerticalSuspension",
@@ -285,6 +289,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   conditionImmunityAndTurnStartTemporaryHitPoints: tool("cast_spell"),
   conditionRemovalProtection: tool("cast_spell"),
   spellDamageZeroHitPointProtection: tool("cast_spell"),
+  savingThrowAdvantageAndMaximizedHealing: tool("cast_spell"),
   controlledVerticalSuspension: tool("cast_spell"),
   creatureSizeDecrease: tool("cast_spell"),
   creatureSizeIncrease: tool("cast_spell"),

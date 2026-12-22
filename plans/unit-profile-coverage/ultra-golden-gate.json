@@ -1309,8 +1309,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 212,
-              "numerator": 212,
+              "denominator": 213,
+              "numerator": 213,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1336,12 +1336,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 77,
-              "numerator": 77
+              "denominator": 78,
+              "numerator": 78
             },
             "qntCoveredObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             }
           },
           "generatorBlockingRows": [],
@@ -1353,14 +1353,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "witnessKinds": {
               "contract-test": 24,
-              "deterministic-qnt-replay": 17,
+              "deterministic-qnt-replay": 18,
               "focused-mbt": 86,
-              "runtime-test": 57
+              "runtime-test": 58
             }
           },
           "id": "mbt-parity-evidence",
@@ -1499,6 +1499,7 @@
         "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING",
         "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
         "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+        "BATTLE.SPELL.MAXIMIZED_HEALING",
         "BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION",
         "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
         "BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE",
@@ -1567,8 +1568,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 221,
-              "numerator": 221,
+              "denominator": 222,
+              "numerator": 222,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1594,12 +1595,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 83,
-              "numerator": 83
+              "denominator": 84,
+              "numerator": 84
             },
             "qntCoveredObligations": {
-              "denominator": 94,
-              "numerator": 94
+              "denominator": 95,
+              "numerator": 95
             }
           },
           "generatorBlockingRows": [],
@@ -1611,14 +1612,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 94,
-              "numerator": 94
+              "denominator": 95,
+              "numerator": 95
             },
             "witnessKinds": {
               "contract-test": 30,
-              "deterministic-qnt-replay": 18,
+              "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
-              "runtime-test": 59
+              "runtime-test": 60
             }
           },
           "id": "mbt-parity-evidence",
@@ -1760,6 +1761,7 @@
         "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING",
         "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
         "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+        "BATTLE.SPELL.MAXIMIZED_HEALING",
         "BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION",
         "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
         "BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE",
@@ -1831,8 +1833,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 236,
-              "numerator": 236,
+              "denominator": 237,
+              "numerator": 237,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -1858,12 +1860,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 87,
-              "numerator": 87
+              "denominator": 88,
+              "numerator": 88
             },
             "qntCoveredObligations": {
-              "denominator": 98,
-              "numerator": 98
+              "denominator": 99,
+              "numerator": 99
             }
           },
           "generatorBlockingRows": [],
@@ -1875,14 +1877,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 98,
-              "numerator": 98
+              "denominator": 99,
+              "numerator": 99
             },
             "witnessKinds": {
               "contract-test": 33,
-              "deterministic-qnt-replay": 19,
+              "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
-              "runtime-test": 61
+              "runtime-test": 62
             }
           },
           "id": "mbt-parity-evidence",
@@ -2028,6 +2030,7 @@
         "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING",
         "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
         "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+        "BATTLE.SPELL.MAXIMIZED_HEALING",
         "BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION",
         "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
         "BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE",
@@ -2099,8 +2102,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 237,
-              "numerator": 237,
+              "denominator": 238,
+              "numerator": 238,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2126,12 +2129,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 87,
-              "numerator": 87
+              "denominator": 88,
+              "numerator": 88
             },
             "qntCoveredObligations": {
-              "denominator": 98,
-              "numerator": 98
+              "denominator": 99,
+              "numerator": 99
             }
           },
           "generatorBlockingRows": [],
@@ -2143,14 +2146,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 98,
-              "numerator": 98
+              "denominator": 99,
+              "numerator": 99
             },
             "witnessKinds": {
               "contract-test": 33,
-              "deterministic-qnt-replay": 19,
+              "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
-              "runtime-test": 61
+              "runtime-test": 62
             }
           },
           "id": "mbt-parity-evidence",
@@ -2296,6 +2299,7 @@
         "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING",
         "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
         "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+        "BATTLE.SPELL.MAXIMIZED_HEALING",
         "BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION",
         "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
         "BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE",
@@ -2367,8 +2371,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 283,
-              "numerator": 283,
+              "denominator": 284,
+              "numerator": 284,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2394,12 +2398,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 87,
-              "numerator": 87
+              "denominator": 88,
+              "numerator": 88
             },
             "qntCoveredObligations": {
-              "denominator": 98,
-              "numerator": 98
+              "denominator": 99,
+              "numerator": 99
             }
           },
           "generatorBlockingRows": [],
@@ -2411,14 +2415,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 98,
-              "numerator": 98
+              "denominator": 99,
+              "numerator": 99
             },
             "witnessKinds": {
               "contract-test": 33,
-              "deterministic-qnt-replay": 19,
+              "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
-              "runtime-test": 61
+              "runtime-test": 62
             }
           },
           "id": "mbt-parity-evidence",
@@ -2552,6 +2556,7 @@
         "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING",
         "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
         "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+        "BATTLE.SPELL.MAXIMIZED_HEALING",
         "BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION",
         "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
         "BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE",
@@ -2623,8 +2628,8 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 295,
-              "numerator": 295,
+              "denominator": 296,
+              "numerator": 296,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
@@ -2650,12 +2655,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "qntCoveredObligations": {
-              "denominator": 99,
-              "numerator": 99
+              "denominator": 100,
+              "numerator": 100
             }
           },
           "generatorBlockingRows": [],
@@ -2667,14 +2672,14 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 99,
-              "numerator": 99
+              "denominator": 100,
+              "numerator": 100
             },
             "witnessKinds": {
               "contract-test": 33,
-              "deterministic-qnt-replay": 19,
+              "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
-              "runtime-test": 63
+              "runtime-test": 64
             }
           },
           "id": "mbt-parity-evidence",
@@ -2809,6 +2814,7 @@
         "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING",
         "BATTLE.SPELL.MAKE_STABLE_LIFECYCLE",
         "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
+        "BATTLE.SPELL.MAXIMIZED_HEALING",
         "BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION",
         "BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE",
         "BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE",
@@ -2947,15 +2953,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 174,
-            "numerator": 174
+            "denominator": 175,
+            "numerator": 175
           },
           "joinedEvidenceRows": {
-            "denominator": 174,
-            "numerator": 174
+            "denominator": 175,
+            "numerator": 175
           },
           "missingJoinRows": {
-            "denominator": 174,
+            "denominator": 175,
             "numerator": 0
           }
         },
@@ -2966,15 +2972,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 180,
-            "numerator": 180
+            "denominator": 181,
+            "numerator": 181
           },
           "joinedEvidenceRows": {
-            "denominator": 180,
-            "numerator": 180
+            "denominator": 181,
+            "numerator": 181
           },
           "missingJoinRows": {
-            "denominator": 180,
+            "denominator": 181,
             "numerator": 0
           }
         },
@@ -2985,15 +2991,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 187,
-            "numerator": 187
+            "denominator": 188,
+            "numerator": 188
           },
           "joinedEvidenceRows": {
-            "denominator": 187,
-            "numerator": 187
+            "denominator": 188,
+            "numerator": 188
           },
           "missingJoinRows": {
-            "denominator": 187,
+            "denominator": 188,
             "numerator": 0
           }
         },
@@ -3004,15 +3010,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 188,
-            "numerator": 188
+            "denominator": 189,
+            "numerator": 189
           },
           "joinedEvidenceRows": {
-            "denominator": 188,
-            "numerator": 188
+            "denominator": 189,
+            "numerator": 189
           },
           "missingJoinRows": {
-            "denominator": 188,
+            "denominator": 189,
             "numerator": 0
           }
         },
@@ -3023,15 +3029,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 196,
-            "numerator": 196
+            "denominator": 197,
+            "numerator": 197
           },
           "joinedEvidenceRows": {
-            "denominator": 196,
-            "numerator": 195
+            "denominator": 197,
+            "numerator": 196
           },
           "missingJoinRows": {
-            "denominator": 196,
+            "denominator": 197,
             "numerator": 1
           }
         },
@@ -3069,15 +3075,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 201,
-            "numerator": 201
+            "denominator": 202,
+            "numerator": 202
           },
           "joinedEvidenceRows": {
-            "denominator": 201,
-            "numerator": 200
+            "denominator": 202,
+            "numerator": 201
           },
           "missingJoinRows": {
-            "denominator": 201,
+            "denominator": 202,
             "numerator": 1
           }
         },

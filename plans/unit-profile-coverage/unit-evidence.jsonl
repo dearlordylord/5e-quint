@@ -701,6 +701,8 @@
 {"unitId":"mastery_vex","evidence":{"tag":"deterministic-admission-projection","taskId":"GH529-WEAPON-MASTERY-VEX","ownerPath":"packages/battle-runtime/src/procedure-admission/weapon-mastery.test.ts"}}
 {"unitId":"death_ward","evidence":{"tag":"deterministic-admission-projection","taskId":"GH-944","ownerPath":"packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts"}}
 {"unitId":"death_ward","evidence":{"tag":"selected-identity-replay","taskId":"GH-944","ownerPath":"packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts"}}
+{"unitId":"beacon_of_hope","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-BEACON-OF-HOPE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts"}}
+{"unitId":"beacon_of_hope","evidence":{"tag":"selected-identity-replay","taskId":"SPELLS-L3-BEACON-OF-HOPE","ownerPath":"packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts"}}
 {"unitId":"druid_wild_resurgence","evidence":{"tag":"deterministic-admission-projection","taskId":"GH560-DRUID-WILD-RESURGENCE","ownerPath":"packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"}}
 {"unitId":"sorcerer_sorcery_incarnate","evidence":{"tag":"deterministic-admission-projection","taskId":"GH584-SORCERY-INCARNATE-ALTERNATE-COST","ownerPath":"packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"}}
 {"unitId":"sorcerer_elemental_affinity","evidence":{"tag":"deterministic-admission-projection","taskId":"GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER","ownerPath":"packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts"}}
