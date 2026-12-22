@@ -14,6 +14,12 @@
   modifier the hole doesn't offer, or an Empowered Spell reroll, is now
   rejected as `damageRollMismatch` instead of ignored.
 
+- A Reaction can turn a spell attack's hit into a miss while Mirror Image is
+  active. When no duplicate had taken the hit, casting Shield or lowering the
+  attack roll with Cutting Words was refused as an invalid fill if the attack
+  then missed. A spell attack whose roll Cutting Words lowered but that still
+  hits no longer asks for the duplicates' roll a second time.
+
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll
   hole, on the attack made as it is cast and on each later turn's attack,

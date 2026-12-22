@@ -89,7 +89,10 @@ import {
 } from "./attack-roll-after-roll-decisions.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
-import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
+import {
+  duplicateHitInterceptionCheck,
+  duplicateHitInterceptionRollIsUnasked,
+} from "./duplicate-hit-interception.ts";
 import { invalidResult } from "./result-helpers.ts";
 import {
   resolveAnyAttackHitUsesForSubject,
@@ -790,8 +793,16 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     },
   );
 
+  const hitReactionsAreDone =
+    input.input.handledInterruptTrigger === "attackHit";
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!hit && input.fillSet.duplicateHitInterceptionRoll !== undefined) {
+  if (
+    duplicateHitInterceptionRollIsUnasked({
+      hit,
+      hitReactionsAreDone,
+      roll: input.fillSet.duplicateHitInterceptionRoll,
+    })
+  ) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(
       input.input.state,
@@ -804,7 +815,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     ? attackRolledState.combatants.get(input.actorId)
     : undefined;
   const duplicateInterceptionCheck =
-    hit && duplicateInterceptionAttacker !== undefined
+    hit && !hitReactionsAreDone && duplicateInterceptionAttacker !== undefined
       ? duplicateHitInterceptionCheck({
           state: attackRolledState,
           attacker: duplicateInterceptionAttacker,
