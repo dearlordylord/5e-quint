@@ -16,7 +16,8 @@
   `melee_or_ranged`, with `reachFeet`, `rangeFeet` and an optional
   `thrownWeapon`; a battle's attack selection for one carries
   `statBlockAttackType`, and its counted weapons are a `thrownWeapon` resource
-  pool.
+  pool. A battle or Play Session saved before this version with a creature whose
+  attacks changed here, such as the Ogre, can't be restored.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in

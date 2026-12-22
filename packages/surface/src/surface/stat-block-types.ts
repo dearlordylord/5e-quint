@@ -337,6 +337,28 @@ export function resolvedStatBlockThrownWeapon(
 }
 
 /**
+ * A summary's optional `thrownWeapon`: a weapon that returns as it is, or the
+ * fields of the Gear entry that `gearFields` keeps.
+ */
+export function statBlockThrownWeaponProperty<TGear>(
+  gear: readonly StatBlockGearEntry[] | undefined,
+  thrownWeapon: StatBlockThrownWeapon | undefined,
+  gearFields: (
+    thrown: Extract<ResolvedStatBlockThrownWeapon, { readonly kind: "gear" }>,
+  ) => TGear,
+): {
+  readonly thrownWeapon?:
+    | TGear
+    | Extract<StatBlockThrownWeapon, { readonly kind: "returns" }>;
+} {
+  const resolved = resolvedStatBlockThrownWeapon(gear, thrownWeapon);
+  if (resolved === undefined) return {};
+  return {
+    thrownWeapon: resolved.kind === "gear" ? gearFields(resolved) : resolved,
+  };
+}
+
+/**
  * A "Melee or Ranged Attack Roll": each use is a melee or a ranged attack. With
  * no thrown weapon, neither use sends anything away (Mage's Arcane Burst).
  */

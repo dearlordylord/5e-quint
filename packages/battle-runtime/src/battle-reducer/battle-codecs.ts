@@ -8281,7 +8281,12 @@ function statBlockProcedurePoolShapeIsValid(
   const legendaryPoolCount = pools.filter(
     (pool) => pool.kind === "legendaryActions",
   ).length;
-  const limitedUsePoolCount = pools.length - legendaryPoolCount;
+  // Checked by thrownWeaponPoolRefIsValid; it limits no use of the attack.
+  const thrownWeaponPoolCount = pools.filter(
+    (pool) => pool.kind === "thrownWeapon",
+  ).length;
+  const limitedUsePoolCount =
+    pools.length - legendaryPoolCount - thrownWeaponPoolCount;
   if (statBlockProcedureRequiresNoResourcePools(binding.procedure.kind)) {
     return pools.length === 0;
   }

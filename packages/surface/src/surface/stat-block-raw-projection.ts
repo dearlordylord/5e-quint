@@ -80,12 +80,11 @@ import type {
   StandaloneStatBlockSpeedEntry,
   StatBlockCommunication,
   StatBlockProcedureEntry,
-  StatBlockThrownWeapon,
 } from "./stat-block-types.ts";
 import {
   multiattackDispatchProcedureOrdinals,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
-  resolvedStatBlockThrownWeapon,
+  statBlockThrownWeaponProperty,
 } from "./stat-block-types.ts";
 
 /**
@@ -5277,20 +5276,6 @@ const projectAuthoredSpellcastingGroup = (
   );
 };
 
-const projectAuthoredThrownWeapon = (
-  record: SrdStatBlockRecord,
-  thrownWeapon: StatBlockThrownWeapon | undefined,
-): { readonly thrownWeapon?: ThrownWeaponProjection } => {
-  const resolved = resolvedStatBlockThrownWeapon(
-    record.statBlock.gear,
-    thrownWeapon,
-  );
-  if (resolved?.kind !== "gear") {
-    return resolved === undefined ? {} : { thrownWeapon: resolved };
-  }
-  return { thrownWeapon: { kind: "gear", item: resolved.item } };
-};
-
 const projectExecutableProcedure = (
   issueContext: ProjectionIssueContext,
   record: SrdStatBlockRecord,
@@ -5398,7 +5383,11 @@ const projectExecutableProcedure = (
             attackType: "melee_or_ranged" as const,
             reachFeet,
             rangeFeet,
-            ...projectAuthoredThrownWeapon(record, thrownWeapon),
+            ...statBlockThrownWeaponProperty(
+              record.statBlock.gear,
+              thrownWeapon,
+              ({ kind, item }): ThrownWeaponProjection => ({ kind, item }),
+            ),
           }),
         ),
         Match.exhaustive,
