@@ -593,7 +593,8 @@ fails the save.” Careful Spell's success wins over that failure too: Careful S
 is the casting's own exception to what the spell does, as it is to its damage.
 
 [Automatic-success precedence](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts) ·
-[Protected/unprotected Unconscious-target witness](packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts).
+[Protected/unprotected Unconscious-target witness](packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts) ·
+[Protected Plant witness](packages/battle-runtime/src/unit-profile-admission-blight.test.ts).
 
 ## A76: A size an ongoing feature sets comes before a spell's size change
 

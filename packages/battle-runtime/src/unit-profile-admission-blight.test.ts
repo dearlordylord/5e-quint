@@ -1,9 +1,14 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH970-BLIGHT blight
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-damage-save-or-attack
+import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
+import { resourceCount } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
+import { discoverBattleActs } from "./battle-act-composition.ts";
+import { CAREFUL_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-support.ts";
 import {
   spellCasterId,
   spellTargetId,
+  unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   damageRollFillWithGroups,
@@ -22,10 +27,12 @@ import {
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   combatantId,
+  Hp,
   resolveBattleSubject,
   snapshotBattle,
 } from "./unit-profile-admission.test-support.ts";
 import type {
+  ActionSpellAct,
   BattleRuntimeSession,
   CombatantId,
 } from "./unit-profile-admission.test-support.ts";
@@ -33,11 +40,23 @@ import type {
 const blightUnitId = "blight";
 const plantId = combatantId("unit-profile-blight-plant");
 
-function blightBattle(slotLevel: 4 | 5 = 4): BattleRuntimeSession {
+type BlightCaster = Pick<
+  Parameters<typeof spellBattle>[0],
+  "casterClassLevels" | "casterResources" | "casterMetamagic"
+>;
+
+function blightBattle(
+  slotLevel: 4 | 5 = 4,
+  caster: BlightCaster = {
+    casterClassLevels: [{ className: "druid", level: 7 }],
+  },
+): BattleRuntimeSession {
   return spellBattle({
     preparedSpells: [spellRecord(blightUnitId)],
     spellSlots: [{ spellLevel: slotLevel, count: 1 }],
-    casterClassLevels: [{ className: "druid", level: 7 }],
+    ...caster,
+    targetHp: 60,
+    targetMaxHp: 60,
     statBlockTargets: [
       {
         combatantId: plantId,
@@ -51,9 +70,8 @@ function blightBattle(slotLevel: 4 | 5 = 4): BattleRuntimeSession {
 function blightSaveHole(
   session: BattleRuntimeSession,
   targetId: CombatantId,
-  slotLevel: 4 | 5 = 4,
+  act: ActionSpellAct = spellAct({ session, spellId: blightUnitId }),
 ) {
-  const act = spellAct({ session, spellId: blightUnitId, slotLevel });
   const targetFill = spellTargetFill(
     requireHole(act.initialHoles, "targetChoice"),
     blightUnitId,
@@ -74,7 +92,7 @@ function blightSaveHole(
 describe("Blight", () => {
   test("is admitted as single-target Constitution save damage whose Plant targets fail", () => {
     const session = blightBattle(5);
-    const { savingThrow } = blightSaveHole(session, spellTargetId, 5);
+    const { savingThrow } = blightSaveHole(session, spellTargetId);
 
     expect(spellHoleInvocation(session, [savingThrow])).toEqual(
       expect.objectContaining({
@@ -141,7 +159,6 @@ describe("Blight", () => {
       }),
       "rolledDice",
     );
-    const initialHp = Number(requireCombatant(session.state, plantId).hp);
     const resolved = resolveBattleSubject({
       state: session.state,
       subject: act.subject,
@@ -151,13 +168,11 @@ describe("Blight", () => {
         damageRollFillWithGroups(damageRoll, [[1, 1, 1, 1, 1, 1, 1, 1]]),
       ],
     });
-    expect(resolved.tag).toBe("resolved");
     if (resolved.tag !== "resolved") {
       throw new Error("Expected Blight to resolve against the Plant.");
     }
-    expect(Number(requireCombatant(resolved.state, plantId).hp)).toBe(
-      Math.max(0, initialHp - 8),
-    );
+    // The test Plant has the Goblin Warrior's 10 Hit Points.
+    expect(requireCombatant(resolved.state, plantId).hp).toBe(Hp(2));
   });
 
   test("halves the damage of a creature that isn't a Plant and succeeds", () => {
@@ -177,7 +192,6 @@ describe("Blight", () => {
       }),
       "rolledDice",
     );
-    const initialHp = Number(requireCombatant(session.state, spellTargetId).hp);
     const resolved = resolveBattleSubject({
       state: session.state,
       subject: act.subject,
@@ -187,12 +201,66 @@ describe("Blight", () => {
         damageRollFillWithGroups(damageRoll, [[1, 1, 1, 1, 1, 1, 1, 1]]),
       ],
     });
-    expect(resolved.tag).toBe("resolved");
     if (resolved.tag !== "resolved") {
       throw new Error("Expected Blight to resolve against the target.");
     }
-    expect(Number(requireCombatant(resolved.state, spellTargetId).hp)).toBe(
-      Math.max(0, initialHp - 4),
+    expect(requireCombatant(resolved.state, spellTargetId).hp).toBe(Hp(56));
+  });
+
+  test("lets Careful Spell make a protected Plant succeed", () => {
+    const session = blightBattle(4, {
+      casterClassLevels: [{ className: "sorcerer", level: 7 }],
+      casterResources: [
+        {
+          unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
+          pointsRemaining: resourceCount(7),
+        },
+      ],
+      casterMetamagic: {
+        sorceryPointResourceUnitId: parseSharedUnitId("sorcerer_font_of_magic"),
+        spellUseLimit: "one_per_spell_unless_option_allows_stacking",
+        knownOptions: [
+          {
+            effectKind: CAREFUL_METAMAGIC_EFFECT_KIND,
+            stackingMode: "one_per_spell",
+            sorceryPointCost: resourceCount(1),
+          },
+        ],
+      },
+    });
+    const carefulAct = discoverBattleActs(session).find(
+      (candidate): candidate is ActionSpellAct =>
+        candidate.subject.tag === "actionSpell" &&
+        candidate.subject.metamagic?.some(
+          ({ effectKind }) => effectKind === CAREFUL_METAMAGIC_EFFECT_KIND,
+        ) === true,
     );
+    if (carefulAct === undefined) {
+      throw new Error("Expected a Careful Blight act.");
+    }
+    const { act, targetFill, savingThrow } = blightSaveHole(
+      session,
+      plantId,
+      carefulAct,
+    );
+    expect(savingThrow).toMatchObject({ targetAutomaticFailures: [] });
+
+    const resolved = resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [
+        targetFill,
+        savingThrowOutcomeFill(savingThrow, [
+          { targetId: plantId, succeeded: true, withoutRoll: true as const },
+        ]),
+      ],
+    });
+    if (resolved.tag !== "resolved") {
+      throw new Error(
+        `Expected Careful Blight to resolve: ${JSON.stringify(resolved)}`,
+      );
+    }
+    // Careful Spell's protected target takes no damage on its success.
+    expect(requireCombatant(resolved.state, plantId).hp).toBe(Hp(10));
   });
 });

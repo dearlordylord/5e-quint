@@ -5542,9 +5542,7 @@ function saveGatedDamageTargeting(
 ): SaveGatedDamageSpellTargeting | null {
   return (
     saveGateTargeting(attachment) ??
-    level5SelfOriginConeTargeting(spell, attachment) ??
-    largeFireSphereTargeting(spell, attachment) ??
-    smallThunderSphereTargeting(spell, attachment)
+    level5SelfOriginConeTargeting(spell, attachment)
   );
 }
 
@@ -5565,48 +5563,6 @@ function level5SelfOriginConeTargeting(
     ? {
         kind: "selfOriginCone",
         lengthFeet: movementFeet(value.shape.lengthFeet),
-      }
-    : null;
-}
-
-function largeFireSphereTargeting(
-  spell: SpellMechanicsSource,
-  attachment: Attachment,
-): Extract<SpellTargeting, { readonly kind: "pointOriginSphere" }> | null {
-  const value = attachment.kind === "hole" ? attachment.value : attachment;
-  if (
-    spell.mechanics.level === LARGE_FIRE_SPHERE_BASE_SPELL_LEVEL &&
-    spellHasActionCastingTime(spell) &&
-    value.kind === "area" &&
-    value.origin.kind === "point_within_range" &&
-    value.shape.kind === "sphere" &&
-    value.shape.radiusFeet === LARGE_FIRE_SPHERE_RADIUS_FEET
-  ) {
-    return {
-      kind: "pointOriginSphere",
-      radiusFeet: movementFeet(value.shape.radiusFeet),
-    };
-  }
-  return null;
-}
-
-function smallThunderSphereTargeting(
-  spell: SpellMechanicsSource,
-  attachment: Attachment,
-): Extract<SpellTargeting, { readonly kind: "pointOriginSphere" }> | null {
-  const value = attachment.kind === "hole" ? attachment.value : attachment;
-  if (value.kind !== "area") return null;
-  if (value.origin.kind !== "point_within_range") return null;
-  if (value.shape.kind !== "sphere") return null;
-  if (value.shape.radiusFeet !== SMALL_THUNDER_SPHERE_RADIUS_FEET) return null;
-  return allAdmissionFactsHold(
-    spell.mechanics.level === SMALL_THUNDER_SPHERE_BASE_SPELL_LEVEL,
-    spellHasActionCastingTime(spell),
-    hasPointRangeFeet(spell, SMALL_THUNDER_SPHERE_RANGE_FEET),
-  )
-    ? {
-        kind: "pointOriginSphere",
-        radiusFeet: movementFeet(value.shape.radiusFeet),
       }
     : null;
 }
