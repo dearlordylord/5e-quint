@@ -416,6 +416,14 @@ describe("Surface trace interpreter", () => {
       { kind: "lock_object", password: "synthetic password" },
       { kind: "force_drop_item" },
       {
+        kind: "transport_exile",
+        destination: "demiplane",
+        afterFullDuration: {
+          creatureTypes: ["fiend"],
+          destination: "plane_associated_with_creature_type",
+        },
+      },
+      {
         kind: "delayed_save",
         ability: "wis",
         dc: { kind: "innate_dc", base: 8, ability: "wis" },

@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Banishment runs in battle, through `saveGatedCondition`. A creature that
+  fails its Charisma save is taken off the battlefield, Incapacitated, for as
+  long as the spell lasts: its condition effect carries the new `transport`, and
+  the battle snapshot marks the creature with `awayFromBattlefield`
+  (`"harmlessDemiplane"`). While it is away, target holes leave it out, fills
+  that name it and acts of its own are refused, its grapples end, it is in no
+  aura, and its light is gone. Its turns still come (ASSUMPTIONS A119). It is
+  back when the spell ends. An Aberration, a Celestial, an Elemental, a Fey, or
+  a Fiend stays away when the spell lasts its full minute: it is then marked
+  `"anotherPlane"`, and End Turn passes its turns until the table removes it.
+  The Surface's `transport_exile` effect has the new `afterFullDuration`.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

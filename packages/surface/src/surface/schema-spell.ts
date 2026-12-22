@@ -1692,7 +1692,19 @@ type EffectAtom =
       readonly maxFeet: number;
       readonly destination: "unoccupied_visible_space";
     }
-  | { readonly kind: "transport_exile"; readonly destination: ExileDestination }
+  | {
+      readonly kind: "transport_exile";
+      readonly destination: ExileDestination;
+      /**
+       * Creatures of these types don't come back when the spell lasts its full
+       * duration: they go to a plane associated with their creature type
+       * (Banishment). Every other target reappears when the spell ends.
+       */
+      readonly afterFullDuration?: {
+        readonly creatureTypes: ReadonlyNonEmptyArray<CreatureType>;
+        readonly destination: "plane_associated_with_creature_type";
+      };
+    }
   | SpellGrantedWeaponAttack
   | SpellWeaponAttackOverride
   | {
@@ -4541,6 +4553,14 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
             "plane_of_origin",
             "different_plane",
           ]),
+          afterFullDuration: optionalExact(
+            Schema.Struct({
+              creatureTypes: Schema.NonEmptyArray(CreatureTypeSchema),
+              destination: Schema.Literal(
+                "plane_associated_with_creature_type",
+              ),
+            }),
+          ),
         }),
         Schema.Struct({
           kind: Schema.Literal("make_weapon_attack"),

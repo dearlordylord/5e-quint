@@ -4,6 +4,11 @@ import {
   battleEmanationAuras,
   reportedEmanationAuraMemberIds,
 } from "./emanation-aura-membership.ts";
+import {
+  awayFromBattlefieldSubjectIssue,
+  combatantIdsOnBattlefield,
+  combatantIsAwayFromBattlefield,
+} from "./away-from-battlefield.ts";
 import { heldHealingPotionActs } from "./held-healing-potion.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
@@ -103,7 +108,10 @@ import { attackExecutionSelectionForOption } from "../battle-action-options.ts";
 import { helpAbilityCheckActCandidates } from "./help-ability-check.ts";
 import { helpAttackAllyChoices, helpAttackAllyHole } from "./help-attack.ts";
 import { currentActorId, grappledBy } from "./creature-state-leaves.ts";
-import { endTurnAdvance, participantIsDead } from "./turn-order-advance.ts";
+import {
+  endTurnAdvance,
+  participantTakesNoTurns,
+} from "./turn-order-advance.ts";
 import {
   activeControlledVerticalSuspensionTargetsControlledBy,
   controlledVerticalSuspensionAltitudeChangeHole,
@@ -274,7 +282,7 @@ function discoverBattleActCandidatesInternal(
   if (fallCheckpoint !== null) return fallCheckpoint;
   if (state.interruptStack.length === 0) {
     if (
-      participantIsDead(state, actorId) &&
+      participantTakesNoTurns(state, actorId) &&
       endTurnAdvance(state).tag === "noLivingParticipant"
     ) {
       return [];
@@ -287,6 +295,8 @@ function discoverBattleActCandidatesInternal(
     state,
     executionRegistry,
     includeReady,
+  ).filter(
+    ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
   );
 }
 
@@ -719,6 +729,21 @@ function escapeGrappleActs(
   }));
 }
 
+/**
+ * What a creature under a compulsion can do on its turn, or null when none
+ * binds it. Off the battlefield, it has nothing to obey one with.
+ */
+function compelledTurnActs(
+  input: Parameters<typeof compelledBehaviorPendingActs>[0] &
+    Parameters<typeof compelledHaltActs>[0],
+): readonly BattleActDiscoveryCandidate[] | null {
+  return combatantIsAwayFromBattlefield(
+    input.state.combatants.get(input.actorId),
+  )
+    ? null
+    : (compelledBehaviorPendingActs(input) ?? compelledHaltActs(input));
+}
+
 function discoverBattleActsWithoutRouteEvents(
   state: BattleState,
   executionRegistry: SpellProcedureExecutionRegistry | null,
@@ -749,20 +774,14 @@ function discoverBattleActsWithoutRouteEvents(
   }
   const startTurnAreaControlActs =
     persistentAreaSaveConditionEscapeStartTurnSaveActs(state, actorId);
-  const compelledActs = compelledBehaviorPendingActs({
+  const compelledActs = compelledTurnActs({
     state,
     actorId,
+    acts,
     tableEventActs,
     startTurnAreaControlActs,
   });
   if (compelledActs !== null) return compelledActs;
-  const haltedActs = compelledHaltActs({
-    state,
-    actorId,
-    acts,
-    startTurnAreaControlActs,
-  });
-  if (haltedActs !== null) return haltedActs;
   acts.push(...startTurnAreaControlActs);
   acts.push(...selfTransformationModeReplacementActs(state, actorId));
   acts.push(...controlledVerticalSuspensionAltitudeControlActs(state, actorId));
@@ -1877,7 +1896,7 @@ function ramMovablePersistentAreaRamActs(
   }
   return activeRamMovablePersistentAreaEffects(state).flatMap((effect) =>
     effect.sourceCombatantId === actorId
-      ? [...state.combatants.keys()].map((targetId) =>
+      ? combatantIdsOnBattlefield(state).map((targetId) =>
           ramMovablePersistentAreaRamAct(state, actorId, targetId, effect),
         )
       : [],

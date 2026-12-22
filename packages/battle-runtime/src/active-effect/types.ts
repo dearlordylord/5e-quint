@@ -30,6 +30,7 @@ import type { ArmorClass } from "@dnd/shared-algebras/armor-class-values";
 import type { AttackOnceOrDashDisengageHideUtilizeActionRestriction } from "@dnd/shared-algebras/action-economy-algebra";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
+import type { CreatureType } from "@dnd/shared/game-facts";
 import type { CreatureTypeProtectionPolicy } from "@dnd/shared/creature-type-protection";
 import type {
   AbilityModifier,
@@ -497,6 +498,17 @@ export type ConditionEffectEnd =
   | ConditionEffectEndTurnSaveEnd
   | ConditionEffectCountedEndTurnSaveEnd;
 
+/**
+ * The effect holds the creature in a harmless demiplane, off the battlefield
+ * (Banishment). When the effect ends the creature is back, unless the spell
+ * lasted its full duration and the creature is of one of these types: it goes
+ * to a plane associated with its type instead.
+ */
+export type SpellDemiplaneTransport = {
+  readonly kind: "harmlessDemiplane";
+  readonly typesGoneAfterFullDuration: ReadonlyNonEmptyArray<CreatureType>;
+};
+
 type ConditionActiveEffectFields = BattleActiveEffectSource &
   BattleReplayAddressableEffect & {
     readonly kind: "condition";
@@ -514,6 +526,7 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
       | { readonly kind: "moveAwayFromSource" };
     /** The linked Incapacitated and Speed 0 consequences of Charmed. */
     readonly speed: null | { readonly kind: "zeroWhileCharmed" };
+    readonly transport?: SpellDemiplaneTransport;
   };
 
 /**

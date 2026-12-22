@@ -32,8 +32,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 28,
-      "catalog-installed-owner-evidence-present": 57,
-      "catalog-only/dead-for-now": 67,
+      "catalog-installed-owner-evidence-present": 58,
+      "catalog-only/dead-for-now": 66,
       "missing-authored-record": 38,
       "missing-authored-runtime-closed": 8
     },
@@ -53,15 +53,15 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 687,
-      "accepted-no-battle-effect": 545,
+      "accepted": 692,
+      "accepted-no-battle-effect": 540,
       "battle-runtime-required": 82,
       "owner-evidence-required": 123,
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1149,
-      "not-installed": 292
+      "installed": 1154,
+      "not-installed": 287
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 292,
@@ -76,9 +76,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 63,
-      "catalog-installed-owner-evidence-present": 691,
+      "catalog-installed-owner-evidence-present": 696,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 330,
+      "catalog-only/dead-for-now": 325,
       "class-progression-follow-up-required": 57,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 11,
@@ -129,9 +129,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 213,
-      "profile-subset-supported": 160,
+      "profile-subset-supported": 165,
       "supported-profile": 404,
-      "unsupported-profile": 664
+      "unsupported-profile": 659
     }
   },
   "rows": [
@@ -56111,22 +56111,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future planar exile Spell Effect plus table planar-location owner",
-          "reason": "A future owner must carry the failed-save target, demiplane/exiled status, Incapacitated projection, Concentration duration, return-space or nearest-unoccupied fallback, full-minute no-return branch for Aberration, Celestial, Elemental, Fey, and Fiend targets, and slot-scaled extra targets. Plane identity, random destination, occupied-space fallback, and creature-type facts must come from existing stat block/plane/table owners rather than a Banishment-local registry.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, and its target can't be reached where it is, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "banishment"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -57590,22 +57590,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future planar exile Spell Effect plus table planar-location owner",
-          "reason": "A future owner must carry the failed-save target, demiplane/exiled status, Incapacitated projection, Concentration duration, return-space or nearest-unoccupied fallback, full-minute no-return branch for Aberration, Celestial, Elemental, Fey, and Fiend targets, and slot-scaled extra targets. Plane identity, random destination, occupied-space fallback, and creature-type facts must come from existing stat block/plane/table owners rather than a Banishment-local registry.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, and its target can't be reached where it is, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "banishment"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -58030,22 +58030,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future planar exile Spell Effect plus table planar-location owner",
-          "reason": "A future owner must carry the failed-save target, demiplane/exiled status, Incapacitated projection, Concentration duration, return-space or nearest-unoccupied fallback, full-minute no-return branch for Aberration, Celestial, Elemental, Fey, and Fiend targets, and slot-scaled extra targets. Plane identity, random destination, occupied-space fallback, and creature-type facts must come from existing stat block/plane/table owners rather than a Banishment-local registry.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, and its target can't be reached where it is, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "banishment"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -58745,22 +58745,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future planar exile Spell Effect plus table planar-location owner",
-          "reason": "A future owner must carry the failed-save target, demiplane/exiled status, Incapacitated projection, Concentration duration, return-space or nearest-unoccupied fallback, full-minute no-return branch for Aberration, Celestial, Elemental, Fey, and Fiend targets, and slot-scaled extra targets. Plane identity, random destination, occupied-space fallback, and creature-type facts must come from existing stat block/plane/table owners rather than a Banishment-local registry.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, and its target can't be reached where it is, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "banishment"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -59073,22 +59073,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future planar exile Spell Effect plus table planar-location owner",
-          "reason": "A future owner must carry the failed-save target, demiplane/exiled status, Incapacitated projection, Concentration duration, return-space or nearest-unoccupied fallback, full-minute no-return branch for Aberration, Celestial, Elemental, Fey, and Fiend targets, and slot-scaled extra targets. Plane identity, random destination, occupied-space fallback, and creature-type facts must come from existing stat block/plane/table owners rather than a Banishment-local registry.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, and its target can't be reached where it is, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "banishment"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -78705,22 +78705,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future planar exile Spell Effect plus table planar-location owner",
-          "reason": "A future owner must carry the failed-save target, demiplane/exiled status, Incapacitated projection, Concentration duration, return-space or nearest-unoccupied fallback, full-minute no-return branch for Aberration, Celestial, Elemental, Fey, and Fiend targets, and slot-scaled extra targets. Plane identity, random destination, occupied-space fallback, and creature-type facts must come from existing stat block/plane/table owners rather than a Banishment-local registry.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, and its target can't be reached where it is, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "banishment"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

@@ -1656,6 +1656,67 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     );
   });
 
+  test("stored Banishment keeps its creature away for the full minute without the caster's Concentration", () => {
+    const storedInvocation = storedSpellInvocation("banishment", 4);
+    const state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        sourceSpellLevel: testBattleSpellEffectLevel(4),
+        release: { kind: "spellGlyph", storedInvocation },
+      }),
+      glyphBattle({
+        preparedSpells: [spellRecord("banishment")],
+        spellSlots: [{ spellLevel: 4, count: 1 }],
+        targetStatBlock: statBlockWithCreatureType("fiend"),
+      }),
+    );
+    const release = (fills: readonly BattleFill[]) =>
+      releaseGlyphStoredSpell({
+        executionRegistry,
+        state,
+        profile: requireGlyphStoredSpellProfile(),
+        witness: storedSingleCreatureReleaseWitness(
+          glyphEffectRef(state),
+          fills,
+          spellTargetId,
+          storedSingleCreatureSpellTargetFacts(
+            spellTargetId,
+            storedSpellProcedureRefInState(state, storedInvocation),
+          ),
+        ),
+      });
+    const save = requireReleaseHole(
+      expectNeedsReleaseHoles(release([])),
+      "savingThrowOutcome",
+    );
+    const released = release([
+      savingThrowOutcomeFill(save, [
+        { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+      ]),
+    ]);
+
+    if (released.tag !== "released") throw new Error("Expected the release.");
+    expect(
+      requireCombatant(released.state, spellCasterId).concentration,
+    ).toBeNull();
+    const placeAfterRounds = (rounds: number) => {
+      const combatants = Array.from({ length: rounds }).reduce<
+        BattleState["combatants"]
+      >(
+        (creatures) => tickDurationEffects(creatures).value,
+        released.state.combatants,
+      );
+      return snapshotBattle({
+        ...released.state,
+        combatants,
+      }).combatants.find(({ combatantId: id }) => id === spellTargetId)
+        ?.awayFromBattlefield;
+    };
+    expect(placeAfterRounds(0)).toBe("harmlessDemiplane");
+    expect(placeAfterRounds(9)).toBe("harmlessDemiplane");
+    expect(placeAfterRounds(10)).toBe("anotherPlane");
+  });
+
   test("stored readied-compatible Concentration damage release lasts full duration without replacing Concentration", () => {
     const storedInvocation = storedSpellInvocation(mindSpikeUnitId, 2);
     expect(storedInvocation.procedure).toBe("saveGatedDamage");

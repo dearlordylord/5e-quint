@@ -1,4 +1,5 @@
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
+import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // Spell hole construction, fill validation, and damage application extracted from spells-holes-fills.ts.
@@ -653,7 +654,7 @@ export function chainedSpellTargetHole(input: {
           },
         }
       : {}),
-    choices: [...input.state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(input.state).filter(
       (targetId) =>
         !targeted.has(targetId) &&
         spellTargetHasNonSpatialPrerequisites(
@@ -1607,7 +1608,7 @@ export function carefulSpellProtectedTargetsHole(
     minTargets: 1,
     maxTargets: maxProtectedTargets,
     spatialTargeting: { kind: "individualTargets" },
-    choices: [...state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(state).filter(
       (targetId) => targetId !== actorId,
     ),
     requiresTableSpatialFact: true,
@@ -1644,7 +1645,7 @@ export function heightenedSpellTargetChoiceHole(
     ),
     label: `Spell Heightened Spell target`,
     procedureRef: invocation.sourceProcedureRef,
-    choices: [...state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(state).filter(
       (targetId) => targetId !== actorId,
     ),
   };

@@ -1,4 +1,5 @@
 import type { MovementFeet } from "@dnd/shared/types";
+import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { combatantStateSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
@@ -1057,7 +1058,7 @@ export function weaponMasteryCleaveTargetHole(
           },
         }
       : {}),
-    choices: [...state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(state).filter(
       (combatantId) =>
         combatantId !== attackerId && combatantId !== firstTargetId,
     ),
@@ -1167,7 +1168,7 @@ export function huntersPreyHordeBreakerTargetHole(
           },
         }
       : {}),
-    choices: [...state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(state).filter(
       (combatantId) =>
         combatantId !== attackerId && combatantId !== firstTargetId,
     ),

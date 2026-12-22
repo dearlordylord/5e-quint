@@ -3,6 +3,7 @@
 // of the target itself. Its imports stay below the spell routes, so the
 // saving throw modifier collector can read it.
 import { deathSaveStateIsDead } from "@dnd/shared-algebras/death-saves-algebra";
+import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import type {
   BattleCreatureState,
   BattleState,
@@ -24,7 +25,7 @@ export function spellTargetHasNonSpatialPrerequisites(
   targetId: CombatantId,
   invocation: RuntimeSpellProcedure,
 ): boolean {
-  const target = state.combatants.get(targetId);
+  const target = combatantOnBattlefield(state, targetId);
   if (
     magicalEffectTargetsInterdictionMessage({
       state,

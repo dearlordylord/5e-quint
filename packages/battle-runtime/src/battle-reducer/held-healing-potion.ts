@@ -5,6 +5,7 @@ import {
   canSpendBonusAction,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
+import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
@@ -121,7 +122,7 @@ function heldHealingPotionRecipientHole(
     label:
       "Drink the potion or administer it to another creature that swallows it",
     actorId: available.actor.combatantId,
-    choices: [...state.combatants.values()]
+    choices: combatantsOnBattlefield(state)
       .filter(
         (combatant) =>
           !zeroHpLifecycleIsTerminal(combatant) &&

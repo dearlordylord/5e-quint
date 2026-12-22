@@ -3,6 +3,7 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import type {
   BattleExecutableSpellInvocation,
   BattleAttackTargetRequest,
@@ -367,7 +368,7 @@ function targetingSaveInterdictionOutcomeHole(
     triggeringTargetEventId: input.triggeringTargetEventId,
     ability: input.effect.save.ability,
     dc: input.effect.save.dc,
-    choices: [...input.state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(input.state).filter(
       (id) => id !== input.wardedCombatantId,
     ),
     ...savingThrowD20RollModifierHoleField(

@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 437,
-      "percent": "75.7%"
+      "numerator": 438,
+      "percent": "75.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 524,
-      "percent": "78.8%"
+      "numerator": 525,
+      "percent": "78.9%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 525
+      "value": 526
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 274,
@@ -143,28 +143,28 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 525,
-      "numerator": 525,
+      "denominator": 526,
+      "numerator": 526,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 203,
-      "numerator": 192,
+      "denominator": 204,
+      "numerator": 193,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 249,
-      "numerator": 224,
+      "denominator": 250,
+      "numerator": 225,
       "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 249,
-      "numerator": 247,
+      "denominator": 250,
+      "numerator": 248,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "91.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 438,
+      "denominator": 439,
       "numerator": 274,
-      "percent": "62.6%"
+      "percent": "62.4%"
     }
   },
   "profiles": [
@@ -9513,18 +9513,47 @@
           "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-demiplane-transport",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits a save-gated condition spell with Concentration by shape: a level-4, 30-foot target list with a Charisma save whose failed-save composite exiles the target to a demiplane, with creature types that stay away after the full duration, and applies Incapacitated. The runtime owns the save, what a creature off the battlefield can do and be the target of, its turns, and its creature type. The table supplies the range and sight, the space where the creature reappears, and the other plane (ASSUMPTIONS A119).",
+      "taskRefs": [
+        "SPELLS-L4-BANISHMENT-QNT",
+        "SPELLS-L4-BANISHMENT"
+      ],
+      "title": "Spell invocation's failed save takes a creature to a harmless demiplane until the spell ends, or to another plane for good",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-banishment.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 249,
-        "numerator": 224,
+        "denominator": 250,
+        "numerator": 225,
         "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 249,
-        "numerator": 247,
+        "denominator": 250,
+        "numerator": 248,
         "percent": "99.2%"
       }
     },
@@ -13878,6 +13907,22 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's failed save takes a creature off the battlefield to a harmless demiplane, Incapacitated and out of reach, until the spell ends, and creatures of some types stay on another plane when it lasts its full duration"
+          }
+        ],
+        "profileId": "spell.invocation-demiplane-transport",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt"
         ]
       }
     ],
@@ -27121,6 +27166,22 @@
         "unit-feature.spell-slot-feature-use-exchange"
       ],
       "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model puts a creature that fails the save in the demiplane, even one that can't be Incapacitated, keeps it out of reach there, returns every creature when the spell ends early, and after the full duration keeps the named types away with their turns passed.",
+      "profileIds": [
+        "spell.invocation-demiplane-transport"
+      ],
+      "taskId": "SPELLS-L4-BANISHMENT-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Banishment from its Surface record, cast it at one creature and at two with a higher slot, refuse attacks on the banished creature and its own actions, end its grapple, auras and light, return it when Concentration ends, keep an Aberration, a Celestial, an Elemental, a Fey and a Fiend away after the full minute, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-demiplane-transport"
+      ],
+      "taskId": "SPELLS-L4-BANISHMENT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27167,12 +27228,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 235,
-        "installedUnitDenominator": 235,
+        "executableUnitDenominator": 236,
+        "installedUnitDenominator": 236,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 57,
+        "profileFactDenominator": 219,
+        "profileSubsetSupportedUnits": 58,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 151,
         "selectedIdentityReplayGapUnits": 1,
@@ -62134,6 +62195,93 @@
       "unitId": "holy_aura"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime demiplane transport owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the save, the time away and who returns. The range and sight to the target, the space where it reappears, and the plane and place it is sent to remain table facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+              "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, and its target can't be reached where it is, so the table settles both."
+            },
+            "mechanic": "Dispel Magic ending the spell and Antimagic Field suppressing it"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-demiplane-transport"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Banishment admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Banishment Unit with Concentration up to 1 minute, on one creature the caster can see within 30 feet and one more for each slot level above 4",
+          "Charisma save against the cast: a creature that fails is transported to a harmless demiplane and has the Incapacitated condition there, and one that can't be Incapacitated is transported too",
+          "while it is away the creature can't be targeted or affected and can't act on the battlefield, its grapples end, it is in no aura, its light is gone, and its turns still come (ASSUMPTIONS A119)",
+          "the creature is back when the spell ends",
+          "an Aberration, a Celestial, an Elemental, a Fey, or a Fiend stays on another plane when the spell lasts its full minute, and its turns pass",
+          "a Glyph of Warding can store the casting on one creature, which then lasts the full minute"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-banishment.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-BANISHMENT"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-demiplane-transport",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+            "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits a save-gated condition spell with Concentration by shape: a level-4, 30-foot target list with a Charisma save whose failed-save composite exiles the target to a demiplane, with creature types that stay away after the full duration, and applies Incapacitated. The runtime owns the save, what a creature off the battlefield can do and be the target of, its turns, and its creature type. The table supplies the range and sight, the space where the creature reappears, and the other plane (ASSUMPTIONS A119).",
+          "taskRefs": [
+            "SPELLS-L4-BANISHMENT-QNT",
+            "SPELLS-L4-BANISHMENT"
+          ],
+          "title": "Spell invocation's failed save takes a creature to a harmless demiplane until the spell ends, or to another plane for good",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-banishment.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/banishment.json",
+      "unitId": "banishment"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -62335,34 +62483,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/armor_breastplate.json",
       "unitId": "armor_breastplate"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future planar exile Spell Effect plus table planar-location owner",
-          "reason": "A future owner must carry the failed-save target, demiplane/exiled status, Incapacitated projection, Concentration duration, return-space or nearest-unoccupied fallback, full-minute no-return branch for Aberration, Celestial, Elemental, Fey, and Fiend targets, and slot-scaled extra targets. Plane identity, random destination, occupied-space fallback, and creature-type facts must come from existing stat block/plane/table owners rather than a Banishment-local registry."
-        },
-        "reason": "Banishment is an SRD level-4 Spell Definition whose local SRD text uses a Charisma Saving Throw to transport a creature to a harmless demiplane, Incapacitate it, return it on spell end, and permanently send specified creature types away if Concentration lasts the full minute. No promoted profile is claimed until a planar-exile owner exists.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/banishment.json",
-      "unitId": "banishment"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

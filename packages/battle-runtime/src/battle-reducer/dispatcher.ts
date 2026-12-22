@@ -2,6 +2,11 @@ import {
   continueWithObjectOutcomes,
   stateWithCurrentInterruptFrame,
 } from "./retained-object-outcomes.ts";
+import {
+  awayFromBattlefieldFillIssue,
+  awayFromBattlefieldSubjectIssue,
+  combatantIsAwayFromBattlefield,
+} from "./away-from-battlefield.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
 import { resolveHeldHealingPotion } from "./held-healing-potion.ts";
@@ -985,6 +990,22 @@ function pendingTurnStartIssue(
     : null;
 }
 
+function awayFromBattlefieldAdmissionResult(
+  input: AdmittedBattleResolutionInput,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const subjectIssue = awayFromBattlefieldSubjectIssue(
+    input.state,
+    input.subject,
+  );
+  if (subjectIssue !== null) {
+    return invalidResult(input.state, "staleSubject", subjectIssue);
+  }
+  const fillIssue = awayFromBattlefieldFillIssue(input);
+  return fillIssue === null
+    ? null
+    : invalidResult(input.state, "invalidFill", fillIssue);
+}
+
 function battleSubjectObligationAdmissionResult(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
@@ -993,6 +1014,25 @@ function battleSubjectObligationAdmissionResult(
   if (turnStartIssue !== null) {
     return invalidResult(input.state, "staleSubject", turnStartIssue);
   }
+  const awayFromBattlefieldIssue = awayFromBattlefieldAdmissionResult(input);
+  if (awayFromBattlefieldIssue !== null) return awayFromBattlefieldIssue;
+  // What a creature can still do off the battlefield waits for no obligation
+  // it had there.
+  if (
+    combatantIsAwayFromBattlefield(
+      input.state.combatants.get(battleSubjectActorId(input.subject)),
+    )
+  ) {
+    return null;
+  }
+  return battlefieldObligationAdmissionResult(input, options);
+}
+
+/** What a creature on the battlefield must do before this subject. */
+function battlefieldObligationAdmissionResult(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
   const compelledBehaviorObligationIssue =
     pendingCompelledBehaviorObligationIssue(input.state, input.subject);
   /* v8 ignore start -- @preserve -- Defensive stale-subject rejection: rediscovery exposes only the pending compelled follow-up and the side subjects it leaves free. */

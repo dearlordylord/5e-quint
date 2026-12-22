@@ -1374,3 +1374,35 @@ reading.
 [Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).
+
+## A119: A creature in Banishment's demiplane is out of reach but keeps its turns, and one sent to another plane has no more turns
+
+**Assumption:** While Banishment holds a creature in the demiplane, nothing on
+the battlefield can target or affect it, and it can't act, react or move there.
+Its place in the Initiative order stays and its turns still come, so whatever
+lasts until the start or end of one of them runs out on time, and it still makes
+its own saves then. On its turn it can only end the turn, its Concentration, or
+a feature it has switched on. Its grapples end when it leaves, on both sides. It
+is in no aura, and an aura or a light it carries goes with it.
+
+A creature that can't have the Incapacitated condition is transported all the
+same, and still can't act on the battlefield.
+
+When the spell ends, the creature is back, and the table places it. An
+Aberration, a Celestial, an Elemental, a Fey, or a Fiend stays away when the
+spell lasted its full minute: it is still listed in the battle, on another
+plane, and its turns pass until the table removes it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Banishment": the
+target is "transported to a harmless demiplane for the duration. While there,
+the target has the Incapacitated condition. When the spell ends, the target
+reappears in the space it left or in the nearest unoccupied space if that space
+is occupied." And: "If the target is an Aberration, a Celestial, an Elemental, a
+Fey, or a Fiend, the target doesn't return if the spell lasts for 1 minute." The
+rules don't say what becomes of its turns, its grapples, or the auras and
+lights around it. A creature on another plane isn't within any range or area,
+and time passes for it as for everyone else.
+
+[Away from the battlefield](packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts) ·
+[Transport](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts) ·
+[Turn order](packages/battle-runtime/src/battle-reducer/turn-order-advance.ts).

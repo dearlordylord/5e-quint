@@ -1,7 +1,12 @@
+import { emanationAuraMembersEntry } from "./emanation-aura.ts";
+import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
 import { optionalProperty } from "../optional-property.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { battleSightObscurement } from "./observer-sight.ts";
 export { battleSightObscurement } from "./observer-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-demiplane-transport
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DEMIPLANE_TRANSPORT
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // Spell active-effect application extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-self-transformation-mode spell.invocation-spell-created-held-object
@@ -224,6 +229,9 @@ function selectedConditionEffect(
         escape: effect.escape,
         turnStartDamage: effect.turnStartDamage,
         repeatSave: null,
+        ...(effect.kind === "fixed" && effect.transport !== undefined
+          ? { transport: effect.transport }
+          : {}),
       }
     : {
         condition,
@@ -570,7 +578,20 @@ export function battleLightEmitters(
     ...state.objectOutlines.flatMap((outline) =>
       boundObjectIlluminationLightEmitter(state, outline),
     ),
-  ];
+  ].filter((emitter) => !emitterIsAwayFromBattlefield(state, emitter));
+}
+
+// A light that a creature off the battlefield sheds or carries is with it.
+function emitterIsAwayFromBattlefield(
+  state: BattleState,
+  emitter: BattleLightEmitter,
+): boolean {
+  if (!("attachment" in emitter)) return false;
+  const { attachment } = emitter;
+  return (
+    attachment.kind === "combatant" &&
+    combatantIsAwayFromBattlefield(state.combatants.get(attachment.combatantId))
+  );
 }
 
 function projectStoredLightEmitter(
@@ -1751,18 +1772,23 @@ export function applyFailedSaveSpellConditionEffects(
       continue;
     }
     /* v8 ignore stop -- @preserve */
+    // A transport takes the creature away even when it can't have the condition
+    // it would have there.
+    const transport =
+      appliedEffect.repeatSave === null ? appliedEffect.transport : undefined;
     if (
-      conditionApplicationPreventedByFeatureImmunity(
+      transport === undefined &&
+      (conditionApplicationPreventedByFeatureImmunity(
         nextState,
         target,
         appliedEffect.condition,
       ) ||
-      conditionApplicationPreventedByCreatureTypeProtection(
-        state,
-        actorId,
-        target,
-        appliedEffect.condition,
-      )
+        conditionApplicationPreventedByCreatureTypeProtection(
+          state,
+          actorId,
+          target,
+          appliedEffect.condition,
+        ))
     ) {
       continue;
     }
@@ -1791,6 +1817,7 @@ export function applyFailedSaveSpellConditionEffects(
       if (appliedEffect.repeatSave === null) {
         return {
           ...base,
+          ...optionalProperty("transport", transport),
           end:
             appliedEffect.escape === null
               ? { kind: "expiry" as const }
@@ -1856,14 +1883,34 @@ export function applyFailedSaveSpellConditionEffects(
   const targetConcentrationReconciled = targetIds.reduce(
     (nextState, targetId) =>
       breakConcentrationIfCombatantIsIncapacitated(nextState, targetId),
-    nextState,
+    stateWithoutTiesOffBattlefield(nextState),
   );
-  return clearSourceConcentrationIfRepeatSaveConditionSpellHasNoEffects(
+  return clearSourceConcentrationIfConditionSpellHasNoEffects(
     targetConcentrationReconciled,
     actorId,
     invocation.sourceProcedureRef,
     appliedEffect,
   );
+}
+
+/**
+ * A creature that leaves the battlefield leaves its grapples and the Emanations
+ * it is in, and its own Emanations lose the members they had there.
+ */
+function stateWithoutTiesOffBattlefield(state: BattleState): BattleState {
+  const isAway = (id: CombatantId) =>
+    combatantIsAwayFromBattlefield(state.combatants.get(id));
+  return normalizeBattleGrapples({
+    ...state,
+    emanationAuraMembers: state.emanationAuraMembers.flatMap((entry) =>
+      isAway(entry.originId)
+        ? []
+        : emanationAuraMembersEntry(
+            entry,
+            entry.memberIds.filter((id) => !isAway(id)),
+          ),
+    ),
+  });
 }
 
 function conditionEndTurnSaveHeightenedRollMode(
@@ -1890,15 +1937,14 @@ function breakConcentrationIfCombatantIsIncapacitated(
     : state;
 }
 
-function clearSourceConcentrationIfRepeatSaveConditionSpellHasNoEffects(
+function clearSourceConcentrationIfConditionSpellHasNoEffects(
   state: BattleState,
   sourceCombatantId: CombatantId,
   sourceProcedureRef: BattleProcedureExecutionRef,
   appliedEffect: SpellSelectedFailedSaveConditionEffect,
 ): BattleState {
   if (
-    appliedEffect.repeatSave === null ||
-    isCountedSpellConditionRepeatSave(appliedEffect.repeatSave) ||
+    !spellConditionEndsWithItsLastTarget(appliedEffect) ||
     typeof appliedEffect.expiresAt !== "object" ||
     appliedEffect.expiresAt.kind !== "concentration"
   ) {
@@ -1914,6 +1960,15 @@ function clearSourceConcentrationIfRepeatSaveConditionSpellHasNoEffects(
       },
     ),
   };
+}
+
+// A creature's own save ends the condition, or a transport took nobody.
+function spellConditionEndsWithItsLastTarget(
+  appliedEffect: SpellSelectedFailedSaveConditionEffect,
+): boolean {
+  return appliedEffect.repeatSave === null
+    ? appliedEffect.transport !== undefined
+    : !isCountedSpellConditionRepeatSave(appliedEffect.repeatSave);
 }
 
 function isCountedSpellConditionRepeatSave(

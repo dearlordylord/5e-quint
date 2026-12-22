@@ -14,6 +14,7 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   directTargetCover,
   type DirectTargetCover,
@@ -171,7 +172,7 @@ export function spellTargetHole(
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
 ): BattleTargetChoiceHole {
-  const choices = [...state.combatants.keys()].filter(
+  const choices = combatantIdsOnBattlefield(state).filter(
     (id) =>
       spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation) &&
       spatialMeleeSpellAttackProxyRepeatTargetingAllows(invocation, id),
@@ -352,7 +353,7 @@ export function spellAttackSequencePartTargetHole(
           },
         }
       : {}),
-    choices: [...state.combatants.keys()].filter((id) =>
+    choices: combatantIdsOnBattlefield(state).filter((id) =>
       spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
     ),
   };
@@ -530,7 +531,7 @@ export function spellObjectContactTargetsHole(input: {
           : input.invocation.rangeFeet,
       requiresObjectWithinRange: input.requiresObjectWithinRange,
     },
-    choices: [...input.state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(input.state).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state: input.state,
@@ -642,7 +643,7 @@ export function spellTargetAllocationHole(
       rangeFeet: invocation.rangeFeet,
       visibility: "requiresSight",
     },
-    choices: [...state.combatants.keys()].filter((id) =>
+    choices: combatantIdsOnBattlefield(state).filter((id) =>
       spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
     ),
   };
@@ -660,7 +661,7 @@ export function spellTargetListHole(
   invocation: BattleExecutableSpellInvocation<MechanicalTargetListSpellInvocation>,
 ): BattleSpellTargetListHole {
   const holeKey = `battle:spell:target-list:${invocation.procedure}`;
-  const choices = [...state.combatants.keys()].filter((id) =>
+  const choices = combatantIdsOnBattlefield(state).filter((id) =>
     spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
   );
   return {

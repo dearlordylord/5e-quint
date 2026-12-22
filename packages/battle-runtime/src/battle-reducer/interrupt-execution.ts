@@ -1,4 +1,5 @@
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
+import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import {
   settleDeferredMarkedSecondaryDamage,
@@ -1013,7 +1014,7 @@ export function readiedAttackReactionChoices(
     return [];
   }
   const procedureRef = readied.response.selection.procedureRef;
-  return [...state.combatants.keys()].flatMap((targetId) =>
+  return combatantIdsOnBattlefield(state).flatMap((targetId) =>
     readiedAttackReleaseChoices(state, { reactorId, targetId, procedureRef }),
   );
 }

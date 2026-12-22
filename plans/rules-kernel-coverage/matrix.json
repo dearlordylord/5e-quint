@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 232,
-    "covered": 216,
+    "total": 233,
+    "covered": 217,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 187,
+      "battle": 188,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 216,
+      "covered": 217,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8575,6 +8575,34 @@
         ".references/srd-5.2.1/spells.md#Insect Plague"
       ],
       "title": "Of the castings of one damage-area spell whose areas hold a creature at the same moment, only the most potent makes it save, or the most recent of equally potent castings, once per turn; the table's membership facts for every other casting are required, and different spells still each apply"
+    },
+    {
+      "id": "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-banishment.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-demiplane-transport"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Banishment",
+        ".references/srd-5.2.1/rules-glossary.md#Incapacitated [Condition]",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's failed save takes a creature off the battlefield to a harmless demiplane, Incapacitated and out of reach, until the spell ends, and creatures of some types stay on another plane when it lasts its full duration"
     }
   ],
   "battleHoleFrontier": [
@@ -12267,6 +12295,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
       "profileId": "unit-feature.spell-slot-feature-use-exchange"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.DEMIPLANE_TRANSPORT"],
+      "profileId": "spell.invocation-demiplane-transport"
     }
   ],
   "qntOwnerRoles": [
@@ -16854,6 +16886,18 @@
       "obligationIds": ["BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP"],
       "ownerPath": "packages/battle-runtime/battle-runtime-same-spell-area-overlap.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Models one casting on one creature: where the save and the end of the spell put it, and whether it can be targeted, act, and take turns there.",
+      "obligationIds": ["BATTLE.SPELL.DEMIPLANE_TRANSPORT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for both outcomes of the save, a creature that can't be Incapacitated, reach and turns away from the battlefield, and the end of the spell early and after its full duration.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18873,6 +18917,16 @@
       "classification": "exempt",
       "evidence": "Spell definition profile vocabulary imported by registered spell procedure owners.",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-definition-profiles.qnt"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt",
+      "role": "semantic-core"
     },
     {
       "classification": "qnt-owner-role",
@@ -26209,6 +26263,26 @@
         "packages/shared-algebras/proofs/rule-core/same-spell-area-overlap.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26476,6 +26550,7 @@
     "spell.invocation-damage-save-or-attack",
     "spell.invocation-damage-zero-hit-point-protection",
     "spell.invocation-dancing-lights-movable-dim-light",
+    "spell.invocation-demiplane-transport",
     "spell.invocation-direct-condition",
     "spell.invocation-direct-condition-removal",
     "spell.invocation-dragons-breath-granted-action",

@@ -31,7 +31,7 @@ import type {
   SpellFailedSaveConditionEffect,
   SpellFailedSaveConditionEffectBase,
   SpellFailedSaveConditionEndTurnSaveLifecycle,
-  SpellFailedSaveConditionNoRepeatLifecycle,
+  SpellFailedSaveFixedConditionNoRepeatLifecycle,
   SpellFailedSavePostDamageRider,
   SpellHostedWeaponAttackBonusDamageApplicability,
   SpellObjectHitEffect,
@@ -72,6 +72,7 @@ export type {
   SpellFailedSaveConditionEndTurnSaveLifecycle,
   SpellFailedSaveConditionExpiration,
   SpellFailedSaveConditionNoRepeatLifecycle,
+  SpellFailedSaveFixedConditionNoRepeatLifecycle,
   SpellFailedSaveFixedConditionEffect,
   SpellFailedSavePostDamageRider,
   SpellHostedWeaponAttackBonusDamageApplicability,
@@ -971,7 +972,8 @@ export const BATTLE_TURN_START_STATUSES = ["pending", "started"] as const;
 
 /**
  * A turn's start procedure can wait at battle opening or after Initiative
- * advances from an actor who died. After a death, retain the round durations
+ * advances from an actor who died, or who went to another plane for good.
+ * After either, retain the round durations
  * that tick when the new actor's start procedure finishes.
  */
 export type BattleTurnStartStatus =
@@ -3095,7 +3097,7 @@ export type SpellPostDamageRiderExpiration = Exclude<
 export type SpellSelectedFailedSaveConditionEffect =
   SpellFailedSaveConditionEffectBase &
     (
-      | SpellFailedSaveConditionNoRepeatLifecycle
+      | SpellFailedSaveFixedConditionNoRepeatLifecycle
       | SpellFailedSaveConditionEndTurnSaveLifecycle
     ) & {
       readonly condition: Condition;
@@ -5204,6 +5206,12 @@ type BattleCreatureStateCommon = {
   readonly concentration: BattleConcentration | null;
   readonly dodging: boolean;
   readonly hidden: BattleHiddenState | null;
+  /**
+   * A spell sent the creature to another plane for good (Banishment lasting
+   * its full duration). It keeps its place in the battle, but its turns pass
+   * until the table removes it.
+   */
+  readonly onAnotherPlane?: true;
   readonly armorClass: ArmorClassState;
   readonly size: Size;
   readonly zeroHpLifecycle: ZeroHpLifecycle;
@@ -10146,6 +10154,17 @@ export type BattleInterruptDecisionFrontier = {
   readonly stackDepth: BattleReplayStackDepth;
 };
 
+/**
+ * Where a creature that isn't on the battlefield is: in the demiplane a spell
+ * holds it in, or on another plane for good.
+ */
+export const BATTLE_CREATURE_AWAY_PLACES = [
+  "harmlessDemiplane",
+  "anotherPlane",
+] as const;
+export type BattleCreatureAwayPlace =
+  (typeof BATTLE_CREATURE_AWAY_PLACES)[number];
+
 type BattleCreatureSnapshotCommon = {
   readonly combatantId: CombatantId;
   readonly initiative: InitiativeScore;
@@ -10164,6 +10183,8 @@ type BattleCreatureSnapshotCommon = {
   readonly exhaustionLevel: BattleExhaustionLevel;
   readonly zeroHpLifecycle: BattleCreatureZeroHpLifecycleSnapshot;
   readonly conditions: readonly Condition[];
+  /** Present only while the creature isn't on the battlefield. */
+  readonly awayFromBattlefield?: BattleCreatureAwayPlace;
   readonly concentrating: boolean;
   readonly dodging: boolean;
   readonly reactionAvailable: boolean;

@@ -64,8 +64,8 @@ import { withThrownWeaponDropsReported } from "./battle-reducer/thrown-weapon-re
 import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurry-attack.ts";
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
-import { participantIsDead } from "./battle-reducer/turn-order-advance.ts";
-import { advanceAfterCurrentActorDeath } from "./battle-reducer/turn-boundary-lifecycle.ts";
+import { participantTakesNoTurns } from "./battle-reducer/turn-order-advance.ts";
+import { advancePastActorWithoutTurns } from "./battle-reducer/turn-boundary-lifecycle.ts";
 
 const BATTLE_ATTACK_ROUTE_RESOLVERS = {
   ...ATTACK_RESOLVERS,
@@ -512,7 +512,7 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
   ) {
     return state;
   }
-  return advanceAfterCurrentActorDeath(state);
+  return advancePastActorWithoutTurns(state);
 }
 
 function pendingSubjectForResolution(
@@ -583,7 +583,7 @@ function completedReportedReadyResumePhase(
   return resumePhase?.kind === "subjectContinuation" &&
     (!sameCombatantRoster(inputState, resultState) ||
       !resultState.combatants.has(resumePhase.subject.actorId) ||
-      participantIsDead(resultState, resumePhase.subject.actorId))
+      participantTakesNoTurns(resultState, resumePhase.subject.actorId))
     ? { kind: "subjectSelection" }
     : resumePhase;
 }

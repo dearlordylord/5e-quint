@@ -9,6 +9,8 @@ import {
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-condition-save
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-demiplane-transport
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DEMIPLANE_TRANSPORT
 import {
   AbilitySchema,
   CreatureTypeSchema,
@@ -23,9 +25,9 @@ import {
 // applied.
 //
 // RAW anchors:
-//   - SRD 5.2.1 Spells: Animal Friendship, Blindness/Deafness, Charm Person,
-//     Color Spray, Entangle, and Hold Person each use a Saving Throw to gate a
-//     condition.
+//   - SRD 5.2.1 Spells: Animal Friendship, Banishment, Blindness/Deafness,
+//     Charm Person, Color Spray, Entangle, and Hold Person each use a Saving
+//     Throw to gate a condition.
 //   - UBIQUITOUS_LANGUAGE.md: Saving Throw, Condition, Magic Action, and Spell
 //     Invocation.
 
@@ -91,6 +93,11 @@ const SpellTurnStartDamageExecutionSchema = Schema.Struct({
   damageType: DamageTypeSchema,
 });
 
+const SpellDemiplaneTransportExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("harmlessDemiplane"),
+  typesGoneAfterFullDuration: Schema.NonEmptyArray(CreatureTypeSchema),
+});
+
 const SpellFailedSaveConditionNoRepeatFields = {
   expiresAt: SpellFailedSaveConditionExpirationExecutionSchema,
   escape: Schema.NullOr(SpellConditionEscapeSchema),
@@ -113,6 +120,7 @@ export const SpellFailedSaveConditionEffectExecutionSchema = Schema.Union([
     kind: Schema.Literal("fixed"),
     condition: BattleConditionSchema,
     ...SpellFailedSaveConditionNoRepeatFields,
+    transport: Schema.optionalKey(SpellDemiplaneTransportExecutionSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("fixed"),
