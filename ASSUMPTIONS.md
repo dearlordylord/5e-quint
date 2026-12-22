@@ -591,9 +591,13 @@ says “A chosen creature automatically succeeds on its saving throw against the
 Stunned and Unconscious say “You automatically fail Strength and Dexterity saving throws.”
 The SRD does not order these automatic outcomes; the chosen reading treats
 this spell-specific protection as the exception.
+[Blight](.references/srd-5.2.1/spells.md#blight) says “A Plant creature automatically
+fails the save.” Careful Spell's success wins over that failure too: Careful Spell
+is the casting's own exception to what the spell does, as it is to its damage.
 
 [Automatic-success precedence](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts) ·
-[Protected/unprotected Unconscious-target witness](packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts).
+[Protected/unprotected Unconscious-target witness](packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts) ·
+[Protected Plant witness](packages/battle-runtime/src/unit-profile-admission-blight.test.ts).
 
 ## A76: A size an ongoing feature sets comes before a spell's size change
 
@@ -1397,7 +1401,90 @@ don't say whether they add up or the higher one counts. `equipment.md`,
 [Ammunition](packages/battle-runtime/src/battle-ammunition.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt).
 
-## A112: One magic item on two kinds of base item counts as two copies of it
+## A108: Maximized healing changes only the dice rolled for the healing
+
+**Assumption:** While Beacon of Hope is on a creature, each die rolled to heal
+it counts as its highest number, whatever was rolled, and any modifier is added
+as usual. Healing that rolls no dice of its own is unchanged: half of the
+Necrotic damage Vampiric Touch dealt, a share of Preserve Life's Hit Points, the
+flat Hit Points of Disciple of Life or Blessed Healer, the 1 Hit Point of a
+natural 20 on a Death Saving Throw. When one roll heals several creatures, each
+reads it for itself, so the roll is still made even if every creature it heals
+is a target of the spell.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Beacon of Hope":
+"regains the maximum number of Hit Points possible from any healing". The rules
+don't say whether "possible" reaches back past the healing to a roll it depends
+on, such as Vampiric Touch's damage. This reading stops at the healing: that
+damage has already been dealt, and half of it is the only amount possible.
+
+[Healing dice](packages/battle-runtime/src/battle-reducer/healing-dice.ts) ·
+[Spell](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts).
+
+## A112: Fire Shield's damage comes once the attack is over, whatever the hit did
+
+**Assumption:** When a creature within 5 feet hits the caster of Fire Shield
+with a melee attack roll, the attacker takes the shield's damage once the
+attack, and whatever interrupted it, is over: after the attack's damage and
+the other things at the hit, and for an Opportunity Attack after the movement
+it interrupted. The damage is dealt even if the hit drops the caster to 0 Hit
+Points or ends the spell, but not to an attacker that has died by then. An
+attack that hits several times, or a Cleave attack's second hit, causes it
+once per attack roll, in the order of the hits.
+
+For a melee spell attack the attacker is the spell's caster, so a hit from
+Spiritual Weapon burns its caster only if the caster is within 5 feet of the
+creature hit, wherever the weapon is. When the hit doesn't say how far the
+attacker is (a melee attack whose reach is 5 feet or less is close enough),
+the table is asked.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Fire Shield":
+"whenever a creature within 5 feet of you hits you with a melee attack roll,
+the shield erupts with flame. The attacker takes 2d8 Fire damage from a warm
+shield or 2d8 Cold damage from a chill shield." The hit is the trigger, and it
+happens while the shield is up, so what the hit's damage does afterwards
+doesn't undo it (as with Holy Aura's save, A102). The rules don't say when in
+the attack the attacker takes the damage. The runtime deals it as its own step
+after the attack, so the damage's own consequences (a Concentration save, 0
+Hit Points, a Reaction to it) don't open inside the attack that caused it.
+They also don't say who the attacker is when a spell attacks from elsewhere;
+"Spiritual Weapon" says "you can immediately make one melee spell attack
+against one creature within 5 feet of the force", so its caster makes the
+attack.
+
+[Melee hits](packages/battle-runtime/src/battle-reducer/melee-hit-on-creature.ts) ·
+[Damage dealt back](packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts).
+
+## A113: A Stat Block attack whose bonus fits several abilities uses Strength in melee and Dexterity at range
+
+**Assumption:** A Stat Block attack roll's ability is the one whose modifier
+plus the creature's Proficiency Bonus equals the printed bonus. When two or
+more abilities fit (the Harpy's Claw fits Strength, Dexterity and Charisma), a
+melee attack uses Strength, or Dexterity if Strength doesn't fit, and a ranged
+attack uses Dexterity. A ranged attack that Dexterity doesn't fit uses the one
+other ability besides Strength that fits, which for every such SRD attack
+(Djinni's Storm Bolt, Drider's Poison Burst, Mummy Lord's Channel Negative
+Energy, the Priest's and Priest Acolyte's Radiant Flame) is the creature's
+spellcasting ability.
+Where this picks none (no Strength or Dexterity in melee, or two such
+abilities at range), any ability that fits may be authored.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters.md`, "Attack
+Notation," gives only the attack's bonus, not its ability.
+`.references/srd-5.2.1/playing-the-game.md`, "Attack Roll Abilities," is the
+default mapping when nothing names the ability: Strength for a melee attack
+with a weapon or an Unarmed Strike, Dexterity for a ranged weapon attack, and
+the spellcasting ability for a spell attack. "Some features let you use
+different ability modifiers," such as Finesse (Strength or Dexterity), so the
+printed bonus overrides the default only when the default doesn't fit it: a
+melee attack Strength doesn't fit is taken as Finesse-like, and a ranged
+attack Dexterity doesn't fit as magic. The ability matters only to rules that
+name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
+Tests.
+
+[Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
+
+## A125: One magic item on two kinds of base item counts as two copies of it
 
 **Assumption:** A character attuned to a magic item can't also be attuned to
 the same item on another base item: a Defender Longsword and a Defender

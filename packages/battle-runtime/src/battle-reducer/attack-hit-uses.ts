@@ -33,10 +33,11 @@ import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-movement.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { emanationAuraMeleeHitSaveEntries } from "./emanation-aura-melee-hit-save.ts";
-import { attackTargetConstraint } from "./statblock-attacks.ts";
-import type { SupportedAttackActionOption } from "../battle-action-options.ts";
-import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
-import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
+import {
+  weaponAttackMeleeHit,
+  type MeleeHitOnCreature,
+} from "./melee-hit-on-creature.ts";
+import { stateWithMeleeHitRetaliatoryDamageNoted } from "./melee-hit-retaliatory-damage.ts";
 import { stunningStrikeHitUseEntry } from "./stunning-strike.ts";
 import {
   followUpAttackEntry,
@@ -373,9 +374,28 @@ export function resolveAttackHitUses<
         ...uses,
         ...taken,
         hitEffectSpellUses: input.hitEffectSpellUses,
-        state: sapped.state,
+        state: stateWithMeleeHitRetaliatoryDamageNoted({
+          state: sapped.state,
+          attackerId: input.attacker.combatantId,
+          attackRollHoleId: input.attackRollHoleId,
+          meleeHit: weaponAttackUsesMeleeHit(input),
+        }),
       }
     : sapped;
+}
+
+function weaponAttackUsesMeleeHit(
+  input: Pick<
+    AttackHitUsesInput,
+    "attack" | "attacker" | "target" | "targetSpatialFacts"
+  >,
+): MeleeHitOnCreature | null {
+  return weaponAttackMeleeHit({
+    attack: input.attack,
+    attackerId: input.attacker.combatantId,
+    targetId: input.target.combatantId,
+    targetSpatialFacts: input.targetSpatialFacts,
+  });
 }
 
 /** The hit's order from the start, or from where it stopped for a window. */
@@ -539,10 +559,7 @@ function attackHitUseEntries(
         actorId: input.attacker.combatantId,
         criticalHit: input.criticalHit,
         fills: input.fills,
-        meleeHitCreatureId: weaponAttackMeleeHitCreatureId(
-          input.attack,
-          input.target.combatantId,
-        ),
+        meleeHit: weaponAttackUsesMeleeHit(input),
       },
       point,
     ),
@@ -592,31 +609,9 @@ type AnyAttackHitUseInput = {
   readonly actorId: CombatantId;
   readonly criticalHit: boolean;
   readonly fills: TriggeredUseFills;
-  /**
-   * The creature the attack hit, if it is a melee attack roll that hit a
-   * creature: a ranged attack roll's hit, or a hit on an object, has none.
-   */
-  readonly meleeHitCreatureId: CombatantId | null;
+  /** The hit on a creature, if it is a melee attack roll's. */
+  readonly meleeHit: MeleeHitOnCreature | null;
 };
-
-/**
- * The creature a weapon or Stat Block attack roll hit, if it is a melee
- * attack, for the uses at a hit that only a melee attack roll triggers.
- */
-export function weaponAttackMeleeHitCreatureId(
-  attack: SupportedAttackActionOption,
-  targetId: CombatantId,
-): CombatantId | null {
-  return attackTargetConstraint(attack).kind === "meleeReach" ? targetId : null;
-}
-
-/** The creature a spell's attack roll hit, if the spell's attack is a melee one. */
-export function spellAttackMeleeHitCreatureId(
-  attackKind: SpellAttackKind,
-  targetId: CombatantId,
-): CombatantId | null {
-  return spellAttackRange(attackKind) === "melee" ? targetId : null;
-}
 
 /**
  * The uses at a hit whose trigger admits any attack roll, not only a weapon
@@ -631,13 +626,13 @@ function anyAttackHitUseEntries(
   const entry = remarkableAthleteHitUseEntry(input, point);
   return [
     ...(entry === null ? [] : [entry]),
-    ...(input.meleeHitCreatureId === null
+    ...(input.meleeHit === null
       ? []
       : emanationAuraMeleeHitSaveEntries(
           {
             state: input.state,
             attackerId: input.actorId,
-            targetId: input.meleeHitCreatureId,
+            targetId: input.meleeHit.targetId,
             fills: input.fills,
           },
           point,
@@ -661,12 +656,33 @@ export function resolveAnyAttackHitUses(
     attackRollHoleId: input.attackRollHoleId,
     outcome: "attackHit",
   } as const satisfies BattleAttackOutcomePoint;
-  return resolveTriggeredUsesAtPoint({
+  const uses = resolveTriggeredUsesAtPoint({
     state: input.state,
     fills: input.fills,
     point,
     entries: input.hit ? anyAttackHitUseEntries(input, point) : [],
   });
+  return uses.tag === "ok"
+    ? { ...uses, state: stateAfterAnyAttackHitUses(input, uses.state) }
+    : uses;
+}
+
+/** What just happens at the hit, once the uses at it have run. */
+function stateAfterAnyAttackHitUses(
+  input: AnyAttackHitUseInput & {
+    readonly attackRollHoleId: BattleHoleId;
+    readonly hit: boolean;
+  },
+  state: BattleState,
+): BattleState {
+  return input.hit
+    ? stateWithMeleeHitRetaliatoryDamageNoted({
+        state,
+        attackerId: input.actorId,
+        attackRollHoleId: input.attackRollHoleId,
+        meleeHit: input.meleeHit,
+      })
+    : state;
 }
 
 /**
@@ -703,7 +719,7 @@ export function resolveFollowUpAttackHitUsesForSubject(
   if (uses.tag !== "ok") return subjectAttackHitUseQuestion(input, uses);
   return {
     tag: "ok",
-    state: uses.state,
+    state: stateAfterAnyAttackHitUses(input, uses.state),
     damageRiders: input.hit
       ? damageRidersTaken(input.damageRiders, uses.chosenDamageUses)
       : [],

@@ -36,7 +36,7 @@ import {
 } from "../battle-state-execution.ts";
 import {
   attackRollIsCriticalHit,
-  attackRollIsCriticalHitOnCreature,
+  spellAttackRollHitIsCritical,
 } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
@@ -71,10 +71,11 @@ import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
-  resolveAnyAttackHitUsesForSubject,
-  spellAttackMeleeHitCreatureId,
-} from "./attack-hit-uses.ts";
+  spellAttackMeleeHit,
+  type MeleeHitOnCreature,
+} from "./melee-hit-on-creature.ts";
 import {
   targetingSaveInterdictionCheck,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
@@ -858,10 +859,14 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   }
   /* v8 ignore stop -- @preserve */
   const hit = ordinaryHit || missToHitReplacement !== null;
-  const critical = attackRollIsCriticalHitOnCreature({
-    state: input.state,
-    target,
+  const critical = spellAttackRollHitIsCritical({
+    battle: input.state,
     roll: effectiveAttackRoll,
+    hit,
+    attackerId: input.actorId,
+    target,
+    invocation: input.invocation,
+    targetSpatialFacts: input.target.spatialFacts,
   });
   const paidState = battleStateAfterAttackRollAfterRollUses(
     input.state,
@@ -904,11 +909,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   /* v8 ignore stop -- @preserve */
   const resolveHitUses = (
     state: typeof attackRolledState,
-    meleeHitCreatureId: CombatantId | null,
+    meleeHit: MeleeHitOnCreature | null,
+    criticalHit: boolean,
   ) =>
     resolveAnyAttackHitUsesForSubject({
       state,
-      meleeHitCreatureId,
+      meleeHit,
       beforeDuplicateDestroyed: attackRolledState,
       subject: input.input.subject,
       invalidFillState: attackRolledState,
@@ -918,7 +924,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         input.partIndex,
       ),
       hit,
-      criticalHit: critical,
+      criticalHit,
       fills: input.fillSet.triggeredUseFills,
     });
   if (hit) {
@@ -974,7 +980,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       }
       /* v8 ignore stop -- @preserve */
       return Match.value(
-        resolveHitUses(duplicateInterceptionCheck.state, null),
+        resolveHitUses(
+          duplicateInterceptionCheck.state,
+          null,
+          // The duplicate has none of the target's conditions.
+          attackRollIsCriticalHit(effectiveAttackRoll),
+        ),
       ).pipe(
         Match.when({ tag: "result" }, ({ result }) =>
           retainPendingAfterRoll(result),
@@ -1013,10 +1024,13 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   if (reactionWindow !== null) return reactionWindow;
   const hitUses = resolveHitUses(
     attackRolledState,
-    spellAttackMeleeHitCreatureId(
-      input.invocation.attackKind,
-      target.combatantId,
-    ),
+    spellAttackMeleeHit({
+      attackKind: input.invocation.attackKind,
+      casterId: input.actorId,
+      targetId: target.combatantId,
+      targetSpatialFacts: input.target.spatialFacts,
+    }),
+    critical,
   );
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
@@ -1674,7 +1688,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
     // An object is no creature.
-    meleeHitCreatureId: null,
+    meleeHit: null,
   });
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
