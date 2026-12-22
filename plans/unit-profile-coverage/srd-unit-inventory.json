@@ -343,9 +343,9 @@
     "levelTwelveClassRows": 24,
     "spellPressureRows": 370,
     "levelThreeSpellPressureRows": 128,
-    "levelThreeInstalledSpellPressureRows": 120,
+    "levelThreeInstalledSpellPressureRows": 123,
     "levelFourSpellPressureRows": 90,
-    "levelFourInstalledSpellPressureRows": 37,
+    "levelFourInstalledSpellPressureRows": 45,
     "levelFiveSpellPressureRows": 95,
     "levelFiveInstalledSpellPressureRows": 95,
     "levelSixSpellPressureRows": 63,
@@ -568,7 +568,7 @@
       "catalog-installed-owner-evidence-present": 44
     },
     "levelThreeInstalledSpellPressureRowsByDisposition": {
-      "catalog-only/dead-for-now": 76,
+      "catalog-only/dead-for-now": 79,
       "catalog-installed-owner-evidence-present": 44
     },
     "levelFourSpellPressureRowsByDisposition": {
@@ -577,7 +577,7 @@
       "catalog-installed-owner-evidence-present": 4
     },
     "levelFourInstalledSpellPressureRowsByDisposition": {
-      "catalog-only/dead-for-now": 33,
+      "catalog-only/dead-for-now": 41,
       "catalog-installed-owner-evidence-present": 4
     },
     "levelFiveSpellPressureRowsByDisposition": {
@@ -55133,7 +55133,7 @@
         "sourceRecordPath": "packages/surface/content/stinking_cloud.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "stinking_cloud"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -55144,7 +55144,18 @@
         "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
         "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit stinking_cloud is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
+          "evidence": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -58900,7 +58911,7 @@
         "sourceRecordPath": "packages/surface/content/stinking_cloud.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "stinking_cloud"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -58911,7 +58922,18 @@
         "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
         "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit stinking_cloud is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
+          "evidence": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -61094,7 +61116,7 @@
         "sourceRecordPath": "packages/surface/content/stinking_cloud.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "stinking_cloud"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -61105,7 +61127,18 @@
         "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
         "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit stinking_cloud is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
+          "evidence": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -61565,7 +61598,7 @@
         "sourceRecordPath": "packages/surface/content/freedom_of_movement.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "freedom_of_movement"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -61576,7 +61609,18 @@
         "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
         "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit freedom_of_movement is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
+          "evidence": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -61810,7 +61854,7 @@
         "sourceRecordPath": "packages/surface/content/polymorph.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "polymorph"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -61821,7 +61865,18 @@
         "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
         "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit polymorph is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
+          "evidence": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -62124,7 +62179,7 @@
         "sourceRecordPath": "packages/surface/content/freedom_of_movement.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "freedom_of_movement"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -62135,7 +62190,18 @@
         "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
         "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit freedom_of_movement is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
+          "evidence": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -62762,7 +62828,7 @@
         "sourceRecordPath": "packages/surface/content/freedom_of_movement.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "freedom_of_movement"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -62773,7 +62839,18 @@
         "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
         "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit freedom_of_movement is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
+          "evidence": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -63005,7 +63082,7 @@
         "sourceRecordPath": "packages/surface/content/polymorph.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "polymorph"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -63016,7 +63093,18 @@
         "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
         "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit polymorph is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
+          "evidence": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -63510,7 +63598,7 @@
         "sourceRecordPath": "packages/surface/content/freedom_of_movement.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "freedom_of_movement"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -63521,7 +63609,18 @@
         "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
         "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit freedom_of_movement is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
+          "evidence": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -64094,7 +64193,7 @@
         "sourceRecordPath": "packages/surface/content/polymorph.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "polymorph"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -64105,7 +64204,18 @@
         "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
         "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit polymorph is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
+          "evidence": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -65411,7 +65521,7 @@
         "sourceRecordPath": "packages/surface/content/polymorph.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "polymorph"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -65422,7 +65532,18 @@
         "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
         "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit polymorph is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
+          "evidence": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {

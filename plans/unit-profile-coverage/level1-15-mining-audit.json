@@ -56,8 +56,8 @@
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1111,
-      "not-installed": 240
+      "installed": 1122,
+      "not-installed": 229
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 268,
@@ -46428,7 +46428,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -50195,7 +50195,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -52379,7 +52379,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -52874,7 +52874,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "freedom_of_movement"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -53147,7 +53147,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "polymorph"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -53477,7 +53477,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "freedom_of_movement"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -54190,7 +54190,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "freedom_of_movement"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -54461,7 +54461,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "polymorph"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -55011,7 +55011,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "freedom_of_movement"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -55671,7 +55671,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "polymorph"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -57148,7 +57148,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "polymorph"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -72965,7 +72965,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -74621,7 +74621,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "freedom_of_movement"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -75159,7 +75159,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "polymorph"
         },
         "finalDisposition": "catalog-only/dead-for-now",

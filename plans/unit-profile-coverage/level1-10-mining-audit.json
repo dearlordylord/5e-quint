@@ -42,8 +42,8 @@
       "partial-battle-runtime": 3
     },
     "rowsByCatalogAdmission": {
-      "installed": 994,
-      "not-installed": 85
+      "installed": 1004,
+      "not-installed": 75
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 208,
@@ -40163,7 +40163,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -43930,7 +43930,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -46114,7 +46114,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -46609,7 +46609,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "freedom_of_movement"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -46882,7 +46882,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "polymorph"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -47212,7 +47212,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "freedom_of_movement"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -47925,7 +47925,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "freedom_of_movement"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -48196,7 +48196,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "polymorph"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -48911,7 +48911,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "polymorph"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -50388,7 +50388,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "polymorph"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -58241,7 +58241,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -59837,7 +59837,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "freedom_of_movement"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -60355,7 +60355,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "polymorph"
         },
         "finalDisposition": "catalog-only/dead-for-now",

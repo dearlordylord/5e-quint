@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 437,
-      "percent": "75.7%"
+      "numerator": 440,
+      "percent": "76.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 524,
-      "percent": "78.8%"
+      "numerator": 527,
+      "percent": "79.2%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 525
+      "value": 528
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 274,
@@ -143,8 +143,8 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 525,
-      "numerator": 525,
+      "denominator": 528,
+      "numerator": 528,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -188,9 +188,9 @@
       "percent": "91.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 438,
+      "denominator": 441,
       "numerator": 274,
-      "percent": "62.6%"
+      "percent": "62.1%"
     }
   },
   "profiles": [
@@ -27167,8 +27167,8 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 235,
-        "installedUnitDenominator": 235,
+        "executableUnitDenominator": 238,
+        "installedUnitDenominator": 238,
         "kind": "spell",
         "label": "Spell Units",
         "profileFactDenominator": 218,
@@ -27178,7 +27178,7 @@
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 150,
         "supportedProfileUnits": 101,
-        "unsupportedOrOtherUnits": 77
+        "unsupportedOrOtherUnits": 80
       },
       {
         "executableUnitDenominator": 150,
@@ -62134,6 +62134,75 @@
       "unitId": "holy_aura"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-battle-runtime",
+          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
+          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers."
+        },
+        "reason": "Stinking Cloud is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, 90-foot point range, V/S/M rotten-egg components, Concentration up to 1 minute, a point-origin 20-foot-radius Sphere of nauseating gas, passive Heavily Obscured projection, start-of-turn Constitution Saving Throw timing, spell-scoped Poisoned until the end of the current turn on a failed save, and denial of both Action and Bonus Action while Poisoned in this way. No promoted battle-runtime profile is claimed because full support needs an active gas area-hazard Spell Effect that carries the cloud occurrence, Concentration expiry, area-obscurement projection, per-creature start-turn save timing, temporary Poisoned lifecycle, action-resource denial while the spell-scoped Poisoned state lasts, and strong-wind dispersal without authored-identity dispatch.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/stinking_cloud.json",
+      "unitId": "stinking_cloud"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-battle-runtime",
+          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
+          "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
+        },
+        "reason": "Freedom of Movement is an SRD level-4 Spell Definition whose local SRD text protects a willing target from Difficult Terrain, magical Speed reduction, magically caused Paralyzed/Restrained, grants Swim Speed equal to Speed, and permits 5 feet of movement to escape nonmagical restraints including Grappled. No promoted profile is claimed until a movement-impairment immunity owner exists.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/freedom_of_movement.json",
+      "unitId": "freedom_of_movement"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-battle-runtime",
+          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
+          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity."
+        },
+        "reason": "Polymorph is an SRD level-4 Spell Definition whose local SRD text transforms a failed-save creature into a Beast with CR/level eligibility, stat-block replacement, retained alignment/personality/creature type/HP/Hit Dice, Beast-form Temporary Hit Points, action limits, speech/spellcasting denial, and gear melding. No promoted profile is claimed until a generic stat-block transformation owner exists.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/polymorph.json",
+      "unitId": "polymorph"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -63177,34 +63246,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/forcecage.json",
       "unitId": "forcecage"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
-          "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
-        },
-        "reason": "Freedom of Movement is an SRD level-4 Spell Definition whose local SRD text protects a willing target from Difficult Terrain, magical Speed reduction, magically caused Paralyzed/Restrained, grants Swim Speed equal to Speed, and permits 5 feet of movement to escape nonmagical restraints including Grappled. No promoted profile is claimed until a movement-impairment immunity owner exists.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/freedom_of_movement.json",
-      "unitId": "freedom_of_movement"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -64886,34 +64927,6 @@
         "expectedCollectionId": "srd-5.2.1",
         "status": "not-in-unit-catalog"
       },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic creature transformation Spell Effect plus Stat Block and equipment-disposition owners",
-          "reason": "A future owner must carry target save, selected Beast form eligibility, stat replacement, retained facts, Temporary Hit Points and early-ending cleanup, action/anatomy restrictions, no speech/spellcasting, and gear melding. It must reuse Stat Block catalog, equipment disposition, HP/Temporary HP, action, and spellcasting owners rather than copying Wild Shape form state or dispatching on Polymorph identity."
-        },
-        "reason": "Polymorph is an SRD level-4 Spell Definition whose local SRD text transforms a failed-save creature into a Beast with CR/level eligibility, stat-block replacement, retained alignment/personality/creature type/HP/Hit Dice, Beast-form Temporary Hit Points, action limits, speech/spellcasting denial, and gear melding. No promoted profile is claimed until a generic stat-block transformation owner exists.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/polymorph.json",
-      "unitId": "polymorph"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
       "evidence": [],
       "executableMechanics": true,
       "kind": "spell",
@@ -65031,34 +65044,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/silent_image.json",
       "unitId": "silent_image"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers."
-        },
-        "reason": "Stinking Cloud is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, 90-foot point range, V/S/M rotten-egg components, Concentration up to 1 minute, a point-origin 20-foot-radius Sphere of nauseating gas, passive Heavily Obscured projection, start-of-turn Constitution Saving Throw timing, spell-scoped Poisoned until the end of the current turn on a failed save, and denial of both Action and Bonus Action while Poisoned in this way. No promoted battle-runtime profile is claimed because full support needs an active gas area-hazard Spell Effect that carries the cloud occurrence, Concentration expiry, area-obscurement projection, per-creature start-turn save timing, temporary Poisoned lifecycle, action-resource denial while the spell-scoped Poisoned state lasts, and strong-wind dispersal without authored-identity dispatch.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/stinking_cloud.json",
-      "unitId": "stinking_cloud"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

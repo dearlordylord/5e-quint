@@ -524,6 +524,9 @@
     "potion_of_healing",
     "death_ward",
     "aura_of_life",
-    "holy_aura"
+    "holy_aura",
+    "stinking_cloud",
+    "freedom_of_movement",
+    "polymorph"
   ]
 }

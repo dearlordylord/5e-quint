@@ -2,6 +2,13 @@
 
 ## 0.2.0 — unreleased
 
+- Stinking Cloud, Freedom of Movement and Polymorph join the SRD unit
+  catalog, so temperate and tropical Circle of the Land Druids can enter
+  battle at every supported level; before, their circle spells had no
+  installed Unit. The three spells have no battle procedure yet:
+  `spellBattleSupport` answers `notBattleOwned` for them, and battle doesn't
+  offer them.
+
 - Castings of one damage-area spell no longer add up on a creature that is
   in more than one of their areas at once ("Combining Spell Effects",
   ASSUMPTIONS A107): of Conjure Woodland Beings, Spirit Guardians, Cloudkill

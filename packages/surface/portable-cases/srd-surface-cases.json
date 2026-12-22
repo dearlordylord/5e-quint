@@ -37517,6 +37517,261 @@
               "section": "spells.md#Holy Aura"
             },
             "rulesExcerpt": "## Giant Insect\n#### Holy Aura\n\n_Level 8 Abjuration (Cleric)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V, S, M (a reliquary worth 1,000+ GP)\n**Duration:** Concentration, up to 1 minute\n\nFor the duration, you emit an aura in a 30-foot Emanation. While in the aura, creatures of your choice have Advantage on all saving throws, and other creatures have Disadvantage on attack rolls against them. In addition, when a Fiend or an Undead hits an affected creature with a melee attack roll, the attacker must succeed on a Constitution saving throw or have the Blinded condition until the end of its next turn."
+          },
+          {
+            "id": "stinking_cloud",
+            "name": "Stinking Cloud",
+            "kind": "spell",
+            "mechanics": {
+              "level": 3,
+              "school": "conjuration",
+              "range": {
+                "kind": "point",
+                "feet": 90
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a rotten egg"
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "stinking_cloud_point",
+                "value": {
+                  "kind": "area",
+                  "shape": {
+                    "kind": "sphere",
+                    "radiusFeet": 20
+                  },
+                  "origin": {
+                    "kind": "point_within_range"
+                  }
+                },
+                "label": "cloud origin point"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "area_is_heavily_obscured"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_creature_starts_turn_within_area",
+                    "distanceFeet": 0
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "con",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "composite",
+                      "effects": [
+                        {
+                          "kind": "apply_condition",
+                          "condition": "poisoned",
+                          "duration": "current_turn"
+                        },
+                        {
+                          "kind": "restrict_action_usage",
+                          "actions": [
+                            "action",
+                            "bonus_action"
+                          ],
+                          "whileCondition": "poisoned",
+                          "duration": "current_turn"
+                        }
+                      ]
+                    },
+                    "onSuccess": {
+                      "kind": "none"
+                    }
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Stinking Cloud"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Stinking Cloud\n\n_Level 3 Conjuration (Bard, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** 90 feet\n**Components:** V, S, M (a rotten egg)\n**Duration:** Concentration, up to 1 minute\n\nYou create a 20-foot-radius Sphere of yellow, nauseating gas centered on a point within range. The cloud is Heavily Obscured. The cloud lingers in the air for the duration or until a strong wind (such as the one created by _Gust of Wind_) disperses it.\n\nEach creature that starts its turn in the Sphere must succeed on a Constitution saving throw or have the Poisoned condition until the end of the current turn. While Poisoned in this way, the creature can't take an action or a Bonus Action."
+          },
+          {
+            "id": "freedom_of_movement",
+            "name": "Freedom of Movement",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "abjuration",
+              "range": {
+                "kind": "touch"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a leather strap"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "freedom_of_movement_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "choose_up_to",
+                        "count": {
+                          "kind": "linear",
+                          "base": 1,
+                          "perSlotAboveBase": 1,
+                          "baseLevel": 4
+                        }
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "effects": [
+                    {
+                      "kind": "composite",
+                      "effects": [
+                        {
+                          "kind": "grant_condition_immunity",
+                          "condition": "paralyzed"
+                        },
+                        {
+                          "kind": "grant_condition_immunity",
+                          "condition": "restrained"
+                        },
+                        {
+                          "kind": "grant_speed",
+                          "speedKind": "swim",
+                          "feet": {
+                            "kind": "walk_speed"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Freedom of Movement"
+            },
+            "rulesExcerpt": "## Otherworldly Steed\n#### Freedom of Movement\n\n_Level 4 Abjuration (Bard, Cleric, Druid, Ranger)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S, M (a leather strap)\n**Duration:** 1 hour\n\nYou touch a willing creature. For the duration, the target's movement is unaffected by Difficult Terrain, and spells and other magical effects can neither reduce the target's Speed nor cause the target to have the Paralyzed or Restrained conditions. The target also has a Swim Speed equal to its Speed.\n\nIn addition, the target can spend 5 feet of movement to automatically escape from nonmagical restraints, such as manacles or a creature imposing the Grappled condition on it.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 4."
+          },
+          {
+            "id": "polymorph",
+            "name": "Polymorph",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "transmutation",
+              "range": {
+                "kind": "point",
+                "feet": 60
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a caterpillar cocoon"
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "polymorph_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one"
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "transform_target",
+                    "newForm": {
+                      "kind": "catalog_ref",
+                      "creatureType": "beast",
+                      "crBound": {
+                        "kind": "target_cr_or_level"
+                      }
+                    },
+                    "retainedFields": [
+                      "alignment",
+                      "personality",
+                      "creature_type",
+                      "hit_points",
+                      "hit_point_dice"
+                    ],
+                    "tempHpFromForm": true,
+                    "actionRestriction": "no_speech_no_spells",
+                    "revertTriggers": [
+                      {
+                        "kind": "temp_hp_depleted"
+                      },
+                      {
+                        "kind": "spell_ends"
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Polymorph"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Polymorph\n\n_Level 4 Transmutation (Bard, Druid, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** 60 feet\n**Components:** V, S, M (a caterpillar cocoon)\n**Duration:** Concentration, up to 1 hour\n\nYou attempt to transform a creature that you can see within range into a Beast. The target must succeed on a Wisdom saving throw or shape-shift into a Beast form for the duration. That form can be any Beast you choose that has a Challenge Rating equal to or less than the target's (or the target's level if it doesn't have a Challenge Rating). The target's game statistics are replaced by the stat block of the chosen Beast, but the target retains its alignment, personality, creature type, Hit Points, and Hit Point Dice. See the \"Animals\" section of \"Monsters\" for a sample of Beast stat blocks.\n\nThe target gains a number of Temporary Hit Points equal to the Hit Points of the Beast form. These Temporary Hit Points vanish if any remain when the spell ends. The spell ends early on the target if it has no Temporary Hit Points left.\n\nThe target is limited in the actions it can perform by the anatomy of its new form, and it can't speak or cast spells.\nThe target's gear melds into the new form. The creature can't use or otherwise benefit from any of that equipment."
           }
         ],
         "statBlocks": [
