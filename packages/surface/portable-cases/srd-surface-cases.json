@@ -17778,22 +17778,62 @@
               "family": "activation",
               "phases": [
                 {
-                  "kind": "direct",
+                  "kind": "save_gate",
                   "attachment": {
-                    "kind": "area",
-                    "shape": {
-                      "kind": "sphere",
-                      "radiusFeet": 20
+                    "kind": "hole",
+                    "holeId": "vitriolic_sphere_point",
+                    "value": {
+                      "kind": "area",
+                      "shape": {
+                        "kind": "sphere",
+                        "radiusFeet": 20
+                      },
+                      "origin": {
+                        "kind": "point_within_range"
+                      }
                     },
-                    "origin": {
-                      "kind": "point_within_range"
-                    }
+                    "label": "point of explosion"
                   },
-                  "effects": [
-                    {
-                      "kind": "none"
-                    }
-                  ]
+                  "ability": "dex",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "damage",
+                        "damageType": "acid",
+                        "amount": {
+                          "kind": "linear_per_level",
+                          "axis": "slot",
+                          "base": {
+                            "dice": 10,
+                            "dieSize": 4
+                          },
+                          "perLevel": {
+                            "dice": 2
+                          },
+                          "startingAtLevel": 4
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "acid",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 4
+                          }
+                        },
+                        "timing": "end_of_next_turn"
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "half_damage"
+                  }
                 }
               ]
             },
@@ -19498,6 +19538,80 @@
               "section": "spells.md#Bane"
             },
             "rulesExcerpt": "## Spell Descriptions\n#### Bane\n\n_Level 1 Enchantment (Bard, Cleric, Warlock)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S, M (a drop of blood)\n**Duration:** Concentration, up to 1 minute\n\nUp to three creatures of your choice that you can see within range must each make a Charisma saving throw. Whenever a target that fails this save makes an attack roll or a saving throw before the spell ends, the target must subtract 1d4 from the attack roll or save.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 1."
+          },
+          {
+            "id": "beacon_of_hope",
+            "name": "Beacon of Hope",
+            "kind": "spell",
+            "mechanics": {
+              "level": 3,
+              "school": "abjuration",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "beacon_of_hope_target",
+                "value": {
+                  "kind": "target",
+                  "selection": {
+                    "mode": "any_number",
+                    "targetKinds": [
+                      "creature"
+                    ]
+                  }
+                },
+                "label": "target"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "modify_roll_advantage",
+                    "mode": "advantage",
+                    "on": [
+                      "saving_throw",
+                      "death_saving_throw"
+                    ],
+                    "saveAbilityFilter": [
+                      "wis"
+                    ]
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "maximize_healing_received"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Beacon of Hope"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Beacon of Hope\n\n_Level 3 Abjuration (Cleric)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nChoose any number of creatures within range. For the duration, each target has Advantage on Wisdom saving throws and Death Saving Throws and regains the maximum number of Hit Points possible from any healing."
           },
           {
             "id": "bestow_curse",
@@ -23473,6 +23587,113 @@
               "section": "spells.md#Fire Bolt"
             },
             "rulesExcerpt": "## Otherworldly Steed\n#### Fire Bolt\n\n_Evocation Cantrip (Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** 120 feet\n**Components:** V, S\n**Duration:** Instantaneous\n\nYou hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn't being worn or carried.\n\n_Cantrip Upgrade._ The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)."
+          },
+          {
+            "id": "fire_shield",
+            "name": "Fire Shield",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "evocation",
+              "range": {
+                "kind": "self"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a bit of phosphorus or a firefly"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 10
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "self"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "emit_bright_and_dim_illumination",
+                    "brightRadiusFeet": 10,
+                    "dimAdditionalFeet": 10
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "grant_resistance",
+                    "damageType": {
+                      "kind": "choice_table",
+                      "holeId": "fire_shield_mode",
+                      "label": "shield mode resistance",
+                      "options": [
+                        {
+                          "id": "warm",
+                          "displayName": "warm shield",
+                          "damageType": "cold"
+                        },
+                        {
+                          "id": "chill",
+                          "displayName": "chill shield",
+                          "damageType": "fire"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_attached_hit_by_attack_roll",
+                    "attackKind": "melee",
+                    "attackerWithinFeet": 5
+                  },
+                  "effect": {
+                    "kind": "retaliatory_damage",
+                    "target": "triggering_attacker",
+                    "damageType": {
+                      "kind": "same_table_choice_as",
+                      "holeId": "fire_shield_mode",
+                      "options": [
+                        {
+                          "id": "warm",
+                          "displayName": "warm shield",
+                          "damageType": "fire"
+                        },
+                        {
+                          "id": "chill",
+                          "displayName": "chill shield",
+                          "damageType": "cold"
+                        }
+                      ]
+                    },
+                    "amount": {
+                      "kind": "fixed",
+                      "expr": {
+                        "dice": 2,
+                        "dieSize": 8
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Fire Shield"
+            },
+            "rulesExcerpt": "## Otherworldly Steed\n#### Fire Shield\n\n_Level 4 Evocation (Druid, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V, S, M (a bit of phosphorus or a firefly)\n**Duration:** 10 minutes\n\nWispy flames wreathe your body for the duration, shedding Bright Light in a 10-foot radius and Dim Light for an additional 10 feet.\n\nThe flames provide you with a warm shield or a chill shield, as you choose. The warm shield grants you Resistance to Cold damage, and the chill shield grants you Resistance to Fire damage.\n\nIn addition, whenever a creature within 5 feet of you hits you with a melee attack roll, the shield erupts with flame. The attacker takes 2d8 Fire damage from a warm shield or 2d8 Cold damage from a chill shield."
           },
           {
             "id": "fireball",
@@ -37269,6 +37490,655 @@
             "rulesExcerpt": "This potion is a magic item. As a Bonus Action, you can drink it or administer it to another creature within 5 feet of yourself. The creature that drinks the magical red fluid in this vial regains 2d4 + 2 Hit Points.\n\nSome items are consumed—used up, in other words—when they are activated. A _Potion of Healing_ must be swallowed, for example, while the writing vanishes from a scroll when it is read. Once used, a consumable item loses its magic."
           },
           {
+            "id": "magic_item_weapon_1_2_or_3",
+            "name": "Weapon, +1, +2, or +3",
+            "kind": "weapon_template",
+            "template": "any_weapon_magic",
+            "weaponApplicability": {
+              "kind": "any_weapon",
+              "categories": [
+                "simple",
+                "martial"
+              ]
+            },
+            "variants": [
+              {
+                "id": "magic_item_weapon_plus_1",
+                "name": "Weapon, +1",
+                "magic": {
+                  "rarity": "uncommon",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 1,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 1,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_weapon_plus_2",
+                "name": "Weapon, +2",
+                "magic": {
+                  "rarity": "rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 2,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 2,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_weapon_plus_3",
+                "name": "Weapon, +3",
+                "magic": {
+                  "rarity": "very_rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 3,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 3,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              }
+            ],
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Weapon, +1, +2, or +3"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Weapon, +1, +2, or +3\n\n_Weapon (Any Simple or Martial), Uncommon (+1), Rare (+2), or Very Rare (+3)_\n\nYou have a bonus to attack rolls and damage rolls made with this magic weapon. The bonus is determined by the weapon's rarity."
+          },
+          {
+            "id": "magic_item_ammunition_1_2_or_3",
+            "name": "Ammunition, +1, +2, or +3",
+            "kind": "weapon_template",
+            "template": "ammunition_magic",
+            "ammunitionQuantity": {
+              "kind": "typically_found_or_sold",
+              "counts": [
+                10,
+                20
+              ],
+              "valueEquivalence": {
+                "count": 10,
+                "item": "potion_of_same_rarity"
+              }
+            },
+            "weaponApplicability": {
+              "kind": "ammunition"
+            },
+            "variants": [
+              {
+                "id": "magic_item_ammunition_plus_1",
+                "name": "Ammunition, +1",
+                "magic": {
+                  "rarity": "uncommon",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 1,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 1,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "becomes_nonmagical_on_hit"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_ammunition_plus_2",
+                "name": "Ammunition, +2",
+                "magic": {
+                  "rarity": "rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 2,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 2,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "becomes_nonmagical_on_hit"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_ammunition_plus_3",
+                "name": "Ammunition, +3",
+                "magic": {
+                  "rarity": "very_rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "grants": [
+                      {
+                        "kind": "modify_roll_numeric",
+                        "on": [
+                          "attack_roll"
+                        ],
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 3,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      },
+                      {
+                        "kind": "modify_damage_numeric",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 3,
+                          "dieSize": 1,
+                          "sign": "+"
+                        },
+                        "weaponFilter": {
+                          "kind": "source_item"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "becomes_nonmagical_on_hit"
+                  }
+                }
+              }
+            ],
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Ammunition, +1, +2, or +3"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Ammunition, +1, +2, or +3\n\n_Weapon (Any Ammunition), Uncommon (+1), Rare (+2), or Very Rare (+3)_\n\nYou have a bonus to attack rolls and damage rolls made with this piece of magic ammunition. The bonus is determined by the rarity of the ammunition. Once it hits a target, the ammunition is no longer magical.\n\nThis ammunition is typically found or sold in quantities of ten or twenty pieces. Ten pieces of this ammunition are equivalent in value to a potion of the same rarity."
+          },
+          {
+            "id": "magic_item_armor_1_2_or_3",
+            "name": "Armor, +1, +2, or +3",
+            "kind": "armor_template",
+            "template": "any_armor_magic",
+            "armorApplicability": {
+              "kind": "any_armor",
+              "categories": [
+                "light",
+                "medium",
+                "heavy"
+              ]
+            },
+            "variants": [
+              {
+                "id": "magic_item_armor_plus_1",
+                "name": "Armor, +1",
+                "magic": {
+                  "rarity": "rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "condition": {
+                      "kind": "wearing_item"
+                    },
+                    "grants": [
+                      {
+                        "kind": "modify_ac",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 1,
+                          "dieSize": 1,
+                          "sign": "+"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_armor_plus_2",
+                "name": "Armor, +2",
+                "magic": {
+                  "rarity": "very_rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "condition": {
+                      "kind": "wearing_item"
+                    },
+                    "grants": [
+                      {
+                        "kind": "modify_ac",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 2,
+                          "dieSize": 1,
+                          "sign": "+"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_armor_plus_3",
+                "name": "Armor, +3",
+                "magic": {
+                  "rarity": "legendary",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "condition": {
+                      "kind": "wearing_item"
+                    },
+                    "grants": [
+                      {
+                        "kind": "modify_ac",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 3,
+                          "dieSize": 1,
+                          "sign": "+"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              }
+            ],
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Armor, +1, +2, or +3"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Armor, +1, +2, or +3\n\n_Armor (Any Light, Medium, or Heavy), Rare (+1), Very Rare (+2), or Legendary (+3)_\n\nYou have a bonus to Armor Class while wearing this armor. The bonus is determined by its rarity."
+          },
+          {
+            "id": "magic_item_shield_1_2_or_3",
+            "name": "Shield, +1, +2, or +3",
+            "kind": "shield_template",
+            "template": "shield_magic",
+            "armorClassProjection": {
+              "kind": "trained_shield_bonus",
+              "handUse": "shield",
+              "trainingRequired": "shield",
+              "bonus": 2
+            },
+            "weightPounds": 6,
+            "costGp": 10,
+            "donDoff": {
+              "action": "utilize"
+            },
+            "variants": [
+              {
+                "id": "magic_item_shield_plus_1",
+                "name": "Shield, +1",
+                "magic": {
+                  "rarity": "uncommon",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "condition": {
+                      "kind": "holding_item"
+                    },
+                    "grants": [
+                      {
+                        "kind": "modify_ac",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 1,
+                          "dieSize": 1,
+                          "sign": "+"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_shield_plus_2",
+                "name": "Shield, +2",
+                "magic": {
+                  "rarity": "rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "condition": {
+                      "kind": "holding_item"
+                    },
+                    "grants": [
+                      {
+                        "kind": "modify_ac",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 2,
+                          "dieSize": 1,
+                          "sign": "+"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              },
+              {
+                "id": "magic_item_shield_plus_3",
+                "name": "Shield, +3",
+                "magic": {
+                  "rarity": "very_rare",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "condition": {
+                      "kind": "holding_item"
+                    },
+                    "grants": [
+                      {
+                        "kind": "modify_ac",
+                        "delta": {
+                          "kind": "fixed_dice",
+                          "dice": 3,
+                          "dieSize": 1,
+                          "sign": "+"
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              }
+            ],
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Shield, +1, +2, or +3"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Shield, +1, +2, or +3\n\n_Armor (Shield), Uncommon (+1), Rare (+2), or Very Rare (+3)_\n\nWhile holding this Shield, you have a bonus to Armor Class determined by the Shield's rarity, in addition to the Shield's normal bonus to AC."
+          },
+          {
+            "id": "magic_item_mithral_armor",
+            "name": "Mithral Armor",
+            "kind": "armor_template",
+            "template": "any_armor_magic",
+            "armorApplicability": {
+              "kind": "any_armor",
+              "categories": [
+                "medium",
+                "heavy"
+              ],
+              "excludedArmorIds": [
+                "armor_hide_armor"
+              ]
+            },
+            "variants": [
+              {
+                "id": "magic_item_mithral_armor",
+                "name": "Mithral Armor",
+                "magic": {
+                  "rarity": "uncommon",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "condition": {
+                      "kind": "wearing_item"
+                    },
+                    "grants": [
+                      {
+                        "kind": "suppress_roll_disadvantage",
+                        "on": [
+                          "ability_check"
+                        ],
+                        "skillFilter": {
+                          "kind": "fixed",
+                          "skills": [
+                            "stealth"
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "remove_equipment_requirement",
+                        "requirement": "strength"
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              }
+            ],
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Mithral Armor"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Mithral Armor\n\n_Armor (Any Medium or Heavy, Except Hide Armor), Uncommon_\n\nMithral is a light, flexible metal. Armor made of this substance can be worn under normal clothes. If the armor normally imposes Disadvantage on Dexterity (Stealth) checks or has a Strength requirement, the mithral version of the armor doesn't."
+          },
+          {
+            "id": "magic_item_adamantine_armor",
+            "name": "Adamantine Armor",
+            "kind": "armor_template",
+            "template": "any_armor_magic",
+            "armorApplicability": {
+              "kind": "any_armor",
+              "categories": [
+                "medium",
+                "heavy"
+              ],
+              "excludedArmorIds": [
+                "armor_hide_armor"
+              ]
+            },
+            "variants": [
+              {
+                "id": "magic_item_adamantine_armor",
+                "name": "Adamantine Armor",
+                "magic": {
+                  "rarity": "uncommon",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "condition": {
+                      "kind": "wearing_item"
+                    },
+                    "grants": [
+                      {
+                        "kind": "suppress_incoming_critical_hit"
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              }
+            ],
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Adamantine Armor"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Adamantine Armor\n\n_Armor (Any Medium or Heavy, Except Hide Armor), Uncommon_\n\nThis suit of armor is reinforced with adamantine, one of the hardest substances in existence. While you're wearing it, any Critical Hit against you becomes a normal hit."
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",
@@ -37517,6 +38387,334 @@
               "section": "spells.md#Holy Aura"
             },
             "rulesExcerpt": "## Giant Insect\n#### Holy Aura\n\n_Level 8 Abjuration (Cleric)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V, S, M (a reliquary worth 1,000+ GP)\n**Duration:** Concentration, up to 1 minute\n\nFor the duration, you emit an aura in a 30-foot Emanation. While in the aura, creatures of your choice have Advantage on all saving throws, and other creatures have Disadvantage on attack rolls against them. In addition, when a Fiend or an Undead hits an affected creature with a melee attack roll, the attacker must succeed on a Constitution saving throw or have the Blinded condition until the end of its next turn."
+          },
+          {
+            "id": "blight",
+            "name": "Blight",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "necromancy",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "instantaneous"
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "blight_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one"
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "con",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "damage",
+                    "damageType": "necrotic",
+                    "amount": {
+                      "kind": "linear_per_level",
+                      "axis": "slot",
+                      "base": {
+                        "dice": 8,
+                        "dieSize": 8
+                      },
+                      "perLevel": {
+                        "dice": 1
+                      },
+                      "startingAtLevel": 4
+                    }
+                  },
+                  "onSuccess": {
+                    "kind": "half_damage"
+                  },
+                  "autoFailIfTarget": {
+                    "kind": "creature_type",
+                    "creatureType": "plant"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Blight"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Blight\n\n_Level 4 Necromancy (Druid, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** Instantaneous\n\nA creature that you can see within range makes a Constitution saving throw, taking 8d8 Necrotic damage on a failed save or half as much damage on a successful one. A Plant creature automatically fails the save.\n\nAlternatively, target a nonmagical plant that isn't a creature, such as a tree or shrub. It doesn't make a save; it simply withers and dies.\n\n_Using a Higher-Level Spell Slot._ The damage increases by 1d8 for each spell slot level above 4."
+          },
+          {
+            "id": "stinking_cloud",
+            "name": "Stinking Cloud",
+            "kind": "spell",
+            "mechanics": {
+              "level": 3,
+              "school": "conjuration",
+              "range": {
+                "kind": "point",
+                "feet": 90
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a rotten egg"
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "stinking_cloud_point",
+                "value": {
+                  "kind": "area",
+                  "shape": {
+                    "kind": "sphere",
+                    "radiusFeet": 20
+                  },
+                  "origin": {
+                    "kind": "point_within_range"
+                  }
+                },
+                "label": "cloud origin point"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "area_is_heavily_obscured"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_creature_starts_turn_within_area",
+                    "distanceFeet": 0
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "con",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "composite",
+                      "effects": [
+                        {
+                          "kind": "apply_condition",
+                          "condition": "poisoned",
+                          "duration": "current_turn"
+                        },
+                        {
+                          "kind": "restrict_action_usage",
+                          "actions": [
+                            "action",
+                            "bonus_action"
+                          ],
+                          "whileCondition": "poisoned",
+                          "duration": "current_turn"
+                        }
+                      ]
+                    },
+                    "onSuccess": {
+                      "kind": "none"
+                    }
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Stinking Cloud"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Stinking Cloud\n\n_Level 3 Conjuration (Bard, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** 90 feet\n**Components:** V, S, M (a rotten egg)\n**Duration:** Concentration, up to 1 minute\n\nYou create a 20-foot-radius Sphere of yellow, nauseating gas centered on a point within range. The cloud is Heavily Obscured. The cloud lingers in the air for the duration or until a strong wind (such as the one created by _Gust of Wind_) disperses it.\n\nEach creature that starts its turn in the Sphere must succeed on a Constitution saving throw or have the Poisoned condition until the end of the current turn. While Poisoned in this way, the creature can't take an action or a Bonus Action."
+          },
+          {
+            "id": "freedom_of_movement",
+            "name": "Freedom of Movement",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "abjuration",
+              "range": {
+                "kind": "touch"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a leather strap"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "freedom_of_movement_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "choose_up_to",
+                        "count": {
+                          "kind": "linear",
+                          "base": 1,
+                          "perSlotAboveBase": 1,
+                          "baseLevel": 4
+                        }
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "effects": [
+                    {
+                      "kind": "composite",
+                      "effects": [
+                        {
+                          "kind": "grant_condition_immunity",
+                          "condition": "paralyzed"
+                        },
+                        {
+                          "kind": "grant_condition_immunity",
+                          "condition": "restrained"
+                        },
+                        {
+                          "kind": "grant_speed",
+                          "speedKind": "swim",
+                          "feet": {
+                            "kind": "walk_speed"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Freedom of Movement"
+            },
+            "rulesExcerpt": "## Otherworldly Steed\n#### Freedom of Movement\n\n_Level 4 Abjuration (Bard, Cleric, Druid, Ranger)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S, M (a leather strap)\n**Duration:** 1 hour\n\nYou touch a willing creature. For the duration, the target's movement is unaffected by Difficult Terrain, and spells and other magical effects can neither reduce the target's Speed nor cause the target to have the Paralyzed or Restrained conditions. The target also has a Swim Speed equal to its Speed.\n\nIn addition, the target can spend 5 feet of movement to automatically escape from nonmagical restraints, such as manacles or a creature imposing the Grappled condition on it.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 4."
+          },
+          {
+            "id": "polymorph",
+            "name": "Polymorph",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "transmutation",
+              "range": {
+                "kind": "point",
+                "feet": 60
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a caterpillar cocoon"
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "polymorph_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one"
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "transform_target",
+                    "newForm": {
+                      "kind": "catalog_ref",
+                      "creatureType": "beast",
+                      "crBound": {
+                        "kind": "target_cr_or_level"
+                      }
+                    },
+                    "retainedFields": [
+                      "alignment",
+                      "personality",
+                      "creature_type",
+                      "hit_points",
+                      "hit_point_dice"
+                    ],
+                    "tempHpFromForm": true,
+                    "actionRestriction": "no_speech_no_spells",
+                    "revertTriggers": [
+                      {
+                        "kind": "temp_hp_depleted"
+                      },
+                      {
+                        "kind": "spell_ends"
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Polymorph"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Polymorph\n\n_Level 4 Transmutation (Bard, Druid, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** 60 feet\n**Components:** V, S, M (a caterpillar cocoon)\n**Duration:** Concentration, up to 1 hour\n\nYou attempt to transform a creature that you can see within range into a Beast. The target must succeed on a Wisdom saving throw or shape-shift into a Beast form for the duration. That form can be any Beast you choose that has a Challenge Rating equal to or less than the target's (or the target's level if it doesn't have a Challenge Rating). The target's game statistics are replaced by the stat block of the chosen Beast, but the target retains its alignment, personality, creature type, Hit Points, and Hit Point Dice. See the \"Animals\" section of \"Monsters\" for a sample of Beast stat blocks.\n\nThe target gains a number of Temporary Hit Points equal to the Hit Points of the Beast form. These Temporary Hit Points vanish if any remain when the spell ends. The spell ends early on the target if it has no Temporary Hit Points left.\n\nThe target is limited in the actions it can perform by the anatomy of its new form, and it can't speak or cast spells.\nThe target's gear melds into the new form. The creature can't use or otherwise benefit from any of that equipment."
           }
         ],
         "statBlocks": [

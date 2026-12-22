@@ -29,6 +29,10 @@
             }
           }
         },
+        "autoFailIfTarget": {
+          "creatureType": "plant",
+          "kind": "creature_type"
+        },
         "dc": {
           "kind": "caster_spell_save_dc"
         },
@@ -63,6 +67,6 @@
   "name": "Blight",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Spells/Descriptions-A-D#Blight"
+    "section": "spells.md#Blight"
   }
 }

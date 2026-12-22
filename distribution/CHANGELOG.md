@@ -2,6 +2,106 @@
 
 ## 0.2.0 — unreleased
 
+- "Ammunition, +1, +2, or +3" is published and runs in battles. A character
+  carries one stock per kind of ammunition and magic bonus: a stock given to
+  `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
+  `magicVariantId`, such as `magic_item_ammunition_plus_1`. A bow then offers
+  one attack per stock ("Longbow", "Longbow (+1 arrow)"), and the selection
+  carries `ammunitionMagicBonus`. The shot adds the bonus to its attack and
+  damage rolls, beside a +N weapon's or Magic Weapon's own bonus (ASSUMPTIONS
+  A111), and spends that piece, hit or miss. True Strike offers each stock
+  too. Stat Block creatures can't carry magic ammunition. A battle's
+  `ammunitionStocks` entry carries the piece's `magic` property.
+- A readied attack that fires the last piece of ammunition now deals its
+  damage; before, the attack was refused once the piece was spent.
+- "Armor, +1, +2, or +3", "Shield, +1, +2, or +3", Mithral Armor and
+  Adamantine Armor are published and run in battles, owned like a +N weapon:
+  `armor:armor_chain_mail+magic_item_mithral_armor`. +N armor and Shields add
+  to Armor Class (a Shield's bonus needs Shield training, as its normal one
+  does). Mithral Armor has no Strength requirement and no Stealth
+  Disadvantage. Any Critical Hit on the wearer of Adamantine Armor is a normal
+  hit, for weapon, Stat Block and spell attacks alike. Battle's loadout
+  carries the armor's or Shield's `magic` property.
+- Armor whose table entry says so now gives its wearer Disadvantage on
+  Dexterity (Stealth) checks in battle, which Battle had left out: Hide in
+  Chain Mail asks for a roll with Disadvantage. A battle saved before this
+  version doesn't carry the fact, so it goes on without that Disadvantage.
+
+- "Weapon, +1, +2, or +3" is published and runs in battles. A character owns
+  one as a base weapon with the template's variant, named in the equipment
+  item id after a `+`: `main:weapon_longsword+magic_item_weapon_plus_1`. The
+  loadout, quantities and spare copies count it apart from the plain weapon.
+  In battle the weapon carries the item's `magic` property, and the attack
+  roll and damage roll made with it add the bonus; its attack is presented as
+  "Longsword +1". True Strike adds the bonus too, and now also adds the bonus
+  of a Magic Weapon spell on its weapon, which it left out. Magic Weapon
+  refuses a weapon that already carries its own magic. The sheet's loadout
+  refuses a variant no single magic template defines and a template that
+  doesn't apply to the item. Breaking: an equipment item Unit id can no longer hold a `+`.
+
+- A hit on a Paralyzed creature from within 5 feet is a Critical Hit, as a hit
+  on an Unconscious one already was, and spell attacks now follow that rule for
+  both conditions. The distance is the caster's: a spell attack reads
+  `distanceFeet` on its `spellTarget` fact, and without it the hit is a
+  Critical Hit only on a natural 20. For Spiritual Weapon, add that fact beside
+  `spatialMeleeSpellAttackProxyTargetWithinReach`, which measures from the
+  force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
+  its roll.
+
+
+- Beacon of Hope joins the SRD unit catalog and runs in battle, as the new
+  spell procedure `savingThrowAdvantageAndMaximizedHealing`. The caster picks
+  any number of creatures within 30 feet (`spellTargetList`); while it
+  concentrates, up to 1 minute, each has Advantage on Wisdom saving throws and
+  Death Saving Throws and regains the most Hit Points a healing roll can give.
+  The healing roll is still asked for, since it can heal other creatures too,
+  and its dice count as their highest numbers for a creature with the new
+  active effect `hitPointRegainMaximized`: from healing spells, Second Wind and
+  the other Bonus Action self-healing features, Land's Aid, held charge items
+  and Potions of Healing. Healing without dice of its own (half of Vampiric
+  Touch's damage) stays as it is (ASSUMPTIONS A108). The Death Saving Throw
+  hole's Advantage comes from the new active effect `deathSavingThrowAdvantage`.
+
+- Blight, Ice Storm and Vitriolic Sphere run in battle. Blight joins the SRD
+  unit catalog, so a Circle of the Land (arid) Druid 7 can enter battle
+  (#970); a polar Land Druid 7 no longer fails on Ice Storm. A Plant target
+  of Blight fails its save without a roll. Breaking: a
+  `targetAutomaticFailures` entry carries either `conditions` or
+  `creatureType`. A spell whose save gate names a failing creature type is
+  `notBattleOwned` (facet `autoFailIfTarget`) unless its procedure carries
+  that rule. Ice Storm deals Bludgeoning and Cold damage, each halved on a
+  success, and its invocation carries `postSaveAreaEffect`
+  `areaDifficultTerrain` (the table prices moves through the hail as
+  `tableTerrain` until the end of the caster's next turn). A creature that
+  fails Vitriolic Sphere's save takes 5d4 Acid damage at the end of its next
+  turn. Save-gated damage now takes a point-origin Sphere of any whole-foot
+  radius.
+
+- Fire Shield joins the SRD unit catalog and runs in battle. The cast asks one
+  `damageTypeChoice`, the damage type dealt back: Fire (with Resistance to
+  Cold) or Cold (with Resistance to Fire). The shield sheds light, lasts 10
+  minutes without Concentration, and a new casting replaces it. Once an attack
+  whose melee attack roll hit the caster from within 5 feet is over, the only
+  thing the battle offers is the new `resolveMeleeHitRetaliatoryDamage`
+  subject, which rolls 2d8 against the attacker (ASSUMPTIONS A112). When the
+  hit doesn't say how far the attacker is, that subject first asks for a
+  `meleeAttackerDistance` fact. Breaking: `BattleState` gains
+  `pendingMeleeHitRetaliatoryDamage`, so battles saved before this change no
+  longer decode.
+
+- Stinking Cloud, Freedom of Movement and Polymorph join the SRD unit
+  catalog, so temperate and tropical Circle of the Land Druids can enter
+  battle at every supported level; before, their circle spells had no
+  installed Unit. The three spells have no battle procedure yet:
+  `spellBattleSupport` answers `notBattleOwned` for them, and battle doesn't
+  offer them.
+
+- Horde Breaker's second attack with an Ammunition weapon spends its own piece
+  of ammunition, on a hit or a miss. The battle offers it only while the
+  attacker has a piece left after the first attack's, and never with a Loading
+  weapon, which the first attack has already fired. Otherwise, using it is
+  rejected as `invalidFill`.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

@@ -36,11 +36,14 @@ module attackRollDamageDiceCore {
     | CriticalHit
 
   type AttackTargetCriticalFacts = {
+    paralyzed: bool,
     unconscious: bool,
     distanceFeet: int,
   }
 
-  pure val unconsciousCriticalHitDistanceFeet: int = 5
+  // SRD Paralyzed and Unconscious, "Automatic Critical Hits": "Any attack roll
+  // that hits you is a Critical Hit if the attacker is within 5 feet of you."
+  pure val automaticCriticalHitDistanceFeet: int = 5
 
   pure def legalAttackRollProcedureShape(facts: AttackRollProcedureFacts): bool = all {
     facts.naturalD20 >= 1,
@@ -96,8 +99,8 @@ module attackRollDamageDiceCore {
     val contextualCritical = all {
       attackRollOutcomeHits(rollOutcome),
       legalAttackTargetCriticalFacts(target),
-      target.unconscious,
-      target.distanceFeet <= unconsciousCriticalHitDistanceFeet,
+      target.paralyzed or target.unconscious,
+      target.distanceFeet <= automaticCriticalHitDistanceFeet,
     }
     if (contextualCritical) {
       CriticalHit
