@@ -358,8 +358,12 @@ export function parseStatBlockRuntimeResource(
   });
 }
 
+/**
+ * `count` Multiattack attacks, each made with any one of `procedureOrdinals`
+ * (one ordinal for a fixed dispatch, more for "in any combination").
+ */
 export type BattleStatBlockRuntimeMultiattackDispatch = {
-  readonly procedureOrdinal: StatBlockProcedureOrdinal;
+  readonly procedureOrdinals: ReadonlyNonEmptyArray<StatBlockProcedureOrdinal>;
   readonly count: PositiveIntegerType;
 };
 
@@ -568,8 +572,25 @@ export type StatBlockMultiattackProcedure = {
   readonly kind: "multiattack";
   readonly section: "actions";
   readonly procedureOrdinal: StatBlockProcedureOrdinal;
-  readonly dispatchProcedureRefs: ReadonlyNonEmptyArray<BattleStatBlockProcedureExecutionRef>;
+  /**
+   * One entry per attack the Multiattack grants: the attack procedures that
+   * may fill it. Distinct entries are equal or share no procedure.
+   */
+  readonly dispatchOccurrences: ReadonlyNonEmptyArray<
+    ReadonlyNonEmptyArray<BattleStatBlockProcedureExecutionRef>
+  >;
 };
+
+/**
+ * The attack procedures of every Multiattack occurrence in order; a procedure
+ * repeats once per occurrence that lists it.
+ */
+export function statBlockMultiattackListedProcedureRefs(
+  procedure: StatBlockMultiattackProcedure,
+): ReadonlyNonEmptyArray<BattleStatBlockProcedureExecutionRef> {
+  const [first, ...rest] = procedure.dispatchOccurrences;
+  return [...first, ...rest.flat()];
+}
 
 export type StatBlockBonusActionOptionProcedure = {
   readonly kind: "bonusActionOption";
@@ -891,7 +912,7 @@ export function statBlockProcedureResourcesAvailable(
 export type StatBlockMultiattackDispatchResourceDemand =
   | {
       readonly kind: "allListedDispatches";
-      readonly procedureRefs: ReadonlyNonEmptyArray<BattleStatBlockProcedureExecutionRef>;
+      readonly occurrences: StatBlockMultiattackProcedure["dispatchOccurrences"];
     }
   | {
       readonly kind: "oneListedDispatch";
@@ -900,9 +921,13 @@ export type StatBlockMultiattackDispatchResourceDemand =
 
 /**
  * An unrestricted Multiattack must be able to pay every listed dispatch
- * occurrence. A one-dispatch cap instead requires the activation resources and
- * at least one individually payable listed dispatch, leaving the choice to the
- * resolving actor.
+ * occurrence: each single-procedure occurrence together, and each choice
+ * occurrence with at least one of its procedures alongside them. Choice
+ * occurrences are checked one at a time, since each dispatch still pays its
+ * own resources when it resolves. A
+ * one-dispatch cap instead requires the activation resources and at least one
+ * individually payable listed dispatch, leaving the choice to the resolving
+ * actor.
  */
 export function statBlockMultiattackResourcesAvailable(
   execution: StatBlockExecutionState,
@@ -912,27 +937,23 @@ export function statBlockMultiattackResourcesAvailable(
   const requiredUsesByPool = resourcePoolUsesForRefs(binding.resourcePoolRefs);
   return Match.value(demand).pipe(
     Match.when({ kind: "oneListedDispatch" }, ({ procedureRefs }) =>
-      procedureRefs.some((procedureRef) => {
-        const dispatchBinding = statBlockProcedureBinding(
+      procedureRefs.some((procedureRef) =>
+        procedureResourcesAvailableAlongside(
           execution,
           procedureRef,
-        );
-        if (dispatchBinding === undefined) return false;
-        const selectedUsesByPool = new Map(requiredUsesByPool);
-        for (const resourcePoolRef of dispatchBinding.resourcePoolRefs) {
-          selectedUsesByPool.set(
-            resourcePoolRef,
-            (selectedUsesByPool.get(resourcePoolRef) ?? 0) + 1,
-          );
-        }
-        return statBlockResourcePoolUsesAvailable(
-          execution,
-          selectedUsesByPool,
-        );
-      }),
+          requiredUsesByPool,
+        ),
+      ),
     ),
-    Match.when({ kind: "allListedDispatches" }, ({ procedureRefs }) => {
-      for (const procedureRef of procedureRefs) {
+    Match.when({ kind: "allListedDispatches" }, ({ occurrences }) => {
+      const choiceOccurrences: (readonly BattleStatBlockProcedureExecutionRef[])[] =
+        [];
+      for (const occurrence of occurrences) {
+        const [procedureRef, ...alternatives] = occurrence;
+        if (alternatives.length > 0) {
+          choiceOccurrences.push(occurrence);
+          continue;
+        }
         const dispatchBinding = statBlockProcedureBinding(
           execution,
           procedureRef,
@@ -945,10 +966,38 @@ export function statBlockMultiattackResourcesAvailable(
           );
         }
       }
-      return statBlockResourcePoolUsesAvailable(execution, requiredUsesByPool);
+      return (
+        statBlockResourcePoolUsesAvailable(execution, requiredUsesByPool) &&
+        choiceOccurrences.every((occurrence) =>
+          occurrence.some((procedureRef) =>
+            procedureResourcesAvailableAlongside(
+              execution,
+              procedureRef,
+              requiredUsesByPool,
+            ),
+          ),
+        )
+      );
     }),
     Match.exhaustive,
   );
+}
+
+function procedureResourcesAvailableAlongside(
+  execution: StatBlockExecutionState,
+  procedureRef: BattleStatBlockProcedureExecutionRef,
+  requiredUsesByPool: ReadonlyMap<BattleResourcePoolExecutionRef, number>,
+): boolean {
+  const dispatchBinding = statBlockProcedureBinding(execution, procedureRef);
+  if (dispatchBinding === undefined) return false;
+  const selectedUsesByPool = new Map(requiredUsesByPool);
+  for (const resourcePoolRef of dispatchBinding.resourcePoolRefs) {
+    selectedUsesByPool.set(
+      resourcePoolRef,
+      (selectedUsesByPool.get(resourcePoolRef) ?? 0) + 1,
+    );
+  }
+  return statBlockResourcePoolUsesAvailable(execution, selectedUsesByPool);
 }
 
 /**

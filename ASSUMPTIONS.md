@@ -128,14 +128,17 @@ dispatches remain the open Attack action. Until the dispatches are spent or the
 turn ends, Movement (including Standing from Prone), voluntary Dropping Prone
 between completed attacks, and turn completion remain available; unrelated
 actions, Bonus Actions, spells, features, and unrelated reaction or Legendary
-Action subjects are not part of that continuation.
+Action subjects are not part of that continuation. Where the Multiattack lets
+the creature choose among named attacks ("using Slam or Rock Launch in any
+combination"), each such attack is chosen when it is made, and it uses up one
+of those choice occurrences.
 
 **Rules basis / gap:** SRD 5.2.1 `monsters.md`, Multiattack, makes its listed
 attacks and abilities part of the Attack action. `rules-glossary.md`, Attack and
 Prone, and `playing-the-game.md`, Dropping Prone, supply between-attack movement,
 standing and voluntary prone rules; Bonus Actions normally leaves their timing
 to the creature. The SRD supplies no replay/interleaving protocol for a partially
-resolved named Multiattack. The narrower continuation above is explicit model
+resolved named Multiattack, and no time at which its choices are made. The narrower continuation above is explicit model
 policy, not a general RAW prohibition on Bonus Actions.
 
 ## A46: An owner's Long Rest does not restore a surviving retained companion
@@ -1277,6 +1280,7 @@ either route.
 [Off-hand attacks](packages/battle-runtime/src/battle-reducer/attack-offhand.ts) ·
 [Nick lookup](packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core.qnt).
+
 ## A106: Sight is one decision; the table gives the geometry it turns on
 
 **Assumption:** Whether a creature sees another is one shared decision. It reads

@@ -1138,10 +1138,22 @@ function statBlockMultiattackDispatchActionResources(input: {
   });
   return Match.value(input.demand).pipe(
     Match.discriminatorsExhaustive("kind")({
-      allListedDispatches: ({ procedureRefs }) =>
-        procedureRefs.map((attackProcedureRef) =>
-          resource({ kind: "listedOccurrence", attackProcedureRef }),
-        ),
+      allListedDispatches: ({ occurrences }) =>
+        occurrences.map(([attackProcedureRef, ...alternatives]) => {
+          const [secondProcedureRef, ...remainingProcedureRefs] = alternatives;
+          return resource(
+            secondProcedureRef === undefined
+              ? { kind: "listedOccurrence", attackProcedureRef }
+              : {
+                  kind: "listedChoice",
+                  attackProcedureRefs: [
+                    attackProcedureRef,
+                    secondProcedureRef,
+                    ...remainingProcedureRefs,
+                  ],
+                },
+          );
+        }),
       oneListedDispatch: ({ procedureRefs }) => [
         resource({
           kind: "oneListedChoice",

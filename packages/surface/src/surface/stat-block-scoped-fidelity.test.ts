@@ -973,6 +973,62 @@ function fidelityIssueKeys(
 }
 
 describe("whole-lane SRD Stat Block scoped fidelity", () => {
+  test("projects Multiattack choices between named attacks", () => {
+    const projectMultiattack = (name: string, multiattack?: string) => {
+      const occurrence = corpusParity.discovery.occurrences.find(
+        (candidate) => candidate.name === name,
+      );
+      if (occurrence === undefined) throw new Error(`Expected ${name}.`);
+      const canonicalSource = sourceByPath.get(occurrence.anchor.sourcePath);
+      if (canonicalSource === undefined) throw new Error(`Expected source.`);
+      const contents = canonicalSource
+        .split("\n")
+        .map((line, index) =>
+          multiattack !== undefined &&
+          index + 1 >= occurrence.anchor.lineStart &&
+          index + 1 <= occurrence.anchor.lineEnd &&
+          line.startsWith("**_Multiattack._** ")
+            ? `**_Multiattack._** ${multiattack}`
+            : line,
+        )
+        .join("\n");
+      const result = projectRawStatBlock(
+        { sourcePath: occurrence.anchor.sourcePath, contents },
+        occurrence,
+        equipmentSource,
+      );
+      if (result.tag !== "projected") throw new Error(`Expected projection.`);
+      return result.projection.procedures.find(
+        (procedure) => procedure.kind === "multiattack",
+      );
+    };
+    const slamOrRockLaunch = {
+      dispatches: [{ procedureNames: ["Rock Launch", "Slam"], count: 2 }],
+    };
+
+    expect(projectMultiattack("Earth Elemental")).toMatchObject(
+      slamOrRockLaunch,
+    );
+    expect(
+      projectMultiattack(
+        "Earth Elemental",
+        "The elemental makes two Slam or Rock Launch attacks.",
+      ),
+    ).toMatchObject(slamOrRockLaunch);
+    expect(
+      projectMultiattack(
+        "Earth Elemental",
+        "The elemental makes two attacks, using Rock Launch and Slam in any combination.",
+      ),
+    ).toMatchObject(slamOrRockLaunch);
+    expect(projectMultiattack("Tarrasque")).toMatchObject({
+      dispatches: [
+        { procedureName: "Bite", count: 1 },
+        { procedureNames: ["Claw", "Tail"], count: 3 },
+      ],
+    });
+  });
+
   test("projects equivalent Markdown ability tables and reports malformed cells at their owners", () => {
     const occurrence = corpusParity.discovery.occurrences.find(
       ({ name }) => name === "Ape",

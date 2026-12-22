@@ -1,3 +1,5 @@
+import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
+import { statBlockMultiattackListedProcedureRefs } from "./stat-block-execution-state.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
@@ -1839,7 +1841,11 @@ describe("battle runtime: Stat Block actions", () => {
       throw new Error("Expected the synthetic Multiattack fixtures.");
     }
     const [firstDispatch] = multiattack.procedure.dispatches;
-    if (firstDispatch?.procedureOrdinal !== authoredProcedureOrdinal(1)) {
+    if (
+      firstDispatch === undefined ||
+      !("procedureOrdinal" in firstDispatch) ||
+      firstDispatch.procedureOrdinal !== authoredProcedureOrdinal(1)
+    ) {
       throw new Error(
         "Expected authored ordinal 1 to be the first Multiattack dispatch.",
       );
@@ -2094,7 +2100,9 @@ describe("battle runtime: Stat Block actions", () => {
     ) {
       throw new Error("Expected the overlapping Multiattack binding.");
     }
-    const [firstDispatch] = multiattackBinding.procedure.dispatchProcedureRefs;
+    const [firstDispatch] = statBlockMultiattackListedProcedureRefs(
+      multiattackBinding.procedure,
+    );
     const dispatchBinding = goblin.origin.execution.procedureBindings.find(
       (binding) => binding.procedureRef === firstDispatch,
     );
@@ -2372,9 +2380,9 @@ describe("battle runtime: Stat Block actions", () => {
                 kind: "multiattack",
                 section: "actions",
                 procedureOrdinal: authoredProcedureOrdinal(99),
-                dispatchProcedureRefs: repeatedProcedureRefs(
-                  secondAttackRef,
-                  dispatchCount,
+                dispatchOccurrences: mapReadonlyNonEmptyArray(
+                  repeatedProcedureRefs(secondAttackRef, dispatchCount),
+                  (procedureRef) => [procedureRef],
                 ),
               },
             };
@@ -2424,9 +2432,11 @@ describe("battle runtime: Stat Block actions", () => {
           expect(dispatchResourceDemand).toMatchObject({
             kind: slowed ? "oneListedDispatch" : "allListedDispatches",
           });
-          expect(dispatchResourceDemand.procedureRefs).toEqual(
-            repeatedProcedureRefs(secondAttackRef, dispatchCount),
-          );
+          expect(
+            dispatchResourceDemand.kind === "oneListedDispatch"
+              ? dispatchResourceDemand.procedureRefs
+              : dispatchResourceDemand.occurrences.flat(),
+          ).toEqual(repeatedProcedureRefs(secondAttackRef, dispatchCount));
           expect(
             statBlockMultiattackResourcesAvailable(
               execution,

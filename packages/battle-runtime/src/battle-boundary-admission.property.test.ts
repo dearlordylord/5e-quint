@@ -1,3 +1,4 @@
+import { statBlockMultiattackListedProcedureRefs } from "./stat-block-execution-state.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import fc from "fast-check";
@@ -3561,7 +3562,9 @@ describe("battle boundary admission owners", () => {
       throw new Error("Expected admitted multiattack binding.");
     }
     const multiattackDispatchPoolRefs = new Set(
-      multiattackBinding.procedure.dispatchProcedureRefs.flatMap(
+      statBlockMultiattackListedProcedureRefs(
+        multiattackBinding.procedure,
+      ).flatMap(
         (procedureRef) =>
           multiattackExecution.procedureBindings.find(
             (binding) => binding.procedureRef === procedureRef,
