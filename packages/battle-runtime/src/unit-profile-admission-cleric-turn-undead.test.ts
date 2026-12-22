@@ -193,6 +193,28 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
     ).toBe(false);
   });
 
+  // RAW rules-glossary.md, "Concentration": it ends "if you have the
+  // Incapacitated condition".
+  test("ends the Concentration of each Undead that fails", () => {
+    const session = turnUndeadBattle();
+    const concentrating = [zombieId, skeletonId].reduce(
+      stateWithConcentration,
+      session.state,
+    );
+    const resolved = turnUndead(
+      battleRuntimeSessionForTest({ ...session, state: concentrating }),
+      [
+        failed(zombieId),
+        { targetId: skeletonId, succeeded: true, withoutRoll: true },
+      ],
+    );
+
+    expect(requireCombatant(resolved, zombieId).concentration).toBeNull();
+    expect(requireCombatant(resolved, skeletonId).concentration).toEqual(
+      requireCombatant(concentrating, skeletonId).concentration,
+    );
+  });
+
   test("ends on an Undead that takes damage and keeps it on the others", () => {
     const session = turnUndeadBattle();
     const resolved = turnUndead(session, [
@@ -1123,6 +1145,24 @@ function requireInterruptDecision(state: BattleState) {
     throw new Error("Expected an interrupt decision.");
   }
   return decision;
+}
+
+function stateWithConcentration(
+  state: BattleState,
+  combatantId: CombatantId,
+): BattleState {
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(combatantId, {
+      ...requireCombatant(state, combatantId),
+      concentration: {
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "turn-undead-target-concentration",
+        ),
+        effectKind: "spellEffect",
+      },
+    }),
+  };
 }
 
 function failed(targetId: CombatantId): Outcome {

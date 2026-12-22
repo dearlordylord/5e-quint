@@ -83,6 +83,7 @@ import {
 import {
   applyHpHealing,
   breakBattleConcentration,
+  breakConcentrationIfCombatantIsIncapacitated,
   resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
 import {
@@ -2877,11 +2878,11 @@ function applyMagicActionSaveGatedConditionFailures(
       );
     }
   }
-  return {
+  return targetIds.reduce(breakConcentrationIfCombatantIsIncapacitated, {
     ...state,
     currentTurnResources,
     combatants,
-  };
+  });
 }
 
 function magicActionAreaSaveDamageHealingFills(

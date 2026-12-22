@@ -32,6 +32,7 @@ import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import {
   attackRollFill,
   battleId,
+  battleProcedureExecutionRefForTest,
   characterSeed,
   discoverBattleActCandidates,
   endTurn,
@@ -293,6 +294,32 @@ describe("battle runtime: Stunning Strike", () => {
     ).toBeUndefined();
   });
 
+  // RAW rules-glossary.md, "Stunned": "You have the Incapacitated condition."
+  // "Concentration": it ends "if you have the Incapacitated condition".
+  test("failed save ends the target's Concentration, so the damage asks for no Concentration save", () => {
+    const window = stunningStrikeHitWindow(
+      stateWithConcentratingGoblin(stunningStrikeBattle()),
+    );
+    const resolved = requireResolved(resolveStunningStrike(window, false));
+
+    const target = requireCombatant(resolved.state, goblinId);
+    expect(target.concentration).toBeNull();
+    expect(target.hp).toBeLessThan(requireCombatant(window.state, goblinId).hp);
+  });
+
+  test("successful save keeps the target's Concentration, so the damage asks for the Concentration save", () => {
+    const window = stunningStrikeHitWindow(
+      stateWithConcentratingGoblin(stunningStrikeBattle()),
+    );
+
+    expect(
+      requireHole(
+        resolveStunningStrike(window, true),
+        "concentrationSavingThrow",
+      ),
+    ).toMatchObject({ combatantId: goblinId });
+  });
+
   test("declining Stunning Strike rejects a Saving Throw from the replaced attempt", () => {
     const window = stunningStrikeHitWindow();
     const save = requireHole(
@@ -546,6 +573,45 @@ function stunningStrikeHitWindow(state = stunningStrikeBattle()): {
     "triggeredUseDecision",
   );
   return { state, subject, hitFills, decision };
+}
+
+/** The hit resolved with Stunning Strike used and the target's save answered. */
+function resolveStunningStrike(
+  window: ReturnType<typeof stunningStrikeHitWindow>,
+  succeeded: boolean,
+) {
+  const used = [
+    ...window.hitFills,
+    triggeredUseDecisionFill(window.decision, "use"),
+  ];
+  const save = requireHole(
+    resolveBattleSubject({
+      state: window.state,
+      subject: window.subject,
+      fills: used,
+    }),
+    "savingThrowOutcome",
+  );
+  return resolveBattleSubject({
+    state: window.state,
+    subject: window.subject,
+    fills: [...used, stunningStrikeSavingThrowFill(save, succeeded)],
+  });
+}
+
+function stateWithConcentratingGoblin(state: BattleState): BattleState {
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(goblinId, {
+      ...requireCombatant(state, goblinId),
+      concentration: {
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "stunning-strike-target-concentration",
+        ),
+        effectKind: "spellEffect",
+      },
+    }),
+  };
 }
 
 function resolveBattleSubjectAfterHit(state: BattleState) {

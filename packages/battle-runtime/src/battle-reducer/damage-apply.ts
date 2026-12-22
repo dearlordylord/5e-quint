@@ -276,6 +276,18 @@ export function breakBattleConcentration(
   return battleStateWithReconciledCurrentActorTurnConstraint(promotedState);
 }
 
+export function breakConcentrationIfCombatantIsIncapacitated(
+  state: BattleState,
+  combatantId: CombatantId,
+): BattleState {
+  const combatant = state.combatants.get(combatantId);
+  return combatant !== undefined &&
+    combatant.concentration !== null &&
+    hasCondition(combatantConditions(state, combatant), "incapacitated")
+    ? breakBattleConcentration(state, combatantId)
+    : state;
+}
+
 export function breakBattleConcentrationAfterDamage(input: {
   readonly state: BattleState;
   readonly combatantId: CombatantId;
