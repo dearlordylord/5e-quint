@@ -15,6 +15,13 @@ function firingLoadingWeapon(
     : undefined;
 }
 
+/** Whether the attack fires a piece of ammunition from a Loading weapon. */
+export function attackFiresLoadingWeapon(
+  attack: SupportedAttackActionOption,
+): boolean {
+  return firingLoadingWeapon(attack) !== undefined;
+}
+
 export function loadingWeaponFireAllowedForAttackAction(
   turn: BattleTurnResources,
   actorId: CombatantId,
