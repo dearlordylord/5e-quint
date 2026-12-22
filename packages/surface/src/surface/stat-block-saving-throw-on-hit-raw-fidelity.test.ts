@@ -219,4 +219,16 @@ describe("a hit's saving throw RAW fidelity", () => {
       rawProcedureProjection(MONSTERS, "Pit Fiend", "Multiattack", source),
     ).toMatchObject({ kind: "textOnly" });
   });
+
+  test.each(["Barbed Devil", "Medusa", "Roper"])(
+    "%s's Multiattack stays text-only, not cut down to its last attacks",
+    (statBlock) => {
+      const raw = rawProcedureProjection(MONSTERS, statBlock, "Multiattack");
+
+      expect(raw).toMatchObject({ kind: "textOnly" });
+      expect(
+        authoredProcedureProjection(MONSTERS, statBlock, "Multiattack"),
+      ).toEqual(raw);
+    },
+  );
 });

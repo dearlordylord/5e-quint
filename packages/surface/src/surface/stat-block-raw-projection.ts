@@ -4597,7 +4597,7 @@ const parseListedMultiattack = (
 ): ProcedureProjection | undefined => {
   const listed =
     entry.description
-      .match(/^The .+ makes (.+)\.$/)?.[1]
+      .match(/^The [^,]+? makes (.+)\.$/)?.[1]
       ?.split(/,? and |, /) ?? [];
   const dispatches = listed.flatMap(listedMultiattackDispatches);
   const [first, second, ...rest] = dispatches;
@@ -4620,7 +4620,7 @@ const parseSingleMultiattack = (
   section: ProcedureSection,
 ): ProcedureProjection | undefined => {
   const match = entry.description.match(
-    /^The .+ makes (one|two|three|four) ([^,]+) attacks\.$/,
+    /^The [^,]+? makes (one|two|three|four) ([^,]+) attacks\.$/,
   );
   if (match === null || match[2]?.includes(" or ") === true) return undefined;
   const count = numberWordValue(match[1]);

@@ -310,6 +310,10 @@ describe("battle runtime: a hit's condition with a save at the end of each turn"
 
     expect(isPoisoned(petrified)).toBe(false);
     expect(hpLost(petrified, petrifiedTurn)).toBe(0);
+
+    const freed = afterRepeatedSave(petrifiedTurn, false);
+    expect(isPoisoned(freed)).toBe(true);
+    expect(hpLost(freed, targetsTurn(freed))).toBe(POISON_DAMAGE);
   });
 
   test("the poison's damage can bring the target to 0 Hit Points", () => {
