@@ -46,7 +46,7 @@ export type ArmorClassBaseCalculationSource =
 /** Every source of a bonus or penalty to a creature's AC. */
 export const ARMOR_CLASS_MODIFIER_SOURCES = [
   "wieldedShield",
-  "wornArmorFeature",
+  "wornArmorBonus",
   "unarmoredFeature",
   "featureBonus",
   "spellBonus",
@@ -290,7 +290,7 @@ function creatureBonusSource(
 ): ArmorClassModifierSource {
   return Match.value(bonus).pipe(
     Match.when({ kind: "shield" }, () => "wieldedShield" as const),
-    Match.when({ kind: "wearing_armor" }, () => "wornArmorFeature" as const),
+    Match.when({ kind: "wearing_armor" }, () => "wornArmorBonus" as const),
     Match.when(
       { kind: "unarmored_no_shield" },
       () => "unarmoredFeature" as const,

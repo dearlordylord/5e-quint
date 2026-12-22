@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 17
 , id = "stat_block_sphinx_of_valor"
 , kind = "statBlock"
@@ -9,107 +11,10 @@
     { cha = 18, con = 20, dex = 10, int = 16, str = 22, wis = 23 }
   , ac.value = { kind = "literal", value = 17 }
   , actions =
-    [ { description = Some "The sphinx makes two Claw attacks and uses Roar."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-      }
-    , { description = Some
-          "Melee Attack Roll: +12, reach 5 ft. Hit: 20 (4d6 + 6) Slashing damage."
-      , kind = "textOnly"
-      , name = Some "Claw"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 2
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-      }
-    , { description = Some
-          "The sphinx emits a magical roar. Whenever it roars, the roar has a different effect, as detailed below (the sequence resets when it takes a Long Rest): - First Roar. Wisdom Saving Throw: DC 20, each enemy in a 500-foot Emanation originating from the sphinx. Failure: The target has the Frightened condition for 1 minute. - Second Roar. Wisdom Saving Throw: DC 20, each enemy in a 500-foot Emanation originating from the sphinx. Failure: The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically. - Third Roar. Constitution Saving Throw: DC 20, each enemy in a 500-foot Emanation originating from the sphinx. Failure: 44 (8d10) Thunder damage, and the target has the Prone condition. Success: Half damage only."
-      , kind = "textOnly"
-      , name = Some "Roar"
-      , procedure =
-          None
-            { ability : Text
-            , components : { m : Bool, s : Bool, v : Bool }
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 3
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs = { kind = "some", ordinals = Some [ 1 ] }
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { ability = "wis"
-        , components = { m = False, s = True, v = True }
-        , groups =
-          [ { kind = "at_will"
-            , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-            , spells =
-              [ { spellId = "detect_evil_and_good" }
-              , { spellId = "thaumaturgy" }
-              ]
-            }
-          , { kind = "limited"
-            , resourceRefs = { kind = "some", ordinals = Some [ 2 ] }
-            , spells =
-              [ { spellId = "detect_magic" }
-              , { spellId = "dispel_magic" }
-              , { spellId = "greater_restoration" }
-              , { spellId = "heroes'_feast" }
-              , { spellId = "zone_of_truth" }
-              ]
-            }
-          ]
-        , kind = "spellcasting"
-        , name = "Spellcasting"
-        , spellSaveDc = { dc = 20, kind = "fixed" }
-        }
-      , procedureOrdinal = 4
-      , reason = None Text
-      , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-      }
+    [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The sphinx makes two Claw attacks and uses Roar.", reason = "unsupported_action_shape" }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Claw", attackAbility = "str", attackBonus = +12, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 4, dieSize = 6, flat = Some +6, static = 20 }, rest = [] : List T.Effect } } }
+    , T.resourceTextOnly { procedureOrdinal = 3, name = "Roar", description = "The sphinx emits a magical roar. Whenever it roars, the roar has a different effect, as detailed below (the sequence resets when it takes a Long Rest): - First Roar. Wisdom Saving Throw: DC 20, each enemy in a 500-foot Emanation originating from the sphinx. Failure: The target has the Frightened condition for 1 minute. - Second Roar. Wisdom Saving Throw: DC 20, each enemy in a 500-foot Emanation originating from the sphinx. Failure: The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically. - Third Roar. Constitution Saving Throw: DC 20, each enemy in a 500-foot Emanation originating from the sphinx. Failure: 44 (8d10) Thunder damage, and the target has the Prone condition. Success: Half damage only.", reason = "unsupported_action_shape", resourceOrdinals = { first = 1, rest = [] : List Natural } }
+    , T.executable { procedureOrdinal = 4, procedure = T.spellcasting { name = "Spellcasting", ability = "wis", spellSaveDc = Some { kind = "fixed", dc = 20 }, spellAttackBonus = None { kind : Text, value : Integer }, components = Some { v = True, s = True, m = False }, groups = { first = T.atWill { spells = { first = T.spellRef { spellId = "detect_evil_and_good", count = None Natural, castAtLevel = None Natural }, rest = [ T.spellRef { spellId = "thaumaturgy", count = None Natural, castAtLevel = None Natural } ] } }, rest = [ T.limited { resourceOrdinals = { first = 2, rest = [] : List Natural }, spells = { first = T.spellRef { spellId = "detect_magic", count = None Natural, castAtLevel = None Natural }, rest = [ T.spellRef { spellId = "dispel_magic", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "greater_restoration", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "heroes'_feast", count = None Natural, castAtLevel = None Natural }, T.spellRef { spellId = "zone_of_truth", count = None Natural, castAtLevel = None Natural } ] } } ] } } }
     ]
   , alignment = { morality = "neutral", order = "lawful" }
   , communication =

@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 3
 , id = "stat_block_wight"
 , kind = "statBlock"
@@ -9,38 +11,10 @@
     { cha = 15, con = 16, dex = 14, int = 10, str = 15, wis = 13 }
   , ac.value = { kind = "literal", value = 14 }
   , actions =
-    [ { description =
-          "The wight makes two attacks, using Necrotic Sword or Necrotic Bow in any combination. It can replace one attack with a use of Life Drain."
-      , kind = "textOnly"
-      , name = "Multiattack"
-      , procedureOrdinal = 1
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description =
-          "Melee Attack Roll: +4, reach 5 ft. Hit: 6 (1d8 + 2) Slashing damage plus 4 (1d8) Necrotic damage."
-      , kind = "textOnly"
-      , name = "Necrotic Sword"
-      , procedureOrdinal = 2
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description =
-          "Ranged Attack Roll: +4, range 150/600 ft. Hit: 6 (1d8 + 2) Piercing damage plus 4 (1d8) Necrotic damage."
-      , kind = "textOnly"
-      , name = "Necrotic Bow"
-      , procedureOrdinal = 3
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description =
-          "Constitution Saving Throw: DC 13, one creature within 5 feet. Failure: 6 (1d8 + 2) Necrotic damage, and the target's Hit Point maximum decreases by an amount equal to the damage taken. A Humanoid slain by this attack rises 24 hours later as a Zombie under the wight's control, unless the Humanoid is restored to life or its body is destroyed. The wight can have no more than twelve zombies under its control at a time."
-      , kind = "textOnly"
-      , name = "Life Drain"
-      , procedureOrdinal = 4
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
+    [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The wight makes two attacks, using Necrotic Sword or Necrotic Bow in any combination. It can replace one attack with a use of Life Drain.", reason = "unsupported_action_shape" }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Necrotic Sword", attackAbility = "str", attackBonus = +4, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 1, dieSize = 8, flat = Some +2, static = 6 }, rest = [ T.damage { damageType = "necrotic", dice = 1, dieSize = 8, flat = None Integer, static = 4 } ] } } }
+    , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Necrotic Bow", attackAbility = "dex", attackBonus = +4, rangeFeet = { normal = 150, long = 600 }, ammunition = None Text, onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 8, flat = Some +2, static = 6 }, rest = [ T.damage { damageType = "necrotic", dice = 1, dieSize = 8, flat = None Integer, static = 4 } ] } } }
+    , T.textOnly { procedureOrdinal = 4, name = "Life Drain", description = "Constitution Saving Throw: DC 13, one creature within 5 feet. Failure: 6 (1d8 + 2) Necrotic damage, and the target's Hit Point maximum decreases by an amount equal to the damage taken. A Humanoid slain by this attack rises 24 hours later as a Zombie under the wight's control, unless the Humanoid is restored to life or its body is destroyed. The wight can have no more than twelve zombies under its control at a time.", reason = "unsupported_action_shape" }
     ]
   , alignment = { morality = "evil", order = "neutral" }
   , communication =
