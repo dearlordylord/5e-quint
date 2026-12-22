@@ -1,3 +1,4 @@
+import { statBlockMultiattackListedProcedureRefs } from "./stat-block-execution-state.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { statBlockId as parseSharedStatBlockId } from "@dnd/shared/game-facts";
@@ -1128,9 +1129,9 @@ describe("Stat Block execution references", () => {
                 ...binding,
                 procedure: {
                   ...binding.procedure,
-                  dispatchProcedureRefs: [
-                    limitedBinding.procedureRef,
-                    limitedBinding.procedureRef,
+                  dispatchOccurrences: [
+                    [limitedBinding.procedureRef],
+                    [limitedBinding.procedureRef],
                   ],
                 },
               }
@@ -1138,6 +1139,29 @@ describe("Stat Block execution references", () => {
         ),
       }),
     ).toThrow();
+    const limitedChoice = limitedAttackBindings.flatMap((binding) =>
+      binding.procedure.kind === "attack" &&
+      binding.procedure.section === "actions"
+        ? [binding.procedureRef]
+        : [],
+    );
+    expect(limitedChoice).toHaveLength(2);
+    expect(() =>
+      Schema.decodeUnknownSync(StatBlockExecutionSnapshotSchema)({
+        ...snapshot,
+        procedureBindings: snapshot.procedureBindings.map((binding) =>
+          binding.procedureRef === multiattackBinding.procedureRef
+            ? {
+                ...binding,
+                procedure: {
+                  ...binding.procedure,
+                  dispatchOccurrences: [limitedChoice, limitedChoice],
+                },
+              }
+            : binding,
+        ),
+      }),
+    ).not.toThrow();
   });
 
   test("binds authored Multiattack dispatches independently of intrinsic Unarmed Strike", () => {
@@ -1216,9 +1240,119 @@ describe("Stat Block execution references", () => {
     ) {
       throw new Error("Expected authored attack and Multiattack bindings.");
     }
-    expect(multiattack.procedure.dispatchProcedureRefs).toEqual([
-      authoredAttack.procedureRef,
+    expect(
+      statBlockMultiattackListedProcedureRefs(multiattack.procedure),
+    ).toEqual([authoredAttack.procedureRef]);
+  });
+
+  test("binds Multiattack choice occurrences and opens one choice resource per attack", () => {
+    const actorId = combatantId("authored-choice-multiattack");
+    const base = statBlockRecord();
+    const [scimitar, shortbow] = requireProcedureActions(base);
+    if (scimitar === undefined || shortbow === undefined) {
+      throw new Error("Expected the Goblin Warrior attacks.");
+    }
+    const multiattackEntry = {
+      kind: "executable" as const,
+      procedureOrdinal: procedureOrdinal(3),
+      procedure: {
+        kind: "multiattack" as const,
+        name: "Synthetic Choice Multiattack",
+        dispatches: [
+          {
+            procedureOrdinals: [procedureOrdinal(1), procedureOrdinal(2)],
+            count: { kind: "literal" as const, value: PositiveInteger(2) },
+          },
+        ] as const,
+      },
+      resourceRefs: { kind: "none" as const },
+    };
+    const battle = startBattleRight({
+      battleId: battleId("battle-authored-choice-multiattack"),
+      combatants: [
+        statBlockCreatureInit({
+          combatantId: actorId,
+          initiative: 20,
+          statBlock: {
+            ...base,
+            statBlock: {
+              ...base.statBlock,
+              actions: [scimitar, shortbow, multiattackEntry],
+            },
+          },
+        }),
+        characterSeed({ initiative: 10 }),
+      ],
+    });
+    const execution = executionReferenceView(battle, actorId);
+    const attackRefs = execution.procedureBindings.flatMap((binding) =>
+      binding.procedure.kind === "attack" ? [binding.procedureRef] : [],
+    );
+    const multiattack = execution.procedureBindings.find(
+      (binding) => binding.procedure.kind === "multiattack",
+    );
+    if (multiattack?.procedure.kind !== "multiattack") {
+      throw new Error("Expected a Multiattack binding.");
+    }
+    expect(attackRefs).toHaveLength(2);
+    expect(multiattack.procedure.dispatchOccurrences).toEqual([
+      attackRefs,
+      attackRefs,
     ]);
+
+    const subject = discoverBattleActCandidates(battle).find(
+      (act) =>
+        act.subject.tag === "action" && act.subject.action === "multiattack",
+    )?.subject;
+    if (subject === undefined) throw new Error("Expected Multiattack.");
+    const activated = resolveBattleSubject({
+      state: battle,
+      subject,
+      fills: [],
+    });
+    if (activated.tag !== "resolved") {
+      throw new Error("Expected Multiattack activation.");
+    }
+    expect(
+      snapshotBattle(activated.state).turn.actionResources.flatMap(
+        (resource) =>
+          resource.source === "statBlockMultiattack" ? [resource.dispatch] : [],
+      ),
+    ).toEqual([
+      { kind: "listedChoice", attackProcedureRefs: attackRefs },
+      { kind: "listedChoice", attackProcedureRefs: attackRefs },
+    ]);
+
+    const snapshot = statBlockExecutionSnapshot(execution);
+    const withOccurrences = (
+      dispatchOccurrences: readonly (readonly unknown[])[],
+    ) => ({
+      ...snapshot,
+      procedureBindings: snapshot.procedureBindings.map((binding) =>
+        binding.procedureRef === multiattack.procedureRef
+          ? {
+              ...binding,
+              procedure: { ...binding.procedure, dispatchOccurrences },
+            }
+          : binding,
+      ),
+    });
+    const [scimitarRef, shortbowRef] = attackRefs;
+    for (const occurrences of [
+      [[scimitarRef, shortbowRef], [scimitarRef]],
+      [[scimitarRef, scimitarRef]],
+    ]) {
+      expect(() =>
+        Schema.decodeUnknownSync(StatBlockExecutionSnapshotSchema)(
+          withOccurrences(occurrences),
+        ),
+      ).toThrow();
+    }
+    expect(() =>
+      Schema.decodeUnknownSync(StatBlockExecutionSnapshotSchema)(
+        withOccurrences([[scimitarRef], [shortbowRef], [scimitarRef]]),
+      ),
+    ).not.toThrow();
   });
 
   test("binds distinct Legendary Action procedures to one explicit shared pool", () => {
@@ -1325,7 +1459,7 @@ describe("Stat Block execution references", () => {
                 ...binding,
                 procedure: {
                   ...binding.procedure,
-                  dispatchProcedureRefs: [legendaryBinding.procedureRef],
+                  dispatchOccurrences: [[legendaryBinding.procedureRef]],
                 },
               }
             : binding,

@@ -1,3 +1,4 @@
+import { statBlockMultiattackListedProcedureRefs } from "./stat-block-execution-state.ts";
 import type { RuntimeActionResource } from "@dnd/shared-algebras/action-economy-algebra";
 import { NonNegativeInteger, resourceCount } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
@@ -237,11 +238,13 @@ describe("Stat Block extracted composition coverage", () => {
       throw new Error("Expected an admitted Multiattack binding.");
     }
     const [firstAttackProcedureRef, ...remainingAttackProcedureRefs] =
-      binding.procedure.dispatchProcedureRefs;
+      statBlockMultiattackListedProcedureRefs(binding.procedure);
     if (firstAttackProcedureRef === undefined) {
       throw new Error("Expected a listed Multiattack dispatch.");
     }
-    const listedResources = binding.procedure.dispatchProcedureRefs.map(
+    const listedResources = statBlockMultiattackListedProcedureRefs(
+      binding.procedure,
+    ).map(
       (attackProcedureRef) =>
         ({
           kind: "action",
@@ -429,7 +432,7 @@ describe("Stat Block extracted composition coverage", () => {
       statBlockMultiattackDispatchResourceDemandForActor(state, actor, binding),
     ).toEqual({
       kind: "allListedDispatches",
-      procedureRefs: binding.procedure.dispatchProcedureRefs,
+      occurrences: binding.procedure.dispatchOccurrences,
     });
     const slowedState = battleStateWithAllocatedEffectForTest({
       state,
@@ -448,7 +451,7 @@ describe("Stat Block extracted composition coverage", () => {
       ),
     ).toEqual({
       kind: "oneListedDispatch",
-      procedureRefs: binding.procedure.dispatchProcedureRefs,
+      procedureRefs: statBlockMultiattackListedProcedureRefs(binding.procedure),
     });
   });
 

@@ -84,7 +84,7 @@ describe("Stat Block execution stale references", () => {
     expect(
       statBlockMultiattackResourcesAvailable(currentExecution, binding, {
         kind: "allListedDispatches",
-        procedureRefs: [staleDispatchProcedureRef],
+        occurrences: [[staleDispatchProcedureRef]],
       }),
     ).toBe(false);
     expect(
@@ -96,5 +96,29 @@ describe("Stat Block execution stale references", () => {
     expect(
       spendStatBlockMultiattackActivationResources(currentExecution, binding),
     ).toStrictEqual(currentExecution);
+  });
+
+  test("requires each choice occurrence to offer one payable current procedure", () => {
+    const currentExecution = admittedExecution("multiattack-choice-current");
+    const staleExecution = admittedExecution("multiattack-choice-stale");
+    const binding = multiattackBinding(currentExecution);
+    const currentProcedureRef = attackProcedureRef(currentExecution);
+    const staleProcedureRef = attackProcedureRef(staleExecution);
+
+    expect(
+      statBlockMultiattackResourcesAvailable(currentExecution, binding, {
+        kind: "allListedDispatches",
+        occurrences: [[staleProcedureRef, currentProcedureRef]],
+      }),
+    ).toBe(true);
+    expect(
+      statBlockMultiattackResourcesAvailable(currentExecution, binding, {
+        kind: "allListedDispatches",
+        occurrences: [
+          [currentProcedureRef],
+          [staleProcedureRef, staleProcedureRef],
+        ],
+      }),
+    ).toBe(false);
   });
 });

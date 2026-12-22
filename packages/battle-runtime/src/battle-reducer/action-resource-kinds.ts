@@ -16,6 +16,7 @@ import type {
   CombatantId,
 } from "../identity.ts";
 import {
+  statBlockMultiattackListedProcedureRefs,
   statBlockProcedureBinding,
   type StatBlockExecutionSnapshot,
   type StatBlockMultiattackProcedure,
@@ -58,8 +59,11 @@ export function statBlockMultiattackActionResourceMatchesProcedure(
       { kind: "listedOccurrence" },
       ({ attackProcedureRef }) => attackProcedureRef === procedureRef,
     ),
-    Match.when({ kind: "oneListedChoice" }, ({ attackProcedureRefs }) =>
-      attackProcedureRefs.some((candidate) => candidate === procedureRef),
+    Match.whenOr(
+      { kind: "listedChoice" },
+      { kind: "oneListedChoice" },
+      ({ attackProcedureRefs }) =>
+        attackProcedureRefs.some((candidate) => candidate === procedureRef),
     ),
     Match.exhaustive,
   );
@@ -83,16 +87,22 @@ function bindStatBlockMultiattackActionResource(
   }
   const multiattackBinding: StatBlockProcedureBindingFor<StatBlockMultiattackProcedure> =
     { ...sourceBinding, procedure: sourceProcedure };
+  const occurrences = multiattackBinding.procedure.dispatchOccurrences;
   const dispatchMatchesBinding = Match.value(resource.dispatch).pipe(
     Match.when({ kind: "listedOccurrence" }, ({ attackProcedureRef }) =>
-      multiattackBinding.procedure.dispatchProcedureRefs.some(
-        (listedProcedureRef) => listedProcedureRef === attackProcedureRef,
+      occurrences.some((occurrence) =>
+        procedureRefListsAreEqual(occurrence, [attackProcedureRef]),
+      ),
+    ),
+    Match.when({ kind: "listedChoice" }, ({ attackProcedureRefs }) =>
+      occurrences.some((occurrence) =>
+        procedureRefListsAreEqual(occurrence, attackProcedureRefs),
       ),
     ),
     Match.when({ kind: "oneListedChoice" }, ({ attackProcedureRefs }) =>
       procedureRefListsAreEqual(
         attackProcedureRefs,
-        multiattackBinding.procedure.dispatchProcedureRefs,
+        statBlockMultiattackListedProcedureRefs(multiattackBinding.procedure),
       ),
     ),
     Match.exhaustive,
@@ -213,36 +223,46 @@ function statBlockMultiattackContinuationDispatchesAreValid(
           (resource) => resource.dispatch.kind === "oneListedChoice",
         ),
     ),
-    Match.when({ kind: "listedOccurrence" }, () =>
+    Match.whenOr({ kind: "listedOccurrence" }, { kind: "listedChoice" }, () =>
       listedOccurrenceMultiplicityIsValid(
         continuationResources,
-        firstBoundResource.value.sourceBinding.procedure.dispatchProcedureRefs,
+        firstBoundResource.value.sourceBinding.procedure.dispatchOccurrences,
       ),
     ),
     Match.exhaustive,
   );
 }
 
+/** Pending dispatches are at most the Multiattack's occurrences, by kind. */
 function listedOccurrenceMultiplicityIsValid(
   resources: readonly StatBlockMultiattackActionResource[],
-  listedProcedureRefs: readonly BattleProcedureExecutionRef[],
+  occurrences: readonly (readonly BattleProcedureExecutionRef[])[],
 ): boolean {
-  const remainingCountByProcedureRef = new Map<
-    BattleProcedureExecutionRef,
-    number
-  >();
-  for (const procedureRef of listedProcedureRefs) {
-    remainingCountByProcedureRef.set(
-      procedureRef,
-      (remainingCountByProcedureRef.get(procedureRef) ?? 0) + 1,
+  const remainingCountByOccurrence = new Map<string, number>();
+  for (const occurrence of occurrences) {
+    const key = JSON.stringify(occurrence);
+    remainingCountByOccurrence.set(
+      key,
+      (remainingCountByOccurrence.get(key) ?? 0) + 1,
     );
   }
   for (const resource of resources) {
-    if (resource.dispatch.kind !== "listedOccurrence") return false;
-    const procedureRef = resource.dispatch.attackProcedureRef;
-    const remainingCount = remainingCountByProcedureRef.get(procedureRef) ?? 0;
+    const key = Match.value(resource.dispatch).pipe(
+      Match.when(
+        { kind: "listedOccurrence" },
+        ({ attackProcedureRef }): string | undefined =>
+          JSON.stringify([attackProcedureRef]),
+      ),
+      Match.when({ kind: "listedChoice" }, ({ attackProcedureRefs }) =>
+        JSON.stringify(attackProcedureRefs),
+      ),
+      Match.when({ kind: "oneListedChoice" }, () => undefined),
+      Match.exhaustive,
+    );
+    if (key === undefined) return false;
+    const remainingCount = remainingCountByOccurrence.get(key) ?? 0;
     if (remainingCount === 0) return false;
-    remainingCountByProcedureRef.set(procedureRef, remainingCount - 1);
+    remainingCountByOccurrence.set(key, remainingCount - 1);
   }
   return true;
 }

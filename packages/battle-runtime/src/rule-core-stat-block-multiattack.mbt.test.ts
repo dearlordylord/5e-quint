@@ -10,6 +10,7 @@ import {
   statBlockProcedurePresentationsForStateForTest,
   authoredProcedureOrdinal,
   nonSpellExecutableProcedureEntry,
+  rangedAttackEnemyProximityFactsForTest,
 } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt stat-block.multiattack
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.MULTIATTACK
@@ -98,7 +99,7 @@ type RuleCoreStatBlockMultiattackProjection =
   RuleCoreComponentRoutedProjection & {
     readonly attackActionAvailable: boolean;
     readonly bonusActionAvailable: boolean;
-    readonly pendingDispatchProcedureRefs: readonly number[];
+    readonly pendingDispatchOccurrences: readonly (readonly number[])[];
     readonly movementSpentFeet: number;
     readonly movementRemainingFeet: number;
     readonly multiattackContinuationOpen: boolean;
@@ -120,6 +121,7 @@ const targetId = combatantId("rule-core-stat-block-target");
 
 const primaryAttackName = "Claw";
 const secondaryAttackName = "Spine";
+const tertiaryAttackName = "Tail";
 const multiattackName = "Multiattack";
 const componentOwner = "RuleCoreStatBlockMultiattackOwner";
 const driverSchema = {
@@ -130,6 +132,7 @@ const driverSchema = {
   doRejectOrdinaryActionDuringDispatch: {},
   doResolveProcedureZeroDispatch: {},
   doResolveProcedureOneDispatch: {},
+  doResolveProcedureTwoDispatch: {},
   doEndTurnClosesDispatches: {},
   step: {},
 } as const;
@@ -249,6 +252,7 @@ function createRuleCoreStatBlockMultiattackDriver() {
       },
       doResolveProcedureZeroDispatch: () => resolveDispatch(primaryAttackName),
       doResolveProcedureOneDispatch: () => resolveDispatch(secondaryAttackName),
+      doResolveProcedureTwoDispatch: () => resolveDispatch(tertiaryAttackName),
       doEndTurnClosesDispatches: () => {
         const result = resolveBattleSubject({
           state,
@@ -464,32 +468,36 @@ function projectRuleCoreStatBlockMultiattackState(input: {
       throw new Error(`Missing ${attackName} binding.`);
     return binding.procedureRef;
   };
-  const primaryAttackRef = attackProcedureRef(primaryAttackName);
-  const secondaryAttackRef = attackProcedureRef(secondaryAttackName);
+  const syntheticProcedureRefs = [
+    attackProcedureRef(primaryAttackName),
+    attackProcedureRef(secondaryAttackName),
+    attackProcedureRef(tertiaryAttackName),
+  ];
+  const syntheticProcedureRef = (procedureRef: unknown): number => {
+    const index = syntheticProcedureRefs.indexOf(
+      procedureRef as (typeof syntheticProcedureRefs)[number],
+    );
+    return index >= 0 ? index : unknownSyntheticProcedureRef(procedureRef);
+  };
 
   return withRuleCoreComponentRoute(componentOwner, {
-    attackActionAvailable: snapshot.turn.actionResources.some(
-      (resource) => resource.source === "turn",
-    ),
+    attackActionAvailable:
+      snapshot.currentActorId === actorId &&
+      snapshot.turn.actionResources.some(
+        (resource) => resource.source === "turn",
+      ),
     bonusActionAvailable:
       input.state.currentTurnResources.currentHasBonusAction,
-    pendingDispatchProcedureRefs: dispatches.flatMap((resource) =>
+    pendingDispatchOccurrences: dispatches.map((resource) =>
       Match.value(resource.dispatch).pipe(
         Match.when({ kind: "listedOccurrence" }, ({ attackProcedureRef }) => [
-          attackProcedureRef === primaryAttackRef
-            ? 0
-            : attackProcedureRef === secondaryAttackRef
-              ? 1
-              : unknownSyntheticProcedureRef(attackProcedureRef),
+          syntheticProcedureRef(attackProcedureRef),
         ]),
-        Match.when({ kind: "oneListedChoice" }, ({ attackProcedureRefs }) =>
-          attackProcedureRefs.map((attackProcedureRef) =>
-            attackProcedureRef === primaryAttackRef
-              ? 0
-              : attackProcedureRef === secondaryAttackRef
-                ? 1
-                : unknownSyntheticProcedureRef(attackProcedureRef),
-          ),
+        Match.whenOr(
+          { kind: "listedChoice" },
+          { kind: "oneListedChoice" },
+          ({ attackProcedureRefs }) =>
+            attackProcedureRefs.map(syntheticProcedureRef),
         ),
         Match.exhaustive,
       ),
@@ -551,26 +559,18 @@ function attackTargetFill(
     kind: "targetChoice",
     holeId: hole.holeId,
     value: targetId,
-    spatialFacts:
-      attackName === secondaryAttackName
-        ? [
-            {
-              kind: "attackTargetDistance",
-              actorId,
-              targetId,
-              ...hole.attack.selection,
-              distanceFeet: movementFeet(5),
-            },
-          ]
-        : [
-            {
-              kind: "attackTargetDistance",
-              actorId,
-              targetId,
-              ...hole.attack.selection,
-              distanceFeet: movementFeet(5),
-            },
-          ],
+    // The ranged Spine attack targets from 30 feet with no enemy within 5
+    // feet of the actor; the melee attacks target from 5 feet.
+    spatialFacts: [
+      {
+        kind: "attackTargetDistance",
+        actorId,
+        targetId,
+        ...hole.attack.selection,
+        distanceFeet: movementFeet(attackName === secondaryAttackName ? 30 : 5),
+      },
+      ...rangedAttackEnemyProximityFactsForTest(hole),
+    ],
   };
 }
 
@@ -635,11 +635,14 @@ function normalizeRuleCoreStatBlockMultiattackQuintState(
     componentRoute: decodeRuleCoreComponentRoute(state["qComponentRoute"]),
     attackActionAvailable: phase === "MbtReadyToAct",
     bonusActionAvailable: booleanField(state, "qBonusActionAvailable"),
-    pendingDispatchProcedureRefs: quintList(
-      state["qPendingProcedureRefs"],
-      "qPendingProcedureRefs",
-    ).map((raw, index) =>
-      numberFromQuintInt(raw, `qPendingProcedureRefs[${index}]`),
+    pendingDispatchOccurrences: quintList(
+      state["qPendingOccurrences"],
+      "qPendingOccurrences",
+    ).map((occurrence, index) =>
+      quintList(occurrence, `qPendingOccurrences[${index}]`).map(
+        (raw, refIndex) =>
+          numberFromQuintInt(raw, `qPendingOccurrences[${index}][${refIndex}]`),
+      ),
     ),
     movementSpentFeet: numberFromQuintInt(
       state["qMovementSpentFeet"],
@@ -743,17 +746,21 @@ function multiattackStatBlock(): StatBlockRecord {
       actions: [
         nonSpellExecutableProcedureEntry(1, primaryAttack()),
         nonSpellExecutableProcedureEntry(2, secondaryAttack()),
-        nonSpellExecutableProcedureEntry(3, {
+        nonSpellExecutableProcedureEntry(3, tertiaryAttack()),
+        nonSpellExecutableProcedureEntry(4, {
           kind: "multiattack",
           name: multiattackName,
           dispatches: [
             {
               procedureOrdinal: authoredProcedureOrdinal(1),
-              count: { kind: "literal", value: PositiveInteger(2) },
+              count: { kind: "literal", value: PositiveInteger(1) },
             },
             {
-              procedureOrdinal: authoredProcedureOrdinal(2),
-              count: { kind: "literal", value: PositiveInteger(1) },
+              procedureOrdinals: [
+                authoredProcedureOrdinal(2),
+                authoredProcedureOrdinal(3),
+              ],
+              count: { kind: "literal", value: PositiveInteger(2) },
             },
           ],
         }),
@@ -839,6 +846,27 @@ function primaryAttack(): StatBlockAttack {
       },
     ],
     reachFeet: PositiveInteger(5),
+  };
+}
+
+function tertiaryAttack(): StatBlockAttack {
+  return {
+    kind: "attack_roll",
+    attackAbility: "str",
+    attackBonus: { kind: "literal", value: Integer(4) },
+    attackType: "melee",
+    name: tertiaryAttackName,
+    onHit: [
+      {
+        amount: {
+          kind: "fixed",
+          expr: { dice: PositiveInteger(1), dieSize: 6, flat: Integer(2) },
+        },
+        damageType: "bludgeoning",
+        kind: "damage",
+      },
+    ],
+    reachFeet: PositiveInteger(10),
   };
 }
 

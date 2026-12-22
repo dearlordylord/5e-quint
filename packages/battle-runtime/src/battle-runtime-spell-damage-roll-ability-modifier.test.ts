@@ -1,6 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.spell-damage-roll-ability-modifier
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER sorcerer_elemental_affinity
-import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import {
   battleObjectId,
   DieRollResult,
@@ -15,13 +14,16 @@ import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
-import empoweredEvocationInput from "../../surface/content/wizard_empowered_evocation.json";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   ELEMENTAL_AFFINITY_CLASS_LEVELS,
   elementalAffinityUnitRef,
 } from "./elemental-affinity.test-support.ts";
+import {
+  empoweredEvocationUnitRef,
+  WIZARD_CLASS_LEVELS,
+} from "./empowered-evocation.test-support.ts";
 import {
   armorClass,
   attackRollFill,
@@ -88,10 +90,7 @@ import { EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE } from "./
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { requireResolved } from "./battle-runtime.test-support.ts";
-import {
-  battleUnitRefWithSupportProfiles,
-  SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
-} from "./unit-feature-support.ts";
+import { SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE } from "./unit-feature-support.ts";
 
 const FIRE_BOLT_UNIT_ID = "fire_bolt";
 const CLASS_LEVELS = ELEMENTAL_AFFINITY_CLASS_LEVELS;
@@ -1482,22 +1481,6 @@ describe("battle runtime: Elemental Affinity on Chromatic Orb", () => {
     expect(hpAfter(result, SECOND_TARGET_ID)).toBe(TARGET_HP - 9);
   });
 });
-
-const WIZARD_CLASS_LEVELS = [{ className: "wizard", level: 10 }] as const;
-
-function empoweredEvocationUnitRef() {
-  const record = decodeUnitRecordSync(empoweredEvocationInput);
-  if (record.kind !== "class_feature") {
-    throw new Error("Expected the Empowered Evocation class feature.");
-  }
-  const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: { unitId: record.id },
-    unit: record,
-    classLevels: WIZARD_CLASS_LEVELS,
-  });
-  if (Result.isFailure(unitRef)) throw new Error(unitRef.failure.message);
-  return unitRef.success;
-}
 
 /**
  * A Wizard 10 Evoker (Intelligence 18) with Empowered Evocation, casting
