@@ -388,6 +388,7 @@ describe("BattleSubject identity", () => {
       escapeSpellRestraint: { targetId, effectRef },
       shakeAwakeFromStagedCondition: {},
       shakeAwakeFromAreaControl: {},
+      stanchWound: { targetId, effectRef },
     } as const satisfies Record<
       BattleSubjectAction,
       Readonly<Record<string, unknown>>

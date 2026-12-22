@@ -6001,6 +6001,35 @@ const statBlockConditionUntilEndTurnSaveFields = <
 });
 
 /**
+ * "The target receives an infernal wound. While wounded, the target loses 5
+ * (1d10) Hit Points at the start of each of its turns. The wound closes after 1
+ * minute, after a spell restores Hit Points to the target, or after the target
+ * or a creature within 5 feet of it takes an action to stanch the wound, doing
+ * so by succeeding on a DC 12 Wisdom (Medicine) check."
+ */
+const statBlockReceiveWoundFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("receive_wound"),
+  wound: Schema.Literal("infernal"),
+  onePerCreature: Schema.Literal(true),
+  ...statBlockConditionDurationFields(integer),
+  turnStartHitPointLoss: rolledAmount,
+  closesOnSpellHealing: Schema.Literal(true),
+  stanch: Schema.Struct({
+    cost: Schema.Literal("action"),
+    actor: Schema.Literal("target_or_creature_within_5_feet"),
+    ability: Schema.Literal("wis"),
+    skill: Schema.Literal("medicine"),
+    dc: integer,
+  }),
+});
+
+/**
  * "If the target is a creature that isn't an Undead or elf, it is subjected to
  * the following effect. Constitution Saving Throw: DC 10."
  */
@@ -6022,6 +6051,7 @@ const statBlockTargetSavingThrowFields = <
     Schema.Struct(
       statBlockConditionUntilEndTurnSaveFields(integer, rolledAmount),
     ),
+    Schema.Struct(statBlockReceiveWoundFields(integer, rolledAmount)),
   ]),
   onFailByFiveOrMore: optionalExact(
     Schema.Struct(statBlockConditionForDurationFields(integer)),

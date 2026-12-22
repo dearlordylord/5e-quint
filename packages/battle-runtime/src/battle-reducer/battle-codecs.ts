@@ -125,6 +125,7 @@ import {
 import { SUPPORTED_STAT_BLOCK_BONUS_ACTION_STANDARD_ACTIONS } from "./battle-runtime-protocol.ts";
 import {
   escapeSpellRestraintAbilityCheckHoleKey,
+  stanchWoundAbilityCheckHoleKey,
   grantedAreaSaveDamageActionHoleKey,
 } from "./selected-effect-hole-key.ts";
 import {
@@ -1322,6 +1323,11 @@ const BattleTargetSpatialFactSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("spellRestraintEscapeActorWithinTargetReach"),
+    actorId: CombatantId,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("woundStancherWithin5Feet"),
     actorId: CombatantId,
     targetId: CombatantId,
   }),
@@ -3670,6 +3676,15 @@ const BattleHolePayloadMembers = [
     },
     SpellDamageRollAbilityModifierHoleOptionsFields,
   ),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("rolledDice"),
+    woundHitPointLoss: Schema.Struct({
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      expr: DiceExprSchema,
+    }),
+  }),
   pairedBattleHoleMemberWithFields(
     {
       ...BattleHoleBaseFieldsSchema,
@@ -6169,7 +6184,9 @@ type BattleFillEncoded =
         >;
       };
       readonly spatialFacts?: readonly {
-        readonly kind: "spellRestraintEscapeActorWithinTargetReach";
+        readonly kind:
+          | "spellRestraintEscapeActorWithinTargetReach"
+          | "woundStancherWithin5Feet";
         readonly actorId: string;
         readonly targetId: string;
       }[];
@@ -7406,7 +7423,10 @@ export const BattleFillSchema: Schema.Codec<
       spatialFacts: Schema.optionalKey(
         Schema.Array(
           Schema.Struct({
-            kind: Schema.Literal("spellRestraintEscapeActorWithinTargetReach"),
+            kind: Schema.Literals([
+              "spellRestraintEscapeActorWithinTargetReach",
+              "woundStancherWithin5Feet",
+            ]),
             actorId: CombatantId,
             targetId: CombatantId,
           }),
@@ -10040,6 +10060,9 @@ function serializedBattleHoleExecutionReferences(
           activeEffect("spellTurnEndDamage"),
         ),
       ),
+      Match.when({ woundHitPointLoss: Match.any }, (hole) =>
+        activeOccurrenceSource(hole.woundHitPointLoss, activeEffect("wound")),
+      ),
       Match.when({ movableZone: Match.any }, (hole) => [
         ...procedureSource(hole.movableZone),
         boundOccurrence(
@@ -11254,6 +11277,18 @@ function serializedSubjectHolesMatchSelectedOccurrence(
   );
 }
 
+function isOnlyAbilityCheckHole(
+  holes: readonly EncodedBattleHole[],
+  key: string,
+): boolean {
+  return (
+    holes.length === 1 &&
+    holes[0]?.kind === "abilityCheck" &&
+    holes[0].holeId === holeId(key) &&
+    holes[0].holeInstanceKey === holeInstanceKey(key)
+  );
+}
+
 function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
   subject: EncodedBattleSubject,
   holes: readonly EncodedBattleHole[],
@@ -11262,15 +11297,18 @@ function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
     | undefined = undefined,
 ): boolean {
   return Match.value(subject).pipe(
-    Match.when({ tag: "action", action: "escapeSpellRestraint" }, (escape) => {
-      const key = escapeSpellRestraintAbilityCheckHoleKey(escape.effectRef);
-      return (
-        holes.length === 1 &&
-        holes[0]?.kind === "abilityCheck" &&
-        holes[0].holeId === holeId(key) &&
-        holes[0].holeInstanceKey === holeInstanceKey(key)
-      );
-    }),
+    Match.when({ tag: "action", action: "escapeSpellRestraint" }, (escape) =>
+      isOnlyAbilityCheckHole(
+        holes,
+        escapeSpellRestraintAbilityCheckHoleKey(escape.effectRef),
+      ),
+    ),
+    Match.when({ tag: "action", action: "stanchWound" }, (stanch) =>
+      isOnlyAbilityCheckHole(
+        holes,
+        stanchWoundAbilityCheckHoleKey(stanch.effectRef),
+      ),
+    ),
     Match.when(
       { tag: "runtimeCommand", command: "grantedAreaSaveDamageAction" },
       (exhale) => {

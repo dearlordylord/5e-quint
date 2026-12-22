@@ -470,6 +470,17 @@ const StatBlockAttackSavingThrowFailureSchema = Schema.Union([
       damageType: DamageTypeSchema,
     }),
   }),
+  Schema.Struct({
+    kind: Schema.Literal("wound"),
+    woundKind: Schema.Literal("infernal"),
+    durationTicks: ElapsedTimeTicksSchema,
+    turnStartHitPointLoss: DiceExprSchema,
+    stanchCheck: Schema.Struct({
+      ability: Schema.Literal("wis"),
+      skill: Schema.Literal("medicine"),
+      dc: DifficultyClass,
+    }),
+  }),
 ]);
 
 const StatBlockAttackConditionForDurationSchema = Schema.Struct({

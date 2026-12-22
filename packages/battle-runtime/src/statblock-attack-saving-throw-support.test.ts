@@ -67,6 +67,29 @@ const untilEndTurnSave = (condition: "poisoned" | "charmed"): HitEffect => ({
     },
   },
 });
+/** The Bearded Devil's Infernal Glaive. */
+const infernalWound: HitEffect = {
+  ...savingThrow,
+  onFail: {
+    kind: "receive_wound",
+    wound: "infernal",
+    onePerCreature: true,
+    duration: { unit: "minute", amount: PositiveInteger(1) },
+    turnStartHitPointLoss: {
+      kind: "fixed",
+      expr: { dice: PositiveInteger(1), dieSize: 10 },
+      static: PositiveInteger(5),
+    },
+    closesOnSpellHealing: true,
+    stanch: {
+      cost: "action",
+      actor: "target_or_creature_within_5_feet",
+      ability: "wis",
+      skill: "medicine",
+      dc: PositiveInteger(12),
+    },
+  },
+};
 /** The Homunculus's Bite, with these conditions in their places. */
 const worseByFive = (
   lasting: "poisoned" | "charmed",
@@ -154,6 +177,22 @@ describe("Stat Block saving throw on a hit support", () => {
               expr: { dice: 6, dieSize: 6 },
               damageType: "poison",
             },
+          },
+        },
+      ],
+    ],
+    [
+      "one against a wound",
+      [damage, infernalWound],
+      [
+        {
+          ...RIDER,
+          onFailure: {
+            kind: "wound",
+            woundKind: "infernal",
+            durationTicks: 10,
+            turnStartHitPointLoss: { dice: 1, dieSize: 10 },
+            stanchCheck: { ability: "wis", skill: "medicine", dc: 12 },
           },
         },
       ],

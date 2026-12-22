@@ -1547,6 +1547,27 @@ function applyHpDamage(
   if (projection.effectiveDamage <= 0 || zeroHpLifecycleIsTerminal(combatant)) {
     return combatant;
   }
+  return projection.currentHp <= 0
+    ? applyDamageToZeroHitPointCreature(
+        battleCreatureStateWithDamageProjection(combatant, projection),
+        projection,
+        context,
+      )
+    : creatureAfterLosingHitPoints(
+        combatant,
+        projection,
+        outcome,
+        context.damageDisposition,
+      );
+}
+
+/** A creature with Hit Points once it has lost some, and what a drop to 0 does. */
+function creatureAfterLosingHitPoints(
+  combatant: BattleCreatureState,
+  projection: HpDamageProjection,
+  outcome: PositiveHpDamageOutcome,
+  disposition: BattleAttackDamageDisposition | undefined,
+): BattleCreatureState {
   if (outcome.kind === "spellProtection") {
     const protectedTarget = battleCreatureStateWithDamageProjection(combatant, {
       ...projection,
@@ -1564,48 +1585,91 @@ function applyHpDamage(
     combatant,
     projection,
   );
-  if (projection.currentHp <= 0) {
-    return applyDamageToZeroHitPointCreature(damaged, projection, context);
-  }
   if (outcome.kind === "ordinaryDamage") return damaged;
   if (outcome.kind === "knockOut") return applyKnockOut(damaged);
+  if (projection.hitPointMaximumDeathTestKills) {
+    return applyInstantDeath(damaged);
+  }
+  return (
+    creatureAfterZeroHitPointReplacement(combatant, projection, disposition) ??
+    applyDropToZeroHpLifecycle(damaged)
+  );
+}
 
-  const zeroHitPointReplacementProcedureRef =
-    context.damageDisposition?.kind === "zeroHitPointReplacement"
-      ? context.damageDisposition.procedureRef
-      : undefined;
+/** The creature once the feature it chose has answered its drop to 0, if any. */
+function creatureAfterZeroHitPointReplacement(
+  combatant: BattleCreatureState,
+  projection: HpDamageProjection,
+  disposition: BattleAttackDamageDisposition | undefined,
+): BattleCreatureState | null {
   if (
-    zeroHitPointReplacementProcedureRef !== undefined &&
-    hpDamageProjectionAllowsKnockOut(projection) &&
-    !projection.hitPointMaximumDeathTestKills &&
-    combatant.origin.kind === "character"
+    disposition?.kind !== "zeroHitPointReplacement" ||
+    !hpDamageProjectionAllowsKnockOut(projection) ||
+    combatant.origin.kind !== "character"
   ) {
-    const capability = zeroHitPointReplacementCapabilities(
-      combatant.origin,
-    ).find(
-      (candidate) =>
-        candidate.procedureRef === zeroHitPointReplacementProcedureRef,
-    );
-    const resource =
-      capability === undefined
-        ? null
-        : availableZeroHitPointReplacementResource(
-            combatant.origin,
-            capability.resourcePoolRef,
-          );
-    if (resource !== null) {
-      return applyZeroHitPointReplacement(
+    return null;
+  }
+  const capability = zeroHitPointReplacementCapabilities(combatant.origin).find(
+    ({ procedureRef }) => procedureRef === disposition.procedureRef,
+  );
+  const resource =
+    capability === undefined
+      ? null
+      : availableZeroHitPointReplacementResource(
+          combatant.origin,
+          capability.resourcePoolRef,
+        );
+  return resource === null
+    ? null
+    : applyZeroHitPointReplacement(
         combatant,
         projection,
         combatant.origin,
         resource,
       );
-    }
-  }
+}
 
-  return projection.hitPointMaximumDeathTestKills
-    ? applyInstantDeath(damaged)
-    : applyDropToZeroHpLifecycle(damaged);
+/**
+ * The battle once a creature with Hit Points loses some without taking damage.
+ * Dropping to 0 Hit Points this way does what any drop to 0 does; nothing that
+ * damage sets off happens (ASSUMPTIONS A124).
+ */
+export function applyBattleHitPointLoss(input: {
+  readonly state: BattleState;
+  readonly target: BattleCreatureState;
+  readonly hitPoints: number;
+  readonly disposition: BattleAttackDamageDisposition;
+}): BattleState {
+  const { state, target, hitPoints } = input;
+  const targetId = target.combatantId;
+  const projection = hitPointLossProjection(target, hitPoints);
+  const reduced = creatureAfterLosingHitPoints(
+    target,
+    projection,
+    projectPositiveHpDamageOutcome({ state, target, projection }),
+    input.disposition,
+  );
+  const afterMarkDrop = markMarkedDamageRiderTransferAvailable(
+    { ...state, combatants: new Map(state.combatants).set(targetId, reduced) },
+    targetId,
+    target.hp,
+    reduced.hp,
+  );
+  return battleStateAfterLinkedDefenseResistanceDamageShareCasterZeroHitPoints(
+    applySpawnedCompanionZeroHitPointDisappearanceAfterDamage({
+      state: concentrationEndsAfterDamage(target, reduced, undefined)
+        ? breakBattleConcentrationAfterDamage({
+            state: afterMarkDrop,
+            combatantId: targetId,
+            priorConcentration: target.concentration,
+            priorCombatant: target,
+          })
+        : afterMarkDrop,
+      targetId,
+      priorHp: target.hp,
+      nextHp: reduced.hp,
+    }),
+  );
 }
 
 function applyDamageToZeroHitPointCreature(
@@ -1652,6 +1716,27 @@ export function hpDamageProjection(
       hpDamage,
       hitPointMaximum: Number(effectiveHitPointMaximum(combatant)),
     }),
+  };
+}
+
+/**
+ * Losing Hit Points without damage: Temporary Hit Points don't absorb it, and
+ * the Hit Point maximum death test, which counts damage, never kills
+ * (ASSUMPTIONS A124).
+ */
+export function hitPointLossProjection(
+  combatant: BattleCreatureState,
+  hitPoints: number,
+): HpDamageProjection {
+  const currentHp = Number(combatant.hp);
+  return {
+    effectiveDamage: hitPoints,
+    currentTempHp: Number(combatant.tempHp),
+    tempHpAbsorbed: 0,
+    currentHp,
+    hpDamage: hitPoints,
+    nextHp: Hp(Math.max(0, currentHp - hitPoints)),
+    hitPointMaximumDeathTestKills: false,
   };
 }
 

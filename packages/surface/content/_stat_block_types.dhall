@@ -101,41 +101,59 @@ let WhileAffected : Type =
       , turnStartDamage : Optional ExtraDamage
       }
 
+let WoundStanch : Type =
+      { cost : Text, actor : Text, ability : Text, skill : Text, dc : Natural }
+
 let SavingThrowFailure : Type =
       { kind : Text
-      , condition : Text
+      , condition : Optional Text
       , expiresAt : Optional ConditionExpirationRecord
       , repeatsSaveAt : Optional ConditionExpirationRecord
       , onSecondFailure : Optional ConditionForDuration
       , duration : Optional ConditionDuration
       , whileAffected : Optional WhileAffected
+      , wound : Optional Text
+      , onePerCreature : Optional Bool
+      , turnStartHitPointLoss : Optional Amount
+      , closesOnSpellHealing : Optional Bool
+      , stanch : Optional WoundStanch
+      }
+
+let defaultSavingThrowFailure : SavingThrowFailure =
+      { kind = ""
+      , condition = None Text
+      , expiresAt = None ConditionExpirationRecord
+      , repeatsSaveAt = None ConditionExpirationRecord
+      , onSecondFailure = None ConditionForDuration
+      , duration = None ConditionDuration
+      , whileAffected = None WhileAffected
+      , wound = None Text
+      , onePerCreature = None Bool
+      , turnStartHitPointLoss = None Amount
+      , closesOnSpellHealing = None Bool
+      , stanch = None WoundStanch
       }
 
 let conditionUntil :
       { condition : Text, expiresAt : ConditionExpiration } ->
         SavingThrowFailure =
       λ(input : { condition : Text, expiresAt : ConditionExpiration }) ->
-        { kind = "apply_condition"
-        , condition = input.condition
-        , expiresAt = Some (conditionExpirationRecord input.expiresAt)
-        , repeatsSaveAt = None ConditionExpirationRecord
-        , onSecondFailure = None ConditionForDuration
-        , duration = None ConditionDuration
-        , whileAffected = None WhileAffected
-        }
+        defaultSavingThrowFailure
+        //  { kind = "apply_condition"
+            , condition = Some input.condition
+            , expiresAt = Some (conditionExpirationRecord input.expiresAt)
+            }
 
 let conditionUntilRepeatedSave :
       { condition : Text, onSecondFailure : ConditionForDuration } ->
         SavingThrowFailure =
       λ(input : { condition : Text, onSecondFailure : ConditionForDuration }) ->
-        { kind = "apply_condition_until_repeated_save"
-        , condition = input.condition
-        , expiresAt = None ConditionExpirationRecord
-        , repeatsSaveAt = Some (conditionExpirationRecord targetNextTurnEnd)
-        , onSecondFailure = Some input.onSecondFailure
-        , duration = None ConditionDuration
-        , whileAffected = None WhileAffected
-        }
+        defaultSavingThrowFailure
+        //  { kind = "apply_condition_until_repeated_save"
+            , condition = Some input.condition
+            , repeatsSaveAt = Some (conditionExpirationRecord targetNextTurnEnd)
+            , onSecondFailure = Some input.onSecondFailure
+            }
 
 let conditionForDuration :
       { condition : Text
@@ -149,19 +167,17 @@ let conditionForDuration :
           , conditionUntilDamage : Text
           }
         ) ->
-        { kind = "apply_condition_for_duration"
-        , condition = input.condition
-        , expiresAt = None ConditionExpirationRecord
-        , repeatsSaveAt = None ConditionExpirationRecord
-        , onSecondFailure = None ConditionForDuration
-        , duration = Some input.duration
-        , whileAffected = Some
-          { condition = Some input.conditionUntilDamage
-          , endsEarlyOn = Some "any_damage"
-          , preventsHitPointRegain = None Bool
-          , turnStartDamage = None ExtraDamage
-          }
-        }
+        defaultSavingThrowFailure
+        //  { kind = "apply_condition_for_duration"
+            , condition = Some input.condition
+            , duration = Some input.duration
+            , whileAffected = Some
+              { condition = Some input.conditionUntilDamage
+              , endsEarlyOn = Some "any_damage"
+              , preventsHitPointRegain = None Bool
+              , turnStartDamage = None ExtraDamage
+              }
+            }
 
 let ConditionUntilEndTurnSaveInput : Type =
       { condition : Text
@@ -177,31 +193,65 @@ let ConditionUntilEndTurnSaveInput : Type =
 let conditionUntilEndTurnSave :
       ConditionUntilEndTurnSaveInput -> SavingThrowFailure =
       λ(input : ConditionUntilEndTurnSaveInput) ->
-        { kind = "apply_condition_until_end_turn_save"
-        , condition = input.condition
-        , expiresAt = None ConditionExpirationRecord
-        , repeatsSaveAt = Some { kind = "target_each_turn_end" }
-        , onSecondFailure = None ConditionForDuration
-        , duration = Some input.duration
-        , whileAffected = Some
-          { condition = None Text
-          , endsEarlyOn = None Text
-          , preventsHitPointRegain = Some True
-          , turnStartDamage = Some
-            { damageType = input.turnStartDamage.damageType
-            , amount =
-                    defaultAmount
-                //  { kind = "fixed"
-                    , expr = Some
-                      { dice = input.turnStartDamage.dice
-                      , dieSize = input.turnStartDamage.dieSize
-                      , flat = None Integer
-                      }
-                    , static = Some input.turnStartDamage.static
-                    }
+        defaultSavingThrowFailure
+        //  { kind = "apply_condition_until_end_turn_save"
+            , condition = Some input.condition
+            , repeatsSaveAt = Some { kind = "target_each_turn_end" }
+            , duration = Some input.duration
+            , whileAffected = Some
+              { condition = None Text
+              , endsEarlyOn = None Text
+              , preventsHitPointRegain = Some True
+              , turnStartDamage = Some
+                { damageType = input.turnStartDamage.damageType
+                , amount =
+                        defaultAmount
+                    //  { kind = "fixed"
+                        , expr = Some
+                          { dice = input.turnStartDamage.dice
+                          , dieSize = input.turnStartDamage.dieSize
+                          , flat = None Integer
+                          }
+                        , static = Some input.turnStartDamage.static
+                        }
+                }
+              }
             }
-          }
-        }
+
+let InfernalWoundInput : Type =
+      { duration : ConditionDuration
+      , turnStartHitPointLoss :
+          { dice : Natural, dieSize : Natural, static : Natural }
+      , stanchDc : Natural
+      }
+
+let infernalWound : InfernalWoundInput -> SavingThrowFailure =
+      λ(input : InfernalWoundInput) ->
+        defaultSavingThrowFailure
+        //  { kind = "receive_wound"
+            , wound = Some "infernal"
+            , onePerCreature = Some True
+            , duration = Some input.duration
+            , turnStartHitPointLoss = Some
+                (     defaultAmount
+                  //  { kind = "fixed"
+                      , expr = Some
+                        { dice = input.turnStartHitPointLoss.dice
+                        , dieSize = input.turnStartHitPointLoss.dieSize
+                        , flat = None Integer
+                        }
+                      , static = Some input.turnStartHitPointLoss.static
+                      }
+                )
+            , closesOnSpellHealing = Some True
+            , stanch = Some
+              { cost = "action"
+              , actor = "target_or_creature_within_5_feet"
+              , ability = "wis"
+              , skill = "medicine"
+              , dc = input.stanchDc
+              }
+            }
 
 let Effect : Type =
       { kind : Text
@@ -1475,6 +1525,7 @@ in  { Effect
     , conditionUntilRepeatedSave
     , conditionForDuration
     , conditionUntilEndTurnSave
+    , infernalWound
     , DamageInput
     , cone
     , daily

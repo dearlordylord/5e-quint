@@ -16,7 +16,7 @@ describe("restricted Stat Block invocation delta evidence", () => {
 
     expect(result.evidence).toMatchObject({
       reconciliation: {
-        occurrenceCount: 2685,
+        occurrenceCount: 2687,
         familyCount: 23,
         residualRowCount: 19,
         residualRecordCount: 18,
@@ -87,7 +87,7 @@ describe("restricted Stat Block invocation delta evidence", () => {
         ),
     };
     const reconciliation = {
-      reconciliationOccurrenceCount: 2685,
+      reconciliationOccurrenceCount: 2687,
       reconciliationFamilyCount: 23,
       tableWorldContinuationFamily: {
         state: "tableWorldContinuation",

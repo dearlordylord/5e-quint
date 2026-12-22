@@ -1,4 +1,4 @@
-{"toolCount":140,"totalBytes":235740,"definitionCount":148,"responseBytes":235774}
+{"toolCount":141,"totalBytes":237799,"definitionCount":150,"responseBytes":237833}
 {"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
 {"name":"add_combatant","totalBytes":3018,"inputBytes":2635,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"a22f4013a3a226e20c5580f4e3b92194eb7ea59dee13ecf7ba21bd46c7ce2ed2"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -130,6 +130,7 @@
 {"name":"shove","totalBytes":2618,"inputBytes":2132,"outputBytes":0,"descriptionBytes":233,"definitionCount":4,"sha256":"cf2566e1ed5e0a26a7d1e2669f6c44dd2ac498826980307122aa00aefaffd005"}
 {"name":"spend_spell_access_free_cast","totalBytes":1133,"inputBytes":748,"outputBytes":0,"descriptionBytes":86,"definitionCount":1,"sha256":"bda92117a8617064492fc02b247e41b95fdbb143c5f92694510c27ce37467a2a"}
 {"name":"spend_spell_slot_for_feature_use","totalBytes":1330,"inputBytes":651,"outputBytes":0,"descriptionBytes":372,"definitionCount":0,"sha256":"b2f24df56fa205e784cef4270502318c391d4693f7658088209bcf0056f2da75"}
+{"name":"stanch_wound","totalBytes":2058,"inputBytes":1457,"outputBytes":0,"descriptionBytes":334,"definitionCount":2,"sha256":"4f2e7c5eec7573fcbb4bfe5abdcad057a8f8ad527c8a9ac93a4de22c7ec7da56"}
 {"name":"stand_up","totalBytes":1243,"inputBytes":651,"outputBytes":0,"descriptionBytes":333,"definitionCount":0,"sha256":"d4c60850d91a75a595fb87ff6942ee439911644812e96ab9d5b17169c1a14ca2"}
 {"name":"start_battle","totalBytes":4796,"inputBytes":4242,"outputBytes":0,"descriptionBytes":287,"definitionCount":2,"sha256":"f0952d6219db3839e4dc5b658670efcc71cb1fe44d7135b85501a00ff9f72f95"}
 {"name":"start_turn","totalBytes":1323,"inputBytes":651,"outputBytes":0,"descriptionBytes":409,"definitionCount":0,"sha256":"2fb7888aab62e8cbe1a9bbef5e80dc1f548514f98a5668f14691ba6565e44c78"}

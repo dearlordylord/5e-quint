@@ -803,6 +803,7 @@ const INTRINSIC_ACTION_LABELS = {
   escapeSpellRestraint: "Escape Spell Restraint",
   shakeAwakeFromStagedCondition: "Shake Awake",
   shakeAwakeFromAreaControl: "Shake Awake",
+  stanchWound: "Stanch Wound",
 } as const satisfies Record<
   Extract<BattleSubject, { readonly tag: "action" }>["action"],
   string

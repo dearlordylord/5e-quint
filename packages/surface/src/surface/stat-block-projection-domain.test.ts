@@ -382,7 +382,9 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
     }),
     Match.when({ kind: "target_saving_throw" }, ({ dc, onFail }) => {
       expect(dc).toBeGreaterThan(0);
-      expect(onFail.condition.length).toBeGreaterThan(0);
+      expect(
+        onFail.kind === "receive_wound" ? onFail.wound : onFail.condition,
+      ).not.toBe("");
     }),
     Match.exhaustive,
   );

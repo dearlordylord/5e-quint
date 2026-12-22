@@ -6,6 +6,12 @@ export function escapeSpellRestraintAbilityCheckHoleKey(
   return `battle:escape-spell-restraint:${effectRef}:athletics-check`;
 }
 
+export function stanchWoundAbilityCheckHoleKey(
+  effectRef: BattleEffectExecutionRef,
+): string {
+  return `battle:stanch-wound:${effectRef}:medicine-check`;
+}
+
 export function grantedAreaSaveDamageActionHoleKey(
   effectRef: BattleEffectExecutionRef,
   suffix: string,

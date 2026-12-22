@@ -1631,3 +1631,43 @@ clauses as about the attack's own condition.
 [What the failure gives](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
 [The damage and the save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt).
+
+## A124: A wound that loses Hit Points each turn
+
+**Assumption:** An attack's hit can leave a wound that loses Hit Points at the
+start of each of its target's turns until something closes it (the Bearded
+Devil's Infernal Glaive).
+
+- Hit Points lost to the wound aren't damage. Temporary Hit Points don't absorb
+  them, Resistance and other damage reductions don't lower them, they call for no
+  Concentration saving throw, and they wake no one. However many they are, they
+  don't kill a character outright.
+- Dropping to 0 Hit Points this way does what any drop to 0 does, so Death Ward
+  and Relentless Endurance answer it.
+- A creature with 0 Hit Points has none to lose: it suffers no Death Saving
+  Throw failure and the table rolls nothing. It is still wounded.
+- The table rolls the 1d10 each turn, whether the Glaive's own damage was rolled
+  or printed.
+- A creature has one infernal wound at most, whichever devil gave it, and makes
+  no saving throw against the Glaive while it has one. The wound doesn't depend
+  on the devil that gave it.
+- "After a spell restores Hit Points to the target" means Hit Points that the
+  target regains from the spell: a casting's healing, the healing from a spell's
+  damage (Vampiric Touch) and Aura of Life's 1 Hit Point. A spell that restores
+  none, because the target has all its Hit Points or can't regain any, leaves the
+  wound open. So does healing from a class feature, a potion or a magic item's
+  own charges, and Aid, which raises Hit Points without restoring them.
+- Stanching takes the whole action and isn't a Utilize action. The table says
+  whether another creature is within 5 feet.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Bearded Devil,"
+prints "the target loses 5 (1d10) Hit Points at the start of each of its turns"
+where other stat blocks print "takes ... damage". `playing-the-game.md`, "Lose
+Temporary Hit Points First" and "Damage at 0 Hit Points," and
+`rules-glossary.md`, "Concentration" and "Resistance," all speak of damage. The
+rules don't say how a loss that isn't damage meets them.
+
+[Giving and closing the wound](packages/battle-runtime/src/battle-reducer/wounds.ts) ·
+[The loss each turn](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
+[Stanching](packages/battle-runtime/src/battle-reducer/stanch-wound.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt).

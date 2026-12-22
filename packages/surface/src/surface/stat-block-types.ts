@@ -172,6 +172,28 @@ type StatBlockConditionUntilEndTurnSaveEffect = {
   };
 };
 
+/**
+ * An infernal wound, which only a creature that "doesn't already have" one
+ * receives. Its target loses Hit Points, which isn't damage, until the wound
+ * closes.
+ */
+type StatBlockReceiveWoundEffect = {
+  readonly kind: "receive_wound";
+  readonly wound: "infernal";
+  readonly onePerCreature: true;
+  readonly duration: StatBlockConditionDuration;
+  readonly turnStartHitPointLoss: StatBlockProcedureRolledDamageAmount;
+  readonly closesOnSpellHealing: true;
+  /** "Takes an action to stanch the wound, doing so by succeeding on a [...] check." */
+  readonly stanch: {
+    readonly cost: "action";
+    readonly actor: "target_or_creature_within_5_feet";
+    readonly ability: "wis";
+    readonly skill: "medicine";
+    readonly dc: PositiveInteger;
+  };
+};
+
 /** A condition for a time, and another that the target has while it lasts. */
 type StatBlockConditionForDurationEffect = {
   readonly kind: "apply_condition_for_duration";
@@ -325,7 +347,8 @@ type StatBlockProcedureEffect =
       readonly onFail:
         | StatBlockTurnConditionEffect
         | StatBlockConditionUntilRepeatedSaveEffect
-        | StatBlockConditionUntilEndTurnSaveEffect;
+        | StatBlockConditionUntilEndTurnSaveEffect
+        | StatBlockReceiveWoundEffect;
       /** What a failure by 5 or more gives, in place of `onFail`. */
       readonly onFailByFiveOrMore?: StatBlockConditionForDurationEffect;
     };

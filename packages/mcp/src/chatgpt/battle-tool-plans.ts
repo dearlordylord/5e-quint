@@ -255,6 +255,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when the active combatant expends a Spell Slot of the offered level to regain a use of a feature that has none left. It costs no action, once on each of its turns.",
   },
+  stanch_wound: {
+    family: "battleActions",
+    description:
+      "Use when a combatant takes an action to stanch a wound that keeps losing Hit Points, its own or that of a creature within 5 feet.",
+  },
   stand_up: {
     family: "battleActions",
     description:

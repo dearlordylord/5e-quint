@@ -572,6 +572,13 @@ function savingThrowFailureLabel(
         whileAffected: { turnStartDamage },
       }) =>
         `${condition} until a save at ${repeatsSaveAt.kind}, at most ${durationLabel(duration)}, with no Hit Point regain and ${turnStartDamage.damageType} damage at each turn's start`,
+      receive_wound: ({
+        wound,
+        duration,
+        turnStartHitPointLoss: { expr },
+        stanch: { ability, skill, dc },
+      }) =>
+        `one ${wound} wound for ${durationLabel(duration)}, or until a spell restores Hit Points or an action stanches it (${ability} ${skill} DC ${dc}), with ${expr.dice}d${expr.dieSize} Hit Points lost at each turn's start`,
       apply_condition_for_duration: ({ condition, duration, whileAffected }) =>
         `${condition} for ${durationLabel(duration)}, with ${whileAffected.condition} until ${whileAffected.endsEarlyOn}`,
     }),

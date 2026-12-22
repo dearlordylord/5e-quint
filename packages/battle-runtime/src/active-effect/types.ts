@@ -36,6 +36,7 @@ import type {
   AttackBonus,
   Condition,
   DamageDieSize,
+  DifficultyClass,
   MovementFeet,
   ReadonlyNonEmptyArray,
   Round as RoundType,
@@ -592,6 +593,37 @@ export type ConditionActiveEffectEndingBy<
     : never
   : never;
 
+/** Which wound it is: a creature has at most one of each kind. */
+export type WoundKind = "infernal";
+
+/** What an open wound does, and the check that closes it. */
+export type WoundFacts = {
+  readonly woundKind: WoundKind;
+  /** The Hit Points the creature loses at the start of each of its turns. */
+  readonly turnStartHitPointLoss: DiceExpr;
+  /** The check of an action to stanch it. */
+  readonly stanchCheck: {
+    readonly ability: "wis";
+    readonly skill: "medicine";
+    readonly dc: DifficultyClass;
+  };
+};
+
+/**
+ * A wound that a monster's attack leaves (the Bearded Devil's Infernal
+ * Glaive). It closes after its duration, when a spell restores Hit Points to
+ * the creature, or when a creature stanches it.
+ */
+export type WoundActiveEffect = BattleActiveEffectSource &
+  BattleReplayAddressableEffect &
+  WoundFacts & {
+    readonly kind: "wound";
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "duration" }
+    >;
+  };
+
 export type BattleActiveEffect = (
   | (BattleUnitFeatureEffectBase & {
       readonly kind: "bardicInspirationDie";
@@ -694,6 +726,7 @@ export type BattleActiveEffect = (
           }
       ))
   | ConditionActiveEffect
+  | WoundActiveEffect
   | (BattleSpellEffectBase & {
       readonly kind: "abilityD20TestRollModeEndTurnSave";
       readonly ability: Ability;
@@ -1245,6 +1278,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "turnStartTemporaryHitPoints",
   "linkedDefenseResistanceDamageShare",
   "persistentAreaSaveConditionEscape",
+  "wound",
 ] as const satisfies readonly BattleActiveEffect["kind"][];
 
 type MissingBattleActiveEffectKind = Exclude<

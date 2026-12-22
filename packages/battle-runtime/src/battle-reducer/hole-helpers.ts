@@ -9,7 +9,10 @@
 import { grapplesLetAttackTarget } from "./stat-block-grapple.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
-import type { SpellBonusActionStandardAction } from "../active-effect/types.ts";
+import type {
+  SpellBonusActionStandardAction,
+  WoundActiveEffect,
+} from "../active-effect/types.ts";
 import {
   abilityCheckRoll,
   type SkillAbilityCheckContext,
@@ -112,7 +115,10 @@ import {
   HIT_POINT_BUDGET_CONDITION_SHAKE_AWAKE_TARGET_HOLE_ID,
   HIT_POINT_BUDGET_CONDITION_SHAKE_AWAKE_TARGET_HOLE_INSTANCE,
 } from "./battle-runtime-protocol.ts";
-import { escapeSpellRestraintAbilityCheckHoleKey } from "./selected-effect-hole-key.ts";
+import {
+  escapeSpellRestraintAbilityCheckHoleKey,
+  stanchWoundAbilityCheckHoleKey,
+} from "./selected-effect-hole-key.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
 import {
   creatureSizeIsLargerThanSelf,
@@ -303,6 +309,29 @@ export function escapeSpellRestraintSkillCheck(
       holeId: holeId(key),
       label: `Escape spell restraint Strength (Athletics) check (DC ${dc ?? 1})`,
       dc: dc ?? difficultyClass(1),
+      ...(input.actorId === input.targetId
+        ? {}
+        : { requiresTableSpatialFact: true }),
+    },
+  );
+}
+
+export function stanchWoundSkillCheck(
+  state: BattleState,
+  wound: WoundActiveEffect,
+  input: { readonly actorId: CombatantId; readonly targetId: CombatantId },
+): BattleSkillCheck {
+  const { ability, skill, dc } = wound.stanchCheck;
+  const key = stanchWoundAbilityCheckHoleKey(wound.effectRef);
+  return skillCheck(
+    state,
+    input.actorId,
+    { ability, skill },
+    {
+      holeInstanceKey: holeInstanceKey(key),
+      holeId: holeId(key),
+      label: `Stanch wound Wisdom (Medicine) check (DC ${dc})`,
+      dc,
       ...(input.actorId === input.targetId
         ? {}
         : { requiresTableSpatialFact: true }),

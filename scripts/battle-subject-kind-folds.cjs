@@ -168,6 +168,7 @@ function subjectKindFromDiscriminators(tag, discriminator, discriminatorValue) {
           return "actionContest";
         case "shakeAwakeFromStagedCondition":
         case "shakeAwakeFromAreaControl":
+        case "stanchWound":
           return "actionConditionIntervention";
         default:
           return unknownSubjectKind(tag, discriminatorValue);

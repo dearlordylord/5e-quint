@@ -29,6 +29,7 @@ import { optionalProperty } from "./optional-property.ts";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { AttackRollAbility } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { CharacterWeaponAttackExecutionWeapon } from "./character-weapon-execution-schema.ts";
+import type { WoundFacts } from "./active-effect/types.ts";
 import type { AttackDamageAbilityModifierChoice } from "./battle-reducer/attack-damage-ability-modifier-choice.ts";
 import {
   statBlockAttackDamageSelectionsEqual,
@@ -257,7 +258,8 @@ export type StatBlockAttackSavingThrowEffect = Extract<
   readonly onFail:
     | StatBlockAttackTimedConditionEffect
     | StatBlockAttackConditionUntilRepeatedSaveEffect
-    | StatBlockAttackConditionUntilEndTurnSaveEffect;
+    | StatBlockAttackConditionUntilEndTurnSaveEffect
+    | StatBlockAttackWoundEffect;
   readonly onFailByFiveOrMore?: StatBlockAttackConditionForDurationEffect;
 };
 type StatBlockAttackSavingThrowEffectAtom = Extract<
@@ -279,6 +281,11 @@ export type StatBlockAttackConditionUntilEndTurnSaveEffect = Extract<
 > & {
   readonly condition: "poisoned";
 };
+/** An infernal wound (Bearded Devil). */
+export type StatBlockAttackWoundEffect = Extract<
+  StatBlockAttackSavingThrowEffectAtom["onFail"],
+  { readonly kind: "receive_wound" }
+>;
 /** Poisoned for a time, and Unconscious until damage (Homunculus). */
 export type StatBlockAttackConditionForDurationEffect = NonNullable<
   StatBlockAttackSavingThrowEffectAtom["onFailByFiveOrMore"]
@@ -544,6 +551,16 @@ export type StatBlockAttackConditionUntilEndTurnSave = {
   };
 };
 
+/**
+ * "The target receives an infernal wound. While wounded, the target loses 5
+ * (1d10) Hit Points at the start of each of its turns. The wound closes after 1
+ * minute [...]."
+ */
+export type StatBlockAttackWound = WoundFacts & {
+  readonly kind: "wound";
+  readonly durationTicks: ElapsedTimeTicks;
+};
+
 /** What a failed saving throw against a hit gives the target. */
 export type StatBlockAttackSavingThrowFailure =
   | {
@@ -551,7 +568,8 @@ export type StatBlockAttackSavingThrowFailure =
       readonly timedCondition: StatBlockAttackTimedConditionRider;
     }
   | StatBlockAttackConditionUntilRepeatedSave
-  | StatBlockAttackConditionUntilEndTurnSave;
+  | StatBlockAttackConditionUntilEndTurnSave
+  | StatBlockAttackWound;
 
 /**
  * "If the target is a creature that isn't an Undead or elf, it is subjected to

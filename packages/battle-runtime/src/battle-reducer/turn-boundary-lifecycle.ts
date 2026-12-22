@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.WOUND_ON_HIT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
@@ -30,7 +31,9 @@ import type {
   ConditionActiveEffectEndingBy,
   ConditionEffectFollowUpSave,
   ConditionTurnStartDamage,
+  WoundActiveEffect,
 } from "../active-effect/types.ts";
+import { applySpellHpHealing, woundEffects } from "./wounds.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
@@ -119,6 +122,7 @@ import type {
   BattleConditionEndTurnSavingThrowOutcomeHole,
   BattleSpellTurnEndDamageRollHole,
   BattleSpellTurnStartDamageRollHole,
+  BattleWoundHitPointLossRollHole,
   BattleSpellTurnStartSavingThrowOutcomeHole,
   BattleStatBlockRechargeRollHole,
   BattleStatBlockRechargeRollResult,
@@ -127,7 +131,10 @@ import type {
   SpellTurnStartDamage,
   BattleTurnStartEntry,
 } from "../battle-state-execution.ts";
-import { battleResolutionResultCommitsState } from "../battle-state-execution.ts";
+import {
+  battleResolutionResultCommitsState,
+  validateRolledDiceFillForDiceExpr,
+} from "../battle-state-execution.ts";
 import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
 import {
   type LaterSpellDamageRollSource,
@@ -150,6 +157,7 @@ import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
   damageDispositionForTarget,
+  zeroHitPointReplacementDispositionHoleForProjection,
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
@@ -183,7 +191,8 @@ import { savingThrowOutcomeFillThatStands } from "./d20-test-rolls-that-stand.ts
 import {
   applyHitPointMaximumIncreaseExpiration,
   applyStartTurnDeathSavingThrow,
-  applyHpHealing,
+  applyBattleHitPointLoss,
+  hitPointLossProjection,
   hitPointRegainPrevented,
   applyTemporaryHitPoints,
   battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks,
@@ -423,6 +432,7 @@ type StartTurnOccurrenceHandle =
         { readonly kind: "spellTurnStartDamageAndSave" }
       >;
     }
+  | { readonly kind: "woundHitPointLoss"; readonly wound: WoundActiveEffect }
   | {
       readonly kind: "persistentAreaSourceTurnTranslation";
       readonly movement: TranslatingPersistentAreaStartTurnMovement;
@@ -499,6 +509,13 @@ function startTurnOccurrenceOptionForHandle(
     Match.when({ kind: "spellTurnStartDamageAndSave" }, ({ effect }) =>
       spellTurnStartDamageOccurrenceOption(effect),
     ),
+    Match.when({ kind: "woundHitPointLoss" }, ({ wound }) =>
+      startTurnOccurrenceOption(
+        "woundHitPointLoss",
+        { effectRef: wound.effectRef },
+        "Lose Hit Points from a wound",
+      ),
+    ),
     Match.when(
       { kind: "persistentAreaSourceTurnTranslation" },
       ({ movement }) =>
@@ -551,6 +568,10 @@ function startTurnOccurrenceHandlesForState(
           ? { kind: "conditionTurnStartDamage", effect }
           : { kind: "spellTurnStartDamageAndSave", effect },
     ),
+    ...woundsThatLoseHitPoints(actor).map((wound) => ({
+      kind: "woundHitPointLoss" as const,
+      wound,
+    })),
     ...translatingPersistentAreaStartTurnMovementEffects(state, actorId).map(
       (movement): StartTurnOccurrenceHandle => ({
         kind: "persistentAreaSourceTurnTranslation",
@@ -4012,6 +4033,13 @@ function resolveOrderedStartTurnOccurrenceHandle(input: {
         occurrence,
       }),
     ),
+    Match.when({ kind: "woundHitPointLoss" }, (handle) =>
+      resolveOrderedWoundHitPointLossOccurrence({
+        ...input,
+        handle,
+        occurrence,
+      }),
+    ),
     Match.when({ kind: "persistentAreaSourceTurnTranslation" }, (handle) =>
       resolveOrderedTranslatingPersistentAreaMovementOccurrence({
         ...input,
@@ -4291,9 +4319,177 @@ function resolveOrderedSpellAuraTurnStartHealingOccurrence(input: {
         ...input.state,
         combatants: new Map(input.state.combatants).set(
           actor.combatantId,
-          applyHpHealing(actor, hitPoints),
+          applySpellHpHealing(actor, hitPoints),
         ),
       });
+}
+
+// Whether a creature has Hit Points to lose: at 0 it loses no more (ASSUMPTIONS
+// A124).
+function woundsThatLoseHitPoints(
+  creature: BattleCreatureState | undefined,
+): readonly WoundActiveEffect[] {
+  return Number(creature?.hp ?? 0) > 0 ? woundEffects(creature) : [];
+}
+
+function woundHitPointLossRollHole(
+  { actorId, round }: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"],
+  wound: WoundActiveEffect,
+): BattleWoundHitPointLossRollHole {
+  const { dice, dieSize } = wound.turnStartHitPointLoss;
+  const key = `battle:wound-hit-point-loss:${actorId}:${Number(round)}:${wound.effectRef}`;
+  return {
+    kind: "rolledDice",
+    holeId: holeId(key),
+    holeInstanceKey: holeInstanceKey(key),
+    label: `Hit Points lost to a wound (${dice}d${dieSize})`,
+    woundHitPointLoss: {
+      targetId: actorId,
+      effectRef: wound.effectRef,
+      sourceProcedureRef: wound.sourceProcedureRef,
+      sourceCombatantId: wound.sourceCombatantId,
+      expr: wound.turnStartHitPointLoss,
+    },
+  };
+}
+
+/** The Hit Points the table rolled for the wound, once it has. */
+function woundHitPointLossRoll(
+  hole: BattleWoundHitPointLossRollHole,
+  fills: readonly BattleFill[],
+):
+  | { readonly tag: "missing" }
+  | { readonly tag: "invalid"; readonly message: string }
+  | { readonly tag: "rolled"; readonly hitPoints: number } {
+  const { expr } = hole.woundHitPointLoss;
+  const [roll, ...extraRolls] = fills.flatMap((fill) =>
+    fill.kind === "rolledDice" && fill.holeId === hole.holeId ? [fill] : [],
+  );
+  if (roll === undefined) return { tag: "missing" };
+  if (extraRolls.length > 0) {
+    return {
+      tag: "invalid",
+      message: "A wound's Hit Point loss is rolled once.",
+    };
+  }
+  const issue = validateRolledDiceFillForDiceExpr(roll, expr);
+  return issue === null
+    ? {
+        tag: "rolled",
+        hitPoints: rolledDiceTotal(roll.value) + (expr.flat ?? 0),
+      }
+    : { tag: "invalid", message: issue };
+}
+
+/** What can answer a drop to 0 Hit Points from the wound, if anything can. */
+function woundDropToZeroDispositionHoles(input: {
+  readonly state: BattleState;
+  readonly target: BattleCreatureState;
+  readonly wound: WoundActiveEffect;
+  readonly rollHole: BattleWoundHitPointLossRollHole;
+  readonly hitPoints: number;
+}): readonly BattleAttackDamageDispositionHole[] {
+  const { state, target, wound, rollHole, hitPoints } = input;
+  const key = `${rollHole.holeId}:disposition`;
+  const hole = zeroHitPointReplacementDispositionHoleForProjection({
+    state,
+    damageSourceId: wound.sourceCombatantId,
+    target,
+    projection: hitPointLossProjection(target, hitPoints),
+    holeKey: {
+      holeId: holeId(key),
+      holeInstanceKey: holeInstanceKey(key),
+      label: "Dropping to 0 Hit Points from a wound",
+    },
+  });
+  return hole === null ? [] : [hole];
+}
+
+// Checked again when it resolves, since an occurrence ordered before it may
+// have closed the wound or taken the creature's last Hit Points.
+function resolveOrderedWoundHitPointLossOccurrence(input: {
+  readonly input: OrderedStartTurnOccurrenceInput;
+  readonly state: BattleState;
+  readonly resultState: BattleState;
+  readonly occurrence: StartTurnOccurrenceProjection;
+  readonly handle: Extract<
+    StartTurnOccurrenceHandle,
+    { readonly kind: "woundHitPointLoss" }
+  >;
+}): OrderedStartTurnOccurrenceSequenceResult {
+  const { state, resultState, occurrence } = input;
+  const { sourceTurn, subject, entry, fills } = input.input;
+  const target = state.combatants.get(sourceTurn.actorId);
+  const wound = woundsThatLoseHitPoints(target).find(
+    ({ effectRef }) => effectRef === input.handle.wound.effectRef,
+  );
+  if (target === undefined || wound === undefined) {
+    return ordinaryStartTurnOccurrenceAdvance(state);
+  }
+  const needsHole = (
+    hole: BattleWoundHitPointLossRollHole | BattleAttackDamageDispositionHole,
+  ): OrderedStartTurnOccurrenceSequenceResult => ({
+    tag: "result",
+    result: turnBoundaryNeedsHolesResult({
+      kind: "incomingStartTurnOccurrence",
+      state: resultState,
+      subject,
+      entry,
+      sourceTurn,
+      occurrence,
+      holes: [hole],
+    }),
+  });
+  const invalid = (
+    message: string,
+  ): OrderedStartTurnOccurrenceSequenceResult => ({
+    tag: "result",
+    result: invalidResult(resultState, "invalidFill", message),
+  });
+  const rollHole = woundHitPointLossRollHole(sourceTurn, wound);
+  const roll = woundHitPointLossRoll(rollHole, fills);
+  if (roll.tag === "missing") return needsHole(rollHole);
+  if (roll.tag === "invalid") return invalid(roll.message);
+  const { hitPoints } = roll;
+  const dispositionHoles = woundDropToZeroDispositionHoles({
+    state,
+    target,
+    wound,
+    rollHole,
+    hitPoints,
+  });
+  const [dispositionHole] = dispositionHoles;
+  const dispositionFills = fills.filter(
+    (
+      fill,
+    ): fill is Extract<
+      BattleFill,
+      { readonly kind: "attackDamageDisposition" }
+    > =>
+      fill.kind === "attackDamageDisposition" &&
+      fill.holeId === dispositionHole?.holeId,
+  );
+  const dispositionIssue = damageDispositionFillsValidation({
+    holes: dispositionHoles,
+    fills: dispositionFills,
+  });
+  if (dispositionIssue !== null) return invalid(dispositionIssue);
+  if (dispositionHole !== undefined && dispositionFills.length === 0) {
+    return needsHole(dispositionHole);
+  }
+  return ordinaryStartTurnOccurrenceAdvance(
+    applyBattleHitPointLoss({
+      state,
+      target,
+      hitPoints,
+      disposition: damageDispositionForTarget(
+        dispositionHoles,
+        dispositionFills,
+        target.combatantId,
+      ),
+    }),
+    [rollHole, ...dispositionHoles],
+  );
 }
 
 // SRD 5.2.1 classes.md, Champion, Heroic Warrior: "During combat, you can give

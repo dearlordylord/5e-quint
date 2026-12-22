@@ -17,6 +17,7 @@ import type {
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { optionalProperty } from "../optional-property.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { savingThrowFailureMarginIssue } from "./saving-throw-outcome-check.ts";
 import {
@@ -58,8 +59,8 @@ export type HitSavingThrow = {
   readonly saverId: CombatantId;
   readonly fills: TriggeredUseFills;
   readonly ability: BattleHitSavingThrowOutcomeHoleFacts["ability"];
-  /** The conditions a success avoids, for what helps against them. */
-  readonly avoidsConditions: ReadonlyNonEmptyArray<Condition>;
+  /** The conditions a success avoids, if any, for what helps against them. */
+  readonly avoidsConditions?: ReadonlyNonEmptyArray<Condition>;
   /** The DC when the saving throw is made, or null when there is none. */
   readonly dc: (state: BattleState) => number | null;
   /** The saving throw's hole, with what its owner adds to it. */
@@ -219,7 +220,7 @@ function hitSavingThrowHole(
           actorId: save.sourceId,
           targetId: save.saverId,
           ability: save.ability,
-          avoidsConditions: save.avoidsConditions,
+          ...optionalProperty("avoidsConditions", save.avoidsConditions),
           dc: { kind: "fixed", dc },
         }),
       });

@@ -2665,6 +2665,11 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
     }
   | {
+      readonly kind: "woundStancherWithin5Feet";
+      readonly actorId: CombatantId;
+      readonly targetId: CombatantId;
+    }
+  | {
       readonly kind: "stagedConditionShakeAwakeActorWithin5Feet";
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
@@ -2935,7 +2940,11 @@ export type BattleTeleportOutcome = {
 };
 export type BattleAbilityCheckSpatialFact = Extract<
   BattleTargetSpatialFact,
-  { readonly kind: "spellRestraintEscapeActorWithinTargetReach" }
+  {
+    readonly kind:
+      | "spellRestraintEscapeActorWithinTargetReach"
+      | "woundStancherWithin5Feet";
+  }
 >;
 export type BattleResolvedMovement = {
   readonly carriedCreaturePlacement?: BattleCarriedCreaturePlacement;
@@ -7047,6 +7056,19 @@ export type BattleSpellTurnEndDamageRollHole = Extract<
   /** The modifiers the caster's features can add to this later roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
 };
+/** The Hit Points an open wound loses its creature at the start of its turn. */
+export type BattleWoundHitPointLossRollHole = Extract<
+  RuntimeHole & { readonly label: string },
+  { readonly kind: "rolledDice" }
+> & {
+  readonly woundHitPointLoss: {
+    readonly targetId: CombatantId;
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly sourceCombatantId: CombatantId;
+    readonly expr: DiceExpr;
+  };
+};
 export type BattleSpellTurnStartSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -8614,6 +8636,7 @@ export const BATTLE_START_TURN_OCCURRENCE_KINDS = [
   "spellAuraTurnStartHealing",
   "conditionTurnStartDamage",
   "spellTurnStartDamageAndSave",
+  "woundHitPointLoss",
   "persistentAreaSourceTurnTranslation",
 ] as const;
 export type BattleStartTurnOccurrenceKind =
@@ -8959,6 +8982,7 @@ export type BattleHole =
   | BattleDuplicateHitInterceptionRollHole
   | BattleSpellTurnStartDamageRollHole
   | BattleSpellTurnEndDamageRollHole
+  | BattleWoundHitPointLossRollHole
   | BattleCollisionRepositionPersistentAreaSaveDamageRollHole
   | BattleAreaMovementDistanceDamageRollHole
   | BattleStationaryPersistentAreaSaveDamageRollHole
@@ -9963,6 +9987,12 @@ export type EscapeSpellRestraintBattleResolutionInput =
       { readonly tag: "action"; readonly action: "escapeSpellRestraint" }
     >
   >;
+export type StanchWoundBattleResolutionInput = BattleResolutionInputForSubject<
+  Extract<
+    BattleSubject,
+    { readonly tag: "action"; readonly action: "stanchWound" }
+  >
+>;
 export type ActionSpellBattleResolutionInput = BattleResolutionInputForSubject<
   Extract<BattleSubject, { readonly tag: "actionSpell" }>
 > &

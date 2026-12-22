@@ -61,6 +61,7 @@ import {
 } from "../../battle-state-execution.ts";
 import { type CombatantId } from "../../identity.ts";
 import { applyHpHealing } from "../damage-apply.ts";
+import { applySpellHpHealing } from "../wounds.ts";
 import {
   needsHolesResult,
   spellSelectionResolution,
@@ -1025,7 +1026,7 @@ function applyDirectSpellHealing(
   for (const targetId of targetIds) {
     const target = combatants.get(targetId);
     if (target === undefined) continue;
-    const healed = applyHpHealing(target, amount);
+    const healed = applySpellHpHealing(target, amount);
     combatants.set(targetId, healed);
     restoredOther ||= targetId !== actorId && healed.hp > target.hp;
   }

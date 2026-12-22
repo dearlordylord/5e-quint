@@ -2,6 +2,19 @@
 
 ## 0.2.0 — unreleased
 
+- The Bearded Devil's Infernal Glaive and Multiattack run. A target that fails
+  the Glaive's saving throw has an infernal wound: it loses 1d10 Hit Points,
+  which isn't damage, at the start of each of its turns. The wound closes after 1
+  minute, when a spell restores Hit Points to the target, or when the target or a
+  creature within 5 feet takes the new Stanch Wound action and succeeds on a DC
+  12 Wisdom (Medicine) check (ASSUMPTIONS A124). A target already wounded makes
+  no saving throw. The loss is asked for by the `rolledDice` hole with
+  `woundHitPointLoss`, as the start-of-turn occurrence `woundHitPointLoss`.
+  Another creature's `abilityCheck` fill for Stanch Wound needs the spatial fact
+  `woundStancherWithin5Feet`. Breaking: an authored `target_saving_throw`'s
+  `onFail` can be a `receive_wound`; the attack option's
+  `savingThrowRider.onFailure` can be a `wound`; an active effect's `kind` can be
+  `wound`; and an action subject's `action` can be `stanchWound`.
 - The Pit Fiend's Bite and Multiattack run. A target that fails the Bite's saving
   throw is Poisoned for up to 1 minute: it can't regain Hit Points, takes 6d6
   Poison damage at the start of each of its turns and repeats the save at the end

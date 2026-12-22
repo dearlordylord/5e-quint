@@ -54335,11 +54335,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The devil makes one Beard attack and one Infernal Glaive attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -54386,11 +54403,64 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Infernal Glaive",
-                  "description": "Melee Attack Roll: +5, reach 10 ft. Hit: 8 (1d10 + 3) Slashing damage. If the target is a creature and doesn't already have an infernal wound, it is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target receives an infernal wound. While wounded, the target loses 5 (1d10) Hit Points at the start of each of its turns. The wound closes after 1 minute, after a spell restores Hit Points to the target, or after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC 12 Wisdom (Medicine) check.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 10,
+                            "flat": 3
+                          },
+                          "static": 8
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 12,
+                        "onFail": {
+                          "kind": "receive_wound",
+                          "wound": "infernal",
+                          "onePerCreature": true,
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "turnStartHitPointLoss": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 10
+                            },
+                            "static": 5
+                          },
+                          "closesOnSpellHealing": true,
+                          "stanch": {
+                            "cost": "action",
+                            "actor": "target_or_creature_within_5_feet",
+                            "ability": "wis",
+                            "skill": "medicine",
+                            "dc": 12
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Infernal Glaive"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -142548,11 +142618,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The devil makes one Beard attack and one Infernal Glaive attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -142599,11 +142686,64 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Infernal Glaive",
-                  "description": "Melee Attack Roll: +5, reach 10 ft. Hit: 8 (1d10 + 3) Slashing damage. If the target is a creature and doesn't already have an infernal wound, it is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target receives an infernal wound. While wounded, the target loses 5 (1d10) Hit Points at the start of each of its turns. The wound closes after 1 minute, after a spell restores Hit Points to the target, or after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC 12 Wisdom (Medicine) check.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 10,
+                            "flat": 3
+                          },
+                          "static": 8
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 12,
+                        "onFail": {
+                          "kind": "receive_wound",
+                          "wound": "infernal",
+                          "onePerCreature": true,
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "turnStartHitPointLoss": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 10
+                            },
+                            "static": 5
+                          },
+                          "closesOnSpellHealing": true,
+                          "stanch": {
+                            "cost": "action",
+                            "actor": "target_or_creature_within_5_feet",
+                            "ability": "wis",
+                            "skill": "medicine",
+                            "dc": 12
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Infernal Glaive"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -209883,11 +210023,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The devil makes one Beard attack and one Infernal Glaive attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -209934,11 +210091,64 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Infernal Glaive",
-                  "description": "Melee Attack Roll: +5, reach 10 ft. Hit: 8 (1d10 + 3) Slashing damage. If the target is a creature and doesn't already have an infernal wound, it is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target receives an infernal wound. While wounded, the target loses 5 (1d10) Hit Points at the start of each of its turns. The wound closes after 1 minute, after a spell restores Hit Points to the target, or after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC 12 Wisdom (Medicine) check.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 10,
+                            "flat": 3
+                          },
+                          "static": 8
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 12,
+                        "onFail": {
+                          "kind": "receive_wound",
+                          "wound": "infernal",
+                          "onePerCreature": true,
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "turnStartHitPointLoss": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 10
+                            },
+                            "static": 5
+                          },
+                          "closesOnSpellHealing": true,
+                          "stanch": {
+                            "cost": "action",
+                            "actor": "target_or_creature_within_5_feet",
+                            "ability": "wis",
+                            "skill": "medicine",
+                            "dc": 12
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Infernal Glaive"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -278076,11 +278286,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The devil makes one Beard attack and one Infernal Glaive attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -278127,11 +278354,64 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Infernal Glaive",
-                  "description": "Melee Attack Roll: +5, reach 10 ft. Hit: 8 (1d10 + 3) Slashing damage. If the target is a creature and doesn't already have an infernal wound, it is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target receives an infernal wound. While wounded, the target loses 5 (1d10) Hit Points at the start of each of its turns. The wound closes after 1 minute, after a spell restores Hit Points to the target, or after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC 12 Wisdom (Medicine) check.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 10,
+                            "flat": 3
+                          },
+                          "static": 8
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 12,
+                        "onFail": {
+                          "kind": "receive_wound",
+                          "wound": "infernal",
+                          "onePerCreature": true,
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "turnStartHitPointLoss": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 10
+                            },
+                            "static": 5
+                          },
+                          "closesOnSpellHealing": true,
+                          "stanch": {
+                            "cost": "action",
+                            "actor": "target_or_creature_within_5_feet",
+                            "ability": "wis",
+                            "skill": "medicine",
+                            "dc": 12
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Infernal Glaive"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

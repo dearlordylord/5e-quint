@@ -401,6 +401,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.stanchWound": account(
+      "operation",
+      "action.stanchWound",
+      at(
+        "packages/battle-runtime/src/battle-reducer/stanch-wound.ts",
+        "resolveStanchWound",
+      ),
+      REASONS.admittedSubject,
+    ),
     "actionSpell.cast": account(
       "dispatch",
       "actionSpell.cast",
@@ -1367,6 +1376,15 @@ export const OPERATION_ACCOUNTING = {
     "action.shove": account(
       "operation",
       "action.shove",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
+    "action.stanchWound": account(
+      "operation",
+      "action.stanchWound",
       at(
         "packages/battle-runtime/src/battle-reducer/readied-release.ts",
         "resolveReleaseReadiedActionCommand",

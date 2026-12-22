@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 242,
-    "covered": 226,
+    "total": 243,
+    "covered": 227,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 197,
+      "battle": 198,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 226,
+      "covered": 227,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 237,
+    "total": 238,
     "bySubject": {
-      "battle-hole-family": 118,
+      "battle-hole-family": 119,
       "battle-fill-kind": 73,
       "battle-subject-kind": 46
     },
     "byClassification": {
-      "semantic-frontier": 176,
+      "semantic-frontier": 177,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 61,
       "unsupported-dead-branch": 0
@@ -6150,6 +6150,35 @@
       "title": "A hit's failed saving throw can give a condition the target saves against at the end of each of its turns, and while it has it the target regains no Hit Points and takes damage at the start of each of its turns"
     },
     {
+      "id": "BATTLE.STAT_BLOCK.WOUND_ON_HIT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-wound-on-hit.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt"
+      ],
+      "reason": "The QNT owner covers that a creature with the wound makes no saving throw and only a failed one wounds, that the loss passes Temporary Hit Points by, stops at 0 and doesn't come up at 0, and that 1 minute, Hit Points a spell restores, or a successful check by the target or a creature within 5 feet closes the wound. wounds.ts gives and closes the wound, turn-boundary-lifecycle asks for the loss's roll and what answers a drop to 0, and stanch-wound resolves the action. The runtime contract covers the Bearded Devil's Infernal Glaive and Multiattack, Opportunity Attacks and readied attacks, Resistance, Concentration, Relentless Endurance, Death Ward, Aura of Life and healing that Beard prevents; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/wounds.ts",
+        "packages/battle-runtime/src/battle-reducer/stanch-wound.ts",
+        "packages/battle-runtime/src/battle-reducer/stat-block-hit-saving-throw.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "packages/battle-runtime/src/statblock-attack-saving-throw-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Bearded Devil",
+        "ASSUMPTIONS.md#A124"
+      ],
+      "title": "A hit's failed saving throw can wound a creature that has no such wound: it loses Hit Points, which isn't damage, at the start of each of its turns until time, a spell's healing or an action closes the wound"
+    },
+    {
       "id": "BATTLE.CONDITION.PETRIFIED_DEFENSES",
       "kind": "state-transition",
       "parityWitnesses": [
@@ -9457,6 +9486,15 @@
     },
     {
       "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.STAT_BLOCK.WOUND_ON_HIT"],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattleWoundHitPointLossRollHole",
+      "reason": "The roll of the Hit Points a wound loses at the start of its creature's turn, which isn't a damage roll.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE",
         "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
@@ -9728,12 +9766,13 @@
       "coveredByObligationIds": [
         "BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT",
         "BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT",
-        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT"
+        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT",
+        "BATTLE.STAT_BLOCK.WOUND_ON_HIT"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleStatBlockAttackHitSavingThrowOutcomeHole",
-      "reason": "The Saving Throw outcome of a creature a Stat Block attack hit drives the attack's failed-save condition on that creature. The attacks whose hit calls for one map to the saving throw on a hit obligation.",
+      "reason": "The Saving Throw outcome of a creature a Stat Block attack hit drives the attack's failed-save condition or wound on that creature. The attacks whose hit calls for one map to the saving throw on a hit obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -9845,12 +9884,13 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
-        "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES"
+        "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES",
+        "BATTLE.STAT_BLOCK.WOUND_ON_HIT"
       ],
       "followUpTaskIds": [],
       "holeKind": "abilityCheck",
       "id": "BattleAbilityCheckHole",
-      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
+      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
       "subject": "battle-hole-family"
     },
     {
@@ -14331,6 +14371,18 @@
       "evidence": "Focused run-block evidence for the failed save, the repeated save, the minute's end, another failure, Immunity, and the end of Poisoned.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns who a hit's saving throw can wound, the Hit Points the wound loses each turn, and what closes it.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.WOUND_ON_HIT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for the failed save, a creature already wounded, Temporary Hit Points, 0 Hit Points, the minute's end, a spell's healing, and the check that stanches the wound.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -19713,6 +19765,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/thrown-weapon-attack.qnt",
       "role": "semantic-core"
     },
@@ -25002,6 +25059,28 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "bool",
+        "int",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.WOUND_ON_HIT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt"
       ],
       "status": "generation-subset-clean"
     },

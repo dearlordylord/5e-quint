@@ -47,6 +47,7 @@ import {
   type RolledDiceGroup,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
+import { applySpellHpHealing } from "./wounds.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import {
   type Condition,
@@ -74,7 +75,6 @@ import {
 } from "./damage-helpers.ts";
 import {
   applyBattleHitPointDamage,
-  applyHpHealing,
   type SaveGatedConditionDamageRepeatSaveContext,
 } from "./damage-apply.ts";
 import {
@@ -2251,7 +2251,10 @@ export function applyLinkedSpellSelfHealing(
 ): BattleState {
   const caster = state.combatants.get(healing.casterId);
   if (caster === undefined) return state;
-  const healed = applyHpHealing(caster, Math.floor(healing.dealtDamage / 2));
+  const healed = applySpellHpHealing(
+    caster,
+    Math.floor(healing.dealtDamage / 2),
+  );
   return healed === caster
     ? state
     : {

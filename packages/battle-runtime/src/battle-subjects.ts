@@ -97,6 +97,7 @@ export const BATTLE_SUBJECT_ACTIONS = [
   "escapeSpellRestraint",
   "shakeAwakeFromStagedCondition",
   "shakeAwakeFromAreaControl",
+  "stanchWound",
 ] as const;
 export type BattleSubjectAction = (typeof BATTLE_SUBJECT_ACTIONS)[number];
 
@@ -1037,6 +1038,13 @@ export const BattleReadyActionSubjectSchema = Schema.Union([
     actorId: CombatantId,
     action: Schema.Literal("shakeAwakeFromAreaControl"),
   }),
+  Schema.Struct({
+    tag: Schema.Literal("action"),
+    actorId: CombatantId,
+    action: Schema.Literal("stanchWound"),
+    targetId: CombatantId,
+    effectRef: BattleEffectExecutionRef,
+  }),
   BattleInteractWithObjectSubjectSchema,
   BattlePickUpHeldWeaponSubjectSchema,
   BattlePickUpWeaponToCarrySubjectSchema,
@@ -1733,6 +1741,7 @@ function battleActionSubjectProcedureRefs(
       escapeSpellRestraint: noProcedureExecutionReferences,
       shakeAwakeFromStagedCondition: noProcedureExecutionReferences,
       shakeAwakeFromAreaControl: noProcedureExecutionReferences,
+      stanchWound: noProcedureExecutionReferences,
     }),
   );
 }
@@ -1951,6 +1960,16 @@ export type BattleSubjectBoundExecutionReference =
 const noBoundExecutionReferences =
   (): readonly BattleSubjectBoundExecutionReference[] => [];
 
+const targetActiveEffectReference = ({
+  targetId,
+  effectRef,
+}: {
+  readonly targetId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+}): readonly BattleSubjectBoundExecutionReference[] => [
+  { kind: "activeEffect", ownerId: targetId, effectRef },
+];
+
 function battleActionSubjectBoundExecutionReferences(
   subject: Extract<BattleSubject, { readonly tag: "action" }>,
 ): readonly BattleSubjectBoundExecutionReference[] {
@@ -1969,15 +1988,10 @@ function battleActionSubjectBoundExecutionReferences(
       grapple: noBoundExecutionReferences,
       shove: noBoundExecutionReferences,
       escapeGrapple: noBoundExecutionReferences,
-      escapeSpellRestraint: (value) => [
-        {
-          kind: "activeEffect" as const,
-          ownerId: value.targetId,
-          effectRef: value.effectRef,
-        },
-      ],
+      escapeSpellRestraint: targetActiveEffectReference,
       shakeAwakeFromStagedCondition: noBoundExecutionReferences,
       shakeAwakeFromAreaControl: noBoundExecutionReferences,
+      stanchWound: targetActiveEffectReference,
     }),
   );
 }
@@ -2513,8 +2527,9 @@ function battleSubjectKey(subject: BattleSubject): string {
               action.skill,
             ]),
           ),
-          Match.when(
+          Match.whenOr(
             { tag: "action", action: "escapeSpellRestraint" },
+            { tag: "action", action: "stanchWound" },
             (action) =>
               JSON.stringify([
                 action.tag,

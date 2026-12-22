@@ -100,7 +100,7 @@ type SavingThrowFailureHit = Omit<TimedConditionHit, "timedConditions"> & {
   readonly procedureRef: BattleStatBlockProcedureExecutionRef;
   readonly rider: StatBlockAttackSavingThrowRider;
   readonly failure:
-    | StatBlockAttackSavingThrowFailure
+    | Exclude<StatBlockAttackSavingThrowFailure, { readonly kind: "wound" }>
     | StatBlockAttackConditionForDuration;
 };
 

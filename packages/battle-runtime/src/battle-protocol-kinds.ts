@@ -340,6 +340,7 @@ function actionSubjectKind(
       "shakeAwakeFromAreaControl",
       () => "actionConditionIntervention" as const,
     ),
+    byAction("stanchWound", () => "actionConditionIntervention" as const),
     Match.exhaustive,
   );
 }

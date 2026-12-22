@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.WOUND_ON_HIT
 // RAW: .references/srd-5.2.1/monsters-A-Z.md, Ghoul, "Claw": "If the target is
 // a creature that isn't an Undead or elf, it is subjected to the following
 // effect. Constitution Saving Throw: DC 10. Failure: The target has the
@@ -9,7 +10,8 @@
 // Cockatrice, "Petrifying Bite": "Second Failure: The target has the Petrified
 // condition, instead of the Restrained condition, for 24 hours." Pit Fiend,
 // "Bite": "While Poisoned, the target can't regain Hit Points and takes 21
-// (6d6) Poison damage at the start of each of its turns".
+// (6d6) Poison damage at the start of each of its turns". Bearded Devil,
+// "Infernal Glaive": "Failure: The target receives an infernal wound."
 import {
   elapsedTimeTicksFromTimeSpanDuration,
   type ElapsedTimeTicks,
@@ -26,6 +28,7 @@ import type {
   StatBlockAttackSavingThrowEffect,
   StatBlockAttackSavingThrowFailure,
   StatBlockAttackSavingThrowRider,
+  StatBlockAttackWoundEffect,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -62,6 +65,7 @@ function failureIsSupported(
         condition === "restrained" && onSecondFailure.condition === "petrified",
       apply_condition_until_end_turn_save: ({ condition }) =>
         condition === "poisoned",
+      receive_wound: () => true,
     }),
   );
 }
@@ -131,6 +135,7 @@ function savingThrowFailure(
       }),
       apply_condition_until_repeated_save: conditionUntilRepeatedSave,
       apply_condition_until_end_turn_save: conditionUntilEndTurnSave,
+      receive_wound: woundLeftByHit,
     }),
   );
 }
@@ -149,6 +154,21 @@ function conditionUntilEndTurnSave({
       expr: turnStartDamage.amount.expr,
       damageType: turnStartDamage.damageType,
     },
+  };
+}
+
+function woundLeftByHit({
+  wound,
+  duration,
+  turnStartHitPointLoss,
+  stanch: { ability, skill, dc },
+}: StatBlockAttackWoundEffect): StatBlockAttackSavingThrowFailure {
+  return {
+    kind: "wound",
+    woundKind: wound,
+    durationTicks: authoredDurationTicks(duration),
+    turnStartHitPointLoss: turnStartHitPointLoss.expr,
+    stanchCheck: { ability, skill, dc: difficultyClass(dc) },
   };
 }
 

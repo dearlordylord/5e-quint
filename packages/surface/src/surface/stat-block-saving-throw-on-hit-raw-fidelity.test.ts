@@ -77,6 +77,31 @@ const LASTING_POISON_SAVE = {
   },
 };
 
+const WOUNDING_SAVE = {
+  kind: "target_saving_throw",
+  ability: "con",
+  dc: 12,
+  onFail: {
+    kind: "receive_wound",
+    wound: "infernal",
+    onePerCreature: true,
+    duration: { unit: "minute", amount: 1 },
+    turnStartHitPointLoss: {
+      kind: "dice_expression",
+      static: 5,
+      expr: { dice: 1, dieSize: 10 },
+    },
+    closesOnSpellHealing: true,
+    stanch: {
+      cost: "action",
+      actor: "target_or_creature_within_5_feet",
+      ability: "wis",
+      skill: "medicine",
+      dc: 12,
+    },
+  },
+};
+
 describe("a hit's saving throw RAW fidelity", () => {
   test.each([
     ["Ghast", "Claw", "slashing", PARALYZING_SAVE],
@@ -89,6 +114,7 @@ describe("a hit's saving throw RAW fidelity", () => {
     ["Homunculus", "Bite", "piercing", POISONING_SAVE],
     ["Cockatrice", "Petrifying Bite", "piercing", PETRIFYING_SAVE],
     ["Pit Fiend", "Bite", "piercing", LASTING_POISON_SAVE],
+    ["Bearded Devil", "Infernal Glaive", "slashing", WOUNDING_SAVE],
   ] as const)(
     "%s's %s calls for the saving throw its hit prints after the damage",
     (statBlock, attack, damageType, savingThrow) => {
@@ -174,6 +200,34 @@ describe("a hit's saving throw RAW fidelity", () => {
       "Poison damage at the end of each of its turns",
     ],
     [
+      "Bearded Devil",
+      "Infernal Glaive",
+      "a wound that another can join",
+      "is a creature and doesn't already have an infernal wound, it",
+      "is a creature, it",
+    ],
+    [
+      "Bearded Devil",
+      "Infernal Glaive",
+      "Hit Points lost at another time",
+      "Hit Points at the start of each of its turns. The wound",
+      "Hit Points at the end of each of its turns. The wound",
+    ],
+    [
+      "Bearded Devil",
+      "Infernal Glaive",
+      "a wound any healing closes",
+      "after a spell restores Hit Points to the target",
+      "after the target regains Hit Points",
+    ],
+    [
+      "Bearded Devil",
+      "Infernal Glaive",
+      "a wound another check stanches",
+      "succeeding on a DC 12 Wisdom (Medicine) check",
+      "succeeding on a DC 12 Dexterity (Sleight of Hand) check",
+    ],
+    [
       "Pit Fiend",
       "Bite",
       "an effect without an end",
@@ -192,21 +246,33 @@ describe("a hit's saving throw RAW fidelity", () => {
     },
   );
 
-  test("the Pit Fiend's Multiattack runs, because each of its attacks does", () => {
-    const raw = rawProcedureProjection(MONSTERS, "Pit Fiend", "Multiattack");
-
-    expect(raw).toMatchObject({
-      kind: "multiattack",
-      dispatches: [
+  test.each([
+    [
+      "Pit Fiend",
+      [
         { procedureName: "Bite", count: 1 },
         { procedureName: "Devilish Claw", count: 2 },
         { procedureName: "Fiery Mace", count: 1 },
       ],
-    });
-    expect(
-      authoredProcedureProjection(MONSTERS, "Pit Fiend", "Multiattack"),
-    ).toEqual(raw);
-  });
+    ],
+    [
+      "Bearded Devil",
+      [
+        { procedureName: "Beard", count: 1 },
+        { procedureName: "Infernal Glaive", count: 1 },
+      ],
+    ],
+  ])(
+    "the %s's Multiattack runs, because each of its attacks does",
+    (statBlock, dispatches) => {
+      const raw = rawProcedureProjection(MONSTERS, statBlock, "Multiattack");
+
+      expect(raw).toMatchObject({ kind: "multiattack", dispatches });
+      expect(
+        authoredProcedureProjection(MONSTERS, statBlock, "Multiattack"),
+      ).toEqual(raw);
+    },
+  );
 
   test("a Multiattack that lists something else than attacks stays text-only", () => {
     const source = MONSTERS.source.replaceAll(

@@ -126,6 +126,7 @@ import {
   hiddenSearchTargetChoices,
   hideSkillCheck,
   saveGatedAreaControlShakeAwakeTargetHole,
+  stanchWoundSkillCheck,
   searchTargetHole,
   hitPointBudgetConditionShakeAwakeTargetHole,
 } from "./hole-helpers.ts";
@@ -233,6 +234,7 @@ import type {
   StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
 import type { SelfTransformationModeKind } from "./domain-constants.ts";
+import { woundEffects } from "./wounds.ts";
 
 type EnvironmentEndedPersistentAreaTraitEffect = Extract<
   BattleActiveEffect,
@@ -875,6 +877,7 @@ function discoverBattleActsWithoutRouteEvents(
   }
   acts.push(...unarmedStrikeOptionActs(state, actorId));
   acts.push(...escapeGrappleActs(state, actorId));
+  acts.push(...stanchWoundActs(state, actorId));
   for (const { targetId, effect } of spellRestraintEffectEntries(state)) {
     if (
       effect.end.escape.kind === "abilityCheck" &&
@@ -2476,6 +2479,37 @@ export function subjectAllowedDuringStatBlockMultiattackDispatch(
         actor.origin.execution,
         subject.procedureRef,
       ),
+  );
+}
+
+/** The actor's actions to stanch its own wounds or another creature's. */
+function stanchWoundActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  if (
+    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
+    actorHasStatBlockMultiattackActionResource(state, actorId) ||
+    !hasTurnActionResource(state.currentTurnResources)
+  ) {
+    return [];
+  }
+  return [...state.combatants.values()].flatMap((target) =>
+    woundEffects(target).map((wound) => ({
+      subject: {
+        tag: "action" as const,
+        actorId,
+        action: "stanchWound" as const,
+        targetId: target.combatantId,
+        effectRef: wound.effectRef,
+      },
+      initialHoles: [
+        stanchWoundSkillCheck(state, wound, {
+          actorId,
+          targetId: target.combatantId,
+        }).hole,
+      ],
+    })),
   );
 }
 

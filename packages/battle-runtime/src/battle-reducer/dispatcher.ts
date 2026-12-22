@@ -182,6 +182,7 @@ import {
   resolveShoveWithWeaponChange,
   resolveStatBlockBonusActionOption,
 } from "./attack-resolution.ts";
+import { resolveStanchWound } from "./stanch-wound.ts";
 import { resolveHelpAbilityCheck } from "./help-ability-check.ts";
 import {
   statBlockBonusActionOptionBindings,
@@ -345,6 +346,55 @@ function resolveHelpAction(
     ),
     Match.when({ action: "helpAbilityCheck" }, (helpAbilityCheck) =>
       resolveHelpAbilityCheck({ ...input, subject: helpAbilityCheck }),
+    ),
+    Match.exhaustive,
+  );
+}
+
+/** The actions that can end an effect on the actor or on another creature. */
+const ACTIVE_EFFECT_ENDING_ACTIONS = [
+  "escapeSpellRestraint",
+  "shakeAwakeFromStagedCondition",
+  "shakeAwakeFromAreaControl",
+  "stanchWound",
+] as const;
+
+type ActiveEffectEndingActionSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "action";
+    readonly action: (typeof ACTIVE_EFFECT_ENDING_ACTIONS)[number];
+  }
+>;
+
+function isActiveEffectEndingActionSubject(
+  subject: BattleSubject,
+): subject is ActiveEffectEndingActionSubject {
+  return (
+    subject.tag === "action" &&
+    ACTIVE_EFFECT_ENDING_ACTIONS.some((action) => action === subject.action)
+  );
+}
+
+function resolveActiveEffectEndingAction(
+  input: AdmittedBattleResolutionInput,
+  subject: ActiveEffectEndingActionSubject,
+): BattleResolutionResult {
+  return Match.value(subject).pipe(
+    Match.when({ action: "escapeSpellRestraint" }, (escape) =>
+      resolveEscapeSpellRestraint({ ...input, subject: escape }),
+    ),
+    Match.when({ action: "shakeAwakeFromStagedCondition" }, (shake) =>
+      resolveShakeAwakeFromHitPointBudgetCondition({
+        ...input,
+        subject: shake,
+      }),
+    ),
+    Match.when({ action: "shakeAwakeFromAreaControl" }, (shake) =>
+      resolveShakeAwakeFromSaveGatedAreaControl({ ...input, subject: shake }),
+    ),
+    Match.when({ action: "stanchWound" }, (stanch) =>
+      resolveStanchWound({ ...input, subject: stanch }),
     ),
     Match.exhaustive,
   );
@@ -1316,17 +1366,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
       if (subject.action === "escapeGrapple") {
         return resolveEscapeGrapple({ ...input, subject });
       }
-      if (subject.action === "escapeSpellRestraint") {
-        return resolveEscapeSpellRestraint({ ...input, subject });
-      }
-      if (subject.action === "shakeAwakeFromStagedCondition") {
-        return resolveShakeAwakeFromHitPointBudgetCondition({
-          ...input,
-          subject,
-        });
-      }
-      if (subject.action === "shakeAwakeFromAreaControl") {
-        return resolveShakeAwakeFromSaveGatedAreaControl({ ...input, subject });
+      if (isActiveEffectEndingActionSubject(subject)) {
+        return resolveActiveEffectEndingAction(input, subject);
       }
     }
     if (subject.tag === "companionAttack") {

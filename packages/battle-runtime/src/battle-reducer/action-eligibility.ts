@@ -413,6 +413,7 @@ function actionSubjectEligibilityFacts(
       "shakeAwakeFromAreaControl",
       () => ({ tag: "actorEligibilityOnly" }) as const,
     ),
+    Match.when("stanchWound", () => ({ tag: "actorEligibilityOnly" }) as const),
     Match.exhaustive,
   );
   if (!isLegendaryAttackSubject(state, subject)) {

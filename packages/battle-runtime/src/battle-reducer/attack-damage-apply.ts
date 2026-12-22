@@ -89,6 +89,7 @@ import {
 import {
   ATTACK_DAMAGE_DISPOSITION_HOLE_ID,
   ATTACK_DAMAGE_DISPOSITION_HOLE_INSTANCE,
+  type HpDamageProjection,
 } from "./battle-runtime-protocol.ts";
 import {
   hasStatBlockMultiattackContinuationResource,
@@ -283,23 +284,41 @@ export function attackDamageDispositionHole(input: {
     : null;
 }
 
-export function zeroHitPointReplacementDispositionHole(input: {
+type ZeroHitPointReplacementDispositionInput = {
   readonly state: BattleState;
   readonly damageSourceId: CombatantId;
   readonly target: BattleCreatureState;
-  readonly damageAmount: number;
   readonly holeKey?: {
     readonly holeId: BattleHoleId;
     readonly holeInstanceKey: HoleInstanceKey;
     readonly label: string;
   };
+};
+
+export function zeroHitPointReplacementDispositionHole({
+  damageAmount,
+  ...input
+}: ZeroHitPointReplacementDispositionInput & {
+  readonly damageAmount: number;
 }): BattleAttackDamageDispositionHole | null {
+  return zeroHitPointReplacementDispositionHoleForProjection({
+    ...input,
+    projection: hpDamageProjection(input.target, damageAmount),
+  });
+}
+
+/** The same choice for any loss of Hit Points, damage or not. */
+export function zeroHitPointReplacementDispositionHoleForProjection(
+  input: ZeroHitPointReplacementDispositionInput & {
+    readonly projection: HpDamageProjection;
+  },
+): BattleAttackDamageDispositionHole | null {
   const choices: BattleAttackDamageDisposition[] = [
     { kind: "ordinaryDamage" },
-    ...zeroHitPointReplacementChoices(
+    ...zeroHitPointReplacementChoicesForProjection(
       input.state,
       input.target,
-      input.damageAmount,
+      input.projection,
     ),
   ];
   return choices.length > 1
@@ -437,7 +456,18 @@ export function zeroHitPointReplacementChoices(
   target: BattleCreatureState,
   damageAmount: number,
 ): readonly BattleAttackDamageDisposition[] {
-  const projection = hpDamageProjection(target, damageAmount);
+  return zeroHitPointReplacementChoicesForProjection(
+    state,
+    target,
+    hpDamageProjection(target, damageAmount),
+  );
+}
+
+function zeroHitPointReplacementChoicesForProjection(
+  state: BattleState,
+  target: BattleCreatureState,
+  projection: HpDamageProjection,
+): readonly BattleAttackDamageDisposition[] {
   if (
     projectPositiveHpDamageOutcome({ state, target, projection }).kind !==
       "ordinaryDropToZero" ||
