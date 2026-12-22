@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "75879a7039966bc7a1d8be74e54959db746599bc",
+    "registryCommit": "a63f9afcee123b7469ad1d538778f8e7614ba598",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,7 +12,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "a8b19f37a1fd626cba0351aafaf8eac54d80050d0535669fe46a62960205cff0"
+        "sha256": "fa958b572e67a9c3f4c1a3d128b0f4dbbda5e44ee8973ed6949cb68a781e57a7"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -521,6 +521,7 @@
     "packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
+    "packages/battle-runtime/src/battle-reducer/later-spell-damage.ts",
     "packages/battle-runtime/src/battle-reducer/linked-defense-damage-share.ts",
     "packages/battle-runtime/src/battle-reducer/magic-suppression-action-interdiction.ts",
     "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts",
@@ -541,6 +542,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-cast-interrupt-frame.ts",
     "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
     "packages/battle-runtime/src/battle-reducer/spell-created-held-object.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-curse.ts",
     "packages/battle-runtime/src/battle-reducer/spell-effect-cleanup-procedures.ts",
     "packages/battle-runtime/src/battle-reducer/spell-end-target-state.ts",
@@ -661,6 +663,7 @@
     "packages/battle-runtime/src/battle-runtime-mage-armor-and-armor-of-shadows.test.ts",
     "packages/battle-runtime/src/battle-runtime-reaction-graze.test.ts",
     "packages/battle-runtime/src/battle-runtime-transaction-unwind.test.ts",
+    "packages/battle-runtime/src/bestow-curse-damage.test.ts",
     "packages/battle-runtime/src/blur-attack-roll-defense-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/cloudkill-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/cloudkill-strong-wind-dispersal.test.ts",
@@ -1029,8 +1032,8 @@
   ],
   "pathCounts": {
     "obligationCount": 64,
-    "sourceOrPure": 270,
-    "parityOrFixture": 117,
+    "sourceOrPure": 272,
+    "parityOrFixture": 118,
     "qntFixtureSpec": 50,
     "deferredLaterIssue": 2
   },
