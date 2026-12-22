@@ -12,7 +12,10 @@ import { describe, expect, test } from "vitest";
 
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { combatantHasDamageResistance } from "./battle-reducer/damage-helpers.ts";
-import { conditionApplicationPreventedByConditionImmunity } from "./battle-reducer/spell-condition-effects-helpers.ts";
+import {
+  conditionApplicationPreventedByConditionImmunity,
+  conditionApplicationPreventedByFeatureImmunity,
+} from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
   fighterId,
   goblinId,
@@ -104,13 +107,12 @@ describe("battle runtime: a Petrified creature's defenses", () => {
     expect(combatantHasCondition(after, "unconscious")).toBe(false);
   });
 
-  test("Immunity to Poisoned, and to no other condition", () => {
+  test.each([
+    conditionApplicationPreventedByConditionImmunity,
+    conditionApplicationPreventedByFeatureImmunity,
+  ])("Immunity to Poisoned, and to no other condition", (prevents) => {
     const prevented = (state: BattleState, condition: Condition) =>
-      conditionApplicationPreventedByConditionImmunity(
-        state,
-        target(state),
-        condition,
-      );
+      prevents(state, target(state), condition);
 
     expect(prevented(stone(), "poisoned")).toBe(true);
     expect(prevented(stone(), "restrained")).toBe(false);

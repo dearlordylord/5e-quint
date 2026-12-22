@@ -1,5 +1,9 @@
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { NonNegativeInteger, movementFeet } from "@dnd/shared/types";
+import {
+  DieRollResult,
+  NonNegativeInteger,
+  movementFeet,
+} from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -173,6 +177,34 @@ describe("battle fill equality focused boundary", () => {
         ...withFacts,
         relationshipFacts: [fact("second", true), fact("first", true)],
       }),
+    ).toBe(false);
+  });
+});
+
+describe("saving throw outcome equality", () => {
+  const failedRoll = (
+    failedByFiveOrMore: boolean,
+  ): Extract<BattleFill, { readonly kind: "savingThrowOutcome" }> => ({
+    kind: "savingThrowOutcome",
+    holeId: holeId("equality-saving-throw"),
+    value: {
+      outcomes: [
+        {
+          targetId,
+          succeeded: false,
+          d20TestRoll: { tag: "single", naturalD20: DieRollResult(3) },
+          failedByFiveOrMore,
+        },
+      ],
+    },
+  });
+
+  test("tells a failure by 5 or more from a lesser one", () => {
+    expect(
+      battleContinuationFillEquals(failedRoll(true), failedRoll(true)),
+    ).toBe(true);
+    expect(
+      battleContinuationFillEquals(failedRoll(true), failedRoll(false)),
     ).toBe(false);
   });
 });

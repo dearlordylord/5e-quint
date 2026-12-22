@@ -16,7 +16,8 @@
   `savingThrowRider.onFailure` is now a union with a `kind`; and a condition
   effect's `end` can be `followUpSave` or `dependentConditionEndsOnDamage`.
 - A Petrified creature has Resistance to all damage and Immunity to the Poisoned
-  condition.
+  condition. Cunning Strike's Poison no longer affects a target immune to
+  Poisoned.
 - The saving throw a hit calls for now has Advantage from a feature that helps
   against the condition it avoids, such as Dwarven Resilience against Poisoned.
 - Stat Block attacks whose hit calls for a saving throw run ("If the target is a

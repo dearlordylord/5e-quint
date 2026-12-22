@@ -124,6 +124,18 @@ const repeatedSave = (state: BattleState, succeeded: boolean) => {
 const has = (state: BattleState, ...conditions: readonly Condition[]) =>
   conditions.map((condition) => combatantHasCondition(state, condition));
 
+const conditionEffect = (state: BattleState) =>
+  state.combatants
+    .get(fighterId)
+    ?.activeEffects.find((effect) => effect.kind === "condition");
+
+const ticksLeft = (state: BattleState) => {
+  const expiresAt = conditionEffect(state)?.expiresAt;
+  return expiresAt?.kind === "duration"
+    ? Number(expiresAt.durationTicks)
+    : null;
+};
+
 const withImmunityTo = (
   state: BattleState,
   attackName: Bite,
@@ -415,7 +427,7 @@ describe("battle runtime: a hit's saving throw that the target repeats", () => {
     ).toEqual([false, true]);
   });
 
-  test("one bitten on its own turn repeats the save on its next turn", () => {
+  test("one bitten on its own turn repeats the save on its next turn, and then has the full 24 hours", () => {
     const state = afterTurnOf(cockatrice(), goblinId);
     const hit = requireResolved(
       rolledOpportunityAttack({
@@ -426,33 +438,23 @@ describe("battle runtime: a hit's saving throw that the target repeats", () => {
       }),
     ).state;
     const nextTurn = afterTurnOf(hit, fighterId);
+    const turnedToStone = afterRepeatedSave(
+      afterTurnOf(nextTurn, goblinId),
+      false,
+    );
 
     expect(has(nextTurn, "restrained")).toEqual([true]);
-    expect(
-      has(
-        afterRepeatedSave(afterTurnOf(nextTurn, goblinId), false),
-        "petrified",
-      ),
-    ).toEqual([true]);
+    expect(has(turnedToStone, "petrified")).toEqual([true]);
+    // One round of the 14,400 has passed: the round this turn's end finished.
+    expect(ticksLeft(turnedToStone)).toBe(14_399);
   });
 
   test("Petrified lasts 24 hours, with no other save", () => {
-    const effect = petrified()
-      .combatants.get(fighterId)
-      ?.activeEffects.find(({ kind }) => kind === "condition");
-
-    expect(effect).toMatchObject({
+    expect(conditionEffect(petrified())).toMatchObject({
       conditions: ["petrified"],
       end: { kind: "expiry" },
-      expiresAt: { kind: "duration" },
     });
-    expect(
-      effect !== undefined &&
-        "expiresAt" in effect &&
-        effect.expiresAt.kind === "duration"
-        ? Number(effect.expiresAt.durationTicks)
-        : null,
-    ).toBeGreaterThanOrEqual(14_399);
+    expect(ticksLeft(petrified())).toBe(14_399);
     expect(has(afterRounds(petrified(), 3), "petrified")).toEqual([true]);
     expect(
       snapshotRoundTrip(petrified()).combatants.find(
@@ -471,7 +473,7 @@ describe("battle runtime: a hit's saving throw that the target repeats", () => {
     expect(has(afterTurnOf(freed, fighterId), "petrified")).toEqual([false]);
   });
 
-  test("a second Cockatrice's bite starts at its own first failure", () => {
+  test("another bite starts at its own first failure", () => {
     const again = afterBite(petrified(), "Petrifying Bite", FAILED);
 
     expect(has(again, "restrained", "petrified")).toEqual([true, true]);

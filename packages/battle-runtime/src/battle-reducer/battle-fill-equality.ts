@@ -643,6 +643,7 @@ function savingThrowOutcomesEqual(
     a.succeeded === b.succeeded &&
     d20TestRollsEqual(a.d20TestRoll, b.d20TestRoll) &&
     a.withoutRoll === b.withoutRoll &&
+    a.failedByFiveOrMore === b.failedByFiveOrMore &&
     rerollDecisionListsEqual(
       a.d20TestRerolls,
       b.d20TestRerolls,

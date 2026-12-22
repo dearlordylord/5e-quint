@@ -1,3 +1,4 @@
+import { TIME_SPAN_UNITS } from "@dnd/shared/elapsed-time";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { Match, Result, Schema } from "effect";
 
@@ -447,9 +448,8 @@ type TurnConditionExpiration = Schema.Schema.Type<
   typeof TurnConditionExpirationSchema
 >;
 
-const CONDITION_DURATION_UNITS = ["round", "minute", "hour", "day"] as const;
 const ConditionDurationProjectionSchema = Schema.Struct({
-  unit: Schema.Literals(CONDITION_DURATION_UNITS),
+  unit: Schema.Literals(TIME_SPAN_UNITS),
   amount: PositiveIntegerSchema,
 });
 
@@ -4103,7 +4103,7 @@ const conditionDuration = (
   amount = "",
   unit = "",
 ): Schema.Schema.Type<typeof ConditionDurationProjectionSchema> => ({
-  unit: parsedLiteral(issueContext, CONDITION_DURATION_UNITS, unit, field),
+  unit: parsedLiteral(issueContext, TIME_SPAN_UNITS, unit, field),
   amount: positiveIntegerEvidence(issueContext, amount, field),
 });
 

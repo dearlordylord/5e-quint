@@ -1,3 +1,4 @@
+import { TIME_SPAN_UNITS } from "@dnd/shared/elapsed-time";
 import { AttackHitTriggerSchema } from "./schema-attack-outcome.ts";
 import {
   multiattackDispatchProcedureOrdinals,
@@ -5927,7 +5928,7 @@ const statBlockConditionDurationFields = <Amount extends Schema.Top>(
   amount: Amount,
 ) => ({
   duration: Schema.Struct({
-    unit: Schema.Literals(["round", "minute", "hour", "day"]),
+    unit: Schema.Literals(TIME_SPAN_UNITS),
     amount,
   }),
 });

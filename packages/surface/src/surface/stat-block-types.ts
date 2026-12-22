@@ -1,3 +1,4 @@
+import type { TimeSpanUnit } from "@dnd/shared/elapsed-time";
 import type { Brand } from "effect";
 
 import type {
@@ -134,7 +135,7 @@ type StatBlockTurnConditionEffect = {
 };
 
 type StatBlockConditionDuration = {
-  readonly unit: "round" | "minute" | "hour" | "day";
+  readonly unit: TimeSpanUnit;
   readonly amount: PositiveInteger;
 };
 

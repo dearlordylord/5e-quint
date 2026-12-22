@@ -287,9 +287,9 @@ export function combatantActiveConditionImmunities(
 }
 
 /**
- * Whether a feature's Immunity keeps the condition from the creature: an
- * active Ongoing Feature augment, or an Emanation aura the creature benefits
- * from. Immunity means the condition "doesn't affect you in any way", so it is
+ * Whether a feature's or a condition's Immunity keeps the condition from the
+ * creature: an active Ongoing Feature augment, an Emanation aura the creature
+ * benefits from, or Petrified, which gives Immunity to Poisoned. Immunity means the condition "doesn't affect you in any way", so it is
  * never stored; one the creature already had is suppressed by the condition
  * ledger instead.
  */
@@ -299,6 +299,8 @@ export function conditionApplicationPreventedByFeatureImmunity(
   condition: Condition,
 ): boolean {
   return (
+    (condition === "poisoned" &&
+      hasCondition(combatantConditions(state, target), "petrified")) ||
     conditionApplicationPreventedByOngoingFeatureImmunity(
       state,
       target,
@@ -341,8 +343,6 @@ export function conditionApplicationPreventedByConditionImmunity(
   condition: Condition,
 ): boolean {
   return (
-    (condition === "poisoned" &&
-      hasCondition(combatantConditions(state, target), "petrified")) ||
     conditionApplicationPreventedByFeatureImmunity(state, target, condition) ||
     combatantActiveConditionImmunities(target).includes(condition) ||
     (target.origin.kind === "statBlock" &&
