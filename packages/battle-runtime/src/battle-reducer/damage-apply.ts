@@ -55,7 +55,6 @@ import { optionalProperty } from "../optional-property.ts";
 import {
   applyCondition,
   hasCondition,
-  isIncapacitated,
   removeCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -282,6 +281,18 @@ export function breakBattleConcentration(
       broken.spellEndTargetStatePromotionIds,
     );
   return battleStateWithReconciledCurrentActorTurnConstraint(promotedState);
+}
+
+export function breakConcentrationIfCombatantIsIncapacitated(
+  state: BattleState,
+  combatantId: CombatantId,
+): BattleState {
+  const combatant = state.combatants.get(combatantId);
+  return combatant !== undefined &&
+    combatant.concentration !== null &&
+    hasCondition(combatantConditions(state, combatant), "incapacitated")
+    ? breakBattleConcentration(state, combatantId)
+    : state;
 }
 
 export function breakBattleConcentrationAfterDamage(input: {
@@ -1300,24 +1311,25 @@ export function finishAttackDamageApplication(
   );
 }
 
-/** Concentration ends when the hit leaves the target Incapacitated. */
+/**
+ * The hit's damage and its conditions are one step, so a Reaction to the
+ * damage dealt finds the target with them (ASSUMPTIONS A112). Concentration
+ * ends when they leave the target Incapacitated.
+ */
 function battleAfterHitTimedConditions(
   input: AttackDamageApplication,
   afterDamage: BattleState,
 ): BattleState {
   if (input.timedConditions === undefined) return afterDamage;
-  const state = battleWithStatBlockAttackTimedConditions({
-    state: afterDamage,
-    attackerId: input.attackerId,
-    targetId: input.targetId,
-    timedConditions: input.timedConditions,
-  });
-  const target = state.combatants.get(input.targetId);
-  return target !== undefined &&
-    target.concentration !== null &&
-    isIncapacitated(combatantConditions(state, target))
-    ? breakBattleConcentration(state, input.targetId)
-    : state;
+  return breakConcentrationIfCombatantIsIncapacitated(
+    battleWithStatBlockAttackTimedConditions({
+      state: afterDamage,
+      attackerId: input.attackerId,
+      targetId: input.targetId,
+      timedConditions: input.timedConditions,
+    }),
+    input.targetId,
+  );
 }
 
 export function recordAttackDamageUnitsUsed(
@@ -1935,6 +1947,7 @@ export function applyStartTurnDeathSavingThrow(
   const deathSavingThrow = resolveDeathSavingThrow(
     combatant.zeroHpLifecycle.deathSaves,
     roll,
+    hitPointRegainPrevented(combatant) ? "prevented" : "possible",
   );
   const recoveredHitPoint = deathSavingThrowRegainedHitPoint(
     deathSavingThrow.outcome,

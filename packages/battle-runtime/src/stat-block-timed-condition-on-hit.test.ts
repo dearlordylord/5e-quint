@@ -6,7 +6,7 @@
 // "Gouge": "until the end of its next turn."
 import { describe, expect, test } from "vitest";
 
-import type { Condition } from "@dnd/shared/types";
+import { movementFeet, type Condition } from "@dnd/shared/types";
 
 import { isConditionActiveEffect } from "./active-effect/condition-ledger.ts";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
@@ -15,6 +15,7 @@ import {
   hitPointRegainPrevented,
 } from "./battle-reducer/damage-apply.ts";
 import {
+  applyIsolatedHpDamageForTest,
   battleFrontierInterruptDecisionForState,
   battleId,
   characterSeed,
@@ -22,21 +23,27 @@ import {
   cuttingWordsDamageOnlyUnit,
   cuttingWordsResource,
   damageRollFillWithGroups,
+  deathSavingThrowFill,
   endTurn,
   fighterId,
   goblinId,
   interruptDecisionFill,
   reactionModifierChoice,
+  requireCharacterSpellProcedureRefForTest,
   requireHole,
   requireResolved,
   resolveBattleInterrupt,
   resolveBattleSubject,
   rolledDiceGroup,
   startBattleRight,
+  startBattleSessionRight,
+  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
   discoverBattleActCandidates,
+  spellSlotInvocationRef,
   type BattleState,
+  type BattleSubject,
   type CombatantId,
 } from "./index.ts";
 import {
@@ -52,6 +59,7 @@ import {
   rolledAttack,
   snapshotRoundTrip,
 } from "./stat-block-attack-rider.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 /** Their Bonus Action and Legendary Actions keep these out of battles. */
 const ONLY_THEIR_ACTIONS: readonly string[] = ["assassin", "lich"];
@@ -288,6 +296,45 @@ describe("battle runtime: what a hit's timed condition does", () => {
     expect(healedHp(later)).toBe(5);
   });
 
+  test("a 20 on a Death Saving Throw only succeeds while the poison lasts", () => {
+    const dying = withFighter(
+      hitBy("bone_devil", "Infernal Sting"),
+      (combatant) =>
+        applyIsolatedHpDamageForTest(combatant, Number(combatant.hp), {
+          deathFailuresAtZeroHp: 1,
+        }),
+    );
+    const subject = {
+      tag: "runtimeCommand",
+      actorId: goblinId,
+      command: "endTurn",
+    } as const satisfies BattleSubject;
+    const after = requireResolved(
+      resolveBattleSubject({
+        state: dying,
+        subject,
+        fills: [
+          deathSavingThrowFill(
+            requireHole(
+              resolveBattleSubject({ state: dying, subject, fills: [] }),
+              "deathSavingThrow",
+            ),
+            20,
+          ),
+        ],
+      }),
+    ).state;
+
+    expect(fighter(after).hp).toBe(0);
+    expect(combatantHasCondition(after, "unconscious")).toBe(true);
+    expect(fighter(after).zeroHpLifecycle).toMatchObject({
+      deathSaves: {
+        tag: "dying",
+        deathSaves: { successes: 1, failures: 0 },
+      },
+    });
+  });
+
   test("a poison that doesn't say so lets the target regain Hit Points", () => {
     expect(healedHp(hitBy("wyvern", "Sting"))).toBe(5);
   });
@@ -359,7 +406,7 @@ describe("battle runtime: what a hit's timed condition does", () => {
     expect(hpLost(start, clawed)).toBe(14);
   });
 
-  test("the target can still take a Reaction to the damage that Incapacitates it", () => {
+  test("the target can still take a Reaction to the damage roll of the hit that Incapacitates it", () => {
     const cuttingWords = cuttingWordsDamageOnlyUnit();
     const state = startBattleRight({
       battleId: battleId("timed-condition-cutting-words"),
@@ -433,4 +480,56 @@ describe("battle runtime: what a hit's timed condition does", () => {
     expect(hpLost(state, after)).toBe(8);
     expect(combatantHasCondition(after, "paralyzed")).toBe(true);
   });
+
+  test.each([
+    ["wyvern", "Sting", "poisoned", true],
+    ["cloud_giant", "Thundercloud", "incapacitated", false],
+  ] as const)(
+    "a Reaction to the damage a %s's %s dealt finds the target %s",
+    (attacker, attackName, condition, offered) => {
+      const start = startBattleSessionRight({
+        battleId: battleId("timed-condition-hellish-rebuke"),
+        combatants: [
+          monster(attacker, goblinId, 20),
+          characterSeed({
+            initiative: 10,
+            currentHp: 60,
+            maxHp: 60,
+            attack: null,
+            spellcasting: wizardSpellcasting({
+              cantrips: [],
+              preparedSpells: [spellRecord("hellish_rebuke")],
+              spellSlots: [{ spellLevel: 2, count: 1 }],
+            }),
+          }),
+        ],
+      });
+      const { result } = rolledAttack({
+        state: start.state,
+        attackName,
+        notation: "static",
+        facts: [
+          {
+            kind: "damageSourceWithinReactionRange",
+            reactorId: fighterId,
+            damageSourceId: goblinId,
+            sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
+              start,
+              fighterId,
+              spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
+            ),
+            rangeFeet: movementFeet(60),
+            reactorCanSeeSource: true,
+          },
+        ],
+      });
+
+      expect(result.tag).toBe(offered ? "needsHoles" : "resolved");
+      if (result.tag === "invalid") throw new Error("Expected the hit.");
+      expect(combatantHasCondition(result.state, condition)).toBe(true);
+      expect(
+        battleFrontierInterruptDecisionForState(result.state) !== null,
+      ).toBe(offered);
+    },
+  );
 });

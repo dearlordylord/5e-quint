@@ -14,9 +14,10 @@
   Giant, Lich, Storm Giant and Wyvern run. The Giant Centipede, Giant Vulture,
   Hill Giant and Wyvern now run in full; the Assassin and the Lich still can't
   start a battle (a Bonus Action and lair-dependent Legendary Actions). The
-  target gets the condition once the damage is dealt, unless it is immune or a
+  target gets the condition with the damage, unless it is immune or a
   spell like Protection from Evil and Good prevents it, and can't regain Hit
-  Points while a devil's poison that says so lasts (ASSUMPTIONS A112). Breaking:
+  Points while a devil's poison that says so lasts (ASSUMPTIONS A112). A 20 on a
+  Death Saving Throw then counts as a success, for Chill Touch too. Breaking:
   an authored attack's `apply_condition` can carry `expiresAt`, now also
   `source_next_turn_start`, and `preventsHitPointRegain`, and a battle's attack
   option can carry `timedConditionRiders`.

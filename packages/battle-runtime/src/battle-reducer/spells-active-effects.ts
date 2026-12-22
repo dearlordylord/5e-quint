@@ -83,7 +83,10 @@ import type {
   SpellCreatedHeldObjectSpellProcedureExecution,
   RepeatSpatialMeleeSpellAttackProxySpellProcedureExecution,
 } from "../character-execution.ts";
-import { breakBattleConcentration } from "./damage-apply.ts";
+import {
+  breakBattleConcentration,
+  breakConcentrationIfCombatantIsIncapacitated,
+} from "./damage-apply.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   conditionApplicationPreventedByCreatureTypeProtection,
@@ -1876,18 +1879,6 @@ function conditionEndTurnSaveHeightenedRollMode(
   return targetId === heightenedSpellTargetId
     ? { kind: "heightenedSpellTargetDisadvantage" }
     : null;
-}
-
-function breakConcentrationIfCombatantIsIncapacitated(
-  state: BattleState,
-  combatantId: CombatantId,
-): BattleState {
-  const combatant = state.combatants.get(combatantId);
-  return combatant !== undefined &&
-    combatant.concentration !== null &&
-    hasCondition(combatantConditions(state, combatant), "incapacitated")
-    ? breakBattleConcentration(state, combatantId)
-    : state;
 }
 
 function clearSourceConcentrationIfRepeatSaveConditionSpellHasNoEffects(

@@ -486,8 +486,7 @@ function familyIdForOccurrence(occurrence, missingMemberships) {
 }
 
 // Nothing shipped is malformed, and every authored attack's hit effects run.
-// The attacks #425 still covers are textOnly rows until their effects are
-// authored; an attack authored ahead of its runtime lands in this family again.
+// An attack authored ahead of its runtime lands in this family again.
 const familyIdsThatMayBeEmpty = new Set([
   "stat-block.malformed",
   "stat-block.attack-additional-effect",

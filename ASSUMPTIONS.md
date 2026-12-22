@@ -511,13 +511,16 @@ orders these decisions against rerolls or another added die.
 
 **Assumption:** Bonuses count toward the Death Saving Throw's success total,
 but a natural 1 or 20 decides first. A later reroll replaces only the die and
-retains bonuses.
+retains bonuses. A natural 20 of a creature that can't regain Hit Points (the
+Bone Devil's Infernal Sting, Chill Touch) counts as one success instead.
 
 **Rules basis / gap:** [Death Saving Throws](.references/srd-5.2.1/playing-the-game.md#death-saving-throws)
 says “If the roll is 10 or higher, you succeed” and separately names “on the d20”
 for 1 and 20. [Indomitable](.references/srd-5.2.1/classes.md#level-9-indomitable)
 grants “a bonus equal to your Fighter level.” The base rule does not say how a
 bonus enters this otherwise bare roll, or whether a subsequent source keeps it.
+A 20 is also “10 or higher”, so it still succeeds when its Hit Point can't be
+regained.
 
 [Natural-face precedence and bonus-preserving operations](packages/shared-algebras/src/death-saves-algebra.ts) ·
 [Production Death Save/reroll witnesses](packages/battle-runtime/src/failed-saving-throw-reroll.test.ts) ·
@@ -1471,21 +1474,25 @@ one creature. The Unarmed Strike's Grapple already refuses a Grappled target her
 ## A112: How a Stat Block attack's condition until a turn works
 
 **Assumption:** An attack that gives a condition "until the start of the devil's
-next turn" (the Bone Devil's Infernal Sting) gives it once the hit's damage is
-dealt, so the target can still take a Reaction to that damage before it is
-Paralyzed or Incapacitated. "The end of its next turn" is never the turn the hit
-lands in. When the same creature hits again with the same attack, the new
-condition replaces the earlier one. "Until this poison ends" and "While
+next turn" (the Bone Devil's Infernal Sting) gives it with the hit's damage, as
+one step. The target can still take a Reaction to the damage roll (Cutting
+Words) before it is Paralyzed or Incapacitated, but a Reaction to the damage
+dealt (Hellish Rebuke) comes after the whole step (A90), so a target the hit
+leaves Incapacitated can't take one. "The end of its next turn" is never the
+turn the hit lands in. When the same creature hits again with the same attack,
+the new condition replaces the earlier one. "Until this poison ends" and "While
 Poisoned, the target can't regain Hit Points" both last as long as that attack's
 own Poisoned condition: when it ends early, or the target becomes immune to it,
 the target can regain Hit Points again. Poisoned from another source doesn't
 prevent that.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` gives the damage
-and the condition in one sentence, and doesn't say which Poisoned condition a
-"While Poisoned" clause means. `.references/srd-5.2.1/rules-glossary.md`,
-"Condition," says a condition doesn't stack with itself, but not what a second
-hit does to how long it lasts.
+and the condition in one sentence. `.references/srd-5.2.1/playing-the-game.md`
+says a Reaction "takes place immediately after its trigger", but not whether
+damage triggers one before the rest of the same hit. The entries don't say which
+Poisoned condition a "While Poisoned" clause means.
+`.references/srd-5.2.1/rules-glossary.md`, "Condition," says a condition doesn't
+stack with itself, but not what a second hit does to how long it lasts.
 
 [Giving and ending](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
 [After the damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·

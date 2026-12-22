@@ -143,6 +143,7 @@ const deathSavesDriverSchema = {
   doRollNat1: {},
   doRollSuccess: {},
   doRollNat20: {},
+  doRollNat20WithoutRegain: {},
   doDamageFailure: {},
   doCriticalDamageFailure: {},
   step: {},
@@ -298,10 +299,14 @@ function createDeathSavesDriver() {
       outcome = { tag: "noHitPointRecovery" };
     }
 
-    function resolve(rawD20Roll: number): void {
+    function resolve(
+      rawD20Roll: number,
+      hitPointRegain: "possible" | "prevented" = "possible",
+    ): void {
       const result = resolveDeathSavingThrow(
         state,
         unmodifiedDeathSavingThrowRoll(d20Roll(rawD20Roll)),
+        hitPointRegain,
       );
       state = result.state;
       outcome = result.outcome;
@@ -313,6 +318,8 @@ function createDeathSavesDriver() {
       doRollNat1: () => Effect.sync(() => resolve(1)),
       doRollSuccess: () => Effect.sync(() => resolve(10)),
       doRollNat20: () => Effect.sync(() => resolve(20)),
+      doRollNat20WithoutRegain: () =>
+        Effect.sync(() => resolve(20, "prevented")),
       doDamageFailure: () =>
         Effect.sync(() => {
           state = addDeathFailures(state, deathSaveCount(1));
