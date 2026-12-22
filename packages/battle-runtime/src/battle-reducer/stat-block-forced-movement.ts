@@ -120,6 +120,7 @@ function forcedMovementIssue(
 /**
  * A push out of a grapple's reach ends it; a pull brings the target closer. A
  * push straight away adds to the distance the table stated for the attack.
+ * An attack with no stated distance is refused before it hits.
  */
 function stateAfterForcedMovement(
   hit: StatBlockAttackHit,
