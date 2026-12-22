@@ -24,6 +24,7 @@ import {
   CALL_LIGHTNING_TARGET_FAILS,
   callLightningBoltAct,
   callLightningCasterTurnAfter,
+  callLightningCloudFill,
   callLightningSaveFill,
   type CallLightningSaveOutcome,
 } from "./call-lightning.test-support.ts";
@@ -145,11 +146,10 @@ function castBolt(
     extraTargetMaxHp: BYSTANDER_HP,
   });
   const act = spellAct({ session, spellId: "call_lightning", slotLevel: 3 });
-  const areaFill: BattleFill = {
-    kind: "spellAreaChoice",
-    holeId: requireHole(act.initialHoles, "spellAreaChoice").holeId,
-    value: { kind: "unanchoredPointOriginCylinderArea", areaId: STORM_AREA_ID },
-  };
+  const areaFill = callLightningCloudFill(
+    requireHole(act.initialHoles, "spellAreaChoice"),
+    STORM_AREA_ID,
+  );
   const saveHole = requireResultHole(
     resolveBattleSubject({
       state: session.state,

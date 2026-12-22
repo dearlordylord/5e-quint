@@ -15,6 +15,7 @@ import {
   CALL_LIGHTNING_TARGET_FAILS,
   callLightningBoltAct,
   callLightningCasterTurnAfter,
+  callLightningCloudFill,
   callLightningSaveFill,
 } from "./call-lightning.test-support.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -75,11 +76,7 @@ function castToDamageRoll(slotLevel: 3 | 4 = 3) {
   const resolve = (fills: readonly BattleFill[]): BattleResolutionResult =>
     resolveBattleSubject({ state: session.state, subject: act.subject, fills });
   const areaHole = requireHole(act.initialHoles, "spellAreaChoice");
-  const areaFill: BattleFill = {
-    kind: "spellAreaChoice",
-    holeId: areaHole.holeId,
-    value: { kind: "unanchoredPointOriginCylinderArea", areaId: STORM_AREA_ID },
-  };
+  const areaFill = callLightningCloudFill(areaHole, STORM_AREA_ID);
   const saveHole = requireResultHole(resolve([areaFill]), "savingThrowOutcome");
   const save = callLightningSaveFill(saveHole, CALL_LIGHTNING_TARGET_FAILS);
   const damageHole = requireResultHole(resolve([areaFill, save]), "rolledDice");
@@ -103,6 +100,10 @@ describe("Call Lightning", () => {
     });
     expect(cast.saveHole).toMatchObject({
       ability: "dex",
+      areaInput: {
+        kind: "visiblePointSphereArea",
+        originAnchorId: spellCasterId,
+      },
       grantedAreaSaveDamageAction: {
         sourceCombatantId: spellCasterId,
         area: {
@@ -198,14 +199,10 @@ describe("Call Lightning", () => {
       state: session.state,
       subject: act.subject,
       fills: [
-        {
-          kind: "spellAreaChoice",
-          holeId: requireHole(act.initialHoles, "spellAreaChoice").holeId,
-          value: {
-            kind: "unanchoredPointOriginCylinderArea",
-            areaId: STORM_AREA_ID,
-          },
-        },
+        callLightningCloudFill(
+          requireHole(act.initialHoles, "spellAreaChoice"),
+          STORM_AREA_ID,
+        ),
         {
           kind: "targetSpatialFacts",
           holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,

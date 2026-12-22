@@ -3094,8 +3094,11 @@ export type BattleSpellAreaIdentityChoice =
       readonly originAnchor: BattleSpellAreaOriginAnchor;
     }
   | {
+      // A Cylinder at a point its caster must see (Call Lightning's storm
+      // cloud), with the table's facts about the caster's view of the point.
       readonly kind: "unanchoredPointOriginCylinderArea";
       readonly areaId: BattleAreaId;
+      readonly casterSightFacts: ObserverSightSpatialFacts;
     }
   | {
       readonly kind: "unanchoredPointOriginSphereArea";
@@ -7912,6 +7915,12 @@ type BattleCombatantOriginAreaChoiceKind =
       readonly areaId: BattleAreaId;
     }
   | {
+      // A Sphere around a point the acting caster must see (Call Lightning's
+      // bolt), with the table's facts about the caster's view of the point.
+      readonly kind: "visiblePointSphereArea";
+      readonly casterSightFacts: ObserverSightSpatialFacts;
+    }
+  | {
       readonly kind: "selfOriginCubePushArea";
       readonly creaturePushes: readonly BattleImmediateAreaCreaturePushOutcome[];
       readonly unsecuredObjectPushes: readonly BattleImmediateAreaUnsecuredObjectPushOutcome[];
@@ -8110,7 +8119,8 @@ export type BattleGrantedAreaSaveDamageActionArea =
     };
 export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
   readonly areaInput: {
-    readonly kind: "areaMembership";
+    /** A bolt's point must be one its caster sees; a Cone picks no point. */
+    readonly kind: "areaMembership" | "visiblePointSphereArea";
     readonly originAnchorId: CombatantId;
   };
   readonly holeInstanceKey: HoleInstanceKey;
@@ -9715,7 +9725,10 @@ export type BattleFill =
       readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleSavingThrowRelationshipFact>;
     };
 
-import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
+import type {
+  BattleObserverSenses,
+  ObserverSightSpatialFacts,
+} from "./battle-reducer/observer-sight.ts";
 export type { BattleObserverSenses };
 
 export type BattleResolutionCandidateInput = {

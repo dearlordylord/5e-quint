@@ -2,8 +2,8 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.CALL_LIGHTNING_STRIKES
 // UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-call-lightning-strikes
 // RAW trace: SRD 5.2.1 spells.md#Call Lightning: the caster places a 60-foot-
-// radius, 10-foot-tall Cylinder storm cloud at a point within 120 feet, then
-// chooses a point under it; each creature within 5 feet of the point makes a
+// radius, 10-foot-tall Cylinder storm cloud at a point it can see within 120
+// feet, then chooses a point it can see under the cloud; each creature within 5 feet of the point makes a
 // Dexterity saving throw, taking 3d10 Lightning damage on a failure or half
 // as much on a success. Until the spell ends, the caster can take a Magic
 // action to call lightning that way again. Using a higher-level slot adds
@@ -41,10 +41,24 @@ module battleRuntimeCallLightning {
   pure def callLightningCast(slotLevel: int): CallLightningStorm =
     { slotLevel: slotLevel, concentrating: true, modifierUsed: false }
 
+  // The cast needs the caster to see the cloud's point and its first bolt's
+  // point. Whether it sees a point is the shared sight decision
+  // (observer-sight.qnt, A106).
+  pure def callLightningCastAccepted(cloudPointSeen: bool, boltPointSeen: bool): bool =
+    cloudPointSeen and boltPointSeen
+
   // A later bolt needs the storm (the caster's Concentration) and the
   // caster's Magic action.
   pure def callLightningBoltAvailable(storm: CallLightningStorm, actionAvailable: bool): bool =
     storm.concentrating and actionAvailable
+
+  // A later bolt falls "in that way again": on a point the caster sees.
+  pure def callLightningLaterBoltAccepted(
+    storm: CallLightningStorm,
+    actionAvailable: bool,
+    boltPointSeen: bool,
+  ): bool =
+    callLightningBoltAvailable(storm, actionAvailable) and boltPointSeen
 
   // A bolt's damage: the modifier joins the roll when chosen and the casting
   // hasn't spent it, before a successful save halves the total.

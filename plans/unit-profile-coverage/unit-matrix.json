@@ -5354,7 +5354,7 @@
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeatable-area-save-damage.ts",
         "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts"
       ],
-      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-3 Action Concentration Spell Slot casting at a point within 120 feet whose 60-foot-radius, 10-foot-tall Cylinder hosts a Dexterity save-for-half 3d10 Lightning strike in a 5-foot Sphere at casting and again on each of the caster's Magic actions, 1d10 more per slot level above 3. The table supplies the Cylinder's area identity, each bolt's point under it and the creatures within 5 feet of the point; battle doesn't measure either area. The outdoor-storm substitution and its extra 1d10 are not run.",
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-3 Action Concentration Spell Slot casting at a point within 120 feet whose 60-foot-radius, 10-foot-tall Cylinder hosts a Dexterity save-for-half 3d10 Lightning strike in a 5-foot Sphere at casting and again on each of the caster's Magic actions, 1d10 more per slot level above 3. The table supplies the Cylinder's area identity, each bolt's point under it, the creatures within 5 feet of the point, and the facts about each point as the caster views it; battle doesn't measure either area, and refuses a point the caster doesn't see by its own conditions and senses (A106). The outdoor-storm substitution and its extra 1d10 are not run.",
       "taskRefs": [
         "GH1002-CALL-LIGHTNING-QNT",
         "GH1002-CALL-LIGHTNING"
@@ -12568,7 +12568,7 @@
             "obligationId": "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
             "runtime": "battle",
             "status": "covered",
-            "title": "Battle Call Lightning places its storm Cylinder, calls a Dexterity save-for-half Lightning bolt at casting and again with each later Magic action while Concentration lasts, without another Spell Slot"
+            "title": "Battle Call Lightning places its storm Cylinder, calls a Dexterity save-for-half Lightning bolt at casting and again with each later Magic action while Concentration lasts, without another Spell Slot, only at points its caster sees"
           }
         ],
         "profileId": "spell.invocation-call-lightning-strikes",
@@ -63706,7 +63706,7 @@
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
           "owner": "battle-runtime repeatable area save-damage owner plus table/spatial owners",
-          "reason": "The runtime owns cast admission, the storm's granted strike, later Magic action bolts without a Spell Slot, save-for-half damage, slot scaling and Concentration cleanup. The Cylinder's placement, each bolt's point under it and who is within 5 feet of that point remain table-reported facts."
+          "reason": "The runtime owns cast admission, the storm's granted strike, later Magic action bolts without a Spell Slot, save-for-half damage, slot scaling and Concentration cleanup. It refuses a point the caster doesn't see, by the shared sight decision. The Cylinder's placement, each bolt's point under it, who is within 5 feet of that point, and the distance, cover, sight line and light at each point remain table-reported facts."
         },
         "deferredMechanics": [
           {
@@ -63740,6 +63740,7 @@
         "supportedMechanics": [
           "Action prepared spell cast with a level-3-or-higher Spell Slot at a point within 120 feet",
           "caller/table-owned 60-foot-radius, 10-foot-tall storm Cylinder area identity at cast time",
+          "the caster must see the Cylinder's point and each bolt's point, from its own conditions and senses and the table's facts about the point (A106)",
           "caster-owned Concentration for up to 10 minutes",
           "first bolt at casting: Dexterity save-for-half Lightning damage to the table-reported creatures within 5 feet of a point under the Cylinder, using the caster's Spell Save DC",
           "caster-attached granted strike effect retaining the casting's slot-scaled dice, Spell Save DC and Cylinder area identity",
@@ -63771,7 +63772,7 @@
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeatable-area-save-damage.ts",
             "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts"
           ],
-          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-3 Action Concentration Spell Slot casting at a point within 120 feet whose 60-foot-radius, 10-foot-tall Cylinder hosts a Dexterity save-for-half 3d10 Lightning strike in a 5-foot Sphere at casting and again on each of the caster's Magic actions, 1d10 more per slot level above 3. The table supplies the Cylinder's area identity, each bolt's point under it and the creatures within 5 feet of the point; battle doesn't measure either area. The outdoor-storm substitution and its extra 1d10 are not run.",
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-3 Action Concentration Spell Slot casting at a point within 120 feet whose 60-foot-radius, 10-foot-tall Cylinder hosts a Dexterity save-for-half 3d10 Lightning strike in a 5-foot Sphere at casting and again on each of the caster's Magic actions, 1d10 more per slot level above 3. The table supplies the Cylinder's area identity, each bolt's point under it, the creatures within 5 feet of the point, and the facts about each point as the caster views it; battle doesn't measure either area, and refuses a point the caster doesn't see by its own conditions and senses (A106). The outdoor-storm substitution and its extra 1d10 are not run.",
           "taskRefs": [
             "GH1002-CALL-LIGHTNING-QNT",
             "GH1002-CALL-LIGHTNING"

@@ -52,6 +52,7 @@ import type {
 import { BattleEffectOccurrenceTemplateSchemaFields } from "../../active-effect/template-codec.ts";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "../battle-runtime-protocol.ts";
+import { casterSeesPoint } from "../caster-sight.ts";
 import { breakBattleConcentration } from "../damage-apply.ts";
 import { REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS } from "../domain-constants.ts";
 import { resolveGrantedAreaSaveDamageStrike } from "../granted-area-save-damage.ts";
@@ -558,6 +559,20 @@ function resolveRepeatableAreaSaveDamage(
       "The storm area must be an unanchored point-origin Cylinder area.",
     );
   }
+  if (
+    !casterSeesPoint({
+      state,
+      casterId: input.actorId,
+      battleObserverSenses: input.input.battleObserverSenses,
+      sightFacts: areaChoice.casterSightFacts,
+    })
+  ) {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "The caster must see the point the storm area appears at.",
+    );
+  }
   const spellCastReactionWindow = maybeOpenSpellCastReactionWindow(
     input,
     [],
@@ -601,6 +616,7 @@ function resolveRepeatableAreaSaveDamage(
     holdState: state,
     subject: input.input.subject,
     actorId: input.actorId,
+    battleObserverSenses: input.input.battleObserverSenses,
     // The cast took the area, Reaction facts and somatic failure fills; the
     // rest are the strike's.
     fills: input.input.fills.filter(

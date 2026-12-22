@@ -160,6 +160,7 @@ import {
   BattleInterruptAttackExecutionSelectionSchema,
   BattleInterruptSubjectSchema,
   battleInterruptAttackExecutionSelectionWithFields,
+  ObserverSightSpatialFactsSchema,
   ReadyTriggerDescription,
   ReadiedAttackWeaponChangeSchema,
   SpellInvocationRefSchema,
@@ -728,6 +729,13 @@ export const BattleSpellStagedConditionAreaMembershipChoiceSchema =
 export const BattleSpellAreaChoiceSchema = Schema.Union([
   BattleSpellAreaMembershipChoiceSchema,
   BattleSpellStagedConditionAreaMembershipChoiceSchema,
+  Schema.Struct({
+    ...BattleSpellAreaChoiceBaseSchema,
+    kind: Schema.Literal("visiblePointSphereArea"),
+    casterSightFacts: ObserverSightSpatialFactsSchema,
+    areaId: Schema.optionalKey(Schema.Never),
+    stagedConditionAutomaticSuccessFacts: Schema.optionalKey(Schema.Never),
+  }),
   Schema.Struct({
     ...BattleSpellAreaChoiceBaseSchema,
     kind: Schema.Literal("saveGatedTargetProjectionArea"),
@@ -4202,7 +4210,7 @@ const BattleHolePayloadMembers = [
       ...BattleHoleBaseFieldsSchema,
       kind: Schema.Literal("savingThrowOutcome"),
       areaInput: Schema.Struct({
-        kind: Schema.Literal("areaMembership"),
+        kind: Schema.Literals(["areaMembership", "visiblePointSphereArea"]),
         originAnchorId: CombatantId,
       }),
       grantedAreaSaveDamageAction: Schema.Struct({
@@ -5541,6 +5549,9 @@ type BattleFillEncoded =
         | {
             readonly kind: "unanchoredPointOriginCylinderArea";
             readonly areaId: string;
+            readonly casterSightFacts: Schema.Codec.Encoded<
+              typeof ObserverSightSpatialFactsSchema
+            >;
           }
         | {
             readonly kind: "unanchoredPointOriginSphereArea";
@@ -6940,6 +6951,7 @@ export const BattleFillSchema: Schema.Codec<
         Schema.Struct({
           kind: Schema.Literal("unanchoredPointOriginCylinderArea"),
           areaId: BattleAreaId,
+          casterSightFacts: ObserverSightSpatialFactsSchema,
         }),
         Schema.Struct({
           kind: Schema.Literal("unanchoredPointOriginSphereArea"),

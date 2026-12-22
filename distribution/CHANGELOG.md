@@ -6,7 +6,13 @@
   storm Cylinder (`unanchoredPointOriginCylinderArea`) and resolves the first
   bolt; while the caster concentrates, each Magic action calls another bolt
   through the `grantedAreaSaveDamageAction` command, with no Spell Slot. The
-  table reports who is within 5 feet of each bolt's point. Every bolt is a
+  table reports who is within 5 feet of each bolt's point. The caster must see
+  the cloud's point and each bolt's point: `unanchoredPointOriginCylinderArea`
+  requires `casterSightFacts` (distance, cover, sight line and light at the
+  point), and a bolt's saving throw area is the new `visiblePointSphereArea`,
+  which requires them too. The battle reads the caster's conditions and senses
+  against them, so a Blinded caster without Blindsight can't cast it or call a
+  bolt (ASSUMPTIONS A106). Every bolt is a
   damage roll of the casting, so Elemental Affinity's modifier joins one of
   them. The `grantedAreaSaveDamageAction` effect gains an optional
   `hostAreaId`; its saving throw hole's `lengthFeet` becomes `area`, either

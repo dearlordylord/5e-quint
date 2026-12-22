@@ -26,6 +26,18 @@ module battleRuntimeCallLightningTests {
     }
   }
 
+  run test_call_lightning_caster_must_see_the_points_it_picks = {
+    val storm = callLightningCastBolt(3, 12, 3, false).storm
+    all {
+      assert(callLightningCastAccepted(true, true)),
+      assert(not(callLightningCastAccepted(false, true))),
+      assert(not(callLightningCastAccepted(true, false))),
+      assert(callLightningLaterBoltAccepted(storm, true, true)),
+      assert(not(callLightningLaterBoltAccepted(storm, true, false))),
+      assert(not(callLightningLaterBoltAccepted(storm, false, true))),
+    }
+  }
+
   run test_call_lightning_modifier_joins_one_bolt_of_the_casting = {
     val cast = callLightningCastBolt(3, 12, 3, true)
     val later = callLightningLaterBolt(cast.storm, 12, 3, true)

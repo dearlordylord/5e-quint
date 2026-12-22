@@ -1316,7 +1316,11 @@ With no spatial facts
 the decision rests on conditions and effects alone, as before; where only a
 special sense could decide, the answer is that the facts are missing, never a
 sighting; where no facts could make a sighting (Tremorsense alone), the
-answer is that the observer doesn't see. The observer's senses are its Stat
+answer is that the observer doesn't see. Whether a caster sees a point it
+picks (Call Lightning's storm cloud and each of its bolts) is the same
+decision, with a target that is never Invisible or hidden; there the table
+always gives the facts, since a point has no state of its own to fall back
+on, and a point the caster doesn't see is refused. The observer's senses are its Stat
 Block's or Wild Shape form's, plus its class features' and species traits';
 in Wild Shape its species traits' senses are set aside. A species lineage's
 senses (an Elf's chosen lineage) don't reach the decision, since a battle
@@ -1328,7 +1332,8 @@ See Invisibility and Blindsight already did.
 "Blindsight", "Truesight", "Darkvision", "Tremorsense" ("isn't a form of
 sight" is the glossary's point: it pinpoints, it doesn't see), "Blinded",
 "Invisible" and "Heavily Obscured". `spells.md`, "Conjure Woodland Beings":
-"a creature you can see". The runtime owns no positions, so range, cover and
+"a creature you can see"; "Call Lightning": "a point within range that you
+can see" and "a point you can see under the cloud". The runtime owns no positions, so range, cover and
 light come from the table; the rules don't say how a table measures them.
 Hide grants the Invisible condition, and Truesight can see Invisible creatures;
 the condition has no exception for the source that granted it. Visibility
@@ -1336,6 +1341,7 @@ does not replace the independent range, path, cover or area-membership checks.
 
 [Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
 [Conjure Woodland Beings](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Points a caster picks](packages/battle-runtime/src/battle-reducer/caster-sight.ts) ·
 [Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
 
 ## A107: Castings of one damage-area spell that hold a creature at once act as one

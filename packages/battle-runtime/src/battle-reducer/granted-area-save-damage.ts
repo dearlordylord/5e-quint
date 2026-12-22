@@ -27,6 +27,8 @@ import {
   fillsMatchingHoleIds,
   resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
+import { casterSeesPoint } from "./caster-sight.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   applyAvailableSpellDamageReduction,
@@ -49,6 +51,7 @@ import {
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import type {
   BattleCreatureState,
+  BattleGrantedAreaSaveDamageActionArea,
   BattleGrantedAreaSaveDamageActionDamageRollHole,
   BattleFill,
   BattleHoleId,
@@ -124,6 +127,7 @@ export function resolveGrantedAreaSaveDamageActionCommand(
     holdState: input.state,
     subject: input.subject,
     actorId: input.subject.actorId,
+    battleObserverSenses: input.battleObserverSenses,
     fills: input.fills,
     effect,
     // The resolver proves Magic-action availability before processing fills,
@@ -149,6 +153,8 @@ export type GrantedAreaSaveDamageStrike = {
   readonly holdState: BattleState;
   readonly subject: BattleSubject;
   readonly actorId: CombatantId;
+  /** The senses the runtime session knows, for a point the actor must see. */
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
   readonly fills: readonly BattleFill[];
   readonly effect: GrantedAreaSaveDamageActionEffect;
   /** The state once the strike's action is taken. */
@@ -178,16 +184,10 @@ export function resolveGrantedAreaSaveDamageStrike(
     /* v8 ignore stop -- @preserve */
     return needsHolesResult(input.holdState, input.subject, [saveHole]);
   }
-  const saveValidation = validateGrantedAreaSaveDamageActionSavingThrowFill(
-    input.state,
-    input.actorId,
-    saveFill,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (saveValidation !== null) {
-    return invalidResult(input.holdState, "invalidFill", saveValidation);
+  const saveIssue = strikeSavingThrowFillIssue(input, saveFill);
+  if (saveIssue !== null) {
+    return invalidResult(input.holdState, "invalidFill", saveIssue);
   }
-  /* v8 ignore stop -- @preserve */
   const outcomes = savingThrowOutcomesThatStand(saveFill.value).outcomes;
   const savingThrowTargetIds = outcomes.map((outcome) => outcome.targetId);
   const relationshipFacts = parseSavingThrowRelationshipFacts(
@@ -798,10 +798,46 @@ function activeGrantedAreaSaveDamageActionEffect(
     : undefined;
 }
 
+function strikeSavingThrowFillIssue(
+  input: GrantedAreaSaveDamageStrike,
+  fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
+): string | null {
+  return (
+    validateGrantedAreaSaveDamageActionSavingThrowFill(
+      input.state,
+      input.actorId,
+      input.effect.area,
+      fill,
+    ) ?? unseenStrikePointIssue(input, fill)
+  );
+}
+
+/** A strike at a chosen point needs its caster to see it; a Cone has no point. */
+function unseenStrikePointIssue(
+  input: GrantedAreaSaveDamageStrike,
+  fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
+): string | null {
+  if (
+    !("area" in fill.value) ||
+    fill.value.area.kind !== "visiblePointSphereArea"
+  ) {
+    return null;
+  }
+  return casterSeesPoint({
+    state: input.state,
+    casterId: input.actorId,
+    battleObserverSenses: input.battleObserverSenses,
+    sightFacts: fill.value.area.casterSightFacts,
+  })
+    ? null
+    : "The caster must see the point its strike falls on.";
+}
+
 /* v8 ignore start -- @preserve -- Malformed saving-throw validator: Granted area Save damage discovery supplies the actor-owned area, unique affected targets, and matching outcomes; admitted damage execution remains measured. */
 function validateGrantedAreaSaveDamageActionSavingThrowFill(
   state: BattleState,
   actorId: CombatantId,
+  effectArea: BattleGrantedAreaSaveDamageActionArea,
   fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
 ): string | null {
   if (!("area" in fill.value)) {
@@ -811,7 +847,11 @@ function validateGrantedAreaSaveDamageActionSavingThrowFill(
   if (!combatantAnchoredAreaOriginIs(area, actorId)) {
     return "Granted area Save damage area must originate from the acting creature.";
   }
-  const areaValidation = validateGrantedAreaSaveDamageActionArea(state, area);
+  const areaValidation = validateGrantedAreaSaveDamageActionArea(
+    state,
+    effectArea,
+    area,
+  );
   if (areaValidation !== null) {
     return areaValidation;
   }
@@ -832,9 +872,25 @@ function validateGrantedAreaSaveDamageActionSavingThrowFill(
 }
 /* v8 ignore stop -- @preserve */
 
+/** A Cone takes plain area facts; a point also takes the caster's view of it. */
+function strikeAreaKindIssue(
+  effectArea: BattleGrantedAreaSaveDamageActionArea,
+  area: BattleSpellAreaChoice,
+): string | null {
+  if (effectArea.kind === "pointSphereUnderHostArea") {
+    return area.kind === "visiblePointSphereArea"
+      ? null
+      : "Granted area Save damage at a point requires visiblePointSphereArea facts, with the caster's sight of the point.";
+  }
+  return "kind" in area
+    ? "Granted area Save damage uses plain area facts."
+    : null;
+}
+
 /* v8 ignore start -- @preserve -- Malformed area-witness validator: the Granted area Save damage area hole fixes its geometry, origin, battle membership, and unique affected targets before resolution. */
 function validateGrantedAreaSaveDamageActionArea(
   state: BattleState,
+  effectArea: BattleGrantedAreaSaveDamageActionArea,
   area: Extract<
     BattleSpellAreaChoice,
     { readonly originAnchorId: CombatantId }
@@ -843,8 +899,9 @@ function validateGrantedAreaSaveDamageActionArea(
   if (!state.combatants.has(area.originAnchorId)) {
     return "Granted area Save damage area origin must be a combatant in this battle.";
   }
-  if ("kind" in area || "sleepNonSleeperFacts" in area) {
-    return "Granted area Save damage uses plain area facts.";
+  const kindIssue = strikeAreaKindIssue(effectArea, area);
+  if (kindIssue !== null) {
+    return kindIssue;
   }
   const affectedTargets = new Set(area.affectedTargetIds);
   if (affectedTargets.size !== area.affectedTargetIds.length) {

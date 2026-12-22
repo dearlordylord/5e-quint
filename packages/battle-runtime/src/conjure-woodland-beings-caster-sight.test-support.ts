@@ -66,7 +66,7 @@ export function senseFeature(sense: Sense, rangeFeet: number): UnitRecord {
 }
 
 /** An Orc-like species trait granting the sense, for the species route. */
-function senseTrait(sense: Sense, rangeFeet: number): UnitRecord {
+export function senseTrait(sense: Sense, rangeFeet: number): UnitRecord {
   return {
     kind: "species_trait",
     id: unitId(`synthetic_species_${sense}`),

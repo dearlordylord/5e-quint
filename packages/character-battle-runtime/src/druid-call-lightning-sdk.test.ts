@@ -11,6 +11,7 @@ import {
   type BattleFill,
   type BattleRuntimeSession,
   type BattleState,
+  type ObserverSightSpatialFacts,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
@@ -22,6 +23,7 @@ import {
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import { settleCharacterSheetFromBattle } from "./index.ts";
@@ -45,6 +47,14 @@ const skeletonId = combatantId("skeleton:call-lightning");
 const STORM_AREA_ID = battleAreaId("call-lightning-sdk-storm");
 // 3d10 rolled as 1s: 3, so the Skeleton survives both bolts.
 const BOLT_ROLL = [[1, 1, 1]] as const;
+
+/** Where the cloud and each bolt land: in the open and in Bright Light. */
+const POINT_IN_PLAIN_VIEW: ObserverSightSpatialFacts = {
+  distanceFeet: movementFeet(30),
+  cover: "none",
+  hasSightLine: true,
+  illumination: "brightLight",
+};
 
 /** A Druid 5 who prepares Call Lightning first. */
 function druidSheet() {
@@ -103,13 +113,18 @@ function boltFills(
     saveHoleSource === null
       ? requireHoleFromList(initialHoles, "savingThrowOutcome")
       : requireHole(saveHoleSource, "savingThrowOutcome");
-  // The bolt's Sphere: the table reports who is in it, measured from the
-  // caster as the Cylinder's range is.
+  // The bolt's Sphere: the table reports who is in it and the caster's view
+  // of its point.
   const save: BattleFill = {
     kind: "savingThrowOutcome",
     holeId: saveHole.holeId,
     value: {
-      area: { originAnchorId: druidId, affectedTargetIds: [skeletonId] },
+      area: {
+        kind: "visiblePointSphereArea",
+        originAnchorId: druidId,
+        affectedTargetIds: [skeletonId],
+        casterSightFacts: POINT_IN_PLAIN_VIEW,
+      },
       outcomes: [{ targetId: skeletonId, succeeded: false, withoutRoll: true }],
     },
   };
@@ -134,7 +149,11 @@ function castCallLightning(session: BattleRuntimeSession): BattleState {
   const areaFill: BattleFill = {
     kind: "spellAreaChoice",
     holeId: requireHoleFromList(act.initialHoles, "spellAreaChoice").holeId,
-    value: { kind: "unanchoredPointOriginCylinderArea", areaId: STORM_AREA_ID },
+    value: {
+      kind: "unanchoredPointOriginCylinderArea",
+      areaId: STORM_AREA_ID,
+      casterSightFacts: POINT_IN_PLAIN_VIEW,
+    },
   };
   const { damageHole, resolve } = boltFills(
     session,

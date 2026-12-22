@@ -4608,7 +4608,7 @@
         "packages/battle-runtime/battle-runtime-granted-area-save-damage.qnt",
         "packages/battle-runtime/battle-runtime-call-lightning.qnt"
       ],
-      "reason": "The cast places the table's storm Cylinder, attaches the granted area save-damage effect (with the Cylinder's area id, the slot's dice and the caster's Spell Save DC) to its caster under Concentration, and resolves the first bolt as that effect's strike. Each later Magic action resolves another bolt from the same effect without a Spell Slot. The table reports the bolt's Sphere members; each bolt's damage roll is a damage roll of the casting for a spell damage roll modifier (A95).",
+      "reason": "The cast places the table's storm Cylinder, attaches the granted area save-damage effect (with the Cylinder's area id, the slot's dice and the caster's Spell Save DC) to its caster under Concentration, and resolves the first bolt as that effect's strike. Each later Magic action resolves another bolt from the same effect without a Spell Slot. The table reports the bolt's Sphere members and gives its facts about the cloud's point and each bolt's point as the caster views them; the battle refuses a point the caster doesn't see, by its own conditions and senses (A106). Each bolt's damage roll is a damage roll of the casting for a spell damage roll modifier (A95).",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeatable-area-save-damage.ts",
@@ -4622,7 +4622,7 @@
         ".references/srd-5.2.1/rules-glossary.md#Concentration",
         ".references/srd-5.2.1/rules-glossary.md#Magic [Action]"
       ],
-      "title": "Battle Call Lightning places its storm Cylinder, calls a Dexterity save-for-half Lightning bolt at casting and again with each later Magic action while Concentration lasts, without another Spell Slot"
+      "title": "Battle Call Lightning places its storm Cylinder, calls a Dexterity save-for-half Lightning bolt at casting and again with each later Magic action while Concentration lasts, without another Spell Slot, only at points its caster sees"
     },
     {
       "id": "BATTLE.COMPOSITION.REDUCER_SPINE_CONTRACT",
@@ -13220,13 +13220,13 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "Models Call Lightning's slot-scaled bolt dice, the storm its casting leaves, later bolts only while Concentration lasts and the caster has a Magic action, no Spell Slot for later bolts, and one spell damage roll modifier per casting added before a save halves it.",
+      "evidence": "Models Call Lightning's slot-scaled bolt dice, the storm its casting leaves, a caster who sees the cloud's point and each bolt's point, later bolts only while Concentration lasts and the caster has a Magic action, no Spell Slot for later bolts, and one spell damage roll modifier per casting added before a save halves it.",
       "obligationIds": ["BATTLE.SPELL.CALL_LIGHTNING_STRIKES"],
       "ownerPath": "packages/battle-runtime/battle-runtime-call-lightning.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Run-block examples for Call Lightning's bolt dice, Spell Slot spend, later-bolt availability and one modifier per casting.",
+      "evidence": "Run-block examples for Call Lightning's bolt dice, Spell Slot spend, seen and unseen points, later-bolt availability and one modifier per casting.",
       "obligationIds": [],
       "ownerPath": "packages/battle-runtime/battle-runtime-call-lightning-tests.qnt",
       "role": "proof-only"

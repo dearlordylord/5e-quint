@@ -1287,7 +1287,7 @@ const savingThrowCases: readonly CodecCase[] = [
     "grantedAreaSaveDamageActionHostAreaSave",
     hole("grantedAreaSaveDamageActionHostAreaSave", {
       kind: "savingThrowOutcome",
-      areaInput: { kind: "areaMembership", originAnchorId: wizardId },
+      areaInput: { kind: "visiblePointSphereArea", originAnchorId: wizardId },
       grantedAreaSaveDamageAction: {
         sourceCombatantId: wizardId,
         sourceProcedureRef: fixture.sourceProcedureRef,
