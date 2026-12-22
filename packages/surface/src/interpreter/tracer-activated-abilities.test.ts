@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { unitId } from "@dnd/shared/game-facts";
 import { traceNodeId } from "./tracer-model.ts";
 import type { TraceEdge, TraceNode } from "./tracer-model.ts";
 import {
@@ -68,7 +69,7 @@ describe("Surface activated-ability tracing", () => {
               },
             },
           },
-          { kind: "effect_of_spell", spellId: "bless" },
+          { kind: "effect_of_spell", spellId: unitId("bless") },
           { kind: "apply_condition", condition: "invisible" },
         ],
       },
