@@ -56,6 +56,7 @@ import {
   computeTotalLevel,
   characterEquipmentItemSourceFromId,
   eldritchInvocationId,
+  type CharacterBuildEquipmentLoadoutIssue,
   type CharacterBuildProjection,
   type CharacterBuildMagicInitiateSpellAccessIssue,
   type CharacterBuildProjectionCause,
@@ -888,15 +889,38 @@ function characterBattleArmorLoadoutRef(
     : { ...armor, strengthRequirement };
 }
 
+/**
+ * Why Battle can't use the loadout as it stands. Only a weapon takes a magic
+ * variant, so one on worn armor or a Shield is refused, not dropped.
+ */
+function characterBattleLoadoutIssue(
+  equipment: CharacterBuildProjection["equipment"],
+): CharacterBuildEquipmentLoadoutIssue | undefined {
+  const heldItemIssue = characterBuildHeldItemLoadoutIssue(equipment);
+  if (heldItemIssue !== undefined) return heldItemIssue;
+  const { armor, shield } = equipment.loadout;
+  for (const itemId of [armor, shield]) {
+    if (itemId === undefined) continue;
+    const { magicVariantId } = characterEquipmentItemSourceFromId(itemId);
+    if (magicVariantId !== undefined)
+      return {
+        tag: "equipmentMagicVariantOnNonWeapon",
+        itemId,
+        magicVariantId,
+      };
+  }
+  return undefined;
+}
+
 export function characterBattleLoadoutFromBuild(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterBattleLoadoutRef, BattleCreatureInitLeafIssue> {
   const { build } = input;
-  const heldItemIssue = characterBuildHeldItemLoadoutIssue(build.equipment);
-  if (heldItemIssue !== undefined) {
+  const loadoutIssue = characterBattleLoadoutIssue(build.equipment);
+  if (loadoutIssue !== undefined) {
     return battleCreatureInitIssue(
-      characterBuildEquipmentLoadoutIssueMessage(heldItemIssue),
+      characterBuildEquipmentLoadoutIssueMessage(loadoutIssue),
     );
   }
   const { loadout } = build.equipment;

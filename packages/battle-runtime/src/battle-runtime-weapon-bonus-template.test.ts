@@ -1,20 +1,26 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WEAPON_BONUS_TEMPLATE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.weapon-bonus-template
+import assert from "node:assert/strict";
+
 import { unitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import type { BattleRuntimeSession } from "./index.ts";
 import type { CharacterWeaponMagic } from "./character-weapon-execution-schema.ts";
 import { battleObjectId } from "./identity.ts";
 import {
   magicWeaponUnitId,
   spellCasterId,
   spellTargetId,
+  trueStrikeUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   attackRollFill,
   attackTargetFill,
   damageRollFillWithGroups,
+  requireCombatant,
   requireHole,
   requireResultHole,
   weaponAttackSubject,
@@ -23,13 +29,18 @@ import {
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   bonusSpellAct,
+  spellAct,
   weaponAttackDamageEnhancementTargetItemFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   abilityModifier,
   attackBonus,
+  classLevel,
+  decodeUnitRecordSync,
+  proficiencyBonus,
   resolveBattleSubject,
+  trueStrikeInput,
 } from "./unit-profile-admission.test-support.ts";
 
 function plusWeapon(
@@ -148,4 +159,121 @@ describe("Weapon, +1, +2, or +3 in Battle", () => {
         "weapon attack enhancement target item already carries its own magic.",
     });
   });
+
+  test("True Strike adds the +2 weapon's bonus to its attack and damage rolls", () => {
+    expect(
+      trueStrikeWithLongsword(trueStrikeBattle(magicLongswordAttack(2))),
+    ).toEqual({ attackBonus: attackBonus(8), targetHp: 20 - (4 + 5 + 3 + 2) });
+  });
+
+  test("True Strike adds Magic Weapon's bonus to its attack and damage rolls", () => {
+    const session = trueStrikeBattle(
+      zeroAbilityWeaponAttack("weapon_longsword"),
+    );
+    expect(trueStrikeWithLongsword(session)).toEqual({
+      attackBonus: attackBonus(6),
+      targetHp: 20 - (4 + 5 + 3),
+    });
+    const act = bonusSpellAct({
+      session,
+      spellId: magicWeaponUnitId,
+      slotLevel: 2,
+    });
+    const enchanted = resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [
+        weaponAttackDamageEnhancementTargetItemFill(
+          requireHole(
+            act.initialHoles,
+            "weaponAttackDamageEnhancementTargetItem",
+          ),
+          {
+            holderCombatantId: spellCasterId,
+            itemId: battleObjectId("main:weapon_longsword"),
+          },
+        ),
+      ],
+    });
+    assert(enchanted.tag === "resolved");
+    expect(
+      trueStrikeWithLongsword(
+        battleRuntimeSessionForTest({
+          state: enchanted.state,
+          context: session.context,
+        }),
+      ),
+    ).toEqual({
+      attackBonus: attackBonus(7),
+      targetHp: 20 - (4 + 5 + 3 + 1),
+    });
+  });
 });
+
+/** A level 5 Wizard, spellcasting modifier +3 and Proficiency Bonus +3. */
+function trueStrikeBattle(
+  attack: ReturnType<typeof zeroAbilityWeaponAttack>,
+): BattleRuntimeSession {
+  const trueStrike = decodeUnitRecordSync(trueStrikeInput);
+  assert(trueStrike.kind === "spell");
+  return spellBattle({
+    cantrips: [trueStrike],
+    preparedSpells: [spellRecord(magicWeaponUnitId)],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    attack,
+    casterClassLevels: [{ className: "wizard", level: classLevel(5) }],
+    casterProficiencyBonus: proficiencyBonus(3),
+    casterWeaponProficiencies: [
+      { kind: "weapon_category", category: "martial" },
+    ],
+    targetHp: 20,
+    targetMaxHp: 20,
+  });
+}
+
+/** Rolls 4 on the Longsword's die and 5 on True Strike's Radiant die. */
+function trueStrikeWithLongsword(session: BattleRuntimeSession) {
+  const { state } = session;
+  const act = spellAct({ session, spellId: trueStrikeUnitId });
+  const { subject } = act;
+  const damageTypeFill = {
+    kind: "damageTypeChoice",
+    holeId: requireHole(act.initialHoles, "damageTypeChoice").holeId,
+    value: "radiant",
+  } as const;
+  const targetFill = attackTargetFill(
+    requireResultHole(
+      resolveBattleSubject({ state, subject, fills: [damageTypeFill] }),
+      "targetChoice",
+    ),
+    spellCasterId,
+    spellTargetId,
+  );
+  const roll = requireResultHole(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [damageTypeFill, targetFill],
+    }),
+    "attackRoll",
+  );
+  const fills = [
+    damageTypeFill,
+    targetFill,
+    attackRollFill(roll, { total: 15, naturalD20: 12 }),
+  ];
+  const damage = requireResultHole(
+    resolveBattleSubject({ state, subject, fills }),
+    "rolledDice",
+  );
+  const resolved = resolveBattleSubject({
+    state,
+    subject,
+    fills: [...fills, damageRollFillWithGroups(damage, [[4], [5]])],
+  });
+  assert(resolved.tag === "resolved");
+  return {
+    attackBonus: roll.attackBonus,
+    targetHp: Number(requireCombatant(resolved.state, spellTargetId).hp),
+  };
+}

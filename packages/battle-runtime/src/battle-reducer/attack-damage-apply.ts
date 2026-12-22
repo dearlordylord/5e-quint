@@ -1457,19 +1457,24 @@ function activeSpellWeaponAttackOverrideEffectForWeapon(
   );
 }
 
-function weaponAttackWithWeaponAttackDamageEnhancement(
+/**
+ * Adds the bonus the weapon has now, from its own magic or from Magic Weapon,
+ * to its attack and damage rolls. Every attack made with a weapon goes through
+ * here, an attack a spell hosts (True Strike) included.
+ */
+export function weaponAttackWithWeaponAttackDamageEnhancement(
   state: BattleState,
   holderCombatantId: CombatantId,
   attack: BoundCharacterWeaponAttackActionOption,
   attachedWeaponItemId: BattleObjectId | undefined,
 ): BoundCharacterWeaponAttackActionOption;
-function weaponAttackWithWeaponAttackDamageEnhancement(
+export function weaponAttackWithWeaponAttackDamageEnhancement(
   state: BattleState,
   holderCombatantId: CombatantId,
   attack: CharacterWeaponAttackActionOption,
   attachedWeaponItemId: BattleObjectId | undefined,
 ): CharacterWeaponAttackActionOption;
-function weaponAttackWithWeaponAttackDamageEnhancement(
+export function weaponAttackWithWeaponAttackDamageEnhancement(
   state: BattleState,
   holderCombatantId: CombatantId,
   attack: CharacterWeaponAttackActionOption,

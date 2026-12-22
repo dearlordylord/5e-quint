@@ -8,10 +8,11 @@
   loadout, quantities and spare copies count it apart from the plain weapon.
   In battle the weapon carries the item's `magic` property, and the attack
   roll and damage roll made with it add the bonus; its attack is presented as
-  "Longsword +1". Magic Weapon refuses a weapon that already carries its own
-  magic. The sheet's loadout refuses a variant no single weapon template
-  defines, a template that doesn't apply to the weapon, and a variant on
-  armor. Breaking: an equipment item Unit id can no longer hold a `+`.
+  "Longsword +1". True Strike adds the bonus too, and now also adds the bonus
+  of a Magic Weapon spell on its weapon, which it left out. Magic Weapon
+  refuses a weapon that already carries its own magic. The sheet's loadout
+  refuses a variant no single weapon template defines, a template that doesn't
+  apply to the weapon, and a variant on armor. Breaking: an equipment item Unit id can no longer hold a `+`.
 
 - Castings of one damage-area spell no longer add up on a creature that is
   in more than one of their areas at once ("Combining Spell Effects",

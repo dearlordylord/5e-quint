@@ -57,6 +57,7 @@ import {
   type SpellHostedWeaponAttackInvocation,
 } from "../../battle-state-execution.ts";
 import { BattleObjectId, type CombatantId } from "../../identity.ts";
+import { weaponAttackWithWeaponAttackDamageEnhancement } from "../attack-damage-apply.ts";
 import { resolveSelectedAttackProcedure } from "../attack-main.ts";
 import { isCharacterBattleCreatureState } from "../creature-state-execution.ts";
 import { activeDruidWildShapeEffect } from "../druid-wild-shape.ts";
@@ -998,10 +999,15 @@ function resolveSpellHostedWeaponAttack(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const attack = spellHostedWeaponAttack(
-    input.invocation,
-    componentWeapon.attack,
-    selectedDamageType,
+  const attack = weaponAttackWithWeaponAttackDamageEnhancement(
+    input.input.state,
+    input.actorId,
+    spellHostedWeaponAttack(
+      input.invocation,
+      componentWeapon.attack,
+      selectedDamageType,
+    ),
+    componentWeapon.objectId,
   );
   // The spell's damage type and the table's facts for the window on its own
   // casting belong to the spell, not to the attack it makes; the damage type

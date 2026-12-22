@@ -216,6 +216,13 @@ test("counts a +1 Dagger apart from a plain Dagger", () => {
       [catalogItem(plusOneDagger), catalogItem(mainDagger)],
     ),
   ).toEqual(Result.succeed(undefined));
+  // Both hands draw on one weapon stock, and each reports its shortfall.
+  const shortfall = {
+    tag: "equipmentQuantityInsufficient",
+    itemId: offPlusOneDagger,
+    required: 2,
+    available: 1,
+  };
   expect(
     issues(
       validate(
@@ -225,8 +232,8 @@ test("counts a +1 Dagger apart from a plain Dagger", () => {
         },
         [catalogItem(plusOneDagger), catalogItem(mainDagger, 2)],
       ),
-    ).map(({ tag }) => tag),
-  ).toContain("equipmentQuantityInsufficient");
+    ),
+  ).toEqual([shortfall, shortfall]);
 });
 
 test("refuses a magic variant whose template doesn't apply to the weapon", () => {
@@ -252,4 +259,43 @@ test("refuses a magic variant whose template doesn't apply to the weapon", () =>
   ).toEqual([
     `Equipment item ${longbow} names magic variant magic_item_defender, but template magic_item_defender doesn't apply to that weapon.`,
   ]);
+});
+
+test("refuses a variant no weapon template defines, and one on armor", () => {
+  const plusNine = magicItem(
+    "main",
+    "weapon_dagger",
+    "magic_item_weapon_plus_9",
+  );
+  const magicChainMail = magicItem(
+    "armor",
+    "armor_chain_mail",
+    "magic_item_weapon_plus_1",
+  );
+  expect(
+    issues(
+      validate({}, [catalogItem(plusNine), catalogItem(magicChainMail)]),
+    ).map(characterBuildEquipmentLoadoutIssueMessage),
+  ).toEqual([
+    `Equipment item ${plusNine} names magic variant magic_item_weapon_plus_9, which no single weapon template defines.`,
+    `Equipment item ${magicChainMail} names magic variant magic_item_weapon_plus_1, but only a weapon takes a magic variant.`,
+  ]);
+});
+
+test("leaves the variant of an item with an unknown base Unit to the loadout checks", () => {
+  const unknown = magicItem(
+    "main",
+    "weapon_synthetic_unknown",
+    "magic_item_weapon_plus_1",
+  );
+  expect(validate({}, [catalogItem(unknown)])).toEqual(
+    Result.succeed(undefined),
+  );
+  expect(
+    issues(
+      validate({ weapon: { itemId: unknown, grip: "one_handed" } }, [
+        catalogItem(unknown),
+      ]),
+    ).map(({ tag }) => tag),
+  ).toEqual(["equipmentItemUnknown"]);
 });

@@ -65,7 +65,7 @@ function fighterOwning(itemId: CharacterEquipmentItemId) {
   };
 }
 
-function magicItemId<const Slot extends "main" | "armor">(
+function magicItemId<const Slot extends "main" | "armor" | "shield">(
   slot: Slot,
   baseUnitId: string,
   magicVariantId: string,
@@ -238,4 +238,37 @@ describe("an owned Weapon, +1 from the published catalog", () => {
       "Battle runs only a nonattuned +1, +2 or +3 bonus to a weapon's attack and damage rolls, not the mechanics of magic_item_defender variant magic_item_defender.",
     );
   });
+
+  test.each([
+    ["armor", "armor_chain_mail"],
+    ["shield", "equipment_shield"],
+  ] as const)(
+    "battle init refuses a magic variant in the %s slot",
+    (slot, baseUnitId) => {
+      const itemId = magicItemId(slot, baseUnitId, "magic_item_weapon_plus_1");
+      const build = fighterOwning(itemId);
+      expect(() =>
+        battleSessionFromSheets({
+          battleIdText: `battle:magic-${slot}`,
+          characters: [
+            characterSheet({
+              characterIdText: "character:plus-one-fighter",
+              combatantId: fighterId,
+              build: {
+                ...build,
+                equipment: {
+                  ...build.equipment,
+                  loadout: { ...build.equipment.loadout, [slot]: itemId },
+                },
+              },
+              initiative: 20,
+            }),
+          ],
+          monsters: [],
+        }),
+      ).toThrow(
+        `Equipment item ${itemId} names magic variant magic_item_weapon_plus_1, but only a weapon takes a magic variant.`,
+      );
+    },
+  );
 });
