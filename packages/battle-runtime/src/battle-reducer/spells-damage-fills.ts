@@ -1754,6 +1754,30 @@ export function spellAreaTargetingLabel(
   );
 }
 
+/**
+ * Why a spell damage roll fill names options its owner doesn't check: a spell
+ * attack's owner checks its Empowered Spell reroll and ability modifiers;
+ * Spiritual Weapon's offers no reroll, and its owner checks the ability
+ * modifiers; any other spell's damage roll checked here offers neither.
+ */
+function spellDamageRollOwnerOptionsIssue(
+  fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+  invocation: RuntimeDamageSpellProcedure,
+): string | null {
+  if (invocation.procedure === "spellAttackDamage") return null;
+  if (invocation.procedure === "spatialMeleeSpellAttackProxy") {
+    return spellDamageRerollUnsupportedIssue(fill);
+  }
+  const spellDamageRollOptionsIssue =
+    spellDamageRollOptionsUnsupportedIssue(fill);
+  /* v8 ignore start -- @preserve -- Malformed spell-damage fill: non-attack damage discovery never offers the Empowered Spell reroll, and an owner that offers ability modifiers consumes that field before this shared check, so any reported choice issue contradicts the discovered hole. */
+  if (spellDamageRollOptionsIssue !== null) {
+    return spellDamageRollOptionsIssue;
+  }
+  /* v8 ignore stop -- @preserve */
+  return null;
+}
+
 export function validateSpellDamageFill(
   fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   invocation: RuntimeDamageSpellProcedure,
@@ -1764,14 +1788,12 @@ export function validateSpellDamageFill(
   if (attackDamageChoiceIssue !== null) {
     return attackDamageChoiceIssue;
   }
-  if (invocation.procedure !== "spellAttackDamage") {
-    const spellDamageRollOptionsIssue =
-      spellDamageRollOptionsUnsupportedIssue(fill);
-    /* v8 ignore start -- @preserve -- Malformed spell-damage fill: non-attack damage discovery never offers the Empowered Spell reroll, and an owner that offers ability modifiers consumes that field before this shared check, so any reported choice issue contradicts the discovered hole. */
-    if (spellDamageRollOptionsIssue !== null) {
-      return spellDamageRollOptionsIssue;
-    }
-    /* v8 ignore stop -- @preserve */
+  const spellDamageRollOptionsIssue = spellDamageRollOwnerOptionsIssue(
+    fill,
+    invocation,
+  );
+  if (spellDamageRollOptionsIssue !== null) {
+    return spellDamageRollOptionsIssue;
   }
   /* v8 ignore start -- @preserve -- Malformed spell-damage fill: the rolled-dice fill is keyed by the exact normal or critical damage hole discovered for this invocation. */
   if (

@@ -23,6 +23,7 @@ import {
   type StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
 import {
+  statBlockMultiattackListedProcedureRefs,
   statBlockProcedureBinding,
   spendStatBlockProcedureResources,
   type StatBlockMultiattackDispatchResourceDemand,
@@ -41,12 +42,17 @@ export function statBlockMultiattackDispatchResourceDemandForActor(
   actor: StatBlockBattleCreatureState,
   binding: StatBlockProcedureBindingFor<StatBlockMultiattackProcedure>,
 ): StatBlockMultiattackDispatchResourceDemand {
-  return {
-    kind: combatantHasSaveGatedTurnConstraintAttackCap(state, actor)
-      ? "oneListedDispatch"
-      : "allListedDispatches",
-    procedureRefs: binding.procedure.dispatchProcedureRefs,
-  };
+  return combatantHasSaveGatedTurnConstraintAttackCap(state, actor)
+    ? {
+        kind: "oneListedDispatch",
+        procedureRefs: statBlockMultiattackListedProcedureRefs(
+          binding.procedure,
+        ),
+      }
+    : {
+        kind: "allListedDispatches",
+        occurrences: binding.procedure.dispatchOccurrences,
+      };
 }
 
 export function attackActionOptionIsOrdinaryAttackAction(
