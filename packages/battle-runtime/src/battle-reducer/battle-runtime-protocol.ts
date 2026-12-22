@@ -311,6 +311,9 @@ export type AttackFillSet =
       readonly weaponMasteryCleaveAttackRoll:
         | Extract<BattleFill, { readonly kind: "attackRoll" }>
         | undefined;
+      readonly weaponMasteryCleaveDuplicateHitInterceptionRoll:
+        | BattleRolledDiceFill
+        | undefined;
       readonly weaponMasteryCleaveDamageRoll: BattleRolledDiceFill | undefined;
       readonly weaponMasteryCleaveDamageDisposition: BattleAttackDamageDisposition;
       readonly weaponMasteryCleaveDamageDispositionFilled: boolean;
@@ -322,6 +325,9 @@ export type AttackFillSet =
         | undefined;
       readonly huntersPreyHordeBreakerAttackRoll:
         | Extract<BattleFill, { readonly kind: "attackRoll" }>
+        | undefined;
+      readonly huntersPreyHordeBreakerDuplicateHitInterceptionRoll:
+        | BattleRolledDiceFill
         | undefined;
       readonly huntersPreyHordeBreakerDamageRoll:
         | BattleRolledDiceFill

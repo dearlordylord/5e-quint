@@ -134,7 +134,6 @@ import {
   resolveTriggeredUsesAfterAttackDamage,
   triggeredUseFillsAtPointIssue,
   triggeredUseFillsNameAttack,
-  triggeredUseFillsOutsidePoint,
   type FollowUpAttackProcedure,
   type FollowUpAttackTurn,
   type OfferedFollowUpAttack,
@@ -263,14 +262,15 @@ import {
   targetingSaveInterdictionCheck,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
-import { combatantSenses } from "./observer-senses.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
-import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
+import {
+  attackTargetHitFillsArePresent,
+  weaponAttackDuplicateHit,
+} from "./weapon-attack-duplicate-hit.ts";
 import {
   attackHitAfterDamage,
   attackHitUsesAfterDamage,
   attackHitUsesAfterDamageWork,
-  resolveAnyAttackHitUsesForSubject,
   resolveFollowUpAttackHitUsesForSubject,
   resolveAttackHitUses,
   HIT_ORDER_WITHOUT_REACTION_WINDOWS,
@@ -1505,7 +1505,7 @@ function resolveAttackRollStage<
   const settled = settleAttackRoll(stage);
   if (settled.tag !== "settled") return settled;
   const rolled = attackRolledStateAfterRoll(stage, settled);
-  const duplicate = duplicateHitInterceptionResult(stage, settled, rolled);
+  const duplicate = duplicateHitResult(stage, settled, rolled);
   if (duplicate !== null) return duplicate;
   const { input, attack, attackerId, target, fillSet, grantedBy } = stage;
   const { attackRolledState } = rolled;
@@ -1738,119 +1738,41 @@ function attackRolledStateAfterRoll<
 }
 
 /**
- * A duplicate-hit interception at the attack's hit, or `null` when none
- * redirects the hit: its question, or the attack ended on the duplicate.
+ * The attack's end when a duplicate takes its hit, or a question or refusal on
+ * the way; `null` when the attack goes on against its target.
  */
-function duplicateHitInterceptionResult<
-  Attack extends BoundSupportedAttackActionOption,
->(
-  stage: AttackRollStageInput<Attack>,
-  settled: SettledAttackRoll,
-  rolled: RolledAttack,
-): BattleResolutionResult | null {
-  const { input, attackerId, target, fillSet } = stage;
-  const { hit } = settled;
-  const { attackRolledState } = rolled;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!hit && fillSet.duplicateHitInterceptionRoll !== undefined) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "duplicate-hit interception duplicate roll is only valid after an attack-roll hit.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (!hit) return null;
-  {
-    const duplicateInterceptionAttacker =
-      attackRolledState.combatants.get(attackerId);
-    /* v8 ignore start -- @preserve -- Defensive inconsistent-state guard: attackRolledState is produced from the admitted state by resource/effect updates that preserve the already-resolved attacker entry. */
-    if (duplicateInterceptionAttacker === undefined) {
-      return invalidResult(
-        input.state,
-        "missingCombatant",
-        "Attack actor is no longer in this battle.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    const duplicateInterceptionCheck = duplicateHitInterceptionCheck({
-      state: attackRolledState,
-      attacker: duplicateInterceptionAttacker,
-      target: requireCurrentAttackParticipant(attackRolledState, target),
-      attackerSenses: combatantSenses(
-        attackRolledState,
-        attackerId,
-        input.battleObserverSenses,
-      ),
-      triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
-      fill: fillSet.duplicateHitInterceptionRoll,
-    });
-    if (duplicateInterceptionCheck.tag === "needsHoles") {
-      return needsHolesResult(attackRolledState, input.subject, [
-        duplicateInterceptionCheck.hole,
-      ]);
-    }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (duplicateInterceptionCheck.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        duplicateInterceptionCheck.message,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    return duplicateInterceptionCheck.tag === "hitDuplicate"
-      ? duplicateHitResult(stage, settled, rolled, duplicateInterceptionCheck)
-      : null;
-  }
-  return null;
-}
-
-/** The attack's hit redirected to a duplicate: the uses at the hit, then the attack ends. */
 function duplicateHitResult<Attack extends BoundSupportedAttackActionOption>(
   {
     input,
     attack,
     attackerId,
+    target,
     fillSet,
     spendAttackProcedure,
     brutalStrikePending,
   }: AttackRollStageInput<Attack>,
   { hit }: SettledAttackRoll,
   { attackRolledState, critical }: RolledAttack,
-  duplicateInterceptionCheck: Extract<
-    ReturnType<typeof duplicateHitInterceptionCheck>,
-    { readonly tag: "hitDuplicate" }
-  >,
-): BattleResolutionResult {
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (attackPostDuplicateHitInterceptionFillsArePresent(fillSet)) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Attack damage and after-hit fills are not valid when duplicate-hit interception redirects the hit to a duplicate.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const hitUses = resolveAnyAttackHitUsesForSubject({
-    state: duplicateInterceptionCheck.state,
-    beforeDuplicateDestroyed: attackRolledState,
-    subject: input.subject,
-    invalidFillState: input.state,
-    actorId: attackerId,
+): BattleResolutionResult | null {
+  const duplicate = weaponAttackDuplicateHit({
+    resolution: input,
+    attackRolledState,
+    attackerId,
+    targetId: target.combatantId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     hit,
     criticalHit: critical,
-    fills: fillSet.triggeredUseFills,
-    // The hit struck a duplicate, not a creature.
-    meleeHitCreatureId: null,
+    duplicateRoll: fillSet.duplicateHitInterceptionRoll,
+    triggeredUseFills: fillSet.triggeredUseFills,
+    targetHitFillsArePresent:
+      attackTargetHitFillsArePresent(fillSet) ||
+      !cleaveFillIsAbsent(fillSet) ||
+      !hordeBreakerFillIsAbsent(fillSet),
   });
-  return Match.value(hitUses).pipe(
+  return Match.value(duplicate).pipe(
+    Match.when({ tag: "attackContinues" }, () => null),
     Match.when({ tag: "result" }, ({ result }) => result),
-    Match.when({ tag: "ok" }, ({ state }) =>
+    Match.when({ tag: "hitDuplicate" }, ({ state }) =>
       spendAttackProcedure(
         battleStateAfterBrutalStrikeAttackCompletion(
           state,
@@ -5209,32 +5131,6 @@ function withOpenHandTechniqueShovePushes(
     : result;
 }
 
-function attackPostDuplicateHitInterceptionFillsArePresent(
-  fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>,
-): boolean {
-  return [
-    triggeredUseFillsOutsidePoint(fillSet.triggeredUseFills, {
-      attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-      outcome: "attackHit",
-    }),
-    !cleaveFillIsAbsent(fillSet),
-    fillSet.damageRoll !== undefined,
-    fillSet.damageDispositionFilled,
-    fillSet.spellDamageReductionRoll !== undefined,
-    fillSet.sourceDamageRollPenaltyRolls.length > 0,
-    [
-      fillSet.attackDamageReductionRedirectDamageType,
-      fillSet.attackDamageReductionRedirectDecision,
-      fillSet.attackDamageReductionRedirectTarget,
-      fillSet.attackDamageReductionRedirectSave,
-      fillSet.attackDamageReductionRedirectDamage,
-    ].some((fill) => fill !== undefined),
-    fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.length > 0,
-    fillSet.concentrationSavingThrows.length > 0,
-    !hordeBreakerFillIsAbsent(fillSet),
-  ].some(Boolean);
-}
-
 /**
  * Cleave's attack, resumed once a Reaction to its roll has had its turn, then
  * the hit's work after it.
@@ -5357,6 +5253,7 @@ type WeaponMasteryTurnAdditionalWeaponAttackFills = {
   readonly decision: ParsedAttackFillSet["weaponMasteryCleaveDecision"];
   readonly target: ParsedAttackFillSet["weaponMasteryCleaveTarget"];
   readonly attackRoll: ParsedAttackFillSet["weaponMasteryCleaveAttackRoll"];
+  readonly duplicateHitInterceptionRoll: ParsedAttackFillSet["weaponMasteryCleaveDuplicateHitInterceptionRoll"];
   readonly damageRoll: ParsedAttackFillSet["weaponMasteryCleaveDamageRoll"];
   readonly damageDispositionFilled: boolean;
   readonly sourceDamageRollPenaltyRolls: ParsedAttackFillSet["sourceDamageRollPenaltyRolls"];
@@ -5369,6 +5266,7 @@ type ProcedureExecutionAdditionalWeaponAttackFills = {
   readonly decision: ParsedAttackFillSet["huntersPreyHordeBreakerDecision"];
   readonly target: ParsedAttackFillSet["huntersPreyHordeBreakerTarget"];
   readonly attackRoll: ParsedAttackFillSet["huntersPreyHordeBreakerAttackRoll"];
+  readonly duplicateHitInterceptionRoll: ParsedAttackFillSet["huntersPreyHordeBreakerDuplicateHitInterceptionRoll"];
   readonly damageRoll: ParsedAttackFillSet["huntersPreyHordeBreakerDamageRoll"];
   readonly damageDispositionFilled: boolean;
   readonly sourceDamageRollPenaltyRolls: ParsedAttackFillSet["sourceDamageRollPenaltyRolls"];
@@ -5386,6 +5284,7 @@ type AdditionalWeaponAttackActiveFills<
   Fills,
   | "target"
   | "attackRoll"
+  | "duplicateHitInterceptionRoll"
   | "damageRoll"
   | "damageDispositionFilled"
   | "sourceDamageRollPenaltyRolls"
@@ -5513,6 +5412,8 @@ function weaponMasteryCleaveAdditionalWeaponAttackFills(
     decision: fillSet.weaponMasteryCleaveDecision,
     target: fillSet.weaponMasteryCleaveTarget,
     attackRoll: fillSet.weaponMasteryCleaveAttackRoll,
+    duplicateHitInterceptionRoll:
+      fillSet.weaponMasteryCleaveDuplicateHitInterceptionRoll,
     damageRoll: fillSet.weaponMasteryCleaveDamageRoll,
     damageDispositionFilled: fillSet.weaponMasteryCleaveDamageDispositionFilled,
     sourceDamageRollPenaltyRolls: sourceDamageRollPenaltyRollsForDamageRollHole(
@@ -5535,6 +5436,8 @@ function huntersPreyHordeBreakerAdditionalWeaponAttackFills(
       fillSet.hordeBreakerTacticalMasterReplacementDecision,
     target: fillSet.huntersPreyHordeBreakerTarget,
     attackRoll: fillSet.huntersPreyHordeBreakerAttackRoll,
+    duplicateHitInterceptionRoll:
+      fillSet.huntersPreyHordeBreakerDuplicateHitInterceptionRoll,
     damageRoll: fillSet.huntersPreyHordeBreakerDamageRoll,
     damageDispositionFilled:
       fillSet.huntersPreyHordeBreakerDamageDispositionFilled,
@@ -5578,6 +5481,7 @@ function additionalWeaponAttackFillsAfterDecisionAreAbsent(
     (!("tacticalMasterReplacement" in fills) ||
       fills.tacticalMasterReplacement === undefined) &&
     fills.attackRoll === undefined &&
+    fills.duplicateHitInterceptionRoll === undefined &&
     fills.damageRoll === undefined &&
     !fills.damageDispositionFilled &&
     fills.sourceDamageRollPenaltyRolls.length === 0
@@ -5785,6 +5689,7 @@ function additionalWeaponAttackActiveFills<
   return {
     target: fills.target,
     attackRoll: fills.attackRoll,
+    duplicateHitInterceptionRoll: fills.duplicateHitInterceptionRoll,
     damageRoll: fills.damageRoll,
     damageDispositionFilled: fills.damageDispositionFilled,
     sourceDamageRollPenaltyRolls: fills.sourceDamageRollPenaltyRolls,
@@ -6270,9 +6175,9 @@ type FollowUpAttackRiders = {
 };
 
 /**
- * A follow-up attack once its roll is in: its Reaction window on a hit, its
- * hit uses or Graze on a miss, then its damage, with the riders any weapon
- * attack's hit carries.
+ * A follow-up attack once its roll is in: a duplicate that takes its hit, its
+ * Reaction window on a hit, its hit uses or Graze on a miss, then its damage,
+ * with the riders any weapon attack's hit carries.
  */
 function resolveFollowUpAttackAfterRoll(
   input: FollowUpAttackInput,
@@ -6281,6 +6186,13 @@ function resolveFollowUpAttackAfterRoll(
 ): FollowUpAttackOutcome {
   const rolled = followUpAttackRolled(input, prepared);
   if (rolled.tag === "result") return rolled;
+  const duplicateHit = followUpAttackDuplicateHit({
+    input,
+    procedure,
+    prepared,
+    rolled,
+  });
+  if (duplicateHit !== null) return duplicateHit;
   const riders = followUpAttackDamageRiders(input, prepared, rolled);
   if (riders.tag === "result") return riders;
   const reactionWindow = followUpAttackHitReactionWindow({
@@ -6455,6 +6367,50 @@ type FollowUpAttackStage = {
   readonly rolled: FollowUpAttackRolled;
 };
 
+/**
+ * A follow-up attack's end when a duplicate takes its hit, which deals no
+ * damage, or a question or refusal on the way; `null` when the attack goes on
+ * against its target.
+ */
+function followUpAttackDuplicateHit(
+  stage: FollowUpAttackStage,
+): FollowUpAttackOutcome | null {
+  const { input, procedure, prepared, rolled } = stage;
+  const { family } = prepared;
+  const attackerId = input.subject.actorId;
+  const attackRollHoleId = prepared.attackRoll.fill.holeId;
+  const duplicate = weaponAttackDuplicateHit({
+    resolution: input,
+    attackRolledState: rolled.state,
+    attackerId,
+    targetId: prepared.secondTargetId,
+    attackRollHoleId,
+    hit: rolled.hit,
+    criticalHit: rolled.critical,
+    duplicateRoll: family.fills.duplicateHitInterceptionRoll,
+    triggeredUseFills: input.fillSet.triggeredUseFills,
+    targetHitFillsArePresent:
+      family.fills.damageRoll !== undefined ||
+      family.fills.damageDispositionFilled ||
+      family.fills.sourceDamageRollPenaltyRolls.length > 0 ||
+      weaponMasteryDamageDealtUsesWithoutDamageIssue(
+        input.fillSet.triggeredUseFills,
+        attackRollHoleId,
+      ) !== null ||
+      (procedure === "huntersPreyHordeBreaker" &&
+        hordeBreakerWithoutHitCleaveIssue(input) !== null),
+  });
+  return Match.value(duplicate).pipe(
+    Match.when({ tag: "attackContinues" }, () => null),
+    Match.when({ tag: "result" }, (stopped) => stopped),
+    Match.when({ tag: "hitDuplicate" }, ({ state }) => ({
+      tag: "ok" as const,
+      state: recordAdditionalWeaponAttackUsed(state, attackerId, family),
+    })),
+    Match.exhaustive,
+  );
+}
+
 /** The Reaction window to a follow-up attack's hit, when one opens. */
 function followUpAttackHitReactionWindow(
   stage: FollowUpAttackStage & { readonly riders: FollowUpAttackRiders },
@@ -6569,13 +6525,14 @@ function resolveCleaveHitUsesAndMiss(
     : miss;
 }
 
-function hordeBreakerMissCleaveIssue(
-  stage: FollowUpAttackStage,
+/** Horde Breaker's attack hit no creature, so it can't set off Cleave itself. */
+function hordeBreakerWithoutHitCleaveIssue(
+  input: FollowUpAttackInput,
 ): string | null {
-  return stage.rolled.hit || stage.input.hitUsesAfterDamage !== undefined
+  return input.hitUsesAfterDamage !== undefined
     ? null
     : unofferedAdditionalWeaponAttackFillsIssue(
-        weaponMasteryCleaveAdditionalWeaponAttackFills(stage.input.fillSet),
+        weaponMasteryCleaveAdditionalWeaponAttackFills(input.fillSet),
         "weaponMasteryTurn",
       );
 }
@@ -6584,7 +6541,9 @@ function resolveHordeBreakerHitUsesAndMiss(
   stage: FollowUpAttackHitStage,
 ): FollowUpAttackHitUses {
   const { input, prepared, rolled } = stage;
-  const cleaveIssue = hordeBreakerMissCleaveIssue(stage);
+  const cleaveIssue = rolled.hit
+    ? null
+    : hordeBreakerWithoutHitCleaveIssue(input);
   if (cleaveIssue !== null) {
     return {
       tag: "result",
@@ -7208,7 +7167,8 @@ function followUpAttackDamageDispositionHoleIdentity(
 
 /**
  * The fills of a follow-up attack's continuation at its hit: everything
- * through its attack roll, without its damage roll and damage dispositions.
+ * through its attack roll, without the duplicates' roll that let the hit
+ * through, its damage roll and damage dispositions.
  */
 function followUpAttackFillsThroughAttackRoll(
   fills: readonly BattleFill[],
@@ -7216,6 +7176,7 @@ function followUpAttackFillsThroughAttackRoll(
 ): readonly BattleFill[] {
   return fills.filter(
     (fill) =>
+      fill !== family.fills.duplicateHitInterceptionRoll &&
       fill !== family.fills.damageRoll &&
       fill.kind !== "attackDamageDisposition",
   );

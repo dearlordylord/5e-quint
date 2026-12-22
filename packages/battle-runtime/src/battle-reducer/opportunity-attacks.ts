@@ -48,6 +48,10 @@ import {
 } from "./attack-roll.ts";
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import {
+  attackTargetHitFillsArePresent,
+  weaponAttackDuplicateHit,
+} from "./weapon-attack-duplicate-hit.ts";
+import {
   attackRollAfterRollDecisions,
   attackRollHoleAskedAfterRoll,
   battleStateAfterAttackRollAfterRollUses,
@@ -113,7 +117,7 @@ import {
   attackTargetStatedCover,
 } from "./attack-spatial.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import { invalidResult } from "./result-helpers.ts";
+import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { stateWithAttackSpellDamageRollAbilityModifierUses } from "./attack-spell-damage-roll-ability-modifier.ts";
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import {
@@ -876,6 +880,22 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     attack,
     targetSpatialFacts: afterRollInput.context.targetSpatialFacts,
   });
+  const duplicateHit = weaponAttackDuplicateHit({
+    resolution: input,
+    attackRolledState,
+    attackerId: subject.reactorId,
+    targetId: subject.targetId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    hit,
+    criticalHit: critical,
+    duplicateRoll: fillSet.duplicateHitInterceptionRoll,
+    triggeredUseFills: fillSet.triggeredUseFills,
+    targetHitFillsArePresent: attackTargetHitFillsArePresent(fillSet),
+  });
+  if (duplicateHit.tag === "result") return duplicateHit.result;
+  if (duplicateHit.tag === "hitDuplicate") {
+    return resolvedResult(duplicateHit.state);
+  }
   const decisions = hitDamageDecisions({
     resolution: input,
     attack,

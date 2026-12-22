@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- Mirror Image's duplicates can take the hit of every weapon attack. An
+  Opportunity Attack or other Reaction attack, Cleave and Horde Breaker now ask
+  for the duplicates' roll when they hit, as the Attack action already did, and
+  each of a turn's attacks has its own roll. A weapon attack no longer asks for
+  the roll a second time after a Reaction to the hit, such as Shield.
+
 - Blur and Mirror Image read the attacker's own senses. Blur's Disadvantage
   goes when the attacker's Blindsight or Truesight reaches the caster at the
   attack's distance, and Mirror Image doesn't affect an attacker that has
