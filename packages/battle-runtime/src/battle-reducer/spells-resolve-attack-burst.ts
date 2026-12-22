@@ -44,6 +44,7 @@ import {
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenReplayedSaveFailedInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -481,8 +482,9 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
       };
 }): BattleResolutionResult {
   // Each answer replays the whole spell from the state its question returned,
-  // so every question waits on the battle the spell began this resolution
-  // from. One asked with the attack's damage applied would deal it again.
+  // so every question from the attack's damage roll on waits on the battle the
+  // spell began this resolution from. One asked with the damage applied would
+  // deal it again.
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!attackBurstFillShapeIsValid(input.fillSet)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -1225,16 +1227,20 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   );
   if (failedTargets.length > 0) {
     // The replay resolves the attack again, so the window opens on the battle
-    // from before the attack's damage.
-    const saveFailedReactionWindow = maybeOpenInterruptWindow(
-      input.input.state,
+    // from before the attack's damage, without a creature it left unable to
+    // react.
+    const saveFailedReactionWindow = maybeOpenReplayedSaveFailedInterruptWindow(
       {
-        trigger: "saveFailed",
-        targetId: failedTargets[0]!,
-        sourceProcedureRef: input.invocation.sourceProcedureRef,
-        continuation: spellReplayContinuation(input.input),
+        replayState: input.input.state,
+        savedState: damagedByAttack,
+        frame: {
+          trigger: "saveFailed",
+          targetId: failedTargets[0]!,
+          sourceProcedureRef: input.invocation.sourceProcedureRef,
+          continuation: spellReplayContinuation(input.input),
+        },
+        handledInterruptTrigger: input.input.handledInterruptTrigger,
       },
-      input.input.handledInterruptTrigger,
     );
     if (saveFailedReactionWindow !== null) {
       return saveFailedReactionWindow;

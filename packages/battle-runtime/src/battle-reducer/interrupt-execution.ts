@@ -706,6 +706,45 @@ export function maybeOpenInterruptWindow(
   return progress.tag === "windowOpened" ? progress.result : null;
 }
 
+/**
+ * Opens a failed save's window on `replayState`, the battle its procedure
+ * replays from, when the replay applies again what came before the save. Only
+ * the creatures that can still react in `savedState`, the battle the save was
+ * made in, are offered the window.
+ */
+export function maybeOpenReplayedSaveFailedInterruptWindow(input: {
+  readonly replayState: BattleState;
+  readonly savedState: BattleState;
+  readonly frame: Extract<
+    BattleInterruptCheckpointInput,
+    { readonly trigger: "saveFailed" }
+  >;
+  readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+}): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
+  if (input.frame.trigger === input.handledInterruptTrigger) return null;
+  const ableResponders = new Set(
+    interruptChoices(input.savedState, input.frame).map(
+      interruptChoiceResponderId,
+    ),
+  );
+  const replayChoices = interruptChoices(input.replayState, input.frame);
+  const isAble = (choice: BattleInterruptProcedureChoice): boolean =>
+    ableResponders.has(interruptChoiceResponderId(choice));
+  const choices = nonEmptyInterruptChoices(replayChoices.filter(isAble));
+  return choices === null
+    ? null
+    : openPreparedInterruptWindowWithChoices(
+        input.replayState,
+        input.frame,
+        choices,
+        // Passed over for good: the window's choices are worked out again from
+        // the replay's battle after each Reaction.
+        replayChoices
+          .filter((choice) => !isAble(choice))
+          .map(interruptChoiceResponderId),
+      );
+}
+
 export function maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
@@ -819,13 +858,14 @@ function openPreparedInterruptWindowWithChoices(
     BattleInterruptProcedureChoice,
     ...BattleInterruptProcedureChoice[],
   ],
+  offeredResponders: readonly CombatantId[] = [],
 ): BattleOpenedInterruptWindowResult {
   const eligibleResponders = [
     ...new Set(choices.map(interruptChoiceResponderId)),
   ];
   const frameCommon = {
     eligibleResponders,
-    offeredResponders: [],
+    offeredResponders,
     choices,
   } satisfies Pick<
     BattleInterruptCheckpoint,
