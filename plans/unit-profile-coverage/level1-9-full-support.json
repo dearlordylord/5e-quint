@@ -4183,32 +4183,28 @@
       "unitId": "find_traps"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry the 10-minute self effect, selected warm/chill mode, Bright/Dim light emitter, corresponding damage Resistance, and melee-hit retaliation against attackers within 5 feet. It must consume existing attack-hit, range, damage adjustment, and light owners without duplicating hit history, positions, or damage state.",
+      "reason": "Those owners end or suppress the ongoing spell occurrences they track. The shield isn't one of them yet, so the table settles both.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Fire Shield admission owner",
+        "reason": "Fire Shield support is a self spell with one damage type choice. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/fire_shield.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Fire Shield",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_fire_shield",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -4217,14 +4213,14 @@
             "lineStart": 4066,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Fire Shield",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_fire_shield",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -4233,14 +4229,14 @@
             "lineStart": 8309,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Fire Shield",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_fire_shield",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -4249,7 +4245,7 @@
             "lineStart": 10963,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",

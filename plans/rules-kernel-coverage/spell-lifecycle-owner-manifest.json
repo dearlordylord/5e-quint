@@ -92,7 +92,8 @@
     "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
     "BATTLE.SPELL.MAXIMIZED_HEALING",
     "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
-    "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"
+    "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+    "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
   ],
   "obligationGroups": {
     "directMigratedAdapters": [
@@ -148,7 +149,8 @@
       "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
-      "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"
+      "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
     ],
     "ongoingPersistentAndActiveEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -203,7 +205,8 @@
       "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
-      "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"
+      "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
     ],
     "activeEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -258,7 +261,8 @@
       "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
-      "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"
+      "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
     ],
     "spatialHazards": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -347,7 +351,8 @@
       "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
-      "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"
+      "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
     ]
   },
   "sourceOrPurePaths": [
@@ -513,6 +518,7 @@
     "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
     "packages/battle-runtime/src/battle-reducer/linked-defense-damage-share.ts",
     "packages/battle-runtime/src/battle-reducer/magic-suppression-action-interdiction.ts",
+    "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts",
     "packages/battle-runtime/src/battle-reducer/movement-path.ts",
     "packages/battle-runtime/src/battle-reducer/movement-speed.ts",
     "packages/battle-runtime/src/battle-reducer/ongoing-feature-helpers.ts",
@@ -549,6 +555,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/linked-defense-damage-share-profile.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/magic-suppression-emanation.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/melee-hit-retaliatory-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/movable-illumination-manifestation.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/object-light.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts",
@@ -707,6 +714,7 @@
     "packages/battle-runtime/src/unit-profile-admission-dispel-magic.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-ensnaring-and-searing-smite.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-flame-blade.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-flaming-sphere.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-glyph-of-warding.test.ts",

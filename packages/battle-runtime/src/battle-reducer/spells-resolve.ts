@@ -120,10 +120,11 @@ import {
   attackRollIsCriticalHit,
   spellAttackRollHitIsCritical,
 } from "./attack-resolution.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
-  resolveAnyAttackHitUsesForSubject,
-  spellAttackMeleeHitCreatureId,
-} from "./attack-hit-uses.ts";
+  spellAttackMeleeHit,
+  type MeleeHitOnCreature,
+} from "./melee-hit-on-creature.ts";
 import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -1193,6 +1194,17 @@ function commonSpellProcedureResolveDispatchInput(
           ),
         }),
       savingThrowAdvantageAndMaximizedHealing: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
+      meleeHitRetaliatoryDamage: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
           actorId,
@@ -3112,12 +3124,12 @@ function resolveSpellActInternal(
     /* v8 ignore stop -- @preserve */
     const resolveHitUses = (
       state: typeof attackRolledStateBeforeHitContinuations,
-      meleeHitCreatureId: CombatantId | null,
+      meleeHit: MeleeHitOnCreature | null,
       criticalHit: boolean,
     ) =>
       resolveAnyAttackHitUsesForSubject({
         state,
-        meleeHitCreatureId,
+        meleeHit,
         beforeDuplicateDestroyed: attackRolledStateBeforeHitContinuations,
         subject: input.subject,
         invalidFillState: attackRolledStateBeforeHitContinuations,
@@ -3289,10 +3301,12 @@ function resolveSpellActInternal(
     }
     const hitUses = resolveHitUses(
       attackRolledStateBeforeHitContinuations,
-      spellAttackMeleeHitCreatureId(
-        invocationForResolution.attackKind,
-        target.combatantId,
-      ),
+      spellAttackMeleeHit({
+        attackKind: invocationForResolution.attackKind,
+        casterId: subject.actorId,
+        targetId: target.combatantId,
+        targetSpatialFacts: fillSet.targetSpatialFacts,
+      }),
       critical,
     );
     if (hitUses.tag === "result") return hitUses.result;
@@ -4160,6 +4174,7 @@ function spendSpellActResolutionResources(
       spellDamageZeroHitPointProtection: spendSpellCast,
       savingThrowAdvantageAndMaximizedHealing: spendSpellCast,
       chosenDamageResistance: spendSpellCast,
+      meleeHitRetaliatoryDamage: spendSpellCast,
       spellEmanationAura: spendSpellCast,
       compositeTargetBuffWithAftermath: spendSpellCast,
       directCondition: spendSpellCast,

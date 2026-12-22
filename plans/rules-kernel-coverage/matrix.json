@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 236,
+    "total": 238,
     "bySubject": {
-      "battle-hole-family": 117,
+      "battle-hole-family": 119,
       "battle-fill-kind": 73,
       "battle-subject-kind": 46
     },
     "byClassification": {
-      "semantic-frontier": 175,
+      "semantic-frontier": 176,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 61,
+      "table-owned-fact": 62,
       "unsupported-dead-branch": 0
     }
   },
@@ -11245,6 +11245,31 @@
       "holeKind": "rolledDice",
       "id": "BattleOriginAttachedPersistentAreaSaveDamageRollHole",
       "reason": "Moving Emanation damage rolls give the Radiant or Necrotic total the caster picked after the Wisdom save outcome is known. Shared HP damage and damage disposition own its application; the moving Emanation owner covers its sequencing.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattleMeleeAttackerDistanceFactsHole",
+      "reason": "How far the creature that hit is from the creature it hit is table spatial evidence, asked only when the hit's own facts and reach leave open whether it is within the spell's distance. The reducer compares the answer with that distance; measuring it stays outside rules-kernel state.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
+        "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
+        "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattleMeleeHitRetaliatoryDamageRollHole",
+      "reason": "The damage a spell deals back for a melee hit is rolled once the attack is over. Shared HP damage and damage disposition own its application; the melee-hit retaliatory damage owner covers which hits cause it and when.",
       "subject": "battle-hole-family"
     }
   ],
@@ -26796,6 +26821,7 @@
     "spell.invocation-magical-darkness-point-origin",
     "spell.invocation-make-stable",
     "spell.invocation-marked-damage-rider",
+    "spell.invocation-melee-hit-retaliatory-damage",
     "spell.invocation-mirror-image-hit-interception",
     "spell.invocation-moonbeam-movable-zone",
     "spell.invocation-object-contact-damage",

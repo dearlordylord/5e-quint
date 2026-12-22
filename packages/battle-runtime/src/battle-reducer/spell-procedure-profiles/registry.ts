@@ -14,6 +14,7 @@ import { attackBurstSaveDamageProfile } from "./attack-burst-save-damage.ts";
 import { perceptionGatedAttackRollDefenseProfile } from "./perception-gated-attack-roll-defense.ts";
 import { compelledNextTurnBehaviorProfile } from "./compelled-next-turn-behavior.ts";
 import { chainedSpellAttackDamageProfile } from "./chained-spell-attack-damage.ts";
+import { meleeHitRetaliatoryDamageProfile } from "./melee-hit-retaliatory-damage.ts";
 import { chosenDamageResistanceProfile } from "./chosen-damage-resistance.ts";
 import { spellEmanationAuraProfile } from "./spell-emanation-aura.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
@@ -491,6 +492,14 @@ type ChosenDamageResistanceRegistration = RegisteredProfileDeclaration<
 const chosenDamageResistanceRegistration: ChosenDamageResistanceRegistration =
   registeredSpellProcedureDeclaration<typeof chosenDamageResistanceProfile>(
     chosenDamageResistanceProfile,
+  );
+
+type MeleeHitRetaliatoryDamageRegistration = RegisteredProfileDeclaration<
+  typeof meleeHitRetaliatoryDamageProfile
+>;
+const meleeHitRetaliatoryDamageRegistration: MeleeHitRetaliatoryDamageRegistration =
+  registeredSpellProcedureDeclaration<typeof meleeHitRetaliatoryDamageProfile>(
+    meleeHitRetaliatoryDamageProfile,
   );
 
 type SpellEmanationAuraRegistration = RegisteredProfileDeclaration<
@@ -978,6 +987,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   savingThrowAdvantageAndMaximizedHealing:
     savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,
+  meleeHitRetaliatoryDamage: meleeHitRetaliatoryDamageRegistration,
   spellEmanationAura: spellEmanationAuraRegistration,
   compositeTargetBuffWithAftermath:
     compositeTargetBuffWithAftermathRegistration,
