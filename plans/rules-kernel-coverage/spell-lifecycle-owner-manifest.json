@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "7a7719cb8da19485db28ccd8d082febda640caa3",
+    "registryCommit": "038bbd13b976b21c88f6e05e53714e761b49aebc",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,7 +12,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "2341fd5e7ba2c0a2ad64e9b3351a7bb3e0762daaed3af9feef2377e3682c099e"
+        "sha256": "c58efd37528ad9af9075f17a06391b6346b3b82605b83670eb8bf39a84a26ab5"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -582,6 +582,7 @@
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
     "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts",
     "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+    "packages/battle-runtime/src/battle-reducer/weapon-attack-duplicate-hit.ts",
     "packages/battle-runtime/src/battle-runtime-transaction.ts",
     "packages/battle-runtime/src/battle-state-execution.ts",
     "packages/battle-runtime/src/battle-subjects.ts",
@@ -667,6 +668,7 @@
     "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
     "packages/battle-runtime/src/levitated-creature-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/magical-darkness-point-origin-lifecycle.mbt.test.ts",
+    "packages/battle-runtime/src/mirror-image-attack-routes.test.ts",
     "packages/battle-runtime/src/mirror-image-hit-interception.mbt.test.ts",
     "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts",
     "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
@@ -995,8 +997,8 @@
   ],
   "pathCounts": {
     "obligationCount": 61,
-    "sourceOrPure": 261,
-    "parityOrFixture": 112,
+    "sourceOrPure": 262,
+    "parityOrFixture": 113,
     "qntFixtureSpec": 48,
     "deferredLaterIssue": 2
   },
