@@ -1374,3 +1374,20 @@ reading.
 [Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).
+
+## A117: A Chromatic Orb that hits a Mirror Image duplicate doesn't leap
+
+**Assumption:** When a duplicate takes the hit of a Chromatic Orb attack, no
+damage is rolled, so the orb can't leap and the spell ends there, as it does on
+a miss.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Mirror Image," says
+"one of the duplicates is hit instead of you, and the duplicate is destroyed.
+The duplicates otherwise ignore all other damage and effects." "Chromatic Orb"
+has the target take 3d8 damage on a hit, and leap "if you roll the same number
+on two or more of the d8s." The rules don't say whether the caster still rolls
+damage against a duplicate that ignores it, to see whether the orb leaps. The
+model asks for no damage roll against a duplicate, as for every other attack.
+
+[Chromatic Orb](packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts) ·
+[Mirror Image](packages/battle-runtime/src/battle-reducer/duplicate-hit-interception.ts).

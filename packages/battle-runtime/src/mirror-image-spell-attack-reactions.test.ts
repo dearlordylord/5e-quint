@@ -3,6 +3,7 @@
 // roll of a hit that stands: the attack goes on either way, and the duplicates
 // aren't rolled again.
 import { describe, expect, test } from "vitest";
+import { movementFeet } from "@dnd/shared/types";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   settleBattleRuntimeTransaction,
@@ -11,6 +12,7 @@ import {
 } from "./battle-runtime-transaction.ts";
 import {
   attackRollFill,
+  battleProcedureExecutionRefForSpellHoleForTest,
   battleFrontierInterruptDecisionForState,
   cuttingWordsAttackOnlyUnit,
   cuttingWordsResource,
@@ -45,6 +47,7 @@ import {
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  damageTypeChoiceFill,
   savingThrowOutcomeFill,
   spellAct,
   spellTargetFill,
@@ -55,6 +58,7 @@ const SPELL_ATTACKS = [
   { spellId: fireBoltUnitId, attacks: 1 },
   { spellId: scorchingRayUnitId, attacks: 3 },
   { spellId: "ice_knife", attacks: 1 },
+  { spellId: "chromatic_orb", attacks: 1 },
 ] as const;
 type SpellAttack = (typeof SPELL_ATTACKS)[number];
 
@@ -69,7 +73,7 @@ const cuttingWords = cuttingWordsAttackOnlyUnit();
 const watcherId = combatantId("mirror-image-spell-attack-watcher");
 
 /** The attacker's turn, with the defender's three duplicates up. */
-function battleWithDuplicates() {
+function battleWithDuplicates({ hasCuttingWords = true } = {}) {
   const session = spellBattle({
     extraTargetIds: [watcherId],
     extraTargetSpellcasting: wizardSpellcasting({
@@ -82,18 +86,23 @@ function battleWithDuplicates() {
       { spellLevel: 2, count: 1 },
     ],
     casterClassLevels: [{ className: "bard", level: 3 }],
-    casterUnitRefs: [
-      {
-        unit: cuttingWords,
-        supportProfiles: ["reactionRollOrDamageReduction"],
-      },
-    ],
-    casterResources: [cuttingWordsResource({ unit: cuttingWords })],
+    ...(hasCuttingWords
+      ? {
+          casterUnitRefs: [
+            {
+              unit: cuttingWords,
+              supportProfiles: ["reactionRollOrDamageReduction"],
+            },
+          ],
+          casterResources: [cuttingWordsResource({ unit: cuttingWords })],
+        }
+      : {}),
     targetSpellcasting: wizardSpellcasting({
       cantrips: [spellRecord(fireBoltUnitId)],
       preparedSpells: [
         spellRecord(scorchingRayUnitId),
         spellRecord("ice_knife"),
+        spellRecord("chromatic_orb"),
       ],
       spellSlots: [
         { spellLevel: 1, count: 1 },
@@ -138,9 +147,14 @@ function withWatcherReady(session: BattleRuntimeSession): BattleRuntimeSession {
 }
 
 /** The spell cast at the defender, answered one question at a time. */
-function castAtDefender(
+function castAtDefender(spell: SpellAttack, session = battleWithDuplicates()) {
+  return castAt(defenderId, spell, session);
+}
+
+function castAt(
+  targetId: CombatantId,
   { spellId, attacks }: SpellAttack,
-  session = battleWithDuplicates(),
+  session: BattleRuntimeSession,
 ) {
   const { subject } = spellAct({ session, spellId });
   let latest: BattleRuntimeTransactionResult | null = null;
@@ -155,13 +169,18 @@ function castAtDefender(
   const answer = (...fills: readonly BattleFill[]) =>
     settle({ kind: "ordinarySubject", subject, fills });
   let asked = answer();
+  if (spellId === "chromatic_orb") {
+    asked = answer(
+      damageTypeChoiceFill(requireAsked(asked, "damageTypeChoice"), "fire"),
+    );
+  }
   for (let index = 0; index < attacks; index++) {
     asked = answer(
       spellTargetFill(
         requireAsked(asked, "targetChoice"),
         spellId,
         attackerId,
-        defenderId,
+        targetId,
       ),
     );
   }
@@ -313,6 +332,7 @@ function expectAttackMissed(
   expect(defender(after.resolution.session.state)).toEqual(UNHURT);
   switch (spellId) {
     case "fire_bolt":
+    case "chromatic_orb":
       expect(after.tag).toBe("settled");
       break;
     case "scorching_ray":
@@ -425,4 +445,98 @@ describe("Ice Knife's burst against Mirror Image", () => {
       ).not.toHaveProperty("duplicateHitInterceptionRoll");
     },
   );
+});
+
+describe("Chromatic Orb's chain against Mirror Image", () => {
+  const CHROMATIC_ORB = SPELL_ATTACKS[3];
+  const DUPLICATE_HIT = [[1, 3, 2]] as const;
+  /** Two d8s match, so the orb leaps. */
+  const LEAPING_DAMAGE = [[4, 4, 1]] as const;
+
+  test("a duplicate that takes the hit is destroyed and ends the chain", () => {
+    const cast = castAtDefender(CHROMATIC_ORB);
+    const after = cast.answer(
+      damageRollFillWithGroups(duplicateRoll(cast), DUPLICATE_HIT),
+    );
+
+    expect(after.tag).toBe("settled");
+    expect(defender(after.resolution.session.state)).toEqual({
+      ...UNHURT,
+      duplicates: [2],
+    });
+  });
+
+  test("a duplicate that takes the hit takes no damage roll", () => {
+    const pastDuplicates = castAtDefender(CHROMATIC_ORB);
+    hitPastDuplicates(pastDuplicates);
+    const damage = requireAsked(
+      pastDuplicates.decide(decline(defenderId)),
+      "rolledDice",
+    );
+    const cast = castAtDefender(CHROMATIC_ORB);
+
+    expect(
+      cast.answer(
+        damageRollFillWithGroups(duplicateRoll(cast), DUPLICATE_HIT),
+        damageRollFillWithGroups(damage, LEAPING_DAMAGE),
+      ),
+    ).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        message:
+          "Chained spell damage is not valid when a duplicate takes the hit.",
+      },
+    });
+  });
+
+  test("a leap onto a creature with duplicates rolls for them", () => {
+    const cast = castAt(
+      watcherId,
+      CHROMATIC_ORB,
+      battleWithDuplicates({ hasCuttingWords: false }),
+    );
+    const damage = requireAsked(
+      cast.answer(attackRollFill(cast.attackRoll, HIT)),
+      "rolledDice",
+    );
+    const leap = requireAsked(
+      cast.answer(damageRollFillWithGroups(damage, LEAPING_DAMAGE)),
+      "targetChoice",
+    );
+    const target = spellTargetFill(
+      leap,
+      "chromatic_orb",
+      attackerId,
+      defenderId,
+    );
+    const secondAttack = requireAsked(
+      cast.answer({
+        ...target,
+        spatialFacts: [
+          ...(target.spatialFacts ?? []),
+          {
+            kind: "spellLeapTargetWithinRange",
+            previousTargetId: watcherId,
+            targetId: defenderId,
+            sourceProcedureRef:
+              battleProcedureExecutionRefForSpellHoleForTest(leap),
+            rangeFeet: movementFeet(30),
+          },
+        ],
+      }),
+      "attackRoll",
+    );
+    const after = cast.answer(
+      damageRollFillWithGroups(
+        duplicateRoll(cast, secondAttack),
+        DUPLICATE_HIT,
+      ),
+    );
+    const { state } = after.resolution.session;
+
+    expect(after.tag).toBe("settled");
+    expect(defender(state)).toEqual({ ...UNHURT, duplicates: [2] });
+    // 12 Hit Points, less the first hit's 4 + 4 + 1.
+    expect(Number(state.combatants.get(watcherId)?.hp)).toBe(3);
+  });
 });
