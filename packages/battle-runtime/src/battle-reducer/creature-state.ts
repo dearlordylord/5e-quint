@@ -1,7 +1,7 @@
 import {
-  heldConsumableHealingIssue,
-  initializeHeldConsumableHealing,
-} from "../held-consumable-healing.ts";
+  heldConsumableIssue,
+  initializeHeldConsumable,
+} from "../held-consumable.ts";
 import { combatantOwnConditions } from "../active-effect/condition-ledger.ts";
 import {
   heldItemChargePoolInitIssue,
@@ -112,8 +112,10 @@ import type { BattleDruidWildShapeKnownFormRuntime } from "../druid-wild-shape-k
 import {
   boundUnitFeatureProcedureFactsFromProfile,
   characterExecutionFromUnits,
+  characterExecutionWithHeldConsumable,
   type CharacterProcedureBinding,
 } from "../character-execution-admission.ts";
+import type { CharacterExecutionState } from "../character-execution-vocabulary.ts";
 import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import {
   type BattleCreatureKnockOutLifecycle,
@@ -770,7 +772,10 @@ export function battleCreatureStateAdmissionFromInit(
       origin: {
         kind: "character",
         characterId: creatureInit.characterId,
-        execution: execution.success.execution,
+        execution: characterExecutionWithSelectedConsumable(
+          execution.success.execution,
+          creatureInit,
+        ),
         classLevels,
         knownLanguages: creatureInit.knownLanguages,
         d20Statistics: creatureInit.d20Statistics,
@@ -782,8 +787,8 @@ export function battleCreatureStateAdmissionFromInit(
           initializeAdmittedHeldItemChargePool(creatureInit.heldItemChargePool),
         ),
         ...optionalProperty(
-          "heldConsumableHealing",
-          initializeHeldConsumableHealing(creatureInit.heldConsumableHealing),
+          "heldConsumable",
+          initializeHeldConsumable(creatureInit.heldConsumable),
         ),
         unarmoredArmorClassBases:
           creatureInit.unarmoredArmorClassBases ??
@@ -1219,6 +1224,21 @@ function characterBattleLoadoutTwoHandedGripIssues(
   return [];
 }
 
+function characterExecutionWithSelectedConsumable(
+  execution: CharacterExecutionState,
+  {
+    heldConsumable,
+    selectedLoadout,
+  }: Pick<CharacterBattleCreatureInit, "heldConsumable" | "selectedLoadout">,
+): CharacterExecutionState {
+  return heldConsumable === undefined || selectedLoadout.heldItem === undefined
+    ? execution
+    : characterExecutionWithHeldConsumable(
+        execution,
+        selectedLoadout.heldItem.instanceId,
+      );
+}
+
 function characterBattleHeldItemHandIssues(
   creatureInit: CharacterBattleCreatureInit,
 ): BattleStateInitLeafIssue[] {
@@ -1229,10 +1249,10 @@ function characterBattleHeldItemHandIssues(
   );
   const itemIssue =
     poolIssue ??
-    heldConsumableHealingIssue(
+    heldConsumableIssue(
       heldItem,
       creatureInit.heldItemChargePool,
-      creatureInit.heldConsumableHealing,
+      creatureInit.heldConsumable,
       "initial",
     );
   if (itemIssue !== null)

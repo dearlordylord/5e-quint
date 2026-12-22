@@ -1,5 +1,5 @@
 import type { DamageDiePosition } from "./battle-reducer/heroic-inspiration-damage-die.ts";
-import type { HeldConsumableHealing } from "./held-consumable-healing.ts";
+import type { HeldConsumable } from "./held-consumable.ts";
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
 import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
@@ -5228,7 +5228,7 @@ type BattleCreatureStateCommon = {
         readonly weaponProficiencies: readonly WeaponProficiency[];
         readonly selectedLoadout: CharacterBattleLoadoutRef;
         readonly heldItemChargePool?: HeldItemChargePool;
-        readonly heldConsumableHealing?: HeldConsumableHealing;
+        readonly heldConsumable?: HeldConsumable;
         readonly unarmoredArmorClassBases: CharacterBattleUnarmoredArmorClassBases;
         readonly invocationFeatures: readonly CharacterBattleInvocationFeature[];
         readonly speed: BattleWalkSpeed;
@@ -8317,10 +8317,10 @@ export const BATTLE_TEMPORARY_HIT_POINT_CHOICES = [
 ] as const;
 export type BattleTemporaryHitPointChoice =
   (typeof BATTLE_TEMPORARY_HIT_POINT_CHOICES)[number];
-export type BattleConsumableHealingRecipientHole = {
+export type BattleConsumableRecipientHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
-  readonly kind: "consumableHealingRecipient";
+  readonly kind: "consumableRecipient";
   readonly label: string;
   readonly actorId: CombatantId;
   readonly choices: readonly CombatantId[];
@@ -8930,7 +8930,7 @@ export type BattleHole =
   | BattleEndTurnOccurrenceOrderHole
   | BattleSelfRestorationChoiceHole
   | BattleStartTurnOccurrenceOrderHole
-  | BattleConsumableHealingRecipientHole
+  | BattleConsumableRecipientHole
   | BattleCantripDamageTemporaryHitPointsRecipientHole
   | BattleTemporaryHitPointChoiceHole
   | BattleTurnStartHeroicInspirationChoiceHole
@@ -9087,8 +9087,8 @@ export type BattleStartTurnOccurrenceOrderFill = {
     ];
   };
 };
-export type BattleConsumableHealingRecipientFill = {
-  readonly kind: "consumableHealingRecipient";
+export type BattleConsumableRecipientFill = {
+  readonly kind: "consumableRecipient";
   readonly holeId: BattleHoleId;
   readonly value: {
     readonly recipient:
@@ -9172,7 +9172,7 @@ export type BattleFill =
       readonly holeId: BattleHoleId;
       readonly value: FlySpeedGrantEndFallWitness;
     }
-  | BattleConsumableHealingRecipientFill
+  | BattleConsumableRecipientFill
   | BattleCantripDamageTemporaryHitPointsRecipientFill
   | BattleTemporaryHitPointChoiceFill
   | BattleTurnStartHeroicInspirationChoiceFill

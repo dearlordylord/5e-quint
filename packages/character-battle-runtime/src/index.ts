@@ -2,7 +2,7 @@
 import {
   equipmentWithoutAttunement,
   ownedItemChargePoolDefinition,
-  ownedConsumableHealingDefinition,
+  ownedConsumableDefinition,
   ownedConsumableIsIntact,
   validateRetainedCharacterEquipment,
   characterBuildEquipmentIssueMessage,
@@ -15,6 +15,7 @@ import type { BattleSheetHistory } from "./battle-creature-init.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
+  admitHeldConsumable,
   combatantKnockedOutUnconscious,
   battleObjectIsOnGround,
   characterAbilityScores,
@@ -548,7 +549,7 @@ type HeldItemSettlement = {
         CharacterBattleCreatureState["origin"]["heldItemChargePool"]
       >["disposition"]
     | NonNullable<
-        CharacterBattleCreatureState["origin"]["heldConsumableHealing"]
+        CharacterBattleCreatureState["origin"]["heldConsumable"]
       >["disposition"];
 };
 
@@ -623,13 +624,13 @@ export function validateCharacterBattleHeldItem(input: {
   const invalid = () =>
     characterBattleHandoffValidationIssue(
       "heldItemOwnershipMismatch",
-      origin.heldConsumableHealing === undefined
+      origin.heldConsumable === undefined
         ? "Battle held item charge pool does not match the opening owned item instance."
-        : "Battle held healing consumable does not match the opening owned item instance.",
+        : "Battle held consumable does not match the opening owned item instance.",
     );
   if (held === undefined)
     return origin.heldItemChargePool === undefined &&
-      origin.heldConsumableHealing === undefined
+      origin.heldConsumable === undefined
       ? Result.succeed(undefined)
       : invalid();
   const copy = selectedOwnedCopy(equipment, held.instanceId);
@@ -649,8 +650,8 @@ function heldItemDispositionFromOpeningCopy(
   origin: CharacterBattleCreatureState["origin"],
   unitLibrary: UnitCatalog,
 ): HeldItemSettlement["disposition"] | undefined {
-  const { heldItemChargePool, heldConsumableHealing } = origin;
-  if (heldConsumableHealing === undefined)
+  const { heldItemChargePool, heldConsumable } = origin;
+  if (heldConsumable === undefined)
     return heldItemChargePool !== undefined &&
       heldChargePoolSettlesFromOpeningCopy(
         copy,
@@ -660,18 +661,30 @@ function heldItemDispositionFromOpeningCopy(
       ? heldItemChargePool.disposition
       : undefined;
   if (heldItemChargePool !== undefined) return undefined;
-  const { disposition, ...binding } = heldConsumableHealing;
-  const authored = Option.getOrUndefined(
-    Option.map(
-      unitLibrary.getUnit(copy.definitionId),
-      ownedConsumableHealingDefinition,
-    ),
-  );
-  return authored !== undefined &&
+  const { disposition, ...binding } = heldConsumable;
+  const admitted = ownedConsumableForBattle(copy, unitLibrary);
+  return admitted !== undefined &&
     ownedConsumableIsIntact(copy) &&
-    canonicalStructuralKey(authored) === canonicalStructuralKey(binding)
+    canonicalStructuralKey(admitted) === canonicalStructuralKey(binding)
     ? disposition
     : undefined;
+}
+
+function ownedConsumableForBattle(
+  { definitionId, damageType }: HeldItemSettlement["copy"],
+  unitLibrary: UnitCatalog,
+) {
+  return unitLibrary.getUnit(definitionId).pipe(
+    Option.flatMap((unit) =>
+      Option.fromUndefinedOr(ownedConsumableDefinition(unit)),
+    ),
+    Option.flatMap((definition) =>
+      Result.getSuccess(
+        admitHeldConsumable({ ...definition, damageType }, unitLibrary),
+      ),
+    ),
+    Option.getOrUndefined,
+  );
 }
 
 function heldChargePoolSettlesFromOpeningCopy(

@@ -33,30 +33,99 @@ import { traceSpawnedCreature } from "./tracer-creature-actions.ts";
 import { tracePhases } from "./tracer-activation.ts";
 import { traceDecisionCommit } from "./tracer-decision.ts";
 
-export function traceConsumableHealingMagicItem(
-  mechanics: Extract<MagicItemMechanics, { family: "consumable_healing" }>,
+type ConsumableMagicItemMechanics = Extract<
+  MagicItemMechanics,
+  { family: "consumable_healing" | "consumable_effects" }
+>;
+
+/** The procedure node of drinking the item or giving it to another creature. */
+function traceConsumableUse(
+  mechanics: ConsumableMagicItemMechanics,
   nodes: TraceNode[],
   edges: TraceEdge[],
   ids: IdGen,
 ): TraceNodeId {
   const procId = ids("act");
-  const healId = ids("eff");
-  nodes.push(
-    {
-      id: procId,
-      category: "procedure",
-      atomKind: mechanics.family,
-      label: `drink or administer within ${mechanics.recipient.administerRangeFeet} ft\nrecipient must swallow`,
-    },
-    {
-      id: healId,
-      category: "effect",
-      atomKind: "heal_hp",
-      label: `heal_hp\n${describeDiceAmount(mechanics.amount)} HP`,
-    },
-  );
-  edges.push({ from: procId, to: healId, relation: "applies" });
+  nodes.push({
+    id: procId,
+    category: "procedure",
+    atomKind: mechanics.family,
+    label: `drink or administer within ${mechanics.recipient.administerRangeFeet} ft\nrecipient must swallow`,
+  });
   traceActivationCost(mechanics.activationCost, procId, nodes, edges, ids);
+  return procId;
+}
+
+export function traceConsumableHealingMagicItem(
+  mechanics: Extract<
+    ConsumableMagicItemMechanics,
+    { family: "consumable_healing" }
+  >,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId {
+  const procId = traceConsumableUse(mechanics, nodes, edges, ids);
+  const healId = ids("eff");
+  nodes.push({
+    id: healId,
+    category: "effect",
+    atomKind: "heal_hp",
+    label: `heal_hp\n${describeDiceAmount(mechanics.amount)} HP`,
+  });
+  edges.push({ from: procId, to: healId, relation: "applies" });
+  return procId;
+}
+
+type ConsumableEffect = Extract<
+  ConsumableMagicItemMechanics,
+  { family: "consumable_effects" }
+>["effects"][number];
+
+function consumableEffectLabel(effect: ConsumableEffect): string {
+  return Match.value(effect).pipe(
+    Match.when({ kind: "grant_resistance" }, ({ kind, damageType }) =>
+      damageType.kind === "all_damage_types"
+        ? `${kind}\nall damage`
+        : `${kind}\none of ${damageType.value.options.join(", ")}`,
+    ),
+    Match.when(
+      { kind: "grant_temp_hp" },
+      ({ kind, amount }) => `${kind}\n${amount.expr.flat} temporary HP`,
+    ),
+    Match.when(
+      { kind: "effect_of_spell" },
+      ({ kind, spellId }) => `${kind}\n${spellId}`,
+    ),
+    Match.when(
+      { kind: "apply_condition" },
+      ({ kind, condition }) => `${kind}\n${condition}`,
+    ),
+    Match.exhaustive,
+  );
+}
+
+export function traceConsumableEffectsMagicItem(
+  mechanics: Extract<
+    ConsumableMagicItemMechanics,
+    { family: "consumable_effects" }
+  >,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId {
+  const procId = traceConsumableUse(mechanics, nodes, edges, ids);
+  for (const effect of mechanics.effects) {
+    const effectId = ids("eff");
+    nodes.push({
+      id: effectId,
+      category: "effect",
+      atomKind: effect.kind,
+      label: consumableEffectLabel(effect),
+    });
+    edges.push({ from: procId, to: effectId, relation: "applies" });
+  }
+  traceDuration(mechanics.duration, procId, nodes, edges, ids);
   return procId;
 }
 

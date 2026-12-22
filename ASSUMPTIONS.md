@@ -1460,3 +1460,27 @@ don't say how a merged amulet and the retained Hit Points fit together.
 [Hit Points](packages/character-sheet-runtime/src/attunement.ts) ·
 [Wild Shape equipment](packages/battle-runtime/src/battle-reducer/wild-shape-equipment.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/worn-item-core.qnt).
+
+## A122: A potion's spell effect combines like a casting, and the table mixes potions
+
+**Assumption:** A Potion of Heroism puts its drinker "under the effect of the
+Bless spell". That effect counts as one more casting of Bless: a creature that
+drank the potion and was also blessed adds one d4, not two, and the other
+effect goes on when one ends. The potion's effect has no caster and no
+Concentration, and lasts as long as the potion says.
+
+The engine doesn't mix potions. A creature that drinks a second potion while
+the first still works gets both effects as written; the table rolls on the
+Potion Miscibility table and applies its result. The GM settles the damage type
+of a Potion of Resistance when a character comes to own it, not when somebody
+drinks it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects": "the effects of the same spell cast multiple times don't combine."
+The rules don't say whether an item that gives a spell's effect without casting
+it counts. `magic-items.md`, "Potions": "When a character mixes two potions
+together, roll on the Potion Miscibility table." "Potion of Resistance": "The
+GM chooses the type or determines it randomly".
+
+[Admission](packages/battle-runtime/src/procedure-admission/held-consumable.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt).

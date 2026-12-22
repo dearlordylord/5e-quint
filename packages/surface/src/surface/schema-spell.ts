@@ -689,6 +689,11 @@ export const DamageTypeRefBaseSchema = Schema.Union([
   }),
 ]);
 
+/** A damage type someone chooses from a list the record gives. */
+export const DamageTypeChoiceHoleSchema = makeHoleSchema(
+  CastTimeChoiceDamageTypeSchema,
+);
+
 export const DamageTypeRefSchema = Schema.Union([
   DamageTypeRefBaseSchema,
   makeHoleSchema(DamageTypeRefBaseSchema),

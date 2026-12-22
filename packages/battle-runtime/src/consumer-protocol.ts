@@ -190,6 +190,12 @@ export type {
   CharacterWeaponMagic,
   WeaponBonusTemplateMagic,
 } from "./character-weapon-execution-schema.ts";
+export {
+  admitHeldConsumable,
+  heldConsumableAdmissionIssueMessage,
+  type HeldConsumableAdmissionIssue,
+  type HeldConsumableSource,
+} from "./procedure-admission/held-consumable.ts";
 export { projectDruidWildShapeAtClassLevels } from "./procedure-admission/druid-wild-shape.ts";
 export {
   admitResourceFeature,

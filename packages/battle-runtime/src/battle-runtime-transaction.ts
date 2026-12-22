@@ -10,7 +10,7 @@ import type {
   BattleObjectCustody,
   CharacterBattleCreatureState,
 } from "./battle-state-execution.ts";
-import { heldConsumableHealingIssue } from "./held-consumable-healing.ts";
+import { heldConsumableIssue } from "./held-consumable.ts";
 import { heldItemChargePoolIssue } from "./held-item-charge-pool.ts";
 import {
   canonicalStructuralKey,
@@ -655,12 +655,7 @@ function retainedHeldItemIssue(
   const poolIssue = heldItemChargePoolIssue(held, pool);
   const itemIssue =
     poolIssue ??
-    heldConsumableHealingIssue(
-      held,
-      pool,
-      origin.heldConsumableHealing,
-      "retained",
-    );
+    heldConsumableIssue(held, pool, origin.heldConsumable, "retained");
   if (itemIssue !== null || held === undefined) return itemIssue;
   return retainedHeldItemCustodyIssue(state, id, origin, held);
 }
@@ -676,7 +671,7 @@ function retainedHeldItemCustodyIssue(
     held.instanceId,
   );
   const custody = state.objectCustody.get(id)?.get(objectId);
-  const consumable = origin.heldConsumableHealing?.disposition;
+  const consumable = origin.heldConsumable?.disposition;
   if (consumable?.kind === "consumed")
     return retainedDestructionCustodyIssue(
       custody !== undefined,

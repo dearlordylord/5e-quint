@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 576,
-      "numerator": 454,
-      "percent": "78.8%"
+      "denominator": 577,
+      "numerator": 458,
+      "percent": "79.4%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 664,
-      "numerator": 541,
-      "percent": "81.5%"
+      "denominator": 665,
+      "numerator": 545,
+      "percent": "82%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 542
+      "value": 546
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 291,
+      "denominator": 295,
       "numerator": 261,
-      "percent": "89.7%"
+      "percent": "88.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 542,
-      "numerator": 542,
+      "denominator": 546,
+      "numerator": 546,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 215,
-      "numerator": 210,
+      "denominator": 216,
+      "numerator": 211,
       "percent": "97.7%"
     },
     "qntProofCoverage": {
-      "denominator": 215,
-      "numerator": 204,
+      "denominator": 216,
+      "numerator": 205,
       "percent": "94.9%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 261,
-      "numerator": 236,
-      "percent": "90.4%"
+      "denominator": 262,
+      "numerator": 237,
+      "percent": "90.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 261,
-      "numerator": 259,
+      "denominator": 262,
+      "numerator": 260,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 277,
-      "numerator": 230,
-      "percent": "83%"
+      "denominator": 281,
+      "numerator": 234,
+      "percent": "83.3%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 215,
-      "numerator": 210,
+      "denominator": 216,
+      "numerator": 211,
       "percent": "97.7%"
     },
     "runtimeParityCoverage": {
-      "denominator": 215,
-      "numerator": 210,
+      "denominator": 216,
+      "numerator": 211,
       "percent": "97.7%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 248,
+      "denominator": 252,
       "numerator": 212,
-      "percent": "85.5%"
+      "percent": "84.1%"
     },
     "supportedProfileCoverage": {
-      "denominator": 455,
-      "numerator": 291,
-      "percent": "64%"
+      "denominator": 459,
+      "numerator": 295,
+      "percent": "64.3%"
     }
   },
   "profiles": [
@@ -8914,11 +8914,13 @@
       "id": "magic-item.owned-consumable-healing",
       "profileKind": "resource",
       "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
       ],
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/held-healing-potion.ts"
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
       ],
       "sourceBoundary": "The Common Potion of Healing is a nonattuned owned consumable. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
       "taskRefs": [
@@ -8933,6 +8935,34 @@
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.owned-consumable-effects",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+      ],
+      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, or the Invisible condition, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+      "taskRefs": [
+        "GH648-LASTING-POTIONS"
+      ],
+      "title": "Owned held potion gives whoever swallows it effects that last",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
         }
       ]
     },
@@ -9959,13 +9989,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 261,
-        "numerator": 236,
-        "percent": "90.4%"
+        "denominator": 262,
+        "numerator": 237,
+        "percent": "90.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 261,
-        "numerator": 259,
+        "denominator": 262,
+        "numerator": 260,
         "percent": "99.2%"
       }
     },
@@ -14032,7 +14062,26 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
-          "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt"
+          "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+          }
+        ],
+        "profileId": "magic-item.owned-consumable-effects",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
         ]
       },
       {
@@ -14527,9 +14576,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 277,
-          "numerator": 230,
-          "percent": "83%"
+          "denominator": 281,
+          "numerator": 234,
+          "percent": "83.3%"
         }
       },
       "units": [
@@ -18579,6 +18628,102 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_heroism"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_invisibility"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_invulnerability"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_resistance"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
@@ -20012,7 +20157,8 @@
               "profileKind": "resource",
               "qntOwners": [
                 "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
-                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt"
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
               ]
             }
           ],
@@ -22390,7 +22536,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 39,
+    "rowCount": 43,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -22716,6 +22862,74 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_periapt_of_proof_against_poison"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_heroism.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_heroism"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_invisibility.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_invisibility"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_invulnerability.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_invulnerability"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_resistance.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_resistance"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -28619,6 +28833,22 @@
         "magic-item.initiative-perception-advantage-template"
       ],
       "taskId": "GH648-ROLL-MODIFIER-ITEMS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Owned potion effect examples cover drinking and administering, refused uses, a larger amount of Temporary Hit Points kept, one die from a potion and a casting of the same spell, Resistance from two potions until each wears off, and Invisible ending when its creature acts.",
+      "profileIds": [
+        "magic-item.owned-consumable-effects"
+      ],
+      "taskId": "GH648-LASTING-POTIONS"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published record from a character's owned copy through drinking and administering, save and restore, the Bless spell cast on the same creature, an attack that ends Invisible, the potion used up on the Character Sheet, and a copy whose damage type is missing or changed.",
+      "profileIds": [
+        "magic-item.owned-consumable-effects"
+      ],
+      "taskId": "GH648-LASTING-POTIONS"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -63323,11 +63553,13 @@
           "id": "magic-item.owned-consumable-healing",
           "profileKind": "resource",
           "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
             "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
           ],
           "runtimeOwners": [
-            "packages/battle-runtime/src/battle-reducer/held-healing-potion.ts"
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
           ],
           "sourceBoundary": "The Common Potion of Healing is a nonattuned owned consumable. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
           "taskRefs": [
@@ -64550,6 +64782,214 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_sentinel_shield.json",
       "unitId": "magic_item_sentinel_shield"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion gives its recipient 10 Temporary Hit Points, and the d4 of the Bless spell on attack rolls and saving throws for 1 hour without Concentration."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, or the Invisible condition, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_heroism.json",
+      "unitId": "magic_item_potion_of_heroism"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion gives its recipient the Invisible condition for 1 hour, ending early when it makes an attack roll, deals damage or casts a spell."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, or the Invisible condition, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_invisibility.json",
+      "unitId": "magic_item_potion_of_invisibility"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion gives its recipient Resistance to all damage for 1 minute."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, or the Invisible condition, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_invulnerability.json",
+      "unitId": "magic_item_potion_of_invulnerability"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion gives its recipient Resistance for 1 hour to the one damage type recorded for that potion."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, or the Invisible condition, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_resistance.json",
+      "unitId": "magic_item_potion_of_resistance"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -66447,60 +66887,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength.json",
       "unitId": "magic_item_potion_of_giant_strength"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_heroism.json",
-      "unitId": "magic_item_potion_of_heroism"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_invisibility.json",
-      "unitId": "magic_item_potion_of_invisibility"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_invulnerability.json",
-      "unitId": "magic_item_potion_of_invulnerability"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

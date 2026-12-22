@@ -539,6 +539,10 @@
     "magic_item_headband_of_intellect",
     "magic_item_stone_of_good_luck_luckstone",
     "magic_item_sentinel_shield",
+    "magic_item_potion_of_heroism",
+    "magic_item_potion_of_invisibility",
+    "magic_item_potion_of_invulnerability",
+    "magic_item_potion_of_resistance",
     "death_ward",
     "aura_of_life",
     "holy_aura"

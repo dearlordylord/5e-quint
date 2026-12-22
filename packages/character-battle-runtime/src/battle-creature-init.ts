@@ -8,7 +8,9 @@ import { wornItemAbilityCheckBonuses } from "@dnd/shared-algebras/worn-item-alge
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
+  admitHeldConsumable,
   battleAmmunitionStock,
+  heldConsumableAdmissionIssueMessage,
   battleAvailableDruidWildShapeKnownForms,
   wildShapeKnownFormsIssueMessage,
   characterBattleResourceMaxPointsForExecutionFacts,
@@ -48,7 +50,7 @@ import {
   characterBuildHitPoints,
   characterBuildProficiencies,
   ownedItemChargePoolInHand,
-  ownedConsumableHealingDefinition,
+  ownedConsumableDefinition,
   ownedConsumableIsIntact,
   characterBuildSorcererFontOfMagicFacts,
   characterBuildSorcererMetamagicFacts,
@@ -391,10 +393,7 @@ function heldItemExecutionInitFromBuild(
   },
   held: CharacterBattleCreatureInit["selectedLoadout"]["heldItem"],
 ): Result.Result<
-  Pick<
-    CharacterBattleCreatureInit,
-    "heldItemChargePool" | "heldConsumableHealing"
-  >,
+  Pick<CharacterBattleCreatureInit, "heldItemChargePool" | "heldConsumable">,
   BattleCreatureInitIssue
 > {
   if (held === undefined) return Result.succeed({});
@@ -412,13 +411,23 @@ function heldItemExecutionInitFromBuild(
   if (Option.isNone(definition)) {
     return battleCreatureInitIssue(`Unknown Unit: ${owned.definitionId}.`);
   }
-  const consumable = ownedConsumableHealingDefinition(definition.value);
+  const consumable = ownedConsumableDefinition(definition.value);
   if (consumable !== undefined) {
     if (!ownedConsumableIsIntact(owned))
       return battleCreatureInitIssue(
         `Held consumable ${held.instanceId} must be intact and has no dawn recharge.`,
       );
-    return Result.succeed({ heldConsumableHealing: consumable });
+    return admitHeldConsumable(
+      { ...consumable, damageType: owned.damageType },
+      input.unitLibrary,
+    ).pipe(
+      Result.map((heldConsumable) => ({ heldConsumable })),
+      Result.orElse((issue) =>
+        battleCreatureInitIssue(
+          `Held consumable ${held.instanceId} cannot be used in Battle: ${heldConsumableAdmissionIssueMessage(issue)}.`,
+        ),
+      ),
+    );
   }
   const admitted = ownedItemChargePoolInHand({
     unit: definition.value,

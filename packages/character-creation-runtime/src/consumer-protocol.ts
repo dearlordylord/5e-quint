@@ -216,7 +216,7 @@ export {
 export {
   ownedItemChargePoolDefinition,
   ownedItemChargePoolInHand,
-  ownedConsumableHealingDefinition,
+  ownedConsumableDefinition,
   ownedConsumableIsIntact,
   applyOwnedItemDawnRecharge,
   discoverOwnedItemDawnRecharge,

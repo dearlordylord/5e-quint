@@ -34,7 +34,7 @@ import {
 import {
   characterBuildWornItemIssueMessage,
   characterBuildWornItems,
-  ownedItemDamageTypeOptions,
+  wornItemDamageTypeOptions,
   wornItemDefinitionBenefits,
   type CharacterBuildWornItemIssue,
 } from "./character-build-worn-items.ts";
@@ -196,6 +196,18 @@ export function ownedItemInstanceIssues(
   return issues;
 }
 
+/** The damage types the GM chooses from for a copy of this item, if it has any. */
+function ownedItemDamageTypeOptions(unit: UnitRecord): readonly DamageType[] {
+  const mechanics = ownedConsumableDefinition(unit)?.mechanics;
+  return mechanics?.family === "consumable_effects"
+    ? mechanics.effects.flatMap((effect) =>
+        effect.kind === "grant_resistance" && effect.damageType.kind === "hole"
+          ? effect.damageType.value.options
+          : [],
+      )
+    : wornItemDamageTypeOptions(unit);
+}
+
 /** A copy has a damage type exactly when its record leaves one to the GM. */
 function ownedItemDamageTypeIssues(
   { instanceId, damageType }: CharacterBuildOwnedItemInstance,
@@ -218,7 +230,7 @@ function ownedItemStateIssues(
   definition: Option.Option<UnitRecord>,
 ): readonly OwnedItemInstanceIssue[] {
   if (Option.isSome(definition)) {
-    if (ownedConsumableHealingDefinition(definition.value) !== undefined)
+    if (ownedConsumableDefinition(definition.value) !== undefined)
       return ownedConsumableIsIntact(item)
         ? []
         : [
@@ -328,12 +340,12 @@ export function ownedConsumableIsIntact(
   return item.remaining === 1 && item.dawnRecharge === undefined;
 }
 
-export function ownedConsumableHealingDefinition(unit: UnitRecord):
+export function ownedConsumableDefinition(unit: UnitRecord):
   | {
       readonly definitionId: UnitRecord["id"];
       readonly mechanics: Extract<
         MagicItemMechanics,
-        { family: "consumable_healing" }
+        { family: "consumable_healing" | "consumable_effects" }
       >;
     }
   | undefined {
@@ -341,7 +353,8 @@ export function ownedConsumableHealingDefinition(unit: UnitRecord):
     unit.kind !== "magic_item" ||
     !("mechanics" in unit) ||
     unit.requiresAttunement ||
-    unit.mechanics.family !== "consumable_healing" ||
+    (unit.mechanics.family !== "consumable_healing" &&
+      unit.mechanics.family !== "consumable_effects") ||
     unit.destruction.kind !== "permanent_on_empty"
   )
     return undefined;

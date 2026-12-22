@@ -1,4 +1,4 @@
-import type { HeldConsumableHealingInit } from "./held-consumable-healing.ts";
+import type { HeldConsumableInit } from "./held-consumable.ts";
 import type { HeldItemChargePoolInit } from "./held-item-charge-pool.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hunters-prey
 import { optionalProperty } from "./optional-property.ts";
@@ -605,7 +605,7 @@ export type CharacterBattleCreatureInit = {
   readonly zeroHpLifecycle?: CharacterZeroHpLifecycleInit;
   readonly selectedLoadout: CharacterBattleLoadoutRef;
   readonly heldItemChargePool?: HeldItemChargePoolInit;
-  readonly heldConsumableHealing?: HeldConsumableHealingInit;
+  readonly heldConsumable?: HeldConsumableInit;
   readonly weaponMasteries: readonly CharacterBattleWeaponMasterySelection[];
   readonly attack: CharacterBattleCreatureInitWeaponAttack | null;
   readonly unarmedStrike: CharacterUnarmedStrikeActionOption;

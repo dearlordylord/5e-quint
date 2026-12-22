@@ -220,8 +220,8 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "weaponDropPosition" as const,
       ),
       byBattleFillKind(
-        "consumableHealingRecipient",
-        () => "consumableHealingRecipient" as const,
+        "consumableRecipient",
+        () => "consumableRecipient" as const,
       ),
       byBattleFillKind(
         "cantripDamageTemporaryHitPointsRecipient",
@@ -584,8 +584,8 @@ function runtimeCommandSubjectKind(
         () => "runtimeSpellSlotForFeatureUseExchange" as const,
       ),
       byCommand(
-        "consumeHeldHealingPotion",
-        () => "runtimeCommandConsumeHeldHealingPotion" as const,
+        "consumeHeldPotion",
+        () => "runtimeCommandConsumeHeldPotion" as const,
       ),
       byCommand(
         "activateHeldItemCharge",

@@ -37,7 +37,7 @@ function carriedOwnedItem(
   if (
     item === undefined ||
     origin.heldItemChargePool?.disposition.kind === "destroyed" ||
-    origin.heldConsumableHealing?.disposition.kind === "consumed"
+    origin.heldConsumable?.disposition.kind === "consumed"
   )
     return {};
   const objectId = heldItemBattleObjectId(

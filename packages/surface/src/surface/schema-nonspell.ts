@@ -44,6 +44,7 @@ import {
   SpeciesRecordKindSchema,
   StandardActionKindSchema,
   surfaceSchemaRole,
+  TimeSpanDurationValueSchema,
   type SurfaceIdentityKind,
   type SurfaceSpecializedLinkSourceRole,
   type SurfaceProjectionKind,
@@ -77,6 +78,7 @@ import {
   CreatureControlSchema,
   CreatureDismissalSchema,
   CreatureModeSchema,
+  DamageTypeChoiceHoleSchema,
   DcSourceSchema,
   DurationEndTriggerSchema,
   DurationSchema,
@@ -6110,15 +6112,76 @@ export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
   }),
 );
 
-export const ConsumableHealingMagicItemMechanicsSchema = Schema.Struct({
-  family: Schema.Literal("consumable_healing"),
+// SRD 5.2.1 magic-items.md "Using a Potion": "Drinking a potion or
+// administering it to another creature requires a Bonus Action."
+const potionUseFields = codecFields({
   activationCost: Schema.Struct({ kind: Schema.Literal("bonus_action") }),
   recipient: Schema.Struct({
     kind: Schema.Literal("drink_or_administer"),
     administerRangeFeet: Schema.Literal(5),
     requirement: Schema.Literal("swallow"),
   }),
+});
+
+export const ConsumableHealingMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("consumable_healing"),
+  ...potionUseFields,
   amount: ItemRolledHealingAmountSchema,
+});
+
+/**
+ * A magic item consumed for effects that last a set time on whoever takes it.
+ * `effect_of_spell` gives the effect of a spell without casting it: the item
+ * sets the duration, and nobody concentrates.
+ */
+export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("consumable_effects"),
+  ...potionUseFields,
+  duration: Schema.Struct({
+    kind: Schema.Literal("timed"),
+    value: Schema.Struct({
+      unit: TimeSpanDurationValueSchema.fields.unit,
+      amount: TimeSpanDurationValueSchema.fields.amount,
+    }),
+    earlyEnd: exactOptional(
+      Schema.Tuple([
+        Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
+        Schema.Struct({ kind: Schema.Literal("target_deals_damage") }),
+        Schema.Struct({ kind: Schema.Literal("target_casts_spell") }),
+      ]),
+    ),
+  }),
+  effects: Schema.NonEmptyArray(
+    Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal("grant_resistance"),
+        damageType: Schema.Union([
+          Schema.Struct({ kind: Schema.Literal("all_damage_types") }),
+          // The GM's choice for each copy of the item.
+          DamageTypeChoiceHoleSchema,
+        ]),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("grant_temp_hp"),
+        amount: Schema.Struct({
+          kind: Schema.Literal("fixed"),
+          expr: Schema.Struct({
+            dice: Schema.Literal(0),
+            dieSize: Schema.Literal(1),
+            flat: ItemChargeCountSchema,
+          }),
+        }),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("effect_of_spell"),
+        spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition"),
+        condition: Schema.Literal("invisible"),
+      }),
+    ]),
+  ),
 });
 
 const magicItemMechanicsMembers = codecMembers(
@@ -6126,6 +6189,7 @@ const magicItemMechanicsMembers = codecMembers(
   CompositeMagicItemMechanicsSchema,
   SharedChargePoolMagicItemMechanicsSchema,
   ConsumableHealingMagicItemMechanicsSchema,
+  ConsumableEffectsMagicItemMechanicsSchema,
 );
 type MagicItemMechanicsCodec = Schema.Union<typeof magicItemMechanicsMembers>;
 export type MagicItemMechanics = Schema.Schema.Type<MagicItemMechanicsCodec>;

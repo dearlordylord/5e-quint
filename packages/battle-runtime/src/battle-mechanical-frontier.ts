@@ -224,7 +224,7 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       compelledDropPosition: (value) =>
         projectHoleWithoutPresentationLabel(value),
-      consumableHealingRecipient: (value) =>
+      consumableRecipient: (value) =>
         projectHoleWithoutPresentationLabel(value),
       cantripDamageTemporaryHitPointsRecipient: (value) =>
         projectHoleWithoutPresentationLabel(value),

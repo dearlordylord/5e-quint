@@ -239,8 +239,8 @@ function wornRollBonuses({
     : [savingThrows];
 }
 
-/** The damage types the GM chooses from for a copy of this item, if it has any. */
-export function ownedItemDamageTypeOptions(
+/** The damage types the GM chooses from for a copy of this worn item, if any. */
+export function wornItemDamageTypeOptions(
   unit: UnitRecord,
 ): readonly DamageType[] {
   return (wornItemDefinitionBenefits(unit) ?? []).flatMap((benefit) =>

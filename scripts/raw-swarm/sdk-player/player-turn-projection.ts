@@ -218,7 +218,7 @@ const PLAYER_HOLE_ADMISSION = {
   endTurnOccurrenceOrder: true,
   selfRestorationChoice: true,
   startTurnOccurrenceOrder: true,
-  consumableHealingRecipient: true,
+  consumableRecipient: true,
   cantripDamageTemporaryHitPointsRecipient: true,
   temporaryHitPointChoice: true,
   turnStartHeroicInspirationChoice: true,

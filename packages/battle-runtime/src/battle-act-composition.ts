@@ -817,7 +817,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   pickUpHeldWeapon: "Pick Up Weapon",
   pickUpWeaponToCarry: "Pick Up Weapon to Carry",
   changeWeaponAfterAttack: "Equip or Unequip Weapon",
-  consumeHeldHealingPotion: "Use Held Potion of Healing",
+  consumeHeldPotion: "Use Held Potion",
   activateHeldItemCharge: "Activate Held Magic Item",
   changeWeaponGrip: "Change Grip",
   exchangeSpellSlotForFeatureUse: "Expend a Spell Slot to Regain a Use",

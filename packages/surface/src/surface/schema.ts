@@ -536,6 +536,7 @@ export {
   WeaponMasteryChoiceMechanicsSchema,
   HELD_ITEM_LAST_CHARGE_DESTRUCTION,
   ItemDestructionPolicySchema,
+  ConsumableEffectsMagicItemMechanicsSchema,
   ConsumableHealingMagicItemMechanicsSchema,
   MagicItemSpawnedCreatureMechanicsSchema,
   WeaponTemplateRecordSchema,

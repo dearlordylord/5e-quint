@@ -77,7 +77,7 @@ function classifyWeaponAttackOverrideFill(
       heldObjectFacts: ordinaryFillIsInvalid,
       toolPossessionFacts: ordinaryFillIsInvalid,
       objectInteractionRuling: ordinaryFillIsInvalid,
-      consumableHealingRecipient: ordinaryFillIsInvalid,
+      consumableRecipient: ordinaryFillIsInvalid,
       cantripDamageTemporaryHitPointsRecipient: ordinaryFillIsInvalid,
       weaponDropPosition: ordinaryFillIsInvalid,
       cunningStrikeEndTurnCoverFacts: ordinaryFillIsInvalid,

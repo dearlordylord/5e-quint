@@ -50,6 +50,24 @@
   `characterSheetSelectedEquipmentFacts`, has the new kind
   `initiativePerceptionAdvantageTemplate`, which carries no `bonus`.
 - Surface: equipment predicates have the new kind `item_on_person`.
+- The Potions of Heroism, Invisibility, Invulnerability and Resistance are
+  published. Like a Potion of Healing, each is an owned `itemInstance` with
+  `remaining: 1`, drunk or administered from the hand with a Bonus Action and
+  then used up. They ask for no roll: their effects last on the creature that
+  swallowed them, with nobody concentrating. Heroism gives 10 Temporary Hit
+  Points and the effect of Bless, which adds no second d4 to a casting of Bless
+  (ASSUMPTIONS A122). Invisibility ends early like the spell. An owned Potion of
+  Resistance names its damage type in `damageType`, like the Ring of Resistance.
+  The Potion Miscibility table is left to the table.
+- Breaking: the held potion's names no longer say healing. The subject command
+  is `consumeHeldPotion` (was `consumeHeldHealingPotion`), the hole and fill
+  kind is `consumableRecipient` (was `consumableHealingRecipient`), and the
+  types are `BattleConsumableRecipientHole` and `BattleConsumableRecipientFill`.
+  The battle's `heldConsumable` (was `heldConsumableHealing`) holds the
+  potion's `outcome` instead of its Surface mechanics; `admitHeldConsumable`
+  makes it from an owned copy. A character's `procedureBindings` have the new
+  kind `heldConsumable`, the source of a potion's effects.
+- Surface: magic items have the new mechanics family `consumable_effects`.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
   an Attunement can lower the Hit Point maximum. A host that changes worn items
   or Attunements itself calls the new `characterSheetAfterEquipmentChange`,

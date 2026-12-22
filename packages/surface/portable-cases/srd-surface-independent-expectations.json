@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "cabef5cad718d738cf457311bdca19b37ec04215d7677d191834922b2c422da4",
-  "dependencyContractSha256": "0c4bd2e3e907456580b352eed7dd7080c82fb09ef710c53574530fca24def618",
+  "schemaSha256": "c7334ff04411620e9139592b40102d9b2447b3d6ae0316ffe01b63a23f1ca375",
+  "dependencyContractSha256": "9e11b752c04ae817f79809c841fee2469b111b167ed5224add770563fb8cb694",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "60020dec9efde5cdce092952fd01fb6d41994f073d88b217de2fdef7efae410a",
+      "inputSha256": "10e9786b08797089c2ba9bda92c8f2890cc891aeb379933d88e372f4ef33b224",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "acb388d9a3a7ea10dd1874037686ab19d0399cb2cdc22b19f3a9f34d31511833",
+      "inputSha256": "e76cc0a094a4dcc1f74e9e2f7d4a3033272e34468a79c98d988bb7553dbf8f18",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -922,6 +922,13 @@
             "path": "$.units[71].mechanics.grants[1].spellId",
             "targetKind": "unit",
             "targetId": "magic_missile",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[72].mechanics.effects[1].spellId",
+            "targetKind": "unit",
+            "targetId": "bless",
             "relation": "spell-reference"
           },
           {
@@ -2499,6 +2506,22 @@
             "targetKind": "statBlock",
             "targetId": "stat_block_zombie",
             "relation": "stat-block-reference"
+          }
+        ]
+      }
+    },
+    {
+      "name": "canonical dependency role: unit.mechanics.effects[].spellId",
+      "inputSha256": "f3d9da2f2e38af19d79bedf953020c37d5ec65b2aab5c4fec1be32d76680b607",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].mechanics.effects[1].spellId",
+            "targetKind": "unit",
+            "targetId": "bless",
+            "relation": "spell-reference"
           }
         ]
       }

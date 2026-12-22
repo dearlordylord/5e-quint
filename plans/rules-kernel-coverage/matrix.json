@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 236,
-    "covered": 220,
+    "total": 237,
+    "covered": 221,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 190,
+      "battle": 191,
       "character-creation": 20,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 220,
+      "covered": 221,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8012,13 +8012,15 @@
       ],
       "profiles": ["magic-item.owned-consumable-healing"],
       "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
       ],
       "reason": "The admitted owned Common Potion of Healing settles a fresh Bonus Action, exact vial consumption and immediate Hit Point regain through the public Battle and Character Sheet route.",
       "runtime": "battle",
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/held-healing-potion.ts"
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -8027,6 +8029,40 @@
         ".references/srd-5.2.1/rules-glossary.md#Dead"
       ],
       "title": "Owned common healing potion consumption and Hit Point recovery"
+    },
+    {
+      "id": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["magic-item.owned-consumable-effects"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+      ],
+      "reason": "An admitted owned potion spends the Bonus Action and its own vial, then puts its effects on the creature that swallowed it for the time its record gives. Nobody concentrates on them. The effect of a spell combines with a casting of that spell as another casting would, and Invisible ends when the creature makes an attack roll, deals damage or casts a spell. What two potions mixed together do is left to the table.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Potions",
+        ".references/srd-5.2.1/magic-items.md#Potion of Heroism",
+        ".references/srd-5.2.1/magic-items.md#Potion of Invisibility",
+        ".references/srd-5.2.1/magic-items.md#Potion of Invulnerability",
+        ".references/srd-5.2.1/magic-items.md#Potion of Resistance",
+        ".references/srd-5.2.1/rules-glossary.md#Resistance",
+        ".references/srd-5.2.1/rules-glossary.md#Temporary Hit Points",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects"
+      ],
+      "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
     },
     {
       "id": "BATTLE.EQUIPMENT.LOADING_WEAPON",
@@ -11243,11 +11279,12 @@
       "classification": "table-owned-fact",
       "coveredByObligationIds": [
         "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
-        "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"
+        "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+        "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"
       ],
       "followUpTaskIds": [],
-      "holeKind": "consumableHealingRecipient",
-      "id": "BattleConsumableHealingRecipientHole",
+      "holeKind": "consumableRecipient",
+      "id": "BattleConsumableRecipientHole",
       "reason": "Battle identifies the owner and possible creature recipients for the exact held-vial occurrence. The table supplies a recipient swallowing the potion and the distance to another recipient.",
       "subject": "battle-hole-family"
     },
@@ -11255,12 +11292,13 @@
       "classification": "table-owned-fact",
       "coveredByObligationIds": [
         "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
-        "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"
+        "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+        "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"
       ],
-      "fillKind": "consumableHealingRecipient",
+      "fillKind": "consumableRecipient",
       "followUpTaskIds": [],
-      "id": "consumableHealingRecipient",
-      "reason": "The table confirms that the selected creature swallows the exact offered potion and supplies distance for another creature. Battle owns the range bound, action payment, vial custody and healing settlement.",
+      "id": "consumableRecipient",
+      "reason": "The table confirms that the selected creature swallows the exact offered potion and supplies distance for another creature. Battle owns the range bound, action payment, vial custody and what the potion does.",
       "subject": "battle-fill-kind"
     },
     {
@@ -11291,13 +11329,14 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
-        "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"
+        "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+        "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"
       ],
       "followUpTaskIds": [],
-      "id": "runtimeCommandConsumeHeldHealingPotion",
-      "reason": "The admitted held-vial command binds one selected owned instance. Its recipient and roll frontiers qualify that occurrence before Battle spends the Bonus Action, consumes the vial, and applies healing.",
+      "id": "runtimeCommandConsumeHeldPotion",
+      "reason": "The admitted held-vial command binds one selected owned instance. Its recipient frontier, and the roll frontier of a healing potion, qualify that occurrence before Battle spends the Bonus Action, consumes the vial, and applies the healing or the lasting effects.",
       "subject": "battle-subject-kind",
-      "subjectKind": "runtimeCommandConsumeHeldHealingPotion"
+      "subjectKind": "runtimeCommandConsumeHeldPotion"
     },
     {
       "classification": "semantic-frontier",
@@ -12393,6 +12432,10 @@
     {
       "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"],
       "profileId": "magic-item.owned-consumable-healing"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"],
+      "profileId": "magic-item.owned-consumable-effects"
     },
     {
       "obligationIds": [
@@ -16876,6 +16919,27 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns whether an owned potion can be drunk or administered now, and the Bonus Action and vial its use costs.",
+      "obligationIds": [
+        "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+        "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Owns what a potion with lasting effects gives its recipient, how long each effect lasts and what ends one early.",
+      "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Exercises use and refusal, Temporary Hit Points, Bless from a potion and a casting, Resistance over time and an early end to Invisible.",
+      "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Owns eligibility for a fresh fire from a Loading weapon using the accepted fires for its physical identity and action occurrence.",
       "obligationIds": ["BATTLE.EQUIPMENT.LOADING_WEAPON"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/loading-weapon-core.qnt",
@@ -19035,6 +19099,21 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -26037,7 +26116,37 @@
         "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
       ],
       "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt"
+      ],
+      "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "membership",
+        "pure-def",
+        "record",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt"
       ],
       "status": "semantic-core-candidate"
     },
@@ -26888,6 +26997,7 @@
     "magic-item.held-charge-healing",
     "magic-item.held-last-charge-destruction",
     "magic-item.initiative-perception-advantage-template",
+    "magic-item.owned-consumable-effects",
     "magic-item.owned-consumable-healing",
     "magic-item.weapon-bonus-template",
     "magic-item.worn-ability-check-bonus",
