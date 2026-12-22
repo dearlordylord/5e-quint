@@ -5,14 +5,15 @@
 - Blight, Ice Storm and Vitriolic Sphere run in battle. Blight joins the SRD
   unit catalog, so a Circle of the Land (arid) Druid 7 can enter battle
   (#970); a polar Land Druid 7 no longer fails on Ice Storm. A Plant target
-  of Blight fails its save without a roll: `targetAutomaticFailures` entries
-  may now carry `creatureType` instead of `conditions`. Ice Storm deals
+  of Blight fails its save without a roll. Breaking: a
+  `targetAutomaticFailures` entry carries either `conditions` or
+  `creatureType`. Ice Storm deals
   Bludgeoning and Cold damage, each halved on a success, and its invocation
   carries `postSaveAreaEffect` `areaDifficultTerrain` (the table prices moves
   through the hail as `tableTerrain` until the end of the caster's next turn).
   A creature that fails Vitriolic Sphere's save takes 5d4 Acid damage at the
   end of its next turn. Save-gated damage now takes a point-origin Sphere of
-  any radius.
+  any whole-foot radius.
 
 - Castings of one damage-area spell no longer add up on a creature that is
   in more than one of their areas at once ("Combining Spell Effects",
