@@ -37,6 +37,7 @@ import {
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import {
@@ -456,11 +457,10 @@ function hasUnindexedSpellAttackSequenceFill(
 }
 
 function openSpellAttackSequenceCastWindow(input: SpellAttackSequenceActInput) {
-  if (input.input.spellAttackSequenceProgress !== undefined) return null;
   const targetIds = input.fillSet.attackSequencePartFills.flatMap((partFill) =>
     partFill.target?.kind === "combatant" ? [partFill.target.targetId] : [],
   );
-  return maybeOpenInterruptWindow(
+  return maybeOpenSpellCastInterruptWindow(
     input.input.state,
     spellCastInterruptFrame({
       casterId: input.actorId,
@@ -474,7 +474,7 @@ function openSpellAttackSequenceCastWindow(input: SpellAttackSequenceActInput) {
       ...spellCastMetamagicApplicationsInput(input.metamagicApplications ?? []),
       continuation: spellReplayContinuation(input.input),
     }),
-    input.input.handledInterruptTrigger,
+    input.input,
   );
 }
 

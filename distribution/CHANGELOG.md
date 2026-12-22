@@ -14,6 +14,13 @@
   modifier the hole doesn't offer, or an Empowered Spell reroll, is now
   rejected as `damageRollMismatch` instead of ignored.
 
+- A spell no longer asks for the Reactions to its casting again after the
+  Reactions to its hit or to a failed save. When a creature could react to the
+  casting (with Counterspell, or a spell readied for it) and one could react
+  later (with Shield, or a spell readied for a failed save), the two windows
+  opened in turn without end, even when every Reaction was declined, so the
+  spell never finished.
+
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll
   hole, on the attack made as it is cast and on each later turn's attack,

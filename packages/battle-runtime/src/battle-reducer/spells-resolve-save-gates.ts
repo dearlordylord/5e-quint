@@ -165,6 +165,7 @@ import { ATTACK_TARGET_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isTargetListSpellInvocation } from "./spells-invocation-guards.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
   spendReaction,
 } from "./interrupt-execution.ts";
@@ -1447,7 +1448,7 @@ export function resolveSaveGateDamageSpellAct(input: {
     ]);
   }
   if (input.opensSpellCastReactionWindow !== false) {
-    const spellCastReactionWindow = maybeOpenInterruptWindow(
+    const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
       input.input.state,
       spellCastInterruptFrame({
         casterId: input.actorId,
@@ -1464,7 +1465,7 @@ export function resolveSaveGateDamageSpellAct(input: {
         ),
         continuation: spellReplayContinuation(input.input),
       }),
-      input.input.handledInterruptTrigger,
+      input.input,
     );
     if (spellCastReactionWindow !== null) {
       return spellCastReactionWindow;
