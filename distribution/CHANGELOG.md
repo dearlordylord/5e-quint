@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- An attack roll counts every means by which the attacker sees its target, its
+  own senses included. The `attackTargetDistance` and `spellTarget` facts take
+  optional `targetSightFacts` (the sight line, the light at the target and any
+  obscurement), so a target in Darkness or fog gives Disadvantage unless a sense
+  pierces it, and Faerie Fire's Advantage needs an attacker that sees the target.
+  On a spell attack they need the exact `distanceFeet`. Without them eyesight
+  assumes an open line in good light, and `attackAttackerCannotSeeTarget` still
+  closes the line, so existing calls need no change. One behaviour changes: a
+  Blinded attacker without Blindsight in range gets no Advantage from Faerie Fire
+  against an outlined object, even when `attackerCanSeeObject` is true.
+
 - Deflect Attacks' redirect, Abjure Foes and Superior Hunter's Prey count every
   means by which their user sees the target, its own senses included, and Bardic
   Inspiration every means by which its target sees the Bard. A Blinded Monk

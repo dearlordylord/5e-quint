@@ -941,6 +941,7 @@
         "packages/battle-runtime/battle-runtime-save-condition-faerie-fire.qnt",
         "packages/battle-runtime/battle-runtime-spell-attack-facts.qnt",
         "packages/battle-runtime/battle-runtime-spell-attack-roll-and-visibility-facts.qnt",
+        "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
         "packages/battle-runtime/battle-runtime-light-emitters.qnt"
       ],
       "runtime": "battle",
@@ -5658,6 +5659,10 @@
         },
         {
           "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/attack-roll-attacker-sight.test.ts"
+        },
+        {
+          "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unconscious-target-attack-roll.test.ts"
         }
       ],
@@ -8563,7 +8568,8 @@
         ".references/srd-5.2.1/playing-the-game.md#Vision and Light",
         ".references/srd-5.2.1/playing-the-game.md#Opportunity Attacks",
         ".references/srd-5.2.1/spells.md#Blur",
-        ".references/srd-5.2.1/spells.md#Conjure Woodland Beings"
+        ".references/srd-5.2.1/spells.md#Conjure Woodland Beings",
+        ".references/srd-5.2.1/spells.md#Faerie Fire"
       ],
       "title": "One observer-to-target sight decision naming every means that succeeds: Blindsight within range short of Total Cover, Truesight against concealment and Darkness only through working eyes, Darkvision and normal sight in Darkness, an Unconscious observer, an Ethereal target, sight by chosen means, line of sight, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger, attack rolls, Opportunity Attacks, the Reactions that reduce a visible creature's roll or damage and the features that choose a creature by sight read it"
     },
@@ -14945,6 +14951,12 @@
       "role": "semantic-core"
     },
     {
+      "evidence": "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt is the focused QNT owner of whether an attacker sees an outlined creature or object, through the shared sight decision.",
+      "obligationIds": ["BATTLE.SPELL.SAVE_GATED_ATTACK_ROLL_ADVANTAGE"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
+      "role": "semantic-core"
+    },
+    {
       "evidence": "packages/battle-runtime/battle-runtime-save-condition-hold.qnt is a focused QNT owner extracted from a former catch-all production closure.",
       "obligationIds": ["BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE"],
       "ownerPath": "packages/battle-runtime/battle-runtime-save-condition-hold.qnt",
@@ -17093,6 +17105,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
       "role": "semantic-core"
     },
     {

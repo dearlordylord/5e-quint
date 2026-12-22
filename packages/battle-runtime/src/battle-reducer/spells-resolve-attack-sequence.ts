@@ -1556,14 +1556,16 @@ function resolveSpellAttackSequenceObjectPart(input: {
       spellObjectTargetSightFailureMessage(sight.failure),
     );
   }
-  const sightFact = sight.success;
   const calculatedRollMode = requiredSpellObjectTargetAttackRollMode(
     input.state,
     input.actorId,
     input.invocation,
-    input.target.objectId,
-    sightFact,
+    {
+      fact: objectFact,
+      attackerCanSeeObject: sight.success.attackerCanSeeObject,
+    },
     input.target.enemyProximity,
+    input.input.battleObserverSenses,
   );
   const rollInput = prepareAttackRollInput({
     errorState: input.input.state,

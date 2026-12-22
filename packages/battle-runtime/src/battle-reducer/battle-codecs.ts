@@ -137,6 +137,7 @@ import {
   BATTLE_INTERRUPT_TRIGGERS,
   BATTLE_READIED_SPELL_TRIGGERS,
 } from "../battle-interrupt-triggers.ts";
+import type { ObserverSightLineFacts } from "./observer-sight.ts";
 import {
   WILD_SHAPE_FORM_LIMB_OBJECT_HANDLING_WITNESSES,
   type WildShapeEquipmentObjectRef,
@@ -979,6 +980,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       distanceFeet: MovementFeet,
       cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
       attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
+      targetSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
     }),
     Schema.Struct({
       kind: Schema.Literal("attackTargetDistance"),
@@ -992,6 +994,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       distanceFeet: MovementFeet,
       cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
       attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
+      targetSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
     }),
   ]),
   Schema.Struct({
@@ -1012,6 +1015,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     distanceFeet: Schema.optionalKey(MovementFeet),
     cover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
     attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
+    targetSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("rangedAttackEnemyProximity"),
@@ -5669,6 +5673,7 @@ type BattleFillEncoded =
             readonly distanceFeet?: number;
             readonly cover?: (typeof COVER_TYPES)[number];
             readonly attackerCover?: (typeof COVER_TYPES)[number];
+            readonly targetSightFacts?: ObserverSightLineFacts;
           }
         | {
             readonly kind: "damageSourceWithinReactionRange";
@@ -5695,6 +5700,7 @@ type BattleFillEncoded =
             readonly distanceFeet?: number;
             readonly cover?: (typeof COVER_TYPES)[number];
             readonly attackerCover?: (typeof COVER_TYPES)[number];
+            readonly targetSightFacts?: ObserverSightLineFacts;
           }
         | {
             readonly kind: "spellTargetKnownWilling";
@@ -6761,6 +6767,7 @@ export const BattleFillSchema: Schema.Codec<
             distanceFeet: Schema.optionalKey(MovementFeet),
             cover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
             attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
+            targetSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
           }),
           BattleDamageSourceWithinReactionRangeFactSchema,
         ]),
@@ -6782,6 +6789,7 @@ export const BattleFillSchema: Schema.Codec<
             distanceFeet: Schema.optionalKey(MovementFeet),
             cover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
             attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
+            targetSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
           }),
           Schema.Struct({
             kind: Schema.Literal("spellTargetKnownWilling"),

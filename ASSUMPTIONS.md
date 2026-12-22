@@ -1361,6 +1361,15 @@ the table says the attacker can't see the target, the line is closed to
 Truesight. These rules read the attacker's own senses on every attack, Reactions
 and follow-up attacks (Cleave, Horde Breaker) included.
 
+Faerie Fire's Advantage and the Disadvantage for a target the attacker can't see
+ask whether the attacker sees the target. The attack's facts already give the
+distance and cover; the line, light and obscurement are optional facts beside
+them, and without them the line is open and in good light. The table can still
+say outright that the attacker can't see the target, which closes the line. For
+an object the table says whether the attacker can see it, and a yes gives no
+sight to a Blinded attacker without Blindsight in range. Where the object's
+facts give no exact distance, the yes covers that range too.
+
 An Opportunity Attack opens only when its reactor sees the mover by any of these
 means. The threat already gives the distance and cover, which settle Blindsight;
 the line, light and obscurement are optional facts on the threat. Without them a
@@ -1401,7 +1410,8 @@ different creature that you can see"; "Bardic Inspiration": "who can see or hear
 you". `spells.md`,
 "Conjure Woodland Beings": "a creature you can see";
 "Blur": "perceives you with Blindsight or Truesight"; "Mirror Image": "has the
-Blinded condition, Blindsight, or Truesight". The runtime owns no
+Blinded condition, Blindsight, or Truesight"; "Faerie Fire": "if the attacker
+can see it". `playing-the-game.md`, "Unseen Attackers and Targets". The runtime owns no
 positions, so range, cover and light come from the table; the rules don't say
 how a table measures them. Hide grants the Invisible condition, and Truesight
 can see Invisible creatures; the condition has no exception for the source that

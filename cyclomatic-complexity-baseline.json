@@ -69,7 +69,6 @@
       "module/binding:validateRolledDiceForWeaponAttack": 11
     },
     "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts": {
-      "module/binding:activeEffectGrantsAttackRollMode": 9,
       "module/binding:activeEffectGrantsAttackRollMode/call:target?.activeEffects.some:argument-0": 14
     },
     "packages/battle-runtime/src/battle-reducer/attack-roll.ts": {

@@ -879,6 +879,7 @@ function prepareOrdinaryObjectAttackRoll<
     input.attackerId,
     input.attack,
     input.objectFact,
+    input.input.battleObserverSenses,
   );
   if (attackRoll === undefined) {
     return input.fillSet.damageRoll !== undefined ||

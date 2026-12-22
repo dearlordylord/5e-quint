@@ -2289,6 +2289,12 @@ export type BattleTargetSpatialFact =
       readonly cover?: RuledCoverType;
       /** The attacker's cover from the target, when the table assessed it. */
       readonly attackerCover?: CoverType;
+      /**
+       * What the attacker's sight of the target turns on beyond `distanceFeet`
+       * and `cover`. Without it, the line is open and in good light, unless an
+       * `attackAttackerCannotSeeTarget` fact closes it.
+       */
+      readonly targetSightFacts?: ObserverSightLineFacts;
     } & BattleAttackExecutionSelection)
   | {
       readonly kind: "attackAttackerCannotSeeTarget";
@@ -2312,6 +2318,12 @@ export type BattleTargetSpatialFact =
        */
       readonly cover?: CoverType;
       readonly attackerCover?: CoverType;
+      /**
+       * On a spell attack, what the caster's sight of the target turns on
+       * beyond `distanceFeet` and `cover`, as for `attackTargetDistance`. It
+       * needs the exact distance.
+       */
+      readonly targetSightFacts?: ObserverSightLineFacts;
     }
   | {
       /**
