@@ -101,7 +101,11 @@ import {
 } from "./battle-reducer/spell-active-effect-binding.ts";
 import { spellEndTargetStateLethargyOwnershipIsValid } from "./battle-reducer/spell-end-target-state.ts";
 import { optionalProperty } from "./optional-property.ts";
-import { spellAttackSequencePartAttackRollHoleId } from "./battle-reducer/spells-damage-fills.ts";
+import {
+  chainedSpellAttackRollHoleId,
+  spellAttackSequencePartAttackRollHoleId,
+} from "./battle-reducer/spells-damage-fills.ts";
+import { spellInvocationCastLevel } from "./battle-reducer/spells-effective-level.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
   currentInterruptCheckpoint,
@@ -1418,68 +1422,59 @@ function retainedSpellAttackSequenceProgressIssue(
   )
     return "Saved spell attack sequence progress does not belong to its cast.";
 
-  const invocation = retainedSpellAttackSequenceRay(
+  const attackRollHoleIds = retainedSpellAttackSequenceRollHoleIds(
     state,
     subject.actorId,
     progress,
   );
-  if (invocation === undefined)
-    return "Saved spell attack sequence progress has no admitted ray.";
+  const attackRollHoleId = attackRollHoleIds[progress.partIndex];
+  if (attackRollHoleId === undefined)
+    return "Saved spell attack sequence progress has no admitted attack.";
 
   const windowIssue = retainedSpellAttackSequenceWindowIssue(
     entry,
     subject.actorId,
     progress,
-    spellAttackSequencePartAttackRollHoleId(invocation, progress.partIndex),
+    attackRollHoleId,
   );
   if (windowIssue !== null) return windowIssue;
 
-  return retainedSpellAttackSequenceHasAcceptedPrefix(
-    invocation,
-    continuation.fills,
-    progress.partIndex,
-  )
-    ? null
-    : "Saved spell attack sequence progress skips a ray without an accepted roll.";
-}
-
-function retainedSpellAttackSequenceHasAcceptedPrefix(
-  invocation: NonNullable<ReturnType<typeof retainedSpellAttackSequenceRay>>,
-  fills: readonly BattleFill[],
-  partIndex: BattleSpellAttackSequenceProgress["partIndex"],
-): boolean {
-  for (let index = 0; index < partIndex; index++) {
-    const acceptedRollHoleId = spellAttackSequencePartAttackRollHoleId(
-      invocation,
-      index,
-    );
-    if (
-      !fills.some(
-        (fill) =>
-          fill.kind === "attackRoll" && fill.holeId === acceptedRollHoleId,
-      )
+  return attackRollHoleIds
+    .slice(0, progress.partIndex)
+    .every((holeId) =>
+      continuation.fills.some(
+        (fill) => fill.kind === "attackRoll" && fill.holeId === holeId,
+      ),
     )
-      return false;
-  }
-  return true;
+    ? null
+    : "Saved spell attack sequence progress skips an attack without an accepted roll.";
 }
 
-function retainedSpellAttackSequenceRay(
+/** The attack roll of each attack the cast can make: a ray, or a chain's step. */
+function retainedSpellAttackSequenceRollHoleIds(
   state: BattleRuntimeSessionContinuation["state"],
   actorId: CombatantId,
   progress: BattleSpellAttackSequenceProgress,
-) {
+): readonly BattleHoleId[] {
   const actor = state.combatants.get(actorId);
   const invocation =
     actor === undefined
       ? undefined
       : creatureSpellProcedure(actor, progress.sourceProcedureRef);
-  return invocation?.procedure === "spellAttackSequence" &&
-    Number.isInteger(progress.partIndex) &&
-    progress.partIndex >= 0 &&
-    progress.partIndex < invocation.targeting.attackCount
-    ? invocation
-    : undefined;
+  if (invocation?.procedure === "spellAttackSequence")
+    return Array.from({ length: invocation.targeting.attackCount }, (_, part) =>
+      spellAttackSequencePartAttackRollHoleId(invocation, part),
+    );
+  // Each step past the first follows one that damaged its target.
+  if (
+    invocation?.procedure === "chainedSpellAttackDamage" &&
+    progress.afterDamageEvents.length === Number(progress.partIndex)
+  )
+    return Array.from(
+      { length: Number(spellInvocationCastLevel(invocation)) + 1 },
+      (_, step) => chainedSpellAttackRollHoleId(invocation, step),
+    );
+  return [];
 }
 
 function retainedSpellAttackSequenceWindowIssue(

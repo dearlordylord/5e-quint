@@ -1,0 +1,95 @@
+import {
+  settleBattleRuntimeTransaction,
+  type BattleRuntimeTransactionOperation,
+  type BattleRuntimeTransactionResult,
+} from "./battle-runtime-transaction.ts";
+import { interruptDecisionFill } from "./battle-runtime.test-support.ts";
+import type {
+  BattleFill,
+  BattleHole,
+  BattleInterruptDecision,
+  BattleRuntimeSession,
+  BattleState,
+  BattleSubject,
+  CombatantId,
+} from "./index.ts";
+
+export type PendingCast = Pick<
+  Extract<BattleRuntimeTransactionResult, { readonly tag: "needsHoles" }>,
+  "transaction"
+> & { readonly session: BattleRuntimeSession };
+
+type InterruptDecisionHole = Extract<
+  BattleHole,
+  { readonly kind: "interruptDecision" }
+>;
+
+/** More questions than a test's cast asks, so a repeated window ends the test. */
+const QUESTION_LIMIT = 24;
+
+/**
+ * Casts a spell through battle transactions, one answer at a time, and decides
+ * each Reaction window on the way. `reopen` can save and restore the battle
+ * before each answer.
+ */
+export function castThroughReactions({
+  session,
+  subject,
+  answer,
+  decide = (responderId) => ({ kind: "decline", responderId }),
+  reopen = (pending) => pending,
+}: {
+  readonly session: BattleRuntimeSession;
+  readonly subject: BattleSubject;
+  readonly answer: (hole: BattleHole) => BattleFill;
+  readonly decide?: (
+    responderId: CombatantId,
+    state: BattleState,
+  ) => BattleInterruptDecision;
+  readonly reopen?: (pending: PendingCast) => PendingCast;
+}) {
+  const windows: CombatantId[] = [];
+  let latest: BattleRuntimeTransactionResult = settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject, fills: [] },
+  });
+  for (
+    let asked = 0;
+    latest.tag === "needsHoles" && asked < QUESTION_LIMIT;
+    asked++
+  ) {
+    const { frontier } = latest.resolution.envelope;
+    const pending = reopen({
+      session: latest.resolution.session,
+      transaction: latest.transaction,
+    });
+    const decideWindow = (hole: InterruptDecisionHole) => {
+      const [responderId] = hole.eligibleResponders;
+      if (responderId === undefined) throw new Error("Expected a responder.");
+      windows.push(responderId);
+      return interruptDecisionFill(
+        hole,
+        decide(responderId, pending.session.state),
+      );
+    };
+    const operation: BattleRuntimeTransactionOperation =
+      frontier.kind === "interruptDecision"
+        ? {
+            kind: "interruptDecision",
+            fill: decideWindow(frontier.decisionHole),
+          }
+        : {
+            kind: "ordinarySubject",
+            subject,
+            fills: [answer(frontier.holes[0])],
+          };
+    latest = settleBattleRuntimeTransaction({ ...pending, operation });
+  }
+  if (latest.tag === "invalid") throw new Error(latest.resolution.message);
+  return {
+    outcome: latest.tag,
+    windows,
+    state: latest.resolution.session.state,
+  };
+}

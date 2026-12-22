@@ -1179,7 +1179,7 @@ describe("a Bardic Inspiration die after Cutting Words", () => {
       if (Result.isSuccess(rejected))
         throw new Error("Restored an absent ray.");
       expect(rejected.failure).toBe(
-        "Saved spell attack sequence progress has no admitted ray.",
+        "Saved spell attack sequence progress has no admitted attack.",
       );
       const secondDecision = battleFrontierInterruptDecisionForState(
         reopenedReaction.resolution.session.state,

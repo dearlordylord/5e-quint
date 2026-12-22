@@ -522,7 +522,7 @@ function resolveSpellAttackSequencePart(input: {
  * Whether the Reactions to this part's hit are done. A sequence replayed from
  * its start, without progress, opens no window after its first.
  */
-function spellAttackSequencePartHitWindowIsHandled(
+export function spellAttackSequencePartHitWindowIsHandled(
   part: Pick<
     Parameters<typeof resolveSpellAttackSequencePart>[0],
     "input" | "beforePart"
@@ -604,7 +604,7 @@ function openSpellAttackSequencePartHitWindow(input: {
   );
 }
 
-function spellAttackSequenceHitReplay(
+export function spellAttackSequenceHitReplay(
   replay: ReturnType<typeof spellReplayContinuation>,
   procedureRef: SpellAttackSequenceActInput["invocation"]["sourceProcedureRef"],
   beforePart: BattleSpellAttackSequenceProgress,

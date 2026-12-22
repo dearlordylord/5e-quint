@@ -26,6 +26,17 @@
   leap. A duplicate that takes the hit is destroyed, no damage is rolled, and
   the spell ends without a leap (ASSUMPTIONS A117).
 
+- A spell goes on after a Reaction whatever it asked before it. After a Reaction
+  window, even a declined one, the next answer to Chromatic Orb or Sorcerous
+  Burst was refused because the damage type "was filled twice", as was the
+  answer to Magic Missile because of its target allocation. The resumed cast now
+  counts a resubmitted answer of any kind once.
+
+- Chromatic Orb deals each hit's damage once when a Reaction interrupts it. When
+  the creature it leaps to could react to the hit, the first target took its
+  damage a second time. Each leap's hit now opens its own Reactions, on a battle
+  where the damage before it is already dealt.
+
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll
   hole, on the attack made as it is cast and on each later turn's attack,

@@ -489,27 +489,16 @@ describe("Chromatic Orb's chain against Mirror Image", () => {
     });
   });
 
-  test("a leap onto a creature with duplicates rolls for them", () => {
-    const cast = castAt(
-      watcherId,
-      CHROMATIC_ORB,
-      battleWithDuplicates({ hasCuttingWords: false }),
-    );
-    const damage = requireAsked(
-      cast.answer(attackRollFill(cast.attackRoll, HIT)),
-      "rolledDice",
-    );
-    const leap = requireAsked(
-      cast.answer(damageRollFillWithGroups(damage, LEAPING_DAMAGE)),
-      "targetChoice",
-    );
+  /** The leap from the watcher to the defender, up to its attack roll. */
+  function leapToDefender(cast: Cast, asked: BattleRuntimeTransactionResult) {
+    const leap = requireAsked(asked, "targetChoice");
     const target = spellTargetFill(
       leap,
       "chromatic_orb",
       attackerId,
       defenderId,
     );
-    const secondAttack = requireAsked(
+    return requireAsked(
       cast.answer({
         ...target,
         spatialFacts: [
@@ -525,6 +514,55 @@ describe("Chromatic Orb's chain against Mirror Image", () => {
         ],
       }),
       "attackRoll",
+    );
+  }
+
+  /** A leap onto the defender after the Reaction to the hit on the watcher. */
+  function leapAfterReaction() {
+    const cast = castAt(watcherId, CHROMATIC_ORB, battleWithDuplicates());
+    cast.answer(attackRollFill(cast.attackRoll, HIT));
+    const damage = requireAsked(cast.decide(decline(defenderId)), "rolledDice");
+    return {
+      cast,
+      attackRoll: leapToDefender(
+        cast,
+        cast.answer(damageRollFillWithGroups(damage, LEAPING_DAMAGE)),
+      ),
+    };
+  }
+
+  test("a leap's miss takes no roll for the duplicates after a Reaction to the first hit", () => {
+    const hit = leapAfterReaction();
+    const duplicates = duplicateRoll(hit.cast, hit.attackRoll);
+    const { cast, attackRoll } = leapAfterReaction();
+
+    expect(
+      cast.answer(
+        attackRollFill(attackRoll, MISS),
+        damageRollFillWithGroups(duplicates, DUPLICATES_MISSED),
+      ),
+    ).toMatchObject({
+      tag: "invalid",
+      resolution: {
+        message:
+          "Duplicate-interception roll is only valid after a chained spell attack hits.",
+      },
+    });
+  });
+
+  test("a leap onto a creature with duplicates rolls for them", () => {
+    const cast = castAt(
+      watcherId,
+      CHROMATIC_ORB,
+      battleWithDuplicates({ hasCuttingWords: false }),
+    );
+    const damage = requireAsked(
+      cast.answer(attackRollFill(cast.attackRoll, HIT)),
+      "rolledDice",
+    );
+    const secondAttack = leapToDefender(
+      cast,
+      cast.answer(damageRollFillWithGroups(damage, LEAPING_DAMAGE)),
     );
     const after = cast.answer(
       damageRollFillWithGroups(

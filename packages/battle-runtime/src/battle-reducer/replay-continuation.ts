@@ -5,6 +5,7 @@ import {
   subjectContinuationPhaseFor,
 } from "./subject-continuation-phase.ts";
 import { optionalProperty } from "../optional-property.ts";
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { Match } from "effect";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
 import type {
@@ -294,17 +295,19 @@ function replayContinuationRecordedFillMatches(
   );
 }
 
+/**
+ * Whether a submitted fill repeats a recorded one, whatever its kind: the
+ * answers from before a Reaction window arrive again with each new one.
+ */
 function replayContinuationSemanticFillEquals(
   recordedFill: BattleFill,
   submittedFill: BattleFill,
 ): boolean {
-  if (
-    !isBattleContinuationComparableFill(recordedFill) ||
-    !isBattleContinuationComparableFill(submittedFill)
-  ) {
-    return false;
-  }
-  return battleContinuationFillEquals(recordedFill, submittedFill);
+  return isBattleContinuationComparableFill(recordedFill) &&
+    isBattleContinuationComparableFill(submittedFill)
+    ? battleContinuationFillEquals(recordedFill, submittedFill)
+    : canonicalStructuralKey(recordedFill) ===
+        canonicalStructuralKey(submittedFill);
 }
 
 export function resolveReplayContinuationFromState(

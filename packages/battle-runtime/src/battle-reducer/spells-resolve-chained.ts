@@ -34,6 +34,7 @@ import {
   type BattleResolutionResult,
   type BattleRolledDiceFill,
   type BattleState,
+  type BattleSpellAttackSequenceProgress,
   type BattleSpellCastReactionFact,
   type BattleTargetSpatialFact,
   type BonusActionSpellBattleResolutionInput,
@@ -124,6 +125,10 @@ import {
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
+import {
+  spellAttackSequenceHitReplay,
+  spellAttackSequencePartHitWindowIsHandled,
+} from "./spells-resolve-attack-sequence.ts";
 import {
   chainedSpellAttackRollHole,
   chainedSpellAttackRollHoleId,
@@ -254,6 +259,134 @@ function chainedSpellStepTargetAdmission(input: {
   );
 }
 
+type ChainedSpellActInput =
+  | ActionSpellBattleResolutionInput
+  | BonusActionSpellBattleResolutionInput;
+
+/** Where a cast starts: its first attack, or the step a Reaction stopped at. */
+type ChainedSpellStart = {
+  readonly stepIndex: number;
+  /** The step whose hit's Reactions are done, if the replay follows them. */
+  readonly hitWindowHandledStepIndex: number | undefined;
+  readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
+  /** The fills the earlier steps' damage used, which is already dealt. */
+  readonly completedDamageFillHoleIds: ReadonlySet<BattleHoleId>;
+};
+
+function chainedSpellStart(
+  progress: BattleSpellAttackSequenceProgress | undefined,
+): ChainedSpellStart {
+  return {
+    stepIndex: Number(progress?.partIndex ?? 0),
+    hitWindowHandledStepIndex:
+      progress?.hitWindowHandled === true
+        ? Number(progress.partIndex)
+        : undefined,
+    afterDamageEvents: progress?.afterDamageEvents ?? [],
+    completedDamageFillHoleIds: new Set(
+      progress?.completedDamageLifecycleFillHoleIds,
+    ),
+  };
+}
+
+/** The fills without those that the damage already dealt has used. */
+function chainedSpellFillsFrom(
+  fillSet: Extract<ChainedSpellFillSet, { readonly tag: "ok" }>,
+  start: ChainedSpellStart,
+): Extract<ChainedSpellFillSet, { readonly tag: "ok" }> {
+  const isPending = (fill: { readonly holeId: BattleHoleId }) =>
+    !start.completedDamageFillHoleIds.has(fill.holeId);
+  return {
+    ...fillSet,
+    concentrationSavingThrows:
+      fillSet.concentrationSavingThrows.filter(isPending),
+    saveGatedConditionWithRepeatDamageRepeatSaves:
+      fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.filter(isPending),
+    damageDispositions: fillSet.damageDispositions.filter(isPending),
+  };
+}
+
+type PendingChainedSpellStep = {
+  readonly input: ChainedSpellActInput;
+  readonly stateBeforeStep: BattleState;
+  readonly beforeStep: BattleSpellAttackSequenceProgress;
+};
+
+/**
+ * A replay after a Reaction keeps the battle its question returns, and the
+ * answer resolves from there again. So its question waits on the battle from
+ * before the step, with the progress up to it. A replay without progress (a
+ * Readied or stored spell's release) starts from the first attack each time,
+ * so it waits on the battle it began from.
+ */
+function retainPendingChainedSpellStep<Result extends BattleResolutionResult>(
+  result: Result,
+  step: PendingChainedSpellStep,
+): Result | Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> {
+  if (
+    step.input.handledInterruptTrigger === undefined ||
+    result.tag !== "needsHoles" ||
+    result.frontier.kind !== "holes" ||
+    result.checkpointBoundary !== undefined
+  )
+    return result;
+  return step.input.spellAttackSequenceProgress === undefined
+    ? {
+        ...result,
+        state: step.input.state,
+        snapshot: snapshotBattle(step.input.state),
+      }
+    : {
+        ...result,
+        state: step.stateBeforeStep,
+        snapshot: snapshotBattle(step.stateBeforeStep),
+        spellAttackSequenceProgress: step.beforeStep,
+      };
+}
+
+/** The battle a step's hit opens its Reactions on, and how the cast resumes. */
+function chainedSpellHitWindow(step: {
+  readonly input: ChainedSpellActInput;
+  readonly stateAtHit: BattleState;
+  readonly beforeStep: BattleSpellAttackSequenceProgress;
+}) {
+  const continuation = spellAttackSequenceHitReplay(
+    spellReplayContinuation(step.input),
+    step.beforeStep.sourceProcedureRef,
+    step.beforeStep,
+  );
+  // A replay without progress deals the earlier steps' damage again, so its
+  // window opens on the battle from before them.
+  const dealsEarlierDamageAgain =
+    continuation.spellAttackSequenceProgress === undefined &&
+    step.beforeStep.partIndex > 0;
+  return {
+    continuation,
+    state: dealsEarlierDamageAgain ? step.input.state : step.stateAtHit,
+    handledInterruptTrigger: spellAttackSequencePartHitWindowIsHandled({
+      input: step.input,
+      beforePart: step.beforeStep,
+    })
+      ? ("attackHit" as const)
+      : undefined,
+  };
+}
+
+/** The cast with a step's target replaced, resumed at that step in a replay. */
+function chainedSpellRedirectedInput(
+  step: PendingChainedSpellStep & { readonly fills: readonly BattleFill[] },
+): ChainedSpellActInput {
+  const redirected = { ...step.input, fills: step.fills };
+  return redirected.replayingInterruptedProcedure === true &&
+    redirected.spellAttackSequenceProgress !== undefined
+    ? {
+        ...redirected,
+        state: step.stateBeforeStep,
+        spellAttackSequenceProgress: step.beforeStep,
+      }
+    : redirected;
+}
+
 export function resolveChainedSpellAttackDamageAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -269,7 +402,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
   readonly actionCostOverride?: "magicAction" | "bonusAction";
   readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleResolutionResult {
-  const fillSet =
+  const receivedFillSet =
     input.fillSet ??
     chainedSpellFillSet(
       input.input.fills,
@@ -278,11 +411,17 @@ export function resolveChainedSpellAttackDamageAct(input: {
       input.input.state,
     );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (fillSet.tag === "invalid") {
+  if (receivedFillSet.tag === "invalid") {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.input.state, "invalidFill", fillSet.message);
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      receivedFillSet.message,
+    );
   }
   /* v8 ignore stop -- @preserve */
+  const start = chainedSpellStart(input.input.spellAttackSequenceProgress);
+  const fillSet = chainedSpellFillsFrom(receivedFillSet, start);
   if (fillSet.damageType === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
       spellDamageTypeChoiceHole(input.invocation),
@@ -301,31 +440,62 @@ export function resolveChainedSpellAttackDamageAct(input: {
   /* v8 ignore stop -- @preserve */
 
   let replayState = input.input.state;
-  let targeted: readonly CombatantId[] = [];
-  const afterDamageEvents: BattleAfterDamageEvent[] = [];
+  const afterDamageEvents = [...start.afterDamageEvents];
+  // The chain goes on only past a step that damaged its target.
+  let targeted = afterDamageEvents.map(({ damagedId }) => damagedId);
   const consumedRelationships = new Set<BattleFill["holeId"]>();
   const relationships = input.input.fills.filter(
     (fill) =>
-      fill.kind === "damageRelationshipDecisions" ||
-      isEnemyZeroHitPointTemporaryHitPointChoice(fill),
+      (fill.kind === "damageRelationshipDecisions" ||
+        isEnemyZeroHitPointTemporaryHitPointChoice(fill)) &&
+      !start.completedDamageFillHoleIds.has(fill.holeId),
   );
   const concentrationHoles: BattleConcentrationSavingThrowHole[] = [];
-  const stagedConditionDamageRepeatSaveHoleIds = new Set<string>();
+  const stagedConditionDamageRepeatSaveHoleIds = new Set<BattleHoleId>();
   const damageDispositionHoles: BattleAttackDamageDispositionHole[] = [];
   const maxLeaps = Number(spellInvocationCastLevel(input.invocation));
 
-  for (let stepIndex = 0; stepIndex <= maxLeaps; stepIndex += 1) {
+  for (let stepIndex = start.stepIndex; stepIndex <= maxLeaps; stepIndex += 1) {
+    const stateBeforeStep = replayState;
+    const beforeStep: BattleSpellAttackSequenceProgress = {
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      partIndex: Index(stepIndex),
+      hitWindowHandled: stepIndex === start.hitWindowHandledStepIndex,
+      objectDamages: [],
+      afterDamageEvents: [...afterDamageEvents],
+      completedDamageLifecycleFillHoleIds: [
+        ...start.completedDamageFillHoleIds,
+        ...consumedRelationships,
+        ...concentrationHoles.map((hole) => hole.holeId),
+        ...stagedConditionDamageRepeatSaveHoleIds,
+        ...damageDispositionHoles.map((hole) => hole.holeId),
+      ],
+    };
+    const pendingStep = <Result extends BattleResolutionResult>(
+      result: Result,
+    ) =>
+      retainPendingChainedSpellStep(result, {
+        input: input.input,
+        stateBeforeStep,
+        beforeStep,
+      });
+    const hitReactionsAreDone = spellAttackSequencePartHitWindowIsHandled({
+      input: input.input,
+      beforePart: beforeStep,
+    });
     const step = fillSet.steps[stepIndex] ?? emptyChainedSpellStepFills();
     if (step.target === undefined) {
-      return needsHolesResult(replayState, input.input.subject, [
-        chainedSpellTargetHole({
-          state: replayState,
-          actorId: input.actorId,
-          invocation: input.invocation,
-          stepIndex,
-          targeted,
-        }),
-      ]);
+      return pendingStep(
+        needsHolesResult(replayState, input.input.subject, [
+          chainedSpellTargetHole({
+            state: replayState,
+            actorId: input.actorId,
+            invocation: input.invocation,
+            stepIndex,
+            targeted,
+          }),
+        ]),
+      );
     }
     const target = replayState.combatants.get(step.target.value);
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -390,9 +560,11 @@ export function resolveChainedSpellAttackDamageAct(input: {
       fills: input.input.fills,
     });
     if (interdictionCheck.tag === "needsHoles") {
-      return needsHolesResult(replayState, input.input.subject, [
-        interdictionCheck.hole,
-      ]);
+      return pendingStep(
+        needsHolesResult(replayState, input.input.subject, [
+          interdictionCheck.hole,
+        ]),
+      );
     }
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (interdictionCheck.tag === "invalid") {
@@ -497,7 +669,12 @@ export function resolveChainedSpellAttackDamageAct(input: {
       /* v8 ignore stop -- @preserve */
       return resolveChainedSpellAttackDamageAct({
         ...input,
-        input: { ...input.input, fills },
+        input: chainedSpellRedirectedInput({
+          input: input.input,
+          fills,
+          stateBeforeStep,
+          beforeStep,
+        }),
         fillSet: replacementFillSet,
       });
     }
@@ -547,7 +724,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
           ),
         ]),
     });
-    if (rollInput.tag === "result") return rollInput.result;
+    if (rollInput.tag === "result") return pendingStep(rollInput.result);
     const { requiredRollMode, attackRoll } = rollInput;
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (!attackRollResultIsValid(attackRoll.value)) {
@@ -604,18 +781,20 @@ export function resolveChainedSpellAttackDamageAct(input: {
       misses: (roll) => !attackRollHits(roll, targetArmorClass),
     });
     if (afterRoll.tag === "decisionsRequired") {
-      return needsHolesResult(input.input.state, input.input.subject, [
-        attackRollHoleAskedAfterRoll(
-          chainedSpellAttackRollHole(
-            replayState,
-            input.actorId,
-            input.invocation,
-            stepIndex,
-            requiredRollMode,
+      return pendingStep(
+        needsHolesResult(input.input.state, input.input.subject, [
+          attackRollHoleAskedAfterRoll(
+            chainedSpellAttackRollHole(
+              replayState,
+              input.actorId,
+              input.invocation,
+              stepIndex,
+              requiredRollMode,
+            ),
+            afterRoll.ask,
           ),
-          afterRoll.ask,
-        ),
-      ]);
+        ]),
+      );
     }
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (afterRoll.tag === "invalid") {
@@ -691,10 +870,12 @@ export function resolveChainedSpellAttackDamageAct(input: {
       ),
       hit,
       critical,
+      hitReactionsAreDone,
       step,
       triggeredUseFills: fillSet.triggeredUseFills,
     });
-    if (attackOutcome.tag === "result") return attackOutcome.result;
+    if (attackOutcome.tag === "result")
+      return pendingStep(attackOutcome.result);
     if (attackOutcome.tag === "targetNotHit") {
       replayState = attackOutcome.state;
       if (
@@ -734,8 +915,13 @@ export function resolveChainedSpellAttackDamageAct(input: {
       });
     }
 
+    const hitWindow = chainedSpellHitWindow({
+      input: input.input,
+      stateAtHit: replayState,
+      beforeStep,
+    });
     const attackHitReactionWindow = maybeOpenInterruptWindow(
-      replayState,
+      hitWindow.state,
       {
         trigger: "attackHit",
         attackRollHoleId: chainedSpellAttackRollHoleId(
@@ -775,9 +961,9 @@ export function resolveChainedSpellAttackDamageAct(input: {
           input.invocation.attackKind,
         ),
         damageTypes: [selectedDamageType],
-        continuation: spellReplayContinuation(input.input),
+        continuation: hitWindow.continuation,
       },
-      input.input.handledInterruptTrigger,
+      hitWindow.handledInterruptTrigger,
     );
     if (attackHitReactionWindow !== null) {
       return attackHitReactionWindow;
@@ -800,7 +986,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
         target.combatantId,
       ),
     });
-    if (hitUses.tag === "result") return hitUses.result;
+    if (hitUses.tag === "result") return pendingStep(hitUses.result);
     replayState = hitUses.state;
 
     const damageRollInput = {
@@ -813,9 +999,11 @@ export function resolveChainedSpellAttackDamageAct(input: {
         .map((earlier) => earlier.damageRoll),
     };
     if (step.damageRoll === undefined) {
-      return needsHolesResult(replayState, input.input.subject, [
-        chainedSpellDamageRollHoleWithModifiers(damageRollInput),
-      ]);
+      return pendingStep(
+        needsHolesResult(replayState, input.input.subject, [
+          chainedSpellDamageRollHoleWithModifiers(damageRollInput),
+        ]),
+      );
     }
     const damageRollResolution = chainedSpellDamageRollResolution({
       ...damageRollInput,
@@ -856,9 +1044,11 @@ export function resolveChainedSpellAttackDamageAct(input: {
     }
     /* v8 ignore stop -- @preserve */
     if (sourcePenalty.tag === "needsHoles") {
-      return needsHolesResult(replayState, input.input.subject, [
-        ...sourcePenalty.holes,
-      ]);
+      return pendingStep(
+        needsHolesResult(replayState, input.input.subject, [
+          ...sourcePenalty.holes,
+        ]),
+      );
     }
     const damageAmount = damageAmountByTypeAfterTargetAdjustments(
       replayState,
@@ -890,9 +1080,11 @@ export function resolveChainedSpellAttackDamageAct(input: {
         fills: concentrationLifecycleFills,
       });
     if (concentrationSaveCheck.tag === "needsHoles") {
-      return needsHolesResult(replayState, input.input.subject, [
-        ...concentrationSaveCheck.holes,
-      ]);
+      return pendingStep(
+        needsHolesResult(replayState, input.input.subject, [
+          ...concentrationSaveCheck.holes,
+        ]),
+      );
     }
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (concentrationSaveCheck.tag === "invalid") {
@@ -930,9 +1122,9 @@ export function resolveChainedSpellAttackDamageAct(input: {
           dispositionHole,
         ) === undefined
       ) {
-        return needsHolesResult(replayState, input.input.subject, [
-          dispositionHole,
-        ]);
+        return pendingStep(
+          needsHolesResult(replayState, input.input.subject, [dispositionHole]),
+        );
       }
     }
     const stagedConditionLifecycleHoles =
@@ -955,9 +1147,11 @@ export function resolveChainedSpellAttackDamageAct(input: {
         damageOccurrenceKey: damageOccurrenceKey,
       });
     if (stagedConditionSaveCheck.tag === "needsHoles") {
-      return needsHolesResult(replayState, input.input.subject, [
-        ...stagedConditionSaveCheck.holes,
-      ]);
+      return pendingStep(
+        needsHolesResult(replayState, input.input.subject, [
+          ...stagedConditionSaveCheck.holes,
+        ]),
+      );
     }
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (stagedConditionSaveCheck.tag === "invalid") {
@@ -970,7 +1164,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
     }
     /* v8 ignore stop -- @preserve */
     for (const hole of stagedConditionSaveCheck.holes) {
-      stagedConditionDamageRepeatSaveHoleIds.add(String(hole.holeId));
+      stagedConditionDamageRepeatSaveHoleIds.add(hole.holeId);
     }
     const damageDisposition = damageDispositionForTarget(
       dispositionHole === null ? [] : [dispositionHole],
@@ -1002,7 +1196,9 @@ export function resolveChainedSpellAttackDamageAct(input: {
       fills: input.input.fills,
     });
     if (damage.tag === "needsHoles")
-      return needsHolesResult(replayState, input.input.subject, damage.holes);
+      return pendingStep(
+        needsHolesResult(replayState, input.input.subject, damage.holes),
+      );
     if (damage.tag === "invalid")
       return invalidResult(input.input.state, "invalidFill", damage.message);
     for (const fill of damage.consumedFills)
@@ -1085,6 +1281,7 @@ type ChainedSpellStepAttack = {
   readonly attackRollHoleId: BattleHoleId;
   readonly hit: boolean;
   readonly critical: boolean;
+  readonly hitReactionsAreDone: boolean;
   readonly step: Pick<
     ChainedSpellStepFills,
     "duplicateHitInterceptionRoll" | "damageRoll"
@@ -1138,7 +1335,7 @@ function chainedSpellStepMissOutcome(
 ): ChainedSpellStepAttackOutcome {
   return duplicateHitInterceptionRollIsUnasked({
     hit: attack.hit,
-    hitReactionsAreDone: attack.input.handledInterruptTrigger === "attackHit",
+    hitReactionsAreDone: attack.hitReactionsAreDone,
     roll: attack.step.duplicateHitInterceptionRoll,
   })
     ? invalidChainedSpellStepAttack(
