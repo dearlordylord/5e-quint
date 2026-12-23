@@ -11498,7 +11498,7 @@ describe("character creation finalization", () => {
         progression: testProgression(
           unitLibrary,
           authoredUnitId("class_fighter"),
-          9,
+          11,
         ),
         choices: [
           ...complete.selections.choices,

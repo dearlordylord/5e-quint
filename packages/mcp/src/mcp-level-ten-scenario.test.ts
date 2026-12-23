@@ -7,8 +7,8 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Result } from "effect";
 import { describe, test } from "vitest";
 
+import { verifyFighterChampionLevelProgression } from "../test-support/fighter-champion-progression.ts";
 import {
-  verifyFighterChampionLevelProgression,
   verifyLevelTenFighterChampionBattleHandoff,
   verifyLevelTenFighterChampionSheetScenario,
 } from "../test-support/mcp-acceptance-scenarios.ts";

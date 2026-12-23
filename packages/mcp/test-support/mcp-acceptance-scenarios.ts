@@ -51,7 +51,7 @@ const CatalogUnitDetailProtocolSchema = Schema.Struct({
   unitRecordJson: Schema.String,
 });
 
-function testCharacterId(draftId: string) {
+export function testCharacterId(draftId: string) {
   return characterIdFromDraftId(characterDraftId(draftId));
 }
 
@@ -176,7 +176,7 @@ const levelTenFighterChampionDraftId =
 const levelTenFighterChampionBattleId =
   "battle:stdio-level-ten-fighter-champion";
 const levelTenFighterChampionCombatantId = "fighter-level-10";
-const levelTenFighterWeaponMasteries = [
+export const levelTenFighterWeaponMasteries = [
   PHASE1_WEAPON_LONGSWORD_UNIT_ID,
   PHASE1_WEAPON_SPEAR_UNIT_ID,
   PHASE1_WEAPON_FLAIL_UNIT_ID,
@@ -184,10 +184,8 @@ const levelTenFighterWeaponMasteries = [
   PHASE1_WEAPON_QUARTERSTAFF_UNIT_ID,
 ] as const;
 // Weapon Mastery grows from four to five weapons at Fighter level 10.
-const levelEightFighterWeaponMasteries = levelTenFighterWeaponMasteries.slice(
-  0,
-  4,
-);
+export const levelEightFighterWeaponMasteries =
+  levelTenFighterWeaponMasteries.slice(0, 4);
 type FighterChampionLevel = 8 | 9 | 10;
 
 const agentConversationScenarios = [
@@ -342,7 +340,7 @@ const agentConversationScenarios = [
       "It fills only returned Level 10 hole ids and option ids, verifies the Character Sheet exposes Fighter 10 state and selected Champion/ASI facts, starts battle from the returned character id, and discovers the returned battle acts.",
     executableCoverage: "verifyLevelTenFighterChampionBattleHandoff",
     insufficiency:
-      "MCP can hand off the Level 10 sheet to battle, but Fighter Heroic Warrior is a passive turn-start runtime behavior and has no returned MCP battle act or hole yet; runtime behavior remains owned by the battle lane.",
+      "The Level 10 handoff stops at discovering acts. Heroic Warrior arrives as a turn-start hole on the returned Start Turn act; the Fighter Champion level-progression scenario resolves it.",
   },
   {
     id: "select-monsters",
@@ -2951,376 +2949,6 @@ export async function verifyLevelTenFighterChampionBattleHandoff(
   );
 }
 
-type AcceptanceConnection = {
-  readonly client: Client;
-  readonly close: () => Promise<void>;
-};
-
-export async function verifyFighterChampionLevelProgression(
-  connectToSavedPlaySessions: () => Promise<AcceptanceConnection>,
-) {
-  const advancedDraftId = "draft:fighter-champion-advanced";
-  const characterId = testCharacterId(advancedDraftId);
-  const combatantId = "fighter-advanced";
-  let connection = await connectToSavedPlaySessions();
-  try {
-    const playSessionAtStart = await playSessionId(connection.client);
-    const created = await createAndFinalizeOrcFighterChampion(
-      connection.client,
-      advancedDraftId,
-      8,
-    );
-    assert.equal(get(created, "finalization.tag"), "ready");
-
-    const levelEight = await startFighterBattle(connection.client, {
-      battleId: "battle:fighter-champion-level-8",
-      characterId,
-      combatantId,
-      others: [goblinCombatant()],
-    });
-    assert.equal(indomitableResourcePool(levelEight, combatantId), undefined);
-    const levelEightActs = await callTool(
-      connection.client,
-      "discover_battle_acts",
-      {},
-    );
-    const actionSurge = battleActByLabel(levelEightActs, "Action Surge");
-    assert.ok(actionSurge, "Missing Fighter 8 Action Surge act");
-    await callTool(connection.client, "resolve_battle_act", {
-      subject: actionSurge.subject,
-    });
-    await callTool(connection.client, "end_battle", {});
-    await expectActionSurgeExpended(connection.client, characterId);
-
-    await advanceAfterRejection(connection.client, characterId, {
-      // Weapon Mastery does not grow at level 9.
-      reason: /table count for the new class level/u,
-      rejected: fighterWeaponMasteryLevelGain(levelTenFighterWeaponMasteries),
-      accepted: {
-        tag: "classLevelGain",
-        classUnitId: "class_fighter",
-        hitPointRule: { tag: "fixedHigherLevelGain" },
-      },
-    });
-    await expectMatchesDirectCreation(connection.client, characterId, 9);
-
-    const beforeRestore = await inspectCharacter(
-      connection.client,
-      characterId,
-    );
-    await connection.close();
-    connection = await connectToSavedPlaySessions();
-    retainAcceptancePlaySessionAccess(connection.client, {
-      playSessionId: playSessionAtStart,
-    });
-    assert.deepEqual(
-      await inspectCharacter(connection.client, characterId),
-      beforeRestore,
-    );
-
-    await advanceAfterRejection(connection.client, characterId, {
-      reason: /must not duplicate/u,
-      rejected: fighterWeaponMasteryLevelGain([
-        ...levelEightFighterWeaponMasteries,
-        PHASE1_WEAPON_LONGSWORD_UNIT_ID,
-      ]),
-      accepted: fighterWeaponMasteryLevelGain(levelTenFighterWeaponMasteries),
-    });
-    await expectMatchesDirectCreation(connection.client, characterId, 10);
-
-    await verifyAdvancedFighterTenBattle(connection.client, {
-      characterId,
-      combatantId,
-    });
-  } finally {
-    await connection.close();
-  }
-}
-
-async function verifyAdvancedFighterTenBattle(
-  client: Client,
-  input: { readonly characterId: string; readonly combatantId: string },
-) {
-  const { characterId, combatantId } = input;
-  const wizardDraftId = "draft:fighter-champion-fireball-wizard";
-  await createAndFinalizeElfWizardFive(client, wizardDraftId);
-  const started = await startFighterBattle(client, {
-    battleId: "battle:fighter-champion-level-10-advanced",
-    characterId,
-    combatantId,
-    others: [
-      {
-        kind: "characterSession",
-        ammunitionStocks: [],
-        characterId: testCharacterId(wizardDraftId),
-        combatantId: "wizard",
-        initiative: 12,
-      },
-      goblinCombatant(),
-    ],
-  });
-  assert.equal(indomitableResourcePool(started, combatantId)?.usesRemaining, 1);
-
-  await takeHeroicWarriorInspiration(client);
-  const fighterActs = await callTool(client, "discover_battle_acts", {});
-  assert.equal(
-    battleActByLabel(fighterActs, "Action Surge"),
-    undefined,
-    "The Action Surge spent at level 8 stays spent",
-  );
-  await callTool(client, "end_turn", { actorId: combatantId });
-
-  await rerollFailedSaveWithIndomitable(client, combatantId);
-  await callTool(client, "end_turn", { actorId: "wizard" });
-  await callTool(client, "end_turn", { actorId: "goblin" });
-
-  // Heroic Inspiration is still held, so Heroic Warrior offers nothing more.
-  const secondTurn = await callTool(client, "discover_battle_acts", {});
-  assert.equal(
-    get(secondTurn, "envelope.checkpoint.currentActorId"),
-    combatantId,
-  );
-  assert.equal(battleActByLabel(secondTurn, "Start Turn"), undefined);
-  const ended = await callTool(client, "end_turn", { actorId: combatantId });
-  assert.equal(get(ended, "envelope.checkpoint.currentActorId"), "wizard");
-}
-
-async function takeHeroicWarriorInspiration(client: Client) {
-  const openingActs = await callTool(client, "discover_battle_acts", {});
-  const startTurnAct = battleActByLabel(openingActs, "Start Turn");
-  assert.ok(startTurnAct, "Missing the Heroic Warrior turn start");
-  const offered = await callTool(client, "resolve_battle_act", {
-    subject: startTurnAct.subject,
-  });
-  await callTool(client, "fill_battle_hole", {
-    subject: startTurnAct.subject,
-    fill: {
-      kind: "turnStartHeroicInspirationChoice",
-      holeId: resultHole(offered, "turnStartHeroicInspirationChoice").holeId,
-      value: "giveHeroicInspiration",
-    },
-  });
-}
-
-async function rerollFailedSaveWithIndomitable(
-  client: Client,
-  combatantId: string,
-) {
-  const wizardActs = await callTool(client, "discover_battle_acts", {});
-  const fireball = battleActByLabel(wizardActs, "Fireball");
-  assert.ok(fireball, "Missing Fireball act");
-  const saveHole = singleInitialHoleOfKind(fireball, "savingThrowOutcome");
-  const failedSave = {
-    targetId: combatantId,
-    succeeded: false,
-    d20TestRoll: { tag: "single", naturalD20: 4 },
-  };
-  const fillSave = (outcome: JsonObject) =>
-    callTool(client, "fill_battle_hole", {
-      subject: fireball.subject,
-      fill: {
-        kind: "savingThrowOutcome",
-        holeId: saveHole.holeId,
-        value: {
-          area: {
-            kind: "pointOriginSphereSaveDamageArea",
-            originAnchor: { kind: "combatant", combatantId },
-            affectedTargetIds: [combatantId],
-            objectIgnitionFacts: [],
-          },
-          outcomes: [outcome],
-        },
-      },
-    });
-  const rerollOffered = await fillSave(failedSave);
-  assert.deepEqual(
-    jsonObjectArrayAt(
-      resultHole(rerollOffered, "savingThrowOutcome"),
-      "failedSavingThrowRerolls",
-    ).map(({ rollerId, bonus }) => ({ rollerId, bonus })),
-    [{ rollerId: combatantId, bonus: 10 }],
-  );
-  const rerolled = await fillSave({
-    ...failedSave,
-    d20TestRerolls: [
-      {
-        kind: "reroll",
-        effectKind: "failed_saving_throw_reroll",
-        replacement: {
-          succeeded: true,
-          d20TestRoll: { tag: "single", naturalD20: 12 },
-        },
-      },
-      { kind: "decline", effectKind: "heroic_inspiration_reroll" },
-    ],
-  });
-  const afterDamage = await callTool(client, "fill_battle_hole", {
-    subject: fireball.subject,
-    fill: rolledDiceFill(resultHole(rerolled, "rolledDice").holeId, [
-      [1, 1, 1, 1, 1, 1, 1, 1],
-    ]),
-  });
-  assert.equal(get(afterDamage, "result.tag"), "resolved");
-  assert.equal(
-    indomitableResourcePool(afterDamage, combatantId)?.usesRemaining,
-    0,
-  );
-}
-
-function goblinCombatant() {
-  return statBlockCombatant("goblin", "stat_block_goblin_warrior", 8, [
-    { ammunition: "arrow", remaining: 20 },
-  ]);
-}
-
-function startFighterBattle(
-  client: Client,
-  input: {
-    readonly battleId: string;
-    readonly characterId: string;
-    readonly combatantId: string;
-    readonly others: readonly unknown[];
-  },
-) {
-  return callTool(client, "start_battle", {
-    battleId: input.battleId,
-    initiativeMode: "direct",
-    companionAdmissions: [],
-    initialCombatants: [
-      {
-        kind: "characterSession",
-        ammunitionStocks: [],
-        characterId: input.characterId,
-        combatantId: input.combatantId,
-        initiative: 16,
-      },
-      ...input.others,
-    ],
-  });
-}
-
-function indomitableResourcePool(payload: JsonObject, combatantId: string) {
-  const combatant = battleCombatant(payload, combatantId);
-  const binding = jsonObjectArrayAt(
-    combatant,
-    "origin.execution.procedureBindings",
-  ).find(
-    (candidate) =>
-      get(candidate, "procedure.execution.kind") === "failedSavingThrowReroll",
-  );
-  if (binding === undefined) return undefined;
-  return jsonObjectArrayAt(combatant, "origin.resources").find(
-    (resource) =>
-      resource.resourcePoolRef ===
-      get(binding, "procedure.source.resourcePoolRef"),
-  );
-}
-
-function fighterWeaponMasteryLevelGain(
-  selectedWeaponUnitIds: readonly string[],
-) {
-  return {
-    tag: "classLevelGainWithWeaponMasterySelection",
-    classUnitId: "class_fighter",
-    hitPointRule: { tag: "fixedHigherLevelGain" },
-    weaponMastery: {
-      featureUnitId: "fighter_weapon_mastery",
-      selectedWeaponUnitIds,
-    },
-  };
-}
-
-async function inspectCharacter(client: Client, characterId: string) {
-  const inspected = await callTool(client, "inspect_character_session", {
-    characterId,
-  });
-  return get(inspected, "detail") as JsonObject;
-}
-
-async function expectActionSurgeExpended(client: Client, characterId: string) {
-  const detail = await inspectCharacter(client, characterId);
-  assert.deepEqual(
-    jsonObjectArrayAt(detail, "sheetProjection.resources").map(
-      ({ unitId, expended }) => ({ unitId, expended }),
-    ),
-    [{ unitId: "fighter_action_surge", expended: 1 }],
-  );
-}
-
-async function advanceAfterRejection(
-  client: Client,
-  characterId: string,
-  gains: {
-    readonly rejected: JsonObject;
-    readonly reason: RegExp;
-    readonly accepted: JsonObject;
-  },
-) {
-  const before = await inspectCharacter(client, characterId);
-  const advance = (levelGain: JsonObject) => ({
-    characterId,
-    operation: { kind: "advanceClassLevel", levelGain },
-  });
-  const rejection = await expectToolError(
-    client,
-    "apply_character_session_operation",
-    advance(gains.rejected),
-  );
-  assert.match(JSON.stringify(rejection), gains.reason);
-  assert.deepEqual(await inspectCharacter(client, characterId), before);
-  await callTool(
-    client,
-    "apply_character_session_operation",
-    advance(gains.accepted),
-  );
-  await expectActionSurgeExpended(client, characterId);
-}
-
-async function expectMatchesDirectCreation(
-  client: Client,
-  characterId: string,
-  level: 9 | 10,
-) {
-  const draftId = `draft:fighter-champion-direct-${level}`;
-  const created = await createAndFinalizeOrcFighterChampion(
-    client,
-    draftId,
-    level,
-  );
-  assert.equal(get(created, "finalization.tag"), "ready");
-  const direct = await inspectCharacter(client, testCharacterId(draftId));
-  const advanced = await inspectCharacter(client, characterId);
-  const sheetIgnoringOrderAndChoiceHistory = (detail: JsonObject) => ({
-    build: withSortedArrays({
-      ...(detail.build as JsonObject),
-      development: undefined,
-    }),
-    hitPointMaximum: get(detail, "sheetProjection.hitPointMaximum"),
-    hitDice: get(detail, "sheetProjection.hitDice"),
-    resources: jsonObjectArrayAt(detail, "sheetProjection.resources").map(
-      ({ unitId, count }) => ({ unitId, count }),
-    ),
-  });
-  assert.deepEqual(
-    sheetIgnoringOrderAndChoiceHistory(advanced),
-    sheetIgnoringOrderAndChoiceHistory(direct),
-  );
-}
-
-function withSortedArrays(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value
-      .map(withSortedArrays)
-      .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
-  }
-  if (!isJsonObject(value)) return value;
-  return Object.fromEntries(
-    Object.entries(value)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, entry]) => [key, withSortedArrays(entry)]),
-  );
-}
-
 async function createAndFinalizeFighterTwo(client: Client, draftId: string) {
   await callTool(client, "create_character_draft", { draftId });
   await fillBaseOrcSoldier(
@@ -3738,7 +3366,7 @@ async function createAndFinalizeElfWizardFour(client: Client, draftId: string) {
   });
 }
 
-async function createAndFinalizeElfWizardFive(
+export async function createAndFinalizeElfWizardFive(
   client: Client,
   draftId: string,
   secondThirdLevelSpell:
@@ -4040,7 +3668,7 @@ export async function createAndFinalizeOrcRangerNineWithExpertise(
   assert.fail("Ranger 9 creation still has holes after iterative fills.");
 }
 
-async function createAndFinalizeOrcFighterChampion(
+export async function createAndFinalizeOrcFighterChampion(
   client: Client,
   draftId: string,
   level: FighterChampionLevel,
@@ -4662,7 +4290,7 @@ async function fillBaseCharacter(
   });
 }
 
-async function callTool(client: Client, name: string, args: JsonObject) {
+export async function callTool(client: Client, name: string, args: JsonObject) {
   const routedArgs = await acceptancePlaySessionRoutedArgs(client, name, args);
   const result = await client.callTool({
     name,
@@ -4679,7 +4307,11 @@ async function callTool(client: Client, name: string, args: JsonObject) {
   return operationPayload(parseToolPayload(result, name), name);
 }
 
-async function expectToolError(client: Client, name: string, args: JsonObject) {
+export async function expectToolError(
+  client: Client,
+  name: string,
+  args: JsonObject,
+) {
   const routedArgs = await acceptancePlaySessionRoutedArgs(client, name, args);
   const result = await client.callTool({
     name,
@@ -4705,7 +4337,7 @@ export async function acceptancePlaySessionRoutedArgs(
   };
 }
 
-function playSessionId(client: Client): Promise<string> {
+export function playSessionId(client: Client): Promise<string> {
   return playSessionAccess(client).then(({ playSessionId }) => playSessionId);
 }
 
@@ -5226,7 +4858,7 @@ function combatantHp(payload: JsonObject, combatantId: string) {
   return combatant.hp;
 }
 
-function battleCombatant(payload: JsonObject, combatantId: string) {
+export function battleCombatant(payload: JsonObject, combatantId: string) {
   const combatants = jsonObjectArrayAt(
     payload,
     "envelope.checkpoint.combatants",
@@ -5251,7 +4883,7 @@ function declineAttackDamageUses(
   );
 }
 
-function resultHole(payload: JsonObject, kind: string) {
+export function resultHole(payload: JsonObject, kind: string) {
   const holes = get(payload, "envelope.frontier.holes") as
     | ReadonlyArray<{ readonly kind: string; readonly holeId: string }>
     | undefined;
@@ -5284,7 +4916,7 @@ function wizardSpellSlotsFor(payload: JsonObject, combatantId: string) {
   return wizard.origin.spellcasting?.spellSlots;
 }
 
-function battleActByLabel(payload: JsonObject, label: string) {
+export function battleActByLabel(payload: JsonObject, label: string) {
   return (
     get(payload, "envelope.frontier.acts") as ReadonlyArray<{
       readonly label: string;
@@ -5294,7 +4926,7 @@ function battleActByLabel(payload: JsonObject, label: string) {
   ).find((act) => act.label === label);
 }
 
-function singleInitialHoleOfKind(
+export function singleInitialHoleOfKind(
   act: { readonly initialHoles: readonly JsonObject[] },
   kind: string,
 ) {
@@ -5450,7 +5082,7 @@ function proficiencyChoiceSkills(
   });
 }
 
-function get(value: unknown, path: string): unknown {
+export function get(value: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((current, key) => {
     if (current == null) return undefined;
     if (Array.isArray(current)) return current[Number(key)];
@@ -5468,7 +5100,7 @@ function stringArrayAt(payload: JsonObject, path: string) {
   return strings;
 }
 
-function jsonObjectArrayAt(payload: JsonObject, path: string) {
+export function jsonObjectArrayAt(payload: JsonObject, path: string) {
   const value = get(payload, path);
   assert.ok(Array.isArray(value), `${path} must be an array`);
   const objects: JsonObject[] = [];
@@ -5479,7 +5111,7 @@ function jsonObjectArrayAt(payload: JsonObject, path: string) {
   return objects;
 }
 
-function isJsonObject(value: unknown): value is JsonObject {
+export function isJsonObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
