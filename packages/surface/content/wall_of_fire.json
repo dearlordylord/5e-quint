@@ -131,8 +131,7 @@
           "kind": "on_creature_enters_area"
         },
         "usageLimit": {
-          "kind": "once_per_turn",
-          "limitGroup": "wall_of_fire_burn"
+          "kind": "once_per_turn"
         }
       },
       {
@@ -156,10 +155,6 @@
           "distanceFeet": 10,
           "kind": "on_creature_ends_turn_within_distance_of_area",
           "side": "chosen_at_casting"
-        },
-        "usageLimit": {
-          "kind": "once_per_turn",
-          "limitGroup": "wall_of_fire_burn"
         }
       }
     ],

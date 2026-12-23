@@ -417,7 +417,10 @@ function withNonTranslatingCloudkillLifecycle(
         ({
           ...effect,
           lifecycle: "stationary",
-          damagedWithoutSaveThisTurn: [],
+          damagedWithoutSaveThisTurn: {
+            firstEntryOnTurn: [],
+            turnEndInArea: [],
+          },
         }) as const,
     ),
     Match.when("collisionReposition", () => {

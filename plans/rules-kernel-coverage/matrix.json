@@ -9452,7 +9452,7 @@
         ".references/srd-5.2.1/spells.md#Wall of Fire",
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
-      "title": "Battle spell's opaque burning wall asks a creature in it for a save against damage as it appears, then deals the same damage without a save, once a turn, to a creature that enters the wall or ends its turn inside it or near its burning side"
+      "title": "Battle spell's opaque burning wall asks a creature in it for a save against damage as it appears, then deals the same damage without a save to a creature that enters the wall, once a turn, and again to one that ends its turn inside it or near its burning side"
     }
   ],
   "battleHoleFrontier": [
@@ -18279,13 +18279,13 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Models one wall and one creature: when the save is due, when the damage without a save is due, its once-per-turn limit over entry and the end of a turn, the damage of each, and its growth with the Spell Slot.",
+      "evidence": "Models one wall and one creature: when the save is due, when the damage without a save is due, its separate once-per-turn limits on entry and at the end of a turn, the damage of each, and its growth with the Spell Slot.",
       "obligationIds": ["BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Run-block evidence for the save as the wall appears, the moments and places that burn, the side that doesn't, the once-per-turn limit, the save leaving that limit alone, a wall that is gone, and the slot-scaled dice.",
+      "evidence": "Run-block evidence for the save as the wall appears, the moments and places that burn, the side that doesn't, one burn for entry and one more for the end of the turn, the save leaving both alone, a wall that is gone, and the slot-scaled dice.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage-examples.qnt",
       "role": "proof-only"
@@ -28494,6 +28494,7 @@
         "comparison",
         "if-expression",
         "int",
+        "pattern-match",
         "pure-def",
         "record",
         "record-update",

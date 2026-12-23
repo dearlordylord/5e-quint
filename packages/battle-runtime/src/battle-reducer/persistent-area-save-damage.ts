@@ -115,6 +115,7 @@ import {
   saveDamageResultForOutcome,
 } from "./spells-damage-fills.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
+import type { DamageWithoutSaveTrigger } from "../active-effect/types.ts";
 import { sameSpellAreaOverlap } from "./same-spell-area-overlap.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
@@ -976,7 +977,6 @@ function parsePersistentAreaSaveDamageProcedure(
       ),
     };
   }
-  const withoutSave = persistentAreaDamagesWithoutSave(candidate);
   const alreadyAffectedIssue = persistentAreaAlreadyAffectedIssue(candidate);
   if (alreadyAffectedIssue !== null) {
     return {
@@ -993,7 +993,10 @@ function parsePersistentAreaSaveDamageProcedure(
     effectRef: candidate.locatedEffect.effect.effectRef,
     saverId: candidate.resolution.subject.actorId,
     membership: candidate.resolution.subject.sameSpellAreaMembership,
-    withoutSave,
+    ...optionalProperty(
+      "withoutSaveTrigger",
+      persistentAreaDamageWithoutSaveTrigger(candidate),
+    ),
     ...optionalProperty(
       "battleObserverSenses",
       candidate.resolution.battleObserverSenses,
@@ -1013,32 +1016,36 @@ function parsePersistentAreaSaveDamageProcedure(
 }
 
 // Wall of Fire asks for a save only as it appears. A creature that enters it,
-// or ends its turn by it, takes the damage without one.
-function persistentAreaDamagesWithoutSave({
-  locatedEffect: { effect },
-  resolution,
-}: ParsedPersistentAreaSaveDamageProcedure): boolean {
-  return (
-    effect.lifecycle === "stationary" &&
-    effect.hazard.kind === "damageWithoutSaveAfterAppearance" &&
-    resolution.subject.areaMembershipTrigger.kind !== "appearsInArea"
-  );
+// or ends its turn by it, takes the damage without one. Undefined when the
+// trigger asks for a save.
+function persistentAreaDamageWithoutSaveTrigger(
+  procedure: ParsedPersistentAreaSaveDamageProcedure,
+): DamageWithoutSaveTrigger | undefined {
+  if (
+    procedure.kind !== "stationaryPersistentArea" ||
+    procedure.locatedEffect.effect.hazard.kind !==
+      "damageWithoutSaveAfterAppearance"
+  ) {
+    return undefined;
+  }
+  const { kind } = procedure.resolution.subject.areaMembershipTrigger;
+  return kind === "appearsInArea" ? undefined : kind;
 }
 
-// An area affects a creature once a turn, whichever trigger comes first. The
-// save as a wall appears and its damage without a save are limited apart
-// (ASSUMPTIONS.md A152).
+// An area asks a creature for one save a turn, whichever trigger comes first.
+// A wall's damage without a save is apart from that: entering it and ending a
+// turn by it each deal the damage once a turn (ASSUMPTIONS.md A152).
 function persistentAreaAlreadyAffectedIssue(
   procedure: ParsedPersistentAreaSaveDamageProcedure,
 ): string | null {
   const { effect } = procedure.locatedEffect;
   const targetId = procedure.resolution.subject.actorId;
-  if (
-    effect.lifecycle === "stationary" &&
-    persistentAreaDamagesWithoutSave(procedure)
-  ) {
-    return effect.damagedWithoutSaveThisTurn.includes(targetId)
-      ? "already damaged this target this turn."
+  const withoutSaveTrigger = persistentAreaDamageWithoutSaveTrigger(procedure);
+  if (effect.lifecycle === "stationary" && withoutSaveTrigger !== undefined) {
+    return effect.damagedWithoutSaveThisTurn[withoutSaveTrigger].includes(
+      targetId,
+    )
+      ? "already damaged this target for the same reason this turn."
       : null;
   }
   return effect.savedThisTurn.includes(targetId)
@@ -1136,7 +1143,7 @@ function resolvePersistentAreaSaveDamageStep(input: {
     context,
   );
   const procedureName = persistentAreaProcedureName(procedure.kind);
-  if (persistentAreaDamagesWithoutSave(procedure)) {
+  if (persistentAreaDamageWithoutSaveTrigger(procedure) !== undefined) {
     return resolvePersistentAreaDamage({
       procedure,
       context,
@@ -2093,10 +2100,13 @@ function stateAfterPersistentAreaSaveDamage(
     byPersistentAreaProcedureKind(
       "stationaryPersistentArea",
       ({ resolution, locatedEffect }) => {
-        if (persistentAreaDamagesWithoutSave(procedure)) {
+        const withoutSaveTrigger =
+          persistentAreaDamageWithoutSaveTrigger(procedure);
+        if (withoutSaveTrigger !== undefined) {
           return markStationaryPersistentAreaDamagedWithoutSaveThisTurn(
             state,
             resolution.subject.actorId,
+            withoutSaveTrigger,
             locatedEffect,
           );
         }

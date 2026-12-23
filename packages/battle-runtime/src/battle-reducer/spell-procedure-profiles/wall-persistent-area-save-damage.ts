@@ -17,9 +17,9 @@ import {
 // spending, Concentration duration, caller-supplied area identity, the
 // Dexterity Saving Throw as the wall appears, the Fire damage without a save
 // for a creature that enters the wall or ends its turn by it, and the limit of
-// one such damage a turn (ASSUMPTIONS.md A152). The table owns the wall's
-// place and shape, which of its sides burns, and who is in it or near that
-// side. It also knows that the wall is opaque when it says who sees whom.
+// once a turn for each of the two (ASSUMPTIONS.md A152). The table owns the
+// wall's place and shape, which of its sides burns, and who is in it or near
+// that side. It also knows that the wall is opaque when it says who sees whom.
 //
 // RAW anchors:
 //   - .references/srd-5.2.1/spells.md "Wall of Fire":
@@ -39,7 +39,6 @@ import {
   spellDurationValuePath,
   spellOngoingAttachmentPath,
   spellOngoingInitialPhasePath,
-  spellOngoingOperationPath,
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
 import type {
@@ -67,7 +66,6 @@ import {
   lingeringAreaConsumedPaths,
   lingeringAreaHeaderFailures,
   lingeringAreaOperationFailures,
-  lingeringAreaOperations,
   type LingeringAreaFailure,
   type LingeringAreaOperationRole,
 } from "./_lingering-area-admission.ts";
@@ -81,7 +79,6 @@ import {
 } from "./profile.ts";
 import type {
   SpellMechanicsAdmissionSource,
-  SpellOngoingOperationOccurrence,
   SpellProcedureAdmissionIssue,
   SpellProcedureMechanicsFacts,
   SpellProcedureMechanicsInspection,
@@ -97,7 +94,6 @@ import {
   type SpellOngoingMechanics,
 } from "./spell-mechanics-admission.ts";
 import { resolveStationaryPersistentAreaAreaHazard } from "./stationary-persistent-area-save-damage.ts";
-import { sharedOncePerTurnLimitGroup } from "./usage-limit-admission.ts";
 
 type WallAreaInvocation = Extract<
   SupportedSpellInvocation,
@@ -130,7 +126,6 @@ export const WALL_PERSISTENT_AREA_FAILED_FACTS = [
   "enterOperation",
   "endTurnOperation",
   "operationCount",
-  "oncePerTurnLimitGroup",
 ] as const;
 type FailedFact = (typeof WALL_PERSISTENT_AREA_FAILED_FACTS)[number];
 type Failure = LingeringAreaFailure<FailedFact>;
@@ -237,7 +232,20 @@ function isOpaque(operation: OngoingOperation | undefined): boolean {
   );
 }
 
+// "When it enters the wall for the first time on a turn."
+function isDamageOnFirstEntry(
+  operation: OngoingOperation | undefined,
+): boolean {
+  const limit = operation?.usageLimit;
+  return (
+    limit?.kind === "once_per_turn" &&
+    limit.limitGroup === undefined &&
+    isDamageWithoutSave(operation)
+  );
+}
+
 // "Within 10 feet of that side or inside the wall": the side the caster chose.
+// A turn ends once, so this needs no limit, and shares none with the entry.
 function isDamageByChosenSide(
   operation: OngoingOperation | undefined,
 ): boolean {
@@ -246,6 +254,7 @@ function isDamageByChosenSide(
       "on_creature_ends_turn_within_distance_of_area" &&
     operation.trigger.distanceFeet === DAMAGING_SIDE_REACH_FEET &&
     operation.trigger.side === "chosen_at_casting" &&
+    operation.usageLimit === undefined &&
     isDamageWithoutSave(operation)
   );
 }
@@ -294,7 +303,7 @@ const OPERATION_ROLES = [
   {
     trigger: "on_creature_enters_area",
     failedFact: "enterOperation",
-    supports: isDamageWithoutSave,
+    supports: isDamageOnFirstEntry,
   },
   {
     trigger: "on_creature_ends_turn_within_distance_of_area",
@@ -302,24 +311,6 @@ const OPERATION_ROLES = [
     supports: isDamageByChosenSide,
   },
 ] as const satisfies readonly LingeringAreaOperationRole[];
-
-// "For the first time on a turn or ends its turn there": entering the wall and
-// ending a turn by it share one limit, which the appearance save is outside.
-function usageLimitFailures(
-  occurrences: readonly SpellOngoingOperationOccurrence[],
-): readonly Failure[] {
-  const damaging = lingeringAreaOperations(OPERATION_ROLES, occurrences).filter(
-    ({ role }) => role.supports !== isOpaque,
-  );
-  return sharedOncePerTurnLimitGroup(
-    damaging.map(({ occurrence }) => occurrence?.operation.usageLimit),
-  ) === null
-    ? damaging.map(({ ordinal }) => ({
-        failedFact: "oncePerTurnLimitGroup" as const,
-        mechanicsPath: spellOngoingOperationPath(ordinal),
-      }))
-    : [];
-}
 
 // Any two of the wall, the appearance save and the damage without a save are
 // this procedure, so a changed fact is reported instead of silently unclaimed.
@@ -382,7 +373,6 @@ function admitWallPersistentAreaMechanics(
       spellOngoingInitialPhasePath(),
     ),
     ...lingeringAreaOperationFailures(OPERATION_ROLES, occurrences),
-    ...usageLimitFailures(occurrences),
   ]);
   if (failures !== undefined) {
     return {

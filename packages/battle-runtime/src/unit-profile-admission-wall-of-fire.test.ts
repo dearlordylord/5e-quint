@@ -456,25 +456,34 @@ describe("Wall of Fire after it appeared", () => {
     },
   );
 
-  test.each([
-    ["firstEntryOnTurn", "turnEndInArea"],
-    ["turnEndInArea", "firstEntryOnTurn"],
-    ["firstEntryOnTurn", "firstEntryOnTurn"],
-  ] as const)("burns a creature once a turn: %s, then %s", (first, second) => {
-    const burned = resolved(burn(onTargetsTurn(), first)).state;
-    expect(burn(burned, second)).toMatchObject(STALE);
+  test("burns a creature that enters it and ends the same turn by it twice", () => {
+    const entered = resolved(burn(onTargetsTurn(), "firstEntryOnTurn")).state;
+    const ended = resolved(burn(entered, "turnEndInArea")).state;
+    expect(hp(ended)).toBe(TARGET_HP - 2 * FULL);
+    expect(burn(ended, "firstEntryOnTurn")).toMatchObject(STALE);
+    expect(burn(ended, "turnEndInArea")).toMatchObject(STALE);
   });
+
+  test.each(["firstEntryOnTurn", "turnEndInArea"] as const)(
+    "burns a creature only once a turn on %s",
+    (kind) => {
+      const burned = resolved(burn(onTargetsTurn(), kind)).state;
+      expect(burn(burned, kind)).toMatchObject(STALE);
+    },
+  );
 
   test("burns again on a later turn", () => {
     const burned = resolved(burn(onTargetsTurn(), "firstEntryOnTurn")).state;
     const later = afterTurnOf(burned, spellTargetId);
-    expect(areaEffect(later)).toMatchObject({ damagedWithoutSaveThisTurn: [] });
+    expect(areaEffect(later)).toMatchObject({
+      damagedWithoutSaveThisTurn: { firstEntryOnTurn: [], turnEndInArea: [] },
+    });
     expect(hp(resolved(burn(later, "firstEntryOnTurn")).state)).toBe(
       TARGET_HP - 2 * FULL,
     );
   });
 
-  test("the save as it appears doesn't use up the turn's one burn, nor the burn the save", () => {
+  test("the save as it appears doesn't use up the turn's burn on entry, nor the burn the save", () => {
     const saved = resolved(appearance(withWall(), false, FIVE_DICE)).state;
     expect(hp(resolved(burn(saved, "firstEntryOnTurn")).state)).toBe(
       TARGET_HP - 2 * FULL,
@@ -595,11 +604,24 @@ describe("burning wall admission", () => {
       })),
     ],
     [
-      "damage that doesn't share its turn limit",
+      "damage on every entry",
       changedOperations("on_creature_enters_area", (operation) => ({
-        ...operation,
-        usageLimit: { kind: "once_per_turn", limitGroup: "another" },
+        effect: operation.effect,
+        trigger: operation.trigger,
       })),
+    ],
+    [
+      "one limit for entering and ending a turn",
+      ({ operations }) => ({
+        operations: operations.map((operation) =>
+          operation.effect.kind === "damage"
+            ? {
+                ...operation,
+                usageLimit: { kind: "once_per_turn", limitGroup: "burn" },
+              }
+            : operation,
+        ),
+      }),
     ],
     [
       "a second operation of the same kind",

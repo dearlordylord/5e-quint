@@ -738,7 +738,10 @@ describe("battle boundary admission owners", () => {
               },
               areaId: battleAreaId("boundary-insect"),
               savedThisTurn: [],
-              damagedWithoutSaveThisTurn: [],
+              damagedWithoutSaveThisTurn: {
+                firstEntryOnTurn: [],
+                turnEndInArea: [],
+              },
               expiresAt: {
                 kind: "concentration",
                 combatantId: wizardId,

@@ -8,13 +8,15 @@
   Dexterity save against 5d8 Fire damage. After that,
   `persistentAreaSaveDamageSave` asks only for the damage roll, with no save,
   when a creature enters the wall (`firstEntryOnTurn`) or ends its turn inside
-  it or within 10 feet of the burning side (`turnEndInArea`), once a turn at
-  most (ASSUMPTIONS A152). The table keeps the wall's shape and burning side,
-  and what it hides from sight. The new `hazard` kind is
-  `damageWithoutSaveAfterAppearance`. Stationary `persistentAreaSaveDamage`
-  effects now carry `damagedWithoutSaveThisTurn`: saved battles and Play Session
-  continuations with an active Insect Plague or Black Tentacles fail to load and
-  must be migrated by hand, by adding that field as an empty list.
+  it or within 10 feet of the burning side (`turnEndInArea`). Each of the two
+  happens once a turn, and a creature that does both burns twice (ASSUMPTIONS
+  A152). The table keeps the wall's shape and burning side, and what it hides
+  from sight. The new `hazard` kind is `damageWithoutSaveAfterAppearance`.
+  Stationary `persistentAreaSaveDamage` effects now carry
+  `damagedWithoutSaveThisTurn`: saved battles and Play Session continuations
+  with an active Insect Plague or Black Tentacles fail to load and must be
+  migrated by hand, by adding that field as
+  `{ "firstEntryOnTurn": [], "turnEndInArea": [] }`.
 - Surface spells can describe a ringed wall (`wall_ring`) and a side of an area
   that is chosen at casting (`side: "chosen_at_casting"`).
 - Breaking: Black Tentacles joins the SRD unit catalog and runs in battle, through
