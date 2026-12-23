@@ -52,7 +52,7 @@ import {
 import {
   admitStatBlockResourceGraph,
   admittedStatBlockExecutionState,
-  parseStatBlockLegendaryActionUses,
+  parseStatBlockCreatureUses,
   statBlockResourcePoolCountsUses,
   type BattleStatBlockClosedResourceGraph,
   type BattleStatBlockExecutionSource,
@@ -905,15 +905,15 @@ function validateStatBlockExecutionRestoration<
   StatBlockExecutionRestoreIssue
 > {
   const { snapshot } = restoration;
-  const legendaryActionUses = parseStatBlockLegendaryActionUses(
-    restoration.statBlock.legendaryActionUses,
-  );
-  if (Result.isFailure(legendaryActionUses)) {
+  const uses = parseStatBlockCreatureUses(restoration.statBlock);
+  if (Result.isFailure(uses)) {
     return Result.fail(
       statBlockExecutionRestoreIssue(
         restorationIndex,
         snapshot.scopeRef,
-        "invalidLegendaryActionUses",
+        uses.failure === "legendaryActionUses"
+          ? "invalidLegendaryActionUses"
+          : "invalidResourceCount",
       ),
     );
   }
@@ -961,16 +961,17 @@ function validateStatBlockExecutionRestoration<
     failedSavingThrowSuccessUses: _sourceFailedSavingThrowSuccessUses,
     ...sourceWithoutUses
   } = source.success;
-  const failedSavingThrowSuccessUses: PositiveInteger | undefined =
-    restoration.statBlock.failedSavingThrowSuccessUses;
   return Result.succeed({
     snapshot,
     statBlock: {
       ...sourceWithoutUses,
-      ...optionalProperty("legendaryActionUses", legendaryActionUses.success),
+      ...optionalProperty(
+        "legendaryActionUses",
+        uses.success.legendaryActionUses,
+      ),
       ...optionalProperty(
         "failedSavingThrowSuccessUses",
-        failedSavingThrowSuccessUses,
+        uses.success.failedSavingThrowSuccessUses,
       ),
     },
   });
@@ -1128,7 +1129,10 @@ export function restoreAuthoredStatBlockExecutionAdmission(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly statBlock: StatBlockRecord;
-  /** What the table said when the creature joined the battle. */
+  /**
+   * What the table said when the creature joined the battle, which the caller
+   * keeps with the battle's input: the snapshot holds only the uses it settled.
+   */
   readonly inLair?: boolean;
   readonly unitCatalog: UnitCatalog;
   readonly snapshot: StatBlockExecutionSnapshot;

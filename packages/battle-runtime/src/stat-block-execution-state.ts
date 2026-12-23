@@ -83,9 +83,10 @@ export type BattleStatBlockExecutionSource = {
  */
 export type BattleStatBlockExecutionSourceInput = Omit<
   BattleStatBlockExecutionSource,
-  "legendaryActionUses"
+  keyof StatBlockCreatureUses
 > & {
   readonly legendaryActionUses?: number;
+  readonly failedSavingThrowSuccessUses?: number;
 };
 
 export type StatBlockResourceGraphAdmissionFailure =
@@ -229,24 +230,45 @@ function runtimeProcedureResourceRefs(
     : procedure.resourceRefs;
 }
 
-export type StatBlockLegendaryActionUsesParseFailure = "invalidPositiveInteger";
+/** The uses that belong to the whole creature, not to one of its procedures. */
+export type StatBlockCreatureUses = {
+  readonly legendaryActionUses: PositiveIntegerType | undefined;
+  readonly failedSavingThrowSuccessUses: PositiveIntegerType | undefined;
+};
 
 /**
- * The one numeric boundary for optional Legendary Action uses. `PositiveInteger`
- * owns the invariant; callers receive a typed failure instead of its throwing
- * constructor when untrusted runtime data is malformed.
+ * The one numeric boundary for a creature's own uses. `PositiveInteger` owns
+ * the invariant; callers receive the name of the malformed uses instead of its
+ * throwing constructor when untrusted runtime data is malformed.
  */
-export function parseStatBlockLegendaryActionUses(
-  value: number | undefined,
-): Result.Result<
-  PositiveIntegerType | undefined,
-  StatBlockLegendaryActionUsesParseFailure
-> {
-  if (value === undefined) return Result.succeed(undefined);
-  return Result.mapError(
-    PositiveInteger.result(value),
-    () => "invalidPositiveInteger" as const,
+export function parseStatBlockCreatureUses(
+  source: Pick<
+    BattleStatBlockExecutionSourceInput,
+    keyof StatBlockCreatureUses
+  >,
+): Result.Result<StatBlockCreatureUses, keyof StatBlockCreatureUses> {
+  const legendaryActionUses = parseOptionalPositiveInteger(
+    source.legendaryActionUses,
   );
+  if (Result.isFailure(legendaryActionUses))
+    return Result.fail("legendaryActionUses");
+  const failedSavingThrowSuccessUses = parseOptionalPositiveInteger(
+    source.failedSavingThrowSuccessUses,
+  );
+  if (Result.isFailure(failedSavingThrowSuccessUses))
+    return Result.fail("failedSavingThrowSuccessUses");
+  return Result.succeed({
+    legendaryActionUses: legendaryActionUses.success,
+    failedSavingThrowSuccessUses: failedSavingThrowSuccessUses.success,
+  });
+}
+
+function parseOptionalPositiveInteger(
+  value: number | undefined,
+): Result.Result<PositiveIntegerType | undefined, unknown> {
+  return value === undefined
+    ? Result.succeed(undefined)
+    : PositiveInteger.result(value);
 }
 
 export type StatBlockLiteralValueParseFailure = "invalidLiteral";

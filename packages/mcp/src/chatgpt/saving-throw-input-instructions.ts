@@ -30,7 +30,7 @@ function failedSavingThrowSuccessInstructions(
     return [];
   }
   return [
-    "The creature with the rollerId in failedSavingThrowSuccesses failed this saving throw and can choose to succeed instead, which spends one of its uses. Ask whoever plays it, then give the same fill again with failedSavingThrowSuccess on that creature's outcome: kind succeed or kind decline. Keep the accepted roll and leave succeeded false.",
+    "The creature with the rollerId in failedSavingThrowSuccesses failed this saving throw and can choose to succeed instead, which spends one of its uses. Ask whoever plays it, then give the same fill again with failedSavingThrowSuccess on that creature's outcome: kind succeed or kind decline. Keep the rest of that outcome as it was accepted, succeeded included.",
   ];
 }
 

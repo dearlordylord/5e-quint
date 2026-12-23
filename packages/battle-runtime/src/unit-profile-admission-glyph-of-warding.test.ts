@@ -9,6 +9,7 @@ import { admittedSpellInvocationCastingFacts } from "./battle-reducer/spell-proc
 import {
   battleResolutionHolesForTest,
   goblinId,
+  statBlockCatalog,
   grantBardicInspirationToGoblin,
 } from "./battle-runtime.test-support.ts";
 import {
@@ -105,6 +106,7 @@ import {
   D20_TEST_NATURAL_ONE_REROLL_EFFECT_KIND,
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+  type BattleFailedSavingThrowSuccessDecision,
   type BattleSpellCastReactionFact,
   type GlyphStoredSpellInvocationCandidate,
 } from "./battle-state-execution.ts";
@@ -112,6 +114,8 @@ import type {
   BattleSpellDamageRollAbilityModifierFill,
   BattleSpellDamageRollAbilityModifierOption,
 } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { BattleHoleSchema } from "./index.ts";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import type { CharacterBattleCreatureInit } from "./battle-init.ts";
@@ -4821,6 +4825,77 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(rerolled.tag).toBe("released");
     if (rerolled.tag !== "released") return;
     expect(Number(rerolled.state.combatants.get(spellTargetId)?.hp)).toBe(38);
+  });
+
+  test("explosive-rune release offers a failed save's choice to succeed, and spends its use", () => {
+    const state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+      }),
+      glyphBattle({
+        targetStatBlock: assertStatBlockForTest(
+          statBlockCatalog,
+          statBlockId("stat_block_balor"),
+        ),
+      }),
+    );
+    const effect = glyphEffects(state)[0];
+    if (effect === undefined) throw new Error("Expected the Glyph.");
+    const profile = requireGlyphExplosiveRuneProfile();
+    const release = (
+      decision?: BattleFailedSavingThrowSuccessDecision,
+    ): ReturnType<typeof releaseGlyphExplosiveRune> =>
+      releaseGlyphExplosiveRune({
+        state,
+        profile,
+        witness: glyphExplosiveRuneReleaseWitness({
+          effectRef: glyphEffectRef(state),
+          effect,
+          profile,
+          state,
+          outcomes: [
+            {
+              targetId: spellTargetId,
+              succeeded: false,
+              d20TestRoll: { tag: "single", naturalD20: DieRollResult(3) },
+              ...(decision === undefined
+                ? {}
+                : { failedSavingThrowSuccess: decision }),
+            },
+          ],
+        }),
+      });
+    const usesLeft = (battle: BattleState) => {
+      const { origin } = requireCombatant(battle, spellTargetId);
+      if (origin.kind !== "statBlock")
+        throw new Error("Expected a Stat Block.");
+      return origin.execution.resourcePools.flatMap((pool) =>
+        pool.kind === "failedSavingThrowSuccess"
+          ? [Number(pool.usesRemaining)]
+          : [],
+      );
+    };
+
+    expect(release()).toMatchObject({
+      tag: "needsHoles",
+      holes: [
+        {
+          kind: "savingThrowOutcome",
+          failedSavingThrowSuccesses: [{ rollerId: spellTargetId }],
+        },
+      ],
+    });
+    const declined = release({ kind: "decline" });
+    const succeeded = release({ kind: "succeed" });
+    if (declined.tag !== "released" || succeeded.tag !== "released")
+      throw new Error("Expected both releases to resolve.");
+    expect(usesLeft(declined.state)).toEqual([3]);
+    expect(usesLeft(succeeded.state)).toEqual([2]);
+    expect(
+      Number(requireCombatant(succeeded.state, spellTargetId).hp),
+    ).toBeGreaterThan(
+      Number(requireCombatant(declined.state, spellTargetId).hp),
+    );
   });
 
   test("explosive-rune release can clean up a triggered glyph with no creatures in the area", () => {

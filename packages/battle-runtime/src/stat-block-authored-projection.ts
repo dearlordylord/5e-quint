@@ -30,6 +30,7 @@ import {
   type BattleStatBlockRuntimeResource,
   type BattleStatBlockRuntimeSpeed,
   type BattleStatBlockRuntimeSense,
+  type StatBlockCreatureUses,
 } from "./stat-block-execution-state.ts";
 import type { StatBlockActionProjectionSection } from "./stat-block-presentation-contract.ts";
 import {
@@ -130,6 +131,14 @@ export function resolveAuthoredStatBlockLairPresence(
   };
 }
 
+/**
+ * Whether battle initialization needs the table to say if the creature is in
+ * its lair.
+ */
+export function statBlockUsesDependOnLair(record: StatBlockRecord): boolean {
+  return Result.isFailure(settledCreatureUses(record.statBlock));
+}
+
 function usesForLairPresence(
   uses: StatBlockUses,
   inLair: boolean,
@@ -193,15 +202,10 @@ export function projectAuthoredStatBlock(
   });
 }
 
-type AuthoredStatBlockCreatureUses = {
-  readonly legendaryActionUses: PositiveInteger | undefined;
-  readonly failedSavingThrowSuccessUses: PositiveInteger | undefined;
-};
-
 type AuthoredStatBlockScalarProjection = {
   readonly size: Size;
   readonly speeds: ReadonlyNonEmptyArray<BattleStatBlockRuntimeSpeed>;
-  readonly uses: AuthoredStatBlockCreatureUses;
+  readonly uses: StatBlockCreatureUses;
 };
 
 function authoredStatBlockScalarProjection(
@@ -235,10 +239,7 @@ function authoredStatBlockScalarProjection(
 /** The uses that belong to the whole creature, once they don't depend on its lair. */
 function settledCreatureUses(
   source: StandaloneStatBlock,
-): Result.Result<
-  AuthoredStatBlockCreatureUses,
-  BattleStatBlockProjectionFailure
-> {
+): Result.Result<StatBlockCreatureUses, BattleStatBlockProjectionFailure> {
   const legendaryActionUses = settledUses(source.legendaryActions?.uses);
   const failedSavingThrowSuccessUses = settledUses(
     statBlockFailedSavingThrowSuccessUses(source.traits),
@@ -262,10 +263,7 @@ function runtimeProjection(
   speeds: ReadonlyNonEmptyArray<BattleStatBlockRuntimeSpeed>,
   resources: readonly BattleStatBlockRuntimeResource[],
   procedures: readonly BattleStatBlockRuntimeProcedure[],
-  {
-    legendaryActionUses,
-    failedSavingThrowSuccessUses,
-  }: AuthoredStatBlockCreatureUses,
+  { legendaryActionUses, failedSavingThrowSuccessUses }: StatBlockCreatureUses,
 ): BattleStatBlockExecutionSource {
   return {
     id: record.id,

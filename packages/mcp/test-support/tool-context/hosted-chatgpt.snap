@@ -1,4 +1,4 @@
-{"toolCount":143,"totalBytes":240328,"definitionCount":149,"responseBytes":240362}
+{"toolCount":143,"totalBytes":240329,"definitionCount":149,"responseBytes":240363}
 {"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
 {"name":"add_combatant","totalBytes":3579,"inputBytes":3196,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"7fd420b705ff8132ffba499d4e5f82a32cbb2e51d265d80973eeb33d0b125f3c"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -134,7 +134,7 @@
 {"name":"spend_spell_access_free_cast","totalBytes":1133,"inputBytes":748,"outputBytes":0,"descriptionBytes":86,"definitionCount":1,"sha256":"bda92117a8617064492fc02b247e41b95fdbb143c5f92694510c27ce37467a2a"}
 {"name":"spend_spell_slot_for_feature_use","totalBytes":1330,"inputBytes":651,"outputBytes":0,"descriptionBytes":372,"definitionCount":0,"sha256":"b2f24df56fa205e784cef4270502318c391d4693f7658088209bcf0056f2da75"}
 {"name":"stand_up","totalBytes":1243,"inputBytes":651,"outputBytes":0,"descriptionBytes":333,"definitionCount":0,"sha256":"d4c60850d91a75a595fb87ff6942ee439911644812e96ab9d5b17169c1a14ca2"}
-{"name":"start_battle","totalBytes":5533,"inputBytes":4884,"outputBytes":0,"descriptionBytes":328,"definitionCount":3,"sha256":"cca1c32fa3057b807e7830557193cb3e2bf40024854abdb42f1875b96b699c46"}
+{"name":"start_battle","totalBytes":5534,"inputBytes":4884,"outputBytes":0,"descriptionBytes":329,"definitionCount":3,"sha256":"36016bf6ce6000019a8da99763fb3f6a5fc91f327defac2c24fbe5fa164b4bcd"}
 {"name":"start_turn","totalBytes":1323,"inputBytes":651,"outputBytes":0,"descriptionBytes":409,"definitionCount":0,"sha256":"2fb7888aab62e8cbe1a9bbef5e80dc1f548514f98a5668f14691ba6565e44c78"}
 {"name":"steady_aim","totalBytes":1257,"inputBytes":651,"outputBytes":0,"descriptionBytes":343,"definitionCount":0,"sha256":"caa064941adf4333cf123f2799f942e9320f8b88d9a1557d755e3a6bc42a109e"}
 {"name":"sustain_ongoing_feature","totalBytes":1313,"inputBytes":651,"outputBytes":0,"descriptionBytes":373,"definitionCount":0,"sha256":"747fa5b52be759b15a425f0cc96d02159da7176b9ec54c30a607d193e27aec9a"}

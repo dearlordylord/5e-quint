@@ -1,3 +1,4 @@
+import { statBlockUsesDependOnLair } from "@dnd/battle-runtime";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { Match } from "effect";
 
@@ -30,7 +31,7 @@ export function statBlockSummary(record: StatBlockRecord) {
             kind: "alternatives" as const,
             options: statBlock.size.options,
           },
-    usesDependOnLair: usesDependOnLair(statBlock),
+    usesDependOnLair: statBlockUsesDependOnLair(record),
     creatureType: statBlock.creatureType,
     armorClass: literalNumber(statBlock.ac.value),
     hitPoints: literalNumber(statBlock.hp),
@@ -49,18 +50,6 @@ export function statBlockSummary(record: StatBlockRecord) {
     provenanceKind: record.provenance.kind,
     provenanceSection: record.provenance.section,
   };
-}
-
-/** Whether the creature has more uses of something while it is in its lair. */
-function usesDependOnLair(statBlock: StatBlockRecord["statBlock"]): boolean {
-  return (
-    statBlock.legendaryActions?.uses.kind === "lair_bonus" ||
-    (statBlock.traits ?? []).some(
-      ({ effect }) =>
-        effect?.kind === "choose_success_on_failed_saving_throw" &&
-        effect.uses.kind === "lair_bonus",
-    )
-  );
 }
 
 function authoredProcedureEntries(

@@ -35,6 +35,7 @@ import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
   characterSeed,
+  combatantId,
   concentrationSavingThrowFill,
   damageRollFill,
   endTurn,
@@ -62,6 +63,7 @@ import {
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 
 const balorId = goblinId;
+const guardId = combatantId("guard");
 const succeed = { kind: "succeed" } as const;
 const decline = { kind: "decline" } as const;
 
@@ -90,6 +92,7 @@ const base = startBattleSessionRight({
       statBlock: balorStatBlock,
       initiative: 10,
     }),
+    statBlockCreatureInit({ combatantId: guardId, initiative: 5 }),
   ],
 });
 
@@ -232,6 +235,37 @@ describe("Legendary Resistance", () => {
     );
     expect(hitPoints(failed.state)).toBe(hitPoints(base.state) - 4);
     expect(usesLeft(failed.state)).toBe(3);
+  });
+
+  test("is offered to the creature that has it, whichever outcome is its own", () => {
+    const hole = requireHole(acidSplash(base.state, []), "savingThrowOutcome");
+    const failed = savingThrowOutcomeFill(hole, [
+      { targetId: guardId, succeeded: false },
+      { targetId: balorId, succeeded: false },
+    ]);
+    expect(
+      requireHole(acidSplash(base.state, [failed]), "savingThrowOutcome"),
+    ).toMatchObject({ failedSavingThrowSuccesses: offer });
+    const chosen = {
+      ...failed,
+      value: {
+        ...failed.value,
+        outcomes: failed.value.outcomes.map((outcome) =>
+          outcome.targetId === balorId
+            ? { ...outcome, failedSavingThrowSuccess: succeed }
+            : outcome,
+        ),
+      },
+    };
+    const damage = requireHole(acidSplash(base.state, [chosen]), "rolledDice");
+    const resolved = requireResolved(
+      acidSplash(base.state, [chosen, damageRollFill(damage, 4)]),
+    );
+    expect(hitPoints(resolved.state)).toBe(hitPoints(base.state));
+    expect(Number(requireCombatant(resolved.state, guardId).hp)).toBe(
+      Number(requireCombatant(base.state, guardId).hp) - 4,
+    );
+    expect(usesLeft(resolved.state)).toBe(2);
   });
 
   test("without a use left, is not offered and can't be chosen", () => {

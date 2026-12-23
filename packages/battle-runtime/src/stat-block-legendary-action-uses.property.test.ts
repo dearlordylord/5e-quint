@@ -163,6 +163,43 @@ describe("Stat Block Legendary Action use-count boundaries", () => {
     );
   });
 
+  test("reject malformed uses of a choice to succeed the same way", () => {
+    const source = Result.getOrThrow(
+      projectAuthoredStatBlock(monsterResourceStatBlock()),
+    ).runtime;
+    const execution = statBlockExecutionAdmissionCohort(
+      battleId("success-use-count-boundary"),
+      combatantId("success-use-count-boundary"),
+      [Result.getOrThrow(battleStatBlockCombatantSource(source))],
+      battleExecutionScopeOrdinal(0),
+    ).admissions[0];
+    if (execution === undefined) throw new Error("Expected an admission.");
+    const malformed = Object.assign(
+      { ...source },
+      { failedSavingThrowSuccessUses: 0 },
+    );
+
+    expect(battleStatBlockCombatantSource(malformed)).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "battleStateInitIssue",
+        message:
+          "Battle runtime requires Stat Block uses of a choice to succeed on a failed saving throw to be a positive integer.",
+      },
+    });
+    expect(
+      restoreStatBlockExecutionAdmission(
+        battleId("success-use-count-boundary"),
+        combatantId("success-use-count-boundary"),
+        malformed,
+        statBlockExecutionSnapshot(execution.execution),
+      ),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { reason: "invalidResourceCount" },
+    });
+  });
+
   test.each([
     ["NaN", Number.NaN],
     ["positive infinity", Number.POSITIVE_INFINITY],

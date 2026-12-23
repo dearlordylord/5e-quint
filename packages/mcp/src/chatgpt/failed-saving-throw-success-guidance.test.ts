@@ -24,7 +24,7 @@ import { battleInputGuidance } from "./battle-input-guidance.ts";
 const actorId = combatantId("synthetic-success-caster");
 const targetId = combatantId("synthetic-success-target");
 const instruction =
-  "The creature with the rollerId in failedSavingThrowSuccesses failed this saving throw and can choose to succeed instead, which spends one of its uses. Ask whoever plays it, then give the same fill again with failedSavingThrowSuccess on that creature's outcome: kind succeed or kind decline. Keep the accepted roll and leave succeeded false.";
+  "The creature with the rollerId in failedSavingThrowSuccesses failed this saving throw and can choose to succeed instead, which spends one of its uses. Ask whoever plays it, then give the same fill again with failedSavingThrowSuccess on that creature's outcome: kind succeed or kind decline. Keep the rest of that outcome as it was accepted, succeeded included.";
 const saveHole = {
   kind: "savingThrowOutcome",
   holeId: holeId("synthetic-success-save"),

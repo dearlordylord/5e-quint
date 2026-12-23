@@ -137,6 +137,7 @@ export {
 
 export {
   projectAuthoredStatBlock,
+  statBlockUsesDependOnLair,
   type AuthoredStatBlockProjection,
 } from "./stat-block-authored-projection.ts";
 export {
