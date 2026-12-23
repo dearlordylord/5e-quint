@@ -1254,7 +1254,6 @@ describe("Character Creation owner facts", () => {
           tag: "invalidSpeciesLineageSelection",
           traitUnitId: syntheticUnitId,
         },
-        { tag: "multipleSpellcastingSlotPools" },
         { tag: "multiplePactMagicSlotPools" },
         {
           tag: "multiclassPrerequisitesNotMet",

@@ -2040,3 +2040,20 @@ label the Magic action itself; the runtime takes a feature used with it as
 magical, so that the same features meet Magic Resistance and Antimagic Field.
 
 [Collector](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts).
+
+## A140: A multiclass character's Paladin and Ranger levels round up class by class
+
+**Assumption:** For the Multiclass Spellcaster table, a character with levels
+in both Paladin and Ranger halves and rounds up each class's levels on its own
+before adding them. A Paladin 1 / Ranger 1 counts as level 2, and a Paladin 3 /
+Ranger 5 as level 5.
+
+**Rules basis / gap:** `.references/srd-5.2.1/character-creation.md`,
+"Multiclassing > Spellcasting," adds "Half your levels (round up) in the
+Paladin and Ranger classes." It doesn't say whether two such classes are added
+before or after rounding, which differs only when both levels are odd. Its
+example, a Ranger 4 / Sorcerer 3, has one of the two. Rounding each class
+matches the class tables: a Paladin's or Ranger's own slots at any class level
+are those of a level that is half its own, rounded up.
+
+[Ruling](packages/shared-algebras/src/multiclass-spell-slots-algebra.ts).

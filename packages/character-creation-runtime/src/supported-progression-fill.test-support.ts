@@ -45,7 +45,10 @@ import {
   SUPPORTED_LANGUAGE_OPTION_IDS,
   WIZARD_SPELLBOOK_CHOICE_KEY,
 } from "./phase1-manifest.ts";
-import { supportedHoleOptionIds } from "./support-gates.ts";
+import {
+  supportedHoleOptionIds,
+  type CharacterCreationSupportProfile,
+} from "./support-gates.ts";
 import { soldierBackgroundFixtureOptionIds } from "./background-fixture.test-support.ts";
 
 /**
@@ -464,6 +467,7 @@ export function completeSupportedProgressionDraft(input: {
   readonly requirePreferredOptionForSource?: (
     source: UnitChoiceSource,
   ) => boolean;
+  readonly supportProfile?: CharacterCreationSupportProfile;
 }): CharacterDraft {
   const classPath: ProgressionCreationFill["classPath"] = [
     input.progression.startingClass,
@@ -486,6 +490,9 @@ export function completeSupportedProgressionDraft(input: {
   return completeCreationDraftWithFill({
     draftId: input.draftId,
     unitLibrary: input.unitLibrary,
+    ...(input.supportProfile === undefined
+      ? {}
+      : { supportProfile: input.supportProfile }),
     ...(input.selectLoadout === undefined
       ? {}
       : { selectLoadout: input.selectLoadout }),
@@ -530,7 +537,12 @@ export function completeCreationDraftWithFill(input: {
   readonly unitLibrary: UnitCatalog;
   readonly fillForHole: (hole: CreationHole) => CreationFill;
   readonly selectLoadout?: (source: LoadoutSource) => boolean;
+  readonly supportProfile?: CharacterCreationSupportProfile;
 }): CharacterDraft {
+  const support =
+    input.supportProfile === undefined
+      ? {}
+      : { supportProfile: input.supportProfile };
   let draft = createCharacterDraft({
     unitLibrary: input.unitLibrary,
     draftId: characterDraftId(input.draftId),
@@ -540,6 +552,7 @@ export function completeCreationDraftWithFill(input: {
     const holes = discoverCreationHoles({
       draft,
       unitLibrary: input.unitLibrary,
+      ...support,
     });
     if (holes.length === 0) {
       return draft;
@@ -560,6 +573,7 @@ export function completeCreationDraftWithFill(input: {
         unitLibrary: input.unitLibrary,
         expectedRevision: draft.revision,
         fills,
+        ...support,
       }),
     );
   }

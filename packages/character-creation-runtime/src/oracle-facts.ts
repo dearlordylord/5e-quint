@@ -492,7 +492,6 @@ const CreationFinalizationIllegalCauseFactSchema = Schema.Union([
     tag: Schema.Literal("invalidSpeciesLineageSelection"),
     traitUnitId: UnitIdSchema,
   }),
-  Schema.Struct({ tag: Schema.Literal("multipleSpellcastingSlotPools") }),
   Schema.Struct({ tag: Schema.Literal("multiplePactMagicSlotPools") }),
   Schema.Struct({
     tag: Schema.Literal("multiclassPrerequisitesNotMet"),
@@ -1631,10 +1630,6 @@ function creationFinalizationIllegalCauseFact(
         return { tag, traitUnitId };
       },
     ),
-    byTag("multipleSpellcastingSlotPools", ({ tag, ...unprojected }) => {
-      noUnprojectedFields(unprojected);
-      return { tag };
-    }),
     byTag("multiplePactMagicSlotPools", ({ tag, ...unprojected }) => {
       noUnprojectedFields(unprojected);
       return { tag };
