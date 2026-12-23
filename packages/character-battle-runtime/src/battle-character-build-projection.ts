@@ -47,6 +47,7 @@ import type { CharacterBuildProficiencies } from "@dnd/character-creation-runtim
 
 import {
   ARMOR_OF_SHADOWS_INVOCATION_OPTION,
+  DEVILS_SIGHT_INVOCATION_OPTION,
   characterBuildArmorTraining,
   characterBuildCastsSpells,
   characterBuildEquipmentLoadoutIssueMessage,
@@ -1689,9 +1690,23 @@ function hasPactOfTheBlade(build: CharacterBuildProjection): boolean {
 export function characterInvocationFeatures(
   build: CharacterBuildProjection,
 ): readonly CharacterBattleInvocationFeature[] {
-  return hasSelectedEldritchInvocation(build, ELDRITCH_MIND_INVOCATION_ID)
-    ? [{ tag: "eldritchMind" }]
-    : [];
+  return [
+    ...(hasSelectedEldritchInvocation(build, ELDRITCH_MIND_INVOCATION_ID)
+      ? [{ tag: "eldritchMind" as const }]
+      : []),
+    ...(hasSelectedEldritchInvocation(
+      build,
+      DEVILS_SIGHT_INVOCATION_OPTION.invocationId,
+    )
+      ? [
+          {
+            tag: "normalSightInTheDark" as const,
+            rangeFeet:
+              DEVILS_SIGHT_INVOCATION_OPTION.normalSightInTheDarkRangeFeet,
+          },
+        ]
+      : []),
+  ];
 }
 
 function hasSelectedEldritchInvocation(

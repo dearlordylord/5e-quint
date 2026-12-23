@@ -1,3 +1,4 @@
+import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   AdmittedThrownWeaponDeliverySchema,
   weaponDeliveryBelongsToWeapon,
@@ -87,6 +88,11 @@ export {
 
 export const BATTLE_SURFACE_SKILLS = SURFACE_SKILLS;
 export const BATTLE_SURFACE_ABILITIES = ABILITIES;
+
+export const PositiveIntegerSchema = Schema.Number.pipe(
+  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
+  Schema.brand("PositiveInteger"),
+);
 
 /** A roll modifier effect's number or dice, and whether it adds or subtracts. */
 export const BattleD20RollModifierDeltaSchema = Schema.Union([
@@ -216,6 +222,11 @@ export const SpellFailedSavePostDamageRiderSchema = Schema.Union([
     kind: Schema.Literal("nextAttackRollByTarget"),
     mode: Schema.Literal("disadvantage"),
     expiresAt: Schema.Literal("endOfTargetNextTurn"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attackAndAbilityCheckRollModeEndTurnSave"),
+    mode: Schema.Literal("disadvantage"),
+    durationTicks: ElapsedTimeTicksSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("forcedReactionMovement"),
@@ -437,6 +448,7 @@ const StatBlockAttackActionOptionSchema = Schema.Struct({
   kind: Schema.Literal("statBlockAttack"),
   procedureRef: BattleStatBlockProcedureExecutionRef,
   attack: SelectedStatBlockAttackRollMechanicsSchema,
+  meleeOrRanged: Schema.optionalKey(Schema.Literal(true)),
   traitAttackRollModes: Schema.optionalKey(
     Schema.NonEmptyArray(StatBlockTraitAttackRollModeSchema),
   ),
@@ -485,6 +497,7 @@ const MechanicalStatBlockAttackActionOptionSchema = Schema.Struct({
   kind: Schema.Literal("statBlockAttack"),
   procedureRef: BattleStatBlockProcedureExecutionRef,
   attack: SelectedStatBlockAttackRollMechanicsSchema,
+  meleeOrRanged: Schema.optionalKey(Schema.Literal(true)),
   traitAttackRollModes: Schema.optionalKey(
     Schema.NonEmptyArray(StatBlockTraitAttackRollModeSchema),
   ),
@@ -636,6 +649,11 @@ const TargetListSpellTargetingSchema = Schema.Struct({
   minTargets: Schema.Literal(1),
   maxTargets: Schema.Finite,
 });
+const AnyNumberOfTargetsSpellTargetingSchema = Schema.Struct({
+  kind: Schema.Literal("targetList"),
+  minTargets: Schema.Literal(1),
+  maxTargets: Schema.Literal("allLegalTargets"),
+});
 const PointOriginSphereSpellTargetingSchema = Schema.Struct({
   kind: Schema.Literal("pointOriginSphere"),
   radiusFeet: MovementFeet,
@@ -667,6 +685,7 @@ const SaveGatedConditionAreaSpellTargetingSchema = Schema.Union([
 
 export const SaveGatedConditionSpellTargetingSchema = Schema.Union([
   TargetListSpellTargetingSchema,
+  AnyNumberOfTargetsSpellTargetingSchema,
   SaveGatedConditionAreaSpellTargetingSchema,
 ]);
 
@@ -766,12 +785,23 @@ export const SpellConditionRepeatSaveSchema = Schema.Struct({
   dc: DcSourceSchema,
 });
 
+export const SpellConditionDamageRepeatSaveSchema = Schema.Struct({
+  kind: Schema.Literal("onDamage"),
+  commandReactionCost: Schema.optionalKey(Schema.Literal("controllerReaction")),
+  save: SpellConditionRepeatSaveSchema,
+});
+
 export const SpellConditionCountedRepeatSaveSchema = Schema.Struct({
   kind: Schema.Literal("counted"),
   save: SpellConditionRepeatSaveSchema,
   successThreshold: Schema.Finite,
   failureThreshold: Schema.Finite,
   savingThrowDisadvantageAbilities: Schema.NonEmptyArray(AbilitySchema),
+});
+
+export const SpellConditionDirectedMoveSaveSchema = Schema.Struct({
+  kind: Schema.Literal("afterDirectedMove"),
+  save: SpellConditionRepeatSaveSchema,
 });
 
 const SpellFailedSaveFixedConditionEffectSchema = Schema.Union([
@@ -791,7 +821,9 @@ const SpellFailedSaveFixedConditionEffectSchema = Schema.Union([
     turnStartDamage: Schema.Null,
     repeatSave: Schema.Union([
       SpellConditionRepeatSaveSchema,
+      SpellConditionDamageRepeatSaveSchema,
       SpellConditionCountedRepeatSaveSchema,
+      SpellConditionDirectedMoveSaveSchema,
     ]),
   }),
 ]);
@@ -813,7 +845,9 @@ const SpellFailedSaveConditionChoiceEffectSchema = Schema.Union([
     turnStartDamage: Schema.Null,
     repeatSave: Schema.Union([
       SpellConditionRepeatSaveSchema,
+      SpellConditionDamageRepeatSaveSchema,
       SpellConditionCountedRepeatSaveSchema,
+      SpellConditionDirectedMoveSaveSchema,
     ]),
   }),
 ]);

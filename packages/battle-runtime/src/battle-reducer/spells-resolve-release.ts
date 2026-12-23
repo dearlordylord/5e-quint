@@ -1,4 +1,5 @@
 import { spellDamageApplication } from "./spells-damage-fills.ts";
+import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 import {
   SINGLE_ATTACK_KEY,
   spellHitTargetDamageRiders,
@@ -37,7 +38,7 @@ import {
   type SpellTargetDamageRider,
 } from "../battle-state-execution.ts";
 import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { maybeOpenSpellCastInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
@@ -338,7 +339,7 @@ export function resolveMovableLightCastSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const spellCastReactionWindow = maybeOpenInterruptWindow(
+  const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
     input.input.state,
     spellCastInterruptFrame({
       casterId: input.actorId,
@@ -350,7 +351,7 @@ export function resolveMovableLightCastSpellAct(input: {
       }),
       continuation: spellReplayContinuation(input.input),
     }),
-    input.input.handledInterruptTrigger,
+    input.input,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -764,7 +765,7 @@ export function resolveReadySpellAct(
     castingState,
     input.subject.actorId,
   );
-  const spellCastReactionWindow = maybeOpenInterruptWindow(
+  const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
     spellCastState,
     spellCastInterruptFrame({
       casterId: input.subject.actorId,
@@ -774,7 +775,7 @@ export function resolveReadySpellAct(
       castingResource: { kind: "magicAction" },
       continuation: spellReplayContinuation(input),
     }),
-    input.handledInterruptTrigger,
+    input,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -973,9 +974,6 @@ function resolveNonSpiritualSelectedInvocation(input: {
           ? input.request.anchorId
           : undefined,
       ),
-      ...(input.request.kind === "readiedSpell"
-        ? {}
-        : { opensSpellCastReactionWindow: false }),
     });
   }
   if (invocation.procedure === "repeatedDamageAllocation") {
@@ -1342,7 +1340,11 @@ function resolveTargetedSpellAttackPreparation(
         }
       : {
           tag: "ready",
-          spellTargetDamageRiders: [],
+          spellTargetDamageRiders: spellCurseDamageRiders(
+            input.input.state,
+            input.input.subject.actorId,
+            input.target.combatantId,
+          ),
           releaseResolutionStateAfterHitUses: null,
         };
   }
@@ -1715,7 +1717,7 @@ function prepareTargetedSpellDamageWithRoll(
     withRollOptions.additions,
   );
   const spellDamageByType = spellDamageByTypeForTarget(
-    input.target,
+    releaseDamageBaseState,
     invocation,
     input.damageRoll,
     "full",

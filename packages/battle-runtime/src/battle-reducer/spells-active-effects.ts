@@ -1,7 +1,13 @@
+import { emanationAuraMembersEntry } from "./emanation-aura.ts";
+import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
+import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import { optionalProperty } from "../optional-property.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { battleSightObscurement } from "./observer-sight.ts";
 export { battleSightObscurement } from "./observer-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-demiplane-transport
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DEMIPLANE_TRANSPORT
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // Spell active-effect application extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-self-transformation-mode spell.invocation-spell-created-held-object
@@ -83,11 +89,15 @@ import type {
   SpellCreatedHeldObjectSpellProcedureExecution,
   RepeatSpatialMeleeSpellAttackProxySpellProcedureExecution,
 } from "../character-execution.ts";
-import { breakBattleConcentration } from "./damage-apply.ts";
+import {
+  breakBattleConcentration,
+  breakConcentrationIfCombatantIsIncapacitated,
+} from "./damage-apply.ts";
+import type { CombatantOwnedSpellEffectHeightenedRepeatSaveRider } from "../active-effect/types.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
+  conditionApplicationPreventedByConditionImmunity,
   conditionApplicationPreventedByCreatureTypeProtection,
-  conditionApplicationPreventedByFeatureOrItemImmunity,
   removeConditionEffect,
 } from "./spell-condition-effects-helpers.ts";
 import {
@@ -130,6 +140,7 @@ import {
   type SpellActiveEffectPostDamageRider,
   type SpellConditionCountedRepeatSave,
   type SpellFailedSaveConditionChoiceEffect,
+  type SaveGatedConditionSpellEffect,
   type SpellFailedSaveConditionEffect,
   type SpellFailedSavePostDamageRider,
   type SpellSelectedFailedSaveConditionEffect,
@@ -190,13 +201,22 @@ export type SelectFailedSaveConditionEffectResult =
   | { readonly tag: "invalidConditionChoice"; readonly message: string };
 
 export function selectFailedSaveConditionEffect(
-  effect: SpellFailedSaveConditionEffect,
+  effect: SaveGatedConditionSpellEffect,
   conditionChoice: SpellSelectedFailedSaveConditionEffect["condition"] | null,
 ): SelectFailedSaveConditionEffectResult {
   if (effect.kind === "fixed") {
     return {
       tag: "selected",
       effect: selectedConditionEffect(effect, effect.condition),
+    };
+  }
+  if (effect.kind === "dropHeldAndDashAway") {
+    return {
+      tag: "selected",
+      effect: {
+        ...selectedEndTurnSaveConditionEffect(effect, effect.condition),
+        dashesAway: true,
+      },
     };
   }
   if (conditionChoice === null) {
@@ -224,14 +244,28 @@ function selectedConditionEffect(
         escape: effect.escape,
         turnStartDamage: effect.turnStartDamage,
         repeatSave: null,
+        ...(effect.kind === "fixed"
+          ? optionalProperty("transport", effect.transport)
+          : {}),
       }
-    : {
-        condition,
-        expiresAt: effect.expiresAt,
-        escape: null,
-        turnStartDamage: null,
-        repeatSave: effect.repeatSave,
-      };
+    : selectedEndTurnSaveConditionEffect(effect, condition);
+}
+
+function selectedEndTurnSaveConditionEffect(
+  effect: Pick<SpellFailedSaveConditionEffect, "expiresAt"> & {
+    readonly repeatSave: NonNullable<
+      SpellSelectedFailedSaveConditionEffect["repeatSave"]
+    >;
+  },
+  condition: SpellSelectedFailedSaveConditionEffect["condition"],
+): SpellSelectedFailedSaveConditionEffect {
+  return {
+    condition,
+    expiresAt: effect.expiresAt,
+    escape: null,
+    turnStartDamage: null,
+    repeatSave: effect.repeatSave,
+  };
 }
 export const MOVABLE_LIGHT_DIM_LIGHT_RADIUS_FEET = movementFeet(10);
 export const PERCEPTION_LIGHTLY_OBSCURED_ROLL_MODE = "disadvantage" as const;
@@ -426,7 +460,7 @@ export function applyCreatureSpellAttackHitEffects(
     .filter(
       (rider) =>
         rider.kind !== "condition" ||
-        !conditionApplicationPreventedByFeatureOrItemImmunity(
+        !conditionApplicationPreventedByConditionImmunity(
           state,
           target,
           rider.condition,
@@ -593,7 +627,20 @@ export function battleLightEmitters(
     ...state.objectOutlines.flatMap((outline) =>
       boundObjectIlluminationLightEmitter(state, outline),
     ),
-  ];
+  ].filter((emitter) => !emitterIsAwayFromBattlefield(state, emitter));
+}
+
+// A light that a creature off the battlefield sheds or carries is with it.
+function emitterIsAwayFromBattlefield(
+  state: BattleState,
+  emitter: BattleLightEmitter,
+): boolean {
+  if (!("attachment" in emitter)) return false;
+  const { attachment } = emitter;
+  return (
+    attachment.kind === "combatant" &&
+    combatantIsAwayFromBattlefield(state.combatants.get(attachment.combatantId))
+  );
 }
 
 function projectStoredLightEmitter(
@@ -1241,12 +1288,7 @@ function saveGatedSpellObscurementZone(
             sourceProcedureRef: effect.sourceProcedureRef,
             sourceCombatantId: effect.sourceCombatantId,
             obscurement: "heavilyObscured",
-            area: {
-              kind: "pointOriginCylinder",
-              areaId: effect.areaId,
-              radiusFeet: boundEffect.radiusFeet,
-              heightFeet: boundEffect.heightFeet,
-            },
+            area: { ...boundEffect.targeting, areaId: effect.areaId },
             expiresAt: effect.expiresAt,
           },
         ];
@@ -1682,6 +1724,72 @@ export function applySelfTransformationModeEffect(input: {
   };
 }
 
+type FailedSaveActiveEffectRider = Extract<
+  SpellFailedSavePostDamageRider,
+  {
+    readonly kind:
+      | "nextAttackRollByTarget"
+      | "attackAndAbilityCheckRollModeEndTurnSave";
+  }
+>;
+
+function isFailedSaveActiveEffectRider(
+  rider: SpellFailedSavePostDamageRider,
+): rider is FailedSaveActiveEffectRider {
+  return (
+    rider.kind === "nextAttackRollByTarget" ||
+    rider.kind === "attackAndAbilityCheckRollModeEndTurnSave"
+  );
+}
+
+function failedSaveActiveEffectTemplate(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "saveGatedDamage" }
+  >;
+  readonly rider: FailedSaveActiveEffectRider;
+}) {
+  const { state, actorId, targetId, invocation } = input;
+  const source = {
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    sourceCombatantId: actorId,
+  };
+  return Match.value(input.rider).pipe(
+    Match.when({ kind: "nextAttackRollByTarget" }, ({ mode, expiresAt }) => ({
+      kind: "nextAttackRollBySelf" as const,
+      ...source,
+      mode,
+      expiresAt: activeEffectExpirationForPostDamageRider(
+        state,
+        actorId,
+        targetId,
+        expiresAt,
+      ),
+    })),
+    Match.when(
+      { kind: "attackAndAbilityCheckRollModeEndTurnSave" },
+      ({ kind, mode, durationTicks }) => ({
+        kind,
+        ...source,
+        mode,
+        save: { ability: invocation.ability, dc: invocation.dc },
+        damage: invocation.damage,
+        spellCombiningKey: invocation.spellCombiningKey,
+        castOn: currentTurnAnchor(state),
+        expiresAt: {
+          kind: "concentration" as const,
+          combatantId: actorId,
+          durationTicks,
+        },
+      }),
+    ),
+    Match.exhaustive,
+  );
+}
+
 export function applyFailedSaveSpellActiveEffects(
   state: BattleState,
   actorId: CombatantId,
@@ -1694,11 +1802,13 @@ export function applyFailedSaveSpellActiveEffects(
   const activeEffectRiders = invocation.failedSavePostDamageRiders.filter(
     (
       rider,
-    ): rider is Extract<
-      SpellFailedSavePostDamageRider,
-      { readonly kind: "nextAttackRollByTarget" | "targetTurnEndDamage" }
-    > =>
-      rider.kind === "nextAttackRollByTarget" ||
+    ): rider is
+      | FailedSaveActiveEffectRider
+      | Extract<
+          SpellFailedSavePostDamageRider,
+          { readonly kind: "targetTurnEndDamage" }
+        > =>
+      isFailedSaveActiveEffectRider(rider) ||
       rider.kind === "targetTurnEndDamage",
   );
   if (activeEffectRiders.length === 0) {
@@ -1734,25 +1844,20 @@ export function applyFailedSaveSpellActiveEffects(
       }
       const allocation = allocateBattleEffectOccurrenceForCreature({
         owner: allocatedTarget,
-        effect: {
-          kind: "nextAttackRollBySelf",
-          sourceProcedureRef: invocation.sourceProcedureRef,
-          sourceCombatantId: actorId,
-          mode: rider.mode,
-          expiresAt: activeEffectExpirationForPostDamageRider(
-            state,
-            actorId,
-            target.combatantId,
-            rider.expiresAt,
-          ),
-        },
+        effect: failedSaveActiveEffectTemplate({
+          state,
+          actorId,
+          targetId,
+          invocation,
+          rider,
+        }),
       });
       allocatedTarget = allocation.owner;
       activeEffects = [
         ...activeEffects.filter(
           (effect) =>
             !(
-              effect.kind === "nextAttackRollBySelf" &&
+              effect.kind === allocation.effect.kind &&
               sourceRefsMatch(effect, sourceProcedureRef, sourceCombatantId)
             ),
         ),
@@ -1791,18 +1896,23 @@ export function applyFailedSaveSpellConditionEffects(
       continue;
     }
     /* v8 ignore stop -- @preserve */
+    // A transport takes the creature away even when it can't have the condition
+    // it would have there: its immunity still keeps that condition from it.
+    const transport =
+      appliedEffect.repeatSave === null ? appliedEffect.transport : undefined;
     if (
-      conditionApplicationPreventedByFeatureOrItemImmunity(
+      transport === undefined &&
+      (conditionApplicationPreventedByConditionImmunity(
         nextState,
         target,
         appliedEffect.condition,
       ) ||
-      conditionApplicationPreventedByCreatureTypeProtection(
-        state,
-        actorId,
-        target,
-        appliedEffect.condition,
-      )
+        conditionApplicationPreventedByCreatureTypeProtection(
+          state,
+          actorId,
+          target,
+          appliedEffect.condition,
+        ))
     ) {
       continue;
     }
@@ -1821,16 +1931,21 @@ export function applyFailedSaveSpellConditionEffects(
     const selectedEffectTemplate = (() => {
       const base = {
         kind: "condition" as const,
+        magical: true as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         conditions: [appliedEffect.condition] as const,
-        turnRestriction: null,
+        turnRestriction:
+          appliedEffect.dashesAway === true
+            ? { kind: "dashAwayFromSource" as const, lastFlight: null }
+            : null,
         speed: null,
         expiresAt,
       };
       if (appliedEffect.repeatSave === null) {
         return {
           ...base,
+          ...optionalProperty("transport", transport),
           end:
             appliedEffect.escape === null
               ? { kind: "expiry" as const }
@@ -1847,29 +1962,15 @@ export function applyFailedSaveSpellConditionEffects(
       return {
         ...base,
         turnStartDamage: null,
-        end: isCountedSpellConditionRepeatSave(appliedEffect.repeatSave)
-          ? {
-              kind: "countedEndTurnSave" as const,
-              save: appliedEffect.repeatSave.save,
-              successes: 0,
-              failures: 0,
-              successThreshold: appliedEffect.repeatSave.successThreshold,
-              failureThreshold: appliedEffect.repeatSave.failureThreshold,
-              savingThrowDisadvantageAbility:
-                savingThrowDisadvantageAbilityChoice ??
-                appliedEffect.repeatSave.savingThrowDisadvantageAbilities[0],
-              lockedIn: false,
-            }
-          : {
-              kind: "endTurnSave" as const,
-              heightenedSpellTargetDisadvantage:
-                conditionEndTurnSaveHeightenedRollMode(
-                  targetId,
-                  heightenedSpellTargetId,
-                ),
-              save: appliedEffect.repeatSave,
-              damageSave: null,
-            },
+        end: conditionRepeatSaveEnd(
+          appliedEffect.repeatSave,
+          savingThrowDisadvantageAbilityChoice,
+          conditionRepeatSaveHeightenedRollMode(
+            targetId,
+            heightenedSpellTargetId,
+          ),
+          appliedEffect.dashesAway === true,
+        ),
       };
     })();
     const selectedEffect = allocateBattleEffectOccurrenceForCreature({
@@ -1896,9 +1997,9 @@ export function applyFailedSaveSpellConditionEffects(
   const targetConcentrationReconciled = targetIds.reduce(
     (nextState, targetId) =>
       breakConcentrationIfCombatantIsIncapacitated(nextState, targetId),
-    nextState,
+    stateWithoutTiesOffBattlefield(nextState),
   );
-  return clearSourceConcentrationIfRepeatSaveConditionSpellHasNoEffects(
+  return clearSourceConcentrationIfConditionSpellHasNoEffects(
     targetConcentrationReconciled,
     actorId,
     invocation.sourceProcedureRef,
@@ -1906,39 +2007,102 @@ export function applyFailedSaveSpellConditionEffects(
   );
 }
 
-function conditionEndTurnSaveHeightenedRollMode(
-  targetId: CombatantId,
-  heightenedSpellTargetId: CombatantId | undefined,
+/**
+ * A creature that leaves the battlefield leaves its grapples and the Emanations
+ * it is in, and its own Emanations lose the members they had there.
+ */
+function stateWithoutTiesOffBattlefield(state: BattleState): BattleState {
+  const isAway = (id: CombatantId) =>
+    combatantIsAwayFromBattlefield(state.combatants.get(id));
+  return normalizeBattleGrapples({
+    ...state,
+    emanationAuraMembers: state.emanationAuraMembers.flatMap((entry) =>
+      isAway(entry.originId)
+        ? []
+        : emanationAuraMembersEntry(
+            entry,
+            entry.memberIds.filter((id) => !isAway(id)),
+          ),
+    ),
+  });
+}
+
+/** The ending clause of a condition effect whose target repeats the save. */
+function conditionRepeatSaveEnd(
+  repeatSave: NonNullable<SpellSelectedFailedSaveConditionEffect["repeatSave"]>,
+  savingThrowDisadvantageAbilityChoice: Ability | undefined,
+  heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider,
+  dashesAway: boolean = false,
 ): Extract<
   ConditionEffectEnd,
-  { readonly kind: "endTurnSave" }
->["heightenedSpellTargetDisadvantage"] {
+  {
+    readonly kind:
+      | "countedEndTurnSave"
+      | "damageSave"
+      | "endTurnSave"
+      | "directedMoveSave";
+  }
+> {
+  if ("kind" in repeatSave && repeatSave.kind === "afterDirectedMove") {
+    return {
+      kind: "directedMoveSave",
+      save: repeatSave.save,
+      heightenedSpellTargetDisadvantage,
+      designatedMove: null,
+    };
+  }
+  if (isCountedSpellConditionRepeatSave(repeatSave)) {
+    return {
+      kind: "countedEndTurnSave",
+      save: repeatSave.save,
+      successes: 0,
+      failures: 0,
+      successThreshold: repeatSave.successThreshold,
+      failureThreshold: repeatSave.failureThreshold,
+      savingThrowDisadvantageAbility:
+        savingThrowDisadvantageAbilityChoice ??
+        repeatSave.savingThrowDisadvantageAbilities[0],
+      lockedIn: false,
+    };
+  }
+  return "kind" in repeatSave
+    ? {
+        kind: "damageSave",
+        ...optionalProperty(
+          "commandReactionCost",
+          repeatSave.commandReactionCost,
+        ),
+        save: repeatSave.save,
+        heightenedSpellTargetDisadvantage,
+      }
+    : {
+        kind: "endTurnSave",
+        save: repeatSave,
+        heightenedSpellTargetDisadvantage,
+        damageSave: null,
+        ...(dashesAway
+          ? { onlyWithoutLineOfSightToSource: true as const }
+          : {}),
+      };
+}
+
+function conditionRepeatSaveHeightenedRollMode(
+  targetId: CombatantId,
+  heightenedSpellTargetId: CombatantId | undefined,
+): CombatantOwnedSpellEffectHeightenedRepeatSaveRider {
   return targetId === heightenedSpellTargetId
     ? { kind: "heightenedSpellTargetDisadvantage" }
     : null;
 }
 
-function breakConcentrationIfCombatantIsIncapacitated(
-  state: BattleState,
-  combatantId: CombatantId,
-): BattleState {
-  const combatant = state.combatants.get(combatantId);
-  return combatant !== undefined &&
-    combatant.concentration !== null &&
-    hasCondition(combatantConditions(state, combatant), "incapacitated")
-    ? breakBattleConcentration(state, combatantId)
-    : state;
-}
-
-function clearSourceConcentrationIfRepeatSaveConditionSpellHasNoEffects(
+function clearSourceConcentrationIfConditionSpellHasNoEffects(
   state: BattleState,
   sourceCombatantId: CombatantId,
   sourceProcedureRef: BattleProcedureExecutionRef,
   appliedEffect: SpellSelectedFailedSaveConditionEffect,
 ): BattleState {
   if (
-    appliedEffect.repeatSave === null ||
-    isCountedSpellConditionRepeatSave(appliedEffect.repeatSave) ||
+    !spellConditionEndsWithItsLastTarget(appliedEffect) ||
     typeof appliedEffect.expiresAt !== "object" ||
     appliedEffect.expiresAt.kind !== "concentration"
   ) {
@@ -1954,6 +2118,15 @@ function clearSourceConcentrationIfRepeatSaveConditionSpellHasNoEffects(
       },
     ),
   };
+}
+
+// A creature's own save ends the condition, or a transport took nobody.
+function spellConditionEndsWithItsLastTarget(
+  appliedEffect: SpellSelectedFailedSaveConditionEffect,
+): boolean {
+  return appliedEffect.repeatSave === null
+    ? appliedEffect.transport !== undefined
+    : !isCountedSpellConditionRepeatSave(appliedEffect.repeatSave);
 }
 
 function isCountedSpellConditionRepeatSave(
@@ -1983,6 +2156,7 @@ export function applyStagedSaveConditionPendingRepeatEffects(
       owner: target,
       effect: {
         kind: "condition" as const,
+        magical: true as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         conditions: [
@@ -2051,6 +2225,7 @@ export function applySaveGatedConditionWithRepeatEffects(
       owner: target,
       effect: {
         kind: "condition" as const,
+        magical: true as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         conditions: [
@@ -3144,6 +3319,7 @@ export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
     owner: target,
     effect: {
       kind: "condition",
+      magical: true,
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
       conditions: ["restrained"],
@@ -3221,6 +3397,60 @@ export function applyPersistentAreaSaveCompositeFailedSaveEffect(
     applyProneToTarget(state, targetId),
     targetId,
   );
+}
+
+/**
+ * Poisons a creature until its current turn ends and keeps it from actions and
+ * Bonus Actions meanwhile. A creature the condition can't affect keeps both,
+ * since the bar is part of being "Poisoned in this way".
+ */
+export function applyPoisonedWithoutActionsEffect(input: {
+  readonly state: BattleState;
+  readonly effect: Pick<
+    BattleActiveEffectSource,
+    "sourceProcedureRef" | "sourceCombatantId"
+  >;
+  readonly targetId: CombatantId;
+}): BattleState {
+  const target = input.state.combatants.get(input.targetId);
+  if (
+    target === undefined ||
+    conditionApplicationPreventedByConditionImmunity(
+      input.state,
+      target,
+      "poisoned",
+    )
+  ) {
+    return input.state;
+  }
+  const allocation = allocateBattleEffectOccurrenceForCreature({
+    owner: target,
+    effect: {
+      kind: "condition" as const,
+      sourceProcedureRef: input.effect.sourceProcedureRef,
+      sourceCombatantId: input.effect.sourceCombatantId,
+      conditions: ["poisoned"] as const,
+      end: { kind: "expiry" as const },
+      turnStartDamage: null,
+      turnRestriction: { kind: "noActionOrBonusAction" as const },
+      speed: null,
+      expiresAt: {
+        kind: "endOfTurn" as const,
+        combatantId: input.targetId,
+        round: input.state.initiative.round,
+      },
+    },
+  });
+  return {
+    ...input.state,
+    combatants: new Map(input.state.combatants).set(
+      input.targetId,
+      battleCreatureWithSpellActiveEffects(allocation.owner, [
+        ...allocation.owner.activeEffects,
+        allocation.effect,
+      ]),
+    ),
+  };
 }
 
 export function applyCompelledNextTurnBehaviorEffects(
@@ -3528,6 +3758,7 @@ function spellPostDamageRiderActiveEffect(input: {
     })),
     Match.when({ kind: "condition" }, (rider) => ({
       kind: "condition" as const,
+      magical: true as const,
       sourceProcedureRef: input.sourceProcedureRef,
       sourceCombatantId: input.actorId,
       conditions: [rider.condition] as const,
@@ -3697,12 +3928,17 @@ export function applyGrantedAreaSaveDamageActionSpellEffect(
   damageType: DamageType,
   invocation: Extract<
     BattleExecutableSpellInvocation,
-    { readonly procedure: "grantedAreaSaveDamageAction" }
+    {
+      readonly procedure:
+        | "grantedAreaSaveDamageAction"
+        | "repeatableAreaSaveDamage";
+    }
   >,
   procedureRef: BattleProcedureExecutionRef,
+  hostAreaId?: BattleAreaId,
 ): BattleState {
   const target = state.combatants.get(targetId);
-  /* v8 ignore start -- @preserve -- Defensive internal guard: Dragon's Breath initial targeting is validated against the current combatant map before its granted effect is applied. */
+  /* v8 ignore start -- @preserve -- Defensive internal guard: the casting validates the creature it attaches the granted effect to against the current combatant map before the effect is applied. */
   if (target === undefined) {
     return state;
   }
@@ -3715,6 +3951,7 @@ export function applyGrantedAreaSaveDamageActionSpellEffect(
       sourceCombatantId: actorId,
       damageType,
       castOn: currentTurnAnchor(state),
+      ...optionalProperty("hostAreaId", hostAreaId),
       expiresAt: invocation.activeEffect.expiresAt,
     },
   });

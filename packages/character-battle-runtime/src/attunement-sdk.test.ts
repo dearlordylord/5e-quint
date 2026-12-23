@@ -4,6 +4,8 @@ import {
   combatantId,
   discoverBattleActs,
   settleBattleRuntimeTransaction,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
   type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
 import {
@@ -34,6 +36,13 @@ import {
 import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
+import { withKilledCreature } from "../../battle-runtime/src/revivify.test-support.ts";
+import {
+  spellAct,
+  spellTargetFill,
+} from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
+import { requireHole } from "../../battle-runtime/src/unit-profile-admission-creature-fixture.test-support.ts";
+import { battleProcedureExecutionRefForSpellHoleForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import { settleCharacterSheetFromBattle } from "./index.ts";
 import {
   attackSubject,
@@ -41,6 +50,7 @@ import {
   characterSheet,
   equipmentItemIdForTest,
   levelFiveMartialBuild,
+  levelFiveClericBuild,
   monsterBattleInput,
   requireCharacterCombatant,
   requireSuccess,
@@ -222,6 +232,47 @@ test("of two spares owned for different hands, only the first is attuned", () =>
   ).toEqual(["bonusTemplate", "unattunedTemplate"]);
 });
 
+test("death ends only the attuned weapon bonus and preserves a non-attunement magic spare", () => {
+  const blade = equipmentItemIdForTest(
+    "main",
+    "weapon_longsword",
+    bladeVariant,
+  );
+  const spare = equipmentItemIdForTest(
+    "off",
+    "weapon_dagger",
+    "magic_item_weapon_plus_1",
+  );
+  const session = battleWith(
+    [
+      [blade, 1],
+      [spare, 1],
+    ],
+    { weapon: { itemId: blade, grip: "one_handed" } },
+    [attunedWeapon(blade)],
+  );
+  const before = requireCharacterCombatant(session.state, fighterId);
+  const dead = requireCharacterCombatant(
+    withKilledCreature(session, fighterId).state,
+    fighterId,
+  );
+  expect(dead.origin.attack?.weapon.magic).toEqual({
+    kind: "unattunedTemplate",
+    templateUnitId: bladeVariant,
+    variantId: bladeVariant,
+  });
+  expect(dead.origin.attack?.procedureRef).toBe(
+    before.origin.attack?.procedureRef,
+  );
+  expect(dead.origin.otherOwnedWeaponAttacks).toEqual(
+    before.origin.otherOwnedWeaponAttacks,
+  );
+  expect(dead.origin.otherOwnedWeaponAttacks[0]?.weapon.magic?.kind).toBe(
+    "bonusTemplate",
+  );
+  expect(dead.origin.resources).toEqual(before.origin.resources);
+});
+
 test("a Shield that requires Attunement gives its normal +2 until its holder is attuned", () => {
   const shield = equipmentItemIdForTest(
     "shield",
@@ -248,7 +299,10 @@ describe("a held item that requires Attunement", () => {
   );
   const heldCoil = { kind: "itemInstance", instanceId: heldId } as const;
 
-  function holding(attunements?: Equipment["attunements"]) {
+  function holding(
+    attunements?: Equipment["attunements"],
+    includeHealer = false,
+  ) {
     const build = buildFor("fighter", 1);
     const stored = requireSuccess(retainCharacterBuild({ build, unitLibrary }));
     const { equipment } = requireSuccess(
@@ -289,6 +343,19 @@ describe("a held item that requires Attunement", () => {
           initiative: 20,
           unitLibrary: unitCatalog,
         },
+        ...(includeHealer
+          ? [
+              characterSheet({
+                characterIdText: "character:healer",
+                combatantId: combatantId("healer"),
+                build: levelFiveClericBuild({
+                  preparedSpells: [unitId("revivify")],
+                }),
+                initiative: 30,
+                unitLibrary: unitCatalog,
+              }),
+            ]
+          : []),
       ],
       monsters: [],
     });
@@ -317,6 +384,98 @@ describe("a held item that requires Attunement", () => {
       }),
     ).build.equipment;
   }
+
+  test("death ends held-item benefits through Revivify and retained JSON settlement", () => {
+    const { sheet, session } = holding([heldCoil], true);
+    const killed = withKilledCreature(session, fighterId);
+    expect(heldActivations(killed)).toEqual([]);
+    expect(
+      requireCharacterCombatant(killed.state, fighterId).origin
+        .heldItemChargePool,
+    ).toMatchObject({
+      unattuned: true,
+      disposition: { kind: "live", remaining: 1 },
+    });
+    expect(settledEquipment(sheet, killed)).not.toHaveProperty("attunements");
+    const act = spellAct({
+      session: killed,
+      spellId: "revivify",
+      slotLevel: 3,
+    });
+    const hole = requireHole(act.initialHoles, "targetChoice");
+    const result = settleBattleRuntimeTransaction({
+      session: killed,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: act.subject,
+        fills: [
+          {
+            ...spellTargetFill(
+              hole,
+              "revivify",
+              combatantId("healer"),
+              fighterId,
+            ),
+            spatialFacts: [
+              ...spellTargetFill(
+                hole,
+                "revivify",
+                combatantId("healer"),
+                fighterId,
+              ).spatialFacts!,
+              {
+                kind: "spellTargetSpiritDecision",
+                casterId: combatantId("healer"),
+                targetId: fighterId,
+                sourceProcedureRef:
+                  battleProcedureExecutionRefForSpellHoleForTest(hole),
+                decision: "returns",
+              },
+            ],
+          },
+        ],
+      },
+    });
+    assert(result.tag === "settled");
+    expect(requireCharacterCombatant(result.session.state, fighterId).hp).toBe(
+      1,
+    );
+    const saved = requireSuccess(
+      retainBattleRuntimeContinuation(result.session, null),
+    );
+    const decoded: typeof saved = JSON.parse(
+      JSON.stringify(saved, (_key, value: unknown) =>
+        value instanceof Map
+          ? { testMapEntries: [...value] }
+          : value instanceof Set
+            ? { testSetValues: [...value] }
+            : value,
+      ),
+      (_key, value: unknown) =>
+        typeof value === "object" &&
+        value !== null &&
+        "testMapEntries" in value &&
+        Array.isArray(value.testMapEntries)
+          ? new Map(value.testMapEntries)
+          : typeof value === "object" &&
+              value !== null &&
+              "testSetValues" in value &&
+              Array.isArray(value.testSetValues)
+            ? new Set(value.testSetValues)
+            : value,
+    );
+    const restored = requireSuccess(
+      restoreBattleRuntimeContinuation(decoded),
+    ).session;
+    expect(heldActivations(restored)).toEqual([]);
+    expect(
+      requireCharacterCombatant(restored.state, fighterId).origin.attunement,
+    ).toEqual({ kind: "ended" });
+    const equipment = settledEquipment(sheet, restored);
+    expect(equipment.owned).toEqual(sheet.build.equipment.owned);
+    expect(equipment).not.toHaveProperty("attunements");
+  });
 
   test("offers its charges to an attuned holder only", () => {
     expect(heldActivations(holding([heldCoil]).session)).toHaveLength(1);

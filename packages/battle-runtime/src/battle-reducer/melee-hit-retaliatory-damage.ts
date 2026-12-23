@@ -1,7 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-melee-hit-retaliatory-damage
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
   holeInstanceKey,
@@ -32,6 +31,7 @@ import {
   applyAvailableSpellDamageReduction,
   damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
+  damageByTypeWithCurseDamage,
   sourceDamageRollPenaltyRollForDamageRoll,
   spellDamageReductionRollForTarget,
 } from "./damage-helpers.ts";
@@ -43,16 +43,16 @@ import { resolveDamageRelationshipApplication } from "./damage-relationship-deci
 import { currentActorId } from "./creature-state-leaves.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import type { MeleeHitOnCreature } from "./melee-hit-on-creature.ts";
+import {
+  type LaterSpellDamageRoll,
+  laterSpellDamageRollHole,
+  laterSpellDamageRollIssue,
+  laterSpellRolledDamage,
+} from "./later-spell-damage.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
-import {
-  laterSpellDamageRollAbilityModifierAmount,
-  laterSpellDamageRollAbilityModifierOptions,
-  stateWithLaterSpellDamageRollAbilityModifierUses,
-  validateLaterSpellDamageRollFill,
-} from "./spell-damage-roll-ability-modifier-uses.ts";
+import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { participantIsDead } from "./turn-order-advance.ts";
 
 /**
@@ -223,13 +223,21 @@ function meleeAttackerDistanceHole(
   };
 }
 
+function retaliatoryDamageRoll(
+  frame: BattleMeleeHitRetaliatoryDamageFrame,
+): LaterSpellDamageRoll {
+  return { source: frame, damage: frame.damage, targetIds: [frame.attackerId] };
+}
+
 function meleeHitRetaliatoryDamageRollHole(
   state: BattleState,
   frame: BattleMeleeHitRetaliatoryDamageFrame,
 ): BattleMeleeHitRetaliatoryDamageRollHole {
-  const { expr, damageType } = frame.damage;
+  const { expr } = frame.damage;
   const key = frameHoleKey(frame, "damage-result");
-  return withSpellDamageRollAbilityModifierOptions<BattleMeleeHitRetaliatoryDamageRollHole>(
+  return laterSpellDamageRollHole<BattleMeleeHitRetaliatoryDamageRollHole>(
+    state,
+    retaliatoryDamageRoll(frame),
     {
       kind: "rolledDice",
       holeId: holeId(key),
@@ -242,7 +250,6 @@ function meleeHitRetaliatoryDamageRollHole(
         damage: frame.damage,
       },
     },
-    laterSpellDamageRollAbilityModifierOptions(state, frame, damageType),
   );
 }
 
@@ -364,10 +371,9 @@ function resolveRolledRetaliatoryDamage(
   const damageRoll = rolls.find((roll) => roll.holeId === damageHole.holeId);
   if (damageRoll === undefined)
     return needsHolesResult(state, subject, [damageHole]);
-  const rollIssue = validateLaterSpellDamageRollFill(
+  const rollIssue = laterSpellDamageRollIssue(
     state,
-    frame,
-    frame.damage,
+    retaliatoryDamageRoll(frame),
     damageRoll,
   );
   if (rollIssue !== null) return invalidResult(state, "invalidFill", rollIssue);
@@ -397,21 +403,14 @@ function adjustedDamage(
   | ({ readonly tag: "ok" } & AdjustedRetaliatoryDamage)
   | { readonly tag: "result"; readonly result: BattleResolutionResult } {
   const { state, frame } = input;
-  const { damageType } = frame.damage;
   const source = state.combatants.get(frame.sourceCombatantId);
+  const { rolledDamage, curseDamage } = laterSpellRolledDamage(
+    state,
+    retaliatoryDamageRoll(frame),
+    damageRoll,
+  );
   const rolled = damageAmountByTypeEntriesToMap([
-    {
-      damageType,
-      amount:
-        rolledDiceTotal(damageRoll.value) +
-        (frame.damage.expr.flat ?? 0) +
-        laterSpellDamageRollAbilityModifierAmount(
-          state,
-          frame,
-          damageType,
-          damageRoll,
-        ),
-    },
+    { damageType: frame.damage.damageType, amount: rolledDamage },
   ]);
   const penaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
     rolls,
@@ -427,14 +426,19 @@ function adjustedDamage(
   );
   if (penalized.tag !== "ok")
     return { tag: "result", result: damageChangeResult(input, penalized) };
+  const withCurses = damageByTypeWithCurseDamage(
+    state,
+    penalized.damageByType,
+    curseDamage,
+  );
   const reductionRoll = spellDamageReductionRollForTarget(
     rolls,
     attacker,
-    penalized.damageByType,
+    withCurses,
   );
   const reduced = applyAvailableSpellDamageReduction(
     attacker,
-    penalized.damageByType,
+    withCurses,
     reductionRoll,
   );
   if (reduced.tag !== "ok")

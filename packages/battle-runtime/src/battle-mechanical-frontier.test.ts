@@ -261,6 +261,10 @@ const projectionHoles = [
     sourceProcedureRef: projectionProcedureRef,
     choices: [],
   }),
+  projectionHole("spellCurseChoice", {
+    sourceProcedureRef: projectionProcedureRef,
+    choices: [{ kind: "attacksAgainstCasterDisadvantage" }],
+  }),
   projectionHole("companionReappearanceInitiative", {
     ownerId: "projection-owner",
   }),
@@ -347,6 +351,12 @@ const projectionHoles = [
         targetAutomaticFailures: [],
       },
     ],
+  }),
+  projectionHole("directedMoveDirectionChoice", {
+    sourceCombatantId: "projection-actor",
+    sourceProcedureRef: projectionProcedureRef,
+    targetIds: ["projection-target"],
+    requiresTableSpatialFact: true,
   }),
   projectionHole("directionalPersistentAreaDirectionChoice", {
     sourceCombatantId: "projection-actor",

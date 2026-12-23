@@ -33,6 +33,7 @@ import {
   uncannyDodgeUnit,
   unitFeatureDecisionFill,
 } from "./battle-runtime.test-support.ts";
+import { withDefense } from "./weapon-attack-routes.test-support.ts";
 
 const HIT = { total: 18, naturalD20: 15 } as const;
 const MISS = { total: 1, naturalD20: 1 } as const;
@@ -160,7 +161,7 @@ function hordeBreakerShot(input: {
       miss: [...targeted, attackRollFill(roll, MISS)],
     };
   };
-  return { subject, resolve, primaryHit, primaryMiss, damaged, aimed };
+  return { state, subject, resolve, primaryHit, primaryMiss, damaged, aimed };
 }
 
 function piecesLeft(state: BattleState): readonly number[] {
@@ -196,6 +197,20 @@ describe("Horde Breaker's ammunition", () => {
       expect(piecesLeft(state)).toEqual([7, 0]);
     },
   );
+
+  test("a second hit that a Mirror Image duplicate takes spends its arrow", () => {
+    const { state, resolve, damaged, aimed } = hordeBreakerShot({ pieces: 2 });
+    const mirrored = withDefense(state, skeletonId, "mirrorImage");
+    const hit = aimed(damaged(), mirrored).hit;
+    const duplicateRoll = damageRollFillWithGroups(
+      requireHole(resolve(hit, mirrored), "rolledDice"),
+      [[1, 2, 3]],
+    );
+    const after = requireResolved(
+      resolve([...hit, duplicateRoll], mirrored),
+    ).state;
+    expect(piecesLeft(after)).toEqual([0]);
+  });
 
   test("a hit after a hit spends a second arrow", () => {
     const { resolve, damaged, aimed } = hordeBreakerShot({ pieces: 20 });

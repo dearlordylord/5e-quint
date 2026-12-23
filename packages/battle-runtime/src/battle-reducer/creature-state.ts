@@ -1,4 +1,8 @@
 import {
+  attunementEndFacts,
+  creatureWithoutAttunement,
+} from "../attunement-end.ts";
+import {
   heldConsumableIssue,
   initializeHeldConsumable,
 } from "../held-consumable.ts";
@@ -53,7 +57,10 @@ import {
 } from "@dnd/shared/game-facts";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
-import type { ZeroHpLifecycle } from "../zero-hp-lifecycle.ts";
+import {
+  zeroHpLifecycleIsTerminal,
+  type ZeroHpLifecycle,
+} from "../zero-hp-lifecycle.ts";
 import {
   battleCharacterExecutionScopeRef,
   type BattleCharacterExecutionScopeRef,
@@ -79,6 +86,7 @@ import {
   type CharacterBattleWeaponMasterySelection,
 } from "../character-creature-execution-facts.ts";
 import {
+  characterBattleResourceMaxUses,
   characterBattleActivationAlternateCostInitIssue,
   characterBattleSpellSlotForFeatureUseExchangeInitIssue,
   characterBattleSpellSlotForFeatureUseExchanges,
@@ -164,6 +172,7 @@ export {
   ongoingFeatureProfileForSourceKey,
   statBlockLegendaryActionWindowIsOpen,
 } from "./creature-state-execution.ts";
+import { deathTimeOnEntry } from "./creature-death.ts";
 import { applyInitialZeroHpLifecycle } from "./damage-apply.ts";
 import { statBlockExecutionAdmissionCohort } from "../stat-block-execution.ts";
 import type { StatBlockExecutionAdmission } from "../stat-block-execution-state.ts";
@@ -486,6 +495,149 @@ function initializeAdmittedHeldItemChargePool(
   return init === undefined ? undefined : initializeHeldItemChargePool(init);
 }
 
+const ATTUNEMENT_END_INIT_FACT_KEYS = new Set([
+  "armorClass",
+  "unarmoredArmorClassBases",
+  "speed",
+  "maxHp",
+  "selectedLoadout",
+  "heldItemChargePool",
+  "attack",
+  "unarmedStrike",
+  "offHandAttack",
+  "otherOwnedWeapons",
+  "unitFeatures",
+  "resources",
+  "spellcasting",
+]);
+
+function withCharacterAttunementAdmission(
+  battleId: BattleId,
+  input: CharacterBattleCombatantInit,
+  creatureInit: CharacterBattleCreatureInit,
+  startingScopeOrdinal: BattleExecutionScopeOrdinal,
+  admission: Extract<
+    ReturnType<typeof battleCreatureStateAdmissionFromInit>,
+    {
+      readonly tag: "admitted";
+      readonly runtimeContext: CharacterBattleRuntimeContext;
+    }
+  >,
+): ReturnType<typeof battleCreatureStateAdmissionFromInit> {
+  const admittedCreature = admission.creature;
+  let creatureWithAttunement = admittedCreature;
+  let alternateContextForAttunement: CharacterBattleRuntimeContext["spellcastingPresentationSource"];
+  if (creatureInit.attunementEnd === undefined) return admission;
+  if (
+    Object.keys(creatureInit.attunementEnd).some(
+      (key) => !ATTUNEMENT_END_INIT_FACT_KEYS.has(key),
+    )
+  )
+    return {
+      tag: "invalid",
+      issues: [
+        {
+          tag: "battleStateInitIssue",
+          message:
+            "Attunement ending contains facts outside its static projection.",
+        },
+      ],
+    };
+  {
+    const { attunementEnd, ...openingInit } = creatureInit;
+    const alternate = battleCreatureStateAdmissionFromInit(
+      battleId,
+      {
+        ...input,
+        creatureInit: { ...openingInit, ...attunementEnd, currentHp: Hp(0) },
+      },
+      startingScopeOrdinal,
+    );
+    if (alternate.tag === "invalid") return alternate;
+    if (!("runtimeContext" in alternate))
+      return {
+        tag: "invalid",
+        issues: [
+          {
+            tag: "battleStateInitIssue",
+            message: "Attunement ending must retain the character owner.",
+          },
+        ],
+      };
+    alternateContextForAttunement =
+      alternate.runtimeContext.spellcastingPresentationSource;
+    const capacityLosses = attunementCapacityLosses(
+      admission.creature,
+      creatureInit,
+    );
+    const end = attunementEndFacts(
+      admittedCreature,
+      alternate.creature,
+      capacityLosses,
+    );
+    if (end === null)
+      return {
+        tag: "invalid",
+        issues: [
+          {
+            tag: "battleStateInitIssue",
+            message:
+              "Attunement ending must preserve item and procedure identities.",
+          },
+        ],
+      };
+    creatureWithAttunement = {
+      ...admittedCreature,
+      origin: {
+        ...admittedCreature.origin,
+        attunement: { kind: "available", end },
+      },
+    };
+  }
+  return {
+    ...admission,
+    runtimeContext: {
+      ...admission.runtimeContext,
+      ...optionalProperty(
+        "attunementEndSpellcastingPresentationSource",
+        alternateContextForAttunement,
+      ),
+    },
+    creature: zeroHpLifecycleIsTerminal(creatureWithAttunement)
+      ? creatureWithoutAttunement(creatureWithAttunement)
+      : creatureWithAttunement,
+  };
+}
+
+function attunementCapacityLosses(
+  creature: CharacterBattleCreatureState,
+  creatureInit: CharacterBattleCreatureInit,
+) {
+  return creature.origin.resources.flatMap((resource, index) => {
+    const uses = attunementResourceCapacityLoss(
+      creatureInit.resources?.[index],
+      creatureInit.attunementEnd?.resources?.[index],
+      creature.origin.classLevels,
+    );
+    return uses === 0
+      ? []
+      : [{ resourcePoolRef: resource.resourcePoolRef, uses }];
+  });
+}
+
+function attunementResourceCapacityLoss(
+  before: CharacterBattleResourceInit | undefined,
+  after: CharacterBattleResourceInit | undefined,
+  classLevels: CharacterBattleCreatureState["origin"]["classLevels"],
+): number {
+  if (before === undefined || after === undefined) return 0;
+  const oldMaximum = characterBattleResourceMaxUses({ ...before, classLevels });
+  const newMaximum = characterBattleResourceMaxUses({ ...after, classLevels });
+  return oldMaximum === undefined || newMaximum === undefined
+    ? 0
+    : Math.max(0, oldMaximum - newMaximum);
+}
+
 export function battleCreatureStateAdmissionFromInit(
   battleId: BattleId,
   input: BattleCreatureAdmissionInit,
@@ -584,6 +736,10 @@ export function battleCreatureStateAdmissionFromInit(
     dodging: false,
     hidden: null,
     zeroHpLifecycle,
+    deathTime: deathTimeOnEntry({
+      hp: creatureInit.currentHp,
+      zeroHpLifecycle,
+    }),
     exhaustionLevel: startingExhaustionLevel(creatureInit.exhaustionLevel),
     reactionAvailable: true,
     movementSpentFeet: movementFeet(0),
@@ -833,22 +989,32 @@ export function battleCreatureStateAdmissionFromInit(
         { readonly kind: "character" }
       >,
     });
-    return {
-      tag: "admitted",
-      creature: admittedCreature,
-      nextScopeOrdinal: wildShapeAdmission.nextScopeOrdinal,
-      runtimeContext: {
-        resourceOwnership,
-        ...optionalProperty(
-          "spellcastingPresentationSource",
-          spellcastingPresentationSource,
-        ),
-        spellPresentationSources: [],
-        unitProcedureOwnership: execution.success.unitProcedureOwnership,
-        unitPresentationSources: creatureInit.characterUnitRefs,
-        ...wildShapePresentationsProjection(wildShapeAdmission),
+    return withCharacterAttunementAdmission(
+      battleId,
+      input,
+      creatureInit,
+      startingScopeOrdinal,
+      {
+        tag: "admitted",
+        creature: admittedCreature,
+        nextScopeOrdinal: wildShapeAdmission.nextScopeOrdinal,
+        runtimeContext: {
+          resourceOwnership,
+          ...optionalProperty(
+            "spellcastingPresentationSource",
+            spellcastingPresentationSource,
+          ),
+          spellPresentationSources: [],
+          unitProcedureOwnership: execution.success.unitProcedureOwnership,
+          unitPresentationSources: creatureInit.characterUnitRefs,
+          ...optionalProperty(
+            "speciesLineageId",
+            creatureInit.speciesLineageId,
+          ),
+          ...wildShapePresentationsProjection(wildShapeAdmission),
+        },
       },
-    };
+    );
   }
 
   const statBlockCreatureInit = input.creatureInit;

@@ -14,7 +14,9 @@
 // foot and isn't cumulative, and a Grappled creature that is dragged costs its
 // grappler 1 extra foot per foot unless it is Tiny or two or more sizes
 // smaller. A Speed halved in a Spirit Guardians Emanation doubles what each
-// foot costs a member (ASSUMPTIONS A100). Route and terrain adjudication stay
+// foot costs a member (ASSUMPTIONS A100). Difficult Terrain and such an
+// Emanation cost a creature whose movement is kept free nothing extra (Freedom
+// of Movement, ASSUMPTIONS A127). Route and terrain adjudication stay
 // with the table: the table says which segments are Difficult Terrain and how
 // the creature moves along each.
 import {
@@ -44,7 +46,9 @@ import type { BattleMovementSpeedKind } from "../active-effect/execution-vocabul
 import type { CombatantId } from "../identity.ts";
 import { emanationAuraMovementCostMultiplier } from "./emanation-aura-membership.ts";
 import { grappleTargetExemptFromDragCost } from "./movement-speed.ts";
+import { unhinderedMovementEffect } from "../active-effect/unhindered-movement.ts";
 import {
+  boundPersistentAreaSaveCompositeEffect,
   boundDirectionalPersistentAreaEffect,
   type BoundDirectionalPersistentAreaEffect,
 } from "./persistent-spell-area-binding.ts";
@@ -157,10 +161,10 @@ function emanationAuraPricedPath(
   mover: BattleCreatureState,
   cost: BattleMovementPathCost,
 ): Extract<BattleMovementPathCostResult, { readonly tag: "ok" }> {
-  const multiplier = emanationAuraMovementCostMultiplier(
-    state,
-    mover.combatantId,
-  );
+  const multiplier =
+    unhinderedMovementEffect(mover) === undefined
+      ? emanationAuraMovementCostMultiplier(state, mover.combatantId)
+      : 1;
   const costFeet = Number(battleMovementPathCostFeet(cost)) * multiplier;
   return {
     tag: "ok",
@@ -191,7 +195,9 @@ function priceBattleMovementPathSegment(
   const priced = movementCost({
     distanceFeet: segment.distanceFeet,
     activity: movementPathActivity(segment.activity, speedKind),
-    difficultTerrain: segment.difficultTerrain !== "none",
+    difficultTerrain:
+      segment.difficultTerrain !== "none" &&
+      unhinderedMovementEffect(mover) === undefined,
     effectExtraCostPerFoot: drag.extraCostPerFoot + directionalExtraCostPerFoot,
   });
   return {
@@ -372,6 +378,8 @@ function activeAreaDifficultTerrainSourceMatches(
       "persistentAreaSaveComposite",
       (terrainSource) =>
         effect?.kind === "persistentAreaSaveComposite" &&
+        boundPersistentAreaSaveCompositeEffect(state, effect)?.hazard.kind ===
+          "proneAndConcentrationLoss" &&
         effect.sourceCombatantId === terrainSource.sourceCombatantId &&
         effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
         effect.areaId === terrainSource.areaId,

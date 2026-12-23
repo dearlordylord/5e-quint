@@ -21,7 +21,10 @@ import type {
   StatBlockSpellReference,
   StandaloneStatBlock,
 } from "@dnd/surface/surface/stat-block-types";
-import { multiattackDispatchProcedureOrdinals } from "@dnd/surface/surface/stat-block-types";
+import {
+  multiattackDispatchProcedureOrdinals,
+  resolvedStatBlockThrownWeapon,
+} from "@dnd/surface/surface/stat-block-types";
 
 import { supportedStatBlockTraitAttackRollModes } from "../statblock-action-execution-support.ts";
 import { statBlockAttackMechanicsSupport } from "../statblock-attack-execution-mechanics.ts";
@@ -32,6 +35,7 @@ import {
 import type {
   BattleStatBlockRuntimeMultiattackDispatch,
   BattleStatBlockRuntimeProcedure,
+  BattleStatBlockRuntimeThrownGear,
 } from "../stat-block-execution-state.ts";
 import { parseStatBlockPositiveIntegerLiteral } from "../stat-block-execution-state.ts";
 import type { StatBlockProcedureSection } from "../procedure-execution/stat-block-procedure-sections.ts";
@@ -375,6 +379,7 @@ function runtimeAttackBinding(
     attack,
     resourceRefs: procedureResourceRefs(entry),
     ...traitModes(source),
+    ...thrownGear(source, procedure),
   });
 }
 
@@ -586,7 +591,16 @@ type AuthoredAttackProcedure = Extract<
 >;
 
 function authoredAttackMechanics(procedure: AuthoredAttackProcedure) {
-  const { kind: _kind, name: _name, ...attack } = procedure;
+  if (procedure.attackType !== "melee_or_ranged") {
+    const { kind: _kind, name: _name, ...attack } = procedure;
+    return attack;
+  }
+  const {
+    kind: _kind,
+    name: _name,
+    thrownWeapon: _thrownWeapon,
+    ...attack
+  } = procedure;
   return attack;
 }
 
@@ -618,6 +632,24 @@ function areSupportedBonusActions(
   options: ReadonlyNonEmptyArray<StandardActionKind>,
 ): options is ReadonlyNonEmptyArray<SupportedStatBlockBonusActionStandardAction> {
   return options.every(isSupportedBonusAction);
+}
+
+/**
+ * The Gear weapons an attack throws. A weapon that returns, and an attack that
+ * throws none, never runs out (ASSUMPTIONS.md A109).
+ */
+function thrownGear(
+  source: StandaloneStatBlock,
+  procedure: AuthoredAttackProcedure,
+): { readonly thrownGear?: BattleStatBlockRuntimeThrownGear } {
+  if (procedure.attackType !== "melee_or_ranged") return {};
+  const thrown = resolvedStatBlockThrownWeapon(
+    source.gear,
+    procedure.thrownWeapon,
+  );
+  if (thrown?.kind !== "gear") return {};
+  const { gearOrdinal, quantity } = thrown;
+  return { thrownGear: { gearOrdinal, quantity } };
 }
 
 function traitModes(source: StandaloneStatBlock): {

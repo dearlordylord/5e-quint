@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.OWNED_CONSUMABLE_HEALING BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION BATTLE.ITEM.OWNED_CONSUMABLE_POISON
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.owned-consumable-healing magic-item.owned-consumable-effects magic-item.owned-consumable-restoration magic-item.owned-consumable-poison
+import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   canSpendBonusAction,
   spendActivationResource,
@@ -137,7 +138,7 @@ function heldPotionRecipientHole(
     label:
       "Drink the potion or administer it to another creature that swallows it",
     actorId: available.actor.combatantId,
-    choices: [...state.combatants.values()]
+    choices: combatantsOnBattlefield(state)
       .filter(
         (combatant) =>
           !zeroHpLifecycleIsTerminal(combatant) &&

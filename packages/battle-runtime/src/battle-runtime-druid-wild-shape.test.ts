@@ -1,3 +1,4 @@
+import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import {
   retainBattleRuntimeContinuation,
@@ -79,20 +80,24 @@ import {
   spendCharacterResourceUse,
 } from "./character-battle-resource-execution.ts";
 import type { CharacterBattleClassLevel } from "./character-class-level.ts";
-import { isNonSpellStatBlockProcedureBinding } from "./stat-block-execution-state.ts";
+import {
+  isNonSpellStatBlockProcedureBinding,
+  spendStatBlockProcedureResources,
+} from "./stat-block-execution-state.ts";
 import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
 import {
   statBlockProcedurePresentationsForActor,
   statBlockProjectionIssuesForActor,
 } from "./stat-block-presentation.ts";
 import type { BattleRuntimeContext } from "./battle-runtime-context.ts";
+import { spendAmmunitionForAcceptedAttack } from "./battle-ammunition.ts";
 
 type CharacterSeedInput = Parameters<typeof characterSeed>[0];
 
 import {
   activeDruidWildShape,
   combatantSkillProficiencies,
-  spendActiveDruidWildShapeProcedureResources,
+  mapActiveDruidWildShapeExecution,
 } from "./battle-reducer/druid-wild-shape.ts";
 import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./battle-reducer/spell-condition-effects-helpers.ts";
@@ -693,10 +698,11 @@ test("re-assuming a Wild Shape form preserves its committed Stat Block resources
   ) {
     throw new Error("Expected the active limited-use form procedure.");
   }
-  const spentDruid = spendActiveDruidWildShapeProcedureResources(
+  const spentDruid = mapActiveDruidWildShapeExecution(
     BATTLE_WITHOUT_AURAS,
     assumedDruid,
-    limitedBinding.procedureRef,
+    (execution) =>
+      spendStatBlockProcedureResources(execution, limitedBinding.procedureRef),
   );
   const spentActive = activeDruidWildShape(BATTLE_WITHOUT_AURAS, spentDruid);
   expect(
@@ -729,6 +735,77 @@ test("re-assuming a Wild Shape form preserves its committed Stat Block resources
       (pool) => pool.resourcePoolRef === limitedPool.resourcePoolRef,
     ),
   ).toMatchObject({ usesRemaining: 0 });
+});
+
+test("a Wild Shape form's thrown weapon is used up in the form", () => {
+  const baseForm = assertStatBlockForTest(statBlockCatalog, ridingHorseId);
+  const throwingFormId = "synthetic_throwing_wild_shape_form";
+  const spear = assertStatBlockForTest(
+    statBlockCatalog,
+    parseSharedStatBlockId("stat_block_guard"),
+  ).statBlock.actions?.find(
+    (entry): entry is AttackProcedureEntry =>
+      entry.kind === "executable" && entry.procedure.kind === "attack_roll",
+  );
+  if (spear?.procedure.attackType !== "melee_or_ranged") {
+    throw new Error("Expected the Guard's Spear.");
+  }
+  // No SRD Beast throws a weapon from its Gear.
+  const throwingForm: StatBlockRecord = {
+    ...baseForm,
+    id: parseSharedStatBlockId(throwingFormId),
+    name: "Synthetic Throwing Wild Shape Form",
+    provenance: {
+      kind: "synthetic-test",
+      section: "synthetic-throwing-wild-shape-form",
+    },
+    statBlock: {
+      ...baseForm.statBlock,
+      gear: [{ item: "Spear" }],
+      actions: [
+        {
+          ...spear,
+          procedureOrdinal: testProcedureOrdinal(1),
+          procedure: {
+            ...spear.procedure,
+            thrownWeapon: { kind: "gear", gearOrdinal: PositiveInteger(1) },
+          },
+        },
+      ],
+    },
+  };
+  const initial = druidWildShapeBattle({
+    knownForms: druidWildShapeKnownFormsReplacingRidingHorse(throwingForm),
+  });
+  const assumed = requireResolved(
+    resolveDruidWildShapeWithoutLoadoutEquipment(
+      initial,
+      wildShapeSubject(initial, {
+        action: "assumeForm",
+        formStatBlockId: throwingFormId,
+      }),
+    ),
+  ).state;
+  const throwsOffered = (state: BattleState) =>
+    attackActionOptionsForActor(state, druidId).filter(
+      (option) =>
+        option.kind === "statBlockAttack" &&
+        option.attack.attackType === "ranged",
+    );
+  const [thrown] = throwsOffered(assumed);
+  if (thrown === undefined) throw new Error("Expected the form's throw.");
+
+  const spent = spendAmmunitionForAcceptedAttack({
+    state: assumed,
+    actorId: druidId,
+    attack: thrown,
+  });
+
+  expect(
+    activeDruidWildShape(spent, requireCharacter(spent, druidId))?.admission
+      .execution.resourcePools,
+  ).toMatchObject([{ kind: "thrownWeapon", usesMax: 1, usesRemaining: 0 }]);
+  expect(throwsOffered(spent)).toEqual([]);
 });
 
 test("an active Wild Shape form restores a spent recharge action from its start-turn roll", () => {
@@ -3813,6 +3890,49 @@ test("admits typed trait-derived attack-roll advantage from battle-available for
   }
 });
 
+test("a form's Magic Resistance lasts as long as the form", () => {
+  const form = syntheticCoordinatedShape([
+    {
+      name: "Magic Resistance",
+      description:
+        "The form has Advantage on saving throws against spells and other magical effects.",
+      effect: {
+        kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
+      },
+    },
+  ]);
+  const initial = druidWildShapeSession({
+    knownForms: druidWildShapeKnownFormsReplacingRidingHorse(form),
+  }).state;
+  const contributions = (state: BattleState) =>
+    savingThrowContributions(state, requireCharacter(state, druidId), {
+      ability: "wis",
+      against: { kind: "spell" },
+    });
+  const assumed = requireResolved(
+    resolveDruidWildShapeWithoutLoadoutEquipment(
+      initial,
+      wildShapeSubject(initial, {
+        action: "assumeForm",
+        formStatBlockId: syntheticCoordinatedShapeId,
+      }),
+    ),
+  ).state;
+  const dismissTurn = restoreBonusAction(assumed);
+  const dismissed = requireResolved(
+    resolveDruidWildShape(
+      dismissTurn,
+      wildShapeSubject(dismissTurn, { action: "dismiss" }),
+    ),
+  ).state;
+
+  expect(contributions(initial)).toEqual([]);
+  expect(contributions(assumed)).toEqual([
+    { role: "rollMode", source: "statBlockTrait", mode: "advantage" },
+  ]);
+  expect(contributions(dismissed)).toEqual([]);
+});
+
 test("threads typed trait-derived attack-roll advantage through caller spatial witnesses", () => {
   const form = syntheticCoordinatedShape();
   const initialSession = druidWildShapeSession({
@@ -5351,7 +5471,18 @@ function druidWildShapeKnownFormsReplacingRidingHorse(
   ];
 }
 
-function syntheticCoordinatedShape(): StatBlockRecord {
+function syntheticCoordinatedShape(
+  traits: StatBlockRecord["statBlock"]["traits"] = [
+    {
+      name: "Coordinated Strike",
+      description:
+        "The form has Advantage on attack rolls against a creature if a non-incapacitated ally is within 5 feet of the creature.",
+      effect: {
+        kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
+      },
+    },
+  ],
+): StatBlockRecord {
   const baseForm = assertStatBlockForTest(statBlockCatalog, ridingHorseId);
   return {
     ...baseForm,
@@ -5363,16 +5494,7 @@ function syntheticCoordinatedShape(): StatBlockRecord {
     },
     statBlock: {
       ...baseForm.statBlock,
-      traits: [
-        {
-          name: "Coordinated Strike",
-          description:
-            "The form has Advantage on attack rolls against a creature if a non-incapacitated ally is within 5 feet of the creature.",
-          effect: {
-            kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
-          },
-        },
-      ],
+      traits,
     },
   } satisfies StatBlockRecord;
 }

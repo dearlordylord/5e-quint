@@ -34,11 +34,54 @@
         }
       },
       {
-        "description": "Melee or Ranged Attack Roll: +15, reach 10 ft. or range 120 ft. Hit: 22 (4d6 + 8) Slashing damage plus 36 (8d8) Radiant damage. Hit or Miss: The sword magically returns to the solar's hand or hovers within 5 feet of the solar immediately after a ranged attack.",
-        "kind": "textOnly",
-        "name": "Flying Sword",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 15
+          },
+          "attackType": "melee_or_ranged",
+          "kind": "attack_roll",
+          "name": "Flying Sword",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 4,
+                  "dieSize": 6,
+                  "flat": 8
+                },
+                "kind": "fixed",
+                "static": 22
+              },
+              "damageType": "slashing",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 8,
+                  "dieSize": 8
+                },
+                "kind": "fixed",
+                "static": 36
+              },
+              "damageType": "radiant",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 120,
+            "normal": 120
+          },
+          "reachFeet": 10,
+          "thrownWeapon": {
+            "kind": "returns",
+            "to": "hand_or_hovering_within_5_feet"
+          }
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -281,6 +324,9 @@
       },
       {
         "description": "The solar has Advantage on saving throws against spells and other magical effects.",
+        "effect": {
+          "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+        },
         "name": "Magic Resistance"
       }
     ]

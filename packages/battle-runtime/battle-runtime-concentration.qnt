@@ -47,6 +47,7 @@ module battleRuntimeConcentration {
         | HeroismTurnStartTemporaryHitPoints(_) => false
         | SpiderClimbClimbSpeedGrant(_) => false
         | FlySpeedHoverGrant(_) => false
+        | StoneskinDamageResistance(_) => false
         | GuidanceAbilityCheckBonus(_) => false
         | EnhanceAbilityCheckAdvantage(_) => false
         | EnthrallPerceptionPenalty => false

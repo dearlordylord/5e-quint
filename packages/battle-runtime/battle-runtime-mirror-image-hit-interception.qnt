@@ -10,7 +10,9 @@
 //   - spell casting, Spell Slot spending, duration ticking, and Concentration
 //   - Armor Class, d20 attack resolution, target selection, and damage rolls
 //   - Hit Point damage, death/Unconscious lifecycle, and initiative
-//   - spatial adjudication for whether Blindsight or Truesight applies
+//   - which senses the attacker has. Having Blindsight or Truesight is enough:
+//     the spell names no range and doesn't ask whether the sense perceives the
+//     target
 
 module battleRuntimeMirrorImageHitInterception {
   import battleRuntimeDuplicateHitInterception.* from "./battle-runtime-duplicate-hit-interception"

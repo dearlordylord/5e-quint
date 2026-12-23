@@ -1,3 +1,4 @@
+import { McpInitialInitiativeSetupSnapshotSchema } from "./session-snapshot-output.ts";
 import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -11,6 +12,7 @@ import {
   heldItemBattleObjectId,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
+import { withKilledCreature } from "../../battle-runtime/src/revivify.test-support.ts";
 import { expect, test } from "vitest";
 import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "../../../scripts/shared-host-test-policy.mjs";
 import { Option, Result, Schema } from "effect";
@@ -1042,6 +1044,100 @@ test("worn items are chosen by loadout and must match the saved Battle", () => {
         "Battle worn items do not match the Character Sheet loadout.",
       ),
     });
+  assert(battle.selectionId === null);
+  const available = origin.attunement;
+  assert(available?.kind === "available");
+  const throughJson = (continuation: typeof stored) => {
+    const graph = Result.getOrThrow(
+      encodeContinuationGraph(root, continuation),
+    );
+    const parsed = Result.getOrThrow(
+      parseContinuationGraph(JSON.parse(JSON.stringify(graph))),
+    );
+    return decodePlaySessionContinuation(root, seed.success, parsed);
+  };
+  expect(throughJson(stored)).toMatchObject({ _tag: "Success" });
+  const unchanged = Result.getOrThrow(encodePlaySessionContinuation(root));
+  const replacement = available.end.wornItems[0];
+  assert(replacement !== undefined);
+  const foreignId = Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+    "cloak:foreign-replacement",
+  );
+  for (const end of [
+    { ...available.end, unknownEndFact: true },
+    {
+      ...available.end,
+      wornItems: [{ ...replacement, instanceId: foreignId }],
+    },
+  ]) {
+    expect(
+      throughJson({
+        ...stored,
+        battle: {
+          ...battle,
+          battle: {
+            ...battle.battle,
+            sessions: battle.battle.sessions.map((checkpoint) => ({
+              ...checkpoint,
+              state: {
+                ...checkpoint.state,
+                combatants: new Map(checkpoint.state.combatants).set(
+                  wearer.combatantId,
+                  {
+                    ...wearer,
+                    origin: {
+                      ...origin,
+                      attunement: { kind: "available", end },
+                    },
+                  },
+                ),
+              },
+            })),
+          },
+        },
+      }),
+    ).toMatchObject({ _tag: "Failure" });
+    expect(Result.getOrThrow(encodePlaySessionContinuation(root))).toEqual(
+      unchanged,
+    );
+  }
+  // Canonical SDK/core death bridge; this is not an MCP death command.
+  const session = root.sessionStore.battleSession;
+  assert(session !== null);
+  const dead = withKilledCreature(session, wearer.combatantId);
+  expect(dead.state.combatants.get(wearer.combatantId)?.origin).toMatchObject({
+    attunement: { kind: "ended" },
+  });
+  expect(root.sessionStore.storeActiveBattle(dead)).toMatchObject({
+    _tag: "Success",
+  });
+  const restoredDead = Result.getOrThrow(
+    throughJson(Result.getOrThrow(retainPlaySessionContinuation(root))),
+  );
+  expect(
+    restoredDead.sessionStore.battleSession?.state.combatants.get(
+      wearer.combatantId,
+    )?.origin,
+  ).toMatchObject({ attunement: { kind: "ended" } });
+  expect(handleToolCall(restoredDead, "end_battle", {})).not.toHaveProperty(
+    "isError",
+    true,
+  );
+  const returned = restoredDead.sessionStore.characters.get(characterId);
+  assert(returned?.tag === "available");
+  expect(returned.build.equipment.attunements).toBeUndefined();
+  expect(returned.build.equipment.loadout.wornItems).toEqual(wornItems);
+  expect(returned.build.equipment.owned).toEqual(
+    withItems.success.build.equipment.owned,
+  );
+  expect(
+    jsonContentPayload(
+      handleToolCall(restoredDead, "query_character_session", {
+        characterId,
+        query: { kind: "armorClass" },
+      }),
+    ),
+  ).toMatchObject({ query: { projection: { state: { bonuses: [] } } } });
 });
 
 test("taking off the Amulet of Health brings Hit Points down to the new maximum", () => {
@@ -1949,3 +2045,67 @@ test.each([
   },
   SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
 );
+
+test("Initiative setup shows Luckstone item bonus without changing the supplied score", () => {
+  for (const attuned of [false, true]) {
+    const { root, characterId, equip } = fixture();
+    const sheet = root.sessionStore.characters.get(characterId);
+    assert(sheet?.tag === "available");
+    const stone = ownedWornItem(
+      "luckstone:one",
+      "magic_item_stone_of_good_luck_luckstone",
+    );
+    const updated = rebuildCharacterSheetForOperation(root, {
+      sheet,
+      build: {
+        ...sheet.build,
+        equipment: {
+          ...sheet.build.equipment,
+          owned: [...sheet.build.equipment.owned, stone],
+          ...(attuned
+            ? { attunements: [attunedWornItem(stone.instanceId)] }
+            : {}),
+        },
+      },
+    });
+    assert(Result.isSuccess(updated));
+    root.sessionStore.characters.set(updated.success);
+    expect(equip({ wornItems: [stone.instanceId] })).not.toHaveProperty(
+      "isError",
+      true,
+    );
+    const response = handleToolCall(root, "start_battle", {
+      ...heldChargeBattleArgs(characterId),
+      initiativeMode: "initialSetup",
+    });
+    expect(response).not.toHaveProperty("isError", true);
+    const payload = jsonContentPayload(response);
+    assert(
+      typeof payload === "object" && payload !== null && "session" in payload,
+    );
+    const session = payload.session;
+    assert(
+      typeof session === "object" &&
+        session !== null &&
+        "battleState" in session,
+    );
+    const state = Schema.decodeUnknownSync(
+      McpInitialInitiativeSetupSnapshotSchema,
+    )(JSON.parse(JSON.stringify(session.battleState)), {
+      onExcessProperty: "error",
+    });
+    expect(
+      state.combatants.find(({ combatantId }) => combatantId === "rogue"),
+    ).toEqual({
+      combatantId: "rogue",
+      initiative: 20,
+      itemBonus: attuned ? 1 : 0,
+      rollMode: "normal",
+    });
+    expect(
+      state.combatants.find(
+        ({ combatantId }) => combatantId === "holding-witness-goblin",
+      )?.itemBonus,
+    ).toBe(0);
+  }
+});

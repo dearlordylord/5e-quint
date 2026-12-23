@@ -130,19 +130,10 @@ export const BATTLE_MAGIC_SUPPRESSION_ONGOING_SPELL_EFFECT_SOURCE_KINDS = [
 ] as const;
 export type BattleMagicSuppressionOngoingSpellEffectSourceKind =
   (typeof BATTLE_MAGIC_SUPPRESSION_ONGOING_SPELL_EFFECT_SOURCE_KINDS)[number];
-export const PERCEPTION_GATED_ATTACK_ROLL_DEFENSE_BYPASS_SENSES = [
-  "blindsight",
-  "truesight",
-] as const satisfies ReadonlyArray<CreatureSense["kind"]>;
-export type PerceptionGatedAttackRollDefenseBypassSense =
-  (typeof PERCEPTION_GATED_ATTACK_ROLL_DEFENSE_BYPASS_SENSES)[number];
-export const DUPLICATE_HIT_INTERCEPTION_UNAFFECTED_SENSES =
-  PERCEPTION_GATED_ATTACK_ROLL_DEFENSE_BYPASS_SENSES;
-export type DuplicateHitInterceptionUnaffectedSense =
-  (typeof DUPLICATE_HIT_INTERCEPTION_UNAFFECTED_SENSES)[number];
 export const DUPLICATE_HIT_INTERCEPTION_UNAFFECTED_BY = [
   "blinded",
-  ...DUPLICATE_HIT_INTERCEPTION_UNAFFECTED_SENSES,
+  "blindsight",
+  "truesight",
 ] as const satisfies ReadonlyArray<Condition | CreatureSense["kind"]>;
 export const DUPLICATE_HIT_INTERCEPTION_DUPLICATE_COUNTS = [1, 2, 3] as const;
 export type DuplicateHitInterceptionDuplicateCount =
@@ -217,6 +208,51 @@ export const GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS = {
   targeting: { kind: "targetList", minTargets: 1, maxTargets: 1 },
   activeEffectKind: "grantedAreaSaveDamageAction",
   expirationKind: GRANTED_AREA_SAVE_DAMAGE_AUTHORED_FACTS.duration.kind,
+} as const;
+
+/**
+ * Authored Surface facts that identify the repeatable area save-damage
+ * profile: an Action spell that sets a Cylinder above its caster, strikes a
+ * Sphere under it at casting, and lets its caster strike again with a Magic
+ * Action while the spell lasts.
+ */
+export const REPEATABLE_AREA_SAVE_DAMAGE_SPELL_LEVEL = 3;
+export const REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS = {
+  level: REPEATABLE_AREA_SAVE_DAMAGE_SPELL_LEVEL,
+  castingTimeKind: "action",
+  range: { kind: "point", feet: 120 },
+  duration: { kind: "concentration", unit: "minute", amount: 10 },
+  hostArea: {
+    originKind: "point_within_range",
+    shapeKind: "cylinder",
+    radiusFeet: 60,
+    heightFeet: 10,
+  },
+  strike: {
+    effectKind: "save_gate",
+    ability: "dex",
+    dcKind: "caster_spell_save_dc",
+    areaOriginKind: "point_within_range",
+    areaShapeKind: "sphere",
+    radiusFeet: 5,
+    successKind: "half_damage",
+    failureKind: "damage",
+    damageType: "lightning",
+  },
+  operationCount: 1,
+  operation: {
+    triggerKind: "on_caster_spends_action",
+    costKind: "standard_action",
+    action: "magic",
+  },
+  damage: {
+    kind: "linear_per_level",
+    axis: "slot",
+    baseDice: 3,
+    dieSize: 10,
+    perSlotDice: 1,
+    startingAtLevel: REPEATABLE_AREA_SAVE_DAMAGE_SPELL_LEVEL,
+  },
 } as const;
 
 /** Authored Surface facts that identify the staged Save-condition profile. */

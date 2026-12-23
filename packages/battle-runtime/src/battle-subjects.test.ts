@@ -167,6 +167,7 @@ describe("BattleSubject identity", () => {
       move: {},
       standFromProne: {},
       dropProne: {},
+      escapeGrappleWithMovement: {},
       interactWithObject: {},
       pickUpHeldWeapon: { objectId: battleObjectId("subject-pickup-weapon") },
       pickUpWeaponToCarry: {
@@ -314,6 +315,12 @@ describe("BattleSubject identity", () => {
       executeCompelledDrop: { effectRef },
       executeCompelledApproach: { effectRef },
       executeCompelledFlee: { effectRef },
+      designateDirectedMove: {},
+      executeDirectedMove: {
+        effectRef,
+        directionId: "runtime-command-direction",
+        route: "safestRoute",
+      },
       controlledVerticalSuspensionAltitudeControl: { effectRef, targetId },
       resolveFallDamageLanding: { targetId },
       resolveGrantedFlightEnd: { targetId },

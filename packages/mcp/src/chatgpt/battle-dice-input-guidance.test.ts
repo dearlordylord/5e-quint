@@ -15,6 +15,17 @@ import { attackDamageHole } from "../../../battle-runtime/src/battle-reducer/att
 import { attackRollHole } from "../../../battle-runtime/src/battle-reducer/attack-roll.ts";
 import { validateRolledDiceForWeaponAttack } from "../../../battle-runtime/src/battle-reducer/attack-resolution.ts";
 import {
+  cursedBattle,
+  magicMissileAnswers,
+  playScene,
+} from "../../../battle-runtime/src/bestow-curse-damage.test-support.ts";
+import {
+  magicMissileUnitId,
+  spellTargetId,
+} from "../../../battle-runtime/src/unit-profile-admission-catalog.test-support.ts";
+import { spellAct } from "../../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "../../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
+import {
   createDraft2020JsonSchemaValidator,
   requireJsonSchema,
 } from "../../test-support/json-schema.ts";
@@ -198,5 +209,27 @@ describe("current Battle dice input", () => {
         value: [{ results: [6, 1] }],
       }).valid,
     ).toBe(false);
+  });
+
+  it("asks for a curse's extra dice after each allocated target's", () => {
+    const session = cursedBattle("damage", {
+      preparedSpells: [spellRecord(magicMissileUnitId)],
+    });
+    const { damageHoles } = playScene(
+      session.state,
+      spellAct({ session, spellId: magicMissileUnitId, slotLevel: 1 }).subject,
+      magicMissileAnswers([{ targetId: spellTargetId, count: 3 }]),
+    );
+    const [hole] = damageHoles;
+    if (hole === undefined) throw new Error("Expected the damage roll");
+    const validate = validatorFor(hole);
+    const valid = (value: readonly { readonly results: readonly number[] }[]) =>
+      validate({ kind: "rolledDice", holeId: hole.holeId, value }).valid;
+    expect(valid([{ results: [1, 2, 4] }, { results: [8] }])).toBe(true);
+    expect(valid([{ results: [1, 2, 4] }])).toBe(false);
+    expect(valid([{ results: [8] }, { results: [1, 2, 4] }])).toBe(false);
+    expect(guidanceFor(hole).instructions.join(" ")).toContain(
+      "one per spellTargetDamageRiders entry",
+    );
   });
 });

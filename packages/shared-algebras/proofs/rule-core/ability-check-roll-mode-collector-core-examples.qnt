@@ -6,6 +6,7 @@ module abilityCheckRollModeCollectorCoreExamples {
 
   pure val plainCheck: AbilityCheckCircumstances = {
     poisoned: false,
+    frightenedSourceWithinLineOfSight: false,
     helpBenefit: false,
     otherAdvantageSources: 0,
     otherDisadvantageSources: 0,
@@ -17,6 +18,10 @@ module abilityCheckRollModeCollectorCoreExamples {
 
   run poisonedHasDisadvantageOnEveryCheck = all {
     assert(abilityCheckRollMode({ ...plainCheck, poisoned: true }) == DisadvantageD20TestRoll)
+  }
+
+  run frightenedHasDisadvantageWithItsSourceWithinLineOfSight = all {
+    assert(abilityCheckRollMode({ ...plainCheck, frightenedSourceWithinLineOfSight: true }) == DisadvantageD20TestRoll)
   }
 
   run helpCancelsPoisoned = all {

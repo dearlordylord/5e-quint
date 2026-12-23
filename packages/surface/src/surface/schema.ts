@@ -235,6 +235,7 @@ export {
   SpellLevelSchema,
   SpellSlotLevelSchema,
   SomaticSpellFailureChanceEffectSchema,
+  RollTurnBehaviorEffectSchema,
   SpellMechanicsHeaderSchema,
   SpellMechanicsSchema,
   SpellRecordSchema,

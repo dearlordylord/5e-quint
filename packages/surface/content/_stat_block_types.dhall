@@ -774,6 +774,17 @@ let procedureDispatches =
           )
           ([] : List ProcedureDispatch)
 
+let ThrownWeapon : Type =
+      { gearOrdinal : Optional Natural, kind : Text, to : Optional Text }
+
+let thrownFromGear : { gearOrdinal : Natural } -> ThrownWeapon =
+      λ(input : { gearOrdinal : Natural }) ->
+        { gearOrdinal = Some input.gearOrdinal, kind = "gear", to = None Text }
+
+let thrownAndReturnsTo : Text -> ThrownWeapon =
+      λ(to : Text) ->
+        { gearOrdinal = None Natural, kind = "returns", to = Some to }
+
 let Procedure : Type =
       { ability : Optional Text
       , ammunition : Optional Text
@@ -795,6 +806,7 @@ let Procedure : Type =
       , reachFeet : Optional Natural
       , spellAttackBonus : Optional { kind : Text, value : Integer }
       , spellSaveDc : Optional { kind : Text, dc : Natural }
+      , thrownWeapon : Optional ThrownWeapon
       }
 
 let defaultProcedure : Procedure =
@@ -818,6 +830,7 @@ let defaultProcedure : Procedure =
       , reachFeet = None Natural
       , spellAttackBonus = None { kind : Text, value : Integer }
       , spellSaveDc = None { kind : Text, dc : Natural }
+      , thrownWeapon = None ThrownWeapon
       }
 
 let MeleeAttack : Type =
@@ -860,6 +873,30 @@ let rangedAttack : RangedAttack -> Procedure =
             , name = input.name
             , onHit = Some (nonEmptyToList Effect input.onHit)
             , rangeFeet = Some input.rangeFeet
+            }
+
+let MeleeOrRangedAttack : Type =
+      { name : Text
+      , attackAbility : Text
+      , attackBonus : Integer
+      , reachFeet : Natural
+      , rangeFeet : Range
+      , thrownWeapon : Optional ThrownWeapon
+      , onHit : NonEmpty Effect
+      }
+
+let meleeOrRangedAttack : MeleeOrRangedAttack -> Procedure =
+      λ(input : MeleeOrRangedAttack) ->
+        defaultProcedure
+        //  { attackAbility = Some input.attackAbility
+            , attackBonus = Some { kind = "literal", value = input.attackBonus }
+            , attackType = Some "melee_or_ranged"
+            , kind = "attack_roll"
+            , name = input.name
+            , onHit = Some (nonEmptyToList Effect input.onHit)
+            , rangeFeet = Some input.rangeFeet
+            , reachFeet = Some input.reachFeet
+            , thrownWeapon = input.thrownWeapon
             }
 
 let SaveArea : Type =
@@ -969,6 +1006,7 @@ let executable : Executable -> Entry =
 let NonSpellProcedure : Type =
       < actionOption : ActionOption
       | meleeAttack : MeleeAttack
+      | meleeOrRangedAttack : MeleeOrRangedAttack
       | multiattack : Multiattack
       | rangedAttack : RangedAttack
       | saveArea : SaveArea
@@ -979,6 +1017,7 @@ let nonSpellProcedure : NonSpellProcedure -> Procedure =
         merge
           { actionOption
           , meleeAttack
+          , meleeOrRangedAttack
           , multiattack
           , rangedAttack
           , saveArea
@@ -1073,6 +1112,7 @@ in  { Effect
     , advantageDamage
     , actionOption
     , meleeAttack
+    , meleeOrRangedAttack
     , rangedAttack
     , atWill
     , beastOrHumanoidTransformationForms
@@ -1085,6 +1125,9 @@ in  { Effect
     , endsWhenSameInvokerRecastsSpell
     , executable
     , NonSpellProcedure
+    , ThrownWeapon
+    , thrownFromGear
+    , thrownAndReturnsTo
     , resourceExecutable
     , limited
     , largeOrMediumBipedAppearance

@@ -68,6 +68,7 @@ import {
 } from "./battle-reducer/metamagic-transmuted-facts.ts";
 import {
   attackExecutionSelectionKey,
+  STAT_BLOCK_CHOSEN_ATTACK_TYPES,
   WEAPON_ATTACK_DELIVERIES,
 } from "./battle-action-options.ts";
 import { WeaponMagicBonusSchema } from "./character-weapon-execution-schema.ts";
@@ -203,6 +204,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "move",
   "standFromProne",
   "dropProne",
+  "escapeGrappleWithMovement",
   "interactWithObject",
   "pickUpHeldWeapon",
   "pickUpWeaponToCarry",
@@ -247,6 +249,8 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "executeCompelledDrop",
   "executeCompelledApproach",
   "executeCompelledFlee",
+  "designateDirectedMove",
+  "executeDirectedMove",
   "controlledVerticalSuspensionAltitudeControl",
   "resolveGrantedFlightEnd",
   "resolveFallDamageLanding",
@@ -328,18 +332,26 @@ export type BattleStationaryPersistentAreaSaveDamageTrigger =
   typeof BattleStationaryPersistentAreaSaveDamageTriggerSchema.Type;
 
 /**
- * The table's spatial facts between an observer and a target that sight turns
- * on: range, cover, the sight line, the light at the target (before the
- * observer's Darkvision), and anything else there that stops sight.
+ * What the table says about the way to a target, beyond its range and cover:
+ * the sight line, the light at the target (before the observer's Darkvision),
+ * and anything else there that stops sight.
  */
-export const ObserverSightSpatialFactsSchema = Schema.Struct({
-  distanceFeet: MovementFeet,
-  cover: Schema.Literals(COVER_TYPES),
+export const ObserverSightLineFactsSchema = Schema.Struct({
   hasSightLine: Schema.Boolean,
   illumination: Schema.Literals(["brightLight", "dimLight", "darkness"]),
   obscuredBy: Schema.optionalKey(
     Schema.Literals(["magicalDarkness", "heavyObscurement"]),
   ),
+});
+
+/**
+ * The table's spatial facts between an observer and a target that sight turns
+ * on: range, cover and the sight line's facts.
+ */
+export const ObserverSightSpatialFactsSchema = Schema.Struct({
+  distanceFeet: MovementFeet,
+  cover: Schema.Literals(COVER_TYPES),
+  ...ObserverSightLineFactsSchema.fields,
   sharedSurfaceContact: Schema.optionalKey(Schema.Boolean),
 });
 
@@ -436,6 +448,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "saveGatedConditionWithRepeat",
   "saveGatedAreaControl",
   "saveGatedTurnConstraintBundle",
+  "saveGatedRolledTurnBehavior",
   "persistentAreaSaveCondition",
   "persistentAreaSaveConditionEscape",
   "directionalPersistentArea",
@@ -449,6 +462,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "objectContactDamage",
   "spellCreatedHeldObject",
   "compelledNextTurnBehavior",
+  "saveGatedCurse",
   "repeatedDamageAllocation",
   "directHitPointRestoration",
   "rollModifier",
@@ -465,12 +479,14 @@ export const SPELL_SLOT_PROCEDURES = [
   "duplicateHitInterception",
   "conditionRemovalProtection",
   "spellDamageZeroHitPointProtection",
+  "unhinderedMovement",
   "savingThrowAdvantageAndMaximizedHealing",
   "chosenDamageResistance",
   "meleeHitRetaliatoryDamage",
   "spellEmanationAura",
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",
+  "reviveDeadCreature",
   "weaponDamageRider",
   "weaponAttackDamageEnhancement",
   "afterHitDamage",
@@ -482,6 +498,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "grantedAlternateActionCost",
   "fixedCostMovementReplacement",
   "grantedAreaSaveDamageAction",
+  "repeatableAreaSaveDamage",
   "selfTeleport",
   "targetingSaveInterdiction",
   "directCondition",
@@ -751,12 +768,18 @@ export const CharacterAttackExecutionSelectionSchema = Schema.Struct({
   statBlockDamageSelection: Schema.optionalKey(Schema.Never),
 });
 
+/** The chosen type of a printed "Melee or Ranged Attack Roll". */
+export const StatBlockChosenAttackTypeSchema = Schema.Literals(
+  STAT_BLOCK_CHOSEN_ATTACK_TYPES,
+);
+
 const StatBlockAttackExecutionSelectionSchema = Schema.Struct({
   procedureRef: BattleStatBlockProcedureExecutionRef,
   attackAbility: Schema.optionalKey(Schema.Never),
   attackDamageType: Schema.optionalKey(Schema.Never),
   attackName: Schema.optionalKey(Schema.Never),
   statBlockDamageSelection: StatBlockAttackDamageSelection,
+  statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
 });
 
 export const BattleAttackExecutionSelectionSchema = Schema.Union([
@@ -1092,6 +1115,7 @@ export const BattleSubjectSchema = Schema.Union([
     attackName: Schema.optionalKey(Schema.Never),
     statBlockSection: Schema.optionalKey(Schema.Never),
     statBlockDamageSelection: StatBlockAttackDamageSelection,
+    statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
   }),
   Schema.Struct({
     tag: Schema.Literal("companionAttack"),
@@ -1099,6 +1123,7 @@ export const BattleSubjectSchema = Schema.Union([
     familiarId: CombatantId,
     procedureRef: BattleStatBlockProcedureExecutionRef,
     statBlockDamageSelection: StatBlockAttackDamageSelection,
+    statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
   }),
   BattleReadyActionSubjectSchema,
   BattleUnarmedStrikeOptionWithWeaponChangeSubjectSchema,
@@ -1361,6 +1386,11 @@ export const BattleSubjectSchema = Schema.Union([
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
     command: Schema.Literal("dropProne"),
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
+    command: Schema.Literal("escapeGrappleWithMovement"),
   }),
   BattleInteractWithObjectSubjectSchema,
   BattlePickUpHeldWeaponSubjectSchema,
@@ -1643,6 +1673,23 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("designateDirectedMove"),
+    ...RejectRedundantSpellSourceFields,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
+    command: Schema.Literal("executeDirectedMove"),
+    ...RejectRedundantSpellSourceFields,
+    effectRef: BattleEffectExecutionRef,
+    directionId: BattleLineDirectionId,
+    // The creature follows the table's safest route, or the table rules that
+    // it has nowhere to go in the direction.
+    route: Schema.Literals(["safestRoute", "nowhereToGo"]),
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("controlledVerticalSuspensionAltitudeControl"),
     ...RejectRedundantSpellSourceFields,
     effectRef: BattleEffectExecutionRef,
@@ -1760,6 +1807,7 @@ function battleRuntimeCommandProcedureRefs(
       move: noProcedureExecutionReferences,
       standFromProne: noProcedureExecutionReferences,
       dropProne: noProcedureExecutionReferences,
+      escapeGrappleWithMovement: noProcedureExecutionReferences,
       interactWithObject: noProcedureExecutionReferences,
       pickUpHeldWeapon: noProcedureExecutionReferences,
       pickUpWeaponToCarry: noProcedureExecutionReferences,
@@ -1807,6 +1855,8 @@ function battleRuntimeCommandProcedureRefs(
       executeCompelledDrop: noProcedureExecutionReferences,
       executeCompelledApproach: noProcedureExecutionReferences,
       executeCompelledFlee: noProcedureExecutionReferences,
+      designateDirectedMove: noProcedureExecutionReferences,
+      executeDirectedMove: noProcedureExecutionReferences,
       controlledVerticalSuspensionAltitudeControl:
         noProcedureExecutionReferences,
       resolveFallDamageLanding: noProcedureExecutionReferences,
@@ -1863,6 +1913,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         move: (v) => v.actorId,
         standFromProne: (v) => v.actorId,
         dropProne: (v) => v.actorId,
+        escapeGrappleWithMovement: (v) => v.actorId,
         interactWithObject: (v) => v.actorId,
         pickUpHeldWeapon: (v) => v.actorId,
         pickUpWeaponToCarry: (v) => v.actorId,
@@ -1907,6 +1958,8 @@ export function battleSubjectProcedureRefsBelongToOwners(
         executeCompelledDrop: (v) => v.actorId,
         executeCompelledApproach: (v) => v.actorId,
         executeCompelledFlee: (v) => v.actorId,
+        designateDirectedMove: (v) => v.actorId,
+        executeDirectedMove: (v) => v.actorId,
         controlledVerticalSuspensionAltitudeControl: (v) => v.actorId,
         resolveFallDamageLanding: (v) => v.targetId,
         resolveGrantedFlightEnd: (v) => v.targetId,
@@ -2073,6 +2126,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       move: noBoundExecutionReferences,
       standFromProne: noBoundExecutionReferences,
       dropProne: noBoundExecutionReferences,
+      escapeGrappleWithMovement: noBoundExecutionReferences,
       interactWithObject: noBoundExecutionReferences,
       pickUpHeldWeapon: noBoundExecutionReferences,
       pickUpWeaponToCarry: noBoundExecutionReferences,
@@ -2120,6 +2174,8 @@ function battleRuntimeCommandBoundExecutionReferences(
       executeCompelledDrop: actorEffect,
       executeCompelledApproach: actorEffect,
       executeCompelledFlee: actorEffect,
+      designateDirectedMove: noBoundExecutionReferences,
+      executeDirectedMove: actorEffect,
       controlledVerticalSuspensionAltitudeControl: targetEffect,
       resolveFallDamageLanding: noBoundExecutionReferences,
       resolveGrantedFlightEnd: noBoundExecutionReferences,
@@ -2454,6 +2510,7 @@ function battleSubjectKey(subject: BattleSubject): string {
         attack.familiarId,
         attack.procedureRef,
         statBlockAttackDamageSelectionKey(attack.statBlockDamageSelection),
+        attack.statBlockAttackType ?? null,
       ]),
     ),
     Match.orElse((remainingSubject) =>
@@ -2638,6 +2695,7 @@ function battleSubjectKey(subject: BattleSubject): string {
               "trigger" in command ? command.trigger : null,
               runtimeCommandAreaMembershipTrigger(command),
               "relevantEffect" in command ? command.relevantEffect : null,
+              directedMoveRouteKey(command),
             ]),
           ),
           Match.exhaustive,
@@ -2659,6 +2717,12 @@ function runtimeCommandReferenceKey(
     "objectId" in command ? command.objectId : null,
     "weaponChange" in command ? JSON.stringify(command.weaponChange) : null,
   ];
+}
+
+function directedMoveRouteKey(
+  command: Extract<BattleSubject, { readonly tag: "runtimeCommand" }>,
+): string | null {
+  return "route" in command ? command.route : null;
 }
 
 function runtimeCommandEffectOccurrenceKey(

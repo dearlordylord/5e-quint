@@ -1,5 +1,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
+import { battleStateWithMagicResistanceForTest } from "./magic-resistance.test-support.ts";
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { Result } from "effect";
 import { battleAmmunitionStock } from "./battle-ammunition.ts";
 import {
@@ -22,7 +24,10 @@ import {
 } from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
-import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import {
+  decodeCreatureImmunityDeclarationSync,
+  decodeUnitRecordSync,
+} from "@dnd/surface/surface/schema";
 import {
   statBlockId as parseSharedStatBlockId,
   unitId,
@@ -1147,6 +1152,17 @@ describe("battle runtime: Cunning Strike", () => {
       holes: battleResolutionHolesForTest(repeatSaveRequest),
     });
     const repeatSave = requireHole(repeatSaveRequest, "savingThrowOutcome");
+    // ASSUMPTIONS.md A136: the poison isn't magical, so Magic Resistance
+    // doesn't reach the save that ends it.
+    expect(
+      requireHole(
+        endTurn({
+          state: battleStateWithMagicResistanceForTest(targetTurn, goblinId),
+          actorId: goblinId,
+        }),
+        "savingThrowOutcome",
+      ).targetRollModes,
+    ).toEqual([]);
     const failedRepeatSave = requireResolved(
       endTurn({
         state: targetTurn,
@@ -1209,6 +1225,43 @@ describe("battle runtime: Cunning Strike", () => {
         "poisoned",
       ),
     ).toBe(false);
+  });
+
+  // RAW rules-glossary.md, "Immunity": a condition you have Immunity to
+  // "doesn't affect you in any way."
+  test("Poison's failed save leaves a Stat Block immune to Poisoned unaffected", () => {
+    const window = cunningStrikeDamageWindow("poison", {
+      targetStatBlock: poisonedImmuneTargetStatBlock(),
+    });
+    const kit = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: window.damageAppliedFills,
+      }),
+      "toolPossessionFacts",
+    );
+    const withKit = [
+      ...window.damageAppliedFills,
+      toolPossessionFactsFill(kit, ["poisoners_kit"]),
+    ];
+    const save = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: withKit,
+      }),
+      "savingThrowOutcome",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [...withKit, goblinSaveFill(save, false)],
+      }),
+    ).state;
+
+    expect(resolved.combatants.get(goblinId)?.activeEffects).toEqual([]);
   });
 
   // RAW: magic-items.md, "Periapt of Proof against Poison": "While you wear it,
@@ -1432,21 +1485,29 @@ describe("battle runtime: Cunning Strike", () => {
       message: "Cunning Strike movement does not provoke Opportunity Attacks.",
     });
 
+    const fills = [
+      ...window.damageAppliedFills,
+      movementFill(move, {
+        distanceFeet: 15,
+        provokedOpportunityAttacks: [],
+      }),
+    ];
     const resolved = requireResolved(
       resolveBattleSubject({
         state: window.state,
         subject: window.subject,
-        fills: [
-          ...window.damageAppliedFills,
-          movementFill(move, {
-            distanceFeet: 15,
-            provokedOpportunityAttacks: [],
-          }),
-        ],
+        fills,
       }),
     );
     expect(resolved.state.combatants.get(fighterId)).toMatchObject({
       movementSpentFeet: movementFeet(0),
+    });
+    expectRouteKeepsFromFrightenedSource({
+      state: window.state,
+      subject: window.subject,
+      fills,
+      moverId: fighterId,
+      sourceId: goblinId,
     });
   });
 });
@@ -2538,6 +2599,23 @@ function largeTargetStatBlock(): ReturnType<typeof statBlockRecord> {
     statBlock: {
       ...base.statBlock,
       size: "large",
+    },
+  };
+}
+
+function poisonedImmuneTargetStatBlock(): ReturnType<typeof statBlockRecord> {
+  const base = statBlockRecord();
+  return {
+    ...base,
+    id: parseSharedStatBlockId(
+      "stat_block_synthetic_cunning_strike_poisoned_immune_target",
+    ),
+    name: "Synthetic Cunning Strike Poisoned-Immune Target",
+    statBlock: {
+      ...base.statBlock,
+      immunities: decodeCreatureImmunityDeclarationSync({
+        conditions: ["poisoned"],
+      }),
     },
   };
 }

@@ -52,6 +52,7 @@ import type {
 } from "./identity.ts";
 import type {
   BattleDruidWildShapeKnownFormSupportProfile,
+  BattleSpeciesLineageId,
   BattleUnitSupportSource,
   BattleUnitSupportProfile,
 } from "./unit-feature-support.ts";
@@ -578,7 +579,26 @@ export {
   type BattlePositiveHpUnconscious,
 } from "./positive-hp-unconscious.ts";
 
+/** Static facts compiled from this same character without any Attunement. */
+export type CharacterBattleAttunementEndInit = Pick<
+  CharacterBattleCreatureInit,
+  | "armorClass"
+  | "unarmoredArmorClassBases"
+  | "speed"
+  | "maxHp"
+  | "selectedLoadout"
+  | "heldItemChargePool"
+  | "attack"
+  | "unarmedStrike"
+  | "offHandAttack"
+  | "otherOwnedWeapons"
+  | "unitFeatures"
+  | "resources"
+  | "spellcasting"
+>;
+
 export type CharacterBattleCreatureInit = {
+  readonly attunementEnd?: CharacterBattleAttunementEndInit;
   readonly kind: "character";
   readonly characterId: CharacterId;
   readonly characterUnitRefs: readonly BattleUnitRef[];
@@ -614,6 +634,8 @@ export type CharacterBattleCreatureInit = {
   readonly otherOwnedWeapons?: ReadonlyNonEmptyArray<CharacterBattleOtherOwnedWeaponInit>;
   readonly unitFeatures?: readonly CharacterBattleFeatureInit[];
   readonly invocationFeatures?: readonly CharacterBattleInvocationFeature[];
+  /** The species lineage the character chose. Omission means it has none. */
+  readonly speciesLineageId?: BattleSpeciesLineageId;
   readonly resources?: readonly CharacterBattleResourceInit[];
   /** The Character Sheet's Heroic Inspiration. Omission means the character has none. */
   readonly heroicInspiration?: HeroicInspiration;

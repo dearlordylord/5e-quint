@@ -1,7 +1,14 @@
+import { paidAttackBurstCast } from "./attack-burst-progress.ts";
+import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
   continueWithObjectOutcomes,
   stateWithCurrentInterruptFrame,
 } from "./retained-object-outcomes.ts";
+import {
+  awayFromBattlefieldFillIssue,
+  awayFromBattlefieldSubjectIssue,
+  combatantIsAwayFromBattlefield,
+} from "./away-from-battlefield.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
 import { resolveHeldPotion } from "./held-potion.ts";
@@ -133,7 +140,7 @@ import {
 } from "./active-spell-control-procedures.ts";
 import {
   resolveDisperseTranslatingPersistentAreaCommand,
-  resolveDispersePersistentAreaTraitCommand,
+  resolveDispersePersistentAreaCommand,
   resolveLinkedDefenseResistanceDamageShareSeparationCommand,
 } from "./spell-effect-cleanup-procedures.ts";
 import {
@@ -206,6 +213,12 @@ import {
   resolveCompelledBehaviorFollowUp,
 } from "./compelled-behavior-procedures.ts";
 import { compelledHaltSuppressionIssue } from "./compelled-behavior-halt.ts";
+import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
+import {
+  type DirectedMoveSubject,
+  isDirectedMoveSubject,
+  resolveDirectedMoveSubject,
+} from "./directed-move-procedures.ts";
 import {
   isMovementProcedureSubject,
   resolveMovementProcedure,
@@ -264,6 +277,7 @@ import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helper
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import { stateWithAcceptedThrowInHand } from "./thrown-weapon-release.ts";
 import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
+import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
 type ResolveBattleSubjectInternalOptions = {
   readonly executionRegistry: SpellProcedureExecutionRegistry;
@@ -443,6 +457,7 @@ function interruptLifecycleExecution(
           battleObserverSenses,
         ),
       }),
+    battleObserverSenses,
   );
 }
 
@@ -457,7 +472,7 @@ function interruptContinuationExecution(
       attackResolvers,
       battleObserverSenses,
     ),
-    attackResolvers,
+    { resolvers: attackResolvers, battleObserverSenses },
   );
 }
 
@@ -482,9 +497,17 @@ function resolveBattleSubjectInternal(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): BattleResolutionResult {
-  return withEndedOngoingFeatureFlightFallCleanup(
-    input.state,
-    resolveNormalizedBattleSubject(input, options),
+  if (interruptSubjectRequiresCheckpoint(input, options)) {
+    return withEndedOngoingFeatureFlightFallCleanup(
+      input.state,
+      resolveNormalizedBattleSubject(input, options),
+    );
+  }
+  return resolveWithFrightenedRollQualification(input, (qualified) =>
+    withEndedOngoingFeatureFlightFallCleanup(
+      qualified.state,
+      resolveNormalizedBattleSubject(qualified, options),
+    ),
   );
 }
 
@@ -1010,6 +1033,51 @@ function pendingTurnStartIssue(
     : null;
 }
 
+function awayFromBattlefieldAdmissionResult(
+  input: AdmittedBattleResolutionInput,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const subjectIssue = awayFromBattlefieldSubjectIssue(
+    input.state,
+    input.subject,
+  );
+  if (subjectIssue !== null) {
+    return invalidResult(input.state, "staleSubject", subjectIssue);
+  }
+  const fillIssue = awayFromBattlefieldFillIssue(input);
+  return fillIssue === null
+    ? null
+    : invalidResult(input.state, "invalidFill", fillIssue);
+}
+
+type MovementProcedureInput = Parameters<typeof resolveMovementProcedure>[0];
+type MovementSubject = DirectedMoveSubject | MovementProcedureInput["subject"];
+
+function isMovementSubject(subject: BattleSubject): subject is MovementSubject {
+  return isDirectedMoveSubject(subject) || isMovementProcedureSubject(subject);
+}
+
+function resolveMovementSubject(
+  input: Omit<MovementProcedureInput, "subject"> & {
+    readonly subject: MovementSubject;
+  },
+): BattleResolutionResult {
+  const { subject } = input;
+  return isDirectedMoveSubject(subject)
+    ? resolveDirectedMoveSubject({ ...input, subject })
+    : resolveMovementProcedure({ ...input, subject });
+}
+
+/** Why a directed move that is owed, or a Halt, keeps this subject back. */
+function compelledTurnSuppressionIssue({
+  state,
+  subject,
+}: AdmittedBattleResolutionInput): string | null {
+  return (
+    pendingDirectedMoveObligationIssue(state, subject) ??
+    compelledHaltSuppressionIssue(state, subject)
+  );
+}
+
 function battleSubjectObligationAdmissionResult(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
@@ -1018,6 +1086,25 @@ function battleSubjectObligationAdmissionResult(
   if (turnStartIssue !== null) {
     return invalidResult(input.state, "staleSubject", turnStartIssue);
   }
+  const awayFromBattlefieldIssue = awayFromBattlefieldAdmissionResult(input);
+  if (awayFromBattlefieldIssue !== null) return awayFromBattlefieldIssue;
+  // What a creature can still do off the battlefield waits for no obligation
+  // it had there.
+  if (
+    combatantIsAwayFromBattlefield(
+      input.state.combatants.get(battleSubjectActorId(input.subject)),
+    )
+  ) {
+    return null;
+  }
+  return battlefieldObligationAdmissionResult(input, options);
+}
+
+/** What a creature on the battlefield must do before this subject. */
+function battlefieldObligationAdmissionResult(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
   const compelledBehaviorObligationIssue =
     pendingCompelledBehaviorObligationIssue(input.state, input.subject);
   /* v8 ignore start -- @preserve -- Defensive stale-subject rejection: rediscovery exposes only the pending compelled follow-up and the side subjects it leaves free. */
@@ -1029,12 +1116,9 @@ function battleSubjectObligationAdmissionResult(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const compelledHaltIssue = compelledHaltSuppressionIssue(
-    input.state,
-    input.subject,
-  );
-  if (compelledHaltIssue !== null) {
-    return invalidResult(input.state, "staleSubject", compelledHaltIssue);
+  const compelledTurnIssue = compelledTurnSuppressionIssue(input);
+  if (compelledTurnIssue !== null) {
+    return invalidResult(input.state, "staleSubject", compelledTurnIssue);
   }
   if (statBlockMultiattackObligationBlocksSubject(input, options)) {
     return invalidResult(
@@ -1045,6 +1129,20 @@ function battleSubjectObligationAdmissionResult(
   }
   if (committedBattleSubjectContinuationMatchesSubject(input, options)) {
     return null;
+  }
+  return uncommittedBattleSubjectAdmissionResult(input);
+}
+
+/** What rules out a subject that the turn hasn't already committed to. */
+function uncommittedBattleSubjectAdmissionResult(
+  input: AdmittedBattleResolutionInput,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const rolledTurnBehaviorIssue = rolledTurnBehaviorSuppressionIssue(
+    input.state,
+    input.subject,
+  );
+  if (rolledTurnBehaviorIssue !== null) {
+    return invalidResult(input.state, "staleSubject", rolledTurnBehaviorIssue);
   }
   if (
     battleSubjectInterdictedByMagicSuppressionEmanation(
@@ -1090,6 +1188,7 @@ function committedBattleSubjectContinuationMatchesSubject(
       options,
     ) ||
     siphoningSpellCastCommitCheckpointMatchesSubject(input, options) ||
+    paidAttackBurstCast(input.state, input.subject) !== undefined ||
     settledAttackHitContinuationMatchesSubject(input, options)
   );
 }
@@ -1473,8 +1572,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
         ...replayObjectOutcomesOption,
       });
     }
-    if (isMovementProcedureSubject(subject)) {
-      return resolveMovementProcedure({
+    if (isMovementSubject(subject)) {
+      return resolveMovementSubject({
         ...input,
         subject,
         ...handledInterruptRouteOption,
@@ -1528,7 +1627,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
         });
       }
       if (subject.command === "endPersistentAreaTraitForEnvironment") {
-        return resolveDispersePersistentAreaTraitCommand({ ...input, subject });
+        return resolveDispersePersistentAreaCommand({ ...input, subject });
       }
       if (subject.command === "endPersistentAreaSaveDamageForEnvironment") {
         return resolveDisperseTranslatingPersistentAreaCommand({

@@ -23,6 +23,7 @@ import {
   INITIATIVE_PROFICIENCY_AND_SWAP_SUPPORT_PROFILE,
   scoreModifier,
   initiativeScore,
+  type BattleUnitSupportProfileSourceFacts,
   type CharacterBattleFeatureInit,
   type CharacterBattleMetamagicInit,
   type CharacterBattleResourceInit,
@@ -464,6 +465,85 @@ function characterBattleAmmunitionStocks(input: {
   );
 }
 
+function withAttunementEndInit(
+  creature: CharacterBuildCreatureInput & { readonly unitLibrary: UnitCatalog },
+  projected: CharacterBattleCreatureInitResult,
+): Result.Result<CharacterBattleCreatureInitResult, BattleCreatureInitIssue> {
+  return Result.gen(function* () {
+    if ((creature.build.equipment.attunements?.length ?? 0) === 0)
+      return projected;
+    const { attunements: _ended, ...equipment } = creature.build.equipment;
+    const { hitPointMaximum: _maximum, ...withoutMaximum } = creature;
+    const without = yield* battleCreatureInitFromCharacterBuild({
+      ...withoutMaximum,
+      build: { ...creature.build, equipment },
+      currentHp: Hp(0),
+      resourceExpenditures: [],
+    });
+    const facts = without.creatureInit;
+    const openingHitPoints = characterBuildHitPoints(
+      creature.build,
+      creature.unitLibrary,
+    );
+    if (Result.isFailure(openingHitPoints))
+      return yield* battleCreatureInitIssuesFromCharacterBuildProjection(
+        openingHitPoints.failure,
+        "hitPoints",
+      );
+    const maximumLoss = Math.max(
+      0,
+      openingHitPoints.success.maximum - Number(facts.maxHp),
+    );
+    return {
+      ...projected,
+      creatureInit: {
+        ...projected.creatureInit,
+        attunementEnd: {
+          ...attunementEndLoadoutInit(facts),
+          ...attunementEndExecutionInit(facts),
+          maxHp: Hp(
+            Math.max(0, Number(projected.creatureInit.maxHp) - maximumLoss),
+          ),
+        },
+      },
+    };
+  });
+}
+
+function attunementEndLoadoutInit(facts: CharacterBattleCreatureInit) {
+  return {
+    armorClass: facts.armorClass,
+    ...(facts.unarmoredArmorClassBases === undefined
+      ? {}
+      : { unarmoredArmorClassBases: facts.unarmoredArmorClassBases }),
+    speed: facts.speed,
+    selectedLoadout: facts.selectedLoadout,
+    ...(facts.heldItemChargePool === undefined
+      ? {}
+      : { heldItemChargePool: facts.heldItemChargePool }),
+    attack: facts.attack,
+    unarmedStrike: facts.unarmedStrike,
+    ...(facts.offHandAttack === undefined
+      ? {}
+      : { offHandAttack: facts.offHandAttack }),
+    ...(facts.otherOwnedWeapons === undefined
+      ? {}
+      : { otherOwnedWeapons: facts.otherOwnedWeapons }),
+  };
+}
+
+function attunementEndExecutionInit(facts: CharacterBattleCreatureInit) {
+  return {
+    ...(facts.unitFeatures === undefined
+      ? {}
+      : { unitFeatures: facts.unitFeatures }),
+    ...(facts.resources === undefined ? {} : { resources: facts.resources }),
+    ...(facts.spellcasting === undefined
+      ? {}
+      : { spellcasting: facts.spellcasting }),
+  };
+}
+
 export function battleCreatureInitFromCharacterBuild(
   creature: CharacterBuildCreatureInput & {
     readonly unitLibrary: UnitCatalog;
@@ -672,7 +752,7 @@ export function battleCreatureInitFromCharacterBuild(
 
     const ammunitionStocks = yield* characterBattleAmmunitionStocks(input);
 
-    return {
+    return yield* withAttunementEndInit(creature, {
       combatantId: input.combatantId,
       displayName: input.displayName,
       initiative: input.initiative,
@@ -712,6 +792,7 @@ export function battleCreatureInitFromCharacterBuild(
         ...heldItemExecutionInit,
         weaponMasteries: weaponMasteries.success,
         invocationFeatures: characterInvocationFeatures(input.build),
+        ...speciesLineageInit(supportProjection.sourceFacts),
         attack: weaponAttackOptions.attack,
         unarmedStrike,
         ...(weaponAttackOptions.offHandAttack === undefined
@@ -736,7 +817,7 @@ export function battleCreatureInitFromCharacterBuild(
           ? {}
           : { druidWildShapeAvailableForms }),
       },
-    };
+    });
   });
 }
 
@@ -768,6 +849,13 @@ function characterBattleWeaponAttackOptions(input: {
       input.weaponProficiencies,
     );
   });
+}
+
+function speciesLineageInit(
+  sourceFacts: BattleUnitSupportProfileSourceFacts | undefined,
+): Pick<CharacterBattleCreatureInit, "speciesLineageId"> {
+  const speciesLineageId = sourceFacts?.speciesLineageId;
+  return speciesLineageId === undefined ? {} : { speciesLineageId };
 }
 
 function characterBattleKnownLanguages(

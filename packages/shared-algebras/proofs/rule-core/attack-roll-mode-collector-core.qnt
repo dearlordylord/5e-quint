@@ -11,6 +11,10 @@
 //   never the grappler.
 // - .references/srd-5.2.1/rules-glossary.md#Poisoned, #Prone, #Restrained:
 //   the attacker's own Disadvantage, against any target.
+// - .references/srd-5.2.1/rules-glossary.md#Frightened: "You have Disadvantage
+//   on ability checks and attack rolls while the source of fear is within line
+//   of sight." It is on every attack roll, whatever the target. The Frightened
+//   core owns when the source is within line of sight.
 // - .references/srd-5.2.1/playing-the-game.md#Unseen Attackers and Targets:
 //   "When you make an attack roll against a target you can't see, you have
 //   Disadvantage." It names any target. "When a creature can't see you, you
@@ -135,6 +139,7 @@ module attackRollModeCollectorCore {
   // The sources this core owns, each named for what it is.
   type AttackRollModeSource =
     | AttackerConditionSource
+    | FrightenedAttackerSource
     | GrappledAttackerSource
     | AttackerCannotSeeTargetSource
     | TargetCannotSeeAttackerSource
@@ -151,6 +156,7 @@ module attackRollModeCollectorCore {
 
   pure val attackRollModeSources: Set[AttackRollModeSource] = Set(
     AttackerConditionSource,
+    FrightenedAttackerSource,
     GrappledAttackerSource,
     AttackerCannotSeeTargetSource,
     TargetCannotSeeAttackerSource,
@@ -179,6 +185,7 @@ module attackRollModeCollectorCore {
       | ObjectAttackRollTarget =>
         match source {
           | AttackerConditionSource => true
+          | FrightenedAttackerSource => true
           | GrappledAttackerSource => true
           | AttackerCannotSeeTargetSource => true
           | InvisibleAttackerSource => true
@@ -204,6 +211,7 @@ module attackRollModeCollectorCore {
     target: TargetAttackRollConditions,
     targetUnconscious: bool,
     targetDistanceFeet: AttackRollTargetDistance,
+    attackerFrightenedSourceWithinLineOfSight: bool,
     attackerGrappledByOtherThanTarget: bool,
     attackerObserver: AttackObserver,
     targetObserver: AttackObserver,
@@ -265,6 +273,7 @@ module attackRollModeCollectorCore {
   ): D20TestRollModeSources =
     match source {
       | AttackerConditionSource => attackerConditionAttackRollSources(c.attacker)
+      | FrightenedAttackerSource => disadvantageIf(c.attackerFrightenedSourceWithinLineOfSight)
       | GrappledAttackerSource => disadvantageIf(c.attackerGrappledByOtherThanTarget)
       | AttackerCannotSeeTargetSource => disadvantageIf(c.attackerObserver.cannotSee and not(creatureObservedWithBlindsight(c, c.attackerObserver)))
       | TargetCannotSeeAttackerSource => advantageIf(c.targetObserver.cannotSee and not(creatureObservedWithBlindsight(c, c.targetObserver)))

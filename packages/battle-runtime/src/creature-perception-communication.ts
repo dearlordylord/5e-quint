@@ -12,7 +12,6 @@ import type {
   MovementFeet,
   ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import type { CreatureSense } from "@dnd/surface/surface/types";
 import type { StatBlockCommunication } from "@dnd/surface/surface/types";
 
 import type {
@@ -24,8 +23,10 @@ import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts
 import { combatantStateSenses } from "./battle-reducer/observer-senses.ts";
 import {
   blindsightPerceivesAt,
+  gatherObserverFacts,
   gatherObserverSightFacts,
   resolveObserverLocation,
+  type BattleObserverSense,
   type BattleObserverSenses,
   type ObserverLocationDecision,
   type ObserverSightSpatialFacts,
@@ -41,6 +42,7 @@ import {
 } from "./character-class-level.ts";
 import {
   battleUnitPassiveGrants,
+  type BattleSpeciesLineageId,
   type BattleUnitSupportSource,
 } from "./unit-feature-support.ts";
 import {
@@ -48,9 +50,8 @@ import {
   combatantSkillModifier,
 } from "./battle-reducer/druid-wild-shape.ts";
 
-export type BattleCreatureSpecialSense = CreatureSense & {
-  readonly qualifier?: "unimpeded_by_magical_darkness";
-};
+/** A special sense as a creature's perception projection lists it. */
+export type BattleCreatureSpecialSense = BattleObserverSense;
 
 export type BattleStatBlockCommunicationText =
   | {
@@ -137,12 +138,18 @@ export function combatantCanSeeWithBlindsight(input: {
   readonly distanceFeet: MovementFeet;
   readonly cover: CoverType;
 }): boolean {
-  return blindsightPerceivesAt(
-    battleObserverSensesForContext(input.session.context)(
-      input.session.state,
-      input.observerId,
-    ),
-    input,
+  const { state, context } = input.session;
+  const observer = state.combatants.get(input.observerId);
+  return (
+    observer !== undefined &&
+    blindsightPerceivesAt(
+      gatherObserverFacts(
+        state,
+        observer,
+        combatantSpecialSenses(state, observer, context),
+      ),
+      input,
+    )
   );
 }
 
@@ -197,15 +204,33 @@ function combatantSpecialSenses(
   // 5.2.1 classes.md, Wild Shape, "Game Statistics").
   const speciesTraitsSetAside =
     activeDruidWildShapeForm(state, combatant) !== null;
+  const character = context.characters.get(combatant.combatantId);
   const featureSenses =
-    context.characters
-      .get(combatant.combatantId)
-      ?.unitPresentationSources.flatMap(({ unit }) =>
-        speciesTraitsSetAside && unit.kind === "species_trait"
-          ? []
-          : passiveFeatureSenses(unit, classLevels),
-      ) ?? [];
-  return [...stateSenses, ...featureSenses];
+    character?.unitPresentationSources.flatMap(({ unit }) =>
+      speciesTraitsSetAside && unit.kind === "species_trait"
+        ? []
+        : passiveFeatureSenses(unit, classLevels, character.speciesLineageId),
+    ) ?? [];
+  return longestSenses([...stateSenses, ...featureSenses]);
+}
+
+/**
+ * Two sources of one sense don't add up: the longer range covers the shorter,
+ * as when a Drow's lineage increases the range of an Elf's Darkvision.
+ */
+function longestSenses(
+  senses: readonly BattleObserverSense[],
+): readonly BattleObserverSense[] {
+  return senses.filter(
+    (sense, index) =>
+      !senses.some(
+        (other, otherIndex) =>
+          other.kind === sense.kind &&
+          other.qualifier === sense.qualifier &&
+          (other.rangeFeet > sense.rangeFeet ||
+            (other.rangeFeet === sense.rangeFeet && otherIndex < index)),
+      ),
+  );
 }
 
 /** A class feature counts once its class reaches the feature's level. */
@@ -236,6 +261,7 @@ function passiveUnitIsLimited(
 function passiveFeatureSenses(
   unit: BattleUnitSupportSource,
   classLevels: readonly CharacterBattleClassLevel[],
+  speciesLineageId: BattleSpeciesLineageId | undefined,
 ): readonly BattleCreatureSpecialSense[] {
   if (
     (unit.kind !== "class_feature" && unit.kind !== "species_trait") ||
@@ -245,7 +271,7 @@ function passiveFeatureSenses(
   ) {
     return [];
   }
-  return battleUnitPassiveGrants(unit).flatMap((grant) =>
+  return battleUnitPassiveGrants({ unit, speciesLineageId }).flatMap((grant) =>
     grant.kind === "grant_sense" && grant.rangeFeet > 0
       ? [{ kind: grant.sense, rangeFeet: grant.rangeFeet }]
       : [],

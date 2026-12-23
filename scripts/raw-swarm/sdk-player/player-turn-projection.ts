@@ -26,7 +26,11 @@ import {
   type BattleHole,
   type BattleInvalidReasonCode,
 } from "../../../packages/battle-runtime/src/battle-state-execution.ts";
-import { BattleSubjectSchema } from "../../../packages/battle-runtime/src/battle-subjects.ts";
+import {
+  BattleSubjectSchema,
+  StatBlockChosenAttackTypeSchema,
+} from "../../../packages/battle-runtime/src/battle-subjects.ts";
+import type { StatBlockChosenAttackType } from "../../../packages/battle-runtime/src/battle-action-options.ts";
 import {
   CONDITIONS,
   Hp,
@@ -191,9 +195,11 @@ const PLAYER_HOLE_ADMISSION = {
   conditionChoice: true,
   temporaryAbilityCheckRollModeActiveEffectCount: true,
   compelledBehaviorOptionChoice: true,
+  spellCurseChoice: true,
   selfTransformationModeChoice: true,
   movableLightPlacement: true,
   directionalPersistentAreaDirectionChoice: true,
+  directedMoveDirectionChoice: true,
   movableZoneRamMovement: true,
   movableZoneRepositionMovement: true,
   unitFeatureDecision: true,
@@ -213,6 +219,7 @@ const PLAYER_HOLE_ADMISSION = {
   attackDamageDisposition: true,
   ongoingSpellTargetChoice: true,
   wildShapeEquipmentDisposition: true,
+  frightenedSourceSight: true,
   areaWindStrength: true,
   persistentAreaSourceTurnTranslation: true,
   endTurnOccurrenceOrder: true,
@@ -259,6 +266,12 @@ const StatBlockResourceStateSchema = Schema.Union([
     usesMax: ResourceCount,
     usesRemaining: ResourceCount,
   }),
+  Schema.Struct({
+    resourcePoolRef: BattleResourcePoolExecutionRef,
+    kind: Schema.Literal("thrownWeapon"),
+    usesMax: ResourceCount,
+    usesRemaining: ResourceCount,
+  }),
 ]);
 
 export type PlayerActProjection = {
@@ -280,6 +293,7 @@ type PlayerSubjectProjectionCommon = {
   readonly attackAbility?: string;
   readonly attackDamageType?: string;
   readonly statBlockDamageSelection?: StatBlockAttackDamageSelectionType;
+  readonly statBlockAttackType?: StatBlockChosenAttackType;
   readonly speedKind?: string;
   readonly standardAction?: string;
 };
@@ -382,7 +396,7 @@ export type PlayerCombatantResourceProjection =
     }
   | {
       readonly ref: string;
-      readonly kind: "daily" | "legendaryActions";
+      readonly kind: "daily" | "legendaryActions" | "thrownWeapon";
       readonly usesMax: number;
       readonly usesRemaining: number;
     }
@@ -710,6 +724,11 @@ function statBlockResourceProjection(
           usesMax,
           usesRemaining,
         } as const;
+      }),
+      Match.when({ kind: "thrownWeapon" }, (entry) => {
+        const { usesMax, usesRemaining } = entry;
+        if (usesRemaining > usesMax) return undefined;
+        return { ref, kind: "thrownWeapon", usesMax, usesRemaining } as const;
       }),
       Match.when({ kind: "recharge" }, (entry) => {
         const { minimumRoll, available } = entry;
@@ -1177,6 +1196,13 @@ export function projectPlayerSubject(
   ) {
     return undefined;
   }
+  const { statBlockAttackType } = value;
+  if (
+    statBlockAttackType !== undefined &&
+    !Schema.is(StatBlockChosenAttackTypeSchema)(statBlockAttackType)
+  ) {
+    return undefined;
+  }
   const common: PlayerSubjectProjectionCommon = {
     actorId: value.actorId,
     ...(typeof value.procedureRef === "string"
@@ -1191,6 +1217,7 @@ export function projectPlayerSubject(
     ...(statBlockDamageSelection !== undefined
       ? { statBlockDamageSelection: statBlockDamageSelection.success }
       : {}),
+    ...(statBlockAttackType !== undefined ? { statBlockAttackType } : {}),
     ...(typeof value.speedKind === "string"
       ? { speedKind: value.speedKind }
       : {}),

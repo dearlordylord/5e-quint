@@ -32,13 +32,7 @@ in  { challengeRating = 2
                     }
                   }
             }
-        , T.textOnly
-            { procedureOrdinal = 2
-            , name = "Javelin"
-            , description =
-                "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 11 (2d6 + 4) Piercing damage."
-            , reason = "unsupported_action_shape"
-            }
+        , T.executable { procedureOrdinal = 2, procedure = T.meleeOrRangedAttack { name = "Javelin", attackAbility = "str", attackBonus = +6, reachFeet = 5, rangeFeet = { normal = 30, long = 120 }, thrownWeapon = Some (T.thrownFromGear { gearOrdinal = 2 }), onHit = { first = T.damage { damageType = "piercing", dice = 2, dieSize = 6, flat = Some +4, static = 11 }, rest = [] : List T.Effect } } }
         ]
       , alignment = { order = "chaotic", morality = "evil" }
       , communication =

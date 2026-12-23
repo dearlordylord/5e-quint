@@ -11,19 +11,8 @@ in  { challengeRating = 12
         { str = 10, dex = 14, con = 12, int = 20, wis = 15, cha = 16 }
       , ac.value = { kind = "literal", value = 17 }
       , actions =
-        [ T.textOnly
-            { procedureOrdinal = 1
-            , name = "Multiattack"
-            , description = "The archmage makes four Arcane Burst attacks."
-            , reason = "unsupported_action_shape"
-            }
-        , T.textOnly
-            { procedureOrdinal = 2
-            , name = "Arcane Burst"
-            , description =
-                "Melee or Ranged Attack Roll: +9, reach 5 ft. or range 150 ft. Hit: 27 (4d10 + 5) Force damage."
-            , reason = "unsupported_action_shape"
-            }
+        [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +4 } }, rest = [] : List T.Dispatch } } }
+        , T.executable { procedureOrdinal = 2, procedure = T.meleeOrRangedAttack { name = "Arcane Burst", attackAbility = "int", attackBonus = +9, reachFeet = 5, rangeFeet = { normal = 150, long = 150 }, thrownWeapon = None T.ThrownWeapon, onHit = { first = T.damage { damageType = "force", dice = 4, dieSize = 10, flat = Some +5, static = 27 }, rest = [] : List T.Effect } } }
         , T.executable
             { procedureOrdinal = 3
             , procedure =
@@ -198,7 +187,7 @@ in  { challengeRating = 12
             { name = "Magic Resistance"
             , description =
                 "The archmage has Advantage on saving throws against spells and other magical effects."
-            , effectKind = None Text
+            , effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect"
             }
         ]
       , alignment = { order = "neutral", morality = "neutral" }

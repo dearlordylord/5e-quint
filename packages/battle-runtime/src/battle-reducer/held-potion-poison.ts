@@ -42,6 +42,7 @@ import {
   type PotionOutcomeInput,
   type PotionOutcomeResolution,
 } from "./held-potion-outcome.ts";
+import { MAGIC_ITEM_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
@@ -252,7 +253,11 @@ function poisonSavingThrowHole(
           targetIds: [targetId],
           ...savingThrowTargetModifiers(
             state,
-            { ability, avoidsConditions: [condition] },
+            {
+              ability,
+              against: MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
+              avoidsConditions: [condition],
+            },
             [targetId],
           ),
         }
@@ -262,6 +267,7 @@ function poisonSavingThrowHole(
           targetId,
           ability,
           dc,
+          against: MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
           avoidsConditions: [condition],
         })),
   };

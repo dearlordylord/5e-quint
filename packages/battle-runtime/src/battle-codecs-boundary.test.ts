@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { Schema } from "effect";
 import { Result } from "effect";
@@ -488,6 +489,20 @@ function codecFixture() {
         kind: "activeEffect",
         ownerId: skeletonId,
         effect: {
+          kind: "rolledTurnBehavior",
+          sourceProcedureRef: source.procedureRef,
+          sourceCombatantId: wizardId,
+          expiresAt: {
+            kind: "concentration",
+            combatantId: wizardId,
+            durationTicks: elapsedTimeTicks(10),
+          },
+        },
+      },
+      {
+        kind: "activeEffect",
+        ownerId: skeletonId,
+        effect: {
           kind: "spellTurnStartDamageAndSave",
           source: "turnBoundaryEffectLifecycle",
           sourceProcedureRef: source.procedureRef,
@@ -503,6 +518,18 @@ function codecFixture() {
             kind: "duration",
             durationTicks: elapsedTimeTicks(10),
           },
+        },
+      },
+      {
+        kind: "activeEffect",
+        ownerId: skeletonId,
+        effect: {
+          kind: "spellCurse",
+          sourceProcedureRef: source.procedureRef,
+          sourceCombatantId: wizardId,
+          spellCombiningKey: SpellCombiningKeySchema.make("codec_curse"),
+          curse: { kind: "attacksAgainstCasterDisadvantage" },
+          expiresAt: { kind: "untilDispelled" },
         },
       },
       {
@@ -936,6 +963,8 @@ function codecFixture() {
     ),
     markedDamageRiderEffectRef: activeEffectRef("spellMarkedDamageRider"),
     spellTurnStartEffectRef: activeEffectRef("spellTurnStartDamageAndSave"),
+    spellCurseEffectRef: activeEffectRef("spellCurse"),
+    rolledTurnBehaviorEffectRef: activeEffectRef("rolledTurnBehavior"),
     saveGatedConditionWithRepeatEffectRef: activeEffectRef("condition"),
     protectionRelevantEffectRef: activeEffectRef("possession"),
     greaseEffectRef: activeEffectRef("persistentAreaSaveCondition"),
@@ -1124,6 +1153,14 @@ const savingThrowCases: readonly CodecCase[] = [
     }),
   ),
   successCase(
+    "spellCurseTurnStartSave",
+    saving("spellCurseTurnStartSave", "spellTurnStartSave", "wis", {
+      ...source,
+      effectRef: fixture.spellCurseEffectRef,
+      save: { ...save("wis"), failureForces: "dodge" },
+    }),
+  ),
+  successCase(
     "saveGatedConditionRepeatSave",
     saving(
       "saveGatedConditionRepeatSave",
@@ -1142,6 +1179,15 @@ const savingThrowCases: readonly CodecCase[] = [
       ...source,
       conditions: ["restrained"],
       save: save("dex"),
+    }),
+  ),
+  successCase(
+    "conditionDirectedMoveSave",
+    saving("conditionDirectedMoveSave", "conditionDirectedMoveSave", "wis", {
+      ...source,
+      effectRef: fixture.saveGatedConditionWithRepeatEffectRef,
+      conditions: ["charmed"],
+      save: save("wis"),
     }),
   ),
   successCase(
@@ -1273,7 +1319,29 @@ const savingThrowCases: readonly CodecCase[] = [
       grantedAreaSaveDamageAction: {
         sourceCombatantId: wizardId,
         sourceProcedureRef: fixture.sourceProcedureRef,
-        lengthFeet: 15,
+        area: { kind: "attachedCreatureCone", lengthFeet: 15 },
+      },
+      ability: "dex",
+      dc: { kind: "caster_spell_save_dc" },
+      areaChoices: [],
+      targetRollModes: [],
+      targetBonuses: [],
+      targetAutomaticFailures: [],
+    }),
+  ),
+  successCase(
+    "grantedAreaSaveDamageActionHostAreaSave",
+    hole("grantedAreaSaveDamageActionHostAreaSave", {
+      kind: "savingThrowOutcome",
+      areaInput: { kind: "visiblePointSphereArea", originAnchorId: wizardId },
+      grantedAreaSaveDamageAction: {
+        sourceCombatantId: wizardId,
+        sourceProcedureRef: fixture.sourceProcedureRef,
+        area: {
+          kind: "pointSphereUnderHostArea",
+          radiusFeet: 5,
+          hostAreaId: "battle-codec-storm",
+        },
       },
       ability: "dex",
       dc: { kind: "caster_spell_save_dc" },
@@ -1369,6 +1437,17 @@ const rolledDiceCases: readonly CodecCase[] = [
     }),
   ),
   successCase(
+    "rolledTurnBehavior",
+    rolled("rolledTurnBehavior", {
+      rolledTurnBehavior: {
+        ...source,
+        effectRef: fixture.rolledTurnBehaviorEffectRef,
+        targetId: skeletonId,
+        roll: { kind: "direction", expr: { dice: 1, dieSize: 4 } },
+      },
+    }),
+  ),
+  successCase(
     "spellTurnEndDamage",
     rolled("spellTurnEndDamage", {
       spellTurnEndDamage: {
@@ -1445,6 +1524,17 @@ const rolledDiceCases: readonly CodecCase[] = [
       },
     }),
   ),
+  successCase(
+    "grantedAreaSaveDamageActionD10Damage",
+    rolled("grantedAreaSaveDamageActionD10Damage", {
+      grantedAreaSaveDamageAction: {
+        sourceCombatantId: wizardId,
+        sourceProcedureRef: fixture.sourceProcedureRef,
+        damageType: "lightning",
+        expr: { dice: 3, dieSize: 10 },
+      },
+    }),
+  ),
 ];
 
 const invalidSource = battleProcedureExecutionRefForTest(
@@ -1467,11 +1557,23 @@ const sourceOwningHoleCases: readonly EncodedHole[] = [
     sourceProcedureRef: invalidSource,
     choices: ["approach"],
   }),
+  hole("spellCurseChoice", {
+    kind: "spellCurseChoice",
+    sourceProcedureRef: invalidSource,
+    choices: [{ kind: "attacksAgainstCasterDisadvantage" }],
+  }),
   hole("spatialMeleeSpellAttackProxyPosition", {
     kind: "spatialMeleeSpellAttackProxyPosition",
     sourceProcedureRef: invalidSource,
     mode: "cast",
     maxDistanceFeet: 60,
+    requiresTableSpatialFact: true,
+  }),
+  hole("directedMoveDirectionChoice", {
+    kind: "directedMoveDirectionChoice",
+    sourceCombatantId: wizardId,
+    sourceProcedureRef: invalidSource,
+    targetIds: [skeletonId],
     requiresTableSpatialFact: true,
   }),
   hole("directionalPersistentAreaDirectionChoice", {
@@ -2108,6 +2210,36 @@ describe("battle codec execution-reference boundaries", () => {
       }),
     );
     expectEnvelopeDecodeFailure(envelope);
+  });
+
+  test("binds a directed move to its movement hole", () => {
+    const otherHole = savingThrowCases.find(
+      (entry) => entry.name === "directionalPersistentAreaSave",
+    )?.hole;
+    if (otherHole === undefined) {
+      throw new Error("Expected the directional persistent-area hole.");
+    }
+    expectEnvelopeDecodeFailure(
+      replaceActSubject(
+        fixture.envelope,
+        (act) =>
+          act.subject.tag === "actionSpell" &&
+          act.subject.mode.tag === "cast" &&
+          act.subject.procedureRef === fixture.sourceProcedureRef,
+        (act) => ({
+          ...act,
+          subject: {
+            tag: "runtimeCommand" as const,
+            actorId: wizardId,
+            command: "executeDirectedMove" as const,
+            effectRef: fixture.effectRef,
+            directionId: battleLineDirectionId("direction:codec-directed"),
+            route: "safestRoute" as const,
+          },
+          initialHoles: [otherHole],
+        }),
+      ),
+    );
   });
 
   test("binds a directional selected occurrence to its line-shaped hole", () => {

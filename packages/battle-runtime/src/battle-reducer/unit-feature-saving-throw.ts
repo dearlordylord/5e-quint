@@ -6,7 +6,10 @@ import type {
   BattleState,
   BattleUnitFeatureSavingThrowOutcomeHole,
 } from "../battle-state-execution.ts";
-import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import {
+  savingThrowTargetModifiers,
+  type SavingThrowAgainst,
+} from "./saving-throw-modifier-collector.ts";
 import type { CombatantId } from "../identity.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 import { extendSavingThrowOngoingFeatures } from "./attack-roll.ts";
@@ -29,6 +32,7 @@ export function unitFeatureSingleTargetSavingThrowProjection(input: {
   readonly targetId: CombatantId;
   readonly ability: BattleUnitFeatureSavingThrowOutcomeHole["ability"];
   readonly dc: BattleUnitFeatureSavingThrowOutcomeHole["dc"];
+  readonly against: SavingThrowAgainst;
   /** The conditions this save avoids, when they change how it is rolled. */
   readonly avoidsConditions?: ReadonlyNonEmptyArray<Condition>;
 }): UnitFeatureSavingThrowProjection {
@@ -52,6 +56,7 @@ export function unitFeatureSingleTargetSavingThrowProjection(input: {
       input.state,
       {
         ability: input.ability,
+        against: input.against,
         ...optionalProperty("avoidsConditions", input.avoidsConditions),
       },
       [input.targetId],

@@ -16,8 +16,11 @@ import type {
   BattleDuplicateHitInterceptionRollHole,
   BattleRolledDiceFill,
   BattleState,
-  BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
+import {
+  observerSenseRangeFeet,
+  type BattleObserverSense,
+} from "./observer-sight.ts";
 import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
 import {
   DUPLICATE_HIT_INTERCEPTION_DUPLICATE_COUNTS,
@@ -85,6 +88,21 @@ export function isDuplicateHitInterceptionDuplicateRollFill(
   );
 }
 
+/**
+ * Whether a spell attack that misses has a roll for the duplicates that it
+ * never asked for. The roll comes before the Reactions to the hit, so a replay
+ * from their window keeps it when one of them turned the hit into a miss.
+ */
+export function duplicateHitInterceptionRollIsUnasked(attack: {
+  readonly hit: boolean;
+  readonly hitReactionsAreDone: boolean;
+  readonly roll: BattleRolledDiceFill | undefined;
+}): boolean {
+  return (
+    !attack.hit && !attack.hitReactionsAreDone && attack.roll !== undefined
+  );
+}
+
 export function duplicateHitInterceptionAttackerUnaffectedByFacts(
   fills: Pick<
     DuplicateHitInterceptionFills,
@@ -137,7 +155,8 @@ export function duplicateHitInterceptionCheck(input: {
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;
   readonly target: BattleCreatureState;
-  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  /** Every sense the attacker has, whatever its range. */
+  readonly attackerSenses: readonly BattleObserverSense[];
   readonly triggeringAttackRollHoleId: BattleHoleId;
   readonly fill: BattleRolledDiceFill | undefined;
 }): DuplicateHitInterceptionResult {
@@ -156,8 +175,7 @@ export function duplicateHitInterceptionCheck(input: {
     duplicateHitInterceptionDoesNotAffectAttacker({
       state: input.state,
       attacker: input.attacker,
-      target: input.target,
-      targetSpatialFacts: input.targetSpatialFacts,
+      attackerSenses: input.attackerSenses,
     })
   ) {
     return input.fill === undefined
@@ -244,31 +262,23 @@ function activeDuplicateHitInterception(
   );
 }
 
+// SRD Mirror Image: "A creature is unaffected by this spell if it has the
+// Blinded condition, Blindsight, or Truesight." Having the sense is enough: the
+// text sets no range and doesn't ask whether the sense perceives the target.
 function duplicateHitInterceptionDoesNotAffectAttacker(input: {
   readonly state: BattleState;
   readonly attacker: BattleCreatureState;
-  readonly target: BattleCreatureState;
-  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  readonly attackerSenses: readonly BattleObserverSense[];
 }): boolean {
+  const attackerHas = (kind: BattleObserverSense["kind"]) =>
+    observerSenseRangeFeet(input.attackerSenses, kind) !== undefined;
   return duplicateHitInterceptionAttackerUnaffectedByFacts({
     attackerBlinded: hasCondition(
       combatantConditions(input.state, input.attacker),
       "blinded",
     ),
-    attackerHasBlindsight: input.targetSpatialFacts.some(
-      (fact) =>
-        fact.kind === "attackerUnaffectedByDuplicateHitInterceptionWithSense" &&
-        fact.attackerId === input.attacker.combatantId &&
-        fact.targetId === input.target.combatantId &&
-        fact.sense === "blindsight",
-    ),
-    attackerHasTruesight: input.targetSpatialFacts.some(
-      (fact) =>
-        fact.kind === "attackerUnaffectedByDuplicateHitInterceptionWithSense" &&
-        fact.attackerId === input.attacker.combatantId &&
-        fact.targetId === input.target.combatantId &&
-        fact.sense === "truesight",
-    ),
+    attackerHasBlindsight: attackerHas("blindsight"),
+    attackerHasTruesight: attackerHas("truesight"),
   });
 }
 

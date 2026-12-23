@@ -16,7 +16,7 @@ import {
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { resolveSpellRelease } from "./spells-resolve-release.ts";
-import { opportunityAttackThreatsForMovement } from "./movement-speed.ts";
+import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import {
   parseBattleMovement,
   resolveMovementEffectsAfterMovement,
@@ -26,17 +26,16 @@ import {
   readiedMovementHole,
 } from "./movement-holes.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
-import {
-  currentInterruptCheckpoint,
-  maybeOpenInterruptWindow,
-} from "./interrupt-execution.ts";
+import { currentInterruptCheckpoint } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type {
   BattleResolutionInput,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
+  BattleState,
   BattleTurnResources,
 } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { INITIAL_TURN_RESOURCES } from "./battle-runtime-protocol.ts";
 import { characterSpellProcedure } from "../character-execution-queries.ts";
@@ -351,30 +350,19 @@ export function resolveReleaseReadiedMovementCommand(
     return invalidResult(input.state, "invalidFill", movement.message);
   }
   /* v8 ignore stop -- @preserve */
-  const threats = opportunityAttackThreatsForMovement(
-    input.state,
-    movement.movement,
-  );
-  if (threats.length > 0) {
-    const readiedResponses = new Map(input.state.readiedResponses);
-    readiedResponses.delete(readiedMovementActorId);
-    const stateWithoutReadied = { ...input.state, readiedResponses };
-    const reactionWindow = maybeOpenInterruptWindow(
-      stateWithoutReadied,
-      {
-        trigger: "opportunityAttack",
-        moverId: readiedMovementActorId,
-        threats,
-        continuation: {
-          kind: "movement",
-          subject: input.subject,
-          movement: movement.movement,
-        },
-      },
-      undefined,
-    );
-    if (reactionWindow !== null) return reactionWindow;
-  }
+  const reactionWindow = openOpportunityAttackWindow({
+    state: input.state,
+    windowState: withoutReadiedResponse(input.state, readiedMovementActorId),
+    movement: movement.movement,
+    continuation: {
+      kind: "movement",
+      subject: input.subject,
+      movement: movement.movement,
+    },
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: undefined,
+  });
+  if (reactionWindow !== null) return reactionWindow;
   const movementEffects = resolveMovementEffectsAfterMovement({
     state: input.state,
     subject: input.subject,
@@ -393,12 +381,22 @@ export function resolveReleaseReadiedMovementCommand(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const readiedResponses = new Map(movementEffects.state.readiedResponses);
-  readiedResponses.delete(readiedMovementActorId);
-  const stateWithoutReadied = { ...movementEffects.state, readiedResponses };
+  const stateWithoutReadied = withoutReadiedResponse(
+    movementEffects.state,
+    readiedMovementActorId,
+  );
   return {
     tag: "resolved",
     state: stateWithoutReadied,
     snapshot: snapshotBattle(stateWithoutReadied),
   };
+}
+
+function withoutReadiedResponse(
+  state: BattleState,
+  actorId: CombatantId,
+): BattleState {
+  const readiedResponses = new Map(state.readiedResponses);
+  readiedResponses.delete(actorId);
+  return { ...state, readiedResponses };
 }

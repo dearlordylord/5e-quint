@@ -73,7 +73,15 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
       ),
     )
     .pipe(
+      byBattleFillKind(
+        "directedMoveDirectionChoice",
+        () => "directedMoveDirectionChoice" as const,
+      ),
       byBattleFillKind("heldObjectFacts", () => "heldObjectFacts" as const),
+      byBattleFillKind(
+        "frightenedSourceSight",
+        () => "frightenedSourceSight" as const,
+      ),
       byBattleFillKind(
         "helpAttackAllyDecision",
         () => "helpAttackAllyDecision" as const,
@@ -176,6 +184,7 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "spellTargetAllocation" as const,
       ),
       byBattleFillKind("spellTargetList", () => "spellTargetList" as const),
+      byBattleFillKind("spellCurseChoice", () => "spellCurseChoice" as const),
       byBattleFillKind(
         "spatialMeleeSpellAttackProxyPosition",
         () => "spatialMeleeSpellAttackProxyPosition" as const,
@@ -474,6 +483,7 @@ function runtimeCommandSubjectKind(
         "directionalPersistentAreaDirectionChange",
         () => "runtimeEffectControl" as const,
       ),
+      byCommand("designateDirectedMove", () => "runtimeEffectControl" as const),
     )
     .pipe(
       byCommand("startTurn", () => "runtimeTurnBoundary" as const),
@@ -524,6 +534,8 @@ function runtimeCommandSubjectKind(
         "replaceSelfTransformationMode",
         () => "runtimeTransformationMode" as const,
       ),
+    )
+    .pipe(
       byCommand(
         "executeCompelledGrovel",
         () => "runtimeCompelledAction" as const,
@@ -540,6 +552,7 @@ function runtimeCommandSubjectKind(
         "executeCompelledFlee",
         () => "runtimeCompelledAction" as const,
       ),
+      byCommand("executeDirectedMove", () => "runtimeCompelledAction" as const),
       byCommand("endConcentration", () => "runtimeEffectCleanup" as const),
     )
     .pipe(
@@ -567,8 +580,11 @@ function runtimeCommandSubjectKind(
         "resolveMeleeHitRetaliatoryDamage",
         () => "runtimeTableDecision" as const,
       ),
+    )
+    .pipe(
       byCommand("creatureFalls", () => "runtimeMovement" as const),
       byCommand("dropProne", () => "runtimeMovement" as const),
+      byCommand("escapeGrappleWithMovement", () => "runtimeMovement" as const),
       byCommand(
         "interactWithObject",
         () => "runtimeObjectInteraction" as const,

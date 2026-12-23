@@ -38,10 +38,10 @@ import {
 import {
   applyStatBlockRechargeRolls,
   refreshStatBlockStartTurnExecution,
-  spendStatBlockProcedureResources,
   type StatBlockExecutionState,
   type StatBlockExecutionAdmission,
 } from "../stat-block-execution-state.ts";
+import type { BattleStatBlockCombatantMechanics } from "../stat-block-combatant-execution-state.ts";
 import type { BattleDruidWildShapeKnownFormRuntime } from "../druid-wild-shape-known-form-runtime.ts";
 import type {
   BattleActiveEffect,
@@ -53,7 +53,6 @@ import type { BattleDruidWildShapeKnownFormSupportProfile } from "../druid-wild-
 import type {
   BattleProcedureExecutionRef,
   BattleResourcePoolExecutionRef,
-  BattleStatBlockProcedureExecutionRef,
   CombatantId,
 } from "../identity.ts";
 import {
@@ -413,6 +412,17 @@ function modifierWithPrintedModifiers(
     : printed.statBlock + increase;
 }
 
+/** The saving throw Advantage the traits of its own or its form's Stat Block give. */
+export function combatantStatBlockSavingThrowRollModes(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): BattleStatBlockCombatantMechanics["savingThrowRollModes"] {
+  return combatant.origin.kind === "statBlock"
+    ? combatant.origin.mechanics.savingThrowRollModes
+    : (activeDruidWildShapeForm(state, combatant)?.statBlock
+        .savingThrowRollModes ?? []);
+}
+
 export function removeEndedDruidWildShapeEffects(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
@@ -471,7 +481,7 @@ export function assumeDruidWildShapeForm(input: {
   };
 }
 
-function mapActiveDruidWildShapeExecution(
+export function mapActiveDruidWildShapeExecution(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   update: (execution: StatBlockExecutionState) => StatBlockExecutionState,
@@ -492,16 +502,6 @@ function mapActiveDruidWildShapeExecution(
       ),
     },
   };
-}
-
-export function spendActiveDruidWildShapeProcedureResources(
-  state: CombatantConditionsBattle,
-  combatant: BattleCreatureState,
-  procedureRef: BattleStatBlockProcedureExecutionRef,
-): BattleCreatureState {
-  return mapActiveDruidWildShapeExecution(state, combatant, (execution) =>
-    spendStatBlockProcedureResources(execution, procedureRef),
-  );
 }
 
 export function applyActiveDruidWildShapeRechargeRolls(
