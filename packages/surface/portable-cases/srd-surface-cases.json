@@ -54838,7 +54838,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The balor has Advantage on saving throws against spells and other magical effects."
+                  "description": "The balor has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -55449,7 +55452,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -55757,7 +55763,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -59049,7 +59058,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -62494,7 +62506,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -63111,7 +63126,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -66625,7 +66643,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The deva has Advantage on saving throws against spells and other magical effects."
+                  "description": "The deva has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -66975,7 +66996,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The djinni has Advantage on saving throws against spells and other magical effects."
+                  "description": "The djinni has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -68421,7 +68445,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The dryad has Advantage on saving throws against spells and other magical effects."
+                  "description": "The dryad has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Speak with Beasts and Plants",
@@ -68955,7 +68982,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects."
+                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -69178,7 +69208,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects."
+                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Magic Rope",
@@ -70085,7 +70118,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -71789,7 +71825,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects."
+                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -77718,7 +77757,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Stench",
@@ -78828,7 +78870,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -79215,7 +79260,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -79421,7 +79469,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The imp has Advantage on saving throws against spells and other magical effects."
+                  "description": "The imp has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -80104,7 +80155,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -82228,7 +82282,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The archmage has Advantage on saving throws against spells and other magical effects."
+                  "description": "The archmage has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -82789,7 +82846,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The marilith has Advantage on saving throws against spells and other magical effects."
+                  "description": "The marilith has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reactive",
@@ -85076,7 +85136,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The mummy has Advantage on saving throws against spells and other magical effects."
+                  "description": "The mummy has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Undead Restoration",
@@ -85326,7 +85389,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects."
+                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -85626,7 +85692,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hag has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hag has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Soul Bag",
@@ -87823,7 +87892,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -88116,7 +88188,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The planetar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The planetar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -88863,7 +88938,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -89221,7 +89299,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The quasit has Advantage on saving throws against spells and other magical effects."
+                  "description": "The quasit has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -91811,7 +91892,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The satyr has Advantage on saving throws against spells and other magical effects."
+                  "description": "The satyr has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -94737,7 +94821,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The solar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The solar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -95115,7 +95202,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects."
+                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -97010,7 +97100,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -97818,7 +97911,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects."
+                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reflective Carapace",
@@ -98991,7 +99087,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects."
+                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -99850,7 +99949,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The vrock has Advantage on saving throws against spells and other magical effects."
+                  "description": "The vrock has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -140302,7 +140404,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The balor has Advantage on saving throws against spells and other magical effects."
+                  "description": "The balor has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -140913,7 +141018,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -141221,7 +141329,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -144513,7 +144624,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -147958,7 +148072,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -148575,7 +148692,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -152089,7 +152209,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The deva has Advantage on saving throws against spells and other magical effects."
+                  "description": "The deva has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -152439,7 +152562,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The djinni has Advantage on saving throws against spells and other magical effects."
+                  "description": "The djinni has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -153885,7 +154011,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The dryad has Advantage on saving throws against spells and other magical effects."
+                  "description": "The dryad has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Speak with Beasts and Plants",
@@ -154419,7 +154548,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects."
+                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -154642,7 +154774,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects."
+                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Magic Rope",
@@ -155549,7 +155684,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -157253,7 +157391,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects."
+                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -163182,7 +163323,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Stench",
@@ -164292,7 +164436,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -164679,7 +164826,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -164885,7 +165035,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The imp has Advantage on saving throws against spells and other magical effects."
+                  "description": "The imp has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -165568,7 +165721,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -167692,7 +167848,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The archmage has Advantage on saving throws against spells and other magical effects."
+                  "description": "The archmage has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -168253,7 +168412,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The marilith has Advantage on saving throws against spells and other magical effects."
+                  "description": "The marilith has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reactive",
@@ -170540,7 +170702,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The mummy has Advantage on saving throws against spells and other magical effects."
+                  "description": "The mummy has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Undead Restoration",
@@ -170790,7 +170955,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects."
+                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -171090,7 +171258,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hag has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hag has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Soul Bag",
@@ -173287,7 +173458,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -173580,7 +173754,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The planetar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The planetar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -174327,7 +174504,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -174685,7 +174865,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The quasit has Advantage on saving throws against spells and other magical effects."
+                  "description": "The quasit has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -177275,7 +177458,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The satyr has Advantage on saving throws against spells and other magical effects."
+                  "description": "The satyr has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -180201,7 +180387,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The solar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The solar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -180579,7 +180768,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects."
+                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -182474,7 +182666,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -183282,7 +183477,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects."
+                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reflective Carapace",
@@ -184455,7 +184653,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects."
+                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -185314,7 +185515,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The vrock has Advantage on saving throws against spells and other magical effects."
+                  "description": "The vrock has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -204785,7 +204989,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The balor has Advantage on saving throws against spells and other magical effects."
+                  "description": "The balor has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -205396,7 +205603,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -205704,7 +205914,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -208996,7 +209209,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -212441,7 +212657,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -213058,7 +213277,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -216572,7 +216794,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The deva has Advantage on saving throws against spells and other magical effects."
+                  "description": "The deva has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -216922,7 +217147,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The djinni has Advantage on saving throws against spells and other magical effects."
+                  "description": "The djinni has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -218368,7 +218596,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The dryad has Advantage on saving throws against spells and other magical effects."
+                  "description": "The dryad has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Speak with Beasts and Plants",
@@ -218902,7 +219133,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects."
+                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -219125,7 +219359,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects."
+                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Magic Rope",
@@ -220032,7 +220269,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -221736,7 +221976,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects."
+                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -227665,7 +227908,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Stench",
@@ -228775,7 +229021,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -229162,7 +229411,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -229368,7 +229620,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The imp has Advantage on saving throws against spells and other magical effects."
+                  "description": "The imp has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -230051,7 +230306,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -232175,7 +232433,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The archmage has Advantage on saving throws against spells and other magical effects."
+                  "description": "The archmage has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -232736,7 +232997,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The marilith has Advantage on saving throws against spells and other magical effects."
+                  "description": "The marilith has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reactive",
@@ -235023,7 +235287,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The mummy has Advantage on saving throws against spells and other magical effects."
+                  "description": "The mummy has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Undead Restoration",
@@ -235273,7 +235540,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects."
+                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -235573,7 +235843,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hag has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hag has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Soul Bag",
@@ -237770,7 +238043,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -238063,7 +238339,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The planetar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The planetar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -238810,7 +239089,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -239168,7 +239450,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The quasit has Advantage on saving throws against spells and other magical effects."
+                  "description": "The quasit has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -241758,7 +242043,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The satyr has Advantage on saving throws against spells and other magical effects."
+                  "description": "The satyr has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -244684,7 +244972,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The solar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The solar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -245062,7 +245353,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects."
+                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -246957,7 +247251,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -247765,7 +248062,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects."
+                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reflective Carapace",
@@ -248938,7 +249238,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects."
+                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -249797,7 +250100,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The vrock has Advantage on saving throws against spells and other magical effects."
+                  "description": "The vrock has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -270343,7 +270649,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The balor has Advantage on saving throws against spells and other magical effects."
+                  "description": "The balor has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -270954,7 +271263,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -271262,7 +271574,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -274554,7 +274869,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -277999,7 +278317,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -278616,7 +278937,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -282130,7 +282454,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The deva has Advantage on saving throws against spells and other magical effects."
+                  "description": "The deva has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -282480,7 +282807,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The djinni has Advantage on saving throws against spells and other magical effects."
+                  "description": "The djinni has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -283926,7 +284256,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The dryad has Advantage on saving throws against spells and other magical effects."
+                  "description": "The dryad has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Speak with Beasts and Plants",
@@ -284460,7 +284793,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects."
+                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -284683,7 +285019,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects."
+                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Magic Rope",
@@ -285590,7 +285929,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -287294,7 +287636,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects."
+                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -293223,7 +293568,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Stench",
@@ -294333,7 +294681,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -294720,7 +295071,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -294926,7 +295280,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The imp has Advantage on saving throws against spells and other magical effects."
+                  "description": "The imp has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -295609,7 +295966,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -297733,7 +298093,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The archmage has Advantage on saving throws against spells and other magical effects."
+                  "description": "The archmage has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -298294,7 +298657,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The marilith has Advantage on saving throws against spells and other magical effects."
+                  "description": "The marilith has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reactive",
@@ -300581,7 +300947,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The mummy has Advantage on saving throws against spells and other magical effects."
+                  "description": "The mummy has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Undead Restoration",
@@ -300831,7 +301200,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects."
+                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -301131,7 +301503,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hag has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hag has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Soul Bag",
@@ -303328,7 +303703,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -303621,7 +303999,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The planetar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The planetar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -304368,7 +304749,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -304726,7 +305110,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The quasit has Advantage on saving throws against spells and other magical effects."
+                  "description": "The quasit has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -307316,7 +307703,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The satyr has Advantage on saving throws against spells and other magical effects."
+                  "description": "The satyr has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -310054,7 +310444,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The solar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The solar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -310432,7 +310825,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects."
+                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -312327,7 +312723,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -313135,7 +313534,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects."
+                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reflective Carapace",
@@ -314308,7 +314710,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects."
+                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -315167,7 +315572,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The vrock has Advantage on saving throws against spells and other magical effects."
+                  "description": "The vrock has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },

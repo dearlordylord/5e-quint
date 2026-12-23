@@ -203,15 +203,18 @@ const communication = fc.oneof(
 
 const traits = fc.oneof(
   fc.constant([]),
-  fc.constant([
-    {
-      name: "Synthetic Trait",
-      description: "Synthetic comparison evidence.",
-      effect: {
-        kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target" as const,
+  fc
+    .constantFrom(
+      "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target" as const,
+      "saving_throw_advantage_against_spell_or_other_magical_effect" as const,
+    )
+    .map((kind) => [
+      {
+        name: "Synthetic Trait",
+        description: "Synthetic comparison evidence.",
+        effect: { kind },
       },
-    },
-  ]),
+    ]),
 );
 
 const sizeAndSwarm = fc.oneof(
@@ -504,6 +507,12 @@ function expectIndependentProjectionInvariants(
       Match.when(
         {
           kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
+        },
+        () => undefined,
+      ),
+      Match.when(
+        {
+          kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
         },
         () => undefined,
       ),

@@ -6941,6 +6941,11 @@ export const CreatureTraitEffectSchema = Schema.Union([
     ),
   }),
   Schema.Struct({
+    kind: Schema.Literal(
+      "saving_throw_advantage_against_spell_or_other_magical_effect",
+    ),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("caster_shared_resistance"),
     chosenFrom: Schema.Literal("resistances_list"),
   }),

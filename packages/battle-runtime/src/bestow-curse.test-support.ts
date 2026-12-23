@@ -15,6 +15,7 @@ import {
   abilityCheckRollModeFromContributions,
 } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import {
+  AGAINST_NONMAGICAL_EFFECT,
   savingThrowContributions,
   savingThrowRollModeFromContributions,
 } from "./battle-reducer/saving-throw-modifier-collector.ts";
@@ -183,6 +184,7 @@ export function targetSaveRollMode(state: BattleState, ability: Ability) {
   return savingThrowRollModeFromContributions(
     savingThrowContributions(state, requireCombatant(state, spellTargetId), {
       ability,
+      against: AGAINST_NONMAGICAL_EFFECT,
     }),
   );
 }

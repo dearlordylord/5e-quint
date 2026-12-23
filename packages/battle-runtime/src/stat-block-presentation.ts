@@ -26,7 +26,7 @@ import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { StatBlockProcedureOrdinal } from "@dnd/surface/surface/stat-block-types";
 import type { WeaponRecord } from "@dnd/surface/surface/types";
 import type { StatBlockProjectionIssue } from "./stat-block-execution-state.ts";
-import { supportedStatBlockTraitAttackRollModes } from "./statblock-action-execution-support.ts";
+import { statBlockTraitsAreSupported } from "./statblock-action-execution-support.ts";
 import type {
   StatBlockExecutionState,
   StatBlockActionProjectionShape,
@@ -151,7 +151,7 @@ function statBlockProjectionIssues(
       const nonExecutableReason =
         trait.effect === undefined
           ? "textOnlyTrait"
-          : supportedStatBlockTraitAttackRollModes([trait]) === undefined
+          : !statBlockTraitsAreSupported([trait])
             ? "unsupportedTraitEffect"
             : undefined;
       return nonExecutableReason === undefined

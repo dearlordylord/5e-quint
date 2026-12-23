@@ -806,6 +806,9 @@ type CreatureTrait = {
         readonly kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target";
       }
     | {
+        readonly kind: "saving_throw_advantage_against_spell_or_other_magical_effect";
+      }
+    | {
         readonly kind: "caster_shared_resistance";
         readonly chosenFrom: "resistances_list";
       }

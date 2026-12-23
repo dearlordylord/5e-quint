@@ -373,6 +373,7 @@ export function protectionRelevantEffectSavingThrowOutcomeHole(
       state,
       {
         ability: save.ability,
+        against: { kind: "activeEffect", effect },
         procedureSources: {
           rollModes: targetHasProtectionRelevantEffectSaveAdvantage(
             state,

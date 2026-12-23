@@ -18,6 +18,7 @@ import { combinedSpellEffects } from "./combining-spell-effects.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bardic-inspiration-failed-d20-test
 import { optionalProperty } from "../optional-property.ts";
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import {
   battleCreatureWithActiveEffects,
   combatantOwnConditions,
@@ -2112,7 +2113,7 @@ function spellTurnStartSavingThrowOutcomeHole(
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
-      { ability: asked.save.ability },
+      { ability: asked.save.ability, against: SPELL_MAGICAL_EFFECT_SOURCE },
       [sourceTurn.actorId],
     ),
   };
@@ -2280,6 +2281,7 @@ function hitPointBudgetConditionRepeatSavingThrowOutcomeHole(
       state,
       {
         ability: save.ability,
+        against: { kind: "activeEffect", effect },
         avoidsConditions: effect.end.followUpSave.failedSaveConditions,
       },
       [targetId],
@@ -2397,6 +2399,7 @@ function conditionEndTurnSavingThrowOutcomeHole(
       state,
       {
         ability: effect.end.save.ability,
+        against: { kind: "activeEffect", effect },
         avoidsConditions: effect.conditions,
         procedureSources: {
           rollModes: conditionEndTurnSaveHeightenedRollModeProjection(
@@ -2469,6 +2472,7 @@ function conditionCountedEndTurnSavingThrowOutcomeHole(
       state,
       {
         ability: effect.end.save.ability,
+        against: { kind: "activeEffect", effect },
         avoidsConditions: effect.conditions,
       },
       [targetId],
@@ -2515,7 +2519,7 @@ function saveGatedTurnConstraintBundleEndTurnSavingThrowOutcomeHole(
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
-      { ability: effect.save.ability },
+      { ability: effect.save.ability, against: SPELL_MAGICAL_EFFECT_SOURCE },
       [targetId],
     ),
   };
@@ -2613,7 +2617,7 @@ function d20RollModeEndTurnSavingThrowOutcomeHole(
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
-      { ability: effect.save.ability },
+      { ability: effect.save.ability, against: SPELL_MAGICAL_EFFECT_SOURCE },
       [targetId],
     ),
   };

@@ -5,6 +5,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.stunning-strike
 
 import { characterAbilityScores } from "../character-creature-execution-facts.ts";
+import { AGAINST_NONMAGICAL_EFFECT } from "./saving-throw-modifier-collector.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { breakConcentrationIfCombatantIsIncapacitated } from "./damage-apply.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -230,6 +231,7 @@ function stunningStrikeSavingThrowHole(
       actorId: hit.actorId,
       targetId: hit.targetId,
       ability,
+      against: AGAINST_NONMAGICAL_EFFECT,
       dc: {
         kind: "fixed",
         dc: difficultyClass(

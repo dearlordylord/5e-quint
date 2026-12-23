@@ -56,7 +56,10 @@ import { characterAbilityScores } from "./character-creature-execution-facts.ts"
 import { escapeGrappleCheck } from "./battle-reducer/hole-helpers.ts";
 import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
 import type { BattleObjectId } from "./identity.ts";
-import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowContributions,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
   BattleHoleSchema,
@@ -347,7 +350,10 @@ describe("a worn magic item's saving throw bonus", () => {
     const { state } = wearerSession([cloak, ring, bracers]);
     for (const ability of ["str", "dex", "con", "int", "wis", "cha"] as const)
       expect(
-        savingThrowContributions(state, wearerIn(state), { ability }),
+        savingThrowContributions(state, wearerIn(state), {
+          ability,
+          against: AGAINST_NONMAGICAL_EFFECT,
+        }),
       ).toEqual(
         [cloak, ring].map((item) => ({
           role: "bonus",

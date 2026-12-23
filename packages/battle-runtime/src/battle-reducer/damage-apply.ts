@@ -192,6 +192,7 @@ import {
   isLinkedDefenseResistanceDamageShareEffect,
 } from "./linked-defense-damage-share.ts";
 import {
+  AGAINST_NONMAGICAL_EFFECT,
   savingThrowBonusesFromContributions,
   savingThrowRollModeFromContributions,
   savingThrowContributions,
@@ -2063,6 +2064,9 @@ export function concentrationSavingThrowHole(
   const holeKey = `${CONCENTRATION_SAVING_THROW_HOLE_INSTANCE_PREFIX}:${combatant.combatantId}`;
   const contributions = savingThrowContributions(state, combatant, {
     ability: "con",
+    // The damage taken asks for this save, even when a spell dealt it
+    // (ASSUMPTIONS.md A136).
+    against: AGAINST_NONMAGICAL_EFFECT,
     procedureSources: {
       rollModes: concentrationProcedureRollModes(
         combatant,

@@ -30,7 +30,10 @@ import { Result } from "effect";
 
 import speciesDragonbornInput from "../../surface/content/species_dragonborn.json";
 import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   battleId,
   battleTablePositionId,
@@ -411,12 +414,20 @@ function projectDwarvenResilience(
   }
   const poisonedSaveTargets = savingThrowTargetModifiers(
     state,
-    { ability: "con", avoidsConditions: ["poisoned"] },
+    {
+      ability: "con",
+      against: AGAINST_NONMAGICAL_EFFECT,
+      avoidsConditions: ["poisoned"],
+    },
     "everyCombatant",
   ).targetRollModes.map((projection) => projection.targetId);
   const charmedSaveTargets = savingThrowTargetModifiers(
     state,
-    { ability: "con", avoidsConditions: ["charmed"] },
+    {
+      ability: "con",
+      against: AGAINST_NONMAGICAL_EFFECT,
+      avoidsConditions: ["charmed"],
+    },
     "everyCombatant",
   ).targetRollModes.map((projection) => projection.targetId);
   return expectedProjection({
@@ -485,17 +496,29 @@ function projectHalflingBrave(
   }
   const frightenedAvoidSaveTargets = savingThrowTargetModifiers(
     state,
-    { ability: "wis", avoidsConditions: ["frightened"] },
+    {
+      ability: "wis",
+      against: AGAINST_NONMAGICAL_EFFECT,
+      avoidsConditions: ["frightened"],
+    },
     "everyCombatant",
   ).targetRollModes.map((projection) => projection.targetId);
   const frightenedEndSaveTargets = savingThrowTargetModifiers(
     state,
-    { ability: "con", avoidsConditions: ["frightened"] },
+    {
+      ability: "con",
+      against: AGAINST_NONMAGICAL_EFFECT,
+      avoidsConditions: ["frightened"],
+    },
     "everyCombatant",
   ).targetRollModes.map((projection) => projection.targetId);
   const poisonedSaveTargets = savingThrowTargetModifiers(
     state,
-    { ability: "con", avoidsConditions: ["poisoned"] },
+    {
+      ability: "con",
+      against: AGAINST_NONMAGICAL_EFFECT,
+      avoidsConditions: ["poisoned"],
+    },
     "everyCombatant",
   ).targetRollModes.map((projection) => projection.targetId);
   return expectedProjection({

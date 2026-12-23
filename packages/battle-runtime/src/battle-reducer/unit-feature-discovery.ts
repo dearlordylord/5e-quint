@@ -924,7 +924,10 @@ export function attackActionAreaSaveDamageReplacementSavingThrowHole(
     ),
     ...savingThrowTargetModifiers(
       state,
-      { ability: unitFeature.breath.save.ability },
+      {
+        ability: unitFeature.breath.save.ability,
+        against: OTHER_MAGICAL_EFFECT_SOURCE,
+      },
       "everyCombatant",
     ),
   };
@@ -1053,7 +1056,10 @@ export function magicActionSaveGatedConditionSavingThrowHole(
     targetIds,
     ...savingThrowTargetModifiers(
       state,
-      { ability: unitFeature.condition.save.ability },
+      {
+        ability: unitFeature.condition.save.ability,
+        against: OTHER_MAGICAL_EFFECT_SOURCE,
+      },
       targetIds,
     ),
   };
@@ -1195,7 +1201,10 @@ export function magicActionAreaSaveDamageHealingSavingThrowHole(
     ),
     ...savingThrowTargetModifiers(
       state,
-      { ability: unitFeature.damageHealing.save.ability },
+      {
+        ability: unitFeature.damageHealing.save.ability,
+        against: OTHER_MAGICAL_EFFECT_SOURCE,
+      },
       "everyCombatant",
     ),
   };
