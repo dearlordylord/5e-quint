@@ -1009,6 +1009,7 @@ function admitCompositeTargetBuffWithAftermath(
                 grantedActionResource: {
                   kind: "spellGrantedActionResource",
                   sourceCombatantId: actorId,
+                  spellCombiningKey: spell.spellCombiningKey,
                   restriction: facts.actionRestriction,
                   expiresAt,
                 },
@@ -1270,6 +1271,7 @@ const CompositeTargetBuffWithAftermathInvocationSchema =
           ...BattleEffectOccurrenceTemplateSchemaFields,
           kind: Schema.Literal("spellGrantedActionResource"),
           sourceCombatantId: CombatantId,
+          spellCombiningKey: SpellCombiningKeySchema,
           restriction:
             AttackOnceOrDashDisengageHideUtilizeActionRestrictionSchema,
           expiresAt: CompositeTargetBuffWithAftermathExpirationSchema,

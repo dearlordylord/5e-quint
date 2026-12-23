@@ -1,3 +1,4 @@
+import { ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION } from "@dnd/shared-algebras/action-economy-algebra";
 import { unitId } from "@dnd/shared/game-facts";
 import { DAMAGE_TYPES, type DamageType } from "@dnd/shared/types";
 import {
@@ -102,7 +103,7 @@ describe("held consumable admission", () => {
   test("a Potion of Heroism gives Temporary Hit Points and Bless for an hour", () => {
     expect(admit("magic_item_potion_of_heroism").outcome).toEqual({
       kind: "timedEffects",
-      durationTicks: 600,
+      duration: { kind: "fixed", ticks: 600 },
       effects: [
         { kind: "temporaryHitPoints", amount: 10 },
         {
@@ -118,7 +119,7 @@ describe("held consumable admission", () => {
   test("a Potion of Invisibility ends with its target's action", () => {
     expect(admit("magic_item_potion_of_invisibility").outcome).toEqual({
       kind: "timedEffects",
-      durationTicks: 600,
+      duration: { kind: "fixed", ticks: 600 },
       effects: [{ kind: "invisibleUntilTargetAction" }],
     });
   });
@@ -126,7 +127,7 @@ describe("held consumable admission", () => {
   test("a Potion of Invulnerability resists every damage type for a minute", () => {
     expect(admit("magic_item_potion_of_invulnerability").outcome).toEqual({
       kind: "timedEffects",
-      durationTicks: 10,
+      duration: { kind: "fixed", ticks: 10 },
       effects: DAMAGE_TYPES.map((damageType) => ({
         kind: "damageResistance",
         damageType,
@@ -161,15 +162,83 @@ describe("held consumable admission", () => {
   ] as const)("a Potion of %s works for an hour", (potion, effects) => {
     expect(admit(`magic_item_potion_of_${potion}`).outcome).toEqual({
       kind: "timedEffects",
-      durationTicks: 600,
+      duration: { kind: "fixed", ticks: 600 },
       effects,
     });
+  });
+
+  test.each([
+    ["growth", { kind: "fixed", ticks: 100 }, "increase"],
+    [
+      "diminution",
+      { kind: "rolled", amount: { dice: 1, dieSize: 4 }, unit: "hour" },
+      "decrease",
+    ],
+  ])(
+    "a Potion of %s changes its drinker's size",
+    (potion, duration, direction) => {
+      expect(admit(`magic_item_potion_of_${potion}`).outcome).toEqual({
+        kind: "timedEffects",
+        duration,
+        effects: [{ kind: "creatureSizeChange", direction }],
+      });
+    },
+  );
+
+  test("a Potion of Speed gives Haste for a minute without its aftermath", () => {
+    const spellCombiningKey = "haste";
+    expect(admit("magic_item_potion_of_speed").outcome).toEqual({
+      kind: "timedEffects",
+      duration: { kind: "fixed", ticks: 10 },
+      effects: [
+        {
+          kind: "speedRatio",
+          spellCombiningKey,
+          numerator: 2,
+          denominator: 1,
+        },
+        { kind: "armorClassBonus", spellCombiningKey, bonus: 2 },
+        { kind: "savingThrowAdvantage", ability: "dex" },
+        {
+          kind: "additionalAction",
+          spellCombiningKey,
+          restriction:
+            ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION,
+        },
+      ],
+    });
+  });
+
+  test.each([
+    ["Enlarge/Reduce without a mode", { spellId: "enlarge_reduce" }],
+    [
+      "Enlarge/Reduce with a mode it doesn't have",
+      { spellId: "enlarge_reduce", modeId: "vanish" },
+    ],
+    [
+      "Enlarge/Reduce without an aftermath it doesn't have",
+      { spellId: "enlarge_reduce", modeId: "enlarge", aftermath: "none" },
+    ],
+    ["Haste with its aftermath", { spellId: "haste" }],
+    ["Haste with a mode", { spellId: "haste", modeId: "enlarge" }],
+    ["Bless with a mode", { spellId: "bless", modeId: "enlarge" }],
+    ["Bless without an aftermath", { spellId: "bless", aftermath: "none" }],
+  ])("%s is refused", (_, grant) => {
+    expect(
+      admitRecord(
+        changed("magic_item_potion_of_heroism", {
+          effects: [{ kind: "effect_of_spell", ...grant }],
+        }),
+      ),
+    ).toEqual(
+      Result.fail({ tag: "spellEffectUnsupported", spellId: grant.spellId }),
+    );
   });
 
   test("a Potion of Resistance resists the damage type of its copy", () => {
     expect(admit("magic_item_potion_of_resistance", "fire").outcome).toEqual({
       kind: "timedEffects",
-      durationTicks: 600,
+      duration: { kind: "fixed", ticks: 600 },
       effects: [{ kind: "damageResistance", damageType: "fire" }],
     });
   });

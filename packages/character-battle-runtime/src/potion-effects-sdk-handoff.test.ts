@@ -4,8 +4,11 @@ import {
   characterId,
   initiativeScore,
   settleBattleRuntimeTransaction,
+  type BattleFill,
+  type BattleHole,
   type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
+import { DieRollResult } from "@dnd/shared/types";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -38,6 +41,14 @@ import {
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
 
+const rolledHours =
+  (hours: number) =>
+  (holes: readonly BattleHole[]): BattleFill => ({
+    kind: "rolledDice",
+    holeId: requireHoleFromList(holes, "rolledDice").holeId,
+    value: [{ results: [DieRollResult(hours)] }],
+  });
+
 describe("potions with lasting effects", () => {
   test.each([
     ["magic_item_potion_of_heroism", undefined],
@@ -51,12 +62,19 @@ describe("potions with lasting effects", () => {
     ["magic_item_potion_of_giant_strength_fire", undefined],
     ["magic_item_potion_of_giant_strength_cloud", undefined],
     ["magic_item_potion_of_giant_strength_storm", undefined],
+    ["magic_item_potion_of_growth", undefined],
+    ["magic_item_potion_of_diminution", undefined],
+    ["magic_item_potion_of_speed", undefined],
   ] as const)(
     "%s goes from the sheet to the battle and is used up",
     (definitionId, damageType) => {
       const { sheet, session } = potionBattle(definitionId, damageType);
+      const answers =
+        definitionId === "magic_item_potion_of_diminution"
+          ? [rolledHours(1)]
+          : [];
       for (const method of ["drink", "administer"] as const) {
-        const { state } = usePotion(session, method);
+        const { state } = usePotion(session, method, answers);
         const holder = requireCharacterCombatant(state, holderId);
         const ally = requireCharacterCombatant(state, allyId);
         const [drinker, other] =
@@ -75,7 +93,7 @@ describe("potions with lasting effects", () => {
         );
       }
 
-      const used = anHourLater(usePotion(session, "drink"));
+      const used = anHourLater(usePotion(session, "drink", answers));
       const settled = settledHolderSheet({ sheet }, used);
       expect(settled.build.equipment.owned).toEqual([]);
       expect(settled.build.equipment.loadout.heldItem).toBeUndefined();

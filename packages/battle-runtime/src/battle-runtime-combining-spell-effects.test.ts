@@ -5,6 +5,7 @@
 // Instead, the most potent effect—such as the highest bonus—from those
 // castings applies while their durations overlap. The most recent effect
 // applies if the castings are equally potent and their durations overlap."
+import { ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION } from "@dnd/shared-algebras/action-economy-algebra";
 import { describe, expect, test } from "vitest";
 import { collectedArmorClass } from "./battle-reducer/armor-class-collector.ts";
 import {
@@ -13,6 +14,7 @@ import {
 } from "./battle-reducer/hit-point-maximum.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed-facts.ts";
 import { speedContributions } from "./battle-reducer/speed-collector.ts";
+import { spellGrantedActionResourceTurnResources } from "./battle-reducer/spell-granted-action-resource.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 import {
   battleProcedureExecutionRefForTest,
@@ -95,6 +97,20 @@ function haste(casting: CastingFixture): BattleActiveEffectOccurrenceTemplate {
   return speedRatio(casting, 2, 1, "haste");
 }
 
+function hasteAction(
+  casting: CastingFixture,
+  spell = "haste",
+): BattleActiveEffectOccurrenceTemplate {
+  return {
+    kind: "spellGrantedActionResource",
+    spellCombiningKey: SpellCombiningKeySchema.make(spell),
+    sourceProcedureRef: sourceRef(casting.name),
+    sourceCombatantId: casting.casterId,
+    restriction: ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION,
+    expiresAt: untilDispelled,
+  };
+}
+
 function aid(
   casting: CastingFixture,
   amount: number,
@@ -133,6 +149,31 @@ function goblinArmorClass(state: BattleState): number {
 function goblinSpeed(state: BattleState): number {
   return Number(effectiveWalkSpeed(state, requireCombatant(state, goblinId)));
 }
+
+describe("Combining Spell Effects on additional actions", () => {
+  const actionsAtTurnStart = (
+    effects: readonly BattleActiveEffectOccurrenceTemplate[],
+  ) => {
+    const state = goblinWith(effects);
+    return spellGrantedActionResourceTurnResources(
+      state.currentTurnResources,
+      requireCombatant(state, goblinId),
+    ).actionResources.filter(({ source }) => source === "spellEffect").length;
+  };
+
+  test("two casters' Haste give one action a turn, while another spell's still counts", () => {
+    const both = [hasteAction(fighterCasting), hasteAction(goblinCasting)];
+    expect(actionsAtTurnStart([])).toBe(0);
+    expect(actionsAtTurnStart([hasteAction(fighterCasting)])).toBe(1);
+    expect(actionsAtTurnStart(both)).toBe(1);
+    expect(
+      actionsAtTurnStart([
+        ...both,
+        hasteAction(fighterCasting, "synthetic-additional-action"),
+      ]),
+    ).toBe(2);
+  });
+});
 
 describe("Combining Spell Effects on numeric spell effects", () => {
   const baseArmorClass = goblinArmorClass(goblinWith([]));

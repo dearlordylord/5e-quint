@@ -91,7 +91,12 @@ function consumableEffectLabel(effect: ConsumableEffect): string {
     ),
     Match.when(
       { kind: "effect_of_spell" },
-      ({ kind, spellId }) => `${kind}\n${spellId}`,
+      ({ kind, spellId, modeId, aftermath }) =>
+        [
+          `${kind}\n${spellId}`,
+          ...(modeId === undefined ? [] : [modeId]),
+          ...(aftermath === undefined ? [] : ["nothing as it ends"]),
+        ].join(", "),
     ),
     Match.when(
       { kind: "apply_condition" },

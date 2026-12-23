@@ -26,7 +26,6 @@ import {
   DieRollResult,
   Hp,
   OwnedItemInstanceIdSchema,
-  movementFeet,
 } from "@dnd/shared/types";
 import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
@@ -37,8 +36,6 @@ import { describe, expect, test } from "vitest";
 import {
   attackDamageDispositionFill,
   battleProcedureExecutionRefForTest,
-  battleResolutionHolesForTest,
-  battleStateWithAllocatedEffectForTest,
   combatantId,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
@@ -65,13 +62,18 @@ import { requireCombatant } from "../unit-profile-admission-creature-fixture.tes
 import { combatantConditions } from "./combatant-conditions.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
 import { exhaustionSpeedReductionFeet } from "./exhaustion.ts";
-import { heldPotion, potionBattleFixture } from "./held-potion.test-support.ts";
+import {
+  potionBattle,
+  resolved,
+  use,
+  withEffect,
+  type Answer,
+  type Holder,
+  type PotionBattle,
+} from "./held-potion.test-support.ts";
 import { effectiveMovementSpeed } from "./movement-speed-facts.ts";
 import { tickDurationEffects } from "./turn-boundary-lifecycle.ts";
 
-type Holder = NonNullable<Parameters<typeof potionBattleFixture>[1]>;
-type Method = "drink" | "administer";
-type Answer = (hole: BattleHole) => BattleFill | undefined;
 type HoleOfKind<K extends BattleHole["kind"]> = Extract<
   BattleHole,
   { readonly kind: K }
@@ -80,67 +82,6 @@ type HoleOfKind<K extends BattleHole["kind"]> = Extract<
 const POISON = "magic_item_potion_of_poison";
 const ELIXIR = "magic_item_elixir_of_health";
 const VITALITY = "magic_item_potion_of_vitality";
-
-function potionBattle(
-  id: string,
-  holder: Holder = {},
-  recipient: Holder = {},
-  others: Parameters<typeof potionBattleFixture>[3] = [],
-) {
-  const fixture = potionBattleFixture(
-    heldPotion(id),
-    holder,
-    { currentHp: 20, ...recipient },
-    others,
-  );
-  return { ...fixture, state: fixture.session.state };
-}
-type PotionBattle = ReturnType<typeof potionBattle>;
-
-/** Uses the potion, answering each hole in turn until nothing is asked. */
-function use(
-  { state, subject, recipientId }: PotionBattle,
-  method: Method,
-  answer: Answer = () => undefined,
-) {
-  const fills: BattleFill[] = [];
-  const asked: BattleHole[] = [];
-  for (;;) {
-    const result = resolveBattleSubject({ state, subject, fills });
-    if (result.tag !== "needsHoles") return { result, fills, asked };
-    const [hole] = battleResolutionHolesForTest(result);
-    if (hole === undefined) throw new Error("Expected a hole.");
-    asked.push(hole);
-    const fill =
-      hole.kind === "consumableRecipient"
-        ? ({
-            kind: "consumableRecipient",
-            holeId: hole.holeId,
-            value: {
-              recipient:
-                method === "drink"
-                  ? { kind: "drink" as const }
-                  : {
-                      kind: "administer" as const,
-                      targetId: recipientId,
-                      distanceFeet: movementFeet(5),
-                    },
-              swallowed: true,
-            },
-          } as const)
-        : answer(hole);
-    if (fill === undefined) return { result, fills, asked };
-    fills.push(fill);
-  }
-}
-
-function resolved(outcome: ReturnType<typeof use>): BattleState {
-  if (outcome.result.tag !== "resolved")
-    throw new Error(
-      `Expected the potion to resolve, got ${outcome.result.tag}.`,
-    );
-  return outcome.result.state;
-}
 
 /** Rolls the poison's damage, and saves against it or not. */
 function poisonAnswers(
@@ -176,21 +117,6 @@ const isPoisoned = (state: BattleState, id: PotionBattle["actorId"]) =>
     combatantConditions(state, requireCombatant(state, id)),
     "poisoned",
   );
-
-function withEffect(
-  battle: PotionBattle,
-  ownerId: PotionBattle["actorId"],
-  effect: BattleActiveEffectOccurrenceTemplate,
-): PotionBattle {
-  return {
-    ...battle,
-    state: battleStateWithAllocatedEffectForTest({
-      state: battle.state,
-      ownerId,
-      effect,
-    }),
-  };
-}
 
 const conditionEffect = (
   conditions: readonly [Condition, ...Condition[]],

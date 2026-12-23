@@ -22,6 +22,15 @@
 // - .references/srd-5.2.1/magic-items.md#Potion of Giant Strength: "The potion
 //   has no effect on you if your Strength is equal to or greater than that
 //   score."
+// - .references/srd-5.2.1/magic-items.md#Potion of Growth: "you gain the
+//   'enlarge' effect of the Enlarge/Reduce spell for 10 minutes (no
+//   Concentration required)."
+// - .references/srd-5.2.1/magic-items.md#Potion of Diminution: "you gain the
+//   'reduce' effect of the Enlarge/Reduce spell for 1d4 hours (no Concentration
+//   required)."
+// - .references/srd-5.2.1/magic-items.md#Potion of Speed: "you gain the effect
+//   of the Haste spell for 1 minute (no Concentration required) without
+//   suffering the wave of lethargy that typically occurs when the effect ends."
 // - .references/srd-5.2.1/rules-glossary.md#Temporary Hit Points: they don't
 //   add together.
 // - .references/srd-5.2.1/spells.md#Combining Spell Effects.
@@ -43,10 +52,18 @@ module ownedPotionEffectsCore {
     | SpeedEqualToSpeed(str)
     | ClimbingCheckAdvantage
     | StrengthAtLeast(int)
+    // One size larger, or one size smaller.
+    | SizeChange({ increases: bool })
+    | SpellSpeedMultiplier({ spellCombiningKey: str, factor: int })
+    | SpellArmorClassBonus({ spellCombiningKey: str, bonus: int })
+    | DexteritySaveAdvantage
+    // One more action, of a few kinds, on each of the creature's turns.
+    | SpellAdditionalAction(str)
 
   type TimedEffect = { effect: LastingEffect, roundsLeft: int }
 
-  // What a potion gives. A potion without Temporary Hit Points gives 0.
+  // What a potion gives. A potion without Temporary Hit Points gives 0. When
+  // the duration is rolled, `rounds` comes from the roll of this dose.
   type LastingPotion = {
     temporaryHitPoints: int,
     effects: List[LastingEffect],
@@ -66,12 +83,31 @@ module ownedPotionEffectsCore {
       recipient: PotionRecipient,
     })
 
+  pure def rolledDurationIsLegal(rolled: int, dice: int, dieSize: int): bool =
+    dice <= rolled and rolled <= dice * dieSize
+
+  pure def isSizeChange(effect: LastingEffect): bool =
+    match effect {
+      | SizeChange(_) => true
+      | _ => false
+    }
+
+  // A size change ends the one before it (ASSUMPTIONS A49).
+  pure def withLastingEffect(
+    effects: List[TimedEffect], effect: LastingEffect, rounds: int,
+  ): List[TimedEffect] = {
+    val kept =
+      if (isSizeChange(effect)) effects.select(timed => not(isSizeChange(timed.effect)))
+      else effects
+    kept.append({ effect: effect, roundsLeft: rounds })
+  }
+
   pure def afterSwallowing(recipient: PotionRecipient, potion: LastingPotion): PotionRecipient = {
     temporaryHitPoints:
       if (potion.temporaryHitPoints > recipient.temporaryHitPoints) potion.temporaryHitPoints
       else recipient.temporaryHitPoints,
     effects: potion.effects.foldl(recipient.effects, (effects, effect) =>
-      effects.append({ effect: effect, roundsLeft: potion.rounds })),
+      withLastingEffect(effects, effect, potion.rounds)),
   }
 
   pure def useOwnedLastingPotion(
@@ -141,4 +177,56 @@ module ownedPotionEffectsCore {
       })
     appliedAmountTotal(castings, castings.foldl(List(), (ones, _) => ones.append(1)))
   }
+
+  // How many sizes larger the creature is, or smaller when negative.
+  pure def sizeSteps(recipient: PotionRecipient): int =
+    recipient.effects.foldl(0, (steps, timed) =>
+      match timed.effect {
+        | SizeChange(change) => steps + (if (change.increases) 1 else -1)
+        | _ => steps
+      })
+
+  // Castings of one spell multiply the Speed once.
+  pure def speedWithPotions(recipient: PotionRecipient, speedFeet: int): int = {
+    val factors = recipient.effects.foldl(List(), (found, timed) =>
+      match timed.effect {
+        | SpellSpeedMultiplier(change) => found.append(change)
+        | _ => found
+      })
+    val castings = factors.foldl(List(), (found, change) => found.append({
+      spellCombiningKey: change.spellCombiningKey, potency: wholePotency(change.factor),
+    }))
+    range(0, factors.length()).foldl(speedFeet, (speed, index) =>
+      if (appliesAmongCastings(castings, index)) speed * factors[index].factor else speed)
+  }
+
+  pure def armorClassBonus(recipient: PotionRecipient): int = {
+    val bonuses = recipient.effects.foldl(List(), (found, timed) =>
+      match timed.effect {
+        | SpellArmorClassBonus(change) => found.append(change)
+        | _ => found
+      })
+    appliedAmountTotal(
+      bonuses.foldl(List(), (found, change) => found.append({
+        spellCombiningKey: change.spellCombiningKey, potency: wholePotency(change.bonus),
+      })),
+      bonuses.foldl(List(), (found, change) => found.append(change.bonus)))
+  }
+
+  // How many actions the effects add to a turn as it starts. Castings of one
+  // spell add one.
+  pure def additionalActions(recipient: PotionRecipient): int = {
+    val castings = recipient.effects.foldl(List(), (found, timed) =>
+      match timed.effect {
+        | SpellAdditionalAction(spell) =>
+            found.append({ spellCombiningKey: spell, potency: wholePotency(1) })
+        | _ => found
+      })
+    appliedAmountTotal(castings, castings.foldl(List(), (ones, _) => ones.append(1)))
+  }
+
+  // How many actions a potion adds at once, on the turn of the creature that
+  // swallows it: none for a spell that added its action to the turn already.
+  pure def actionsAddedAtOnce(before: PotionRecipient, potion: LastingPotion): int =
+    additionalActions(afterSwallowing(before, potion)) - additionalActions(before)
 }

@@ -6132,6 +6132,16 @@ const ConsumableTimedDurationSchema = Schema.Struct({
   }),
 });
 
+// "for 1d4 hours": rolled when somebody takes the item.
+const ConsumableRolledDurationSchema = Schema.Struct({
+  kind: Schema.Literal("rolled_time"),
+  amount: Schema.Struct({
+    dice: ItemChargeCountSchema,
+    dieSize: DamageDieSizeSchema,
+  }),
+  unit: TimeSpanDurationValueSchema.fields.unit,
+});
+
 export const ConsumableHealingMagicItemMechanicsSchema = Schema.Struct({
   family: Schema.Literal("consumable_healing"),
   ...potionUseFields,
@@ -6141,21 +6151,26 @@ export const ConsumableHealingMagicItemMechanicsSchema = Schema.Struct({
 /**
  * A magic item consumed for effects that last a set time on whoever takes it.
  * `effect_of_spell` gives the effect of a spell without casting it: the item
- * sets the duration, and nobody concentrates.
+ * sets the duration, and nobody concentrates. `modeId` names the one effect the
+ * item gives of a spell whose caster chooses between several. `aftermath` is
+ * "none" when the item leaves out what the spell does as it ends.
  */
 export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
   family: Schema.Literal("consumable_effects"),
   ...potionUseFields,
-  duration: Schema.Struct({
-    ...ConsumableTimedDurationSchema.fields,
-    earlyEnd: exactOptional(
-      Schema.Tuple([
-        Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
-        Schema.Struct({ kind: Schema.Literal("target_deals_damage") }),
-        Schema.Struct({ kind: Schema.Literal("target_casts_spell") }),
-      ]),
-    ),
-  }),
+  duration: Schema.Union([
+    Schema.Struct({
+      ...ConsumableTimedDurationSchema.fields,
+      earlyEnd: exactOptional(
+        Schema.Tuple([
+          Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
+          Schema.Struct({ kind: Schema.Literal("target_deals_damage") }),
+          Schema.Struct({ kind: Schema.Literal("target_casts_spell") }),
+        ]),
+      ),
+    }),
+    ConsumableRolledDurationSchema,
+  ]),
   effects: Schema.NonEmptyArray(
     Schema.Union([
       Schema.Struct({
@@ -6180,6 +6195,8 @@ export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
       Schema.Struct({
         kind: Schema.Literal("effect_of_spell"),
         spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
+        modeId: exactOptional(NonEmptyStringSchema),
+        aftermath: exactOptional(Schema.Literal("none")),
       }),
       Schema.Struct({
         kind: Schema.Literal("apply_condition"),

@@ -2,7 +2,7 @@ import { leveledSpellInvocationOptions } from "./profile.ts";
 import { fillsBelongToDeclaredHoles } from "../fill-hole-protocol.ts";
 import { selectSingleSpellTarget } from "../single-spell-target.ts";
 import { openReactionThenResolveWillingTargetSave } from "../willing-target-save-gate.ts";
-import { replaceTargetActiveEffectsEndingDisplacedConcentrations } from "../active-effect-replacement.ts";
+import { battleStateWithCreatureSizeChange } from "../creature-size-change-application.ts";
 import {
   ATTACK_TARGET_HOLE_ID,
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
@@ -63,13 +63,11 @@ import type {
   CreatureSizeIncreaseSpellProcedureExecution,
 } from "../../character-execution.ts";
 import {
-  activeEffectsWithCreatureSizeChangeReplaced,
   CREATURE_SIZE_CHANGE_DAMAGE_DICE,
   CREATURE_SIZE_CHANGE_DAMAGE_DIE_SIZE,
   CREATURE_SIZE_CHANGE_MINIMUM_DAMAGE_TOTAL,
 } from "../creature-size-change-effects.ts";
 import { breakBattleConcentration } from "../damage-apply.ts";
-import { allocateBattleEffectExecutionRefForCreature } from "../../effect-execution-ref.ts";
 
 import {
   invalidResult,
@@ -1555,31 +1553,11 @@ function applyCreatureSizeChangeEffect(
     invocation.activeEffect,
     metamagicApplications,
   );
-  const target = state.combatants.get(targetId);
-  if (target === undefined) return state;
-  const allocation = allocateBattleEffectExecutionRefForCreature({
-    owner: target,
-  });
-  const nextEffect = {
+  return battleStateWithCreatureSizeChange(state, targetId, {
     ...activeEffect,
-    effectRef: allocation.effectRef,
     sourceProcedureRef: invocation.sourceProcedureRef,
     sourceCombatantId: actorId,
-  } as const;
-  const replacement = activeEffectsWithCreatureSizeChangeReplaced(
-    allocation.owner.activeEffects,
-    nextEffect,
-  );
-  const allocatedState = {
-    ...state,
-    combatants: new Map(state.combatants).set(targetId, allocation.owner),
-  };
-  return replaceTargetActiveEffectsEndingDisplacedConcentrations(
-    allocatedState,
-    targetId,
-    replacement.activeEffects,
-    replacement.displacedEffects,
-  );
+  });
 }
 
 function creatureSizeChangeEffectWithMetamagic(

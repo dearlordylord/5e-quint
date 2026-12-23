@@ -13,18 +13,15 @@ import {
 } from "@dnd/shared/types";
 import type { ConsumableMagicItemMechanics } from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
-import { Array as EffectArray, Match, Option, Result, Schema } from "effect";
+import { Array as EffectArray, Match, Result } from "effect";
 
-import {
-  BATTLE_D20_ROLL_MODIFIER_DIE_SIZES,
-  BATTLE_D20_ROLL_MODIFIER_KINDS,
-} from "../battle-reducer/domain-constants.ts";
 import type {
+  HeldConsumableDuration,
   HeldConsumableInit,
   HeldConsumableOutcome,
   HeldConsumableTimedEffect,
 } from "../held-consumable.ts";
-import { spellAdmissionIdentity } from "../procedure-execution/spell-combining-key.ts";
+import { spellEffectsWithoutCasting } from "./spell-effect-without-casting.ts";
 
 type ConsumableEffectsMechanics = Extract<
   ConsumableMagicItemMechanics,
@@ -79,66 +76,7 @@ export function heldConsumableAdmissionIssueMessage(
   );
 }
 
-/**
- * The spell effects an item can give without a casting: a bonus or penalty in
- * dice on the target's own rolls, lasting for as long as the spell does.
- */
-const SpellRollModifierOperationsSchema = Schema.Tuple([
-  Schema.Struct({
-    trigger: Schema.Struct({ kind: Schema.Literal("passive") }),
-    effect: Schema.Struct({
-      kind: Schema.Literal("modify_roll_numeric"),
-      on: Schema.NonEmptyArray(Schema.Literals(BATTLE_D20_ROLL_MODIFIER_KINDS)),
-      delta: Schema.Struct({
-        kind: Schema.Literal("fixed_dice"),
-        dice: Schema.Int,
-        dieSize: Schema.Literals(BATTLE_D20_ROLL_MODIFIER_DIE_SIZES),
-        sign: Schema.Literals(["+", "-"]),
-      }),
-    }),
-  }),
-]);
-const decodeSpellRollModifierOperations = Schema.decodeUnknownOption(
-  SpellRollModifierOperationsSchema,
-  { onExcessProperty: "error" },
-);
-
 type TimedEffects = ReadonlyNonEmptyArray<HeldConsumableTimedEffect>;
-
-// The spell gives only its effect: the item sets how long it lasts, and no one
-// concentrates on it. The spell's combining key comes along, so the item and a
-// casting of the same spell don't add up (ASSUMPTIONS A123).
-function effectOfSpell(
-  spellId: string,
-  unitCatalog: Pick<UnitCatalog, "getUnit">,
-): Result.Result<TimedEffects, HeldConsumableAdmissionIssue> {
-  return Result.fromOption(
-    unitCatalog.getUnit(spellId).pipe(
-      Option.flatMap((unit) =>
-        unit.kind === "spell" && unit.mechanics.family === "ongoing_effect"
-          ? decodeSpellRollModifierOperations(unit.mechanics.operations).pipe(
-              Option.map(
-                ([{ effect }]): TimedEffects => [
-                  {
-                    kind: "d20RollModifier",
-                    spellCombiningKey:
-                      spellAdmissionIdentity(unit).spellCombiningKey,
-                    on: effect.on,
-                    delta: {
-                      dice: effect.delta.dice,
-                      dieSize: effect.delta.dieSize,
-                      sign: effect.delta.sign,
-                    },
-                  },
-                ],
-              ),
-            )
-          : Option.none(),
-      ),
-    ),
-    () => ({ tag: "spellEffectUnsupported" as const, spellId }),
-  );
-}
 
 function resistances(
   { damageType }: Extract<ConsumableEffect, { kind: "grant_resistance" }>,
@@ -170,8 +108,11 @@ function timedEffects(
         { kind: "temporaryHitPoints", amount: amount.expr.flat },
       ]),
     ),
-    Match.when({ kind: "effect_of_spell" }, ({ spellId }) =>
-      effectOfSpell(spellId, unitCatalog),
+    Match.when({ kind: "effect_of_spell" }, (grant) =>
+      Result.fromOption(spellEffectsWithoutCasting(grant, unitCatalog), () => ({
+        tag: "spellEffectUnsupported" as const,
+        spellId: grant.spellId,
+      })),
     ),
     Match.when({ kind: "apply_condition" }, () =>
       Result.succeed<TimedEffects>([{ kind: "invisibleUntilTargetAction" }]),
@@ -197,18 +138,39 @@ function earlyEndIsSupported({
   duration,
   effects,
 }: ConsumableEffectsMechanics): boolean {
+  const endsEarly =
+    duration.kind === "timed" && duration.earlyEnd !== undefined;
   return effects.every(
-    ({ kind }) =>
-      (kind === "apply_condition") === (duration.earlyEnd !== undefined),
+    ({ kind }) => (kind === "apply_condition") === endsEarly,
   );
 }
 
-function admittedDurationTicks({
-  value,
-}: Pick<ConsumableEffectsMechanics["duration"], "value">) {
+type SetDuration = Extract<
+  ConsumableEffectsMechanics["duration"],
+  { readonly kind: "timed" }
+>;
+
+function admittedDurationTicks({ value }: Pick<SetDuration, "value">) {
   return elapsedTimeTicksFromTimeSpanDuration(value).pipe(
     Result.flatMap(parsePositiveElapsedTimeTicks),
     Result.mapError(() => ({ tag: "durationUnsupported" as const })),
+  );
+}
+
+function admittedDuration(
+  duration: ConsumableEffectsMechanics["duration"],
+): Result.Result<HeldConsumableDuration, HeldConsumableAdmissionIssue> {
+  return Match.value(duration).pipe(
+    Match.when({ kind: "timed" }, (timed) =>
+      Result.map(admittedDurationTicks(timed), (ticks) => ({
+        kind: "fixed" as const,
+        ticks,
+      })),
+    ),
+    Match.when({ kind: "rolled_time" }, ({ amount, unit }) =>
+      Result.succeed({ kind: "rolled" as const, amount, unit }),
+    ),
+    Match.exhaustive,
   );
 }
 
@@ -219,9 +181,8 @@ function timedOutcome(
 ): Result.Result<HeldConsumableOutcome, HeldConsumableAdmissionIssue> {
   if (!earlyEndIsSupported(mechanics))
     return Result.fail({ tag: "earlyEndUnsupported" });
-  const durationTicks = admittedDurationTicks(mechanics.duration);
-  if (Result.isFailure(durationTicks))
-    return Result.fail(durationTicks.failure);
+  const duration = admittedDuration(mechanics.duration);
+  if (Result.isFailure(duration)) return Result.fail(duration.failure);
   return Result.map(
     Result.all(
       EffectArray.map(mechanics.effects, (effect) =>
@@ -230,7 +191,7 @@ function timedOutcome(
     ),
     (effects) => ({
       kind: "timedEffects" as const,
-      durationTicks: durationTicks.success,
+      duration: duration.success,
       effects: EffectArray.flatten(effects),
     }),
   );

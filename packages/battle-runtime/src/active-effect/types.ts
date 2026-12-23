@@ -1167,6 +1167,8 @@ export type BattleActiveEffect = (
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
         readonly kind: "spellGrantedActionResource";
+        /** The spell that made it: castings of one spell give one action. */
+        readonly spellCombiningKey: SpellCombiningKey;
         readonly restriction: AttackOnceOrDashDisengageHideUtilizeActionRestriction;
         readonly expiresAt: BattleActiveEffectExpiration;
       })

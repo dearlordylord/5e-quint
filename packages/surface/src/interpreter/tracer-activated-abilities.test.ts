@@ -165,6 +165,16 @@ describe("Surface activated-ability tracing", () => {
             },
           },
           { kind: "effect_of_spell", spellId: unitId("bless") },
+          {
+            kind: "effect_of_spell",
+            spellId: unitId("enlarge_reduce"),
+            modeId: "reduce",
+          },
+          {
+            kind: "effect_of_spell",
+            spellId: unitId("haste"),
+            aftermath: "none",
+          },
           { kind: "apply_condition", condition: "invisible" },
           {
             kind: "grant_speed",
@@ -196,6 +206,8 @@ describe("Surface activated-ability tracing", () => {
       "grant_resistance\nall damage",
       "grant_resistance\none of cold, fire",
       "effect_of_spell\nbless",
+      "effect_of_spell\nenlarge_reduce, reduce",
+      "effect_of_spell\nhaste, nothing as it ends",
       "apply_condition\ninvisible",
       "grant_speed\nclimb equal to Speed",
       "modify_roll_advantage\nadvantage on athletics checks to climb",
@@ -215,6 +227,39 @@ describe("Surface activated-ability tracing", () => {
       edges.filter(({ from }) => from === procedure?.id).map((e) => e.relation),
     ).toEqual(
       expect.arrayContaining([...effects.map(() => "applies"), "grants"]),
+    );
+  });
+
+  test("traces a duration that is rolled", () => {
+    const { nodes, edges } = traceState();
+
+    const procedure = traceConsumableEffectsMagicItem(
+      {
+        family: "consumable_effects",
+        ...potionUse,
+        duration: {
+          kind: "rolled_time",
+          amount: { dice: 1, dieSize: 4 },
+          unit: "hour",
+        },
+        effects: [{ kind: "apply_condition", condition: "invisible" }],
+      },
+      nodes,
+      edges,
+      idGen(),
+    );
+
+    const lasting = nodes.filter(({ category }) => category === "lifecycle");
+    expect(lasting).toMatchObject([
+      { atomKind: "persist" },
+      { atomKind: "expire", label: "expire\n1d4 hours" },
+    ]);
+    const [persist, expire] = lasting;
+    expect(edges).toEqual(
+      expect.arrayContaining([
+        { from: procedure, to: persist?.id, relation: "grants" },
+        { from: persist?.id, to: expire?.id, relation: "persists_until" },
+      ]),
     );
   });
 

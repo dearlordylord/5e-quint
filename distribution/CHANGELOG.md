@@ -389,6 +389,21 @@
   Poisoned. A creature that gives it to another is the source of that damage
   (ASSUMPTIONS A138). Magical contagions, and the most Hit Points from each Hit
   Point Die for 24 hours after a Potion of Vitality, are left to the table.
+- The Potions of Growth, Diminution and Speed are published and used the same
+  way. Growth gives the "enlarge" effect of Enlarge/Reduce for 10 minutes.
+  Diminution gives its "reduce" effect for 1d4 hours, and asks for that roll.
+  Each replaces a size change the creature is already under. Speed gives the
+  effects of Haste for 1 minute with no lethargy after them, and they don't add
+  up with a casting of Haste (ASSUMPTIONS A123).
+- Two castings of Haste on one creature give it one additional action a turn,
+  not two.
+- Breaking: the active effect `spellGrantedActionResource` has the new field
+  `spellCombiningKey`. In a battle's `heldConsumable`, an outcome of kind
+  `timedEffects` has `duration` (was `durationTicks`), which is `fixed` or
+  `rolled`.
+- Surface: a `consumable_effects` duration can be `rolled_time`, and
+  `effect_of_spell` can name the spell's `modeId`, or say that the spell's
+  `aftermath` is `none`.
 - Breaking: the `attackDamageDisposition` hole's `attackerId` is optional. It is
   absent when no creature deals the damage, as when a creature drinks a Potion
   of Poison by itself.

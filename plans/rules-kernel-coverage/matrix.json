@@ -1259,6 +1259,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/creature-size-change-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-size-change-application.ts",
         "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
         "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts",
@@ -5018,7 +5019,7 @@
         "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt",
         "packages/shared-algebras/proofs/rule-core/spell-haste-positive-effects-core-examples.qnt"
       ],
-      "reason": "The positive Haste slice admits the typed SRD Surface shape without authored spell identity dispatch, spends Magic Action plus a level-3-or-higher Spell Slot, owns caster Concentration, applies doubled Speed, +2 Armor Class, Dexterity Saving Throw Advantage, derives one target-turn spell-effect action resource restricted to Attack with one attack only, Dash, Disengage, Hide, or Utilize, and clears a current-turn Haste spell-effect action resource when the source Concentration effect ends. Spell-end lethargy cleanup is covered separately by BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE.",
+      "reason": "The positive Haste slice admits the typed SRD Surface shape without authored spell identity dispatch, spends Magic Action plus a level-3-or-higher Spell Slot, owns caster Concentration, applies doubled Speed, +2 Armor Class, Dexterity Saving Throw Advantage, derives one target-turn spell-effect action resource restricted to Attack with one attack only, Dash, Disengage, Hide, or Utilize, and clears a current-turn Haste spell-effect action resource when the source Concentration effect ends. Two castings of Haste on one creature, or a casting and a Potion of Speed, give one such action a turn. Spell-end lethargy cleanup is covered separately by BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
@@ -5037,6 +5038,7 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/spells.md#Haste",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
         "UBIQUITOUS_LANGUAGE.md#Speed",
         "UBIQUITOUS_LANGUAGE.md#Armor-Class-AC",
         "UBIQUITOUS_LANGUAGE.md#Multiattack"
@@ -7681,7 +7683,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/combining-spell-effects-core.qnt"
       ],
-      "reason": "The QNT owner models which castings of a creature's effects of one kind apply: a casting applies unless another casting of the same spell is more potent, or as potent and more recent, so castings of different spells all add and the other casting applies once one ends. Potency is a fraction, so a Speed ratio compares by the factor it changes Speed by. The D20 Test roll modifier terms slice uses it for roll modifiers (ASSUMPTIONS A79), and the Speed collector slice for a spell's Speed modifiers. The runtime module applies the same rule, with a potency per kind, to Armor Class bonuses in the Armor Class collector, to a spell's Speed modifiers in the Speed collector, for each kind of change (feet, ratio or Speed 0), and to hit point maximum increases (ASSUMPTIONS A81). Each of those effects carries the spell it comes from, projected once when the spell is admitted; Shield's and a spell attack's executions carry it for the Armor Class bonus and the Speed change they make. The contract tests pin two casters' Shield of Faith adding +2 while another spell's bonus still adds, the highest bonus applying whichever casting began first, two casters' Longstrider adding 10 feet while Ray of Frost still applies, two casters' Ray of Frost reducing Speed by 10 feet, two casters' Haste doubling Speed once, two casters' Aid adding the larger increase, and the other casting applying once the one that applies ends.",
+      "reason": "The QNT owner models which castings of a creature's effects of one kind apply: a casting applies unless another casting of the same spell is more potent, or as potent and more recent, so castings of different spells all add and the other casting applies once one ends. Potency is a fraction, so a Speed ratio compares by the factor it changes Speed by. The D20 Test roll modifier terms slice uses it for roll modifiers (ASSUMPTIONS A79), and the Speed collector slice for a spell's Speed modifiers. The runtime module applies the same rule, with a potency per kind, to Armor Class bonuses in the Armor Class collector, to a spell's Speed modifiers in the Speed collector, for each kind of change (feet, ratio or Speed 0), to hit point maximum increases (ASSUMPTIONS A81), and to the additional action of Haste. Each of those effects carries the spell it comes from, projected once when the spell is admitted; Shield's and a spell attack's executions carry it for the Armor Class bonus and the Speed change they make. The contract tests pin two casters' Shield of Faith adding +2 while another spell's bonus still adds, the highest bonus applying whichever casting began first, two casters' Longstrider adding 10 feet while Ray of Frost still applies, two casters' Ray of Frost reducing Speed by 10 feet, two casters' Haste doubling Speed once and giving one additional action, two casters' Aid adding the larger increase, and the other casting applying once the one that applies ends.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts"
@@ -8136,6 +8138,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
         }
       ],
       "profiles": ["magic-item.owned-consumable-effects"],
@@ -8144,11 +8150,13 @@
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
       ],
-      "reason": "An admitted owned potion spends the Bonus Action and its own vial, then puts its effects on the creature that swallowed it for the time its record gives. Nobody concentrates on them. The effect of a spell combines with a casting of that spell as another casting would, and Invisible ends when the creature makes an attack roll, deals damage or casts a spell. A Climb or Fly Speed follows the creature's Speed, and the table says whether a creature falls when its flight ends. Advantage on Athletics checks reaches only a check made to climb. The highest score a potion sets counts, and does nothing for a stronger creature. What two potions mixed together do is left to the table.",
+      "reason": "An admitted owned potion spends the Bonus Action and its own vial, then puts its effects on the creature that swallowed it for the time its record gives. Nobody concentrates on them. The effect of a spell combines with a casting of that spell as another casting would, and Invisible ends when the creature makes an attack roll, deals damage or casts a spell. A Climb or Fly Speed follows the creature's Speed, and the table says whether a creature falls when its flight ends. Advantage on Athletics checks reaches only a check made to climb. The highest score a potion sets counts, and does nothing for a stronger creature. A size change from a potion replaces the one before it, as a casting of Enlarge/Reduce does, and a rolled duration is asked for as the potion is swallowed. The effect of Haste comes without the lethargy after it, and with a casting of Haste it still doubles Speed once, adds 2 to Armor Class and gives one additional action a turn. What two potions mixed together do is left to the table.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
         "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+        "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
         "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
         "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
         "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
@@ -8157,17 +8165,22 @@
       "surfaceEvidence": [
         ".references/srd-5.2.1/magic-items.md#Potions",
         ".references/srd-5.2.1/magic-items.md#Potion of Climbing",
+        ".references/srd-5.2.1/magic-items.md#Potion of Diminution",
         ".references/srd-5.2.1/magic-items.md#Potion of Flying",
         ".references/srd-5.2.1/magic-items.md#Potion of Giant Strength",
+        ".references/srd-5.2.1/magic-items.md#Potion of Growth",
         ".references/srd-5.2.1/magic-items.md#Potion of Heroism",
         ".references/srd-5.2.1/magic-items.md#Potion of Invisibility",
         ".references/srd-5.2.1/magic-items.md#Potion of Invulnerability",
         ".references/srd-5.2.1/magic-items.md#Potion of Resistance",
+        ".references/srd-5.2.1/magic-items.md#Potion of Speed",
         ".references/srd-5.2.1/rules-glossary.md#Resistance",
         ".references/srd-5.2.1/rules-glossary.md#Temporary Hit Points",
-        ".references/srd-5.2.1/spells.md#Combining Spell Effects"
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/spells.md#Enlarge/Reduce",
+        ".references/srd-5.2.1/spells.md#Haste"
       ],
-      "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+      "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
     },
     {
       "id": "BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION",

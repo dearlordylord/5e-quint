@@ -1993,6 +1993,13 @@ drank the potion and was also blessed adds one d4, not two, and the other
 effect goes on when one ends. The potion's effect has no caster and no
 Concentration, and lasts as long as the potion says.
 
+A Potion of Speed counts as one more casting of Haste in the same way: with
+both, Speed doubles once, Armor Class rises by 2, and the creature gets one
+additional action a turn. If the spell ends first, its lethargy still comes. A
+Potion of Growth or Diminution counts as one more casting of Enlarge/Reduce, so
+it replaces a size change the creature is already under (A49), and ends the
+Concentration that kept that one going.
+
 The engine doesn't mix potions. A creature that drinks a second potion while
 the first still works gets both effects as written; the table rolls on the
 Potion Miscibility table and applies its result. The GM settles the damage type
@@ -2002,7 +2009,8 @@ drinks it.
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
 Effects": "the effects of the same spell cast multiple times don't combine."
 The rules don't say whether an item that gives a spell's effect without casting
-it counts. `magic-items.md`, "Potions": "When a character mixes two potions
+it counts. "Potion of Speed" leaves out the lethargy "that typically occurs when
+the effect ends" for its own effect only. `magic-items.md`, "Potions": "When a character mixes two potions
 together, roll on the Potion Miscibility table." "Potion of Resistance": "The
 GM chooses the type or determines it randomly".
 

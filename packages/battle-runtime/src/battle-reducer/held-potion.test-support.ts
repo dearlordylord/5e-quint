@@ -11,11 +11,20 @@ import {
 import { Result, Schema } from "effect";
 import {
   battleId,
+  battleResolutionHolesForTest,
+  battleStateWithAllocatedEffectForTest,
   characterSeed,
   combatantId,
   discoverBattleActs,
+  resolveBattleSubject,
   startBattleSessionRight,
 } from "../battle-runtime.test-support.ts";
+import type {
+  BattleFill,
+  BattleHole,
+  BattleState,
+} from "../battle-state-execution.ts";
+import type { BattleActiveEffectOccurrenceTemplate } from "../effect-execution-ref.ts";
 import {
   settleBattleRuntimeTransaction,
   type BattleRuntimeTransactionResult,
@@ -170,4 +179,84 @@ export function afterPotion(
   if (creature === undefined || !isCharacterBattleCreatureState(holder))
     throw new Error("Expected the potion's holder and recipient.");
   return { state, creature, holder, session: settled.session };
+}
+
+export type Holder = NonNullable<Parameters<typeof potionBattleFixture>[1]>;
+export type Method = "drink" | "administer";
+export type Answer = (hole: BattleHole) => BattleFill | undefined;
+
+export function potionBattle(
+  id: string,
+  holder: Holder = {},
+  recipient: Holder = {},
+  others: Parameters<typeof potionBattleFixture>[3] = [],
+) {
+  const fixture = potionBattleFixture(
+    heldPotion(id),
+    holder,
+    { currentHp: 20, ...recipient },
+    others,
+  );
+  return { ...fixture, state: fixture.session.state };
+}
+export type PotionBattle = ReturnType<typeof potionBattle>;
+
+/** Uses the potion, answering each hole in turn until nothing is asked. */
+export function use(
+  { state, subject, recipientId }: PotionBattle,
+  method: Method,
+  answer: Answer = () => undefined,
+) {
+  const fills: BattleFill[] = [];
+  const asked: BattleHole[] = [];
+  for (;;) {
+    const result = resolveBattleSubject({ state, subject, fills });
+    if (result.tag !== "needsHoles") return { result, fills, asked };
+    const [hole] = battleResolutionHolesForTest(result);
+    if (hole === undefined) throw new Error("Expected a hole.");
+    asked.push(hole);
+    const fill =
+      hole.kind === "consumableRecipient"
+        ? ({
+            kind: "consumableRecipient",
+            holeId: hole.holeId,
+            value: {
+              recipient:
+                method === "drink"
+                  ? { kind: "drink" as const }
+                  : {
+                      kind: "administer" as const,
+                      targetId: recipientId,
+                      distanceFeet: movementFeet(5),
+                    },
+              swallowed: true,
+            },
+          } as const)
+        : answer(hole);
+    if (fill === undefined) return { result, fills, asked };
+    fills.push(fill);
+  }
+}
+
+export function resolved(outcome: ReturnType<typeof use>): BattleState {
+  if (outcome.result.tag !== "resolved")
+    throw new Error(
+      `Expected the potion to resolve, got ${outcome.result.tag}.`,
+    );
+  return outcome.result.state;
+}
+
+export function withEffect(
+  battle: PotionBattle,
+  ownerId: PotionBattle["actorId"],
+  effect: BattleActiveEffectOccurrenceTemplate,
+): PotionBattle {
+  return {
+    ...battle,
+    state: battleStateWithAllocatedEffectForTest({
+      state: battle.state,
+      ownerId,
+      effect,
+    }),
+  };
 }

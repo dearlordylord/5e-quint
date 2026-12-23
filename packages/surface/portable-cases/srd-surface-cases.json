@@ -39709,6 +39709,127 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Poison\n\n_Potion, Uncommon_\n\nThis concoction looks, smells, and tastes like a _Potion of Healing_ or another beneficial potion. However, it is actually poison masked by illusion magic. _Identify_ reveals its true nature.\n\nIf you drink this potion, you take 4d6 Poison damage and must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 1 hour."
           },
           {
+            "id": "magic_item_potion_of_growth",
+            "name": "Potion of Growth",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 10
+                }
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "enlarge_reduce",
+                  "modeId": "enlarge"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Growth"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Growth\n\n_Potion, Uncommon_\n\nWhen you drink this potion, you gain the \"enlarge\" effect of the _Enlarge/Reduce_ spell for 10 minutes (no Concentration required).\n\nThe red in the potion's liquid continuously expands from a tiny bead to color the clear liquid around it and then contracts. Shaking the bottle fails to interrupt this process."
+          },
+          {
+            "id": "magic_item_potion_of_diminution",
+            "name": "Potion of Diminution",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "rolled_time",
+                "amount": {
+                  "dice": 1,
+                  "dieSize": 4
+                },
+                "unit": "hour"
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "enlarge_reduce",
+                  "modeId": "reduce"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Diminution"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Diminution\n\n_Potion, Rare_\n\nWhen you drink this potion, you gain the \"reduce\" effect of the _Enlarge/Reduce_ spell for 1d4 hours (no Concentration required).\n\nThe red in the potion's liquid continuously contracts to a tiny bead and then expands to color the clear liquid around it. Shaking the bottle fails to interrupt this process."
+          },
+          {
+            "id": "magic_item_potion_of_speed",
+            "name": "Potion of Speed",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "haste",
+                  "aftermath": "none"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Speed"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Speed\n\n_Potion, Very Rare_\n\nWhen you drink this potion, you gain the effect of the _Haste_ spell for 1 minute (no Concentration required) without suffering the wave of lethargy that typically occurs when the effect ends.\n\nThis potion's yellow fluid is streaked with black and swirls on its own."
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",
@@ -121850,6 +121971,127 @@
               "section": "magic-items.md#Potion of Heroism"
             },
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Heroism\n\n_Potion, Rare_\n\nWhen you drink this potion, you gain 10 Temporary Hit Points that last for 1 hour. For the same duration, you are under the effect of the _Bless_ spell (no Concentration required).\n\nThis potion's blue liquid bubbles and steams as if boiling."
+          },
+          {
+            "id": "magic_item_potion_of_growth",
+            "name": "Potion of Growth",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 10
+                }
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "enlarge_reduce",
+                  "modeId": "enlarge"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Growth"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Growth\n\n_Potion, Uncommon_\n\nWhen you drink this potion, you gain the \"enlarge\" effect of the _Enlarge/Reduce_ spell for 10 minutes (no Concentration required).\n\nThe red in the potion's liquid continuously expands from a tiny bead to color the clear liquid around it and then contracts. Shaking the bottle fails to interrupt this process."
+          },
+          {
+            "id": "magic_item_potion_of_diminution",
+            "name": "Potion of Diminution",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "rolled_time",
+                "amount": {
+                  "dice": 1,
+                  "dieSize": 4
+                },
+                "unit": "hour"
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "enlarge_reduce",
+                  "modeId": "reduce"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Diminution"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Diminution\n\n_Potion, Rare_\n\nWhen you drink this potion, you gain the \"reduce\" effect of the _Enlarge/Reduce_ spell for 1d4 hours (no Concentration required).\n\nThe red in the potion's liquid continuously contracts to a tiny bead and then expands to color the clear liquid around it. Shaking the bottle fails to interrupt this process."
+          },
+          {
+            "id": "magic_item_potion_of_speed",
+            "name": "Potion of Speed",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "haste",
+                  "aftermath": "none"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Speed"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Speed\n\n_Potion, Very Rare_\n\nWhen you drink this potion, you gain the effect of the _Haste_ spell for 1 minute (no Concentration required) without suffering the wave of lethargy that typically occurs when the effect ends.\n\nThis potion's yellow fluid is streaked with black and swirls on its own."
           }
         ],
         "statBlocks": [
@@ -123795,6 +124037,27 @@
               "path": "$.units[72].mechanics.effects[1].spellId",
               "targetKind": "unit",
               "targetId": "bless",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[73].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "enlarge_reduce",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[74].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "enlarge_reduce",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[75].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "haste",
               "relation": "spell-reference"
             }
           ]
