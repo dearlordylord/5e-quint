@@ -88,6 +88,12 @@ const StatBlockCombatantArgsSchema = Schema.Struct({
         "Required when the Stat Block summary lists alternative Sizes; choose one of those authored options.",
     }),
   ),
+  inLair: Schema.optionalKey(Schema.Boolean).pipe(
+    Schema.annotate({
+      description:
+        "Whether the table says the creature is in its lair. Required when the Stat Block summary has usesDependOnLair true.",
+    }),
+  ),
   combatantId: NonEmptyTrimmedStringSchema.pipe(
     Schema.annotate({
       description:
@@ -200,6 +206,7 @@ export type StatBlockCombatantToolInput = {
   readonly admissionSource: { readonly kind: "encounterParticipant" };
   readonly statBlockId: StatBlockIdType;
   readonly size?: typeof SizeSchema.Type;
+  readonly inLair?: boolean;
   readonly currentHp?: HpType;
   readonly tempHp?: HpType;
   readonly ammunitionStocks: readonly BattleAmmunitionStock[];
@@ -278,6 +285,7 @@ export function decodeBattleCombatant(
     kind: "statBlock",
     statBlockId: combatant.statBlockId,
     ...(combatant.size === undefined ? {} : { size: combatant.size }),
+    ...(combatant.inLair === undefined ? {} : { inLair: combatant.inLair }),
     combatantId: combatantId(combatant.combatantId),
     initiative: initiativeScore(combatant.initiative),
     ammunitionStocks: combatant.ammunitionStocks.map(

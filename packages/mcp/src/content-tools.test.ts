@@ -135,6 +135,17 @@ describe("MCP Stat Block summaries", () => {
     });
   });
 
+  test("says whose uses depend on the lair", () => {
+    const root = createMcpPlaySessionRoot();
+    const usesDependOnLair = (id: string) =>
+      statBlockSummary(
+        assertStatBlockForTest(root.statBlockCatalog, statBlockId(id)),
+      ).usesDependOnLair;
+    expect(usesDependOnLair("stat_block_lich")).toBe(true);
+    expect(usesDependOnLair("stat_block_balor")).toBe(false);
+    expect(usesDependOnLair("stat_block_bandit")).toBe(false);
+  });
+
   test("lists, discovers, and starts each Bandit Size alternative", () => {
     for (const size of ["medium", "small"] as const) {
       const root = createMcpPlaySessionRoot();
