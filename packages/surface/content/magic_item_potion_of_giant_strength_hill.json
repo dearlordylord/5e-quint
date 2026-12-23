@@ -1,0 +1,40 @@
+{
+  "destruction": {
+    "kind": "permanent_on_empty"
+  },
+  "id": "magic_item_potion_of_giant_strength_hill",
+  "kind": "magic_item",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "duration": {
+      "kind": "timed",
+      "value": {
+        "amount": 1,
+        "unit": "hour"
+      }
+    },
+    "effects": [
+      {
+        "ability": "str",
+        "kind": "set_ability_score",
+        "mode": "floor",
+        "value": 21
+      }
+    ],
+    "family": "consumable_effects",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
+    }
+  },
+  "name": "Potion of Giant Strength (hill)",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "magic-items.md#Potion of Giant Strength"
+  },
+  "rarity": "uncommon",
+  "requiresAttunement": false
+}

@@ -11,6 +11,7 @@
 //   the attacker is within 5 feet of you."
 // .references/srd-5.2.1/playing-the-game.md#Advantage/Disadvantage: any
 // Advantage plus any Disadvantage cancels to a normal roll.
+import { optionalProperty } from "./optional-property.ts";
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -530,7 +531,7 @@ describe("attack-roll mode collector: one rule on every route", () => {
     const contributions = (
       state: BattleState,
       targetSpatialFacts: AttackRollModeContext["targetSpatialFacts"],
-      attackerSeesWithBlindsight?: true,
+      attackerSight?: AttackRollModeContext["attackerSight"],
     ) =>
       attackRollModeContributions(state, {
         attackerId: fighterId,
@@ -541,9 +542,7 @@ describe("attack-roll mode collector: one rule on every route", () => {
         means: { kind: "attack", attack, opportunityAttack: false },
         ranged: { longRange: false, closeCombat: false },
         targetSpatialFacts,
-        ...(attackerSeesWithBlindsight === true
-          ? { attackerSeesWithBlindsight }
-          : {}),
+        ...optionalProperty("attackerSight", attackerSight),
       });
 
     const blindedAttacker = withCondition(base, "blinded", fighterId);
@@ -558,7 +557,11 @@ describe("attack-roll mode collector: one rule on every route", () => {
       { source: "attackerCannotSeeTarget", mode: "disadvantage" },
     ]);
     expect(attackRollModeFromContributions(outgoing)).toBe("disadvantage");
-    expect(contributions(blindedAttacker, [unseenTarget], true)).toEqual([
+    const blindsight = {
+      senses: [{ kind: "blindsight", rangeFeet: 10 }],
+      place: { distanceFeet: movementFeet(5), cover: "none" },
+    } as const;
+    expect(contributions(blindedAttacker, [unseenTarget], blindsight)).toEqual([
       { source: "attackerCondition", mode: "disadvantage" },
     ]);
 

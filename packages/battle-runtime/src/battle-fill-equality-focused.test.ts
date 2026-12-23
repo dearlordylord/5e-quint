@@ -79,6 +79,33 @@ describe("battle fill equality focused boundary", () => {
     ).toBe(false);
   });
 
+  test("tells threats apart by cover and by the mover's sight facts", () => {
+    const lit = { hasSightLine: true, illumination: "brightLight" } as const;
+    const plain = {
+      reactorId,
+      distanceFeet: movementFeet(5),
+      ...selection,
+    } satisfies BattleOpportunityAttackThreat;
+    const variants: readonly BattleOpportunityAttackThreat[] = [
+      plain,
+      { ...plain, cover: "half" },
+      { ...plain, moverSightFacts: lit },
+      { ...plain, moverSightFacts: { ...lit, hasSightLine: false } },
+      { ...plain, moverSightFacts: { ...lit, illumination: "darkness" } },
+      { ...plain, moverSightFacts: { ...lit, obscuredBy: "magicalDarkness" } },
+    ];
+    for (const [index, first] of variants.entries()) {
+      for (const [otherIndex, second] of variants.entries()) {
+        expect(
+          battleContinuationFillEquals(
+            movementFill("movement", [first]),
+            movementFill("movement", [structuredClone(second)]),
+          ),
+        ).toBe(index === otherIndex);
+      }
+    }
+  });
+
   test("preserves ordered hole prefixes for retries and rejection checks", () => {
     const first = targetChoiceFill("first", targetId);
     const second = targetChoiceFill("second", targetId);

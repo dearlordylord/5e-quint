@@ -23,6 +23,7 @@ import {
   spellEffectInvocationRef,
 } from "./battle-subjects.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
+import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reducer-route.ts";
 import { supportedSpellInvocationRef } from "./battle-reducer/spells-invocation-ref.ts";
 import { spellEffectProcedureSource } from "./identity.ts";
@@ -124,7 +125,13 @@ export function battleActDruidWildShapePresentation(
 export function discoverBattleActs(
   session: BattleRuntimeSession,
 ): readonly AvailableBattleAct[] {
-  return presentBattleActs(session, discoverBattleActCandidates(session.state));
+  return presentBattleActs(
+    session,
+    discoverBattleActCandidates(
+      session.state,
+      battleObserverSensesForContext(session.context),
+    ),
+  );
 }
 
 export type BattleStatBlockActDiscovery = {
@@ -558,6 +565,8 @@ type RuntimeSpellCommandPresentation =
   | { readonly kind: "leaveArea" }
   | { readonly kind: "removeArea" }
   | { readonly kind: "changeDirection" }
+  | { readonly kind: "chooseDirection" }
+  | { readonly kind: "directedMove" }
   | { readonly kind: "moveArea" }
   | { readonly kind: "ram" }
   | { readonly kind: "endEffect" }
@@ -597,6 +606,8 @@ const RUNTIME_SPELL_COMMAND_PRESENTATIONS = new Map<
     { kind: "suffixOperation", operation: "Approach" },
   ],
   ["executeCompelledFlee", { kind: "suffixOperation", operation: "Flee" }],
+  ["designateDirectedMove", { kind: "chooseDirection" }],
+  ["executeDirectedMove", { kind: "directedMove" }],
   [
     "controlledVerticalSuspensionAltitudeControl",
     { kind: "suffixOperation", operation: "Altitude Control" },
@@ -624,6 +635,11 @@ function runtimeSpellCommandPresentationText(
       leaveArea: () => `Leave ${spellName} Area`,
       removeArea: () => `Remove ${spellName} Area`,
       changeDirection: () => `Change ${spellName} Direction`,
+      chooseDirection: () => `Direct ${spellName}`,
+      directedMove: () =>
+        "route" in subject && subject.route === "nowhereToGo"
+          ? `${spellName}: Nowhere to Go`
+          : `${spellName}: Directed Move`,
       moveArea: () => `Move ${spellName}`,
       ram: () => `Ram with ${spellName}`,
       endEffect: () => `End ${spellName}`,
@@ -823,7 +839,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   pickUpHeldWeapon: "Pick Up Weapon",
   pickUpWeaponToCarry: "Pick Up Weapon to Carry",
   changeWeaponAfterAttack: "Equip or Unequip Weapon",
-  consumeHeldHealingPotion: "Use Held Potion of Healing",
+  consumeHeldPotion: "Use Held Potion",
   activateHeldItemCharge: "Activate Held Magic Item",
   changeWeaponGrip: "Change Grip",
   exchangeSpellSlotForFeatureUse: "Expend a Spell Slot to Regain a Use",
@@ -863,6 +879,8 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   executeCompelledDrop: "Drop",
   executeCompelledApproach: "Approach",
   executeCompelledFlee: "Flee",
+  designateDirectedMove: "Choose Movement Direction",
+  executeDirectedMove: "Directed Move",
   controlledVerticalSuspensionAltitudeControl: "Altitude Control",
   resolveFallDamageLanding: "Resolve the fall landing",
   resolveGrantedFlightEnd: "Resolve the end of a granted Fly Speed",

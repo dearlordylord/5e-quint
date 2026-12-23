@@ -1,3 +1,7 @@
+import {
+  attunementEndFacts,
+  creatureWithoutAttunement,
+} from "../attunement-end.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
 // Public battle lifecycle API and Initial Initiative setup workflow.
 // KERNEL-COVERAGE: runtime-owner CHARACTER.LIFECYCLE.LAYER_PROJECTION BATTLE.COMPOSITION.REDUCER_SPINE_CONTRACT BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR
@@ -64,6 +68,7 @@ import {
   positiveHpUnconsciousInitIssue,
 } from "./creature-state.ts";
 import { characterBoundWeaponAttacks } from "./creature-state-queries.ts";
+import { wornItemAbilityCheckTerms } from "./worn-items.ts";
 import { initiativeRollMode } from "./ability-check-roll-mode-collector.ts";
 import { admittedSpellActs } from "./spells-profiles.ts";
 import { spellProcedureMapNonEmpty } from "./spell-procedure-profiles/spell-mechanics-admission.ts";
@@ -787,6 +792,20 @@ export function requiredInitiativeRollModeForCombatant(
   combatantId: CombatantId,
 ): AttackRollMode | undefined {
   return initiativeRollMode(state, combatantId);
+}
+
+/** The item bonus to include when calculating the supplied Initiative score. */
+export function initiativeItemBonusForCombatant(
+  state: BattleState,
+  combatantId: CombatantId,
+): number | undefined {
+  const combatant = state.combatants.get(combatantId);
+  return combatant === undefined
+    ? undefined
+    : wornItemAbilityCheckTerms(state, combatant).reduce(
+        (bonus, term) => bonus + term.delta.amount,
+        0,
+      );
 }
 
 type ValidBattleCreatureAdmission = Extract<
@@ -1567,7 +1586,7 @@ function admitCharacterSpellExecution(input: {
   const admitted = admittedSpellActs(
     input.combatant,
     input.state,
-    input.runtimeContext.spellcastingPresentationSource,
+    initialAttunementSpellcastingSource(input.combatant, input.runtimeContext),
   );
   if (admitted.tag === "rejected") return admitted;
   const spellBindings = admitCharacterSpellInvocationBindings(
@@ -1592,7 +1611,11 @@ function admitCharacterSpellExecution(input: {
     > => mechanics.procedure === "spawnedCompanionLifecycle",
   );
   const spellcasting = input.combatant.origin.spellcasting;
-  return {
+  const {
+    attunementEndSpellcastingPresentationSource: _consumed,
+    ...runtimeContext
+  } = input.runtimeContext;
+  return withAttunementEndSpellBindings(input, {
     tag: "admitted",
     creature: {
       ...input.combatant,
@@ -1612,12 +1635,78 @@ function admitCharacterSpellExecution(input: {
       },
     },
     runtimeContext: {
-      ...input.runtimeContext,
+      ...runtimeContext,
       spellPresentationSources: spellBindings.spellPresentationSources,
       unitProcedureOwnership: [
         ...input.runtimeContext.unitProcedureOwnership,
         ...unitProcedureOwnership,
       ],
+    },
+  });
+}
+
+function initialAttunementSpellcastingSource(
+  combatant: CharacterBattleCreatureState,
+  context: CharacterBattleRuntimeContext,
+) {
+  return combatant.origin.attunement?.kind === "ended"
+    ? (context.attunementEndSpellcastingPresentationSource ??
+        context.spellcastingPresentationSource)
+    : context.spellcastingPresentationSource;
+}
+
+function withAttunementEndSpellBindings(
+  input: Parameters<typeof admitCharacterSpellExecution>[0],
+  admission: Extract<
+    ReturnType<typeof admitCharacterSpellExecution>,
+    { readonly tag: "admitted" }
+  >,
+): ReturnType<typeof admitCharacterSpellExecution> {
+  const source =
+    input.runtimeContext.attunementEndSpellcastingPresentationSource;
+  const attunement = input.combatant.origin.attunement;
+  if (source === undefined || attunement?.kind !== "available")
+    return admission;
+  const without = creatureWithoutAttunement(input.combatant);
+  const alternate = admitCharacterSpellExecution({
+    combatant: without,
+    state: {
+      ...input.state,
+      combatants: new Map(input.state.combatants).set(
+        without.combatantId,
+        without,
+      ),
+    },
+    runtimeContext: {
+      ...admission.runtimeContext,
+      spellcastingPresentationSource: source,
+    },
+  });
+  if (alternate.tag === "rejected") return alternate;
+  const end = attunementEndFacts(
+    admission.creature,
+    alternate.creature,
+    attunement.end.capacityLosses,
+  );
+  if (end === null)
+    return {
+      tag: "rejected",
+      issues: [
+        {
+          tag: "battleUnitSupportProfileIssue",
+          message:
+            "Attunement ending must preserve admitted spell binding ownership.",
+        },
+      ],
+    };
+  return {
+    ...admission,
+    creature: {
+      ...admission.creature,
+      origin: {
+        ...admission.creature.origin,
+        attunement: { kind: "available", end },
+      },
     },
   };
 }

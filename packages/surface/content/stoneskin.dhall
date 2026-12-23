@@ -4,8 +4,8 @@
 --   "Until the spell ends, one willing creature you touch has
 --    Resistance to Bludgeoning, Piercing, and Slashing damage."
 --
--- ZERO-WIDENING VALIDATION REFERENCE. Uses grant_resistance bundled
--- in a composite for multiple damage types. Also exercises
+-- Uses grant_resistance bundled in a composite for multiple damage
+-- types. Also exercises
 -- Components.materialCostGp = 100 on a CONSUMED material (diamond
 -- dust) — third instance of the material-cost metadata shape
 -- alongside Protection from Evil and Good (consumed Holy Water) and
@@ -17,7 +17,7 @@ let stoneskin =
       , name = "Stoneskin"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-S-Z#Stoneskin"
+          , section = "spells.md#Stoneskin"
           }
 
       , mechanics =
@@ -57,7 +57,11 @@ let stoneskin =
                         , label = "target"
                         , value =
                             { kind = "target"
-                            , selection = { mode = "one" }
+                            , selection =
+                                { mode = "one"
+                                , targetKinds = [ "creature" ]
+                                , disposition = "willing"
+                                }
                             }
                         }
                     , effects =

@@ -130,19 +130,10 @@ export const BATTLE_MAGIC_SUPPRESSION_ONGOING_SPELL_EFFECT_SOURCE_KINDS = [
 ] as const;
 export type BattleMagicSuppressionOngoingSpellEffectSourceKind =
   (typeof BATTLE_MAGIC_SUPPRESSION_ONGOING_SPELL_EFFECT_SOURCE_KINDS)[number];
-export const PERCEPTION_GATED_ATTACK_ROLL_DEFENSE_BYPASS_SENSES = [
-  "blindsight",
-  "truesight",
-] as const satisfies ReadonlyArray<CreatureSense["kind"]>;
-export type PerceptionGatedAttackRollDefenseBypassSense =
-  (typeof PERCEPTION_GATED_ATTACK_ROLL_DEFENSE_BYPASS_SENSES)[number];
-export const DUPLICATE_HIT_INTERCEPTION_UNAFFECTED_SENSES =
-  PERCEPTION_GATED_ATTACK_ROLL_DEFENSE_BYPASS_SENSES;
-export type DuplicateHitInterceptionUnaffectedSense =
-  (typeof DUPLICATE_HIT_INTERCEPTION_UNAFFECTED_SENSES)[number];
 export const DUPLICATE_HIT_INTERCEPTION_UNAFFECTED_BY = [
   "blinded",
-  ...DUPLICATE_HIT_INTERCEPTION_UNAFFECTED_SENSES,
+  "blindsight",
+  "truesight",
 ] as const satisfies ReadonlyArray<Condition | CreatureSense["kind"]>;
 export const DUPLICATE_HIT_INTERCEPTION_DUPLICATE_COUNTS = [1, 2, 3] as const;
 export type DuplicateHitInterceptionDuplicateCount =
@@ -490,6 +481,12 @@ export const MINOR_WONDER_BOOMING_VOICE_INFLUENCE_ABILITY_CHECK_HOLE_ID =
   holeId("battle:spell:booming-voice:influence-ability-check");
 export const MINOR_WONDER_BOOMING_VOICE_INFLUENCE_ABILITY_CHECK_HOLE_INSTANCE =
   holeInstanceKey("battle:spell:booming-voice:influence-ability-check");
+export const CLIMBING_ABILITY_CHECK_HOLE_ID = holeId(
+  "battle:climbing:ability-check",
+);
+export const CLIMBING_ABILITY_CHECK_HOLE_INSTANCE = holeInstanceKey(
+  "battle:climbing:ability-check",
+);
 export const LINKED_DEFENSE_DAMAGE_SHARE_ARMOR_CLASS_BONUS = 1;
 export const LINKED_DEFENSE_DAMAGE_SHARE_SAVING_THROW_BONUS = 1;
 export const LINKED_DEFENSE_DAMAGE_SHARE_CAST_RANGE_FEET = movementFeet(5);

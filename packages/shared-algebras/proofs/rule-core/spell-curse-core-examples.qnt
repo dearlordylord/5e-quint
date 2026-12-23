@@ -40,6 +40,23 @@ module spellCurseCoreExamples {
     }
   }
 
+  run test_damage_curse_adds_to_damage_from_the_caster_only = {
+    val castings = [bestowed(ExtraDamageFromCasterCurse)]
+    all {
+      assert(damageWithCurse(castings, caster, 4, 5) == 9),
+      assert(damageWithCurse(castings, bystander, 4, 5) == 4),
+      assert(damageWithCurse(castings, caster, 0, 5) == 0),
+      assert(not(cursedAttacksAgainst(castings, caster))),
+      assert(not(turnStartSaveAsked(castings, true))),
+      assert(damageWithCurse([bestowed(AttacksAgainstCasterCurse)], caster, 4, 5) == 4),
+    }
+  }
+
+  run test_two_castings_of_the_damage_curse_add_damage_once = {
+    val castings = [bestowed(ExtraDamageFromCasterCurse), bestowed(ExtraDamageFromCasterCurse)]
+    assert(damageWithCurse(castings, caster, 4, 5) == 9)
+  }
+
   run test_the_most_recent_casting_of_one_spell_applies = {
     val older = bestowed(AbilityCurse(WisdomSave))
     val newer = bestowed(AttacksAgainstCasterCurse)

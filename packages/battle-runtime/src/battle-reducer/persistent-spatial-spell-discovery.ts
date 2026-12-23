@@ -2,6 +2,7 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { CombatantId } from "../identity.ts";
 import type {
@@ -106,6 +107,7 @@ function singleTargetSavingThrowProjections<Save extends HazardSavingThrow>(
       state,
       {
         ability: save.ability,
+        against: SPELL_MAGICAL_EFFECT_SOURCE,
         procedureSources: {
           rollModes:
             heightenedRollMode === undefined ? [] : [heightenedRollMode],

@@ -4,6 +4,7 @@
 //   can see in the Emanation makes the save.
 // - .references/srd-5.2.1/rules-glossary.md: Blindsight, Truesight,
 //   Darkvision, Tremorsense, Blinded, Invisible, Heavily Obscured.
+// - .references/srd-5.2.1/classes.md: Devil's Sight.
 // Each Quint step picks the caster's senses and conditions, the target's
 // Invisibility, See Invisibility, Faerie Fire and the table's spatial facts;
 // the driver casts Conjure Woodland Beings with them and triggers the target's
@@ -52,6 +53,7 @@ const driverSchema = {
     blindsightRange: mbtPickSchemas.int,
     truesightRange: mbtPickSchemas.int,
     darkvisionRange: mbtPickSchemas.int,
+    normalSightInTheDarkRange: mbtPickSchemas.int,
     tremorsenseRange: mbtPickSchemas.int,
     hasSpatialFacts: mbtPickSchemas.bool,
     distanceFeet: mbtPickSchemas.int,
@@ -72,6 +74,7 @@ type TriggerPicks = {
   readonly blindsightRange: number;
   readonly truesightRange: number;
   readonly darkvisionRange: number;
+  readonly normalSightInTheDarkRange: number;
   readonly tremorsenseRange: number;
   readonly hasSpatialFacts: boolean;
   readonly distanceFeet: number;
@@ -93,6 +96,9 @@ function scenarioFor(picks: TriggerPicks): CasterSightScenario {
   ).filter(([, range]) => range > 0);
   return {
     senses,
+    ...(picks.normalSightInTheDarkRange > 0
+      ? { normalSightInTheDarkFeet: picks.normalSightInTheDarkRange }
+      : {}),
     casterBlinded: picks.casterBlinded,
     targetInvisible: picks.targetInvisible,
     casterSeesInvisible: picks.casterSeesInvisible,
@@ -179,6 +185,7 @@ describe("Conjure Woodland Beings caster sight MBT parity", () => {
       blindsightRange: 30,
       truesightRange: 0,
       darkvisionRange: 0,
+      normalSightInTheDarkRange: 0,
       tremorsenseRange: 0,
       hasSpatialFacts: true,
       distanceFeet: 10,
@@ -201,6 +208,17 @@ describe("Conjure Woodland Beings caster sight MBT parity", () => {
         sharedSurfaceContact: true,
       }),
     ).toBe("TremorsenseOnly");
+    expect(
+      triggerOutcome({
+        ...picks,
+        casterBlinded: false,
+        targetInvisible: false,
+        blindsightRange: 0,
+        normalSightInTheDarkRange: 60,
+        hasSightLine: true,
+        obscuredBy: "magicalDarkness",
+      }),
+    ).toBe("SaveOffered");
   });
 
   it(

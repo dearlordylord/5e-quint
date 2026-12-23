@@ -5,6 +5,9 @@
   "id": "magic_item_headband_of_intellect",
   "kind": "magic_item",
   "mechanics": {
+    "condition": {
+      "kind": "wearing_item"
+    },
     "family": "passive",
     "grants": [
       {

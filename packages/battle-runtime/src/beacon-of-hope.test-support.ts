@@ -3,6 +3,7 @@ import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { deathSavingThrowHole } from "./battle-reducer/damage-apply.ts";
 import {
+  AGAINST_NONMAGICAL_EFFECT,
   savingThrowContributions,
   savingThrowRollModeFromContributions,
 } from "./battle-reducer/saving-throw-modifier-collector.ts";
@@ -63,7 +64,10 @@ export function saveRollMode(
   ability: "wis" | "con" | "cha",
 ) {
   return savingThrowRollModeFromContributions(
-    savingThrowContributions(state, requireCombatant(state, id), { ability }),
+    savingThrowContributions(state, requireCombatant(state, id), {
+      ability,
+      against: AGAINST_NONMAGICAL_EFFECT,
+    }),
   );
 }
 

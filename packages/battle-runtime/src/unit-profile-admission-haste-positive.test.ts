@@ -53,7 +53,10 @@ import { describe, expect, test } from "vitest";
 import { isSpellLethargySpeedModifier } from "./battle-reducer/spell-end-target-state.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import { openClassFeatureExtraAttackResource } from "./battle-reducer/attack-resolution.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { requireCharacterSpellProcedureRefForTest } from "./battle-runtime.test-support.ts";
 import {
   extraAttackSupportProfile,
@@ -670,14 +673,14 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(
       savingThrowTargetModifiers(
         resolved.state,
-        { ability: "dex" },
+        { ability: "dex", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId: spellTargetId, rollMode: "advantage" }]);
     expect(
       savingThrowTargetModifiers(
         resolved.state,
-        { ability: "con" },
+        { ability: "con", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([]);
