@@ -1,5 +1,11 @@
 import type { CharacterDevelopmentIssue } from "./character-development-types.ts";
 import {
+  applyNewClassChoices,
+  gainedProficiencySubjects,
+  gainedSelectionForHole,
+  newClassChoiceHoles,
+} from "./new-class-level-gain.ts";
+import {
   characterBuildFeaturesWithWeaponMasterySelections,
   selectedWeaponMasteryUnitIds,
 } from "./mutable-class-choices.ts";
@@ -44,10 +50,7 @@ import {
   type CharacterClassLevel,
   type ClassName,
 } from "@dnd/shared/game-facts";
-import {
-  decodeProficiencyGrantSubjectOptionId,
-  decodeAbilityScoreIncreaseOptionId,
-} from "./choice-option-codecs.ts";
+import { decodeAbilityScoreIncreaseOptionId } from "./choice-option-codecs.ts";
 import { projectClassDefinitionFacts } from "./character-definition-projection.ts";
 import {
   projectCharacterCreationFeature,
@@ -72,7 +75,6 @@ import type {
 
 import {
   classFeatureGrantChoiceHoles,
-  grantExpertiseSkillSourceForSelection,
   subclassChoiceHolesAtLevel,
   selectedFeatAbilityScoreIncreaseOptions,
   choiceOptionIdsFitHole,
@@ -110,7 +112,6 @@ import {
   type CharacterBuildEldritchInvocationRepeatableChoice,
   type CharacterBuildFeature,
   type CharacterChoiceSelection,
-  type CharacterBuildProficiencyChoiceSubject,
   type UnitChoiceKey,
   type CharacterBuildPactMagicSlotPool,
   type CharacterBuildSpellcasting,
@@ -381,6 +382,11 @@ export type CharacterBuildAdvancementIssue =
       readonly code: "multiclassPrerequisitesNotMet";
       readonly message: string;
     } & MulticlassPrerequisiteShortfall)
+  | {
+      readonly code: "firstClassLevelTakesGainedChoices" | "classAlreadyHeld";
+      readonly classUnitId: UnitRecord["id"];
+      readonly message: string;
+    }
   | {
       readonly code: "invalidWizardSpellcastingGains";
       readonly message: string;
@@ -1336,22 +1342,38 @@ function classLevelGainAdmissionIssue(
       message: rolledHitDieResultAboveHitDieMessage(rolledAboveHitDie.value),
     };
   }
-  const prerequisiteShortfall = multiclassPrerequisiteShortfall({
-    abilityScores: input.build.abilityScores,
-    currentClassUnitIds: progressionClassUnitIds(input.build.progression),
-    gainedClassUnitId: input.levelGain.classUnitId,
-    unitLibrary: input.unitLibrary,
-  });
-  if (Option.isSome(prerequisiteShortfall)) {
+  if (isNewClass(input) && input.levelGain.tag !== "classLevelGain") {
     return {
-      code: "multiclassPrerequisitesNotMet",
-      ...prerequisiteShortfall.value,
-      message: multiclassPrerequisiteShortfallMessage(
-        prerequisiteShortfall.value,
-      ),
+      code: "firstClassLevelTakesGainedChoices",
+      classUnitId: input.levelGain.classUnitId,
+      message: `The first level in ${input.levelGain.classUnitId} is a classLevelGain whose gainedChoices make every choice, not a ${input.levelGain.tag}.`,
     };
   }
-  return undefined;
+  return multiclassPrerequisiteIssue({
+    build: input.build,
+    unitLibrary: input.unitLibrary,
+    classUnitId: input.levelGain.classUnitId,
+  });
+}
+
+function multiclassPrerequisiteIssue(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+  readonly classUnitId: ClassUnitId;
+}): CharacterBuildAdvancementIssue | undefined {
+  const shortfall = multiclassPrerequisiteShortfall({
+    abilityScores: input.build.abilityScores,
+    currentClassUnitIds: progressionClassUnitIds(input.build.progression),
+    gainedClassUnitId: input.classUnitId,
+    unitLibrary: input.unitLibrary,
+  });
+  return Option.isSome(shortfall)
+    ? {
+        code: "multiclassPrerequisitesNotMet",
+        ...shortfall.value,
+        message: multiclassPrerequisiteShortfallMessage(shortfall.value),
+      }
+    : undefined;
 }
 
 export function applyCharacterBuildClassLevel(
@@ -1385,10 +1407,77 @@ export function applyCharacterBuildClassLevel(
   }
   /* v8 ignore stop -- @preserve */
 
-  const spellcasting = updateSpellcastingForClassLevelGain({
-    ...input,
-    gainedProgression: progression.success,
+  const classGains = isNewClass(input)
+    ? applyNewClassChoices({
+        ...input,
+        gainedProgression: progression.success,
+        classUnit: classUnit.success,
+      })
+    : applyHeldClassLevelGain({
+        ...input,
+        gainedProgression: progression.success,
+        classUnit: classUnit.success,
+      });
+  if (Result.isFailure(classGains)) return Result.fail(classGains.failure);
+  const featGains = applyClassLevelFeatChoiceGains({
+    build: classGains.success,
+    unitLibrary: input.unitLibrary,
+    classUnit: classUnit.success,
+    levelGain: input.levelGain,
   });
+  if (Result.isFailure(featGains)) return Result.fail(featGains.failure);
+  return applyPreparedSpellAccessLevelGain({
+    build: { ...featGains.success, progression: progression.success },
+    previousBuild: input.build,
+    unitLibrary: input.unitLibrary,
+    classUnit: classUnit.success,
+    levelGain: input.levelGain,
+  });
+}
+
+/**
+ * The choices to answer when a character gains its first level in a class it
+ * doesn't have: the class's multiclass proficiencies, its level 1 features and
+ * its spells. Answer them in the `gainedChoices` of a `classLevelGain`: a
+ * `class_feature_feat_choice` hole with a `feat` choice and every other with a
+ * `unitChoice`. Some choices depend on others, so pass those already made: a
+ * Magician's extra cantrip appears once Primal Order is chosen, and a Rogue's
+ * Expertise counts the skill the class gives.
+ */
+export function newClassLevelGainChoiceHoles(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+  readonly classUnitId: ClassUnitId;
+  readonly gainedChoices?: readonly CharacterBuildChoiceGain[];
+}): Result.Result<
+  readonly ChoiceCreationHole[],
+  CharacterBuildAdvancementIssue
+> {
+  const classUnit = classUnitRecord(input);
+  if (Result.isFailure(classUnit)) return Result.fail(classUnit.failure);
+  if (classLevelForUnit(input.build.progression, input.classUnitId) > 0)
+    return Result.fail({
+      code: "classAlreadyHeld",
+      classUnitId: input.classUnitId,
+      message: `The character already has a level in ${input.classUnitId}.`,
+    });
+  const prerequisites = multiclassPrerequisiteIssue(input);
+  return prerequisites === undefined
+    ? newClassChoiceHoles({ ...input, classUnit: classUnit.success })
+    : Result.fail(prerequisites);
+}
+
+function isNewClass(input: CharacterBuildLevelGainInput): boolean {
+  return (
+    classLevelForUnit(input.build.progression, input.levelGain.classUnitId) ===
+    0
+  );
+}
+
+function applyHeldClassLevelGain(
+  input: SpellcastingLevelGainInput & { readonly classUnit: ClassRecord },
+): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
+  const spellcasting = updateSpellcastingForClassLevelGain(input);
   if (Result.isFailure(spellcasting)) return Result.fail(spellcasting.failure);
   const buildForFeatureUpdate = characterBuildWithSpellcasting(
     input.build,
@@ -1474,25 +1563,10 @@ export function applyCharacterBuildClassLevel(
   );
   if (Result.isFailure(features)) return Result.fail(features.failure);
 
-  const choiceGains = applyNewClassLevelChoices({
+  return applyNewClassLevelChoices({
     build: { ...buildForFeatureUpdate, features: features.success },
     unitLibrary: input.unitLibrary,
-    classUnit: classUnit.success,
-    levelGain: input.levelGain,
-  });
-  if (Result.isFailure(choiceGains)) return Result.fail(choiceGains.failure);
-  const featGains = applyClassLevelFeatChoiceGains({
-    build: choiceGains.success,
-    unitLibrary: input.unitLibrary,
-    classUnit: classUnit.success,
-    levelGain: input.levelGain,
-  });
-  if (Result.isFailure(featGains)) return Result.fail(featGains.failure);
-  return applyPreparedSpellAccessLevelGain({
-    build: { ...featGains.success, progression: progression.success },
-    previousBuild: input.build,
-    unitLibrary: input.unitLibrary,
-    classUnit: classUnit.success,
+    classUnit: input.classUnit,
     levelGain: input.levelGain,
   });
 }
@@ -4929,44 +5003,17 @@ function applyNewClassLevelChoices(input: {
   ): Result.Result<void, CharacterBuildAdvancementIssue> => {
     if (hole.source.tag !== "unitChoice")
       return invalid("A gained choice must have a source-scoped unit owner.");
-    const source = hole.source;
-    const matching = gains.filter(
-      (gain) =>
-        gain.featureUnitId === source.unitId &&
-        gain.choiceKey === source.choiceKey,
-    );
-    const gain = matching[0];
-    if (
-      gain === undefined ||
-      matching.length !== 1 ||
-      !choiceOptionIdsFitHole(hole, gain.optionIds)
-    )
+    const selection = gainedSelectionForHole(hole, gains);
+    if (selection === undefined)
       return invalid(
         "Newly earned choices require exactly their legal distinct selections.",
       );
+    const { source } = hole;
     const origin = `${source.unitId}:${source.choiceKey}`;
     if (selected.has(origin))
       return invalid("A gained choice source cannot be selected twice.");
     selected.add(origin);
-    choices.push({
-      kind: "unitChoice",
-      source,
-      options: gain.optionIds.flatMap((optionId) => {
-        const option = hole.options.find(
-          (candidate) => candidate.optionId === optionId,
-        );
-        return option === undefined
-          ? []
-          : [
-              {
-                optionId,
-                ...(option.unitRef === undefined
-                  ? {}
-                  : { unitRef: option.unitRef }),
-              },
-            ];
-      }),
-    });
+    choices.push(selection);
     return Result.succeed(undefined);
   };
   for (const hole of subclassHoles) {
@@ -5020,7 +5067,7 @@ function applyNewClassLevelChoices(input: {
     return invalid(
       "Gained choices must originate from a newly earned class or subclass grant.",
     );
-  const gainedProficiencies = gainedClassProficiencySubjects(
+  const gainedProficiencies = gainedProficiencySubjects(
     choices,
     input.unitLibrary,
   );
@@ -5293,47 +5340,6 @@ function classLevelUnitChoiceGains(
           ),
       ) ?? [];
   return gains;
-}
-
-function gainedClassProficiencySubjects(
-  choices: readonly Extract<
-    CharacterChoiceSelection,
-    { readonly kind: "unitChoice" }
-  >[],
-  unitLibrary: UnitCatalog,
-): Result.Result<
-  readonly CharacterBuildProficiencyChoiceSubject[],
-  CharacterBuildAdvancementIssue
-> {
-  const invalid = (
-    message: string,
-  ): Result.Result<never, CharacterBuildAdvancementIssue> =>
-    Result.fail({ code: "invalidClassLevelChoices", message });
-  const proficiencyChoices: CharacterBuildProficiencyChoiceSubject[] = [];
-  for (const choice of choices) {
-    if (choice.source.choiceKey !== CLASS_FEATURE_PROFICIENCY_CHOICE_KEY)
-      continue;
-    const grantsExpertise =
-      grantExpertiseSkillSourceForSelection(choice, unitLibrary) !== undefined;
-    for (const option of choice.options) {
-      const decoded = decodeProficiencyGrantSubjectOptionId(option.optionId);
-      if (Result.isFailure(decoded))
-        return invalid("Gained proficiency choice could not be decoded.");
-      proficiencyChoices.push(
-        grantsExpertise && decoded.success.kind === "skill"
-          ? { kind: "skill_expertise", skill: decoded.success.skill }
-          : decoded.success,
-      );
-    }
-  }
-  const skills = proficiencyChoices.flatMap((subject) =>
-    subject.kind === "skill" ? [subject.skill] : [],
-  );
-  if (new Set(skills).size !== skills.length)
-    return invalid(
-      "Gained skill proficiencies must be distinct across grants.",
-    );
-  return Result.succeed(proficiencyChoices);
 }
 
 function resolvePreparedSpellAccessSelection(

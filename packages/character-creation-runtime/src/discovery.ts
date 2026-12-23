@@ -3289,7 +3289,7 @@ function magicInitiateFeatUsesAnySpellList(
   return facts.tag === "readable" && spellLists.includes(facts.value.spellList);
 }
 
-function proficiencyGrantChoiceHoles(
+export function proficiencyGrantChoiceHoles(
   sourceUnitId: UnitRecord["id"],
   proficiency: ProficiencyGrant,
   ownedSkillProficiencies: readonly Skill[] = [],

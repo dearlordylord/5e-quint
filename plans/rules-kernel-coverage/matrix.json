@@ -6660,6 +6660,10 @@
           "ownerPath": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
         },
         {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-creation-runtime/src/new-class-level-gain.test.ts"
+        },
+        {
           "deterministicReplayRationale": "The literal driver replays the finite grant, eligibility, and lifecycle cases for this source-owned projection. The reusable semantic core owns legality; random traces would repeat these closed boundary facts.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/granted-proficiency-choice.mbt.test.ts",
@@ -6671,16 +6675,18 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/granted-choice-selection.qnt"
       ],
-      "reason": "Surface grant_proficiencies facts own exact cardinality and eligible skill choices. Discovery excludes already-owned proficiency; finalization and actual class level gain reuse the same canonical selection algorithm and durable proficiency projection.",
+      "reason": "Surface grant_proficiencies facts own exact cardinality and eligible skill choices. Discovery excludes already-owned proficiency; finalization and actual class level gain reuse the same canonical selection algorithm and durable proficiency projection. The first level in a new class offers its multiclass proficiencies the same way.",
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/discovery.ts",
         "packages/character-creation-runtime/src/finalization.ts",
-        "packages/character-creation-runtime/src/character-build-advancement.ts"
+        "packages/character-creation-runtime/src/character-build-advancement.ts",
+        "packages/character-creation-runtime/src/new-class-level-gain.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/classes.md#Level 3: Bonus Proficiencies"
+        ".references/srd-5.2.1/classes.md#Level 3: Bonus Proficiencies",
+        ".references/srd-5.2.1/character-creation.md#Proficiencies"
       ],
       "title": "Character Creation grants exactly the selected eligible distinct skill proficiencies"
     },
@@ -9304,6 +9310,10 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-creation-runtime/src/multiclass-spell-slots.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-creation-runtime/src/new-class-level-gain.test.ts"
         }
       ],
       "profiles": [],
@@ -9311,11 +9321,12 @@
         "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core.qnt",
         "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core-examples.qnt"
       ],
-      "reason": "The QNT owner keeps one Spellcasting class on its own table, counts Paladin and Ranger levels by half, rounded up class by class, and looks the total up in the Multiclass Spellcaster table. The runtime reads which classes have Spellcasting, and one class's own slots, from the class records in the supplied catalog, and leaves Pact Magic slots apart. The tests check all 20 table rows, every ordered pair of casting classes at creation, and level gains.",
+      "reason": "The QNT owner keeps one Spellcasting class on its own table, counts Paladin and Ranger levels by half, rounded up class by class, and looks the total up in the Multiclass Spellcaster table. The runtime reads which classes have Spellcasting, and one class's own slots, from the class records in the supplied catalog, and leaves Pact Magic slots apart. The tests check all 20 table rows, every ordered pair of casting classes at creation, and level gains, a first level in each class included.",
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/multiclass-spell-slots.ts",
-        "packages/shared-algebras/src/multiclass-spell-slots-algebra.ts"
+        "packages/shared-algebras/src/multiclass-spell-slots-algebra.ts",
+        "packages/character-creation-runtime/src/new-class-level-gain.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [

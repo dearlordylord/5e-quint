@@ -491,8 +491,17 @@
   Order. A draft on such a class path now has those extra choice holes. A
   character saved without them no longer restores: it fails with
   `missingCreationChoices`, which names each missing choice. Later levels in
-  that class add to its spells, Sorcerer level 2 included. A class level gain
-  still can't add the first level of a class that has spells.
+  that class add to its spells, Sorcerer level 2 included.
+- An existing character can gain its first level in any class it qualifies for,
+  with that class's multiclass proficiencies, level 1 feature choices, spells
+  and spell slots, and matches a character created with both classes. It is a
+  `classLevelGain` whose `gainedChoices` make each choice of that level;
+  `newClassLevelGainChoiceHoles` lists them with their options, and a gain that
+  misses one fails with `invalidClassLevelChoices`, naming it. A skill, tool or
+  feat the character already has isn't offered. The other level gain tags fail
+  with `firstClassLevelTakesGainedChoices`. Breaking: a first level in Barbarian
+  needs its Weapon Mastery choice, which was silently left out before, so a
+  character saved after such a gain no longer restores.
 - A character with Spellcasting from two classes gets the shared spell slots of
   the SRD's Multiclass Spellcaster table, at creation and at each later level:
   a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still

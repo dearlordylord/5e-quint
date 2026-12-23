@@ -324,6 +324,7 @@ export {
   fighterLevelGainWithFightingStyleReplacement,
   fightingStyleCantripUnitId,
   fightingStyleFeatUnitId,
+  newClassLevelGainChoiceHoles,
   sorcererClassUnitId,
   sorcererLevelGain,
   weaponMasteryFeatureUnitId,
