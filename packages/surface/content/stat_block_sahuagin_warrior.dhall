@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 0.5
 , id = "stat_block_sahuagin_warrior"
 , kind = "statBlock"
@@ -9,21 +11,8 @@
     { cha = 9, con = 12, dex = 11, int = 12, str = 13, wis = 13 }
   , ac.value = { kind = "literal", value = 12 }
   , actions =
-    [ { description = "The sahuagin makes two Claw attacks."
-      , kind = "textOnly"
-      , name = "Multiattack"
-      , procedureOrdinal = 1
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description =
-          "Melee Attack Roll: +3, reach 5 ft. Hit: 4 (1d6 + 1) Slashing damage."
-      , kind = "textOnly"
-      , name = "Claw"
-      , procedureOrdinal = 2
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
+    [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +2 } }, rest = [] : List T.Dispatch } } }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Claw", attackAbility = "str", attackBonus = +3, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 1, dieSize = 6, flat = Some +1, static = 4 }, rest = [] : List T.Effect } } }
     ]
   , alignment = { morality = "evil", order = "lawful" }
   , bonusActions =

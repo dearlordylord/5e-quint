@@ -93,6 +93,8 @@ import {
   loadoutSourceKey,
   characterEquipmentItemSourceFromId,
   parseCharacterEquipmentItemId,
+  characterEquipmentItemStockKey,
+  characterEquipmentMagicVariantId,
   parseCharacterDraft,
   parseCreationHoleId,
   parseLoadoutSourceKey,
@@ -962,7 +964,7 @@ describe("CharacterEquipmentItemId", () => {
   const itemSlot = fc.constantFrom(...CHARACTER_EQUIPMENT_ITEM_SLOTS);
   const itemUnitIdText = fc
     .string({ minLength: 1, maxLength: 40 })
-    .filter((value) => value.trim() === value);
+    .filter((value) => value.trim() === value && !value.includes("+"));
 
   test("satisfies source/key isomorphism laws", () => {
     fc.assert(
@@ -1010,6 +1012,42 @@ describe("CharacterEquipmentItemId", () => {
         tag: "characterEquipmentItemIdUnitIdEmpty",
         value: "main: ",
         slot: "main",
+      }),
+    );
+  });
+
+  test("round-trips an item with a magic variant", () => {
+    const source = {
+      slot: "main" as const,
+      unitId: characterEquipmentItemUnitIdRight("weapon_longsword"),
+      magicVariantId: expectRight(
+        characterEquipmentMagicVariantId("magic_item_weapon_plus_1"),
+      ),
+    };
+    const itemId = characterEquipmentItemId(source);
+
+    expect(itemId).toBe("main:weapon_longsword+magic_item_weapon_plus_1");
+    expect(characterEquipmentItemStockKey(source)).toBe(
+      "weapon_longsword+magic_item_weapon_plus_1",
+    );
+    expect(expectRight(parseCharacterEquipmentItemId(itemId))).toEqual(source);
+  });
+
+  test("refuses an empty magic variant and a Unit id holding a +", () => {
+    expect(parseCharacterEquipmentItemId("main:weapon_longsword+")).toEqual(
+      Result.fail({
+        tag: "characterEquipmentItemIdMagicVariantEmpty",
+        value: "main:weapon_longsword+",
+        slot: "main",
+      }),
+    );
+    expect(characterEquipmentMagicVariantId(" ")).toEqual(
+      Result.fail({ tag: "characterEquipmentMagicVariantIdEmpty", value: " " }),
+    );
+    expect(characterEquipmentItemUnitId("weapon+custom")).toEqual(
+      Result.fail({
+        tag: "characterEquipmentItemUnitIdHasVariantSeparator",
+        value: "weapon+custom",
       }),
     );
   });

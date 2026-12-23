@@ -167,7 +167,7 @@ module attackDamageCompositionExamples {
         armorClass: 19,
         criticalThreshold: 20,
       },
-      { unconscious: true, distanceFeet: 5 },
+      { paralyzed: false, unconscious: true, distanceFeet: 5 },
     )
     all {
       assert(outcome == CriticalHit),
@@ -182,7 +182,37 @@ module attackDamageCompositionExamples {
         armorClass: 19,
         criticalThreshold: 20,
       },
-      { unconscious: true, distanceFeet: 10 },
+      { paralyzed: false, unconscious: true, distanceFeet: 10 },
+    )
+    all {
+      assert(outcome == NormalHit),
+    }
+  }
+
+  run test_adjacent_paralyzed_attack_roll_hit_is_critical = {
+    val outcome = resolveAttackRollAgainstTarget(
+      {
+        naturalD20: 10,
+        total: 20,
+        armorClass: 19,
+        criticalThreshold: 20,
+      },
+      { paralyzed: true, unconscious: false, distanceFeet: 5 },
+    )
+    all {
+      assert(outcome == CriticalHit),
+    }
+  }
+
+  run test_nonadjacent_paralyzed_attack_roll_hit_is_not_critical = {
+    val outcome = resolveAttackRollAgainstTarget(
+      {
+        naturalD20: 10,
+        total: 20,
+        armorClass: 19,
+        criticalThreshold: 20,
+      },
+      { paralyzed: true, unconscious: false, distanceFeet: 10 },
     )
     all {
       assert(outcome == NormalHit),
