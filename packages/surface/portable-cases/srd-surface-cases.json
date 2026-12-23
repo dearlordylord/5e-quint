@@ -122107,6 +122107,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[71].mechanics.grants[1].spellId",
+              "targetKind": "unit",
+              "targetId": "magic_missile",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "rogue_expertise",
