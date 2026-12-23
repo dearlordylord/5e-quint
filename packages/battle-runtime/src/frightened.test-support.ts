@@ -79,11 +79,13 @@ export function resolveWithFearOutOfSightForTest(
   let state = input.state;
   const answerCurrentSight = (): BattleResolutionResult => {
     let result = resolveBattleSubject({ ...input, state, fills });
+    let answeredSight = false;
     while (result.tag === "needsHoles" && result.frontier.kind === "holes") {
       const hole = result.frontier.holes.find(
         (h) => h.kind === "frightenedSourceSight",
       );
       if (hole === undefined || hole.kind !== "frightenedSourceSight") break;
+      answeredSight = true;
       fills.push({
         kind: "frightenedSourceSight",
         holeId: hole.holeId,
@@ -96,7 +98,9 @@ export function resolveWithFearOutOfSightForTest(
       });
       result = resolveBattleSubject({ ...input, state, fills });
     }
-    if (result.tag !== "invalid") state = result.state;
+    // Retain the exact-roll witness just accepted, but do not advance to a
+    // generic later frontier that can already contain committed spell costs.
+    if (answeredSight && result.tag !== "invalid") state = result.state;
     return result;
   };
   // These fixtures start with Fear already present. Answer each roll's sight
