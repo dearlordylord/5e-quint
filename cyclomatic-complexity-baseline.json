@@ -82,7 +82,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/battle-discovery.ts": {
       "module/binding:companionAttackActs": 9,
-      "module/binding:discoverBattleActsWithoutRouteEvents": 47
+      "module/binding:discoverBattleActsWithoutRouteEvents": 46
     },
     "packages/battle-runtime/src/battle-reducer/battle-movement.ts": {
       "module/binding:applyBattleMovement": 11
@@ -349,7 +349,7 @@
       "module/binding:resolveTemporaryAbilityCheckRollMode": 9
     },
     "packages/battle-runtime/src/battle-reducer/spell-target-prerequisites.ts": {
-      "module/binding:spellTargetHasNonSpatialPrerequisites": 17
+      "module/binding:spellTargetHasNonSpatialPrerequisites": 16
     },
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
       "module/binding:saveDamageReplacementForInvocation": 11,
@@ -383,17 +383,16 @@
       "module/binding:resolveDirectionalPersistentAreaSpellAct": 31
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts": {
-      "module/binding:resolveAttackBurstSaveDamageSpellAct": 111
+      "module/binding:resolveAttackBurstSaveDamageSpellAct": 78
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
       "module/binding:resolveSpellAttackSequenceAct": 20,
-      "module/binding:resolveSpellAttackSequenceCreaturePart": 62,
+      "module/binding:resolveSpellAttackSequenceCreaturePart": 59,
       "module/binding:resolveSpellAttackSequenceObjectPart": 19
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
       "module/binding:chainedSpellFillSet": 35,
-      "module/binding:chainedSpellStepIndexForFill": 9,
-      "module/binding:resolveChainedSpellAttackDamageAct": 62
+      "module/binding:resolveChainedSpellAttackDamageAct": 61
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts": {
       "module/binding:spellAttackSequencePartIndexForHole": 12,
@@ -441,7 +440,7 @@
       "module/binding:resolveBonusActionDashSpellAct": 11,
       "module/binding:resolveBonusActionSpellAct": 26,
       "module/binding:resolveSpellActInternal": 160,
-      "module/binding:resolveSpellActInternal/call:iife:argument--1": 39
+      "module/binding:resolveSpellActInternal/call:iife:argument--1": 38
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
       "module/binding:spatialMeleeSpellAttackProxyPositionInvalidReason": 10,
@@ -537,7 +536,7 @@
       "module/binding:countUnrestrictedStatBlockSpellReferenceDefinitions": 9
     },
     "packages/battle-runtime/src/statblock-attack-execution-mechanics.ts": {
-      "module/binding:statBlockAttackMechanicsSupport": 12
+      "module/binding:statBlockAttackMechanicsSupport": 9
     },
     "packages/battle-runtime/src/unit-feature-support.ts": {
       "module/binding:attackActionAreaSaveDamageReplacementProfileForUnit": 22,

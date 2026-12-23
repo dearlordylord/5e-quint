@@ -67,20 +67,24 @@ import {
   spendCharacterResourceUse,
 } from "./character-battle-resource-execution.ts";
 import type { CharacterBattleClassLevel } from "./character-class-level.ts";
-import { isNonSpellStatBlockProcedureBinding } from "./stat-block-execution-state.ts";
+import {
+  isNonSpellStatBlockProcedureBinding,
+  spendStatBlockProcedureResources,
+} from "./stat-block-execution-state.ts";
 import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
 import {
   statBlockProcedurePresentationsForActor,
   statBlockProjectionIssuesForActor,
 } from "./stat-block-presentation.ts";
 import type { BattleRuntimeContext } from "./battle-runtime-context.ts";
+import { spendAmmunitionForAcceptedAttack } from "./battle-ammunition.ts";
 
 type CharacterSeedInput = Parameters<typeof characterSeed>[0];
 
 import {
   activeDruidWildShape,
   combatantSkillProficiencies,
-  spendActiveDruidWildShapeProcedureResources,
+  mapActiveDruidWildShapeExecution,
 } from "./battle-reducer/druid-wild-shape.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { sacredWeaponHeldMeleeWeapons } from "./battle-reducer/unit-feature-discovery.ts";
@@ -674,10 +678,11 @@ test("re-assuming a Wild Shape form preserves its committed Stat Block resources
   ) {
     throw new Error("Expected the active limited-use form procedure.");
   }
-  const spentDruid = spendActiveDruidWildShapeProcedureResources(
+  const spentDruid = mapActiveDruidWildShapeExecution(
     BATTLE_WITHOUT_AURAS,
     assumedDruid,
-    limitedBinding.procedureRef,
+    (execution) =>
+      spendStatBlockProcedureResources(execution, limitedBinding.procedureRef),
   );
   const spentActive = activeDruidWildShape(BATTLE_WITHOUT_AURAS, spentDruid);
   expect(
@@ -710,6 +715,77 @@ test("re-assuming a Wild Shape form preserves its committed Stat Block resources
       (pool) => pool.resourcePoolRef === limitedPool.resourcePoolRef,
     ),
   ).toMatchObject({ usesRemaining: 0 });
+});
+
+test("a Wild Shape form's thrown weapon is used up in the form", () => {
+  const baseForm = assertStatBlockForTest(statBlockCatalog, ridingHorseId);
+  const throwingFormId = "synthetic_throwing_wild_shape_form";
+  const spear = assertStatBlockForTest(
+    statBlockCatalog,
+    parseSharedStatBlockId("stat_block_guard"),
+  ).statBlock.actions?.find(
+    (entry): entry is AttackProcedureEntry =>
+      entry.kind === "executable" && entry.procedure.kind === "attack_roll",
+  );
+  if (spear?.procedure.attackType !== "melee_or_ranged") {
+    throw new Error("Expected the Guard's Spear.");
+  }
+  // No SRD Beast throws a weapon from its Gear.
+  const throwingForm: StatBlockRecord = {
+    ...baseForm,
+    id: parseSharedStatBlockId(throwingFormId),
+    name: "Synthetic Throwing Wild Shape Form",
+    provenance: {
+      kind: "synthetic-test",
+      section: "synthetic-throwing-wild-shape-form",
+    },
+    statBlock: {
+      ...baseForm.statBlock,
+      gear: [{ item: "Spear" }],
+      actions: [
+        {
+          ...spear,
+          procedureOrdinal: testProcedureOrdinal(1),
+          procedure: {
+            ...spear.procedure,
+            thrownWeapon: { kind: "gear", gearOrdinal: PositiveInteger(1) },
+          },
+        },
+      ],
+    },
+  };
+  const initial = druidWildShapeBattle({
+    knownForms: druidWildShapeKnownFormsReplacingRidingHorse(throwingForm),
+  });
+  const assumed = requireResolved(
+    resolveDruidWildShapeWithoutLoadoutEquipment(
+      initial,
+      wildShapeSubject(initial, {
+        action: "assumeForm",
+        formStatBlockId: throwingFormId,
+      }),
+    ),
+  ).state;
+  const throwsOffered = (state: BattleState) =>
+    attackActionOptionsForActor(state, druidId).filter(
+      (option) =>
+        option.kind === "statBlockAttack" &&
+        option.attack.attackType === "ranged",
+    );
+  const [thrown] = throwsOffered(assumed);
+  if (thrown === undefined) throw new Error("Expected the form's throw.");
+
+  const spent = spendAmmunitionForAcceptedAttack({
+    state: assumed,
+    actorId: druidId,
+    attack: thrown,
+  });
+
+  expect(
+    activeDruidWildShape(spent, requireCharacter(spent, druidId))?.admission
+      .execution.resourcePools,
+  ).toMatchObject([{ kind: "thrownWeapon", usesMax: 1, usesRemaining: 0 }]);
+  expect(throwsOffered(spent)).toEqual([]);
 });
 
 test("an active Wild Shape form restores a spent recharge action from its start-turn roll", () => {

@@ -68,6 +68,7 @@ import {
 } from "./battle-reducer/metamagic-transmuted-facts.ts";
 import {
   attackExecutionSelectionKey,
+  STAT_BLOCK_CHOSEN_ATTACK_TYPES,
   WEAPON_ATTACK_DELIVERIES,
 } from "./battle-action-options.ts";
 import { WeaponMagicBonusSchema } from "./character-weapon-execution-schema.ts";
@@ -203,6 +204,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "move",
   "standFromProne",
   "dropProne",
+  "escapeGrappleWithMovement",
   "interactWithObject",
   "pickUpHeldWeapon",
   "pickUpWeaponToCarry",
@@ -449,6 +451,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "objectContactDamage",
   "spellCreatedHeldObject",
   "compelledNextTurnBehavior",
+  "saveGatedCurse",
   "repeatedDamageAllocation",
   "directHitPointRestoration",
   "rollModifier",
@@ -465,12 +468,14 @@ export const SPELL_SLOT_PROCEDURES = [
   "duplicateHitInterception",
   "conditionRemovalProtection",
   "spellDamageZeroHitPointProtection",
+  "unhinderedMovement",
   "savingThrowAdvantageAndMaximizedHealing",
   "chosenDamageResistance",
   "meleeHitRetaliatoryDamage",
   "spellEmanationAura",
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",
+  "reviveDeadCreature",
   "weaponDamageRider",
   "weaponAttackDamageEnhancement",
   "afterHitDamage",
@@ -752,12 +757,18 @@ export const CharacterAttackExecutionSelectionSchema = Schema.Struct({
   statBlockDamageSelection: Schema.optionalKey(Schema.Never),
 });
 
+/** The chosen type of a printed "Melee or Ranged Attack Roll". */
+export const StatBlockChosenAttackTypeSchema = Schema.Literals(
+  STAT_BLOCK_CHOSEN_ATTACK_TYPES,
+);
+
 const StatBlockAttackExecutionSelectionSchema = Schema.Struct({
   procedureRef: BattleStatBlockProcedureExecutionRef,
   attackAbility: Schema.optionalKey(Schema.Never),
   attackDamageType: Schema.optionalKey(Schema.Never),
   attackName: Schema.optionalKey(Schema.Never),
   statBlockDamageSelection: StatBlockAttackDamageSelection,
+  statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
 });
 
 export const BattleAttackExecutionSelectionSchema = Schema.Union([
@@ -1093,6 +1104,7 @@ export const BattleSubjectSchema = Schema.Union([
     attackName: Schema.optionalKey(Schema.Never),
     statBlockSection: Schema.optionalKey(Schema.Never),
     statBlockDamageSelection: StatBlockAttackDamageSelection,
+    statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
   }),
   Schema.Struct({
     tag: Schema.Literal("companionAttack"),
@@ -1100,6 +1112,7 @@ export const BattleSubjectSchema = Schema.Union([
     familiarId: CombatantId,
     procedureRef: BattleStatBlockProcedureExecutionRef,
     statBlockDamageSelection: StatBlockAttackDamageSelection,
+    statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
   }),
   BattleReadyActionSubjectSchema,
   BattleUnarmedStrikeOptionWithWeaponChangeSubjectSchema,
@@ -1362,6 +1375,11 @@ export const BattleSubjectSchema = Schema.Union([
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
     command: Schema.Literal("dropProne"),
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
+    command: Schema.Literal("escapeGrappleWithMovement"),
   }),
   BattleInteractWithObjectSubjectSchema,
   BattlePickUpHeldWeaponSubjectSchema,
@@ -1761,6 +1779,7 @@ function battleRuntimeCommandProcedureRefs(
       move: noProcedureExecutionReferences,
       standFromProne: noProcedureExecutionReferences,
       dropProne: noProcedureExecutionReferences,
+      escapeGrappleWithMovement: noProcedureExecutionReferences,
       interactWithObject: noProcedureExecutionReferences,
       pickUpHeldWeapon: noProcedureExecutionReferences,
       pickUpWeaponToCarry: noProcedureExecutionReferences,
@@ -1864,6 +1883,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         move: (v) => v.actorId,
         standFromProne: (v) => v.actorId,
         dropProne: (v) => v.actorId,
+        escapeGrappleWithMovement: (v) => v.actorId,
         interactWithObject: (v) => v.actorId,
         pickUpHeldWeapon: (v) => v.actorId,
         pickUpWeaponToCarry: (v) => v.actorId,
@@ -2074,6 +2094,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       move: noBoundExecutionReferences,
       standFromProne: noBoundExecutionReferences,
       dropProne: noBoundExecutionReferences,
+      escapeGrappleWithMovement: noBoundExecutionReferences,
       interactWithObject: noBoundExecutionReferences,
       pickUpHeldWeapon: noBoundExecutionReferences,
       pickUpWeaponToCarry: noBoundExecutionReferences,
@@ -2455,6 +2476,7 @@ function battleSubjectKey(subject: BattleSubject): string {
         attack.familiarId,
         attack.procedureRef,
         statBlockAttackDamageSelectionKey(attack.statBlockDamageSelection),
+        attack.statBlockAttackType ?? null,
       ]),
     ),
     Match.orElse((remainingSubject) =>

@@ -167,6 +167,7 @@ describe("BattleSubject identity", () => {
       move: {},
       standFromProne: {},
       dropProne: {},
+      escapeGrappleWithMovement: {},
       interactWithObject: {},
       pickUpHeldWeapon: { objectId: battleObjectId("subject-pickup-weapon") },
       pickUpWeaponToCarry: {

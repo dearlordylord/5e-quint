@@ -377,7 +377,7 @@ describe("ammunition lifecycle", () => {
     ).toBe(resourceCount(19));
   });
 
-  it("spends readied reaction-attack ammunition exactly once across a damage continuation", () => {
+  const readiedShotSpendsOneArrow = (arrows: number) => {
     const session = startBattleSessionRight({
       battleId: battleId("battle-ammunition-reaction"),
       combatants: [
@@ -387,7 +387,10 @@ describe("ammunition lifecycle", () => {
           initiative: 20,
           attack: null,
         }),
-        skeletonCreatureInit({ initiative: 10 }),
+        {
+          ...skeletonCreatureInit({ initiative: 10 }),
+          ammunitionStocks: [battleAmmunitionStock("arrow", arrows)],
+        },
       ],
     });
     const shortbow = attackActionOptionsForActor(
@@ -515,7 +518,7 @@ describe("ammunition lifecycle", () => {
     if (hit.tag !== "needsHoles") return;
     expect(
       hit.state.combatants.get(skeletonId)?.ammunitionStocks[0]?.remaining,
-    ).toBe(resourceCount(19));
+    ).toBe(resourceCount(arrows - 1));
     const resolved = resolveBattleSubject({
       state: hit.state,
       subject,
@@ -529,8 +532,13 @@ describe("ammunition lifecycle", () => {
     if (resolved.tag !== "resolved") return;
     expect(
       resolved.state.combatants.get(skeletonId)?.ammunitionStocks[0]?.remaining,
-    ).toBe(resourceCount(19));
-  });
+    ).toBe(resourceCount(arrows - 1));
+  };
+
+  it.each([20, 1])(
+    "spends readied reaction-attack ammunition exactly once across a damage continuation, with %i left",
+    readiedShotSpendsOneArrow,
+  );
 
   describe("loading a one-handed Ammunition weapon", () => {
     // SRD "Ammunition": "Drawing the ammunition is part of the attack (you

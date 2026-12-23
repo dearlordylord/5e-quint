@@ -22,7 +22,10 @@ import {
 } from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
-import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import {
+  decodeCreatureImmunityDeclarationSync,
+  decodeUnitRecordSync,
+} from "@dnd/surface/surface/schema";
 import {
   statBlockId as parseSharedStatBlockId,
   unitId,
@@ -1203,6 +1206,43 @@ describe("battle runtime: Cunning Strike", () => {
         "poisoned",
       ),
     ).toBe(false);
+  });
+
+  // RAW rules-glossary.md, "Immunity": a condition you have Immunity to
+  // "doesn't affect you in any way."
+  test("Poison's failed save leaves a Stat Block immune to Poisoned unaffected", () => {
+    const window = cunningStrikeDamageWindow("poison", {
+      targetStatBlock: poisonedImmuneTargetStatBlock(),
+    });
+    const kit = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: window.damageAppliedFills,
+      }),
+      "toolPossessionFacts",
+    );
+    const withKit = [
+      ...window.damageAppliedFills,
+      toolPossessionFactsFill(kit, ["poisoners_kit"]),
+    ];
+    const save = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: withKit,
+      }),
+      "savingThrowOutcome",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [...withKit, goblinSaveFill(save, false)],
+      }),
+    ).state;
+
+    expect(resolved.combatants.get(goblinId)?.activeEffects).toEqual([]);
   });
 
   test("asks every end-of-turn condition save together, then counted saves", () => {
@@ -2491,6 +2531,23 @@ function largeTargetStatBlock(): ReturnType<typeof statBlockRecord> {
     statBlock: {
       ...base.statBlock,
       size: "large",
+    },
+  };
+}
+
+function poisonedImmuneTargetStatBlock(): ReturnType<typeof statBlockRecord> {
+  const base = statBlockRecord();
+  return {
+    ...base,
+    id: parseSharedStatBlockId(
+      "stat_block_synthetic_cunning_strike_poisoned_immune_target",
+    ),
+    name: "Synthetic Cunning Strike Poisoned-Immune Target",
+    statBlock: {
+      ...base.statBlock,
+      immunities: decodeCreatureImmunityDeclarationSync({
+        conditions: ["poisoned"],
+      }),
     },
   };
 }

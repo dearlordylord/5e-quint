@@ -20,6 +20,8 @@ import { spellEmanationAuraProfile } from "./spell-emanation-aura.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
 import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-advantage-and-maximized-healing.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
+import { unhinderedMovementProfile } from "./unhindered-movement.ts";
+import { saveGatedCurseProfile } from "./save-gated-curse.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
 import { spellCastInterruptionReactionProfile } from "./spell-cast-interruption-reaction.ts";
 import {
@@ -46,6 +48,7 @@ import { saveGatedAreaControlProfile } from "./area-control-condition.ts";
 import { fixedCostMovementReplacementProfile } from "./fixed-cost-movement-replacement.ts";
 import { controlledVerticalSuspensionProfile } from "./levitated-creature.ts";
 import { makeStableProfile } from "./make-stable.ts";
+import { reviveDeadCreatureProfile } from "./revive-dead-creature.ts";
 import { weaponAttackDamageEnhancementProfile } from "./weapon-attack-enhancement.ts";
 import { magicalDarknessPointOriginProfile } from "./magical-darkness-point-origin.ts";
 import { markedDamageRiderProfile } from "./marked-damage-rider.ts";
@@ -375,6 +378,14 @@ const makeStableRegistration: MakeStableRegistration =
     makeStableProfile,
   );
 
+type ReviveDeadCreatureRegistration = RegisteredProfileDeclaration<
+  typeof reviveDeadCreatureProfile
+>;
+const reviveDeadCreatureRegistration: ReviveDeadCreatureRegistration =
+  registeredSpellProcedureDeclaration<typeof reviveDeadCreatureProfile>(
+    reviveDeadCreatureProfile,
+  );
+
 type HeldLightRegistration = RegisteredProfileDeclaration<
   typeof heldLightProfile
 >;
@@ -477,6 +488,22 @@ const spellDamageZeroHitPointProtectionRegistration: SpellDamageZeroHitPointProt
   registeredSpellProcedureDeclaration<
     typeof spellDamageZeroHitPointProtectionProfile
   >(spellDamageZeroHitPointProtectionProfile);
+
+type UnhinderedMovementRegistration = RegisteredProfileDeclaration<
+  typeof unhinderedMovementProfile
+>;
+const unhinderedMovementRegistration: UnhinderedMovementRegistration =
+  registeredSpellProcedureDeclaration<typeof unhinderedMovementProfile>(
+    unhinderedMovementProfile,
+  );
+
+type SaveGatedCurseRegistration = RegisteredProfileDeclaration<
+  typeof saveGatedCurseProfile
+>;
+const saveGatedCurseRegistration: SaveGatedCurseRegistration =
+  registeredSpellProcedureDeclaration<typeof saveGatedCurseProfile>(
+    saveGatedCurseProfile,
+  );
 
 type SavingThrowAdvantageAndMaximizedHealingRegistration =
   RegisteredProfileDeclaration<
@@ -977,6 +1004,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   damageReduction: damageReductionRegistration,
   rollModifier: rollModifierRegistration,
   makeStable: makeStableRegistration,
+  reviveDeadCreature: reviveDeadCreatureRegistration,
   heldLight: heldLightRegistration,
   heldLightHurl: heldLightHurlRegistration,
   objectLight: objectLightRegistration,
@@ -993,6 +1021,8 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   conditionRemovalProtection: conditionRemovalProtectionRegistration,
   spellDamageZeroHitPointProtection:
     spellDamageZeroHitPointProtectionRegistration,
+  unhinderedMovement: unhinderedMovementRegistration,
+  saveGatedCurse: saveGatedCurseRegistration,
   savingThrowAdvantageAndMaximizedHealing:
     savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,

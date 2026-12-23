@@ -156,6 +156,13 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      unhinderedMovement: (value) => ({
+        activeEffects: value.activeEffects,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       conditionRemovalProtection: (value) => ({
         procedure: value.procedure,
         protection: value.protection,
@@ -540,6 +547,12 @@ export function spellProcedureExecution(
         rangeFeet: value.rangeFeet,
         ...projectCastingFacts(value),
       }),
+      reviveDeadCreature: (value) => ({
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        revival: value.revival,
+        ...projectCastingFacts(value),
+      }),
       markedDamageRider: (value) =>
         Match.value(value).pipe(
           Match.when({ action: "cast" }, (cast) => {
@@ -678,6 +691,17 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      saveGatedCurse: (value) => ({
+        ability: value.ability,
+        curses: value.curses,
+        dc: value.dc,
+        expiresAt: value.expiresAt,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       saveGatedConditionImmunity: (value) => ({
         ability: value.ability,
         activeEffects: value.activeEffects,
@@ -691,6 +715,7 @@ export function spellProcedureExecution(
       saveGatedDamage: (value) =>
         Match.value(value).pipe(
           Match.when({ access: isCantripSpellAccess }, (value) => ({
+            spellCombiningKey: value.spell.spellCombiningKey,
             ability: value.ability,
             additionalDamageComponents: value.additionalDamageComponents,
             castingTime: value.castingTime,
@@ -711,6 +736,7 @@ export function spellProcedureExecution(
             ...projectCastingFacts(value),
           })),
           Match.when({ access: isLeveledSpellAccess }, (value) => ({
+            spellCombiningKey: value.spell.spellCombiningKey,
             ability: value.ability,
             additionalDamageComponents: value.additionalDamageComponents,
             castingTime: value.castingTime,

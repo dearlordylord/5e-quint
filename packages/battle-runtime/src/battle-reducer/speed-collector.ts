@@ -24,6 +24,10 @@
 // - .references/srd-5.2.1/rules-glossary.md, "Exhaustion [Condition]":
 //   "Your Speed is reduced by a number of feet equal to 5 times your
 //   Exhaustion level."
+// - .references/srd-5.2.1/spells.md, "Freedom of Movement": "spells and other
+//   magical effects can [not] reduce the target's Speed". Only the spells'
+//   sources below are magical (ASSUMPTIONS A127).
+import { isConditionActiveEffect } from "../active-effect/condition-ledger.ts";
 import {
   combatantConditionEffectHasCharmedConsequences,
   combatantConditions,
@@ -54,6 +58,7 @@ import { boundSaveGatedTurnConstraintBundleEffect } from "./spell-modifier-bindi
 import { activeOngoingFeatureSpeedBonusFeet } from "./creature-state-queries.ts";
 import { exhaustionSpeedReductionFeet } from "./exhaustion.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
+import { unhinderedMovementEffect } from "../active-effect/unhindered-movement.ts";
 import {
   SPEED_REDUCTION_CAP_FEET,
   type FeatureSpeedModifier,
@@ -282,6 +287,18 @@ function speedChangePotency(change: SpeedModifierChange): number {
   );
 }
 
+function speedChangeReduces(change: SpeedModifierChange): boolean {
+  return Match.value(change).pipe(
+    Match.when({ kind: "delta" }, ({ deltaFeet }) => Number(deltaFeet) < 0),
+    Match.when(
+      { kind: "ratio" },
+      ({ numerator, denominator }) => numerator < denominator,
+    ),
+    Match.when({ kind: "zero" }, () => true),
+    Match.exhaustive,
+  );
+}
+
 // RAW: "Combining Spell Effects": castings of one spell don't combine; of
 // each kind of change, only the most potent applies, or the most recent of
 // equally potent castings.
@@ -356,8 +373,13 @@ function speedModifierContributions(
   combatant: BattleCreatureState,
 ): readonly SpeedContribution[] {
   const modifiers = combatant.activeEffects.filter(isSpeedModifierEffect);
+  const movementIsFree = unhinderedMovementEffect(combatant) !== undefined;
   return [
-    ...spellModifierContributions(modifiers.filter(isSpellSpeedModifierEffect)),
+    ...spellModifierContributions(
+      modifiers
+        .filter(isSpellSpeedModifierEffect)
+        .filter(({ change }) => !movementIsFree || !speedChangeReduces(change)),
+    ),
     ...featureModifierContributions(
       modifiers.filter(isFeatureSpeedModifierEffect),
     ),
@@ -417,8 +439,10 @@ function ratioContributions(
   combatant: BattleCreatureState,
   modifiers: readonly SpeedContribution[],
 ): readonly SpeedContribution[] {
+  const movementIsFree = unhinderedMovementEffect(combatant) !== undefined;
   const turnConstraint = combatant.activeEffects.flatMap((effect) => {
-    if (effect.kind !== "saveGatedTurnConstraintBundle") return [];
+    if (effect.kind !== "saveGatedTurnConstraintBundle" || movementIsFree)
+      return [];
     const bound = boundSaveGatedTurnConstraintBundleEffect(state, effect);
     return bound === undefined ? [] : [bound.constraints.speedRatio];
   })[0];
@@ -435,6 +459,26 @@ function ratioContributions(
           },
         ]),
   ];
+}
+
+function charmedSpeedIsZero(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): boolean {
+  const movementIsFree = unhinderedMovementEffect(combatant) !== undefined;
+  return combatant.activeEffects.some(
+    (effect) =>
+      combatantConditionEffectHasCharmedConsequences(
+        state,
+        combatant,
+        effect,
+      ) &&
+      !(
+        movementIsFree &&
+        isConditionActiveEffect(effect) &&
+        effect.magical === true
+      ),
+  );
 }
 
 function zeroContributions(
@@ -457,9 +501,7 @@ function zeroContributions(
       condition,
     })),
     ...withRole(modifiers, "zero"),
-    ...(combatant.activeEffects.some((effect) =>
-      combatantConditionEffectHasCharmedConsequences(state, combatant, effect),
-    )
+    ...(charmedSpeedIsZero(state, combatant)
       ? [{ role: "zero" as const, source: "conditionEffect" as const }]
       : []),
   ];

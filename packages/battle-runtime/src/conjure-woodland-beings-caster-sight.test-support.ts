@@ -92,6 +92,7 @@ export type CasterSightScenario = {
   readonly sensesFromSpecies?: boolean;
   readonly casterBlinded?: boolean;
   readonly targetInvisible?: boolean;
+  readonly targetUnconscious?: boolean;
   readonly casterSeesInvisible?: boolean;
   readonly targetInvisibilityDenied?: boolean;
 };
@@ -138,7 +139,12 @@ export function castSession(
     targetMaxHp: TARGET_HP,
     extraTargetIds: [bystanderId],
     casterConditions: scenario.casterBlinded === true ? ["blinded"] : [],
-    targetConditions: scenario.targetInvisible === true ? ["invisible"] : [],
+    targetConditions: [
+      ...(scenario.targetInvisible === true ? (["invisible"] as const) : []),
+      ...(scenario.targetUnconscious === true
+        ? (["unconscious"] as const)
+        : []),
+    ],
     casterUnitRefs: (scenario.senses ?? []).map(([sense, range]) => ({
       unit:
         scenario.sensesFromSpecies === true

@@ -382,6 +382,19 @@ function expectIndependentProjectionInvariants(
         expectIndependentAttackEvidence(attack.attackAbilityEvidence);
         attack.onHit.forEach(expectIndependentAttackEffect);
       }),
+      Match.when(
+        { kind: "attack_roll", attackType: "melee_or_ranged" },
+        (attack) => {
+          expect(attack.reachFeet).toBeGreaterThan(0);
+          expect(attack.rangeFeet.normal).toBeLessThanOrEqual(
+            attack.rangeFeet.long,
+          );
+          expect("ammunition" in attack).toBe(false);
+          expect(attack.onHit.length).toBeGreaterThan(0);
+          expectIndependentAttackEvidence(attack.attackAbilityEvidence);
+          attack.onHit.forEach(expectIndependentAttackEffect);
+        },
+      ),
       Match.when({ kind: "textOnly" }, () => undefined),
       Match.when({ kind: "save" }, (save) => {
         expect(save.dc).toBeGreaterThan(0);

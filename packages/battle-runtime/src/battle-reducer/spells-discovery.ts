@@ -109,6 +109,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       makeStable: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      reviveDeadCreature: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       heldLight: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       heldLightHurl: (value) =>
@@ -133,7 +135,11 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       conditionRemovalProtection: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      saveGatedCurse: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       spellDamageZeroHitPointProtection: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      unhinderedMovement: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       savingThrowAdvantageAndMaximizedHealing: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),

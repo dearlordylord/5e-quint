@@ -7,9 +7,10 @@
 // by a number of feet equal to 5 times your Exhaustion level."
 //
 // Battle initialization supports levels 0 to 5. The runtime carries that
-// starting level through the encounter. In-battle changes, including the
-// levels gained and lost from suffocation, require a separate procedure.
-import { EXHAUSTION_LEVELS } from "@dnd/shared/types";
+// starting level through the encounter; only returning to life lowers it.
+// Other in-battle changes, including the levels gained and lost from
+// suffocation, require a separate procedure.
+import { EXHAUSTION_LEVELS, type PositiveInteger } from "@dnd/shared/types";
 
 type ExhaustionLevelValue = (typeof EXHAUSTION_LEVELS)[number];
 
@@ -69,6 +70,17 @@ export function startingExhaustionLevel(
   level: BattleExhaustionConditionLevel | undefined,
 ): BattleExhaustionLevel {
   return level ?? NO_EXHAUSTION_LEVEL;
+}
+
+/** The level left after losing this many levels, never below none. */
+export function reducedExhaustionLevel(
+  level: BattleExhaustionLevel,
+  reduction: PositiveInteger,
+): BattleExhaustionLevel {
+  return (
+    BATTLE_EXHAUSTION_LEVELS[Number(level) - Number(reduction)] ??
+    NO_EXHAUSTION_LEVEL
+  );
 }
 
 /** The amount a D20 Test's roll is reduced by, when the creature has Exhaustion. */

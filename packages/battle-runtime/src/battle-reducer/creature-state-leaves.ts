@@ -10,6 +10,7 @@ import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { ArmorMagic } from "@dnd/shared-algebras/armor-magic-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
@@ -68,10 +69,13 @@ export function combatantCanSee(
   viewerId: CombatantId,
   seenId: CombatantId,
 ): boolean {
+  const viewer = state.combatants.get(viewerId);
+  const seen = state.combatants.get(seenId);
+  if ([viewer, seen].some(combatantIsAwayFromBattlefield)) return false;
   const facts = gatherObserverSightFacts({
     state,
-    observer: state.combatants.get(viewerId),
-    target: state.combatants.get(seenId),
+    observer: viewer,
+    target: seen,
     senses: [],
     spatial: undefined,
   });
@@ -397,6 +401,10 @@ export function endGrapplesAfterStraightAwayPush(
     : { ...state, grapples };
 }
 
+/**
+ * Drops the grapples that no longer hold: one whose ending cause has come, or
+ * whose grappler or target left the battle or the battlefield.
+ */
 export function normalizeBattleGrapples(state: BattleState): BattleState {
   const grapples = state.grapples.filter((grapple) => {
     const grappler = state.combatants.get(grapple.grapplerId);
@@ -404,6 +412,8 @@ export function normalizeBattleGrapples(state: BattleState): BattleState {
     return (
       grappler !== undefined &&
       target !== undefined &&
+      !combatantIsAwayFromBattlefield(grappler) &&
+      !combatantIsAwayFromBattlefield(target) &&
       grappleEndingCause(state, grappler, target) === null
     );
   });
@@ -441,7 +451,8 @@ export function combatantCanTakeActions(
   return (
     combatant != null &&
     !isIncapacitated(combatantConditions(state, combatant)) &&
-    !zeroHpLifecycleIsTerminal(combatant)
+    !zeroHpLifecycleIsTerminal(combatant) &&
+    !combatantIsAwayFromBattlefield(combatant)
   );
 }
 

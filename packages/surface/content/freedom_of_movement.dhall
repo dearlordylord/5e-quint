@@ -12,33 +12,21 @@
 --   "Using a Higher-Level Spell Slot. You can target one additional
 --    creature for each spell slot level above 4."
 --
--- PARTIAL. Encoded:
---   • composite { grant_condition_immunity paralyzed,
---                 grant_condition_immunity restrained,
---                 grant_speed swim (walk_speed) }
---     — RAW: "spells and other magical effects can [not] cause the
---     target to have the Paralyzed or Restrained conditions". The
---     source-narrowing ("from spells/magical effects") is not
---     representable on the surface today (no attacker/source filter
---     on grant_condition_immunity; see DEFERRED §A5 for the sibling
---     attacker-type-filter shape). Authored conservatively as
---     blanket immunity for the duration; flag as slight RAW over-
---     application until a source-narrowing shape lands.
+-- Encoded:
+--   • composite { ignore_difficult_terrain,
+--                 block_magical_speed_reduction,
+--                 block_magical_condition paralyzed,
+--                 block_magical_condition restrained,
+--                 grant_speed swim (walk_speed),
+--                 escape_nonmagical_restraints (5 feet) }
+--     — the "block_magical_…" atoms carry the spell's source: "spells
+--     and other magical effects". They are not grant_condition_immunity,
+--     which would also block a nonmagical Restrained or Paralyzed.
 --     — "Swim Speed equal to its Speed" rides the §A14 LinkedSpeed
 --     widening (second pressure case; spider_climb is the primary
 --     validation ref).
---   • TargetSelection.choose_up_to with SlotScaling base=1, +1/slot.
---
--- DEFERRED.
---   • "Movement is unaffected by Difficult Terrain" — movement-
---     conversion / spatial predicate per the historical deferred
---     content-surface classification. Caller-owned.
---   • "Spells and other magical effects can [not] reduce the target's
---     Speed" — no source-narrowed "block_speed_modification" atom;
---     defer pending a second pressure case.
---   • "Spend 5 feet of movement to automatically escape nonmagical
---     restraints" — spatial/movement conversion (caller/DM agenda
---     per ARCHITECTURE.md §1).
+--   • TargetSelection.choose_up_to with SlotScaling base=1, +1/slot,
+--     of willing creatures.
 
 let freedomOfMovement =
       { kind = "spell"
@@ -74,20 +62,39 @@ let freedomOfMovement =
                       , condition : Optional Text
                       , speedKind : Optional Text
                       , feet : Optional LinkedSpeed
+                      , movementCostFeet : Optional Natural
                       }
-              let paralyzed
+              let ignoreDifficultTerrain
                     : CompEffect
-                    = { kind = "grant_condition_immunity"
+                    = { kind = "ignore_difficult_terrain"
+                      , condition = None Text
+                      , speedKind = None Text
+                      , feet = None LinkedSpeed
+                      , movementCostFeet = None Natural
+                      }
+              let blockSpeedReduction
+                    : CompEffect
+                    = { kind = "block_magical_speed_reduction"
+                      , condition = None Text
+                      , speedKind = None Text
+                      , feet = None LinkedSpeed
+                      , movementCostFeet = None Natural
+                      }
+              let blockParalyzed
+                    : CompEffect
+                    = { kind = "block_magical_condition"
                       , condition = Some "paralyzed"
                       , speedKind = None Text
                       , feet = None LinkedSpeed
+                      , movementCostFeet = None Natural
                       }
-              let restrained
+              let blockRestrained
                     : CompEffect
-                    = { kind = "grant_condition_immunity"
+                    = { kind = "block_magical_condition"
                       , condition = Some "restrained"
                       , speedKind = None Text
                       , feet = None LinkedSpeed
+                      , movementCostFeet = None Natural
                       }
               let swimSpeed
                     : CompEffect
@@ -95,6 +102,15 @@ let freedomOfMovement =
                       , condition = None Text
                       , speedKind = Some "swim"
                       , feet = Some { kind = "walk_speed" }
+                      , movementCostFeet = None Natural
+                      }
+              let escapeRestraints
+                    : CompEffect
+                    = { kind = "escape_nonmagical_restraints"
+                      , condition = None Text
+                      , speedKind = None Text
+                      , feet = None LinkedSpeed
+                      , movementCostFeet = Some 5
                       }
               in  [ { kind = "direct"
                     , attachment =
@@ -111,12 +127,21 @@ let freedomOfMovement =
                                     , perSlotAboveBase = 1
                                     , baseLevel = 4
                                     }
+                                , targetKinds = [ "creature" ]
+                                , disposition = "willing"
                                 }
                             }
                         }
                     , effects =
                         [ { kind = "composite"
-                          , effects = [ paralyzed, restrained, swimSpeed ]
+                          , effects =
+                              [ ignoreDifficultTerrain
+                              , blockSpeedReduction
+                              , blockParalyzed
+                              , blockRestrained
+                              , swimSpeed
+                              , escapeRestraints
+                              ]
                           }
                         ]
                     }
