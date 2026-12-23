@@ -1387,6 +1387,7 @@ export type SaveGatedDamageClassCantripSpellProcedureExecution =
     readonly failedSavePostDamageRiders: readonly SpellFailedSavePostDamageRider[];
     readonly postSaveAreaEffect?: SpellPostSaveAreaEffect;
     readonly procedure: "saveGatedDamage";
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly rangeFeet: MovementFeet;
     readonly resource: CantripSpellInvocationResource;
     readonly saveRollModeRule: SpellSavingThrowRollModeRule | null;
@@ -1414,6 +1415,7 @@ export type SaveGatedDamagePreparedSpellProcedureExecution =
     readonly failedSavePostDamageRiders: readonly SpellFailedSavePostDamageRider[];
     readonly postSaveAreaEffect?: SpellPostSaveAreaEffect;
     readonly procedure: "saveGatedDamage";
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly saveRollModeRule: SpellSavingThrowRollModeRule | null;

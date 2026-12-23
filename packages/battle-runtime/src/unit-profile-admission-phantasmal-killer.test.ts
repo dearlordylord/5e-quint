@@ -1,3 +1,6 @@
+import { combatantId } from "./identity.ts";
+import { wizardSpellcasting } from "./battle-runtime.test-support.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L4-PHANTASMAL-KILLER phantasmal_killer
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-end-turn-save-or-damage-again
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN
@@ -586,3 +589,138 @@ describe("Phantasmal Killer admission", () => {
     );
   });
 });
+
+test.each([
+  { first: 4, second: 4, winner: "second" },
+  { first: 4, second: 6, winner: "second" },
+  { first: 6, second: 4, winner: "first" },
+] as const)(
+  "overlapping castings $first / $second apply only $winner and restore the other",
+  ({ first: firstLevel, second: secondLevel, winner }) => {
+    const extra = combatantId("second-caster");
+    const session = battle({
+      slotLevel: firstLevel,
+      targetHp: 1000,
+      targetMaxHp: 1000,
+      extraTargetIds: [extra],
+      extraTargetSpellcasting: wizardSpellcasting({
+        preparedSpells: [spellRecord(phantasmalKillerUnitId)],
+        spellSlots: [{ spellLevel: secondLevel, count: 1 }],
+      }),
+    });
+    const first = cast(session, false, firstLevel).state;
+    expect(requireCombatant(first, spellTargetId).activeEffects).toContainEqual(
+      expect.objectContaining({
+        kind: EFFECT_KIND,
+        spellCombiningKey: phantasmalKillerUnitId,
+      }),
+    );
+    const targetTurn = resolved(
+      endTurn({ state: first, actorId: spellCasterId }),
+    );
+    const singleSave = requireResultHole(
+      endTargetTurn(targetTurn),
+      "savingThrowOutcome",
+    );
+    const singleDamage = requireResultHole(
+      endTargetTurn(targetTurn, saveFill(singleSave, false)),
+      "rolledDice",
+    );
+    const extraTurn = resolved(
+      endTargetTurn(
+        targetTurn,
+        saveFill(singleSave, false),
+        damageFill(singleDamage, firstLevel),
+      ),
+    );
+    const act = spellAct({
+      session: battleRuntimeSessionForTest({ ...session, state: extraTurn }),
+      spellId: phantasmalKillerUnitId,
+      slotLevel: secondLevel,
+    });
+    const target = spellTargetFill(
+      requireHole(act.initialHoles, "targetChoice"),
+      phantasmalKillerUnitId,
+      extra,
+      spellTargetId,
+    );
+    const resolve = (...fills: BattleFill[]) =>
+      resolveBattleSubject({
+        state: extraTurn,
+        subject: act.subject,
+        fills: [target, ...fills],
+      });
+    const save = saveFill(
+      requireResultHole(resolve(), "savingThrowOutcome"),
+      false,
+    );
+    const damage = requireResultHole(resolve(save), "rolledDice");
+    const twice = resolved(resolve(save, damageFill(damage, secondLevel)));
+    const casterTurn = resolved(endTurn({ state: twice, actorId: extra }));
+    const nextTarget = resolved(
+      endTurn({ state: casterTurn, actorId: spellCasterId }),
+    );
+    const fills: BattleFill[] = [];
+    let r = endTargetTurn(nextTarget);
+    let damageQuestions = 0;
+    for (let i = 0; i < 10 && r.tag === "needsHoles"; i++) {
+      for (const h of battleResolutionHolesForTest(r)) {
+        if (h.kind === "savingThrowOutcome") fills.push(saveFill(h, false));
+        else if (h.kind === "rolledDice") {
+          damageQuestions++;
+          fills.push(
+            damageFill(h, winner === "second" ? secondLevel : firstLevel),
+          );
+        } else throw new Error("Unexpected " + h.kind);
+      }
+      r = endTargetTurn(nextTarget, ...fills);
+    }
+    expect(r.tag).toBe("resolved");
+    expect(damageQuestions).toBe(1);
+    expect(
+      Number(requireCombatant(nextTarget, spellTargetId).hp) -
+        Number(requireCombatant(resolved(r), spellTargetId).hp),
+    ).toBe((winner === "second" ? secondLevel : firstLevel) * 5);
+    expect(
+      Number(requireCombatant(targetTurn, spellTargetId).hp) -
+        Number(requireCombatant(extraTurn, spellTargetId).hp),
+    ).toBe(firstLevel * 5);
+    const dominant = winner === "second" ? extra : spellCasterId;
+    const suppressed = winner === "second" ? spellCasterId : extra;
+    const restored = breakBattleConcentration(nextTarget, dominant);
+    const restoredSave = requireResultHole(
+      endTargetTurn(restored),
+      "savingThrowOutcome",
+    );
+    expect(
+      "abilityD20TestRollModeEndTurnSave" in restoredSave
+        ? restoredSave.abilityD20TestRollModeEndTurnSave.sourceCombatantId
+        : undefined,
+    ).toBe(suppressed);
+    const restoredDamage = requireResultHole(
+      endTargetTurn(restored, saveFill(restoredSave, false)),
+      "rolledDice",
+    );
+    expect(
+      "spellTurnEndDamage" in restoredDamage
+        ? restoredDamage.spellTurnEndDamage.damage.expr.dice
+        : undefined,
+    ).toBe(winner === "second" ? firstLevel : secondLevel);
+    const winningSave = requireResultHole(
+      endTargetTurn(nextTarget),
+      "savingThrowOutcome",
+    );
+    expect(
+      "abilityD20TestRollModeEndTurnSave" in winningSave
+        ? winningSave.abilityD20TestRollModeEndTurnSave.sourceCombatantId
+        : undefined,
+    ).toBe(dominant);
+    const afterSuccess = resolved(
+      endTargetTurn(nextTarget, saveFill(winningSave, true)),
+    );
+    expect(requireCombatant(afterSuccess, spellTargetId).hp).toBe(
+      requireCombatant(nextTarget, spellTargetId).hp,
+    );
+    expect(hasEffect(afterSuccess)).toBe(true);
+  },
+);

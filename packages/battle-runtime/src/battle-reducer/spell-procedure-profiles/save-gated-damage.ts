@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import type { AdmittedSpellFacts } from "./profile.ts";
 import { DamageTakenReactionTriggerSchema } from "../../damage-taken-reaction-trigger.ts";
 import { NO_SAVE_METAMAGIC_SELECTIONS } from "../spells-damage-fills.ts";
@@ -306,6 +307,7 @@ const ReactionSpellInvocationCastingTimeSchema = Schema.Struct({
 });
 
 const SaveGatedDamageCommonFields = {
+  spellCombiningKey: SpellCombiningKeySchema,
   procedure: Schema.Literal("saveGatedDamage"),
   spellRuleFacts: SpellRuleExecutionFactsSchema,
   ability: AbilitySchema,

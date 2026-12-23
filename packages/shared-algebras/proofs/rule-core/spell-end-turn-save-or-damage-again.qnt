@@ -22,6 +22,19 @@
 // ASSUMPTIONS.md A114: the damage again is a new roll of the casting's dice.
 
 module spellEndTurnSaveOrDamageAgain {
+  import combiningSpellEffectsCore.* from "./combining-spell-effects-core"
+
+  // A107/A114: twice average damage compares potency; list order is recency.
+  pure def recurringCastingApplies(
+    spellKeys: List[str], dice: List[int], dieSizes: List[int], index: int
+  ): bool = {
+    val castings = range(0, spellKeys.length()).foldl([], (items, i) => items.append({
+      spellCombiningKey: spellKeys[i],
+      potency: wholePotency(dice[i] * (dieSizes[i] + 1)),
+    }))
+    appliesAmongCastings(castings, index)
+  }
+
   type SpellRule = {
     level: int,
     dice: int,

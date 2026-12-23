@@ -784,6 +784,7 @@ export type BattleActiveEffect = (
        * (Phantasmal Killer).
        */
       readonly kind: "attackAndAbilityCheckRollModeEndTurnSave";
+      readonly spellCombiningKey: SpellCombiningKey;
       readonly mode: AttackRollMode;
       readonly save: SpellConditionRepeatSave;
       readonly damage: SpellTurnEndDamage;

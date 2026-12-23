@@ -76,4 +76,13 @@ module spellEndTurnSaveOrDamageAgainExamples {
       assert(endTurnSave(Ended, false, 33) == { damage: 0, effect: Ended }),
     }
   }
+  run test_recurring_castings_choose_potency_then_recency_and_restore = all {
+    assert(not(recurringCastingApplies(["spell", "spell"], [4, 4], [10, 10], 0))),
+    assert(recurringCastingApplies(["spell", "spell"], [4, 4], [10, 10], 1)),
+    assert(recurringCastingApplies(["spell", "spell"], [6, 4], [10, 10], 0)),
+    assert(not(recurringCastingApplies(["spell", "spell"], [6, 4], [10, 10], 1))),
+    assert(recurringCastingApplies(["spell"], [4], [10], 0)),
+    assert(recurringCastingApplies(["one", "two"], [4, 4], [10, 10], 0)),
+    assert(recurringCastingApplies(["one", "two"], [4, 4], [10, 10], 1)),
+  }
 }

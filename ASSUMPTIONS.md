@@ -1686,9 +1686,13 @@ takes the Psychic damage again. On a successful save, the spell ends." The
 rules don't say whether "the Psychic damage" is the dice or the number they
 came to.
 
-Two castings by different casters on one creature each ask for their save and
-deal their damage. "Combining Spell Effects" would let only the most potent
-apply; that isn't run for this spell yet.
+Overlapping castings on one creature use the damage potency of A107: twice
+average damage, then the most recent of equally potent castings. Only that
+casting asks for its end-turn save and deals recurring damage. Suppressed
+castings stay stored and resume when the dominant casting ends; a successful
+save against the dominant casting does not trigger another casting's save or
+damage in that same end-turn occurrence. This choice was accepted by the
+operator for integration.
 
 [Effect and end-of-turn save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
 [Admission](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts).

@@ -690,6 +690,7 @@ export function spellProcedureExecution(
       saveGatedDamage: (value) =>
         Match.value(value).pipe(
           Match.when({ access: isCantripSpellAccess }, (value) => ({
+            spellCombiningKey: value.spell.spellCombiningKey,
             ability: value.ability,
             additionalDamageComponents: value.additionalDamageComponents,
             castingTime: value.castingTime,
@@ -710,6 +711,7 @@ export function spellProcedureExecution(
             ...projectCastingFacts(value),
           })),
           Match.when({ access: isLeveledSpellAccess }, (value) => ({
+            spellCombiningKey: value.spell.spellCombiningKey,
             ability: value.ability,
             additionalDamageComponents: value.additionalDamageComponents,
             castingTime: value.castingTime,

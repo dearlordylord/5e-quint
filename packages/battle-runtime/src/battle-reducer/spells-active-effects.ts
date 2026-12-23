@@ -1773,6 +1773,7 @@ function failedSaveActiveEffectTemplate(input: {
         mode,
         save: { ability: invocation.ability, dc: invocation.dc },
         damage: invocation.damage,
+        spellCombiningKey: invocation.spellCombiningKey,
         castOn: currentTurnAnchor(state),
         expiresAt: {
           kind: "concentration" as const,

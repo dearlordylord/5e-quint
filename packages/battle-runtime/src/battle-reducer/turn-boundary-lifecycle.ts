@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-drop-held-and-dash-away
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
+import { combinedSpellEffects } from "./combining-spell-effects.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
@@ -2559,11 +2560,15 @@ function saveGatedTurnConstraintBundleEndTurnSavingThrowOutcomeFor(
 function d20RollModeEndTurnSaveEffects(
   combatant: BattleCreatureState | undefined,
 ): readonly D20RollModeEndTurnSaveEffect[] {
+  const recurring = new Set(
+    endTurnSaveOrDamageEffects(combatant).map(({ effectRef }) => effectRef),
+  );
   return activeEffectsMatching(
     combatant,
     (effect): effect is D20RollModeEndTurnSaveEffect =>
       effect.kind === "abilityD20TestRollModeEndTurnSave" ||
-      effect.kind === "attackAndAbilityCheckRollModeEndTurnSave",
+      (effect.kind === "attackAndAbilityCheckRollModeEndTurnSave" &&
+        recurring.has(effect.effectRef)),
   );
 }
 
@@ -2574,10 +2579,16 @@ function d20RollModeEndTurnSaveEffects(
 function endTurnSaveOrDamageEffects(
   combatant: BattleCreatureState | undefined,
 ): readonly EndTurnSaveOrDamageEffect[] {
-  return activeEffectsMatching(
-    combatant,
-    (effect): effect is EndTurnSaveOrDamageEffect =>
-      effect.kind === "attackAndAbilityCheckRollModeEndTurnSave",
+  return combinedSpellEffects(
+    activeEffectsMatching(
+      combatant,
+      (effect): effect is EndTurnSaveOrDamageEffect =>
+        effect.kind === "attackAndAbilityCheckRollModeEndTurnSave",
+    ),
+    (effect) =>
+      Number(effect.damage.expr.dice) *
+        (Number(effect.damage.expr.dieSize) + 1) +
+      2 * (effect.damage.expr.flat ?? 0),
   );
 }
 
@@ -7055,10 +7066,23 @@ function failedEndTurnSaveDamageRequests(
     actorId,
     saves,
   );
-  return endTurnSaveOrDamageEffects(combatants.get(actorId)).map((effect) => ({
-    effect,
-    hole: spellTurnEndDamageRollHole(state, actorId, effect),
-  }));
+  return endTurnSaveOrDamageEffects(state.combatants.get(actorId))
+    .filter((effect) => {
+      const hole = d20RollModeEndTurnSavingThrowOutcomeHole(actorId, effect);
+      return (
+        d20RollModeEndTurnSavingThrowOutcomeFor(saves, hole)?.value.outcomes[0]
+          ?.succeeded === false &&
+        combatants
+          .get(actorId)
+          ?.activeEffects.some(
+            (remaining) => remaining.effectRef === effect.effectRef,
+          )
+      );
+    })
+    .map((effect) => ({
+      effect,
+      hole: spellTurnEndDamageRollHole(state, actorId, effect),
+    }));
 }
 
 function resolveEndTurnCommandForParent(

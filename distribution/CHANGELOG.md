@@ -61,6 +61,13 @@
   `ignore_difficult_terrain`, `block_magical_speed_reduction`,
   `block_magical_condition` and `escape_nonmagical_restraints`. The readings
   are in ASSUMPTIONS A127.
+- Overlapping Phantasmal Killer castings now apply only the casting with the
+  greatest average recurring damage, or the newest when equally potent.
+  Other castings remain stored and resume when that casting ends. A successful
+  end-of-turn save does not trigger the suppressed casting again that turn.
+  Stored battles carrying this newly introduced recurring effect need its
+  spell combining key populated from the originating spell before restoration.
+
 - Phantasmal Killer runs in battle, through `saveGatedDamage`. A failed Wisdom
   save deals the Psychic damage and leaves the new active effect
   `attackAndAbilityCheckRollModeEndTurnSave`: Disadvantage on attack rolls and
