@@ -444,7 +444,8 @@ function hasPactSlotState(sheet: CharacterSheet<BattleSheetHistory>): boolean {
 function hasSpellcastingSlotState(
   sheet: CharacterSheet<BattleSheetHistory>,
 ): boolean {
-  return (characterSheetSpellSlots(sheet)?.length ?? 0) > 0;
+  const spellSlots = characterSheetSpellSlots(sheet);
+  return spellSlots !== undefined && spellSlots.length > 0;
 }
 
 function characterSheetPositiveHpUnconscious(
