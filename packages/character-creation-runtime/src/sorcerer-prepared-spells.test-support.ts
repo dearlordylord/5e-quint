@@ -88,17 +88,17 @@ export function withSorcererPreparedSpellsAtCurrentLevel(input: {
     input.unitLibrary,
     classLevelForUnit(input.build.progression, SORCERER_CLASS_UNIT_ID),
   );
-  const withTopUp = (
-    candidate: (typeof spellcasting.sources)[number],
-  ): (typeof spellcasting.sources)[number] =>
-    candidate === source ? { ...candidate, preparedSpells } : candidate;
-  const [firstSource, ...otherSources] = spellcasting.sources;
   const preparedSpells = [
     ...source.preparedSpells,
     ...access.spellIds.filter(
       (spellId) => !source.preparedSpells.includes(spellId),
     ),
   ].slice(0, access.count);
+  const withTopUp = (
+    candidate: (typeof spellcasting.sources)[number],
+  ): (typeof spellcasting.sources)[number] =>
+    candidate === source ? { ...candidate, preparedSpells } : candidate;
+  const [firstSource, ...otherSources] = spellcasting.sources;
   return {
     ...input.build,
     spellcasting: {

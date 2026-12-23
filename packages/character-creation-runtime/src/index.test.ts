@@ -1,4 +1,8 @@
 import { progressionClassPath } from "./character-progression-types.ts";
+import {
+  sorcererPreparedSpellGain,
+  withSorcererPreparedSpellsAtCurrentLevel,
+} from "./sorcerer-prepared-spells.test-support.ts";
 import { advanceWithRequiredClassChoices } from "./class-level-gain-required-choices.test-support.ts";
 // KERNEL-COVERAGE: parity-witness CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION
 // KERNEL-COVERAGE: parity-witness CREATION.EQUIPMENT.STARTING_CURRENCY_FINALIZATION
@@ -6809,8 +6813,8 @@ describe("character creation finalization", () => {
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        code: "unsupportedSorcererPreparedSpellcastingGain",
-        sorcererLevel: 2,
+        code: "duplicateListPreparedSpellSelection",
+        spellId: "shield",
       },
     });
     expect(build).toEqual(beforeGain);
@@ -6825,6 +6829,10 @@ describe("character creation finalization", () => {
         unitLibrary,
         classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
         hitPointRule: { tag: "fixedHigherLevelGain" },
+        preparedSpellcasting: sorcererPreparedSpellGain({
+          build,
+          unitLibrary,
+        }),
         gainedOptions: [],
         replacement: {
           replaceOptionId: "sorcerer_heightened_spell",
@@ -6883,6 +6891,10 @@ describe("character creation finalization", () => {
         unitLibrary,
         classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
         hitPointRule: { tag: "fixedHigherLevelGain" },
+        preparedSpellcasting: sorcererPreparedSpellGain({
+          build,
+          unitLibrary,
+        }),
         gainedOptions: [],
         replacement: {
           replaceOptionId: "sorcerer_distant_spell",
@@ -6906,6 +6918,10 @@ describe("character creation finalization", () => {
         unitLibrary,
         classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
         hitPointRule: { tag: "fixedHigherLevelGain" },
+        preparedSpellcasting: sorcererPreparedSpellGain({
+          build,
+          unitLibrary,
+        }),
         gainedOptions: [],
         replacement: {
           replaceOptionId: "sorcerer_empowered_spell",
@@ -6947,6 +6963,10 @@ describe("character creation finalization", () => {
             unitLibrary,
             classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
             hitPointRule: { tag: "fixedHigherLevelGain" },
+            preparedSpellcasting: sorcererPreparedSpellGain({
+              build,
+              unitLibrary,
+            }),
             gainedOptions: [],
           }),
         ),
@@ -6961,14 +6981,17 @@ describe("character creation finalization", () => {
     });
   });
 
-  test("advances Sorcerer level 10 and 17 Metamagic option gains from Surface thresholds", () => {
-    const levelNineBuild = withTestBuildProgression({
-      build: finalizedSorcererMetamagicBuild(
-        "draft:sorcerer-metamagic-level-ten",
-      ),
+  test("advances Sorcerer level 10 Metamagic gains and projects the level 17 threshold from Surface", () => {
+    const levelNineBuild = withSorcererPreparedSpellsAtCurrentLevel({
+      build: withTestBuildProgression({
+        build: finalizedSorcererMetamagicBuild(
+          "draft:sorcerer-metamagic-level-ten",
+        ),
+        unitLibrary,
+        classUnitId: authoredUnitId("class_sorcerer"),
+        classLevel: 9,
+      }),
       unitLibrary,
-      classUnitId: authoredUnitId("class_sorcerer"),
-      classLevel: 9,
     });
 
     const levelTen = expectRight(
@@ -6980,6 +7003,10 @@ describe("character creation finalization", () => {
             unitLibrary,
             classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
             hitPointRule: { tag: "fixedHigherLevelGain" },
+            preparedSpellcasting: sorcererPreparedSpellGain({
+              build: levelNineBuild,
+              unitLibrary,
+            }),
             gainedOptions: ["sorcerer_seeking_spell", "sorcerer_subtle_spell"],
           }),
         ),
@@ -7006,26 +7033,26 @@ describe("character creation finalization", () => {
       )?.choiceCount,
     ).toBe(4);
 
-    const levelSixteenBuild = withTestBuildProgression({
-      build: levelTen,
+    // Sorcerer Spellcasting rows are authored through level 10, so level 17
+    // reads the Metamagic threshold from a progression-only build.
+    const levelSeventeen = withTestBuildProgression({
+      build: {
+        ...levelTen,
+        features: [
+          ...levelTen.features,
+          ...(
+            ["sorcerer_distant_spell", "sorcerer_twinned_spell"] as const
+          ).map((optionId) => ({
+            kind: "selectedSorcererMetamagicOption" as const,
+            selectedFromUnitId: authoredUnitId(SORCERER_METAMAGIC_UNIT_ID),
+            optionId: testSorcererMetamagicOptionId(optionId),
+          })),
+        ],
+      },
       unitLibrary,
       classUnitId: authoredUnitId("class_sorcerer"),
-      classLevel: 16,
+      classLevel: 17,
     });
-    const levelSeventeen = expectRight(
-      advanceWithRequiredClassChoices({
-        build: levelSixteenBuild,
-        unitLibrary,
-        levelGain: expectRight(
-          sorcererLevelGain({
-            unitLibrary,
-            classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-            gainedOptions: ["sorcerer_distant_spell", "sorcerer_twinned_spell"],
-          }),
-        ),
-      }),
-    );
 
     expect(
       selectedBuildSorcererMetamagicOptionIds(
@@ -7051,19 +7078,26 @@ describe("character creation finalization", () => {
   });
 
   test("rejects Sorcerer Metamagic level gains that duplicate known options", () => {
-    const levelNineBuild = withTestBuildProgression({
-      build: finalizedSorcererMetamagicBuild(
-        "draft:sorcerer-metamagic-duplicate-gain",
-      ),
+    const levelNineBuild = withSorcererPreparedSpellsAtCurrentLevel({
+      build: withTestBuildProgression({
+        build: finalizedSorcererMetamagicBuild(
+          "draft:sorcerer-metamagic-duplicate-gain",
+        ),
+        unitLibrary,
+        classUnitId: authoredUnitId("class_sorcerer"),
+        classLevel: 9,
+      }),
       unitLibrary,
-      classUnitId: authoredUnitId("class_sorcerer"),
-      classLevel: 9,
     });
     const levelGain = expectRight(
       sorcererLevelGain({
         unitLibrary,
         classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
         hitPointRule: { tag: "fixedHigherLevelGain" },
+        preparedSpellcasting: sorcererPreparedSpellGain({
+          build: levelNineBuild,
+          unitLibrary,
+        }),
         gainedOptions: ["sorcerer_empowered_spell", "sorcerer_subtle_spell"],
       }),
     );
@@ -7085,19 +7119,26 @@ describe("character creation finalization", () => {
 
   test("rejects incoherent Sorcerer Metamagic advancement state", () => {
     const classUnitId = testClassUnitId(authoredUnitId("class_sorcerer"));
-    const build = withTestBuildProgression({
-      build: finalizedSorcererMetamagicBuild(
-        "draft:sorcerer-metamagic-advancement-errors",
-      ),
+    const build = withSorcererPreparedSpellsAtCurrentLevel({
+      build: withTestBuildProgression({
+        build: finalizedSorcererMetamagicBuild(
+          "draft:sorcerer-metamagic-advancement-errors",
+        ),
+        unitLibrary,
+        classUnitId: authoredUnitId("class_sorcerer"),
+        classLevel: 9,
+      }),
       unitLibrary,
-      classUnitId: authoredUnitId("class_sorcerer"),
-      classLevel: 9,
     });
     const validGain = expectRight(
       sorcererLevelGain({
         unitLibrary,
         classUnitId,
         hitPointRule: { tag: "fixedHigherLevelGain" },
+        preparedSpellcasting: sorcererPreparedSpellGain({
+          build,
+          unitLibrary,
+        }),
         gainedOptions: ["sorcerer_seeking_spell", "sorcerer_subtle_spell"],
       }),
     );
@@ -7111,6 +7152,10 @@ describe("character creation finalization", () => {
             unitLibrary,
             classUnitId,
             hitPointRule: { tag: "fixedHigherLevelGain" },
+            preparedSpellcasting: sorcererPreparedSpellGain({
+              build,
+              unitLibrary,
+            }),
             gainedOptions: ["sorcerer_seeking_spell"],
           }),
         ),
@@ -7167,6 +7212,10 @@ describe("character creation finalization", () => {
             unitLibrary,
             classUnitId,
             hitPointRule: { tag: "fixedHigherLevelGain" },
+            preparedSpellcasting: sorcererPreparedSpellGain({
+              build,
+              unitLibrary,
+            }),
             gainedOptions: ["sorcerer_seeking_spell", "sorcerer_subtle_spell"],
             replacement: {
               replaceOptionId: "sorcerer_heightened_spell",
@@ -7192,6 +7241,10 @@ describe("character creation finalization", () => {
             unitLibrary,
             classUnitId: classUnitId,
             hitPointRule: { tag: "fixedHigherLevelGain" },
+            preparedSpellcasting: sorcererPreparedSpellGain({
+              build,
+              unitLibrary,
+            }),
             gainedOptions: [],
           }),
         ),

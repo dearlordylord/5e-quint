@@ -764,11 +764,6 @@ export type CharacterBuildAdvancementIssue =
       readonly message: string;
     }
   | {
-      readonly code: "unsupportedSorcererPreparedSpellcastingGain";
-      readonly sorcererLevel: number;
-      readonly message: string;
-    }
-  | {
       readonly code: "invalidSorcererMetamagicGainCount";
       readonly sorcererLevel: number;
       readonly expectedGains: number;
@@ -1592,26 +1587,13 @@ function updateSorcererSpellcasting(
   CharacterBuildProjection["spellcasting"],
   CharacterBuildAdvancementIssue
 > {
-  const { classUnitId, preparedSpellcasting } = input.levelGain;
-  const sorcererLevel = classLevelForUnit(input.build.progression, classUnitId);
-  if (sorcererLevel === 1) {
-    return updateListPreparedSpellcasting({
-      ...input,
-      classUnitId,
-      preparedSpellcasting: preparedSpellcasting ?? {
-        gainedPreparedSpells: [],
-      },
-    });
-  }
-  if (preparedSpellcasting !== undefined) {
-    return Result.fail({
-      code: "unsupportedSorcererPreparedSpellcastingGain",
-      sorcererLevel,
-      message:
-        "Combined Sorcerer Spellcasting and Metamagic advancement is supported from Sorcerer level 1.",
-    });
-  }
-  return Result.succeed(input.build.spellcasting);
+  return updateListPreparedSpellcasting({
+    ...input,
+    classUnitId: input.levelGain.classUnitId,
+    preparedSpellcasting: input.levelGain.preparedSpellcasting ?? {
+      gainedPreparedSpells: [],
+    },
+  });
 }
 
 function updateSpellcastingForClassLevelGain(
