@@ -159,6 +159,7 @@ import {
   type SpellTargeting,
   type BonusActionSpellBattleResolutionInput,
   type SaveDamageResult,
+  type SpellPostSaveAreaEffect,
 } from "../battle-state-execution.ts";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-runtime-protocol.ts";
@@ -3857,6 +3858,21 @@ function saveGatedDamageSpellCastTargetIds(
   /* v8 ignore stop -- @preserve */
 }
 
+// The post-save area effect whose area facts the fill carries. Ice Storm's
+// Difficult Terrain is the table's, so its fill carries none, like a spell
+// with no post-save area effect.
+function postSaveAreaEffectWithAreaFacts(
+  invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "saveGatedDamage" }
+  >,
+):
+  | Exclude<SpellPostSaveAreaEffect, { readonly kind: "areaDifficultTerrain" }>
+  | undefined {
+  const effect = invocation.postSaveAreaEffect;
+  return effect?.kind === "areaDifficultTerrain" ? undefined : effect;
+}
+
 function validatePostSaveAreaEffect(input: {
   readonly area: BattleSpellAreaChoice | undefined;
   readonly failedTargetIds: readonly CombatantId[];
@@ -3865,7 +3881,8 @@ function validatePostSaveAreaEffect(input: {
     { readonly procedure: "saveGatedDamage" }
   >;
 }): string | null {
-  if (input.invocation.postSaveAreaEffect === undefined) {
+  const effect = postSaveAreaEffectWithAreaFacts(input.invocation);
+  if (effect === undefined) {
     /* v8 ignore start -- @preserve -- Malformed post-save area fill: discovery only requests Fireball, Shatter, or Thunderwave area facts when the invocation owns the matching post-save effect. These branches reject caller-mutated cross-spell facts. */
     if (input.area !== undefined && "kind" in input.area) {
       if (input.area.kind === "pointOriginSphereSaveDamageArea") {
@@ -3879,7 +3896,6 @@ function validatePostSaveAreaEffect(input: {
     /* v8 ignore stop -- @preserve */
     return null;
   }
-  const effect = input.invocation.postSaveAreaEffect;
   if (effect.kind === "areaObjectIgnition") {
     return validateObjectIgnitingSphericalBurstAreaEffect(input.area);
   }

@@ -2,7 +2,10 @@ import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-co
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./battle-reducer/reaction-triggered-spells.ts";
 import { enemyZeroHitPointTemporaryHitPointsTriggerApplies } from "./battle-reducer/enemy-zero-hit-point-temporary-hit-points.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  attackRollFill as attackRollFillWithMode,
+  battleResolutionHolesForTest,
+} from "./battle-runtime.test-support.ts";
 import {
   statBlockId,
   unitId as parseSharedUnitId,
@@ -35,6 +38,7 @@ import {
 } from "./index.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { spellId } from "./identity.ts";
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { defaultArmorClassState } from "@dnd/shared-algebras/armor-class-algebra";
 import {
   elapsedTimeTicks,
@@ -780,6 +784,79 @@ describe("Chromatic Orb chained spell attack", () => {
       secondTargetHpAfterLeap(leapFill({ casterCover: "total" }), 10),
     ).toBe("needsDamage");
   });
+
+  test.each([
+    { condition: "paralyzed", distanceFeet: 5, critical: true },
+    { condition: "unconscious", distanceFeet: 5, critical: true },
+    { condition: "paralyzed", distanceFeet: 10, critical: false },
+    { condition: "stunned", distanceFeet: 5, critical: false },
+  ] as const)(
+    "a leap that hits a target that is $condition with the caster $distanceFeet feet away: critical $critical",
+    ({ condition, distanceFeet, critical }) => {
+      const battle = chromaticOrbBattle({ spellLevel: 1 });
+      const second = battle.combatants.get(secondTargetId);
+      if (second === undefined) throw new Error("Expected the second target.");
+      const state: BattleState = {
+        ...battle,
+        combatants: new Map(battle.combatants).set(
+          secondTargetId,
+          battleCreatureStateWithKnockOutPreservedConditions(
+            second,
+            applyCondition(second.standaloneConditions, condition),
+          ),
+        ),
+      };
+      const first = chromaticOrbDamageFills(state, {
+        damageType: "fire",
+        targetId: firstTargetId,
+        attackTotal: 18,
+        naturalD20: 12,
+        damageFaces: [2, 2, 5],
+      });
+      const leapTargetHole = requireHole(
+        battleResolutionHolesForTest(
+          resolveNeedsHoles(state, first.subject, first.fills),
+        ),
+        "targetChoice",
+      );
+      const inRange = spellLeapTargetFill(
+        leapTargetHole,
+        firstTargetId,
+        secondTargetId,
+        true,
+      );
+      const leapFills: readonly BattleFill[] = [
+        ...first.fills,
+        {
+          ...inRange,
+          spatialFacts: (inRange.spatialFacts ?? []).map((fact) =>
+            fact.kind === "spellTarget"
+              ? { ...fact, distanceFeet: movementFeet(distanceFeet) }
+              : fact,
+          ),
+        },
+      ];
+      const attackHole = requireHole(
+        battleResolutionHolesForTest(
+          resolveNeedsHoles(state, first.subject, leapFills),
+        ),
+        "attackRoll",
+      );
+      const awaitingDamage = resolveNeedsHoles(state, first.subject, [
+        ...leapFills,
+        attackRollFillWithMode(attackHole, {
+          total: 25,
+          naturalD20: 15,
+          ...(attackHole.rollMode === undefined
+            ? {}
+            : { rollMode: attackHole.rollMode }),
+        }),
+      ]);
+      expect(
+        requireHole(battleResolutionHolesForTest(awaitingDamage), "rolledDice"),
+      ).toMatchObject({ critical });
+    },
+  );
 
   test("duplicate d8 faces open a leap target hole until the slot leap budget is exhausted", () => {
     const state = chromaticOrbBattle({ spellLevel: 2 });

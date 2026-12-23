@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 1
 , id = "stat_block_spy"
 , kind = "statBlock"
@@ -9,22 +11,8 @@
     { cha = 16, con = 10, dex = 15, int = 12, str = 10, wis = 14 }
   , ac.value = { kind = "literal", value = 12 }
   , actions =
-    [ { description =
-          "Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage plus 7 (2d6) Poison damage."
-      , kind = "textOnly"
-      , name = "Shortsword"
-      , procedureOrdinal = 1
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description =
-          "Ranged Attack Roll: +4, range 30/120 ft. Hit: 5 (1d6 + 2) Piercing damage plus 7 (2d6) Poison damage."
-      , kind = "textOnly"
-      , name = "Hand Crossbow"
-      , procedureOrdinal = 2
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
+    [ T.executable { procedureOrdinal = 1, procedure = T.meleeAttack { name = "Shortsword", attackAbility = "dex", attackBonus = +4, reachFeet = 5, onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 6, flat = Some +2, static = 5 }, rest = [ T.damage { damageType = "poison", dice = 2, dieSize = 6, flat = None Integer, static = 7 } ] } } }
+    , T.executable { procedureOrdinal = 2, procedure = T.rangedAttack { name = "Hand Crossbow", attackAbility = "dex", attackBonus = +4, rangeFeet = { normal = 30, long = 120 }, ammunition = Some "bolt", onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 6, flat = Some +2, static = 5 }, rest = [ T.damage { damageType = "poison", dice = 2, dieSize = 6, flat = None Integer, static = 7 } ] } } }
     ]
   , alignment = { morality = "neutral", order = "neutral" }
   , bonusActions =

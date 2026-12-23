@@ -6,6 +6,10 @@ import type {
 } from "@dnd/shared/types";
 import type { UnitId } from "@dnd/shared/game-facts";
 import type {
+  ArmorMagic,
+  ArmorClassBonusTemplateMagic,
+} from "@dnd/shared-algebras/armor-magic-algebra";
+import type {
   Ability,
   SixAbilityScores,
   Skill,
@@ -29,10 +33,20 @@ export type CharacterBattleLoadoutRef = {
     readonly unitId: UnitId;
     /** The Strength score the armor requires, when its table lists one. */
     readonly strengthRequirement?: AbilityScore;
+    /** Whether its table gives the wearer Disadvantage on Stealth checks. */
+    readonly stealthDisadvantage?: true;
+    /**
+     * The armor's magic, whether or not it does anything now. Omission means
+     * nonmagical armor. Its Armor Class bonus is in the wearer's Armor Class
+     * state; `combatantArmorMagicInEffect` says when the rest counts.
+     */
+    readonly magic?: ArmorMagic;
   };
   readonly shield?: {
     readonly itemId: BattleObjectId;
     readonly unitId: UnitId;
+    /** The Shield's magic. Omission means a nonmagical Shield. */
+    readonly magic?: ArmorClassBonusTemplateMagic;
   };
   readonly weapon?: {
     readonly itemId: BattleObjectId;
