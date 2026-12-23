@@ -307,10 +307,9 @@ describe("battle runtime: an attack a Stat Block hit grants", () => {
     const left = (state: BattleState) =>
       state.currentTurnResources.actionResources.map(({ source }) => source);
 
-    expect(left(clawed)).toHaveLength(2);
-    expect(left(biteProne(clawed))).toEqual(
-      left(clawed).filter((source) => source !== "statBlockHitGrantedAttack"),
-    );
+    // The Claws spent the extra action, and the turn's own is left.
+    expect(left(clawed)).toEqual(["turn", "statBlockHitGrantedAttack"]);
+    expect(left(biteProne(clawed))).toEqual(["turn"]);
     expect(left(requireResolved(biteAt(clawed, otherId)).state)).toEqual([
       "statBlockHitGrantedAttack",
     ]);

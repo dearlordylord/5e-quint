@@ -5,7 +5,10 @@ import {
   canSpendAction,
   type RuntimeActionResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import type { SupportedAttackActionOption } from "../battle-action-options.ts";
+import type {
+  StatBlockAttackActionOption,
+  SupportedAttackActionOption,
+} from "../battle-action-options.ts";
 import type {
   BattleState,
   BattleTurnResources,
@@ -13,8 +16,13 @@ import type {
 import {
   combatantId,
   type BattleProcedureExecutionRef,
+  type BattleStatBlockProcedureExecutionRef,
   type CombatantId,
 } from "../identity.ts";
+import {
+  statBlockProcedureBinding,
+  type StatBlockExecutionState,
+} from "../stat-block-execution-state.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { combatantHasSaveGatedTurnConstraintAttackCap } from "./save-gated-turn-constraint-turn-resources.ts";
@@ -47,19 +55,12 @@ export function battleWithHitGrantedAttack(input: {
     return state;
   }
   const attacker = state.combatants.get(attackerId);
-  const grantedOrdinal =
-    attack.attack.onHit.straightMovementRider?.grantedAttackProcedureOrdinal;
-  const granted = statBlockExecutionForActor(
-    state,
-    attacker,
-  )?.procedureBindings.find(
-    ({ procedure }) =>
-      procedure.kind === "attack" &&
-      procedure.section === "actions" &&
-      procedure.procedureOrdinal === grantedOrdinal,
+  const attackProcedureRef = grantedAttackProcedureRef(
+    statBlockExecutionForActor(state, attacker),
+    attack,
   );
   if (
-    granted === undefined ||
+    attackProcedureRef === undefined ||
     combatantHasSaveGatedTurnConstraintAttackCap(state, attacker)
   ) {
     return state;
@@ -69,7 +70,7 @@ export function battleWithHitGrantedAttack(input: {
     source: "statBlockHitGrantedAttack",
     sourceOwnerId: attackerId,
     sourceProcedureRef: attack.procedureRef,
-    attackProcedureRef: granted.procedureRef,
+    attackProcedureRef,
     targetId,
   };
   return {
@@ -82,6 +83,24 @@ export function battleWithHitGrantedAttack(input: {
       ],
     },
   };
+}
+
+function grantedAttackProcedureRef(
+  execution: StatBlockExecutionState | undefined,
+  { procedureRef, attack }: StatBlockAttackActionOption,
+): BattleStatBlockProcedureExecutionRef | undefined {
+  if (execution === undefined) return undefined;
+  const hitting = statBlockProcedureBinding(execution, procedureRef)?.procedure;
+  const ordinal =
+    attack.onHit.straightMovementRider?.grantedAttackProcedureOrdinal;
+  // A stat block numbers each section's procedures on their own.
+  return execution.procedureBindings.find(
+    ({ procedure }) =>
+      hitting?.kind === "attack" &&
+      procedure.kind === "attack" &&
+      procedure.section === hitting.section &&
+      procedure.procedureOrdinal === ordinal,
+  )?.procedureRef;
 }
 
 /** The living creatures an earlier hit lets this attack be made against. */
