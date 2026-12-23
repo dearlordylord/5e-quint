@@ -113,14 +113,18 @@ const WALL_4: Casting = ["wall_of_fire", 4];
 const WALL_5: Casting = ["wall_of_fire", 5];
 
 /** The damage a wall deals without a save, with every die rolling 1. */
-function burn(state: BattleState, subject: ReturnType<typeof saveSubject>) {
+function burn(
+  state: BattleState,
+  subject: ReturnType<typeof saveSubject>,
+  dice = 5,
+) {
   const asked = resolveBattleSubject({ state, subject, fills: [] });
   if (asked.tag !== "needsHoles") return asked;
   const damage = requireResultHole(asked, "rolledDice");
   return resolveBattleSubject({
     state,
     subject,
-    fills: [damageRollFillWithGroups(damage, [[1, 1, 1, 1, 1]])],
+    fills: [damageRollFillWithGroups(damage, [Array<number>(dice).fill(1)])],
   });
 }
 
@@ -392,13 +396,9 @@ describe("castings of one damage-area spell holding a creature don't combine", (
       tag: "invalid",
       message: expect.stringMatching(ALREADY_DAMAGED),
     });
-    expect(
-      resolveBattleSubject({
-        state,
-        subject: saveSubject(state, firstCasterId, both),
-        fills: [],
-      }),
-    ).toMatchObject({ tag: "needsHoles" });
+    const ended = burn(state, saveSubject(state, firstCasterId, both), 6);
+    if (ended.tag !== "resolved") throw new Error(ended.tag);
+    expect(saverHp(ended.state)).toBe(TARGET_HP - 5 - 6);
   });
 
   test("a more potent wall of fire burns over a more recent one", () => {

@@ -611,6 +611,20 @@ describe("burning wall admission", () => {
       })),
     ],
     [
+      "a limit group on entry",
+      changedOperations("on_creature_enters_area", (operation) => ({
+        ...operation,
+        usageLimit: { kind: "once_per_turn", limitGroup: "burn" },
+      })),
+    ],
+    [
+      "a limit on ending a turn",
+      changedOperations(END_TURN, (operation) => ({
+        ...operation,
+        usageLimit: { kind: "once_per_turn" },
+      })),
+    ],
+    [
       "one limit for entering and ending a turn",
       ({ operations }) => ({
         operations: operations.map((operation) =>
