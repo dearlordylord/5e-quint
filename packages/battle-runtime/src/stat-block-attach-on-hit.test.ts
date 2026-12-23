@@ -9,6 +9,8 @@ import { describe, expect, test } from "vitest";
 
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { removeCombatantsFromBattle } from "./battle-reducer/combatant-removal.ts";
+import { battleAfterCreatureDies } from "./battle-reducer/damage-apply.ts";
+import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
   attackDamageDispositionFill,
@@ -52,6 +54,7 @@ import {
   hpLost,
   MISS,
   monster,
+  offeredActsRoundTrip,
   pendingHolesRoundTrip,
   rolledAttack,
   snapshotRoundTrip,
@@ -531,7 +534,22 @@ describe("battle runtime: a cloaker on its target", () => {
     }
   });
 
+  test("a blow lands in full once its target is dead", () => {
+    const free = afterTurnOf(battle("cloaker"), goblinId);
+    const full = monsterHpLost(free, requireResolved(struck(free)).state);
+    const turn = afterTurnOf(attached("cloaker"), goblinId);
+    const cloaker = requireCombatant(turn, goblinId);
+    const target = requireCombatant(turn, fighterId);
+    const adjusted = (state: BattleState) =>
+      damageAmountAfterTargetAdjustments(state, cloaker, full, "slashing");
+
+    expect(adjusted(turn)).toBe(Math.floor(full / 2));
+    expect(adjusted(battleAfterCreatureDies(turn, target))).toBe(full);
+  });
+
   test("the blow that kills it still hurts the target, then it is off", () => {
+    const free = afterTurnOf(battle("cloaker"), goblinId);
+    const full = monsterHpLost(free, requireResolved(struck(free)).state);
     const turn = afterTurnOf(attached("cloaker"), goblinId);
     const cloaker = requireCombatant(turn, goblinId);
     const nearlyDead: BattleState = {
@@ -548,7 +566,7 @@ describe("battle runtime: a cloaker on its target", () => {
     );
     const after = requireResolved(struck(nearlyDead, [killed])).state;
 
-    expect(hpLost(nearlyDead, after)).toBeGreaterThan(0);
+    expect(hpLost(nearlyDead, after)).toBe(Math.floor(full / 2));
     expect(isAttached(after)).toBe(false);
     expect(combatantHasCondition(after, "blinded")).toBe(false);
   });
@@ -622,21 +640,24 @@ describe("battle runtime: a darkmantle that covers its target", () => {
     expect(exhaustion(underNone)).toBe(0);
   });
 
-  test("it dies at the sixth level", () => {
+  test("it dies at the sixth level, and keeps only its earlier levels", () => {
     const hit = covered();
     const nearly: BattleState = {
       ...hit,
       combatants: new Map(hit.combatants).set(fighterId, {
         ...requireCombatant(hit, fighterId),
-        exhaustionLevel: 5,
+        exhaustionLevel: 4,
       }),
     };
-    const after = afterTurnOf(afterTurnOf(nearly, goblinId), fighterId);
+    const last = afterTurnOf(monstersNextTurn(nearly), goblinId);
+    const after = afterTurnOf(last, fighterId);
     const dead = requireCombatant(after, fighterId);
 
     expect(dead.hp).toBe(0);
     expect(zeroHpLifecycleIsTerminal(dead)).toBe(true);
     expect(isAttached(after)).toBe(false);
+    expect(exhaustion(last)).toBe(5);
+    expect(exhaustion(after)).toBe(4);
   });
 
   test("a creature immune to Exhaustion doesn't gain any", () => {
@@ -697,6 +718,20 @@ describe("battle runtime: detaching a monster", () => {
       ),
     ).toBe(false);
   });
+
+  test.each(["stirge", "cloaker", "darkmantle"] as const)(
+    "a battle with an attached %s can be saved on any turn",
+    (attacker) => {
+      const onMonstersTurn = attached(attacker, HIT_WITH_ADVANTAGE);
+      const onTargetsTurn = afterTurnOf(onMonstersTurn, goblinId);
+      const onHelpersTurn = afterTurnOf(onTargetsTurn, fighterId);
+
+      expect(offers(onTargetsTurn, "detachCreature")).toHaveLength(1);
+      for (const state of [onMonstersTurn, onTargetsTurn, onHelpersTurn]) {
+        expect(offeredActsRoundTrip(state).length).toBeGreaterThan(0);
+      }
+    },
+  );
 
   test("another creature takes it off if the table puts it in reach", () => {
     const turn = afterTurnOf(

@@ -1841,7 +1841,8 @@ target.
 - A covered creature suffocates at once, with no breath to hold. It gains a level
   of Exhaustion at the end of each of its turns, one level however many monsters
   cover it, unless it has Immunity to Exhaustion. It loses the levels it gained
-  this way when nothing covers it any more.
+  this way when nothing covers it any more, also when it has died: if it is
+  brought back, it can breathe.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Stirge,"
 "Cloaker" and "Darkmantle." Only the Darkmantle's text says that it "moves with

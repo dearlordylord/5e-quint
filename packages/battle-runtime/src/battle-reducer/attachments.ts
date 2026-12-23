@@ -96,14 +96,30 @@ export function attachmentGivesAttackRollAdvantage(
   );
 }
 
-/** The creatures that take the damage this monster takes (the Cloaker's). */
+/**
+ * The creatures that take the damage this monster takes (the Cloaker's). One
+ * that has died takes none, even before its attachment is cleared away.
+ */
 export function attachmentHostsSharingDamage(
   state: AttachmentBattle,
   monsterId: CombatantId,
 ): readonly CombatantId[] {
   return attachmentsOf(state, monsterId)
-    .filter(({ effect }) => effect.halvesDamageAndTargetTakesTheSame === true)
+    .filter(
+      ({ hostId, effect }) =>
+        effect.halvesDamageAndTargetTakesTheSame === true &&
+        isAliveInBattle(state, hostId),
+    )
     .map(({ hostId }) => hostId);
+}
+
+/** Whether the creature is in the battle and not dead: a dead one is an object. */
+function isAliveInBattle(
+  { combatants }: AttachmentBattle,
+  creatureId: CombatantId,
+): boolean {
+  const creature = combatants.get(creatureId);
+  return creature !== undefined && !zeroHpLifecycleIsTerminal(creature);
 }
 
 /** The battle once this attachment has ended. */
@@ -121,7 +137,8 @@ export function battleWithoutAttachment(
  * The creature once a monster is off it. One that nothing covers any more "can
  * breathe again, it removes all levels of Exhaustion it gained from
  * suffocating" (rules-glossary.md, "Suffocation"); under another monster that
- * covers it, it keeps them.
+ * covers it, it keeps them. One that has died loses them too: if it is brought
+ * back, nothing covers it.
  */
 function creatureWithoutAttachment(
   host: BattleCreatureState,
@@ -180,14 +197,13 @@ export function withExhaustionLevelsGained(
 
 /**
  * The battle without the attachments whose monster, or the creature it is on,
- * is dead or gone: a dead creature is an object.
+ * is dead or gone.
  */
 export function normalizeBattleAttachments(state: BattleState): BattleState {
   return battleWithoutAttachmentsWhere(state, ({ hostId, effect }) =>
-    [hostId, effect.sourceCombatantId].some((id) => {
-      const creature = state.combatants.get(id);
-      return creature === undefined || zeroHpLifecycleIsTerminal(creature);
-    }),
+    [hostId, effect.sourceCombatantId].some(
+      (id) => !isAliveInBattle(state, id),
+    ),
   );
 }
 

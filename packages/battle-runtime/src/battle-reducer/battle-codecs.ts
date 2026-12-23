@@ -11485,6 +11485,8 @@ function selectedOccurrenceSubjectRequiresNoOccurrenceHole(
       { tag: "bonusActionStandardAction" },
       (value) => value.sourceEffectRef !== undefined,
     ),
+    // The Stirge comes off without a check, and its target is always in reach.
+    Match.when({ tag: "action", action: "detachCreature" }, () => true),
     Match.when({ tag: "runtimeCommand" }, (value) =>
       Match.value(value.command).pipe(
         Match.when(

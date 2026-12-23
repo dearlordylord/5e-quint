@@ -5,16 +5,14 @@
 // breathe again, it removes all levels of Exhaustion it gained from
 // suffocating." "Exhaustion [Condition]": "You die if your Exhaustion level is
 // 6."
-import type {
-  BattleCreatureState,
-  BattleState,
-} from "../battle-state-execution.ts";
+import type { BattleState } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { isCoveringEffect, withExhaustionLevelsGained } from "./attachments.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { battleAfterCreatureDies } from "./damage-apply.ts";
 import { exhaustionLevelAfterOneMore } from "./exhaustion.ts";
+import { creatureIsImmuneToExhaustion } from "./staged-save-condition-target-facts.ts";
 
 /**
  * The battle once a creature that suffocates has ended its turn: it gains one
@@ -30,7 +28,7 @@ export function battleAfterTurnSuffocating(
     creature === undefined ||
     suffocation === undefined ||
     zeroHpLifecycleIsTerminal(creature) ||
-    isImmuneToExhaustion(creature)
+    creatureIsImmuneToExhaustion(state, creature)
   ) {
     return state;
   }
@@ -46,12 +44,4 @@ export function battleAfterTurnSuffocating(
             : effect,
         ),
       });
-}
-
-/** Only a Stat Block prints Immunity to Exhaustion. */
-function isImmuneToExhaustion({ origin }: BattleCreatureState): boolean {
-  return (
-    origin.kind === "statBlock" &&
-    origin.mechanics.immunities.conditions.includes("exhaustion")
-  );
 }

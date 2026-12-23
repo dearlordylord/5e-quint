@@ -35,6 +35,7 @@ import {
   statBlockProcedurePresentationsForStateForTest,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
+import { battleCheckpointFrontierEnvelope } from "./battle-session-execution.ts";
 import {
   discoverBattleActCandidates,
   initiativeScore,
@@ -354,6 +355,18 @@ export const pendingHolesRoundTrip = (pending: BattleResolutionResult) => {
     BattleCheckpointFrontierEnvelopeSchema,
   )(encoded);
   return decoded.frontier.kind === "holes" ? decoded.frontier.holes : [];
+};
+
+/** The acts a battle offers, encoded with its checkpoint and read back. */
+export const offeredActsRoundTrip = (state: BattleState) => {
+  const { frontier } = Schema.decodeUnknownSync(
+    BattleCheckpointFrontierEnvelopeSchema,
+  )(
+    Schema.encodeSync(BattleCheckpointFrontierEnvelopeSchema)(
+      battleCheckpointFrontierEnvelope(state),
+    ),
+  );
+  return frontier.kind === "acts" ? frontier.acts : [];
 };
 
 /** The fighter's move out of the monster's reach, with the attack it risks. */

@@ -1121,9 +1121,7 @@ function creaturesTakingTheSameDamage(
   const hosts = attachmentHostsSharingDamage(state, target.combatantId).flatMap(
     (hostId) => {
       const host = state.combatants.get(hostId);
-      return host === undefined || zeroHpLifecycleIsTerminal(host)
-        ? []
-        : [host];
+      return host === undefined ? [] : [host];
     },
   );
   const sharers = [
