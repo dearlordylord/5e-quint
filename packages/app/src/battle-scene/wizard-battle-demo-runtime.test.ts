@@ -9,7 +9,7 @@ import {
   battleStatBlockExecutionScopeRef,
   combatantId
 } from "@dnd/battle-runtime"
-import { NonNegativeInteger, SpellSlotLevel } from "@dnd/shared/types"
+import { NonNegativeInteger, resourceCount, SpellSlotLevel } from "@dnd/shared/types"
 import { describe, expect, test } from "vitest"
 
 import { WIZARD_BATTLE_DEMO_STEPS } from "./wizard-battle-demo.ts"
@@ -54,6 +54,17 @@ describe("wizard battle demo runtime guards", () => {
         3
       )
     ).toBe(false)
+  })
+
+  test("a held item's casting matches the level its charges pay for", () => {
+    const resource = {
+      tag: "heldItemCharges",
+      castLevel: SpellSlotLevel.make(3),
+      chargeCost: resourceCount(1)
+    } as const
+
+    expect(counterspellCastingResourceMatchesSlotLevel(resource, 3)).toBe(true)
+    expect(counterspellCastingResourceMatchesSlotLevel(resource, 4)).toBe(false)
   })
 
   test("reports stale authored fixture selections at their boundary", () => {
