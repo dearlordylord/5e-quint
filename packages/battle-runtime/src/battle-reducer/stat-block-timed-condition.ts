@@ -22,7 +22,6 @@ import type {
   StatBlockAttackSavingThrowFailure,
   StatBlockAttackSavingThrowRider,
   StatBlockAttackLastingConditionRider,
-  StatBlockAttackTimedConditionRider,
   StatBlockAttackTimedConditions,
   StatBlockAttackTurnConditionRider,
 } from "../battle-action-options.ts";
@@ -78,19 +77,13 @@ export function battleWithStatBlockAttackTimedConditions(
           hit.targetId,
           riders.reduce(
             (creature, rider) =>
-              isLastingConditionRider(rider)
+              rider.expiresAt === "after_battle"
                 ? withLastingCondition(creature, rider)
                 : withTurnCondition(hit, creature, rider),
             target,
           ),
         ),
       };
-}
-
-function isLastingConditionRider(
-  rider: StatBlockAttackTimedConditionRider,
-): rider is StatBlockAttackLastingConditionRider {
-  return rider.expiresAt === "after_battle";
 }
 
 /**

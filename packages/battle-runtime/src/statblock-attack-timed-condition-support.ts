@@ -7,6 +7,7 @@
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import {
   STAT_BLOCK_ATTACK_TIMED_CONDITIONS,
+  type StatBlockAttackConditionUntilTimedSaveEffect,
   type StatBlockAttackTimedConditionEffect,
   type StatBlockAttackTimedConditionRider,
   type StatBlockAttackTimedConditions,
@@ -70,11 +71,13 @@ export function supportedStatBlockAttackTimedConditionRiders(
     : null;
 }
 
-/** The effect as the attack's rider. */
+/** The effect, of a hit or of a failed saving throw, as the attack's rider. */
 export function statBlockAttackTimedConditionRider(
-  effect: StatBlockAttackTimedConditionEffect,
+  effect:
+    | StatBlockAttackTimedConditionEffect
+    | StatBlockAttackConditionUntilTimedSaveEffect,
 ): StatBlockAttackTimedConditionRider {
-  if (effect.kind === "apply_condition_until_long_rest_save") {
+  if (effect.kind !== "apply_condition") {
     return { condition: effect.condition, expiresAt: "after_battle" };
   }
   return {

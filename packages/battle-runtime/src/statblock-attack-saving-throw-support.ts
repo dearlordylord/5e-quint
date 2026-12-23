@@ -133,19 +133,22 @@ function savingThrowFailure(
 ): StatBlockAttackSavingThrowFailure {
   return Match.value(failure).pipe(
     Match.discriminatorsExhaustive("kind")({
-      apply_condition: (timedCondition) => ({
-        kind: "timedCondition" as const,
-        timedCondition: statBlockAttackTimedConditionRider(timedCondition),
-      }),
+      apply_condition: timedConditionFailure,
+      apply_condition_until_timed_save: timedConditionFailure,
       apply_condition_until_repeated_save: conditionUntilRepeatedSave,
       apply_condition_until_end_turn_save: conditionUntilEndTurnSave,
-      apply_condition_until_timed_save: ({ condition }) => ({
-        kind: "timedCondition" as const,
-        timedCondition: { condition, expiresAt: "after_battle" as const },
-      }),
       receive_wound: woundLeftByHit,
     }),
   );
+}
+
+function timedConditionFailure(
+  effect: Parameters<typeof statBlockAttackTimedConditionRider>[0],
+): StatBlockAttackSavingThrowFailure {
+  return {
+    kind: "timedCondition",
+    timedCondition: statBlockAttackTimedConditionRider(effect),
+  };
 }
 
 function conditionUntilEndTurnSave({
