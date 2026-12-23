@@ -34,8 +34,23 @@ function classPathEntry({ gainedClass, hitDieResult }: ClassLevel): ProgressionC
     : gainedClass.classUnitId
 }
 
+/** The path to submit, once it has a starting class and every roll fits its Hit Die. */
+function completeClassPath(
+  startingClass: ProgressionClass | undefined,
+  higherLevels: ReadonlyArray<ClassLevel>
+): ProgressionCreationFill["classPath"] | undefined {
+  return startingClass === undefined || higherLevels.some(isInvalidRoll)
+    ? undefined
+    : [startingClass.classUnitId, ...higherLevels.map(classPathEntry)]
+}
+
 /** A new level repeats the class before it while that class has levels left. */
-function nextLevelClass(classes: ReadonlyArray<ProgressionClass>, lastClass: ProgressionClass | undefined) {
+function nextLevelClass(
+  classes: ReadonlyArray<ProgressionClass>,
+  startingClass: ProgressionClass | undefined,
+  higherLevels: ReadonlyArray<ClassLevel>
+) {
+  const lastClass = higherLevels.at(-1)?.gainedClass ?? startingClass
   return classes.find(({ classUnitId }) => classUnitId === lastClass?.classUnitId) ?? classes.at(0)
 }
 
@@ -58,8 +73,9 @@ export function ProgressionStep({
             hole.capabilities
           )
         )
-  const nextClass = nextLevelClass(classesBeside(higherLevels), higherLevels.at(-1)?.gainedClass ?? startingClass)
+  const nextClass = nextLevelClass(classesBeside(higherLevels), startingClass, higherLevels)
   const hasInvalidRoll = higherLevels.some(isInvalidRoll)
+  const classPath = completeClassPath(startingClass, higherLevels)
   const replaceLevel = (index: number, level: ClassLevel) =>
     setHigherLevels((levels) => levels.map((current, levelIndex) => (levelIndex === index ? level : current)))
 
@@ -101,11 +117,11 @@ export function ProgressionStep({
         <button
           className={SECONDARY_BUTTON_STYLES}
           disabled={nextClass === undefined}
-          onClick={() => {
-            if (nextClass !== undefined) {
-              setHigherLevels((levels) => [...levels, { gainedClass: nextClass, hitDieResult: "" }])
-            }
-          }}
+          onClick={
+            nextClass === undefined
+              ? undefined
+              : () => setHigherLevels((levels) => [...levels, { gainedClass: nextClass, hitDieResult: "" }])
+          }
           type="button"
         >
           Add a level
@@ -126,15 +142,10 @@ export function ProgressionStep({
       )}
       <button
         className="rounded-md border border-amber-500 px-4 py-2 text-sm text-amber-200 transition hover:bg-amber-500/10 disabled:cursor-not-allowed disabled:opacity-40"
-        disabled={startingClass === undefined || hasInvalidRoll}
-        onClick={() => {
-          if (startingClass === undefined || hasInvalidRoll) return
-          onFill({
-            kind: "progression",
-            holeId: hole.holeId,
-            classPath: [startingClass.classUnitId, ...higherLevels.map(classPathEntry)]
-          })
-        }}
+        disabled={classPath === undefined}
+        onClick={
+          classPath === undefined ? undefined : () => onFill({ kind: "progression", holeId: hole.holeId, classPath })
+        }
         type="button"
       >
         Submit Class Progression
