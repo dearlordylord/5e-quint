@@ -13943,8 +13943,8 @@ function completeWizardThenFighterDraft(): CharacterDraft {
           value: testAbilityScoreAssignment({
             str: 15,
             dex: 14,
-            con: 13,
-            int: 8,
+            con: 8,
+            int: 13,
             wis: 10,
             cha: 12,
           }),

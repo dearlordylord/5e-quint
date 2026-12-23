@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 236,
-    "covered": 220,
+    "total": 237,
+    "covered": 221,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
       "battle": 191,
-      "character-creation": 20,
+      "character-creation": 21,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 220,
+      "covered": 221,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8724,6 +8724,34 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell on its caster grants Resistance to one damage type and, once an attack is over, deals damage of the paired type back to a creature whose melee attack roll hit the caster from within the spell's distance, once per attack roll"
+    },
+    {
+      "id": "CREATION.MULTICLASS.PREREQUISITE_ADMISSION",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-creation-runtime/src/multiclass-prerequisites.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/multiclass-prerequisite-core.qnt"
+      ],
+      "reason": "The QNT owner names each class's prerequisite and requires it of the new class and of every current one. The runtime reads the same requirement from the Primary Ability facts of the class records in the supplied catalog, checks a created character's class path with the scores after the background's increases, and checks a class level gain with the scores before that level's own feats. Gaining another level in an owned class asks nothing.",
+      "runtime": "character-creation",
+      "runtimeOwners": [
+        "packages/character-creation-runtime/src/multiclass-prerequisites.ts",
+        "packages/character-creation-runtime/src/finalization.ts",
+        "packages/character-creation-runtime/src/character-build-advancement.ts",
+        "packages/shared-algebras/src/multiclass-prerequisite-rule.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/character-creation.md#Prerequisites",
+        ".references/srd-5.2.1/character-creation.md#Multiclassing"
+      ],
+      "title": "Character Creation and class level gains admit a new class only with a score of at least 13 in the primary ability of that class and of every current class"
     }
   ],
   "battleHoleFrontier": [
@@ -17107,6 +17135,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns when a character qualifies for a new class: a score of at least 13 in the primary ability of the new class and of every current class, with the either-or and both-of primary abilities.",
+      "obligationIds": ["CREATION.MULTICLASS.PREREQUISITE_ADMISSION"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/multiclass-prerequisite-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Closed examples for each class's prerequisite, the 12 and 13 boundary, Fighter's either-or and Monk's, Paladin's and Ranger's both-of primary abilities, and a new class refused for an unmet current class.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/multiclass-prerequisite-algebra.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18488,10 +18528,9 @@
       "ownerPath": "packages/shared-algebras/proofs/initiative-algebra-invariant.qnt"
     },
     {
-      "category": "retired-test-companion",
-      "classification": "exempt",
-      "evidence": "Retained multiclass prerequisite proof companion outside the active rules-kernel owner rows.",
-      "ownerPath": "packages/shared-algebras/proofs/multiclass-prerequisite-algebra.qnt"
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/multiclass-prerequisite-algebra.qnt",
+      "role": "proof-only"
     },
     {
       "classification": "qnt-owner-role",
@@ -18914,6 +18953,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/multiclass-prerequisite-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -26598,6 +26642,33 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "map",
+        "set",
+        "int",
+        "comparison",
+        "bool",
+        "boolean-connective",
+        "pattern-match",
+        "constant-val",
+        "pure-def",
+        "set-operators",
+        "membership",
+        "forall",
+        "size"
+      ],
+      "obligationId": "CREATION.MULTICLASS.PREREQUISITE_ADMISSION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/multiclass-prerequisite-algebra.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/multiclass-prerequisite-core.qnt"
       ],
       "status": "generation-subset-clean"
     }

@@ -1256,6 +1256,11 @@ describe("Character Creation owner facts", () => {
         },
         { tag: "multipleSpellcastingSlotPools" },
         { tag: "multiplePactMagicSlotPools" },
+        {
+          tag: "multiclassPrerequisitesNotMet",
+          gainedClassUnitId: classUnitId(syntheticUnitId),
+          unmetClassUnitIds: [classUnitId(syntheticUnitId)],
+        },
       ]);
     const unsupportedCauses =
       exhaustiveStructuredCauseCases<CreationFinalizationUnsupportedCause>()([

@@ -10,6 +10,7 @@ import {
   type FeatScoreSelection,
 } from "./feat-selection-score-sequence.ts";
 // KERNEL-COVERAGE: runtime-owner CREATION.FEATURE.PROFICIENCY_CHOICE
+// KERNEL-COVERAGE: runtime-owner CREATION.MULTICLASS.PREREQUISITE_ADMISSION
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-proficiency-choice
 // KERNEL-COVERAGE: runtime-owner CREATION.SPELL_ACCESS.CHOSEN_PREPARED_PAIR
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.chosen-prepared-spell-access
@@ -84,6 +85,7 @@ import {
 } from "./phase1-manifest.ts";
 import {
   classLevelForUnit,
+  progressionClassUnitIds,
   characterProgressionWithClassLevelGain,
   type CharacterProgressionLevelIssue,
   type CharacterBuildProgression,
@@ -93,6 +95,11 @@ import {
   rolledHitDieResultAboveHitDieMessage,
   type RolledHitDieResultAboveHitDie,
 } from "./character-progression-types.ts";
+import {
+  multiclassPrerequisiteShortfall,
+  multiclassPrerequisiteShortfallMessage,
+  type MulticlassPrerequisiteShortfall,
+} from "./multiclass-prerequisites.ts";
 import {
   creationChoiceOptionId,
   eldritchInvocationId,
@@ -369,6 +376,10 @@ export type CharacterBuildAdvancementIssue =
       readonly code: "rolledHitDieResultAboveHitDie";
       readonly message: string;
     } & RolledHitDieResultAboveHitDie)
+  | ({
+      readonly code: "multiclassPrerequisitesNotMet";
+      readonly message: string;
+    } & MulticlassPrerequisiteShortfall)
   | {
       readonly code: "invalidWizardSpellcastingGains";
       readonly message: string;
@@ -1308,6 +1319,40 @@ export function preparationSourceForLevelGain(
     : undefined;
 }
 
+function classLevelGainAdmissionIssue(
+  input: CharacterBuildLevelGainInput,
+  classUnit: ClassRecord,
+): CharacterBuildAdvancementIssue | undefined {
+  const rolledAboveHitDie = rolledHitDieResultAboveHitDie({
+    classUnitId: input.levelGain.classUnitId,
+    hitPointRule: input.levelGain.hitPointRule,
+    hitPointDie: classUnit.hitPointDie,
+  });
+  if (Option.isSome(rolledAboveHitDie)) {
+    return {
+      code: "rolledHitDieResultAboveHitDie",
+      ...rolledAboveHitDie.value,
+      message: rolledHitDieResultAboveHitDieMessage(rolledAboveHitDie.value),
+    };
+  }
+  const prerequisiteShortfall = multiclassPrerequisiteShortfall({
+    abilityScores: input.build.abilityScores,
+    currentClassUnitIds: progressionClassUnitIds(input.build.progression),
+    gainedClassUnitId: input.levelGain.classUnitId,
+    unitLibrary: input.unitLibrary,
+  });
+  if (Option.isSome(prerequisiteShortfall)) {
+    return {
+      code: "multiclassPrerequisitesNotMet",
+      ...prerequisiteShortfall.value,
+      message: multiclassPrerequisiteShortfallMessage(
+        prerequisiteShortfall.value,
+      ),
+    };
+  }
+  return undefined;
+}
+
 export function applyCharacterBuildClassLevel(
   input: CharacterBuildLevelGainInput,
 ): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
@@ -1318,18 +1363,8 @@ export function applyCharacterBuildClassLevel(
   /* v8 ignore start -- @preserve -- The typed route constructor already admitted this class id from the same catalog. */
   if (Result.isFailure(classUnit)) return Result.fail(classUnit.failure);
   /* v8 ignore stop -- @preserve */
-  const rolledAboveHitDie = rolledHitDieResultAboveHitDie({
-    classUnitId: input.levelGain.classUnitId,
-    hitPointRule: input.levelGain.hitPointRule,
-    hitPointDie: classUnit.success.hitPointDie,
-  });
-  if (Option.isSome(rolledAboveHitDie)) {
-    return Result.fail({
-      code: "rolledHitDieResultAboveHitDie",
-      ...rolledAboveHitDie.value,
-      message: rolledHitDieResultAboveHitDieMessage(rolledAboveHitDie.value),
-    });
-  }
+  const admissionIssue = classLevelGainAdmissionIssue(input, classUnit.success);
+  if (admissionIssue !== undefined) return Result.fail(admissionIssue);
 
   const progression = characterProgressionWithClassLevelGain({
     progression: input.build.progression,

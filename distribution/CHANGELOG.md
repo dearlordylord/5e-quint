@@ -2,6 +2,15 @@
 
 ## 0.2.0 — unreleased
 
+- A character gains a new class only with a score of at least 13 in the
+  primary ability of that class and of every class it already has (SRD 5.2.1
+  "Multiclassing"), which nothing checked before. A finalized class path that
+  falls short is an `illegalFinalization` with the cause
+  `multiclassPrerequisitesNotMet`; a class level gain fails with that code.
+  Both name the gained class and the classes whose prerequisite isn't met.
+  Creation counts the background's increases, and a level gain counts the
+  feats of earlier levels. A saved character that never qualified for its
+  second class no longer restores.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
@@ -47,7 +56,6 @@
   `spatialMeleeSpellAttackProxyTargetWithinReach`, which measures from the
   force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
   its roll.
-
 
 - Beacon of Hope joins the SRD unit catalog and runs in battle, as the new
   spell procedure `savingThrowAdvantageAndMaximizedHealing`. The caster picks

@@ -1,4 +1,5 @@
-import { Match, Result } from "effect";
+import { Match, Option, Result } from "effect";
+import { ABILITIES } from "@dnd/shared/game-facts";
 import type { AbilityScoreAssignment as RawAbilityScoreAssignment } from "@dnd/shared-algebras/ability-score-algebra";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 
@@ -32,6 +33,7 @@ import {
   type UnitChoiceSourceKey,
 } from "./index.ts";
 import { parseCharacterProgressionShape } from "./character-progression-algebra.ts";
+import { progressionClassUnitIds } from "./character-progression-types.ts";
 import {
   BACKGROUND_EQUIPMENT_CHOICE_KEY,
   CLASS_EQUIPMENT_CHOICE_KEY,
@@ -89,6 +91,34 @@ export function testAbilityScoreAssignment(
     );
   }
   return parsed.success;
+}
+
+/**
+ * A standard array whose highest scores go to the primary abilities of the
+ * path's classes, so the character qualifies for each class it gains.
+ */
+export function multiclassStandardArrayAssignment(
+  unitLibrary: UnitCatalog,
+  classUnitIds: readonly UnitRecord["id"][],
+): RawAbilityScoreAssignment {
+  const primaryAbilities = classUnitIds.flatMap((classUnitId) => {
+    const unit = Option.getOrUndefined(unitLibrary.getUnit(classUnitId));
+    if (unit?.kind !== "class")
+      throw new Error(`Invalid test class Unit id: ${classUnitId}`);
+    const { kind, abilities } = unit.primaryAbilities;
+    return kind === "any_of" ? [abilities[0]] : abilities;
+  });
+  const ranked = [...new Set([...primaryAbilities, ...ABILITIES])];
+  const scoreOf = (ability: (typeof ABILITIES)[number]) =>
+    [15, 14, 13, 12, 10, 8][ranked.indexOf(ability)] ?? 8;
+  return {
+    str: scoreOf("str"),
+    dex: scoreOf("dex"),
+    con: scoreOf("con"),
+    int: scoreOf("int"),
+    wis: scoreOf("wis"),
+    cha: scoreOf("cha"),
+  };
 }
 
 export function requireAcceptedBatch(
@@ -444,6 +474,15 @@ export function completeSupportedProgressionDraft(input: {
     ),
   ];
 
+  const standardArrayAssignment =
+    input.standardArrayAssignment ??
+    (progressionClassUnitIds(input.progression).length === 1
+      ? undefined
+      : multiclassStandardArrayAssignment(
+          input.unitLibrary,
+          progressionClassUnitIds(input.progression),
+        ));
+
   return completeCreationDraftWithFill({
     draftId: input.draftId,
     unitLibrary: input.unitLibrary,
@@ -457,9 +496,9 @@ export function completeSupportedProgressionDraft(input: {
         ...(input.preferredOptionIdsBySource === undefined
           ? {}
           : { preferredOptionIdsBySource: input.preferredOptionIdsBySource }),
-        ...(input.standardArrayAssignment === undefined
+        ...(standardArrayAssignment === undefined
           ? {}
-          : { standardArrayAssignment: input.standardArrayAssignment }),
+          : { standardArrayAssignment }),
         ...(input.speciesUnitId === undefined
           ? {}
           : { speciesOptionId: creationChoiceOptionId(input.speciesUnitId) }),

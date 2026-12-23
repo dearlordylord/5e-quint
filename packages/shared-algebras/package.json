@@ -27,6 +27,7 @@
     "./speed-algebra": "./src/speed-algebra.ts",
     "./movement-cost-algebra": "./src/movement-cost-algebra.ts",
     "./multiclass-prerequisite-algebra": "./src/multiclass-prerequisite-algebra.ts",
+    "./multiclass-prerequisite-rule": "./src/multiclass-prerequisite-rule.ts",
     "./martial-arts-algebra": "./src/martial-arts-algebra.ts",
     "./weapon-proficiency-algebra": "./src/weapon-proficiency-algebra.ts",
     "./companion-protocol-algebra": "./src/companion-protocol-algebra.ts",

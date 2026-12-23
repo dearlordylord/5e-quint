@@ -67,6 +67,7 @@ import type {
   WizardSpellcastingCreation,
 } from "@dnd/surface/surface/types";
 import { RolledHigherLevelClassHitPointRuleSchema } from "./character-progression-types.ts";
+import type { MulticlassPrerequisiteShortfall } from "./multiclass-prerequisites.ts";
 import type {
   CharacterBuildProgression,
   CharacterProgression,
@@ -1273,7 +1274,10 @@ export type CreationFinalizationIllegalCause =
       readonly traitUnitId: UnitRecord["id"];
     }
   | { readonly tag: "multipleSpellcastingSlotPools" }
-  | { readonly tag: "multiplePactMagicSlotPools" };
+  | { readonly tag: "multiplePactMagicSlotPools" }
+  | ({
+      readonly tag: "multiclassPrerequisitesNotMet";
+    } & MulticlassPrerequisiteShortfall);
 
 export type CharacterBuildProjectionCause =
   | {
