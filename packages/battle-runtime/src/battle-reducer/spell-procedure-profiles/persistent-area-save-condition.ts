@@ -534,17 +534,22 @@ function isPersistentAreaSaveConditionRepresentation(
   ) {
     return false;
   }
-  return !failedSaveDealsDamage(mechanics.initialPhase);
+  return ![
+    mechanics.initialPhase,
+    ...mechanics.operations.map(({ effect }) => effect),
+  ].some(failedSaveDealsDamage);
 }
 
-// A ground square whose failed save also deals damage is another procedure's.
+// A ground square any of whose failed saves also deals damage is another procedure's.
 function failedSaveDealsDamage(
-  phase: PersistentAreaSaveConditionMechanics["initialPhase"],
+  effect:
+    | PersistentAreaSaveConditionMechanics["initialPhase"]
+    | PersistentAreaSaveConditionMechanics["operations"][number]["effect"],
 ): boolean {
   return (
-    phase?.kind === "save_gate" &&
-    phase.onFail.kind === "composite" &&
-    phase.onFail.effects.some(({ kind }) => kind === "damage")
+    effect?.kind === "save_gate" &&
+    effect.onFail.kind === "composite" &&
+    effect.onFail.effects.some(({ kind }) => kind === "damage")
   );
 }
 

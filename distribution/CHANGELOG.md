@@ -2,7 +2,7 @@
 
 ## 0.2.0 — unreleased
 
-- Black Tentacles joins the SRD unit catalog and runs in battle, through
+- Breaking: Black Tentacles joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage`. Its cast takes the table's 20-foot square of
   ground with the caster's view of it (`unanchoredPointOriginGroundSquareArea`,
   whose `casterSightFacts` decide whether the caster sees it). A creature in
@@ -12,8 +12,9 @@
   takes the `escapeSpellRestraint` action (ASSUMPTIONS A142). Stationary
   `persistentAreaSaveDamage` invocations and effects now carry a `hazard`:
   `damageHalvedOnSave` for Insect Plague, `damageAndRestrained` for Black
-  Tentacles. A saved battle with an active or prepared Insect Plague needs that
-  new field.
+  Tentacles. Saved battles and Play Session continuations with an active or
+  prepared Insect Plague fail to load and must be migrated by hand, by adding
+  that field.
 
 - Breaking: Call Lightning is supported in battle. Its cast takes the table's
   storm Cylinder (`unanchoredPointOriginCylinderArea`) and resolves the first

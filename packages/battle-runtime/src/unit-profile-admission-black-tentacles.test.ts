@@ -288,7 +288,7 @@ const HARDER_CRUSH = {
   ],
 };
 
-function admissionOf(change: MechanicsChange) {
+function inspectionOf(change: MechanicsChange) {
   const base = spellRecord(blackTentaclesUnitId);
   if (base.mechanics.family !== "ongoing_effect") {
     throw new Error("Expected Black Tentacles ongoing effect mechanics.");
@@ -299,7 +299,11 @@ function admissionOf(change: MechanicsChange) {
       id: "synthetic_restraining_area",
       mechanics: { ...base.mechanics, ...change(base.mechanics) },
     }),
-  ).tag;
+  );
+}
+
+function admissionOf(change: MechanicsChange) {
+  return inspectionOf(change).tag;
 }
 
 describe("Black Tentacles cast", () => {
@@ -513,7 +517,7 @@ describe("Black Tentacles save", () => {
       }),
     );
     const failed = afterFailedSave(cast, "appearsInArea");
-    expect(hp(failed)).toBeLessThan(hp(cast));
+    expect(hp(failed)).toBe(hp(cast) - 12);
     expect(isRestrained(failed)).toBe(false);
   });
 });
@@ -601,6 +605,18 @@ describe("Black Tentacles hold", () => {
 describe("restraining area admission", () => {
   test("admits the shape whatever its record is called", () => {
     expect(admissionOf(() => ({}))).toBe("admitted");
+  });
+
+  test("a record that only hurts on later saves is still this procedure's alone, not Grease's", () => {
+    const inspection = inspectionOf(
+      changedInitialPhase({
+        onFail: { kind: "apply_condition", condition: "prone" },
+      }),
+    );
+    if (inspection.tag !== "rejected") throw new Error(inspection.tag);
+    expect(
+      new Set(inspection.issues.map(({ procedure }) => procedure)),
+    ).toEqual(new Set(["persistentAreaSaveDamage"]));
   });
 
   test.each<[string, MechanicsChange]>([
