@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "e7f396f636fc9da02877c9e53a1bf7631505b34a",
+    "registryCommit": "c021559d002826770ca11fc0f8bc50b754ac60dc",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "1612ac9b9a45b3bbe0aa3f15f1f1c1b7a893d847d2ec624e84e08a699f8e4cac"
+        "sha256": "c34000a076434e6c710cc23ddc23ec15f9976b694236f8e60c6c65a9cc6c3e6f"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "c2842fdddd0339652c6eb49ffce391349d0036b0b9e61178659be4144f3b2df3"
+        "sha256": "48db904ae370c53c8a651d1f2b497de8358526a4dc0effc192436a1b41b2b362"
       }
     ]
   },
