@@ -125877,6 +125877,27 @@
               "targetKind": "unit",
               "targetId": "bless",
               "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[73].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "enlarge_reduce",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[74].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "enlarge_reduce",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[75].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "haste",
+              "relation": "spell-reference"
             }
           ]
         }

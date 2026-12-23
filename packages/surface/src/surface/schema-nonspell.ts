@@ -6195,7 +6195,9 @@ export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
       Schema.Struct({
         kind: Schema.Literal("effect_of_spell"),
         spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
-        modeId: exactOptional(NonEmptyStringSchema),
+        modeId: exactOptional(
+          surfaceProtocol(NonEmptyStringSchema, "optionId"),
+        ),
         aftermath: exactOptional(Schema.Literal("none")),
       }),
       Schema.Struct({
