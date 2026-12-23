@@ -167,24 +167,37 @@ function contextualInputInstructions(
   ];
 }
 
+/** The spatial fact a hole asks for, and how many answers it takes. */
+function spatialFactRequest(hole: BattleHole) {
+  const one = { minItems: 1, maxItems: 1 };
+  if ("sphereFactRequest" in hole)
+    return { request: hole.sphereFactRequest, count: one };
+  if ("sizeChangeSpaceRequest" in hole)
+    return { request: hole.sizeChangeSpaceRequest, count: one };
+  if ("meleeAttackerDistanceRequest" in hole)
+    return { request: hole.meleeAttackerDistanceRequest, count: one };
+  if (isFrightenedSourceSightFactsHole(hole)) {
+    const { observerId, sourceIds } = hole.frightenedSourceSightRequest;
+    return {
+      request: { kind: "frightenedSourceSight" as const, observerId },
+      count: { minItems: sourceIds.length, maxItems: sourceIds.length },
+    };
+  }
+  return {
+    request:
+      "targetSpatialFactRequest" in hole
+        ? hole.targetSpatialFactRequest
+        : undefined,
+    count: { minItems: 1 },
+  };
+}
+
 function requestedSpatialFacts(
   schema: McpOutputSchema,
   hole: BattleHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema | undefined {
-  const request =
-    "sphereFactRequest" in hole
-      ? hole.sphereFactRequest
-      : "sizeChangeSpaceRequest" in hole
-        ? hole.sizeChangeSpaceRequest
-        : isFrightenedSourceSightFactsHole(hole)
-          ? {
-              kind: "frightenedSourceSight" as const,
-              observerId: hole.frightenedSourceSightRequest.observerId,
-            }
-          : "targetSpatialFactRequest" in hole
-            ? hole.targetSpatialFactRequest
-            : undefined;
+  const { request, count } = spatialFactRequest(hole);
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
   const facts = alternatives(record(array.items), definitions).filter((fact) =>
@@ -196,7 +209,7 @@ function requestedSpatialFacts(
     );
   return {
     ...array,
-    ...requestedSpatialFactCount(hole),
+    ...count,
     items: {
       anyOf: facts.map((fact) => ({
         ...fact,
@@ -214,16 +227,6 @@ function requestedSpatialFacts(
   };
 }
 
-function requestedSpatialFactCount(hole: BattleHole): McpOutputSchema {
-  if (isFrightenedSourceSightFactsHole(hole)) {
-    const count = hole.frightenedSourceSightRequest.sourceIds.length;
-    return { minItems: count, maxItems: count };
-  }
-  return "sphereFactRequest" in hole || "sizeChangeSpaceRequest" in hole
-    ? { minItems: 1, maxItems: 1 }
-    : { minItems: 1 };
-}
-
 function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sphereFactRequest" in hole)
     return [
@@ -232,6 +235,10 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sizeChangeSpaceRequest" in hole)
     return [
       "Supply exactly one spatialFacts entry matching sizeChangeSpaceRequest, with bigEnough true when the table rules that the creature's space has room for it at that size and false when it doesn't.",
+    ];
+  if ("meleeAttackerDistanceRequest" in hole)
+    return [
+      "Supply exactly one spatialFacts entry matching meleeAttackerDistanceRequest, with distanceFeet the table's distance between the two creatures.",
     ];
   if (
     "targetSpatialFactRequest" in hole &&

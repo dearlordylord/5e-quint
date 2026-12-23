@@ -53,6 +53,7 @@ import {
   resolveGrantedFlightEndSubject,
 } from "./environmental-fall-procedures.ts";
 import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
+import { resolveMeleeHitRetaliatoryDamage } from "./melee-hit-retaliatory-damage.ts";
 import { withEndedOngoingFeatureFlightFallCleanup } from "./ended-ongoing-feature-flight-fall-cleanup.ts";
 export {
   attackDamageContinuationConcentrationFrame,
@@ -256,6 +257,7 @@ import type {
   BattleInterruptRouteOptions,
   BattleFill,
   BattleResolutionResult,
+  BattleMeleeHitRetaliatoryDamageFrame,
   BattleState,
 } from "../battle-state-execution.ts";
 import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helpers.ts";
@@ -687,7 +689,10 @@ function resolvePendingInterruptSubject(input: {
     }
     const nonContinuationFrame = activeContinuation.frame;
     if (nonContinuationFrame.kind !== "interruptCheckpoint") {
-      return resolveFallInterruptCheckpoint(input.input, nonContinuationFrame);
+      return resolveStandaloneFrameCheckpoint(
+        input.input,
+        nonContinuationFrame,
+      );
     }
     if (nonContinuationFrame.frame.activeInterrupt !== undefined) {
       return resolveActiveInterruptProcedure({
@@ -705,6 +710,26 @@ function resolvePendingInterruptSubject(input: {
     "staleSubject",
     "A pending interrupt checkpoint must be resolved before the interrupted procedure can continue.",
   );
+}
+
+function resolveStandaloneFrameCheckpoint(
+  input: AdmittedBattleResolutionInput,
+  frame:
+    | BattleMeleeHitRetaliatoryDamageFrame
+    | Parameters<typeof resolveFallInterruptCheckpoint>[1],
+): BattleResolutionResult {
+  if (frame.kind !== "meleeHitRetaliatoryDamage") {
+    return resolveFallInterruptCheckpoint(input, frame);
+  }
+  const { state, subject, fills } = input;
+  return subject.tag === "runtimeCommand" &&
+    subject.command === "resolveMeleeHitRetaliatoryDamage"
+    ? resolveMeleeHitRetaliatoryDamage({ state, subject, fills, frame })
+    : invalidResult(
+        state,
+        "staleSubject",
+        "The damage dealt back for a melee hit must be resolved before other battle subjects.",
+      );
 }
 
 function resolveFallInterruptCheckpoint(
@@ -1198,6 +1223,16 @@ function routeImmediateBattleSubject(
           input.state,
           "staleSubject",
           "There is no current granted flight end to resolve.",
+        ),
+      } as const;
+    }
+    if (subject.command === "resolveMeleeHitRetaliatoryDamage") {
+      return {
+        kind: "immediate",
+        result: invalidResult(
+          input.state,
+          "staleSubject",
+          "There is no damage dealt back for a melee hit to resolve.",
         ),
       } as const;
     }

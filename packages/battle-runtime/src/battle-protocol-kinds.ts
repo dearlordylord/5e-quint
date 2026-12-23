@@ -563,6 +563,10 @@ function runtimeCommandSubjectKind(
         "resolveFallDamageLanding",
         () => "runtimeTableDecision" as const,
       ),
+      byCommand(
+        "resolveMeleeHitRetaliatoryDamage",
+        () => "runtimeTableDecision" as const,
+      ),
       byCommand("creatureFalls", () => "runtimeMovement" as const),
       byCommand("dropProne", () => "runtimeMovement" as const),
       byCommand(

@@ -18,13 +18,7 @@ in  { challengeRating = 16
                 "The marilith makes six Pact Blade attacks and uses Constrict."
             , reason = "unsupported_action_shape"
             }
-        , T.textOnly
-            { procedureOrdinal = 2
-            , name = "Pact Blade"
-            , description =
-                "Melee Attack Roll: +10, reach 5 ft. Hit: 10 (1d10 + 5) Slashing damage plus 7 (2d6) Necrotic damage."
-            , reason = "unsupported_action_shape"
-            }
+        , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Pact Blade", attackAbility = "dex", attackBonus = +10, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 1, dieSize = 10, flat = Some +5, static = 10 }, rest = [ T.damage { damageType = "necrotic", dice = 2, dieSize = 6, flat = None Integer, static = 7 } ] } } }
         , T.textOnly
             { procedureOrdinal = 3
             , name = "Constrict"

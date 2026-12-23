@@ -9,6 +9,8 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-size-change
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 //
 // The ability checks a battle asks for, and Initiative, ask this collector
 // which Advantage and Disadvantage reach them. Each source is written once
@@ -24,6 +26,7 @@
 // "Initiative" ("they make a Dexterity check").
 import { combatantConditions } from "./combatant-conditions.ts";
 import { Match } from "effect";
+import { armorBurdensApply } from "@dnd/shared-algebras/armor-magic-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { Condition } from "@dnd/shared/types";
@@ -43,6 +46,10 @@ import {
   consumeHelpAbilityChecks,
   helpAbilityCheckGrantsAdvantage,
 } from "./help-ability-check.ts";
+import {
+  combatantArmorMagicInEffect,
+  combatantWearingArmor,
+} from "./creature-state-leaves.ts";
 import { ongoingSpellEffectSuppressedByMagicSuppressionEmanation } from "./magic-suppression-ongoing-effect.ts";
 import {
   activeCreatureSizeChangeEffect,
@@ -55,6 +62,7 @@ import { activeOngoingFeatureAbilityCheckRollModes } from "./creature-state-quer
 export const ABILITY_CHECK_ROLL_MODE_SOURCES = [
   "rollerCondition",
   "frightenedRoller",
+  "wornArmor",
   "sizeChangeEffect",
   "ongoingFeature",
   "activeEffect",
@@ -282,7 +290,28 @@ function skillFeatureContributions(
   );
 }
 
+// SRD equipment.md, "Stealth": worn armor whose table entry says so gives "the
+// wearer ... Disadvantage on Dexterity (Stealth) checks." Mithral Armor
+// doesn't.
+function wornArmorContributions(
+  state: BattleState,
+  roller: BattleCreatureState,
+  check: SkillAbilityCheckContext,
+): readonly AbilityCheckRollModeContribution[] {
+  return contributionsWhen(
+    check.ability === "dex" &&
+      check.skill === "stealth" &&
+      roller.origin.kind === "character" &&
+      roller.origin.selectedLoadout.armor?.stealthDisadvantage === true &&
+      combatantWearingArmor(state, roller) &&
+      armorBurdensApply(combatantArmorMagicInEffect(state, roller)),
+    "wornArmor",
+    "disadvantage",
+  );
+}
+
 function skillContributions(
+  state: BattleState,
   roller: BattleCreatureState,
   rollerId: CombatantId,
   context: AbilityCheckContext,
@@ -290,6 +319,7 @@ function skillContributions(
   if (context.skill === undefined) return [];
   const check: SkillAbilityCheckContext = context;
   return [
+    ...wornArmorContributions(state, roller, check),
     ...markedTargetFindingContributions(roller, rollerId, check),
     ...temporaryRollModeContributions(roller, rollerId, check),
     ...skillFeatureContributions(roller, check),
@@ -340,7 +370,7 @@ export function abilityCheckRollModeContributions(
     ...ongoingFeatureContributions(state, roller, context.ability),
     ...activeEffectContributions(state, roller, context.ability),
     ...markingCreatureRiderContributions(state, rollerId, context.ability),
-    ...skillContributions(roller, rollerId, context),
+    ...skillContributions(state, roller, rollerId, context),
     ...conditionEndFeatureContributions(roller, context.endingCondition),
   ];
 }
