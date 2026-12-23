@@ -732,7 +732,7 @@ export type MagicActionAreaSaveDamageHealingProfile = {
   };
   readonly save: {
     readonly ability: "con";
-    readonly dc: "classSpellcastingSpellSaveDc";
+    readonly dc: ClassSpellcastingSpellSaveDc;
   };
   readonly damage: {
     readonly targetSelection: "creaturesOfYourChoiceInArea";
@@ -749,6 +749,11 @@ export type BattleMagicActionAreaSaveDamageHealingSupportProfile = {
   readonly kind: typeof MAGIC_ACTION_AREA_SAVE_DAMAGE_HEALING_SUPPORT_PROFILE;
   readonly damageHealing: MagicActionAreaSaveDamageHealingProfile;
 };
+/** The spell save DC of the Spellcasting the feature's class has. */
+export type ClassSpellcastingSpellSaveDc = {
+  readonly kind: "classSpellcastingSpellSaveDc";
+  readonly className: ClassName;
+};
 export type MagicActionSaveGatedConditionProfile = {
   readonly activationCost: {
     readonly kind: "standardAction";
@@ -761,7 +766,7 @@ export type MagicActionSaveGatedConditionProfile = {
   readonly targetSelection: MagicActionSaveGatedConditionTargetSelection;
   readonly save: {
     readonly ability: "wis";
-    readonly dc: "classSpellcastingSpellSaveDc";
+    readonly dc: ClassSpellcastingSpellSaveDc;
   };
   readonly onFail: MagicActionSaveGatedConditionFailure;
 };
@@ -5231,7 +5236,13 @@ export function magicActionAreaSaveDamageHealingProfileForUnit(
         origin: { kind: "pointWithinRange", rangeFeet: movementFeet(60) },
         shape: { kind: "sphere", radiusFeet: movementFeet(10) },
       },
-      save: { ability: "con", dc: "classSpellcastingSpellSaveDc" },
+      save: {
+        ability: "con",
+        dc: {
+          kind: "classSpellcastingSpellSaveDc",
+          className: unit.className,
+        },
+      },
       damage: {
         targetSelection: "creaturesOfYourChoiceInArea",
         amount,
@@ -5292,7 +5303,13 @@ export function magicActionSaveGatedConditionProfileForUnit(
         amount: 1,
       },
       targetSelection,
-      save: { ability: "wis", dc: "classSpellcastingSpellSaveDc" },
+      save: {
+        ability: "wis",
+        dc: {
+          kind: "classSpellcastingSpellSaveDc",
+          className: unit.className,
+        },
+      },
       onFail,
     },
   };

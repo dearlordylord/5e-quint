@@ -141,6 +141,7 @@ export {
   type CharacterBattleBookOfShadowsPresence,
   type CharacterBattleBookOfShadowsSpellAccessInit,
   type CharacterBattleFeatureInit,
+  type CharacterBattleClassSpellcastingInit,
   type CharacterBattleFeaturePreparedSpellInit,
   type CharacterBattleDruidCircleLandSpellInit,
   type CharacterBattleInvocationSpellAccessInit,

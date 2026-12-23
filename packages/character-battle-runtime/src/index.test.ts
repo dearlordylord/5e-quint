@@ -8698,11 +8698,9 @@ describe("Character Sheet battle handoff", () => {
             kind: "character",
             characterId: characterId("character:sorcerer-font-battle"),
             spellcasting: {
-              spellcastingSource: {
-                tag: "classSpellcasting",
-                className: "sorcerer",
-                abilityModifier: abilityModifier(3),
-              },
+              classSpellcastings: [
+                { className: "sorcerer", abilityModifier: abilityModifier(3) },
+              ],
               proficiencyBonus: proficiencyBonus(3),
               canCastSpells: true,
               pactOfTheChainSpawnedCompanion: null,
@@ -8746,11 +8744,9 @@ describe("Character Sheet battle handoff", () => {
           kind: "character",
           characterId: characterId("character:sorcerer-font-battle"),
           spellcasting: {
-            spellcastingSource: {
-              tag: "classSpellcasting",
-              className: "sorcerer",
-              abilityModifier: abilityModifier(3),
-            },
+            classSpellcastings: [
+              { className: "sorcerer", abilityModifier: abilityModifier(3) },
+            ],
             proficiencyBonus: proficiencyBonus(3),
             canCastSpells: true,
             pactOfTheChainSpawnedCompanion: null,
@@ -8842,11 +8838,9 @@ describe("Character Sheet battle handoff", () => {
             kind: "character",
             characterId: characterId("character:sorcerer-created-slot-spend"),
             spellcasting: {
-              spellcastingSource: {
-                tag: "classSpellcasting",
-                className: "sorcerer",
-                abilityModifier: abilityModifier(3),
-              },
+              classSpellcastings: [
+                { className: "sorcerer", abilityModifier: abilityModifier(3) },
+              ],
               proficiencyBonus: proficiencyBonus(3),
               canCastSpells: true,
               pactOfTheChainSpawnedCompanion: null,
@@ -12621,45 +12615,6 @@ describe("Character Build battle projection", () => {
       failure: {
         message: expect.stringContaining("class spellcasting source"),
       },
-    });
-    expect(
-      characterSpellcasting({
-        build: {
-          ...oneSourceBuild,
-          spellcasting: {
-            ...oneSourceSpellcasting,
-            sources: [
-              wizardSource,
-              {
-                ...wizardSource,
-                sourceUnitId: authoredUnitId("class_warlock"),
-              },
-            ],
-          },
-        },
-        unitLibrary,
-      }),
-    ).toMatchObject({
-      _tag: "Failure",
-      failure: { message: expect.stringContaining("one source class") },
-    });
-    expect(
-      characterSpellcasting({
-        build: {
-          ...oneSourceBuild,
-          spellcasting: {
-            ...oneSourceSpellcasting,
-            sources: [
-              wizardSource,
-              { ...wizardSource, spellcastingAbility: "wis" },
-            ],
-          },
-        },
-        unitLibrary,
-      }),
-    ).toMatchObject({
-      _tag: "Failure",
-      failure: { message: expect.stringContaining("one spellcasting ability") },
     });
     expect(
       characterSpellcasting({
@@ -16582,11 +16537,9 @@ function handoffSpellcastingState(
   } = {},
 ): CharacterBattleSpellcastingExecutionState {
   return {
-    spellcastingSource: {
-      tag: "classSpellcasting",
-      className: "wizard",
-      abilityModifier: abilityModifier(3),
-    },
+    classSpellcastings: [
+      { className: "wizard", abilityModifier: abilityModifier(3) },
+    ],
     proficiencyBonus: proficiencyBonus(2),
     canCastSpells: true,
     pactOfTheChainSpawnedCompanion: null,
@@ -16607,11 +16560,9 @@ function pactMagicHandoffSpellcastingState(input: {
   readonly expended: ResourceCount;
 }): CharacterBattleSpellcastingExecutionState {
   return {
-    spellcastingSource: {
-      tag: "classSpellcasting",
-      className: "warlock",
-      abilityModifier: abilityModifier(2),
-    },
+    classSpellcastings: [
+      { className: "warlock", abilityModifier: abilityModifier(2) },
+    ],
     proficiencyBonus: proficiencyBonus(2),
     canCastSpells: true,
     pactOfTheChainSpawnedCompanion: null,

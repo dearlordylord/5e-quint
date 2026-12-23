@@ -220,7 +220,10 @@ describe("L13UG-A16 level-3 heal and damage feature admission", () => {
           origin: { kind: "pointWithinRange", rangeFeet: movementFeet(60) },
           shape: { kind: "sphere", radiusFeet: movementFeet(10) },
         },
-        save: { ability: "con", dc: "classSpellcastingSpellSaveDc" },
+        save: {
+          ability: "con",
+          dc: { kind: "classSpellcastingSpellSaveDc", className: "druid" },
+        },
         damage: {
           targetSelection: "creaturesOfYourChoiceInArea",
           amount: fixedTwoD6Amount,

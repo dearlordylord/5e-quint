@@ -28,9 +28,21 @@
   up class by class (ASSUMPTIONS A114). Warlock levels don't count: Pact Magic
   slots stay apart, and only they come back on a Short Rest. Creation offers no
   class path with two casting classes by default yet, only through a
-  `supportProfile` that lists it, and such a character still can't enter
-  battle. The cause `multipleSpellcastingSlotPools`, which refused these
-  characters, is gone.
+  `supportProfile` that lists it. The cause `multipleSpellcastingSlotPools`,
+  which refused these characters, is gone.
+- A character with Spellcasting from two classes enters battle, and settles
+  back to its sheet. Each spell uses the ability of the class it was prepared
+  for, for its attack rolls and its save DC, and all spend the same slots. A
+  spell prepared through both classes is offered once for each, and the
+  presentation's `invocation.source` then names the `className`. A class
+  feature's prepared spells, Circle Spells, Book of Shadows and Turn Undead use
+  the class they come from. `spellSaveDcForCaster` without a procedure gives
+  `null` for a character with two spellcasting classes, since it has no single
+  spell save DC; with the procedure of a Magic Initiate or species spell it now
+  uses that spell's own ability instead of the class's. In a battle character
+  init, `spellcastingSource.otherClasses` lists the further classes. Warlock
+  beside another spellcasting class still can't enter battle, since battles
+  don't tell Pact Magic slots from other spell slots yet.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in

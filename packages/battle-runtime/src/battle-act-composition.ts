@@ -213,7 +213,10 @@ export function battleAdmittedSpellPresentations(
         > = {
           kind: "spell",
           procedureRef: correlated.procedureRef,
-          invocation: supportedSpellInvocationRef(correlated.invocation),
+          invocation: supportedSpellInvocationRef(
+            correlated.invocation,
+            session.state.combatants.get(actorId),
+          ),
         };
         return [presentation];
       }),
@@ -278,7 +281,10 @@ function intrinsicActPresentation(
       presentation: {
         kind: "spell",
         procedureRef: subject.procedureRef,
-        invocation: supportedSpellInvocationRef(source.invocation),
+        invocation: supportedSpellInvocationRef(
+          source.invocation,
+          state.combatants.get(spellOwnerId),
+        ),
       },
     };
   }
@@ -944,7 +950,10 @@ function presentedSpellProcedureJoin(
     presentation: {
       kind: "spell",
       procedureRef,
-      invocation: supportedSpellInvocationRef(invocation),
+      invocation: supportedSpellInvocationRef(
+        invocation,
+        state.combatants.get(actorId),
+      ),
     },
   };
 }
@@ -1031,7 +1040,7 @@ function procedurePresentationJoin(
       presentation: {
         kind: "spell",
         procedureRef,
-        invocation: supportedSpellInvocationRef(invocation),
+        invocation: supportedSpellInvocationRef(invocation, actor),
       },
     };
   }

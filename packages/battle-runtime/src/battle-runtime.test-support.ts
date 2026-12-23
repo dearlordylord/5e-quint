@@ -733,7 +733,10 @@ export function characterSpellInvocationRefForProcedureRefForTest(
       `Expected spell presentation source ${procedureRef} for ${actorId}.`,
     );
   }
-  return supportedSpellInvocationRef(source.invocation);
+  return supportedSpellInvocationRef(
+    source.invocation,
+    session.state.combatants.get(actorId),
+  );
 }
 
 export function characterSpellProcedureRefMatchesSpellForTest(
@@ -849,7 +852,7 @@ function supportedSpellInvocationMatchesRef(
     return false;
   }
   return spellInvocationRefsEqualForTest(
-    supportedSpellInvocationRef(invocation),
+    supportedSpellInvocationRef(invocation, undefined),
     ref,
   );
 }

@@ -67,7 +67,13 @@ export const twoCasterSupportProfile: CharacterCreationSupportProfile = {
 const isPaladinAndRanger = (...names: readonly CasterName[]) =>
   names.includes("paladin") && names.includes("ranger");
 
-export function twoCasterBuild(starting: CasterName, gained: CasterName) {
+export function twoCasterBuild(
+  starting: CasterName,
+  gained: CasterName,
+  standardArrayAssignment?: Parameters<
+    typeof completeSupportedProgressionDraft
+  >[0]["standardArrayAssignment"],
+) {
   const draft = completeSupportedProgressionDraft({
     draftId: "draft:multiclass-spell-slots",
     unitLibrary,
@@ -100,6 +106,9 @@ export function twoCasterBuild(starting: CasterName, gained: CasterName) {
           },
         }
       : {}),
+    ...(standardArrayAssignment === undefined
+      ? {}
+      : { standardArrayAssignment }),
   });
   const result = finalizeCharacterDraft({
     draft,

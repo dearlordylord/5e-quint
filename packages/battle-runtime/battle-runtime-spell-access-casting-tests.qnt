@@ -47,7 +47,7 @@ module battleRuntimeSpellAccessCastingTests {
 
   pure val classLevelOneWisdom: SpellAccess = {
     identity: {
-      source: ClassSpellAccess,
+      source: ClassSpellAccess({ sourceIdentity: FirstClassSource }),
       spell: PreparedSpell({ spellLevel: 1 }),
     },
     spellcastingAbility: Wisdom,
@@ -55,10 +55,19 @@ module battleRuntimeSpellAccessCastingTests {
 
   pure val classCantripWisdom: SpellAccess = {
     identity: {
-      source: ClassSpellAccess,
+      source: ClassSpellAccess({ sourceIdentity: FirstClassSource }),
       spell: CantripSpell,
     },
     spellcastingAbility: Wisdom,
+  }
+
+  // The same spell, prepared again through a second class.
+  pure val secondClassLevelOneIntelligence: SpellAccess = {
+    identity: {
+      source: ClassSpellAccess({ sourceIdentity: SecondClassSource }),
+      spell: PreparedSpell({ spellLevel: 1 }),
+    },
+    spellcastingAbility: Intelligence,
   }
 
   run test_source_scope_and_chosen_access_ability = {
@@ -182,6 +191,31 @@ module battleRuntimeSpellAccessCastingTests {
             data.state.actionsRemaining == 0,
             data.state.ordinarySlotUsesRemaining.get(1) == 1,
             data.spellcastingAbility == Wisdom,
+          }
+        | SpellAccessCastRejected => false
+      }),
+    }
+  }
+
+  run test_each_class_casts_with_its_own_ability_from_shared_slots = {
+    val slot = OrdinarySlotPayment({ slotLevel: 1 })
+    all {
+      assert(classLevelOneWisdom.identity != secondClassLevelOneIntelligence.identity),
+      assert(match resolveSpellAccessCast(classLevelOneWisdom, freshResources, slot) {
+        | SpellAccessCastAccepted(first) => all {
+            first.spellcastingAbility == Wisdom,
+            first.state.ordinarySlotUsesRemaining == Map(1 -> 1),
+            match resolveSpellAccessCast(
+              secondClassLevelOneIntelligence,
+              { ...first.state, actionsRemaining: 1 },
+              slot
+            ) {
+              | SpellAccessCastAccepted(second) => all {
+                  second.spellcastingAbility == Intelligence,
+                  second.state.ordinarySlotUsesRemaining == Map(1 -> 0),
+                }
+              | SpellAccessCastRejected => false
+            },
           }
         | SpellAccessCastRejected => false
       }),

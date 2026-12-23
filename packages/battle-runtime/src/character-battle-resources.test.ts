@@ -533,20 +533,20 @@ describe("character battle resource projections", () => {
         spellcastingFocus: "book_of_shadows" as const,
       },
     ];
-    const spellcastingSource = { tag: "spellAccessOnly" as const };
+    const classSpellcastings = [] as const;
 
     expect(
       effectiveCharacterBattleCantrips({
         cantrips: [],
         bookOfShadowsSpellAccesses,
-        spellcastingSource,
+        classSpellcastings,
       }),
     ).toEqual([]);
     expect(
       effectiveCharacterBattlePreparedSpells({
         preparedSpells: [],
         bookOfShadowsSpellAccesses,
-        spellcastingSource,
+        classSpellcastings,
       }),
     ).toEqual([]);
   });
@@ -566,11 +566,9 @@ describe("character battle resource projections", () => {
       effectiveCharacterBattleCantrips({
         cantrips: [admitted, admitted],
         bookOfShadowsSpellAccesses: [],
-        spellcastingSource: {
-          tag: "classSpellcasting",
-          className: "wizard",
-          abilityModifier: abilityModifier(3),
-        },
+        classSpellcastings: [
+          { className: "wizard", abilityModifier: abilityModifier(3) },
+        ],
       }),
     ).toEqual([admitted]);
   });
@@ -662,6 +660,7 @@ describe("character battle resource projections", () => {
   test("projects valid spell-slot expenditure state", () => {
     const base = {
       ...wizardSpellcasting(),
+      featurePreparedSpells: [],
       bookOfShadowsSpellAccesses: [],
       invocationSpellAccesses: [],
     };
@@ -680,11 +679,7 @@ describe("character battle resource projections", () => {
         ),
       ),
     ).toMatchObject({
-      spellcastingSource: {
-        tag: "classSpellcasting",
-        className: "wizard",
-        abilityModifier: 3,
-      },
+      classSpellcastings: [{ className: "wizard", abilityModifier: 3 }],
       bookOfShadowsSpellAccesses: [],
       spellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
     });

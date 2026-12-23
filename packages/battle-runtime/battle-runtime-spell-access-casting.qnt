@@ -14,14 +14,19 @@
 // ability you use for your Fiendish Legacy trait."
 // RAW: .references/srd-5.2.1/spells.md, "Spell Slots": "When you cast a
 // spell, you expend a slot of that spell's level or higher".
+// RAW: .references/srd-5.2.1/character-creation.md, "Multiclassing",
+// "Spellcasting": "Each spell you prepare is associated with one of your
+// classes, and you use the spellcasting ability of that class when you cast
+// the spell."
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: qnt-owner battle.spell-access-source-scoped-casting
 
 module battleRuntimeSpellAccessCasting {
+  type ClassSource = FirstClassSource | SecondClassSource
   type FeatSource = FirstFeatSource | SecondFeatSource
   type SpeciesTraitSource = LineageTraitSource | LinkedTraitSource
   type SpellAccessSource =
-    | ClassSpellAccess
+    | ClassSpellAccess({ sourceIdentity: ClassSource })
     | FeatSpellAccess({ sourceIdentity: FeatSource })
     | SpeciesTraitSpellAccess({ sourceIdentity: SpeciesTraitSource })
 
@@ -66,7 +71,7 @@ module battleRuntimeSpellAccessCasting {
     state.actionsRemaining >= 0,
     state.freeCastExpended.keys() == state.freeCastCaps.keys(),
     state.freeCastExpended.keys().forall(accessKey => all {
-      not(accessKey.source == ClassSpellAccess),
+      not(spellAccessSourceIsClass(accessKey.source)),
       spellIsPrepared(accessKey.spell),
       spellAccessSpellIsLegal(accessKey.spell),
       state.freeCastCaps.get(accessKey) >= 1,
@@ -80,14 +85,17 @@ module battleRuntimeSpellAccessCasting {
     }),
   }
 
-  pure def spellAccessIsClassSource(access: SpellAccess): bool =
-    access.identity.source == ClassSpellAccess
-
-  pure def spellAccessIsNonClassSource(access: SpellAccess): bool = match access.identity.source {
-    | ClassSpellAccess => false
-    | FeatSpellAccess(_) => true
-    | SpeciesTraitSpellAccess(_) => true
+  pure def spellAccessSourceIsClass(source: SpellAccessSource): bool = match source {
+    | ClassSpellAccess(_) => true
+    | FeatSpellAccess(_) => false
+    | SpeciesTraitSpellAccess(_) => false
   }
+
+  pure def spellAccessIsClassSource(access: SpellAccess): bool =
+    spellAccessSourceIsClass(access.identity.source)
+
+  pure def spellAccessIsNonClassSource(access: SpellAccess): bool =
+    not(spellAccessIsClassSource(access))
 
   pure def spellAccessIsCantrip(access: SpellAccess): bool =
     access.identity.spell == CantripSpell

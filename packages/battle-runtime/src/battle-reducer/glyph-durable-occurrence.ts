@@ -2566,6 +2566,7 @@ function glyphExplosiveRuneDamageRollSource(
 ): GlyphExplosiveRuneDamageRollSource {
   return {
     sourceCombatantId: effect.sourceCombatantId,
+    sourceProcedureRef: effect.sourceProcedureRef,
     school: profile.school,
     damageType: effect.release.damageType,
   };

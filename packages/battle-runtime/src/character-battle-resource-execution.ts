@@ -100,14 +100,40 @@ export type CharacterBattleSpellSlotState = {
   readonly count: ResourceCount;
   readonly expended: ResourceCount;
 };
+/** A class that gives the character spells, and the ability it casts them with. */
+export type CharacterBattleClassSpellcasting = {
+  readonly className: ClassName;
+  readonly abilityModifier: AbilityModifier;
+};
+
+/**
+ * The class a spell bound to `className` is cast through. Each prepared spell
+ * belongs to one of the character's classes and uses that class's ability
+ * (SRD 5.2.1 "Multiclassing"), so with several classes only `className`'s own
+ * will do; a character with one casts all its class spells through it.
+ */
+export function classSpellcastingFor<
+  Source extends { readonly className: ClassName },
+>(
+  classSpellcastings: readonly Source[],
+  className: ClassName,
+): Source | undefined {
+  return (
+    classSpellcastings.find((source) => source.className === className) ??
+    soleClassSpellcasting(classSpellcastings)
+  );
+}
+
+/** The character's class Spellcasting, when only one class gives it spells. */
+export function soleClassSpellcasting<Source>(
+  classSpellcastings: readonly Source[],
+): Source | undefined {
+  return classSpellcastings.length === 1 ? classSpellcastings[0] : undefined;
+}
+
 export type CharacterBattleSpellcastingExecutionState = {
-  readonly spellcastingSource:
-    | {
-        readonly tag: "classSpellcasting";
-        readonly className: ClassName;
-        readonly abilityModifier: AbilityModifier;
-      }
-    | { readonly tag: "spellAccessOnly" };
+  /** One entry per class that gives spells; none for Spell Access alone. */
+  readonly classSpellcastings: readonly CharacterBattleClassSpellcasting[];
   readonly proficiencyBonus: ProficiencyBonus;
   readonly canCastSpells: boolean;
   readonly spellSlots: readonly CharacterBattleSpellSlotState[];

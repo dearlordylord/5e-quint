@@ -61,7 +61,10 @@ import {
   SELF_TRANSFORMATION_NON_NATURAL_WEAPON_MODE_KINDS,
 } from "./battle-reducer/domain-constants.ts";
 import { type CharacterBattleMetamagicEffectKind } from "./character-battle-resource-execution.ts";
-import { SORCERER_METAMAGIC_EFFECT_KINDS as CHARACTER_BATTLE_METAMAGIC_EFFECT_KINDS } from "@dnd/surface/surface/schema";
+import {
+  ClassNameSchema,
+  SORCERER_METAMAGIC_EFFECT_KINDS as CHARACTER_BATTLE_METAMAGIC_EFFECT_KINDS,
+} from "@dnd/surface/surface/schema";
 import {
   TRANSMUTED_METAMAGIC_EFFECT_KIND,
   TRANSMUTED_SPELL_DAMAGE_TYPES,
@@ -494,7 +497,12 @@ export const SPELL_SLOT_PROCEDURES = [
 ] as const;
 export type SpellSlotProcedure = (typeof SPELL_SLOT_PROCEDURES)[number];
 export const SpellInvocationSourceRefSchema = Schema.Union([
-  Schema.Struct({ tag: Schema.Literal("classSpellcasting") }),
+  Schema.Struct({
+    tag: Schema.Literal("classSpellcasting"),
+    // Names the class of a caster who has spells from several, since the same
+    // spell can be prepared through more than one of them.
+    className: Schema.optionalKey(ClassNameSchema),
+  }),
   Schema.Struct({
     tag: Schema.Literal("spellAccess"),
     spellAccessRef: BattleSpellAccessExecutionRef,

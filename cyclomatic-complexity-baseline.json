@@ -585,7 +585,6 @@
       "module/binding:bookOfShadowsSpellAccess": 15,
       "module/binding:characterBattleLoadoutFromBuild": 9,
       "module/binding:characterPactBladeBondedWeaponItemId": 13,
-      "module/binding:characterSpellcasting": 11,
       "module/binding:featurePreparedSpellAccess": 11
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
