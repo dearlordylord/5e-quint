@@ -6487,7 +6487,8 @@
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
         "packages/shared-algebras/src/action-economy-algebra.ts",
-        "packages/shared-algebras/src/speed-algebra.ts"
+        "packages/shared-algebras/src/speed-algebra.ts",
+        "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
       ],
       "sourceBoundary": "The runtime consumes Haste's typed Surface direct target-effect shape rather than authored spell identity: Magic Action and level-3-or-higher Spell Slot spend, caster-owned Concentration up to 1 minute, one visible willing creature target, doubled Speed ratio, +2 Armor Class, Dexterity Saving Throw Advantage, one target-turn spell-effect action resource restricted to Attack with one attack only, Dash, Disengage, Hide, or Utilize, and the spell-end target state. The profile carries the spell-end state as a source-owned active effect while Haste is active, then Concentration or duration cleanup promotes source-owned Incapacitated plus Speed 0 until the end of the target's next turn. Promoted Incapacitated uses the shared Concentration teardown path to end any target-owned Concentration. Incapacitated is not treated as a Speed shortcut; the Speed 0 effect has its own source-owned lifetime, and cleanup preserves unrelated Incapacitated sources. Automatic target choice and spatial visibility derivation remain caller/table facts.",
       "taskRefs": [
@@ -9012,7 +9013,8 @@
         "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
         "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
         "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
       ],
       "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
       "taskRefs": [
@@ -55922,7 +55924,8 @@
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
             "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
             "packages/shared-algebras/src/action-economy-algebra.ts",
-            "packages/shared-algebras/src/speed-algebra.ts"
+            "packages/shared-algebras/src/speed-algebra.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "The runtime consumes Haste's typed Surface direct target-effect shape rather than authored spell identity: Magic Action and level-3-or-higher Spell Slot spend, caster-owned Concentration up to 1 minute, one visible willing creature target, doubled Speed ratio, +2 Armor Class, Dexterity Saving Throw Advantage, one target-turn spell-effect action resource restricted to Attack with one attack only, Dash, Disengage, Hide, or Utilize, and the spell-end target state. The profile carries the spell-end state as a source-owned active effect while Haste is active, then Concentration or duration cleanup promotes source-owned Incapacitated plus Speed 0 until the end of the target's next turn. Promoted Incapacitated uses the shared Concentration teardown path to end any target-owned Concentration. Incapacitated is not treated as a Speed shortcut; the Speed 0 effect has its own source-owned lifetime, and cleanup preserves unrelated Incapacitated sources. Automatic target choice and spatial visibility derivation remain caller/table facts.",
           "taskRefs": [
@@ -67711,7 +67714,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -67778,7 +67782,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -67845,7 +67850,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -67912,7 +67918,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -67979,7 +67986,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -68046,7 +68054,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -68113,7 +68122,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -68180,7 +68190,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -68247,7 +68258,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -68314,7 +68326,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -68381,7 +68394,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -68800,7 +68814,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -68867,7 +68882,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
@@ -68934,7 +68950,8 @@
             "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [

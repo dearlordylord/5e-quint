@@ -186,23 +186,17 @@ describe("held consumable admission", () => {
   );
 
   test("a Potion of Speed gives Haste for a minute without its aftermath", () => {
-    const spellCombiningKey = "haste";
     expect(admit("magic_item_potion_of_speed").outcome).toEqual({
       kind: "timedEffects",
       duration: { kind: "fixed", ticks: 10 },
       effects: [
         {
-          kind: "speedRatio",
-          spellCombiningKey,
-          numerator: 2,
-          denominator: 1,
-        },
-        { kind: "armorClassBonus", spellCombiningKey, bonus: 2 },
-        { kind: "savingThrowAdvantage", ability: "dex" },
-        {
-          kind: "additionalAction",
-          spellCombiningKey,
-          restriction:
+          kind: "compositeTargetBuff",
+          spellCombiningKey: "haste",
+          speedRatio: { numerator: 2, denominator: 1 },
+          armorClassBonus: 2,
+          savingThrowAdvantage: { ability: "dex", mode: "advantage" },
+          actionRestriction:
             ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION,
         },
       ],

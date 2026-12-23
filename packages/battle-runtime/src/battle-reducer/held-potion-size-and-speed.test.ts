@@ -12,6 +12,7 @@ import {
   canSpendAction,
   type RuntimeActionResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   ELAPSED_TIME_TICKS_PER_HOUR,
   ELAPSED_TIME_TICKS_PER_MINUTE,
@@ -34,6 +35,7 @@ import { abilityCheckRoll } from "./ability-check-roll-mode-collector.ts";
 import { collectedArmorClass } from "./armor-class-collector.ts";
 import { attackActionOptionsForActor } from "./attack-damage-apply.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
+import { breakBattleConcentration } from "./damage-apply.ts";
 import { activeSpellWeaponDamageRiders } from "./damage-helpers.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import {
@@ -49,6 +51,7 @@ import {
   AGAINST_NONMAGICAL_EFFECT,
   savingThrowTargetModifiers,
 } from "./saving-throw-modifier-collector.ts";
+import { spellGrantedActionResourceTurnResources } from "./spell-granted-action-resource.ts";
 import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
 import { tickDurationEffects } from "./turn-boundary-lifecycle.ts";
 
@@ -137,13 +140,32 @@ function withCasting(
   );
 }
 
+/** The potion's other creature concentrates on the casting. */
+function withConcentration(battle: PotionBattle): PotionBattle {
+  const { state, recipientId } = battle;
+  const caster = requireCombatant(state, recipientId);
+  return {
+    ...battle,
+    state: {
+      ...state,
+      combatants: new Map(state.combatants).set(recipientId, {
+        ...caster,
+        concentration: {
+          sourceProcedureRef: castingFields(battle).sourceProcedureRef,
+          effectKind: "spellEffect",
+        },
+      }),
+    },
+  };
+}
+
 const castingFields = ({ recipientId }: PotionBattle) => ({
   sourceCombatantId: recipientId,
   sourceProcedureRef: battleProcedureExecutionRefForTest("casting"),
   expiresAt: {
     kind: "concentration" as const,
     combatantId: recipientId,
-    durationTicks: elapsedTimeTicks(ELAPSED_TIME_TICKS_PER_MINUTE),
+    durationTicks: elapsedTimeTicks(TEN_MINUTES),
   },
 });
 
@@ -173,24 +195,15 @@ describe("a Potion of Growth", () => {
   test("replaces a casting of Reduce and ends its Concentration", () => {
     const opening = potionBattle(GROWTH);
     const { actorId, recipientId } = opening;
-    const fields = castingFields(opening);
-    const reduced = withCasting(opening, [
-      { kind: "spellCreatureSizeChange", direction: "decrease", ...fields },
-    ]);
-    const caster = requireCombatant(reduced.state, recipientId);
-    const battle = {
-      ...reduced,
-      state: {
-        ...reduced.state,
-        combatants: new Map(reduced.state.combatants).set(recipientId, {
-          ...caster,
-          concentration: {
-            sourceProcedureRef: fields.sourceProcedureRef,
-            effectKind: "spellEffect" as const,
-          },
-        }),
-      },
-    };
+    const battle = withConcentration(
+      withCasting(opening, [
+        {
+          kind: "spellCreatureSizeChange",
+          direction: "decrease",
+          ...castingFields(opening),
+        },
+      ]),
+    );
     expect(sizeFacts(battle.state, actorId)).toEqual(REDUCED);
     const after = resolved(use(battle, "drink"));
     expect(sizeFacts(after, actorId)).toEqual(ENLARGED);
@@ -261,32 +274,64 @@ describe("a Potion of Speed", () => {
     return result.state;
   };
 
-  function hasted(battle: PotionBattle): PotionBattle {
-    const fields = castingFields(battle);
+  /** The holder's turn, begun under another creature's casting of Haste. */
+  function hasted(opening: PotionBattle): PotionBattle {
+    const fields = castingFields(opening);
     const spellCombiningKey = SpellCombiningKeySchema.make("haste");
-    return withCasting(battle, [
-      {
-        kind: "speedModifier",
-        change: { kind: "ratio", numerator: 2, denominator: 1 },
-        overlap: { kind: "sameSpell", spellCombiningKey },
-        ...fields,
+    const battle = withConcentration(
+      withCasting(opening, [
+        {
+          kind: "speedModifier",
+          change: { kind: "ratio", numerator: 2, denominator: 1 },
+          overlap: { kind: "sameSpell", spellCombiningKey },
+          ...fields,
+        },
+        {
+          kind: "spellArmorClassBonus",
+          spellCombiningKey,
+          bonus: 2,
+          negatesRepeatedDamageAllocation: false,
+          ...fields,
+        },
+        {
+          kind: "savingThrowRollMode",
+          ability: "dex",
+          mode: "advantage",
+          ...fields,
+        },
+        {
+          kind: "spellGrantedActionResource",
+          spellCombiningKey,
+          restriction:
+            ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION,
+          ...fields,
+        },
+        {
+          kind: "spellEndTargetState",
+          spellCombiningKey,
+          condition: "incapacitated",
+          ...fields,
+        },
+      ]),
+    );
+    const { state, actorId } = battle;
+    return {
+      ...battle,
+      state: {
+        ...state,
+        currentTurnResources: spellGrantedActionResourceTurnResources(
+          state.currentTurnResources,
+          requireCombatant(state, actorId),
+        ),
       },
-      {
-        kind: "spellArmorClassBonus",
-        spellCombiningKey,
-        bonus: 2,
-        negatesRepeatedDamageAllocation: false,
-        ...fields,
-      },
-      {
-        kind: "spellGrantedActionResource",
-        spellCombiningKey,
-        restriction:
-          ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION,
-        ...fields,
-      },
-    ]);
+    };
   }
+
+  const isIncapacitated = (state: BattleState, id: CombatantId) =>
+    hasCondition(
+      combatantConditions(state, requireCombatant(state, id)),
+      "incapacitated",
+    );
 
   test("gives Haste's effects for a minute, and no lethargy after them", () => {
     const battle = potionBattle(SPEED);
@@ -329,15 +374,60 @@ describe("a Potion of Speed", () => {
     const { actorId, recipientId } = opening;
     const battle = hasted(opening);
     const before = speedFacts(battle.state, actorId);
-    expect(before.speed).toBe(60);
-    // Haste's action for this turn came at its start, and may be spent already.
+    expect(before).toMatchObject({ speed: 60, dexteritySave: ["advantage"] });
+    const casting = spellActions(battle.state);
+    expect(casting).toHaveLength(1);
     const after = resolved(use(battle, "drink"));
-    expect(spellActions(after)).toEqual(spellActions(battle.state));
-    expect(speedFacts(after, actorId)).toEqual({
-      ...before,
-      dexteritySave: ["advantage"],
-    });
+    expect(spellActions(after)).toEqual(casting);
+    expect(speedFacts(after, actorId)).toEqual(before);
     const nextTurn = endTurn(endTurn(after, actorId), recipientId);
     expect(spellActions(nextTurn)).toHaveLength(1);
+  });
+
+  test("gives no second action to a turn that has spent Haste's", () => {
+    const battle = hasted(potionBattle(SPEED));
+    const { currentTurnResources } = battle.state;
+    const spent = {
+      ...battle,
+      state: {
+        ...battle.state,
+        currentTurnResources: {
+          ...currentTurnResources,
+          actionResources: currentTurnResources.actionResources.filter(
+            ({ source }) => source !== "spellEffect",
+          ),
+        },
+      },
+    };
+    expect(spellActions(resolved(use(spent, "drink")))).toEqual([]);
+  });
+
+  // ASSUMPTIONS A123: "If the spell ends first, its lethargy still comes."
+  test("doesn't stop the lethargy of a casting of Haste that ends first", () => {
+    const battle = hasted(potionBattle(SPEED));
+    const { actorId, recipientId } = battle;
+    const after = resolved(use(battle, "drink"));
+    expect(isIncapacitated(after, actorId)).toBe(false);
+    const ended = breakBattleConcentration(after, recipientId);
+    expect(isIncapacitated(ended, actorId)).toBe(true);
+    expect(speedFacts(ended, actorId).speed).toBe(0);
+    // The potion's own effects go on.
+    expect(speedFacts(ended, actorId).armorClass).toBe(
+      speedFacts(after, actorId).armorClass,
+    );
+  });
+
+  test("ends without lethargy while a casting of Haste goes on", () => {
+    const battle = hasted(potionBattle(SPEED));
+    const { actorId } = battle;
+    const after = resolved(use(battle, "drink"));
+    const later = ticked(after, ELAPSED_TIME_TICKS_PER_MINUTE);
+    expect(isIncapacitated(later, actorId)).toBe(false);
+    expect(speedFacts(later, actorId)).toEqual(
+      speedFacts(battle.state, actorId),
+    );
+    expect(requireCombatant(later, actorId).activeEffects).toHaveLength(
+      requireCombatant(battle.state, actorId).activeEffects.length,
+    );
   });
 });

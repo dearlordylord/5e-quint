@@ -5033,7 +5033,8 @@
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
         "packages/shared-algebras/src/action-economy-algebra.ts",
-        "packages/shared-algebras/src/speed-algebra.ts"
+        "packages/shared-algebras/src/speed-algebra.ts",
+        "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -8159,7 +8160,8 @@
         "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
         "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
         "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [

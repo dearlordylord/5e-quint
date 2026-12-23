@@ -1,4 +1,5 @@
 import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
+import { compositeTargetBuffEffects } from "../composite-target-buff-effects.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { resolveSpellActiveEffectCast } from "../spell-active-effect-resolution.ts";
@@ -981,38 +982,10 @@ function admitCompositeTargetBuffWithAftermath(
                 requiredTargetDisposition: "willing",
               },
               activeEffects: {
-                speedRatio: {
-                  kind: "speedModifier",
+                ...compositeTargetBuffEffects(spell.spellCombiningKey, facts, {
                   sourceCombatantId: actorId,
-                  change: { kind: "ratio", ...facts.speedRatio },
-                  overlap: {
-                    kind: "sameSpell",
-                    spellCombiningKey: spell.spellCombiningKey,
-                  },
                   expiresAt,
-                },
-                armorClassBonus: {
-                  kind: "spellArmorClassBonus",
-                  sourceCombatantId: actorId,
-                  spellCombiningKey: spell.spellCombiningKey,
-                  bonus: facts.armorClassBonus,
-                  negatesRepeatedDamageAllocation: false,
-                  expiresAt,
-                },
-                dexteritySavingThrowAdvantage: {
-                  kind: "savingThrowRollMode",
-                  sourceCombatantId: actorId,
-                  ability: facts.savingThrowAdvantage.ability,
-                  mode: facts.savingThrowAdvantage.mode,
-                  expiresAt,
-                },
-                grantedActionResource: {
-                  kind: "spellGrantedActionResource",
-                  sourceCombatantId: actorId,
-                  spellCombiningKey: spell.spellCombiningKey,
-                  restriction: facts.actionRestriction,
-                  expiresAt,
-                },
+                }),
                 spellEndTargetState: {
                   kind: "spellEndTargetState",
                   sourceCombatantId: actorId,

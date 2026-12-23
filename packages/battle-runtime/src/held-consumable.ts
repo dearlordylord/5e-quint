@@ -63,25 +63,20 @@ const HeldConsumableTimedEffectSchema = Schema.Union([
     direction: Schema.Literals(["increase", "decrease"]),
   }),
   Schema.Struct({
-    kind: Schema.Literal("speedRatio"),
+    /** Everything Haste does while it lasts. */
+    kind: Schema.Literal("compositeTargetBuff"),
     spellCombiningKey: SpellCombiningKeySchema,
-    numerator: PositiveWholeNumberSchema,
-    denominator: PositiveWholeNumberSchema,
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("armorClassBonus"),
-    spellCombiningKey: SpellCombiningKeySchema,
-    bonus: PositiveWholeNumberSchema,
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("savingThrowAdvantage"),
-    ability: AbilitySchema,
-  }),
-  Schema.Struct({
-    /** One more action on each of the creature's turns, for some actions only. */
-    kind: Schema.Literal("additionalAction"),
-    spellCombiningKey: SpellCombiningKeySchema,
-    restriction: AttackOnceOrDashDisengageHideUtilizeActionRestrictionSchema,
+    speedRatio: Schema.Struct({
+      numerator: PositiveWholeNumberSchema,
+      denominator: PositiveWholeNumberSchema,
+    }),
+    armorClassBonus: PositiveWholeNumberSchema,
+    savingThrowAdvantage: Schema.Struct({
+      ability: Schema.Literal("dex"),
+      mode: Schema.Literal("advantage"),
+    }),
+    actionRestriction:
+      AttackOnceOrDashDisengageHideUtilizeActionRestrictionSchema,
   }),
 ]);
 export type HeldConsumableTimedEffect =

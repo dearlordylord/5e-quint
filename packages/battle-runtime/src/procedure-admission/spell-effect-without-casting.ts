@@ -17,6 +17,7 @@ import {
 } from "../battle-reducer/domain-constants.ts";
 import { compositeTargetBuffWithAftermathProfile } from "../battle-reducer/spell-procedure-profiles/composite-target-buff.ts";
 import {
+  creatureSizeChangeDirectionOfMode,
   creatureSizeChangeProfile,
   creatureSizeDecreaseProfile,
 } from "../battle-reducer/spell-procedure-profiles/creature-size-change.ts";
@@ -86,20 +87,8 @@ function sizeChangeEffects(
   spell: SpellRecord,
   modeId: string,
 ): Option.Option<SpellEffects> {
-  if (spell.mechanics.family !== "activation") return Option.none();
-  const directions = spell.mechanics.phases.flatMap((phase) =>
-    phase.kind === "save_gate" && phase.onFail.kind === "choose_effect_mode"
-      ? phase.onFail.options
-          .filter(({ id }) => id === modeId)
-          .flatMap(({ effects }) =>
-            effects.flatMap((effect) =>
-              effect.kind === "modify_size_category" ? [effect.direction] : [],
-            ),
-          )
-      : [],
-  );
-  const [direction] = directions;
-  if (direction === undefined || directions.length > 1) return Option.none();
+  const direction = creatureSizeChangeDirectionOfMode(spell.mechanics, modeId);
+  if (direction === undefined) return Option.none();
   const profile =
     direction === "increase"
       ? creatureSizeChangeProfile
@@ -123,20 +112,14 @@ function compositeBuffEffectsWithoutAftermath(
     savingThrowAdvantage,
     actionRestriction,
   } = inspection.admitted.facts;
-  const { spellCombiningKey } = spellAdmissionIdentity(spell);
   return Option.some([
     {
-      kind: "speedRatio",
-      spellCombiningKey,
-      numerator: speedRatio.numerator,
-      denominator: speedRatio.denominator,
-    },
-    { kind: "armorClassBonus", spellCombiningKey, bonus: armorClassBonus },
-    { kind: "savingThrowAdvantage", ability: savingThrowAdvantage.ability },
-    {
-      kind: "additionalAction",
-      spellCombiningKey,
-      restriction: actionRestriction,
+      kind: "compositeTargetBuff",
+      spellCombiningKey: spellAdmissionIdentity(spell).spellCombiningKey,
+      speedRatio,
+      armorClassBonus,
+      savingThrowAdvantage,
+      actionRestriction,
     },
   ]);
 }

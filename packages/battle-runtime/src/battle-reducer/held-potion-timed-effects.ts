@@ -19,6 +19,7 @@ import type {
   HeldConsumableTimedEffect,
 } from "../held-consumable.ts";
 import type { CombatantId } from "../identity.ts";
+import { compositeTargetBuffEffects } from "./composite-target-buff-effects.ts";
 import { battleStateWithCreatureSizeChange } from "./creature-size-change-application.ts";
 import { applyTemporaryHitPoints } from "./damage-apply.ts";
 import {
@@ -171,45 +172,15 @@ function stateWithTimedEffect(
         ...fields,
       }),
     ),
-    Match.when(
-      { kind: "speedRatio" },
-      ({ spellCombiningKey, numerator, denominator }) =>
-        placed({
-          kind: "speedModifier",
-          change: { kind: "ratio", numerator, denominator },
-          overlap: { kind: "sameSpell", spellCombiningKey },
-          ...fields,
-        }),
-    ),
-    Match.when({ kind: "armorClassBonus" }, ({ spellCombiningKey, bonus }) =>
-      placed({
-        kind: "spellArmorClassBonus",
-        spellCombiningKey,
-        bonus,
-        negatesRepeatedDamageAllocation: false,
-        ...fields,
-      }),
-    ),
-    Match.when({ kind: "savingThrowAdvantage" }, ({ ability }) =>
-      placed({
-        kind: "savingThrowRollMode",
-        ability,
-        mode: "advantage",
-        ...fields,
-      }),
-    ),
-    Match.when(
-      { kind: "additionalAction" },
-      ({ spellCombiningKey, restriction }) =>
-        battleStateWithCurrentActorSpellGrantedActionResourcesForTargets(
-          placed({
-            kind: "spellGrantedActionResource",
-            spellCombiningKey,
-            restriction,
-            ...fields,
-          }),
-          [creatureId],
+    Match.when({ kind: "compositeTargetBuff" }, (buff) =>
+      battleStateWithCurrentActorSpellGrantedActionResourcesForTargets(
+        changed((creature) =>
+          Object.values(
+            compositeTargetBuffEffects(buff.spellCombiningKey, buff, fields),
+          ).reduce<BattleCreatureState>(creatureWithPotionEffect, creature),
         ),
+        [creatureId],
+      ),
     ),
     Match.exhaustive,
   );

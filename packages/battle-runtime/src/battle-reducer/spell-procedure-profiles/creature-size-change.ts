@@ -306,16 +306,30 @@ function creatureSizeChangeIssue<Procedure extends CreatureSizeChangeProcedure>(
 
 function creatureSizeChangeModeDirections(
   phase: CreatureSizeChangeSaveGate | undefined,
+  modeId?: string,
 ): ReadonlySet<CreatureSizeChangeDirection> {
   return new Set(
     phase?.onFail.kind === "choose_effect_mode"
-      ? phase.onFail.options.flatMap((option) =>
-          option.effects.flatMap((effect) =>
-            effect.kind === "modify_size_category" ? [effect.direction] : [],
-          ),
-        )
+      ? phase.onFail.options
+          .filter(({ id }) => modeId === undefined || id === modeId)
+          .flatMap((option) =>
+            option.effects.flatMap((effect) =>
+              effect.kind === "modify_size_category" ? [effect.direction] : [],
+            ),
+          )
       : [],
   );
+}
+
+/** Which way one mode of a size-changing spell changes its target's size. */
+export function creatureSizeChangeDirectionOfMode(
+  mechanics: SpellMechanicsAdmissionSource["mechanics"],
+  modeId: string,
+): CreatureSizeChangeDirection | undefined {
+  if (!creatureSizeChangeRepresentation(mechanics)) return undefined;
+  const { phase } = creatureSizeChangePhaseSelection(mechanics);
+  const [direction] = creatureSizeChangeModeDirections(phase, modeId);
+  return direction;
 }
 
 function creatureSizeChangeTargetSelection(
