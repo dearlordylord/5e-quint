@@ -123,6 +123,11 @@
   `spellCurse`, and of several castings on one creature only the most recent
   applies (ASSUMPTIONS A121). The fourth curse, 1d8 extra Necrotic damage, isn't
   offered yet.
+- A creature that took the Dash action has no movement left while its Speed is
+  0 (Grappled, Restrained, Unconscious, Steady Aim). Before, it could still
+  move the Dash's extra distance. A combatant's `movement.remainingFeet`, the
+  remaining feet of each of its `speedKinds` and the movement hole's budget
+  are 0 until the Speed is back; `dashMovementBonusFeet` doesn't change.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
