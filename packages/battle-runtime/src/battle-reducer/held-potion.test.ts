@@ -5,14 +5,9 @@ import {
   DAMAGE_TYPES,
   DieRollResult,
   Hp,
-  OwnedItemInstanceIdSchema,
   movementFeet,
   type DamageType,
 } from "@dnd/shared/types";
-import {
-  buildUnitCatalog,
-  srdUnitCollection,
-} from "@dnd/surface/surface/unit-catalog";
 import { Result, Schema } from "effect";
 import { expect, test } from "vitest";
 import {
@@ -24,28 +19,20 @@ import { withMaximizedHealing } from "../beacon-of-hope.test-support.ts";
 import {
   attackRollFill,
   attackTargetFill,
-  battleId,
   battleStateWithAllocatedEffectForTest,
-  characterSeed,
   combatantId,
   discoverBattleActs,
   requireHole,
   resolveBattleSubject,
   spellRecord,
-  startBattleSessionRight,
   wizardSpellcasting,
 } from "../battle-runtime.test-support.ts";
 import { characterHeldConsumableProcedureRef } from "../character-execution-queries.ts";
-import {
-  admitHeldConsumable,
-  heldConsumableAdmissionIssueMessage,
-} from "../procedure-admission/held-consumable.ts";
 import { spellAdmissionIdentity } from "../procedure-execution/spell-combining-key.ts";
 import {
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
-  type BattleRuntimeTransactionResult,
 } from "../battle-runtime-transaction.ts";
 import type { BattleFill } from "../battle-state-execution.ts";
 import { heldConsumableIssue } from "../held-consumable.ts";
@@ -58,90 +45,14 @@ import { d20RollModifierEffectTerms } from "./d20-roll-modifier-terms.ts";
 import { applyBattleHitPointDamage } from "./damage-apply.ts";
 import { damageAmountAfterTargetAdjustments } from "./damage-helpers.ts";
 import { battleTablePositionId } from "../identity.ts";
-
-const units = buildUnitCatalog({ collections: [srdUnitCollection] });
-if (units.tag !== "ok") throw new Error("Expected the published Unit catalog.");
-const { catalog } = units;
-
-function heldPotion(id: string, damageType?: DamageType) {
-  const definition = catalog.requireUnit(id);
-  if (
-    definition.kind !== "magic_item" ||
-    !("mechanics" in definition) ||
-    (definition.mechanics.family !== "consumable_healing" &&
-      definition.mechanics.family !== "consumable_effects")
-  )
-    throw new Error(`Expected ${id} to be used up.`);
-  const admitted = admitHeldConsumable(
-    {
-      definitionId: definition.id,
-      mechanics: definition.mechanics,
-      damageType,
-    },
-    catalog,
-  );
-  if (Result.isFailure(admitted))
-    throw new Error(heldConsumableAdmissionIssueMessage(admitted.failure));
-  return admitted.success;
-}
-
-const ownedItemInstanceId = Schema.decodeUnknownSync(OwnedItemInstanceIdSchema);
-
-function potionBattleFixture(
-  heldConsumable = heldPotion("potion_of_healing"),
-  spellcasting?: ReturnType<typeof wizardSpellcasting>,
-) {
-  const actorId = combatantId("potion-holder");
-  const recipientId = combatantId("potion-recipient");
-  const instanceId = ownedItemInstanceId("potion:held");
-  const character = characterSeed({
-    combatantId: actorId,
-    initiative: 20,
-    currentHp: 4,
-    maxHp: 20,
-    selectedLoadout: { heldItem: { instanceId, hand: "left" } },
-    ...(spellcasting === undefined ? {} : { spellcasting }),
-  });
-  const session = startBattleSessionRight({
-    battleId: battleId("battle:held-potion"),
-    combatants: [
-      {
-        ...character,
-        creatureInit: {
-          ...character.creatureInit,
-          heldConsumable,
-        },
-      },
-      characterSeed({
-        combatantId: recipientId,
-        initiative: 10,
-        currentHp: 0,
-        maxHp: 20,
-      }),
-    ],
-  });
-  const [subject] = discoverBattleActs(session).flatMap(({ subject }) =>
-    subject.tag === "runtimeCommand" && subject.command === "consumeHeldPotion"
-      ? [subject]
-      : [],
-  );
-  if (subject === undefined) throw new Error("Expected a held potion offer.");
-  return { session, subject, actorId, recipientId, instanceId };
-}
-
-function holeOfKind<K extends "consumableRecipient" | "rolledDice">(
-  resolution: BattleRuntimeTransactionResult,
-  kind: K,
-) {
-  if (
-    resolution.tag !== "needsHoles" ||
-    resolution.resolution.envelope.frontier.kind !== "holes"
-  )
-    throw new Error(`Expected a pending ${kind} hole.`);
-  const [hole] = resolution.resolution.envelope.frontier.holes;
-  if (hole.kind !== kind) throw new Error(`Expected a ${kind} hole.`);
-  return { resolution, hole };
-}
+import {
+  afterPotion,
+  catalog,
+  heldPotion,
+  holeOfKind,
+  ownedItemInstanceId,
+  potionBattleFixture,
+} from "./held-potion.test-support.ts";
 
 test("the held potion rejects foreign evidence and restores a living recipient at zero HP", () => {
   const { session, subject, actorId, recipientId } = potionBattleFixture();
@@ -343,58 +254,6 @@ test("the held potion requires the exact carried vial and an available Bonus Act
   ).toBe(false);
 });
 
-type PotionFixture = ReturnType<typeof potionBattleFixture>;
-
-/** The battle after the holder drinks the potion, or administers it. */
-function afterPotion(
-  { session, subject, actorId, recipientId }: PotionFixture,
-  method: "drink" | "administer" = "drink",
-) {
-  const opening = holeOfKind(
-    settleBattleRuntimeTransaction({
-      session,
-      transaction: null,
-      operation: { kind: "ordinarySubject", subject, fills: [] },
-    }),
-    "consumableRecipient",
-  );
-  const settled = settleBattleRuntimeTransaction({
-    session: opening.resolution.resolution.session,
-    transaction: opening.resolution.transaction,
-    operation: {
-      kind: "ordinarySubject",
-      subject,
-      fills: [
-        {
-          kind: "consumableRecipient",
-          holeId: opening.hole.holeId,
-          value: {
-            recipient:
-              method === "drink"
-                ? { kind: "drink" }
-                : {
-                    kind: "administer",
-                    targetId: recipientId,
-                    distanceFeet: movementFeet(5),
-                  },
-            swallowed: true,
-          },
-        },
-      ],
-    },
-  });
-  if (settled.tag !== "settled")
-    throw new Error("Expected the potion to settle without a roll.");
-  const { state } = settled.session;
-  const creature = state.combatants.get(
-    method === "drink" ? actorId : recipientId,
-  );
-  const holder = state.combatants.get(actorId);
-  if (creature === undefined || !isCharacterBattleCreatureState(holder))
-    throw new Error("Expected the potion's holder and recipient.");
-  return { state, creature, holder, session: settled.session };
-}
-
 test.each(["drink", "administer"] as const)(
   "a potion with lasting effects works on whoever swallows it (%s)",
   (method) => {
@@ -508,13 +367,11 @@ test("a Potion of Resistance halves only the damage type of its copy", () => {
   expect(damageOf("fire")).toBe(9);
 });
 
-function invisibleDrinker(
-  spellcasting?: ReturnType<typeof wizardSpellcasting>,
-) {
+function invisibleDrinker(holder?: Parameters<typeof potionBattleFixture>[1]) {
   const { session, creature, state } = afterPotion(
     potionBattleFixture(
       heldPotion("magic_item_potion_of_invisibility"),
-      spellcasting,
+      holder,
     ),
   );
   const isInvisible = (battle: typeof state) => {
@@ -590,12 +447,12 @@ test("a Potion of Invisibility ends when the creature deals damage", () => {
 });
 
 test("a Potion of Invisibility ends when the creature casts a spell", () => {
-  const { session, state, isInvisible } = invisibleDrinker(
-    wizardSpellcasting({
+  const { session, state, isInvisible } = invisibleDrinker({
+    spellcasting: wizardSpellcasting({
       preparedSpells: [spellRecord("blur")],
       spellSlots: [{ spellLevel: 2, count: 1 }],
     }),
-  );
+  });
   expect(isInvisible(state)).toBe(true);
   const blur = discoverBattleActs(session).find(
     ({ subject }) => subject.tag === "actionSpell",

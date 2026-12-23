@@ -235,6 +235,7 @@ export {
 export {
   battleHoleAcceptsFill,
   battleHoleFamilyKind,
+  climbingSkillCheck,
   temporaryAbilityCheckRollModeInfluenceSkillCheck,
   type BattleSkillCheck,
   type BattleHoleFamilyKind,

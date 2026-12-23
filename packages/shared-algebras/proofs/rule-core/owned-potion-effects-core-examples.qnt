@@ -28,6 +28,18 @@ module ownedPotionEffectsCoreExamples {
     temporaryHitPoints: 0, effects: [DamageResistance("fire")], rounds: roundsPerHour,
   }
 
+  pure val climbing: LastingPotion = {
+    temporaryHitPoints: 0,
+    effects: [SpeedEqualToSpeed("climb"), ClimbingCheckAdvantage],
+    rounds: roundsPerHour,
+  }
+  pure val flying: LastingPotion = {
+    temporaryHitPoints: 0, effects: [SpeedEqualToSpeed("fly")], rounds: roundsPerHour,
+  }
+  pure def giantStrength(score: int): LastingPotion = {
+    temporaryHitPoints: 0, effects: [StrengthAtLeast(score)], rounds: roundsPerHour,
+  }
+
   pure val potionHolder: OwnedPotionState[str] = {
     turn: initialTurnProcedureState,
     ownedVials: Set("first vial", "second vial"),
@@ -110,6 +122,51 @@ module ownedPotionEffectsCoreExamples {
       assert(damageAfterPotions(afterRounds(both, 9), "slashing", 9) == 4),
       assert(damageAfterPotions(afterRounds(both, 10), "slashing", 9) == 9),
       assert(damageAfterPotions(afterRounds(both, 10), "fire", 9) == 4),
+    }
+  }
+
+  run test_climbing_gives_a_climb_speed_and_advantage_on_checks_to_climb = {
+    val climber = afterSwallowing(untouched, climbing)
+    val hourLater = afterRounds(climber, roundsPerHour)
+    all {
+      assert(speedFromPotions(climber, "climb", 30) == 30),
+      // A Speed that something lowers lowers the Climb Speed too.
+      assert(speedFromPotions(climber, "climb", 15) == 15),
+      assert(speedFromPotions(climber, "fly", 30) == 0),
+      assert(athleticsCheckHasAdvantage(climber, true)),
+      assert(not(athleticsCheckHasAdvantage(climber, false))),
+      assert(speedFromPotions(hourLater, "climb", 30) == 0),
+      assert(not(athleticsCheckHasAdvantage(hourLater, true))),
+    }
+  }
+
+  run test_flying_lasts_an_hour_or_until_the_last_potion_wears_off = {
+    val flier = afterSwallowing(untouched, flying)
+    val lastRound = afterRounds(flier, roundsPerHour - 1)
+    val renewed = afterSwallowing(lastRound, flying)
+    all {
+      assert(speedFromPotions(lastRound, "fly", 30) == 30),
+      assert(not(flightWearsOff(flier, lastRound))),
+      assert(flightWearsOff(lastRound, afterRound(lastRound))),
+      assert(not(flightWearsOff(renewed, afterRound(renewed)))),
+    }
+  }
+
+  run test_giant_strength_raises_a_lower_strength_and_the_highest_potion_counts = {
+    val hill = afterSwallowing(untouched, giantStrength(21))
+    val hillThenStorm = afterSwallowing(afterRound(hill), giantStrength(29))
+    val stormThenHill = afterSwallowing(afterRound(
+      afterSwallowing(untouched, giantStrength(29))), giantStrength(21))
+    all {
+      assert(strengthWithPotions(untouched, 12) == 12),
+      assert(strengthWithPotions(hill, 12) == 21),
+      assert(strengthWithPotions(hill, 21) == 21),
+      assert(strengthWithPotions(hill, 24) == 24),
+      assert(strengthWithPotions(hillThenStorm, 12) == 29),
+      assert(strengthWithPotions(stormThenHill, 12) == 29),
+      // The storm giant's hour is over one round before the hill giant's.
+      assert(strengthWithPotions(afterRounds(stormThenHill, roundsPerHour - 1), 12) == 21),
+      assert(strengthWithPotions(afterRounds(hill, roundsPerHour), 12) == 12),
     }
   }
 

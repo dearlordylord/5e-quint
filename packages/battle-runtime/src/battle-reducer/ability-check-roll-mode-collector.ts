@@ -12,6 +12,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.initiative-perception-advantage-template
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.owned-consumable-effects
 //
 // The ability checks a battle asks for, and Initiative, ask this collector
 // which Advantage and Disadvantage reach them. Each source is written once
@@ -97,6 +99,7 @@ type AbilityCheckContextBase = {
 export type AbilityOnlyCheckContext = AbilityCheckContextBase & {
   readonly skill?: never;
   readonly targetId?: never;
+  readonly purpose?: never;
 };
 
 /** A check with a skill, which a Help benefit for that skill can reach. */
@@ -104,6 +107,8 @@ export type SkillAbilityCheckContext = AbilityCheckContextBase & {
   readonly skill: Skill;
   /** The creature the check looks for, when a source names one. */
   readonly targetId?: CombatantId;
+  /** What the check is made to do, when a source names that. */
+  readonly purpose?: "climb";
 };
 
 /** What the check is: its ability, and what it names beyond that. */
@@ -270,6 +275,23 @@ function temporaryRollModeContributions(
   );
 }
 
+// Advantage on Strength (Athletics) checks made to climb (Potion of Climbing).
+function climbingContributions(
+  roller: BattleCreatureState,
+  check: SkillAbilityCheckContext,
+): readonly AbilityCheckRollModeContribution[] {
+  return contributionsWhen(
+    check.purpose === "climb" &&
+      check.ability === "str" &&
+      check.skill === "athletics" &&
+      roller.activeEffects.some(
+        ({ kind }) => kind === "climbingCheckAdvantage",
+      ),
+    "activeEffect",
+    "advantage",
+  );
+}
+
 // A feature's Advantage on checks with one skill (Remarkable Athlete).
 function skillFeatureContributions(
   roller: BattleCreatureState,
@@ -343,6 +365,7 @@ function skillContributions(
       : []),
     ...markedTargetFindingContributions(roller, rollerId, check),
     ...temporaryRollModeContributions(roller, rollerId, check),
+    ...climbingContributions(roller, check),
     ...skillFeatureContributions(roller, check),
   ];
 }

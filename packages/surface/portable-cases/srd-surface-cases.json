@@ -38776,6 +38776,312 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Resistance\n\n_Potion, Uncommon_\n\nWhen you drink this potion, you have Resistance to one type of damage for 1 hour. The GM chooses the type or determines it randomly by rolling on the following table.\n\n<table>\n  <thead>\n    <tr>\n      <th>1d10</th>\n      <th>Damage Type</th>\n      <th>1d10</th>\n      <th>Damage Type</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>Acid</td>\n      <td>6</td>\n      <td>Necrotic</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>Cold</td>\n      <td>7</td>\n      <td>Poison</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>Fire</td>\n      <td>8</td>\n      <td>Psychic</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>Force</td>\n      <td>9</td>\n      <td>Radiant</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>Lightning</td>\n      <td>10</td>\n      <td>Thunder</td>\n    </tr>\n  </tbody>\n</table>"
           },
           {
+            "id": "magic_item_potion_of_climbing",
+            "name": "Potion of Climbing",
+            "kind": "magic_item",
+            "rarity": "common",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "grant_speed",
+                  "speedKind": "climb",
+                  "feet": {
+                    "kind": "walk_speed"
+                  }
+                },
+                {
+                  "kind": "modify_roll_advantage",
+                  "mode": "advantage",
+                  "on": [
+                    "ability_check"
+                  ],
+                  "abilityCheckTrigger": {
+                    "kind": "climb"
+                  },
+                  "skillFilter": {
+                    "kind": "fixed",
+                    "skills": [
+                      "athletics"
+                    ]
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Climbing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Climbing\n\n_Potion, Common_\n\nWhen you drink this potion, you gain a Climb Speed equal to your Speed for 1 hour. During this time, you have Advantage on Strength (Athletics) checks to climb.\n\nThis potion is separated into brown, silver, and gray layers resembling bands of stone. Shaking the bottle fails to mix the colors."
+          },
+          {
+            "id": "magic_item_potion_of_flying",
+            "name": "Potion of Flying",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "grant_speed",
+                  "speedKind": "fly",
+                  "feet": {
+                    "kind": "walk_speed"
+                  },
+                  "hover": true
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Flying"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Flying\n\n_Potion, Very Rare_\n\nWhen you drink this potion, you gain a Fly Speed equal to your Speed for 1 hour and can hover. If you're in the air when the potion wears off, you fall unless you have some other means of staying aloft.\n\nThis potion's clear liquid floats at the top of its container and has cloudy white impurities drifting in it."
+          },
+          {
+            "id": "magic_item_potion_of_giant_strength_hill",
+            "name": "Potion of Giant Strength (hill)",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 21,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Giant Strength"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_giant_strength_frost_or_stone",
+            "name": "Potion of Giant Strength (frost or stone)",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 23,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Giant Strength"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_giant_strength_fire",
+            "name": "Potion of Giant Strength (fire)",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 25,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Giant Strength"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_giant_strength_cloud",
+            "name": "Potion of Giant Strength (cloud)",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 27,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Giant Strength"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_giant_strength_storm",
+            "name": "Potion of Giant Strength (storm)",
+            "kind": "magic_item",
+            "rarity": "legendary",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 29,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Giant Strength"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",

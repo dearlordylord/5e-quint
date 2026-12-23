@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 577,
-      "numerator": 464,
-      "percent": "80.4%"
+      "denominator": 581,
+      "numerator": 471,
+      "percent": "81.1%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 665,
-      "numerator": 551,
-      "percent": "82.9%"
+      "denominator": 669,
+      "numerator": 558,
+      "percent": "83.4%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,16 +135,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 552
+      "value": 559
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 296,
+      "denominator": 303,
       "numerator": 262,
-      "percent": "88.5%"
+      "percent": "86.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 552,
-      "numerator": 552,
+      "denominator": 559,
+      "numerator": 559,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -168,9 +168,9 @@
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 282,
-      "numerator": 235,
-      "percent": "83.3%"
+      "denominator": 289,
+      "numerator": 242,
+      "percent": "83.7%"
     },
     "runtimeMappingCoverage": {
       "denominator": 218,
@@ -183,14 +183,14 @@
       "percent": "97.7%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 253,
+      "denominator": 260,
       "numerator": 213,
-      "percent": "84.2%"
+      "percent": "81.9%"
     },
     "supportedProfileCoverage": {
-      "denominator": 465,
-      "numerator": 296,
-      "percent": "63.7%"
+      "denominator": 472,
+      "numerator": 303,
+      "percent": "64.2%"
     }
   },
   "profiles": [
@@ -8951,11 +8951,15 @@
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/held-potion.ts",
-        "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+        "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+        "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
       ],
-      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, or the Invisible condition, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
       "taskRefs": [
-        "GH648-LASTING-POTIONS"
+        "GH648-LASTING-POTIONS",
+        "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
       ],
       "title": "Owned held potion gives whoever swallows it effects that last",
       "verificationOwners": [
@@ -8966,6 +8970,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
         }
       ]
     },
@@ -14138,7 +14146,7 @@
             "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
             "runtime": "battle",
             "status": "covered",
-            "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+            "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
           }
         ],
         "profileId": "magic-item.owned-consumable-effects",
@@ -14673,9 +14681,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 282,
-          "numerator": 235,
-          "percent": "83.3%"
+          "denominator": 289,
+          "numerator": 242,
+          "percent": "83.7%"
         }
       },
       "units": [
@@ -18750,7 +18758,175 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_climbing"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_flying"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_giant_strength_cloud"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_giant_strength_fire"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_giant_strength_frost_or_stone"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_giant_strength_hill"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_giant_strength_storm"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -18774,7 +18950,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -18798,7 +18974,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -18822,7 +18998,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -22655,7 +22831,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 43,
+    "rowCount": 50,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -22981,6 +23157,125 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_periapt_of_proof_against_poison"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_climbing.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_climbing"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_flying.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_flying"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_cloud.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_giant_strength_cloud"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_fire.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_giant_strength_fire"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_frost_or_stone.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_giant_strength_frost_or_stone"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_hill.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_giant_strength_hill"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_storm.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_giant_strength_storm"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -29024,6 +29319,22 @@
         "magic-item.owned-consumable-effects"
       ],
       "taskId": "GH648-LASTING-POTIONS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Owned potion effect examples cover a Climb Speed that follows the creature's Speed, Advantage on Athletics checks to climb and no others, a Fly Speed that ends with the last potion, and a Strength that the highest potion sets and a stronger creature keeps.",
+      "profileIds": [
+        "magic-item.owned-consumable-effects"
+      ],
+      "taskId": "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published record from a character's owned copy through drinking and administering; the Climb and Fly Speed and the checks to climb before, during and after the hour; the fall the table is asked about when flight ends; and Strength for every giant: checks, saving throws, the grapple DC, Unarmed Strikes, a Monk's strike, Strength, Finesse, thrown and Ranged weapons, two potions, a Stat Block and a Wild Shape form.",
+      "profileIds": [
+        "magic-item.owned-consumable-effects"
+      ],
+      "taskId": "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -65424,11 +65735,15 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
-            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, or the Invisible condition, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
-            "GH648-LASTING-POTIONS"
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -65439,6 +65754,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
             }
           ]
         }
@@ -65476,11 +65795,15 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
-            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, or the Invisible condition, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
-            "GH648-LASTING-POTIONS"
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -65491,6 +65814,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
             }
           ]
         }
@@ -65528,11 +65855,15 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
-            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, or the Invisible condition, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
-            "GH648-LASTING-POTIONS"
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -65543,6 +65874,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
             }
           ]
         }
@@ -65580,11 +65915,15 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
-            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, or the Invisible condition, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
-            "GH648-LASTING-POTIONS"
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -65595,12 +65934,436 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
             }
           ]
         }
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_resistance.json",
       "unitId": "magic_item_potion_of_resistance"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion gives its recipient a Climb Speed equal to its Speed for 1 hour, and Advantage on the Strength (Athletics) checks it makes to climb."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_climbing.json",
+      "unitId": "magic_item_potion_of_climbing"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion gives its recipient a Fly Speed equal to its Speed, with hover, for 1 hour. When it wears off, the table says whether the creature falls."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_flying.json",
+      "unitId": "magic_item_potion_of_flying"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion raises its recipient's Strength to 21 for 1 hour, unless it is that high already: its checks, saving throws, weapon attacks and Unarmed Strikes with Strength follow. Attack and damage bonuses printed in a Stat Block stay as printed."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_hill.json",
+      "unitId": "magic_item_potion_of_giant_strength_hill"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion raises its recipient's Strength to 23 for 1 hour, unless it is that high already: its checks, saving throws, weapon attacks and Unarmed Strikes with Strength follow. Attack and damage bonuses printed in a Stat Block stay as printed."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_frost_or_stone.json",
+      "unitId": "magic_item_potion_of_giant_strength_frost_or_stone"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion raises its recipient's Strength to 25 for 1 hour, unless it is that high already: its checks, saving throws, weapon attacks and Unarmed Strikes with Strength follow. Attack and damage bonuses printed in a Stat Block stay as printed."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_fire.json",
+      "unitId": "magic_item_potion_of_giant_strength_fire"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion raises its recipient's Strength to 27 for 1 hour, unless it is that high already: its checks, saving throws, weapon attacks and Unarmed Strikes with Strength follow. Attack and damage bonuses printed in a Stat Block stay as printed."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_cloud.json",
+      "unitId": "magic_item_potion_of_giant_strength_cloud"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion raises its recipient's Strength to 29 for 1 hour, unless it is that high already: its checks, saving throws, weapon attacks and Unarmed Strikes with Strength follow. Attack and damage bonuses printed in a Stat Block stay as printed."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_storm.json",
+      "unitId": "magic_item_potion_of_giant_strength_storm"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -67514,60 +68277,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_clairvoyance.json",
       "unitId": "magic_item_potion_of_clairvoyance"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_climbing.json",
-      "unitId": "magic_item_potion_of_climbing"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_flying.json",
-      "unitId": "magic_item_potion_of_flying"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength.json",
-      "unitId": "magic_item_potion_of_giant_strength"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

@@ -130,6 +130,8 @@ import { activeSpellWeaponDamageRiders } from "./damage-helpers.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { abilityCheckD20TestDieMinimumOption } from "./d20-test-die-minimum.ts";
 import {
+  CLIMBING_ABILITY_CHECK_HOLE_ID,
+  CLIMBING_ABILITY_CHECK_HOLE_INSTANCE,
   MINOR_WONDER_BOOMING_VOICE_INFLUENCE_ABILITY_CHECK_HOLE_ID,
   MINOR_WONDER_BOOMING_VOICE_INFLUENCE_ABILITY_CHECK_HOLE_INSTANCE,
   TEMPORARY_ABILITY_CHECK_ROLL_MODE_SKILL,
@@ -328,6 +330,30 @@ export function temporaryAbilityCheckRollModeInfluenceSkillCheck(
         MINOR_WONDER_BOOMING_VOICE_INFLUENCE_ABILITY_CHECK_HOLE_INSTANCE,
       holeId: MINOR_WONDER_BOOMING_VOICE_INFLUENCE_ABILITY_CHECK_HOLE_ID,
       label: `Influence Charisma (Intimidation) check (DC ${dc})`,
+      dc,
+    },
+  );
+}
+
+/**
+ * A Strength (Athletics) check to climb, when the table asks for one: SRD
+ * 5.2.1 playing-the-game.md, "Climbing". A Potion of Climbing gives this check
+ * Advantage and no other Athletics check. The host resolves it, then continues
+ * from `stateAfterCheck`.
+ */
+export function climbingSkillCheck(
+  state: BattleState,
+  actorId: CombatantId,
+  dc: DifficultyClass,
+): BattleSkillCheck {
+  return skillCheck(
+    state,
+    actorId,
+    { ability: "str", skill: "athletics", purpose: "climb" },
+    {
+      holeInstanceKey: CLIMBING_ABILITY_CHECK_HOLE_INSTANCE,
+      holeId: CLIMBING_ABILITY_CHECK_HOLE_ID,
+      label: `Climbing Strength (Athletics) check (DC ${dc})`,
       dc,
     },
   );

@@ -94,6 +94,38 @@ describe("held consumable admission", () => {
     });
   });
 
+  test.each([
+    [
+      "climbing",
+      [
+        { kind: "speedEqualToSpeed", speedKind: "climb" },
+        { kind: "climbingCheckAdvantage" },
+      ],
+    ],
+    ["flying", [{ kind: "speedEqualToSpeed", speedKind: "fly" }]],
+    ...(
+      [
+        ["hill", 21],
+        ["frost_or_stone", 23],
+        ["fire", 25],
+        ["cloud", 27],
+        ["storm", 29],
+      ] as const
+    ).map(
+      ([giant, score]) =>
+        [
+          `giant_strength_${giant}`,
+          [{ kind: "abilityScoreFloor", ability: "str", score }],
+        ] as const,
+    ),
+  ] as const)("a Potion of %s works for an hour", (potion, effects) => {
+    expect(admit(`magic_item_potion_of_${potion}`).outcome).toEqual({
+      kind: "timedEffects",
+      durationTicks: 600,
+      effects,
+    });
+  });
+
   test("a Potion of Resistance resists the damage type of its copy", () => {
     expect(admit("magic_item_potion_of_resistance", "fire").outcome).toEqual({
       kind: "timedEffects",

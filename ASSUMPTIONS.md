@@ -1520,7 +1520,7 @@ Intellect lends its wearer a score of 19 for as long as they wear it:
 - In a Wild Shape form, an item that the form wears sets the form's Strength or
   Constitution too. That reaches D20 Tests and the attacks made with worn
   weapons, but not the attack and damage bonuses printed in the form's Stat
-  Block. An item that merges with the form sets nothing, and the character
+  Block (A135). An item that merges with the form sets nothing, and the character
   keeps the Hit Point maximum they had.
 
 The engine works out attack bonuses, spell save DCs, resource capacities and
@@ -1570,4 +1570,38 @@ together, roll on the Potion Miscibility table." "Potion of Resistance": "The
 GM chooses the type or determines it randomly".
 
 [Admission](packages/battle-runtime/src/procedure-admission/held-consumable.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt).
+
+## A135: A raised Strength reaches a Stat Block's saves and skills, not its printed attacks
+
+**Assumption:** A Potion of Giant Strength raises the Strength score of any
+creature that swallows it, unless that score is as high already. Everything the
+engine works out from the score follows: checks, saving throws, the DC of a
+grapple or shove, and a character's Unarmed Strikes and weapon attacks.
+
+- An attack that uses another ability keeps it. A Finesse weapon, a Monk weapon
+  or a pact weapon that a character attacks with using another ability can use
+  Strength as well once that is at least as good. A Monk's Unarmed Strike and
+  its save DC use Strength once that is the better one.
+- A saving throw or skill modifier printed in a Stat Block, or in a Wild Shape
+  form's, goes up by as much as the Strength modifier does.
+- The attack and damage bonuses printed in a Stat Block stay as printed, and so
+  does a save DC printed there. A Stat Block doesn't say which ability an
+  attack uses (A113). A table that wants a stronger monster to hit harder adds
+  the difference itself.
+- Of several such scores, the highest counts, and a lower one takes over when
+  it ends.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Potion of Giant
+Strength": "your Strength score changes for 1 hour", with "no effect on you if
+your Strength is equal to or greater than that score." The rules don't say how
+to change the numbers printed in a Stat Block when a score changes.
+`equipment.md`, "Finesse": "use your choice of your Strength or Dexterity
+modifier for the attack and damage rolls." `classes.md`, Monk, "Dexterous
+Attacks": "You can use your Dexterity modifier instead of your Strength
+modifier".
+
+[Score](packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts) ·
+[Character attacks](packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts) ·
+[Saves and skills](packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt).

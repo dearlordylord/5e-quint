@@ -171,6 +171,17 @@ function timedEffects(
     Match.when({ kind: "apply_condition" }, () =>
       Result.succeed<TimedEffects>([{ kind: "invisibleUntilTargetAction" }]),
     ),
+    Match.when({ kind: "grant_speed" }, ({ speedKind }) =>
+      Result.succeed<TimedEffects>([{ kind: "speedEqualToSpeed", speedKind }]),
+    ),
+    Match.when({ kind: "modify_roll_advantage" }, () =>
+      Result.succeed<TimedEffects>([{ kind: "climbingCheckAdvantage" }]),
+    ),
+    Match.when({ kind: "set_ability_score" }, ({ ability, value }) =>
+      Result.succeed<TimedEffects>([
+        { kind: "abilityScoreFloor", ability, score: value },
+      ]),
+    ),
     Match.exhaustive,
   );
 }

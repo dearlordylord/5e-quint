@@ -101,6 +101,19 @@ function consumableEffectLabel(effect: ConsumableEffect): string {
       { kind: "apply_condition" },
       ({ kind, condition }) => `${kind}\n${condition}`,
     ),
+    Match.when(
+      { kind: "grant_speed" },
+      ({ kind, speedKind }) => `${kind}\n${speedKind} equal to Speed`,
+    ),
+    Match.when(
+      { kind: "modify_roll_advantage" },
+      ({ kind, mode, skillFilter, abilityCheckTrigger }) =>
+        `${kind}\n${mode} on ${skillFilter.skills.join(", ")} checks to ${abilityCheckTrigger.kind}`,
+    ),
+    Match.when(
+      { kind: "set_ability_score" },
+      ({ kind, ability, value }) => `${kind}\n${ability} at least ${value}`,
+    ),
     Match.exhaustive,
   );
 }

@@ -28,6 +28,7 @@ import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { ELAPSED_TIME_TICKS_PER_HOUR } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
 import { tickDurationEffects } from "../../battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts";
+import { attackActionOptionsForActor } from "../../battle-runtime/src/battle-reducer/attack-damage-apply.ts";
 import { combatantConditions } from "../../battle-runtime/src/battle-reducer/combatant-conditions.ts";
 import { combatantHasDamageResistance } from "../../battle-runtime/src/battle-reducer/damage-helpers.ts";
 import { spellTargetListFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
@@ -181,6 +182,13 @@ describe("potions with lasting effects", () => {
     ["magic_item_potion_of_invisibility", undefined],
     ["magic_item_potion_of_invulnerability", undefined],
     ["magic_item_potion_of_resistance", "cold"],
+    ["magic_item_potion_of_climbing", undefined],
+    ["magic_item_potion_of_flying", undefined],
+    ["magic_item_potion_of_giant_strength_hill", undefined],
+    ["magic_item_potion_of_giant_strength_frost_or_stone", undefined],
+    ["magic_item_potion_of_giant_strength_fire", undefined],
+    ["magic_item_potion_of_giant_strength_cloud", undefined],
+    ["magic_item_potion_of_giant_strength_storm", undefined],
   ] as const)(
     "%s goes from the sheet to the battle and is used up",
     (definitionId, damageType) => {
@@ -297,6 +305,39 @@ describe("potions with lasting effects", () => {
     expect(attackModifiers(potion)).toEqual(oneDie);
     expect(attackModifiers(castBless(session))).toEqual(oneDie);
     expect(attackModifiers(castBless(potion))).toEqual(oneDie);
+  });
+
+  test("a Fighter given a Potion of Giant Strength hits harder for an hour", () => {
+    const { session } = potionBattle(
+      "magic_item_potion_of_giant_strength_fire",
+    );
+    const attacks = ({ state }: BattleRuntimeSession) =>
+      attackActionOptionsForActor(state, allyId).flatMap((attack) =>
+        attack.kind === "weapon" || attack.kind === "unarmedStrike"
+          ? [
+              {
+                kind: attack.kind,
+                attackBonus: Number(attack.attackBonus),
+                damage: Number(attack.damageAbilityModifier),
+              },
+            ]
+          : [],
+      );
+    const { str } = requireCharacterCombatant(session.state, allyId).origin
+      .d20Statistics.abilityScores;
+    const gained = 7 - Math.floor((str - 10) / 2);
+    expect(gained).toBeGreaterThan(0);
+    const potion = usePotion(session, "administer");
+    const plain = attacks(session);
+    expect(plain.length).toBeGreaterThan(1);
+    expect(attacks(potion)).toEqual(
+      plain.map(({ kind, attackBonus, damage }) => ({
+        kind,
+        attackBonus: attackBonus + gained,
+        damage: damage + gained,
+      })),
+    );
+    expect(attacks(anHourLater(potion))).toEqual(plain);
   });
 
   test("a Potion of Resistance without its damage type can't start a battle", () => {

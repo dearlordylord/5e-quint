@@ -8,7 +8,12 @@ import {
   battleGroundObjectState,
   battleObjectIsOnGround,
 } from "./battle-reducer/object-custody-queries.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleProcedureExecutionRefForTest,
+  battleResolutionHolesForTest,
+  battleStateWithAllocatedEffectForTest,
+} from "./battle-runtime.test-support.ts";
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
   statBlockId,
@@ -1329,6 +1334,57 @@ test.each(["merges", "worn"] as const)(
     );
   },
 );
+
+// RAW: .references/srd-5.2.1/magic-items.md, "Potion of Giant Strength" ("The
+// potion has no effect on you if your Strength is equal to or greater than
+// that score"); classes.md, Druid, Wild Shape: "If a skill or saving throw
+// modifier in the Beast's stat block is higher than yours, use the one in the
+// stat block."
+test("a Potion of Giant Strength raises a Wild Shape form's Strength", () => {
+  const ridingHorse = assertStatBlockForTest(statBlockCatalog, ridingHorseId);
+  const initial = druidWildShapeBattle({
+    knownForms: druidWildShapeKnownFormsReplacingRidingHorse({
+      ...ridingHorse,
+      statBlock: {
+        ...ridingHorse.statBlock,
+        savingThrowModifiers: [{ ability: "str", modifier: Integer(5) }],
+        skillModifiers: [{ skill: "athletics", modifier: Integer(7) }],
+      },
+    }),
+  });
+  const { state: assumed } = requireResolved(
+    resolveDruidWildShapeWithoutLoadoutEquipment(
+      initial,
+      wildShapeSubject(initial, {
+        action: "assumeForm",
+        formStatBlockId: ridingHorseId,
+      }),
+    ),
+  );
+  const strengthWith = (score: number) => {
+    const state = battleStateWithAllocatedEffectForTest({
+      state: assumed,
+      ownerId: druidId,
+      effect: {
+        kind: "abilityScoreFloor",
+        ability: "str",
+        score: abilityScore(score),
+        sourceCombatantId: druidId,
+        sourceProcedureRef: battleProcedureExecutionRefForTest("potion"),
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
+      },
+    });
+    const druid = requireCharacter(state, druidId);
+    return {
+      score: combatantD20AbilityScore(state, druid, "str"),
+      save: combatantSavingThrowModifier(state, druid, "str"),
+      athletics: combatantSkillModifier(state, druid, "athletics"),
+    };
+  };
+  // The horse's own Strength is 16.
+  expect(strengthWith(15)).toEqual({ score: 16, save: 5, athletics: 7 });
+  expect(strengthWith(21)).toEqual({ score: 21, save: 7, athletics: 9 });
+});
 
 test.each(["falls", "merges", "worn"] as const)(
   "Wild Shape gives a carried spare weapon its own %s choice without equipping it",

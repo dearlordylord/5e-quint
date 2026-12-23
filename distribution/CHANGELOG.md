@@ -59,6 +59,23 @@
   (ASSUMPTIONS A123). Invisibility ends early like the spell. An owned Potion of
   Resistance names its damage type in `damageType`, like the Ring of Resistance.
   The Potion Miscibility table is left to the table.
+- The Potions of Climbing, Flying and Giant Strength are published and used the
+  same way, each for 1 hour. Climbing gives a Climb Speed equal to the
+  creature's Speed, and Advantage on Strength (Athletics) checks to climb: the
+  new `climbingSkillCheck` makes such a check for a table that asks for one.
+  Flying gives a Fly Speed equal to its Speed, with hover, and asks the table
+  about a fall when it ends, like the Fly spell. Giant Strength is five Units,
+  one for each row of the SRD's table (`magic_item_potion_of_giant_strength_hill`,
+  `_frost_or_stone`, `_fire`, `_cloud` and `_storm`). It raises a lower Strength
+  score, and with it checks, saving throws, the DC of a grapple or shove, and a
+  character's Unarmed Strikes and weapon attacks. A Finesse weapon can then use
+  either ability. The attack and damage bonuses printed in a Stat Block stay as
+  printed (ASSUMPTIONS A135).
+- Breaking: an active effect `specialSpeedGrant` that gives a Fly Speed can now
+  have the speed `equalToSpeed`. The new active effect kinds are
+  `climbingCheckAdvantage` and `abilityScoreFloor`.
+- A worn item that sets the Strength of a Wild Shape form also raises the saving
+  throw and skill modifiers printed in the form's Stat Block.
 - Breaking: the held potion's names no longer say healing. The subject command
   is `consumeHeldPotion` (was `consumeHeldHealingPotion`), the hole and fill
   kind is `consumableRecipient` (was `consumableHealingRecipient`), and the

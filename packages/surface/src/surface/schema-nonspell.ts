@@ -33,6 +33,7 @@ import {
   LIST_PREPARED_SPELLCASTING_CLASS_NAMES,
   LevelAxisSchema,
   LightArmorAcFormulaSchema,
+  LinkedSpeedSchema,
   MagicItemRaritySchema,
   MediumArmorAcFormulaSchema,
   NON_SPELLCASTING_CLASS_NAMES,
@@ -6179,6 +6180,37 @@ export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
       Schema.Struct({
         kind: Schema.Literal("apply_condition"),
         condition: Schema.Literal("invisible"),
+      }),
+      // A speed equal to the creature's Speed. A creature that flies this way
+      // can hover.
+      Schema.Struct({
+        kind: Schema.Literal("grant_speed"),
+        speedKind: Schema.Literal("climb"),
+        feet: LinkedSpeedSchema,
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("grant_speed"),
+        speedKind: Schema.Literal("fly"),
+        feet: LinkedSpeedSchema,
+        hover: Schema.Literal(true),
+      }),
+      // Advantage on the checks made to climb, not on every Athletics check.
+      Schema.Struct({
+        kind: Schema.Literal("modify_roll_advantage"),
+        mode: Schema.Literal("advantage"),
+        on: Schema.Tuple([Schema.Literal("ability_check")]),
+        abilityCheckTrigger: Schema.Struct({ kind: Schema.Literal("climb") }),
+        skillFilter: Schema.Struct({
+          kind: Schema.Literal("fixed"),
+          skills: Schema.Tuple([Schema.Literal("athletics")]),
+        }),
+      }),
+      // "floor": no effect on a creature whose score is as high already.
+      Schema.Struct({
+        kind: Schema.Literal("set_ability_score"),
+        ability: Schema.Literal("str"),
+        value: AbilityScore,
+        mode: Schema.Literal("floor"),
       }),
     ]),
   ),

@@ -341,6 +341,22 @@ function creatureWithTimedEffect(
         ...fields,
       }),
     ),
+    Match.when({ kind: "speedEqualToSpeed" }, ({ speedKind }) =>
+      creatureWithActiveEffect(creature, {
+        kind: "specialSpeedGrant",
+        ...(speedKind === "fly"
+          ? { speedKind, hover: true }
+          : { speedKind, hover: false }),
+        speed: { kind: "equalToSpeed" },
+        ...fields,
+      }),
+    ),
+    Match.when({ kind: "climbingCheckAdvantage" }, (advantage) =>
+      creatureWithActiveEffect(creature, { ...advantage, ...fields }),
+    ),
+    Match.when({ kind: "abilityScoreFloor" }, (floor) =>
+      creatureWithActiveEffect(creature, { ...floor, ...fields }),
+    ),
     Match.exhaustive,
   );
 }

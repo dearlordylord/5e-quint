@@ -445,6 +445,12 @@ export const MINOR_WONDER_BOOMING_VOICE_INFLUENCE_ABILITY_CHECK_HOLE_ID =
   holeId("battle:spell:booming-voice:influence-ability-check");
 export const MINOR_WONDER_BOOMING_VOICE_INFLUENCE_ABILITY_CHECK_HOLE_INSTANCE =
   holeInstanceKey("battle:spell:booming-voice:influence-ability-check");
+export const CLIMBING_ABILITY_CHECK_HOLE_ID = holeId(
+  "battle:climbing:ability-check",
+);
+export const CLIMBING_ABILITY_CHECK_HOLE_INSTANCE = holeInstanceKey(
+  "battle:climbing:ability-check",
+);
 export const LINKED_DEFENSE_DAMAGE_SHARE_ARMOR_CLASS_BONUS = 1;
 export const LINKED_DEFENSE_DAMAGE_SHARE_SAVING_THROW_BONUS = 1;
 export const LINKED_DEFENSE_DAMAGE_SHARE_CAST_RANGE_FEET = movementFeet(5);

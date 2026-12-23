@@ -1,7 +1,11 @@
 import { PositiveElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { UnitId } from "@dnd/shared/game-facts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
-import { MovementFeet, type HeldOwnedItem } from "@dnd/shared/types";
+import {
+  AbilityScore,
+  MovementFeet,
+  type HeldOwnedItem,
+} from "@dnd/shared/types";
 import { DamageTypeSchema } from "@dnd/surface/surface/schema";
 import { Result, Schema } from "effect";
 import { BattleRoundSchema } from "./active-effect/round-codec.ts";
@@ -36,6 +40,17 @@ const HeldConsumableTimedEffectSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("invisibleUntilTargetAction"),
+  }),
+  Schema.Struct({
+    /** A speed equal to the creature's Speed. One that flies can hover. */
+    kind: Schema.Literal("speedEqualToSpeed"),
+    speedKind: Schema.Literals(["climb", "fly"]),
+  }),
+  Schema.Struct({ kind: Schema.Literal("climbingCheckAdvantage") }),
+  Schema.Struct({
+    kind: Schema.Literal("abilityScoreFloor"),
+    ability: Schema.Literal("str"),
+    score: AbilityScore,
   }),
 ]);
 export type HeldConsumableTimedEffect =

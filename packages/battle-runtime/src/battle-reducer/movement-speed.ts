@@ -12,6 +12,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
+import { unarmedStrikeWithRaisedStrength } from "./character-attack-ability-scores.ts";
 import {
   difficultyClass,
   movementFeet,
@@ -43,6 +44,7 @@ import {
   type BattleState,
   type BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
+import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { zeroHpLifecycleIsTerminal } from "./creature-state-leaves.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
 import { attackActionOptionsForActor } from "./attack-damage-apply.ts";
@@ -626,10 +628,12 @@ export function unarmedStrikeSaveDcAbilityModifier(
   if (activeDruidWildShapeForm(state, combatant) !== null) {
     return combatantD20AbilityModifier(state, combatant, "str");
   }
-  if (combatant.origin.kind === "statBlock") {
+  if (!isCharacterBattleCreatureState(combatant)) {
     return combatantD20AbilityModifier(state, combatant, "str");
   }
-  return Number(combatant.origin.unarmedStrike.attackAbilityModifier);
+  return Number(
+    unarmedStrikeWithRaisedStrength(state, combatant).attackAbilityModifier,
+  );
 }
 
 export function combatantProficiencyBonus(

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { unitId } from "@dnd/shared/game-facts";
+import { abilityScore } from "@dnd/shared/types";
 import { traceNodeId } from "./tracer-model.ts";
 import type { TraceEdge, TraceNode } from "./tracer-model.ts";
 import {
@@ -71,6 +72,24 @@ describe("Surface activated-ability tracing", () => {
           },
           { kind: "effect_of_spell", spellId: unitId("bless") },
           { kind: "apply_condition", condition: "invisible" },
+          {
+            kind: "grant_speed",
+            speedKind: "climb",
+            feet: { kind: "walk_speed" },
+          },
+          {
+            kind: "modify_roll_advantage",
+            mode: "advantage",
+            on: ["ability_check"],
+            abilityCheckTrigger: { kind: "climb" },
+            skillFilter: { kind: "fixed", skills: ["athletics"] },
+          },
+          {
+            kind: "set_ability_score",
+            ability: "str",
+            value: abilityScore(21),
+            mode: "floor",
+          },
         ],
       },
       nodes,
@@ -84,6 +103,9 @@ describe("Surface activated-ability tracing", () => {
       "grant_resistance\none of cold, fire",
       "effect_of_spell\nbless",
       "apply_condition\ninvisible",
+      "grant_speed\nclimb equal to Speed",
+      "modify_roll_advantage\nadvantage on athletics checks to climb",
+      "set_ability_score\nstr at least 21",
     ]);
     expect(nodes.map(({ atomKind }) => atomKind)).toContain(
       "bonus_action_quota",

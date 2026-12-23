@@ -8037,6 +8037,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
         }
       ],
       "profiles": ["magic-item.owned-consumable-effects"],
@@ -8045,15 +8049,21 @@
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
         "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
       ],
-      "reason": "An admitted owned potion spends the Bonus Action and its own vial, then puts its effects on the creature that swallowed it for the time its record gives. Nobody concentrates on them. The effect of a spell combines with a casting of that spell as another casting would, and Invisible ends when the creature makes an attack roll, deals damage or casts a spell. What two potions mixed together do is left to the table.",
+      "reason": "An admitted owned potion spends the Bonus Action and its own vial, then puts its effects on the creature that swallowed it for the time its record gives. Nobody concentrates on them. The effect of a spell combines with a casting of that spell as another casting would, and Invisible ends when the creature makes an attack roll, deals damage or casts a spell. A Climb or Fly Speed follows the creature's Speed, and the table says whether a creature falls when its flight ends. Advantage on Athletics checks reaches only a check made to climb. The highest score a potion sets counts, and does nothing for a stronger creature. What two potions mixed together do is left to the table.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/held-potion.ts",
-        "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+        "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+        "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/magic-items.md#Potions",
+        ".references/srd-5.2.1/magic-items.md#Potion of Climbing",
+        ".references/srd-5.2.1/magic-items.md#Potion of Flying",
+        ".references/srd-5.2.1/magic-items.md#Potion of Giant Strength",
         ".references/srd-5.2.1/magic-items.md#Potion of Heroism",
         ".references/srd-5.2.1/magic-items.md#Potion of Invisibility",
         ".references/srd-5.2.1/magic-items.md#Potion of Invulnerability",
@@ -8062,7 +8072,7 @@
         ".references/srd-5.2.1/rules-glossary.md#Temporary Hit Points",
         ".references/srd-5.2.1/spells.md#Combining Spell Effects"
       ],
-      "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell and the Invisible condition"
+      "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
     },
     {
       "id": "BATTLE.EQUIPMENT.LOADING_WEAPON",
