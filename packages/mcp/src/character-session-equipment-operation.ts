@@ -5,6 +5,7 @@ import {
   type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import {
+  characterSheetAfterEquipmentChange,
   characterSheetEquipmentLoadoutIssueMessage,
   setCharacterSheetEquipmentLoadout,
   type CharacterSheetEquipmentLoadoutIssue,
@@ -29,6 +30,7 @@ type EquipmentLoadoutPatchInput = {
     readonly grip: WeaponGrip;
   } | null;
   readonly offHandWeapon?: { readonly itemId: string } | null;
+  readonly wornItems?: CharacterSheetEquipmentLoadoutPatch["wornItems"];
 };
 
 type EquipmentLoadoutOperationIssue =
@@ -82,16 +84,26 @@ export function applySetEquipmentLoadoutOperation(
       loadout.failure,
     );
   }
+  const sheet = characterSheetAfterEquipmentChange({
+    sheet: input.session,
+    unitLibrary: root.unitLibrary,
+    equipment: {
+      ...input.session.build.equipment,
+      loadout: loadout.success,
+    },
+  });
+  /* v8 ignore start -- @preserve -- Malformed session/catalog correlation: a sheet whose loadout was just admitted must still yield its Hit Point maximum. */
+  if (Result.isFailure(sheet))
+    return errorContent("Character session operation failed.", {
+      code: "CHARACTER_SESSION_OPERATION_INVALID",
+      characterId: input.characterId,
+      message: sheet.failure.message,
+    });
+  /* v8 ignore stop -- @preserve */
   return commit(root, {
     characterId: input.characterId,
-    sheet: input.session,
-    build: {
-      ...input.session.build,
-      equipment: {
-        ...input.session.build.equipment,
-        loadout: loadout.success,
-      },
-    },
+    sheet: sheet.success,
+    build: sheet.success.build,
   });
 }
 
@@ -152,6 +164,11 @@ function parseEquipmentLoadoutPatch(
         (itemId) => ({ itemId }),
       ),
     ),
+    ...equipmentLoadoutPatchProperty(
+      "wornItems",
+      Object.prototype.hasOwnProperty.call(input, "wornItems"),
+      input.wornItems,
+    ),
   };
   return Result.succeed(patch);
 }
@@ -197,10 +214,7 @@ function parseEquipmentLoadoutItemId<
     issues.push({ tag: "equipmentItemReferenceSlotMismatch", slot, itemId });
     return undefined;
   }
-  return characterEquipmentItemId({
-    slot,
-    unitId: parsed.success.unitId,
-  });
+  return characterEquipmentItemId({ ...parsed.success, slot });
 }
 
 function characterSessionEquipmentOperationInvalid(

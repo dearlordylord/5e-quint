@@ -4,6 +4,7 @@ import type {
   SupportedAttackActionOption,
 } from "./battle-action-options.ts";
 import { UNARMED_STRIKE_NAME } from "./battle-action-options.ts";
+import { ammunitionRequirementForAttack } from "./battle-ammunition.ts";
 import type {
   AttackPresentationJoinIssue,
   BattleState,
@@ -25,7 +26,7 @@ import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { StatBlockProcedureOrdinal } from "@dnd/surface/surface/stat-block-types";
 import type { WeaponRecord } from "@dnd/surface/surface/types";
 import type { StatBlockProjectionIssue } from "./stat-block-execution-state.ts";
-import { supportedStatBlockTraitAttackRollModes } from "./statblock-action-execution-support.ts";
+import { statBlockTraitsAreSupported } from "./statblock-action-execution-support.ts";
 import type {
   StatBlockExecutionState,
   StatBlockActionProjectionShape,
@@ -150,7 +151,7 @@ function statBlockProjectionIssues(
       const nonExecutableReason =
         trait.effect === undefined
           ? "textOnlyTrait"
-          : supportedStatBlockTraitAttackRollModes([trait]) === undefined
+          : !statBlockTraitsAreSupported([trait])
             ? "unsupportedTraitEffect"
             : undefined;
       return nonExecutableReason === undefined
@@ -499,10 +500,23 @@ export function attackActionOptionPresentationName(
       source.success,
     );
     return Result.succeed(
-      formatWeaponPresentationName(source.success.name, suffixes),
+      formatWeaponPresentationName(
+        characterWeaponItemName(attack, source.success),
+        suffixes,
+      ),
     );
   }
   return statBlockAttackPresentationName(state, context, actorId, attack);
+}
+
+/** A magic weapon item is named with the bonus it gives: "Longsword +1". */
+function characterWeaponItemName(
+  attack: CharacterWeaponAttackActionOption,
+  source: WeaponRecord,
+): string {
+  return attack.weapon.magic?.kind === "bonusTemplate"
+    ? `${source.name} +${attack.weapon.magic.bonus}`
+    : source.name;
 }
 
 /** The attack Battle bound for this weapon, whichever owned weapon it is. */
@@ -532,7 +546,18 @@ function characterWeaponPresentationSuffixes(
   return [
     ...abilitySuffix,
     ...characterWeaponDamageTypeSuffix(attack, baseAttack, source),
+    ...magicAmmunitionSuffix(attack),
   ];
+}
+
+/** An attack firing magic ammunition names the piece: "Longbow (+1 arrow)". */
+function magicAmmunitionSuffix(
+  attack: CharacterWeaponAttackActionOption,
+): readonly string[] {
+  const ammunition = ammunitionRequirementForAttack(attack);
+  return attack.ammunitionMagic === undefined || ammunition === null
+    ? []
+    : [`+${attack.ammunitionMagic.bonus} ${ammunition.replaceAll("_", " ")}`];
 }
 
 function characterWeaponDamageTypeSuffix(

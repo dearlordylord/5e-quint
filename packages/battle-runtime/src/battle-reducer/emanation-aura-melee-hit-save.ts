@@ -12,6 +12,7 @@
 // ordered with the hit's other things (ASSUMPTIONS.md A88). The hit triggered
 // it, so it happens wherever it is ordered, even after damage that ended the
 // spell; only the attacker must still be in the battle (A102).
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import type {
@@ -74,6 +75,7 @@ export function emanationAuraMeleeHitSaveEntries(
         fills: hit.fills,
         ability: save.grant.ability,
         avoidsConditions: [save.grant.failedSaveCondition],
+        against: SPELL_MAGICAL_EFFECT_SOURCE,
         dc: (state) =>
           spellSaveDcForCaster(state, save.aura.originId, save.aura.auraRef),
         hole: (facts): BattleEmanationAuraMeleeHitSavingThrowOutcomeHole => ({
@@ -101,6 +103,7 @@ function withFailedSaveCondition(
     owner: attacker,
     effect: {
       kind: "condition",
+      magical: true,
       sourceProcedureRef: save.aura.auraRef,
       sourceCombatantId: save.aura.originId,
       conditions: [save.grant.failedSaveCondition],

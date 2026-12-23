@@ -43,6 +43,7 @@ import { statBlockExecutionAdmissionCohort } from "./stat-block-execution.ts";
 import { statBlockAttackActionOptions } from "./stat-block-execution-state.ts";
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
 import { statBlockAttackDamageSelectionUsesOnlyComponentNotation } from "./stat-block-attack-damage-selection.ts";
+import { statBlockTraitSavingThrowRollModes } from "./statblock-action-execution-support.ts";
 import {
   statBlockTraitsAreSupported,
   supportedStatBlockTraitAttackRollModes,
@@ -215,6 +216,26 @@ describe("generic Stat Block projection", () => {
       },
     ] satisfies NonNullable<StandaloneStatBlock["traits"]>;
 
+    const typedSavingThrow = [
+      {
+        name: "Warded Mind",
+        description:
+          "The form has Advantage on saving throws against spells and other magical effects.",
+        effect: {
+          kind: "saving_throw_advantage_against_spell_or_other_magical_effect" as const,
+        },
+      },
+    ] satisfies NonNullable<StandaloneStatBlock["traits"]>;
+
+    expect(statBlockTraitsAreSupported(typedSavingThrow)).toBe(true);
+    expect(
+      supportedStatBlockTraitAttackRollModes(typedSavingThrow),
+    ).toBeUndefined();
+    expect(statBlockTraitSavingThrowRollModes(typedSavingThrow)).toEqual([
+      { mode: "advantage", predicate: "againstSpellOrOtherMagicalEffect" },
+    ]);
+    expect(statBlockTraitSavingThrowRollModes(typed)).toEqual([]);
+    expect(statBlockTraitSavingThrowRollModes(undefined)).toEqual([]);
     expect(statBlockTraitsAreSupported(untyped)).toBe(true);
     expect(statBlockTraitsAreSupported(typed)).toBe(true);
     expect(statBlockTraitsAreSupported(unsupported)).toBe(false);

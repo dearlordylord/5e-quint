@@ -1,5 +1,8 @@
 import type { CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.passive-defense-projection
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-damage-defense
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-condition-immunity
+// KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L110D-08-LAND-AND-FIEND-RESISTANCES druid_natures_ward warlock_fiendish_resilience
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET monk_self_restoration paladin_aura_of_courage wizard_empowered_evocation
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L110D-08-LAND-AND-FIEND-RESISTANCES druid_natures_ward warlock_fiendish_resilience
@@ -31,6 +34,10 @@ import {
   characterSheetPassiveDefenseProjection,
   parseStoredFiendishResilience,
 } from "./passive-defenses.ts";
+import {
+  attunedWornItem,
+  ownedWornItem,
+} from "../../character-creation-runtime/src/worn-item.test-support.ts";
 import { projectCharacterSheetSpellSource } from "./character-spell-projection.ts";
 import { Option } from "effect";
 
@@ -314,6 +321,76 @@ describe("Character Sheet runtime / passive defenses", () => {
           damageType: "fire",
         },
       },
+    });
+  });
+
+  describe("worn magic items", () => {
+    const ring = ownedWornItem(
+      "ring:one",
+      "magic_item_ring_of_resistance",
+      "fire",
+    );
+    const periapt = ownedWornItem(
+      "periapt:one",
+      "magic_item_periapt_of_proof_against_poison",
+    );
+    const brooch = ownedWornItem(
+      "brooch:one",
+      "magic_item_brooch_of_shielding",
+    );
+
+    /** A Paladin with Aura of Courage who wears all three items. */
+    function defensesWearing(
+      owned: readonly (typeof ring)[],
+      attunements?: readonly [ReturnType<typeof attunedWornItem>],
+    ) {
+      const build = paladinLevelTenBuild();
+      return characterSheetPassiveDefenseProjection({
+        sheet: {
+          build: {
+            ...build,
+            equipment: {
+              ...build.equipment,
+              owned: [...build.equipment.owned, ...owned],
+              loadout: {
+                ...build.equipment.loadout,
+                wornItems: [
+                  ring.instanceId,
+                  periapt.instanceId,
+                  brooch.instanceId,
+                ],
+              },
+              ...(attunements === undefined ? {} : { attunements }),
+            },
+          },
+        },
+        unitLibrary,
+      });
+    }
+
+    test("add what they resist and prevent, if attuned where they ask", () => {
+      const all = [ring, periapt, brooch];
+      expect(
+        requireSuccess(defensesWearing(all, [attunedWornItem("periapt:one")])),
+      ).toMatchObject({
+        damageResistances: ["fire"],
+        damageImmunities: ["poison"],
+        conditionImmunities: ["frightened", "poisoned"],
+      });
+      expect(
+        requireSuccess(defensesWearing(all, [attunedWornItem("brooch:one")])),
+      ).toMatchObject({
+        damageResistances: ["fire", "force"],
+        damageImmunities: [],
+        conditionImmunities: ["frightened"],
+      });
+    });
+
+    // A sheet built outside the loadout operation can list any item.
+    test("a worn item the character doesn't own fails the projection", () => {
+      expect(defensesWearing([ring, periapt])).toMatchObject({
+        failure: { message: "Worn item instance brooch:one is not owned." },
+      });
     });
   });
 

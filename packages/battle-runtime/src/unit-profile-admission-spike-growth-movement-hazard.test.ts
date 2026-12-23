@@ -1,3 +1,4 @@
+import { withUnhinderedMovement } from "./freedom-of-movement.test-support.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
@@ -1655,6 +1656,41 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
         kind: "holes",
         holes: [expect.objectContaining({ kind: "rolledDice" })],
       },
+    });
+  });
+
+  test("Freedom of Movement spares the terrain's cost, not its damage", () => {
+    const { hazard, state } = spikeGrowthTargetTurnState();
+    const freed = withUnhinderedMovement(state, spellTargetId);
+    const subject = {
+      tag: "runtimeCommand",
+      actorId: spellTargetId,
+      command: "move",
+    } as const;
+    const movement = requireResultHole(
+      resolveBattleSubject({ state: freed, subject, fills: [] }),
+      "movement",
+    );
+    const resolved = expectSpikeGrowthDamageResolved({
+      state: freed,
+      subject,
+      fills: [
+        withSpikeGrowthAreaDifficultTerrain(
+          movementFill(movement, {
+            distanceFeet: 10,
+            provokedOpportunityAttacks: [],
+          }),
+          hazard,
+          {
+            totalDistanceFeet: 10,
+            difficultTerrainDistanceFeet: 5,
+            damageDistanceFeet: 5,
+          },
+        ),
+      ],
+    });
+    expect(requireCombatant(resolved.state, spellTargetId)).toMatchObject({
+      movementSpentFeet: movementFeet(10),
     });
   });
 

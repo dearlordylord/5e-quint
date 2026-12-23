@@ -1,7 +1,8 @@
 // A Conjure Woodland Beings battle for the caster-sight tests: the caster's
-// senses come through the supported character `grant_sense` route; See
+// senses come through the supported character `grant_sense` route and, for
+// normal sight in Darkness, the Eldritch Invocation route; See
 // Invisibility and Faerie Fire are constructed effect-state controls.
-import { unitId } from "@dnd/shared/game-facts";
+import { unitId, type ClassName } from "@dnd/shared/game-facts";
 import { elapsedTimeTicksFromHours } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { movementFeet, PositiveInteger } from "@dnd/shared/types";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -50,13 +51,17 @@ export const NEAR: ObserverSightSpatialFacts = {
   illumination: "brightLight",
 };
 
-export function senseFeature(sense: Sense, rangeFeet: number): UnitRecord {
+export function senseFeature(
+  sense: Sense,
+  rangeFeet: number,
+  className: ClassName = "wizard",
+): UnitRecord {
   return {
     kind: "class_feature",
-    id: unitId(`synthetic_wizard_${sense}`),
-    name: `Synthetic Wizard ${sense}`,
+    id: unitId(`synthetic_${className}_${sense}`),
+    name: `Synthetic ${className} ${sense}`,
     provenance: { kind: "synthetic-test", section: "Synthetic test fixture" },
-    className: "wizard",
+    className,
     acquiredAtLevel: PositiveInteger(1),
     mechanics: {
       family: "passive",
@@ -66,7 +71,7 @@ export function senseFeature(sense: Sense, rangeFeet: number): UnitRecord {
 }
 
 /** An Orc-like species trait granting the sense, for the species route. */
-function senseTrait(sense: Sense, rangeFeet: number): UnitRecord {
+export function senseTrait(sense: Sense, rangeFeet: number): UnitRecord {
   return {
     kind: "species_trait",
     id: unitId(`synthetic_species_${sense}`),
@@ -90,8 +95,11 @@ export type CasterSightScenario = {
   readonly senses?: readonly (readonly [Sense, number])[];
   /** Grant the senses as species traits instead of class features. */
   readonly sensesFromSpecies?: boolean;
+  /** An Eldritch Invocation's normal sight in Darkness, with its range. */
+  readonly normalSightInTheDarkFeet?: number;
   readonly casterBlinded?: boolean;
   readonly targetInvisible?: boolean;
+  readonly targetUnconscious?: boolean;
   readonly casterSeesInvisible?: boolean;
   readonly targetInvisibilityDenied?: boolean;
 };
@@ -138,7 +146,12 @@ export function castSession(
     targetMaxHp: TARGET_HP,
     extraTargetIds: [bystanderId],
     casterConditions: scenario.casterBlinded === true ? ["blinded"] : [],
-    targetConditions: scenario.targetInvisible === true ? ["invisible"] : [],
+    targetConditions: [
+      ...(scenario.targetInvisible === true ? (["invisible"] as const) : []),
+      ...(scenario.targetUnconscious === true
+        ? (["unconscious"] as const)
+        : []),
+    ],
     casterUnitRefs: (scenario.senses ?? []).map(([sense, range]) => ({
       unit:
         scenario.sensesFromSpecies === true
@@ -146,6 +159,15 @@ export function castSession(
           : senseFeature(sense, range),
       supportProfiles: [],
     })),
+    casterInvocationFeatures:
+      scenario.normalSightInTheDarkFeet === undefined
+        ? []
+        : [
+            {
+              tag: "normalSightInTheDark",
+              rangeFeet: PositiveInteger(scenario.normalSightInTheDarkFeet),
+            },
+          ],
   });
   const act = spellAct({
     session,

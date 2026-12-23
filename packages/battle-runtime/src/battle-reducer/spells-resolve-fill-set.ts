@@ -1,4 +1,5 @@
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
+import { withoutSpellForcedDropFills } from "./spell-forced-drop.ts";
 import { withoutSpellEmanationTargetDamageTypeFills } from "./spell-emanation-target-damage.ts";
 import type { SpellSaveTargetSelection } from "./saving-throw-cover.ts";
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
@@ -24,6 +25,7 @@ import {
   type BattleAttackRollResult,
   type BattleAttackRollRelationshipFact,
   type BattleCompelledBehaviorOption,
+  type SpellCurse,
   type BattleFill,
   type BattleHoleId,
   type BattleSpellAreaIdentityChoice,
@@ -86,6 +88,7 @@ import {
   spellAttackSequencePartObjectTargetHoleId,
   spellAttackSequencePartTargetHoleId,
   compelledBehaviorOptionChoiceHoleId,
+  spellCurseChoiceHoleId,
   isSpellDamageHoleIdFor,
   offersSpellDamageTypeChoice,
   spellDamageTypeChoiceHole,
@@ -323,6 +326,7 @@ export type SpellFillSet =
       readonly compelledBehaviorOptionChoice:
         | BattleCompelledBehaviorOption
         | undefined;
+      readonly spellCurseChoice: SpellCurse | undefined;
       readonly selfTransformationModeChoice:
         | SelfTransformationModeKind
         | undefined;
@@ -426,6 +430,77 @@ function partitionSpellTemporaryHitPointChoices(
     else ordinaryFills.push(fill);
   }
   return { ordinaryFills, temporaryHitPointChoices };
+}
+
+// The procedures whose cast takes the table's area choice fill.
+function takesSpellAreaChoiceFill(invocation: RuntimeSpellProcedure) {
+  return (
+    invocation.procedure === "persistentAreaTrait" ||
+    invocation.procedure === "magicalDarknessPointOrigin" ||
+    invocation.procedure === "magicSuppressionEmanation" ||
+    invocation.procedure === "persistentAreaSaveDamage" ||
+    invocation.procedure === "areaMovementDistanceDamage" ||
+    invocation.procedure === "persistentAreaSaveComposite" ||
+    invocation.procedure === "persistentAreaSaveConditionEscape" ||
+    invocation.procedure === "repeatableAreaSaveDamage"
+  );
+}
+
+/**
+ * A repeatable area save-damage cast's first strike is its granted action's
+ * strike, which checks its own Saving Throw, damage and damage-reduction
+ * fills.
+ */
+function castLeavesFillToItsStrike(
+  invocation: RuntimeSpellProcedure,
+  fill: BattleFill,
+): boolean {
+  return (
+    invocation.procedure === "repeatableAreaSaveDamage" &&
+    (fill.kind === "savingThrowOutcome" || fill.kind === "rolledDice")
+  );
+}
+
+type SpellActChoiceFill = Extract<
+  BattleFill,
+  { readonly kind: "compelledBehaviorOptionChoice" | "spellCurseChoice" }
+>;
+
+/** The hole of one of these choices that the spell act asks, if it asks any. */
+function spellActChoiceHole(
+  invocation: RuntimeSpellProcedure,
+): Pick<SpellActChoiceFill, "kind" | "holeId"> | undefined {
+  if (invocation.procedure === "compelledNextTurnBehavior") {
+    return {
+      kind: "compelledBehaviorOptionChoice",
+      holeId: compelledBehaviorOptionChoiceHoleId(invocation),
+    };
+  }
+  return invocation.procedure === "saveGatedCurse"
+    ? { kind: "spellCurseChoice", holeId: spellCurseChoiceHoleId(invocation) }
+    : undefined;
+}
+
+/** Why the fill can't be the choice the spell act asks for. */
+function spellActChoiceFillIssue(
+  invocation: RuntimeSpellProcedure,
+  fill: SpellActChoiceFill,
+  earlierChoice: SpellActChoiceFill["value"] | undefined,
+): string | undefined {
+  const label = {
+    compelledBehaviorOptionChoice: "Compelled-behavior option choice",
+    spellCurseChoice: "Curse choice",
+  }[fill.kind];
+  const hole = spellActChoiceHole(invocation);
+  /* v8 ignore start -- @preserve -- Malformed fill set: discovery is the canonical hole contract; these reject a wrong-kind or wrong-hole fill. */
+  if (hole?.kind !== fill.kind) {
+    return `${label} does not match this spell act.`;
+  }
+  if (hole.holeId !== fill.holeId) {
+    return `${label} must use the selected spell act choice hole.`;
+  }
+  /* v8 ignore stop -- @preserve */
+  return earlierChoice === undefined ? undefined : `${label} was filled twice.`;
 }
 
 export function spellFillSet(
@@ -532,6 +607,7 @@ export function spellFillSet(
       >
     | undefined;
   let compelledBehaviorOptionChoice: BattleCompelledBehaviorOption | undefined;
+  let spellCurseChoice: SpellCurse | undefined;
   let selfTransformationModeChoice: SelfTransformationModeKind | undefined;
   let conditionChoice: Condition | undefined;
   let controlledVerticalSuspensionInitialRiseFeet: MovementFeet | undefined;
@@ -583,7 +659,10 @@ export function spellFillSet(
     | undefined;
   const { ordinaryFills: castFills, cantripDamageTemporaryHitPoints } =
     partitionCantripDamageTemporaryHitPointsFills(
-      withoutSpellEmanationTargetDamageTypeFills(fills),
+      withoutSpellForcedDropFills(
+        withoutSpellEmanationTargetDamageTypeFills(fills),
+        invocation,
+      ),
       {
         state,
         casterId: actorId,
@@ -971,15 +1050,7 @@ export function spellFillSet(
 
     if (fill.kind === "spellAreaChoice") {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (
-        invocation.procedure !== "persistentAreaTrait" &&
-        invocation.procedure !== "magicalDarknessPointOrigin" &&
-        invocation.procedure !== "magicSuppressionEmanation" &&
-        invocation.procedure !== "persistentAreaSaveDamage" &&
-        invocation.procedure !== "areaMovementDistanceDamage" &&
-        invocation.procedure !== "persistentAreaSaveComposite" &&
-        invocation.procedure !== "persistentAreaSaveConditionEscape"
-      ) {
+      if (!takesSpellAreaChoiceFill(invocation)) {
         /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
         return {
           tag: "invalid",
@@ -1230,6 +1301,7 @@ export function spellFillSet(
       }
     }
 
+    if (castLeavesFillToItsStrike(invocation, fill)) continue;
     if (fill.kind === "savingThrowOutcome") {
       const effectiveSavingThrowOutcomeFill = {
         ...fill,
@@ -1376,36 +1448,20 @@ export function spellFillSet(
     }
 
     if (fill.kind === "compelledBehaviorOptionChoice") {
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (invocation.procedure !== "compelledNextTurnBehavior") {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message:
-            "Compelled-behavior option choice does not match this spell act.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (fill.holeId !== compelledBehaviorOptionChoiceHoleId(invocation)) {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message:
-            "Compelled-behavior option choice must use the selected spell act option hole.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (compelledBehaviorOptionChoice !== undefined) {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message: "Compelled-behavior option choice was filled twice.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
+      const issue = spellActChoiceFillIssue(
+        invocation,
+        fill,
+        compelledBehaviorOptionChoice,
+      );
+      if (issue !== undefined) return { tag: "invalid", message: issue };
       compelledBehaviorOptionChoice = fill.value;
+      continue;
+    }
+
+    if (fill.kind === "spellCurseChoice") {
+      const issue = spellActChoiceFillIssue(invocation, fill, spellCurseChoice);
+      if (issue !== undefined) return { tag: "invalid", message: issue };
+      spellCurseChoice = fill.value;
       continue;
     }
 
@@ -2216,6 +2272,7 @@ export function spellFillSet(
     targetAbilityChoices,
     temporaryAbilityCheckRollModeActiveEffectCount,
     compelledBehaviorOptionChoice,
+    spellCurseChoice,
     selfTransformationModeChoice,
     conditionChoice,
     controlledVerticalSuspensionInitialRiseFeet,
@@ -2431,9 +2488,26 @@ export function spellFillSetSavingThrowTargeting(
         invocation.procedure === "controlledVerticalSuspension" ||
         invocation.procedure === "persistentAreaSaveCondition" ||
         invocation.procedure === "directionalPersistentArea" ||
-        invocation.procedure === "saveGatedTurnConstraintBundle"
+        isTurnLimitingAreaSaveInvocation(invocation)
       ? invocation.targeting
       : { kind: "singleCombatant" };
+}
+
+function isTurnLimitingAreaSaveInvocation<I extends RuntimeSpellProcedure>(
+  invocation: I,
+): invocation is I &
+  Extract<
+    RuntimeSpellProcedure,
+    {
+      readonly procedure:
+        | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior";
+    }
+  > {
+  return (
+    invocation.procedure === "saveGatedTurnConstraintBundle" ||
+    invocation.procedure === "saveGatedRolledTurnBehavior"
+  );
 }
 
 function isTargetAbilityChoicesRollModifierInvocation<

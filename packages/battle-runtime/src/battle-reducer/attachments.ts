@@ -14,6 +14,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { exhaustionLevelAfterLosing } from "./exhaustion.ts";
 
@@ -197,12 +198,14 @@ export function withExhaustionLevelsGained(
 
 /**
  * The battle without the attachments whose monster, or the creature it is on,
- * is dead or gone.
+ * is dead, gone or off the battlefield.
  */
 export function normalizeBattleAttachments(state: BattleState): BattleState {
   return battleWithoutAttachmentsWhere(state, ({ hostId, effect }) =>
     [hostId, effect.sourceCombatantId].some(
-      (id) => !isAliveInBattle(state, id),
+      (id) =>
+        !isAliveInBattle(state, id) ||
+        combatantIsAwayFromBattlefield(state.combatants.get(id)),
     ),
   );
 }

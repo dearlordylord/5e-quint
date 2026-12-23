@@ -23,6 +23,7 @@ export function fixture(
   remaining: number,
   maxHp = 20,
   lastChargeDestruction?: HeldItemLastChargeDestruction,
+  unattuned?: true,
 ) {
   const definition = decodeMagicItemRecordSync({
     kind: "magic_item",
@@ -72,6 +73,7 @@ export function fixture(
             ...(lastChargeDestruction === undefined
               ? {}
               : { lastChargeDestruction }),
+            ...(unattuned === undefined ? {} : { unattuned }),
           },
         },
       },

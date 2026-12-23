@@ -460,7 +460,7 @@ describe("SR-04G-B3 static spell procedure admission", () => {
       grantedAreaSaveDamageAction: {
         sourceCombatantId: spellCasterId,
         sourceProcedureRef: dragonProcedureRef,
-        lengthFeet: 15,
+        area: { kind: "attachedCreatureCone", lengthFeet: 15 },
       },
       ability: "dex",
       dc: { kind: "fixed", dc: 12 },
@@ -497,7 +497,7 @@ describe("SR-04G-B3 static spell procedure admission", () => {
         ...dragonHole,
         grantedAreaSaveDamageAction: {
           ...dragonHole.grantedAreaSaveDamageAction,
-          lengthFeet: 20,
+          area: { kind: "attachedCreatureCone", lengthFeet: 20 },
         },
       }),
     ).toBe(false);

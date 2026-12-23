@@ -55,7 +55,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
     "focus_dash_and_disengage",
   ),
   "monkFocusOption.stepOfTheWind.freeDash": tool("dash"),
-  "runtimeCommand.consumeHeldHealingPotion": tool("activate_held_magic_item"),
+  "runtimeCommand.consumeHeldPotion": tool("activate_held_magic_item"),
   "runtimeCommand.activateHeldItemCharge": tool("activate_held_magic_item"),
   "runtimeCommand.startSpellCasting": tool("cast_spell"),
   "runtimeCommand.continueSpellCasting": tool("cast_spell"),
@@ -67,14 +67,19 @@ export const BATTLE_SUBJECT_EXPOSURE = {
     "resolve_fall_damage_landing",
   ),
   "runtimeCommand.resolveGrantedFlightEnd": tool("resolve_granted_flight_end"),
+  "runtimeCommand.resolveMeleeHitRetaliatoryDamage": tool(
+    "resolve_retaliatory_damage",
+  ),
   "runtimeCommand.creatureFalls": tool("report_creature_fall"),
   "runtimeCommand.dropProne": tool("drop_prone"),
+  "runtimeCommand.escapeGrappleWithMovement": tool("escape_grapple"),
   "runtimeCommand.creatureTypeProtectionConditionAttempt": tool(
     "report_condition_attempt",
   ),
   "runtimeCommand.creatureTypeProtectionPossessionAttempt": tool(
     "report_possession_attempt",
   ),
+  "runtimeCommand.designateDirectedMove": tool("redirect_spell_area"),
   "runtimeCommand.directionalPersistentAreaDirectionChange": tool(
     "redirect_spell_area",
   ),
@@ -101,6 +106,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.executeCompelledDrop": tool("compelled_drop"),
   "runtimeCommand.executeCompelledFlee": tool("move"),
   "runtimeCommand.executeCompelledGrovel": tool("compelled_grovel"),
+  "runtimeCommand.executeDirectedMove": tool("move"),
   "runtimeCommand.fixedCostMovementReplacement": tool("move"),
   "runtimeCommand.grantedAreaSaveDamageAction": tool(
     "use_granted_area_damage_action",

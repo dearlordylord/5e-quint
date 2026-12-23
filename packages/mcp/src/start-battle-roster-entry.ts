@@ -194,6 +194,9 @@ export function rosterEntryForToolCombatant(input: {
                   ...(combatant.chosenDamageType === undefined
                     ? {}
                     : { chosenDamageType: combatant.chosenDamageType }),
+                  ...(combatant.inLair === undefined
+                    ? {}
+                    : { inLair: combatant.inLair }),
                   ...(combatant.currentHp === undefined
                     ? {}
                     : { currentHp: combatant.currentHp }),

@@ -62,11 +62,18 @@ in  { challengeRating = 10
   , size = "large"
   , speeds = [ { feet = { kind = "literal", value = 30 }, kind = "walk" } ]
   , traits =
-    [ { description = "The golem can't shape-shift.", name = "Immutable Form" }
-    , { description =
-          "The golem has Advantage on saving throws against spells and other magical effects."
-      , name = "Magic Resistance"
-      }
+    [ T.trait
+          { name = "Immutable Form"
+          , description = "The golem can't shape-shift."
+          , effectKind = None Text
+          }
+    , T.trait
+          { name = "Magic Resistance"
+          , description =
+              "The golem has Advantage on saving throws against spells and other magical effects."
+          , effectKind = Some
+              "saving_throw_advantage_against_spell_or_other_magical_effect"
+          }
     ]
   }
 }

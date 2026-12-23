@@ -236,6 +236,49 @@ describe("Battle area input guidance", () => {
     );
   });
 
+  it("pins the attacker's distance answer to the two creatures asked about", () => {
+    const meleeAttackerDistanceRequest = {
+      kind: "meleeAttackerDistance",
+      attackerId: actorId,
+      targetId: combatantId("synthetic-hit-creature"),
+    } as const;
+    const hole = {
+      kind: "targetSpatialFacts",
+      holeId: holeBase.holeId,
+      holeInstanceKey: holeBase.holeInstanceKey,
+      label: "Synthetic attacker distance",
+      requiresTableSpatialFact: true,
+      meleeAttackerDistanceRequest,
+    } satisfies BattleHole;
+    expect(
+      Result.isSuccess(Schema.decodeUnknownResult(BattleHoleSchema)(hole)),
+    ).toBe(true);
+    const [guidance] = battleInputGuidance(hole);
+    if (guidance === undefined)
+      throw new Error("Expected attacker distance guidance.");
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(guidance.fillSchema, "Attacker distance fill"),
+    );
+    const fact = { ...meleeAttackerDistanceRequest, distanceFeet: 5 };
+    const fill = {
+      kind: "targetSpatialFacts",
+      holeId: hole.holeId,
+      spatialFacts: [fact],
+    };
+    expect(validate(fill).valid).toBe(true);
+    expect(validate({ ...fill, spatialFacts: [] }).valid).toBe(false);
+    expect(validate({ ...fill, spatialFacts: [fact, fact] }).valid).toBe(false);
+    expect(
+      validate({
+        ...fill,
+        spatialFacts: [{ ...fact, attackerId: "another-actor" }],
+      }).valid,
+    ).toBe(false);
+    expect(guidance.instructions.join(" ")).toContain(
+      "matching meleeAttackerDistanceRequest",
+    );
+  });
+
   it("requires the requested visibility witness and excludes unrelated spatial families", () => {
     const targetSpatialFactRequest = {
       kind: "unitFeatureVisibleTargetWithinRange",
@@ -273,6 +316,80 @@ describe("Battle area input guidance", () => {
     ).toBe(false);
     expect(JSON.stringify(guidance.fillSchema)).not.toContain(
       "magicActionAreaSaveDamageHealingTargetsInSphere",
+    );
+  });
+
+  it("asks for sightFacts of the targets whose sight they settle", () => {
+    const targetSpatialFactRequest = {
+      kind: "unitFeatureVisibleTargetWithinRange",
+      actorId,
+      sourceProcedureRef,
+      rangeFeet: movementFeet(60),
+    } as const;
+    const guidanceRequiring = (
+      sightFactsRequiredFor: readonly (typeof actorId)[],
+    ) => {
+      const [guidance] = battleInputGuidance({
+        ...holeBase,
+        targetIds: [actorId],
+        targetSpatialFactRequest,
+        targetSightRequest: {
+          kind: "actorSeesTarget",
+          actorId,
+          sightFactsRequiredFor,
+        },
+      } satisfies BattleHole);
+      if (guidance === undefined) throw new Error("Expected sight guidance.");
+      return guidance;
+    };
+    const required = guidanceRequiring([actorId]);
+    expect(required.instructions).toContain(
+      `The acting creature must see each chosen target. When distance, cover, the sight line, light or obscurement could stop it, state the table's sightFacts for the target on that target's own spatialFacts entry. They are required for ${actorId}.`,
+    );
+    expect(guidanceRequiring([]).instructions.join(" ")).not.toContain(
+      "They are required for",
+    );
+
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(required.fillSchema, "Seen target fill"),
+    );
+    const fillWith = (sightFacts: object) => ({
+      kind: "savingThrowOutcome",
+      holeId: holeBase.holeId,
+      value: {
+        outcomes: [{ targetId: actorId, succeeded: false, withoutRoll: true }],
+      },
+      spatialFacts: [
+        { ...targetSpatialFactRequest, targetId: actorId, sightFacts },
+      ],
+    });
+    const sightFacts = {
+      distanceFeet: 30,
+      cover: "none",
+      hasSightLine: true,
+      illumination: "darkness",
+    };
+    expect(validate(fillWith(sightFacts)).valid).toBe(true);
+    const { cover: _omitted, ...withoutCover } = sightFacts;
+    expect(validate(fillWith(withoutCover)).valid).toBe(false);
+  });
+
+  it("asks for the range entry, then hearing or sight, when the target must perceive the actor", () => {
+    const [guidance] = battleInputGuidance({
+      kind: "targetChoice",
+      holeId: holeBase.holeId,
+      holeInstanceKey: holeBase.holeInstanceKey,
+      label: "Bardic Inspiration target",
+      choices: [actorId],
+      requiresTableSpatialFact: true,
+      targetSightRequest: {
+        kind: "targetSeesOrHearsActor",
+        actorId,
+        sightFactsRequiredFor: [],
+      },
+    } satisfies BattleHole);
+    expect(guidance?.instructions).toContain(
+      "The chosen target must see or hear the acting creature. The target's range entry is always required. When the target hears the acting creature, add the hearing fact and no sightFacts are needed. Otherwise, when distance, cover, the sight line, light or obscurement could stop the target from seeing the acting creature, state the table's sightFacts for the acting creature on that range entry.",
     );
   });
 
@@ -382,6 +499,26 @@ describe("Battle area input guidance", () => {
     expect(
       validateArea("stagedConditionAreaMembership")(stagedArea).valid,
     ).toBe(true);
+  });
+
+  it("asks for the caster's view of a point it must see", () => {
+    const validate = validateArea("visiblePointSphereArea");
+    const area = { ...areaBase, kind: "visiblePointSphereArea" };
+    expect(validate(area).valid).toBe(false);
+    expect(
+      validate({
+        ...area,
+        casterSightFacts: {
+          distanceFeet: 30,
+          cover: "none",
+          hasSightLine: true,
+          illumination: "brightLight",
+        },
+      }).valid,
+    ).toBe(true);
+    expect(
+      battleAreaInputInstructions(areaHole("visiblePointSphereArea")).join(" "),
+    ).toContain("casterSightFacts");
   });
 
   it("keeps the complete fill contract specific to the requested area membership", () => {

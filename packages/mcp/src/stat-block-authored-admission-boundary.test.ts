@@ -1,5 +1,6 @@
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
+  battleAmmunitionStock,
   combatantId,
   initiativeScore,
   type BattleCreatureInit,
@@ -283,7 +284,7 @@ describe("MCP authored Stat Block battle admission boundary", () => {
     ).toMatchObject({ origin: { mechanics: { resistances: ["lightning"] } } });
   });
 
-  test("does not select lair-conditional Legendary Action uses", () => {
+  test("needs the lair answer for uses that depend on it", () => {
     const baseRoot = createMcpPlaySessionRoot();
     const base = assertStatBlockForTest(
       baseRoot.statBlockCatalog,
@@ -293,7 +294,7 @@ describe("MCP authored Stat Block battle admission boundary", () => {
     if (firstAction === undefined) {
       throw new Error("Expected a Goblin Warrior action.");
     }
-    const invalid = {
+    const lairCreature = {
       ...base,
       id: statBlockId("stat_block_synthetic_mcp_lair_legendary_action_uses"),
       name: "Synthetic MCP Lair Legendary Action Uses",
@@ -309,18 +310,37 @@ describe("MCP authored Stat Block battle admission boundary", () => {
         },
       },
     } satisfies StatBlockRecord;
-    const root = rootWithAuthoredStatBlocks(baseRoot, [invalid]);
+    const root = rootWithAuthoredStatBlocks(baseRoot, [lairCreature]);
 
-    const projected = admitStatBlockThroughStartBoundary({
+    const unresolved = admitStatBlockThroughStartBoundary({
       root,
-      combatant: statBlockCombatant(invalid),
+      combatant: statBlockCombatant(lairCreature),
     });
 
-    expect(Result.isFailure(projected)).toBe(true);
-    if (Result.isSuccess(projected)) return;
-    expectStatBlockProjectionIssue(projected.failure, {
-      reason: "unsupportedLairConditionalLegendaryActionUses",
+    expect(Result.isFailure(unresolved)).toBe(true);
+    if (Result.isSuccess(unresolved)) return;
+    expectStatBlockProjectionIssue(unresolved.failure, {
+      reason: "unresolvedLairPresence",
     });
+
+    const combatant = {
+      ...statBlockCombatant(lairCreature),
+      inLair: true,
+      ammunitionStocks: [battleAmmunitionStock("arrow", resourceCount(20))],
+    };
+    const started = admitStatBlockThroughStartBoundary({ root, combatant });
+
+    expect(started).toMatchObject({ _tag: "Success" });
+    const origin = root.sessionStore.battleSession?.state.combatants.get(
+      combatant.combatantId,
+    )?.origin;
+    expect(
+      origin?.kind === "statBlock"
+        ? origin.execution.resourcePools.filter(
+            ({ kind }) => kind === "legendaryActions",
+          )
+        : undefined,
+    ).toMatchObject([{ usesMax: 4, usesRemaining: 4 }]);
   });
 
   test("preserves every accumulated unsupported procedure location", () => {

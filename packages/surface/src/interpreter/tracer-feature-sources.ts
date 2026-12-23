@@ -43,6 +43,7 @@ import {
   traceActivatedAbility,
   traceMagicItemSpawnedCreature,
   traceSharedChargePoolMagicItem,
+  traceConsumableEffectsMagicItem,
   traceConsumableHealingMagicItem,
   traceTriggeredReactionAbility,
 } from "./tracer-activated-abilities.ts";
@@ -162,6 +163,9 @@ export function traceMagicItemMechanics(
     ]),
     Match.when({ family: "consumable_healing" }, (mechanics) => [
       traceConsumableHealingMagicItem(mechanics, nodes, edges, ids),
+    ]),
+    Match.when({ family: "consumable_effects" }, (mechanics) => [
+      traceConsumableEffectsMagicItem(mechanics, nodes, edges, ids),
     ]),
     Match.when({ family: "shared_charge_pool" }, (mechanics) =>
       traceSharedChargePoolMagicItem(mechanics, nodes, edges, ids),

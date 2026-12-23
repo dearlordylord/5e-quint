@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WEAPON_BONUS_TEMPLATE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.weapon-bonus-template
 import type { AdmittedSpellFacts } from "./profile.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
@@ -38,6 +40,7 @@ import {
 import type { CombatantId } from "../../identity.ts";
 import { battleWeaponItemHasWeaponAttackDamageEnhancement } from "../attack-damage-apply.ts";
 import { isCharacterBattleCreatureState } from "../creature-state-execution.ts";
+import { characterBoundWeaponAttacks } from "../creature-state-queries.ts";
 import { activeDruidWildShapeEffect } from "../druid-wild-shape.ts";
 
 import { needsHolesResult } from "../needs-holes-result.ts";
@@ -967,6 +970,14 @@ function resolveWeaponAttackDamageEnhancement(
     );
   }
   /* v8 ignore stop -- @preserve */
+  // SRD 5.2.1 spells.md "Magic Weapon": "You touch a nonmagical weapon."
+  if (battleWeaponItemCarriesOwnMagic(input.input.state, targetItem)) {
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      "weapon attack enhancement target item already carries its own magic.",
+    );
+  }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     battleWeaponItemHasWeaponAttackDamageEnhancement(
@@ -1047,6 +1058,21 @@ function battleWeaponAttackDamageEnhancementTargetItemIsHeldWeapon(
     activeWildShape: activeDruidWildShapeEffect(state, holder),
     itemId: targetItem.itemId,
   });
+}
+
+/** Whether the held weapon item carries its own magic, a +N template say. */
+function battleWeaponItemCarriesOwnMagic(
+  state: BattleState,
+  targetItem: BattleWeaponEnhancementTargetItemFact,
+): boolean {
+  const holder = state.combatants.get(targetItem.holderCombatantId);
+  return (
+    isCharacterBattleCreatureState(holder) &&
+    characterBoundWeaponAttacks(holder).some(
+      ({ weaponObjectId, weapon }) =>
+        weaponObjectId === targetItem.itemId && weapon.magic !== undefined,
+    )
+  );
 }
 
 export const WeaponAttackDamageEnhancementInvocationSchema =

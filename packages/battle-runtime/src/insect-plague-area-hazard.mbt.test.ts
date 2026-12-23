@@ -526,9 +526,9 @@ function persistentAreaSaveDamageRuntimeProjection(
         ? Number(effect.expiresAt.durationTicks)
         : 0,
     areaRadiusFeet:
-      boundEffect === undefined
-        ? 0
-        : Number(boundEffect.facts.targeting.radiusFeet),
+      boundEffect?.facts.targeting.kind === "pointOriginSphere"
+        ? Number(boundEffect.facts.targeting.radiusFeet)
+        : 0,
     appearanceOccurrenceOpen:
       effect !== undefined &&
       effect.appearanceOccurrence.actorId === currentActorId &&

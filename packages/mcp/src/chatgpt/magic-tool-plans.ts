@@ -127,7 +127,7 @@ export const CHATGPT_MAGIC_TOOLS = {
   redirect_spell_area: {
     family: "spells",
     description:
-      "Use when a combatant changes the direction of an existing spell area. Start the direction-change option currently offered for that area.",
+      "Use when a combatant changes the direction of an existing spell area, or directs the movement of creatures its spell has Charmed. Start the direction option currently offered.",
   },
   release_readied_spell: {
     family: "spells",

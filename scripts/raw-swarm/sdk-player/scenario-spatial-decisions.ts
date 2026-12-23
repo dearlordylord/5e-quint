@@ -22,6 +22,8 @@ import {
   isBattleProcedureExecutionRef,
   isBattleStatBlockProcedureExecutionRef,
 } from "@dnd/battle-runtime/consumer-protocol";
+import { StatBlockChosenAttackTypeSchema } from "../../../packages/battle-runtime/src/battle-subjects.ts";
+import { ObserverSightLineFactsSchema } from "../../../packages/battle-runtime/src/battle-subjects.ts";
 import { StatBlockAttackDamageSelection } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
 import {
   ABILITIES,
@@ -1209,11 +1211,35 @@ function parseMovementPathSegmentInput(
   };
 }
 
+/** The threat's optional sight facts, or `undefined` when they are malformed. */
+function parseMoverSightFacts(
+  value: unknown,
+): Pick<BattleOpportunityAttackThreat, "moverSightFacts"> | undefined {
+  if (value === undefined) return {};
+  const facts = Schema.decodeUnknownResult(ObserverSightLineFactsSchema, {
+    onExcessProperty: "error",
+  })(value);
+  return Result.isFailure(facts)
+    ? undefined
+    : { moverSightFacts: facts.success };
+}
+
 function parseOpportunityAttackThreatInput(
   value: unknown,
 ): BattleOpportunityAttackThreat | undefined {
+  if (!isRecord(value)) return undefined;
+  const { moverSightFacts, ...threat } = value;
+  const sightFacts = parseMoverSightFacts(moverSightFacts);
+  const parsed = parseOpportunityAttackThreatSelection(threat);
+  return sightFacts === undefined || parsed === undefined
+    ? undefined
+    : { ...parsed, ...sightFacts };
+}
+
+function parseOpportunityAttackThreatSelection(
+  value: Record<string, unknown>,
+): BattleOpportunityAttackThreat | undefined {
   if (
-    !isRecord(value) ||
     !hasOnlyKeys(value, [
       "reactorId",
       "distanceFeet",
@@ -1222,6 +1248,7 @@ function parseOpportunityAttackThreatInput(
       "attackDamageType",
       "attackName",
       "statBlockDamageSelection",
+      "statBlockAttackType",
     ]) ||
     !isNonEmptyTrimmedString(value.reactorId) ||
     !isFiniteNonNegativeInteger(value.distanceFeet) ||
@@ -1245,7 +1272,11 @@ function parseOpportunityAttackThreatInput(
     return undefined;
   }
   if (selection.attackName !== undefined) return undefined;
-  if (hasAttackAbility && selection.statBlockDamageSelection !== undefined) {
+  if (
+    hasAttackAbility &&
+    (selection.statBlockDamageSelection !== undefined ||
+      selection.statBlockAttackType !== undefined)
+  ) {
     return undefined;
   }
   if (!hasAttackAbility && selection.statBlockDamageSelection === undefined) {
@@ -1272,11 +1303,19 @@ function parseOpportunityAttackThreatInput(
     StatBlockAttackDamageSelection,
   )(selection.statBlockDamageSelection);
   if (Result.isFailure(statBlockDamageSelection)) return undefined;
+  const { statBlockAttackType } = selection;
+  if (
+    statBlockAttackType !== undefined &&
+    !Schema.is(StatBlockChosenAttackTypeSchema)(statBlockAttackType)
+  ) {
+    return undefined;
+  }
   return {
     reactorId,
     distanceFeet,
     procedureRef: value.procedureRef,
     statBlockDamageSelection: statBlockDamageSelection.success,
+    ...(statBlockAttackType !== undefined ? { statBlockAttackType } : {}),
   };
 }
 

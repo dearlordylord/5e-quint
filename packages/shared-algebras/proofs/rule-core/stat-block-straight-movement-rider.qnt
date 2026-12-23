@@ -10,7 +10,7 @@
 //   the allosaurus can make one Bite attack against it."
 // - playing-the-game.md, Critical Hits: roll the attack's damage dice twice.
 // - ASSUMPTIONS.md A110: the table judges the straight move.
-// - ASSUMPTIONS.md A141: the granted attack costs no action, on the attacker's
+// - ASSUMPTIONS.md A145: the granted attack costs no action, on the attacker's
 //   own turn only.
 module statBlockStraightMovementRider {
   /// How far the table says the attacker moved straight toward the target

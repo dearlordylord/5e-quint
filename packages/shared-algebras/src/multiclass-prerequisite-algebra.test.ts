@@ -7,17 +7,19 @@ import type { Ability } from "@dnd/shared/types";
 import {
   CLASS_NAMES,
   MULTICLASS_PREREQUISITES,
-  MULTICLASS_THRESHOLD,
   canMulticlass,
   meetsMulticlassPrerequisite,
   multiclassAbilityScores,
   multiclassClassChange,
-  multiclassPrerequisiteFromPrimaryAbilities,
   multiclassPrerequisitesFromSrdClassContainers,
   type MulticlassAbilityScores,
   type MulticlassClassChange,
   type MulticlassPrerequisiteTable,
 } from "@dnd/shared-algebras/multiclass-prerequisite-algebra";
+import {
+  MULTICLASS_THRESHOLD,
+  multiclassPrerequisiteFromPrimaryAbilities,
+} from "@dnd/shared-algebras/multiclass-prerequisite-rule";
 
 function scores(
   overrides: Partial<Record<Ability, number>> = {},

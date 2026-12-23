@@ -14,6 +14,7 @@ import { projectMechanicalAttackActionOption } from "./battle-mechanical-attack-
 import type {
   BattleCheckOrSaveAddedDieHoleOptions,
   BattleD20TestAddedDieHoleOptions,
+  BattleFailedSavingThrowSuccessHoleOptions,
   BattleSavingThrowRerollHoleOptions,
   BattleHole,
   BattleInputFrontier,
@@ -204,6 +205,7 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       compelledBehaviorOptionChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      spellCurseChoice: (value) => projectHoleWithoutPresentationLabel(value),
       concentrationSavingThrow: (value) => projectMechanicalD20Hole(value),
       conditionChoice: (value) => projectHoleWithoutPresentationLabel(value),
       controlledVerticalSuspensionAltitudeChange: (value) =>
@@ -218,13 +220,17 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
       deathSavingThrow: (value) => projectMechanicalD20Hole(value),
       directionalPersistentAreaDirectionChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      directedMoveDirectionChoice: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       grappleOutcome: (value) => projectHoleWithoutPresentationLabel(value),
       heldObjectFacts: (value) => projectHoleWithoutPresentationLabel(value),
+      frightenedSourceSight: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       objectInteractionRuling: (value) =>
         projectHoleWithoutPresentationLabel(value),
       compelledDropPosition: (value) =>
         projectHoleWithoutPresentationLabel(value),
-      consumableHealingRecipient: (value) =>
+      consumableRecipient: (value) =>
         projectHoleWithoutPresentationLabel(value),
       cantripDamageTemporaryHitPointsRecipient: (value) =>
         projectHoleWithoutPresentationLabel(value),
@@ -376,6 +382,9 @@ function projectMechanicalD20Hole(
     ...("failedSavingThrowRerolls" in hole
       ? mechanicalFailedSavingThrowRerollOptions(hole)
       : {}),
+    ...("failedSavingThrowSuccesses" in hole
+      ? mechanicalFailedSavingThrowSuccessOptions(hole)
+      : {}),
     ...("bardicInspirationDice" in hole
       ? mechanicalBardicInspirationDieOptions(hole)
       : {}),
@@ -422,6 +431,19 @@ function mechanicalFailedSavingThrowRerollOptions(
     : {
         failedSavingThrowRerolls: [
           projectNestedPresentationLabel(options.failedSavingThrowRerolls[0]),
+        ] as const,
+      };
+}
+
+/** A saving throw hole's choice to succeed on a failure, without its label. */
+function mechanicalFailedSavingThrowSuccessOptions(
+  options: BattleFailedSavingThrowSuccessHoleOptions,
+) {
+  return options.failedSavingThrowSuccesses === undefined
+    ? {}
+    : {
+        failedSavingThrowSuccesses: [
+          projectNestedPresentationLabel(options.failedSavingThrowSuccesses[0]),
         ] as const,
       };
 }
@@ -584,6 +606,7 @@ function projectMechanicalSavingThrowHole(
   const mechanical = {
     ...withoutLabel,
     ...mechanicalFailedSavingThrowRerollOptions(hole),
+    ...mechanicalFailedSavingThrowSuccessOptions(hole),
     ...mechanicalBardicInspirationDieOptions(hole),
     ...mechanicalD20TestFeatureDieOptions(hole),
   };

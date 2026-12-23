@@ -14,10 +14,14 @@ import { attackBurstSaveDamageProfile } from "./attack-burst-save-damage.ts";
 import { perceptionGatedAttackRollDefenseProfile } from "./perception-gated-attack-roll-defense.ts";
 import { compelledNextTurnBehaviorProfile } from "./compelled-next-turn-behavior.ts";
 import { chainedSpellAttackDamageProfile } from "./chained-spell-attack-damage.ts";
+import { meleeHitRetaliatoryDamageProfile } from "./melee-hit-retaliatory-damage.ts";
 import { chosenDamageResistanceProfile } from "./chosen-damage-resistance.ts";
 import { spellEmanationAuraProfile } from "./spell-emanation-aura.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
+import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-advantage-and-maximized-healing.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
+import { unhinderedMovementProfile } from "./unhindered-movement.ts";
+import { saveGatedCurseProfile } from "./save-gated-curse.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
 import { spellCastInterruptionReactionProfile } from "./spell-cast-interruption-reaction.ts";
 import {
@@ -29,6 +33,7 @@ import { directConditionProfile } from "./direct-condition.ts";
 import { directConditionRemovalProfile } from "./direct-condition-removal.ts";
 import { directHitPointRestorationProfile } from "./direct-hit-point-restoration.ts";
 import { grantedAreaSaveDamageActionProfile } from "./granted-area-save-damage.ts";
+import { repeatableAreaSaveDamageProfile } from "./repeatable-area-save-damage.ts";
 import { movableLightManifestationProfile } from "./movable-illumination-manifestation.ts";
 import { grantedAlternateActionCostProfile } from "./bonus-action-dash.ts";
 import { fallingCreatureMitigationReactionProfile } from "./falling-creature-mitigation-reaction.ts";
@@ -43,6 +48,7 @@ import { saveGatedAreaControlProfile } from "./area-control-condition.ts";
 import { fixedCostMovementReplacementProfile } from "./fixed-cost-movement-replacement.ts";
 import { controlledVerticalSuspensionProfile } from "./levitated-creature.ts";
 import { makeStableProfile } from "./make-stable.ts";
+import { reviveDeadCreatureProfile } from "./revive-dead-creature.ts";
 import { weaponAttackDamageEnhancementProfile } from "./weapon-attack-enhancement.ts";
 import { magicalDarknessPointOriginProfile } from "./magical-darkness-point-origin.ts";
 import { markedDamageRiderProfile } from "./marked-damage-rider.ts";
@@ -69,6 +75,7 @@ import { selfTeleportProfile } from "./self-teleport.ts";
 import { triggeredArmorDefenseProfile } from "./triggered-armor-defense.ts";
 import { stagedSaveConditionProfile } from "./hit-point-budget-condition-admission.ts";
 import { persistentAreaSaveCompositeProfile } from "./persistent-area-save-composite.ts";
+import { saveGatedRolledTurnBehaviorProfile } from "./save-gated-rolled-turn-behavior.ts";
 import { saveGatedTurnConstraintBundleProfile } from "./save-gated-turn-constraint-bundle.ts";
 import { areaMovementDistanceDamageProfile } from "./area-movement-distance-damage.ts";
 import { persistentAreaSaveConditionEscapeProfile } from "./persistent-area-save-condition-escape.ts";
@@ -372,6 +379,14 @@ const makeStableRegistration: MakeStableRegistration =
     makeStableProfile,
   );
 
+type ReviveDeadCreatureRegistration = RegisteredProfileDeclaration<
+  typeof reviveDeadCreatureProfile
+>;
+const reviveDeadCreatureRegistration: ReviveDeadCreatureRegistration =
+  registeredSpellProcedureDeclaration<typeof reviveDeadCreatureProfile>(
+    reviveDeadCreatureProfile,
+  );
+
 type HeldLightRegistration = RegisteredProfileDeclaration<
   typeof heldLightProfile
 >;
@@ -475,12 +490,45 @@ const spellDamageZeroHitPointProtectionRegistration: SpellDamageZeroHitPointProt
     typeof spellDamageZeroHitPointProtectionProfile
   >(spellDamageZeroHitPointProtectionProfile);
 
+type UnhinderedMovementRegistration = RegisteredProfileDeclaration<
+  typeof unhinderedMovementProfile
+>;
+const unhinderedMovementRegistration: UnhinderedMovementRegistration =
+  registeredSpellProcedureDeclaration<typeof unhinderedMovementProfile>(
+    unhinderedMovementProfile,
+  );
+
+type SaveGatedCurseRegistration = RegisteredProfileDeclaration<
+  typeof saveGatedCurseProfile
+>;
+const saveGatedCurseRegistration: SaveGatedCurseRegistration =
+  registeredSpellProcedureDeclaration<typeof saveGatedCurseProfile>(
+    saveGatedCurseProfile,
+  );
+
+type SavingThrowAdvantageAndMaximizedHealingRegistration =
+  RegisteredProfileDeclaration<
+    typeof savingThrowAdvantageAndMaximizedHealingProfile
+  >;
+const savingThrowAdvantageAndMaximizedHealingRegistration: SavingThrowAdvantageAndMaximizedHealingRegistration =
+  registeredSpellProcedureDeclaration<
+    typeof savingThrowAdvantageAndMaximizedHealingProfile
+  >(savingThrowAdvantageAndMaximizedHealingProfile);
+
 type ChosenDamageResistanceRegistration = RegisteredProfileDeclaration<
   typeof chosenDamageResistanceProfile
 >;
 const chosenDamageResistanceRegistration: ChosenDamageResistanceRegistration =
   registeredSpellProcedureDeclaration<typeof chosenDamageResistanceProfile>(
     chosenDamageResistanceProfile,
+  );
+
+type MeleeHitRetaliatoryDamageRegistration = RegisteredProfileDeclaration<
+  typeof meleeHitRetaliatoryDamageProfile
+>;
+const meleeHitRetaliatoryDamageRegistration: MeleeHitRetaliatoryDamageRegistration =
+  registeredSpellProcedureDeclaration<typeof meleeHitRetaliatoryDamageProfile>(
+    meleeHitRetaliatoryDamageProfile,
   );
 
 type SpellEmanationAuraRegistration = RegisteredProfileDeclaration<
@@ -609,6 +657,14 @@ const grantedAreaSaveDamageActionRegistration: GrantedAreaSaveDamageActionRegist
   registeredSpellProcedureDeclaration<
     typeof grantedAreaSaveDamageActionProfile
   >(grantedAreaSaveDamageActionProfile);
+
+type RepeatableAreaSaveDamageRegistration = RegisteredProfileDeclaration<
+  typeof repeatableAreaSaveDamageProfile
+>;
+const repeatableAreaSaveDamageRegistration: RepeatableAreaSaveDamageRegistration =
+  registeredSpellProcedureDeclaration<typeof repeatableAreaSaveDamageProfile>(
+    repeatableAreaSaveDamageProfile,
+  );
 
 type TargetingSaveInterdictionRegistration = RegisteredProfileDeclaration<
   typeof targetingSaveInterdictionProfile
@@ -745,6 +801,14 @@ const saveGatedTurnConstraintBundleRegistration: SaveGatedTurnConstraintBundleRe
   registeredSpellProcedureDeclaration<
     typeof saveGatedTurnConstraintBundleProfile
   >(saveGatedTurnConstraintBundleProfile);
+
+type SaveGatedRolledTurnBehaviorRegistration = RegisteredProfileDeclaration<
+  typeof saveGatedRolledTurnBehaviorProfile
+>;
+const saveGatedRolledTurnBehaviorRegistration: SaveGatedRolledTurnBehaviorRegistration =
+  registeredSpellProcedureDeclaration<
+    typeof saveGatedRolledTurnBehaviorProfile
+  >(saveGatedRolledTurnBehaviorProfile);
 
 type PersistentAreaSaveConditionRegistration = RegisteredProfileDeclaration<
   typeof persistentAreaSaveConditionProfile
@@ -949,6 +1013,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   damageReduction: damageReductionRegistration,
   rollModifier: rollModifierRegistration,
   makeStable: makeStableRegistration,
+  reviveDeadCreature: reviveDeadCreatureRegistration,
   heldLight: heldLightRegistration,
   heldLightHurl: heldLightHurlRegistration,
   objectLight: objectLightRegistration,
@@ -965,7 +1030,12 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   conditionRemovalProtection: conditionRemovalProtectionRegistration,
   spellDamageZeroHitPointProtection:
     spellDamageZeroHitPointProtectionRegistration,
+  unhinderedMovement: unhinderedMovementRegistration,
+  saveGatedCurse: saveGatedCurseRegistration,
+  savingThrowAdvantageAndMaximizedHealing:
+    savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,
+  meleeHitRetaliatoryDamage: meleeHitRetaliatoryDamageRegistration,
   spellEmanationAura: spellEmanationAuraRegistration,
   compositeTargetBuffWithAftermath:
     compositeTargetBuffWithAftermathRegistration,
@@ -985,6 +1055,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   selfTeleport: selfTeleportRegistration,
   selfTransformationMode: selfTransformationModeRegistration,
   grantedAreaSaveDamageAction: grantedAreaSaveDamageActionRegistration,
+  repeatableAreaSaveDamage: repeatableAreaSaveDamageRegistration,
   targetingSaveInterdiction: targetingSaveInterdictionRegistration,
   markedDamageRider: markedDamageRiderRegistration,
   weaponDamageRider: weaponDamageRiderRegistration,
@@ -1005,6 +1076,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   saveGatedConditionWithRepeat: saveGatedConditionWithRepeatRegistration,
   saveGatedAreaControl: saveGatedAreaControlRegistration,
   saveGatedTurnConstraintBundle: saveGatedTurnConstraintBundleRegistration,
+  saveGatedRolledTurnBehavior: saveGatedRolledTurnBehaviorRegistration,
   persistentAreaSaveCondition: persistentAreaSaveConditionRegistration,
   directionalPersistentArea: directionalPersistentAreaRegistration,
   persistentAreaSaveDamage: persistentAreaSaveDamageRegistration,

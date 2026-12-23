@@ -167,6 +167,7 @@ describe("BattleSubject identity", () => {
       move: {},
       standFromProne: {},
       dropProne: {},
+      escapeGrappleWithMovement: {},
       interactWithObject: {},
       pickUpHeldWeapon: { objectId: battleObjectId("subject-pickup-weapon") },
       pickUpWeaponToCarry: {
@@ -186,9 +187,9 @@ describe("BattleSubject identity", () => {
           "restore_spark",
         ),
       },
-      consumeHeldHealingPotion: {
+      consumeHeldPotion: {
         instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
-          "runtime-command-held-healing-potion",
+          "runtime-command-held-potion",
         ),
       },
       changeWeaponGrip: { grip: "two_handed" },
@@ -315,9 +316,16 @@ describe("BattleSubject identity", () => {
       executeCompelledDrop: { effectRef },
       executeCompelledApproach: { effectRef },
       executeCompelledFlee: { effectRef },
+      designateDirectedMove: {},
+      executeDirectedMove: {
+        effectRef,
+        directionId: "runtime-command-direction",
+        route: "safestRoute",
+      },
       controlledVerticalSuspensionAltitudeControl: { effectRef, targetId },
       resolveFallDamageLanding: { targetId },
       resolveGrantedFlightEnd: { targetId },
+      resolveMeleeHitRetaliatoryDamage: { targetId, retaliatorId: targetId },
       creatureFalls: { fallingCreatureId: targetId },
       detachFromCreature: { effectRef, targetId },
       endAttachment: { effectRef, targetId },

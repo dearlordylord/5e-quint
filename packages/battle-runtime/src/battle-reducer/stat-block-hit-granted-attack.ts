@@ -35,7 +35,7 @@ type AttackProcedure = { readonly procedureRef: BattleProcedureExecutionRef };
 
 /**
  * The battle once a hit lets its attacker make another of its attacks against
- * the target, on the attacker's own turn (ASSUMPTIONS A141). A creature that
+ * the target, on the attacker's own turn (ASSUMPTIONS A145). A creature that
  * can make only one attack (Slow) gets none.
  */
 export function battleWithHitGrantedAttack(input: {

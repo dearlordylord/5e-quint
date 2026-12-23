@@ -4,6 +4,12 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FACTORY-549 fighter_tactical_shift
+import {
+  expectRouteKeepsFromFrightenedSource,
+  frightenedState,
+  NEEDS_APPROACH_FACTS,
+  resolveWithFearOutOfSightForTest,
+} from "./frightened.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -26,6 +32,7 @@ import {
   type TableD20TestCircumstanceDecision,
   type TableD20TestCircumstanceSource,
 } from "./d20-test-circumstance.ts";
+import { withMaximizedHealing } from "./beacon-of-hope.test-support.ts";
 import { castFlyAndAdvanceToCasterTurnForTest } from "./spell-effect-fixture.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.rogue-steady-aim
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.brutal-strike
@@ -224,10 +231,13 @@ describe("battle runtime: class action features", () => {
         actionResources: [],
         actionTakenThisTurn: false,
         currentHasBonusAction: true,
+        bonusActionsBarred: false,
+        actionAndBonusActionBarred: false,
         actionOrBonusActionExclusion: { kind: "notRestricted" },
         movementActionBonusActionExclusion: { kind: "notRestricted" },
         objectInteraction: "available",
         compelledHalt: null,
+        rolledTurnBehavior: null,
         jumpDistanceMultiplier: null,
         heightenedStepOfTheWindCarriedCreatures: [],
         spellSlotUsesThisTurn: [],
@@ -409,10 +419,13 @@ describe("battle runtime: class action features", () => {
         actionResources: [],
         actionTakenThisTurn: false,
         currentHasBonusAction: true,
+        bonusActionsBarred: false,
+        actionAndBonusActionBarred: false,
         actionOrBonusActionExclusion: { kind: "notRestricted" },
         movementActionBonusActionExclusion: { kind: "notRestricted" },
         objectInteraction: "available",
         compelledHalt: null,
+        rolledTurnBehavior: null,
         jumpDistanceMultiplier: null,
         heightenedStepOfTheWindCarriedCreatures: [],
         spellSlotUsesThisTurn: [],
@@ -470,10 +483,13 @@ describe("battle runtime: class action features", () => {
         actionResources: [],
         actionTakenThisTurn: false,
         currentHasBonusAction: true,
+        bonusActionsBarred: false,
+        actionAndBonusActionBarred: false,
         actionOrBonusActionExclusion: { kind: "notRestricted" },
         movementActionBonusActionExclusion: { kind: "notRestricted" },
         objectInteraction: "available",
         compelledHalt: null,
+        rolledTurnBehavior: null,
         jumpDistanceMultiplier: null,
         heightenedStepOfTheWindCarriedCreatures: [],
         spellSlotUsesThisTurn: [],
@@ -608,6 +624,39 @@ describe("battle runtime: class action features", () => {
           battleActUnitPresentation(act)?.unitId === "fighter_second_wind",
       ),
     ).toBe(false);
+  });
+
+  test("Second Wind heals the most its die can roll, with no reroll to offer, while the Fighter's healing is maximized", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-second-wind-maximized-healing"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevel: 2,
+          currentHp: 4,
+          maxHp: 30,
+          resources: [resource()],
+          heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const state = withMaximizedHealing(session.state, fighterId);
+    const act = discoverBattleActs(
+      battleRuntimeSessionForTest({ ...session, state }),
+    ).find((candidate) => candidate.label === "Second Wind");
+    if (act === undefined) throw new Error("Expected Second Wind act.");
+    const healed = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [damageRollFill(findHole(act.initialHoles, "rolledDice"), 1)],
+      }),
+    );
+    expect(healed.state.combatants.get(fighterId)).toMatchObject({
+      hp: 4 + 10 + 2,
+      origin: { heroicInspiration: { tag: "available" } },
+    });
   });
 
   test.each([
@@ -782,6 +831,13 @@ describe("battle runtime: class action features", () => {
     const shortMove = movementFill(movement, {
       distanceFeet: 5,
       provokedOpportunityAttacks: [],
+    });
+    expectRouteKeepsFromFrightenedSource({
+      state: session.state,
+      subject: act.subject,
+      fills: [healingRoll, use, order, shortMove],
+      moverId: fighterId,
+      sourceId: goblinId,
     });
     for (const { fills, message } of [
       {
@@ -1035,10 +1091,13 @@ describe("battle runtime: class action features", () => {
         actionResources: [{ kind: "action", source: "turn" }],
         actionTakenThisTurn: false,
         currentHasBonusAction: false,
+        bonusActionsBarred: false,
+        actionAndBonusActionBarred: false,
         actionOrBonusActionExclusion: { kind: "notRestricted" },
         movementActionBonusActionExclusion: { kind: "notRestricted" },
         objectInteraction: "available",
         compelledHalt: null,
+        rolledTurnBehavior: null,
         jumpDistanceMultiplier: null,
         heightenedStepOfTheWindCarriedCreatures: [],
         spellSlotUsesThisTurn: [],
@@ -4921,6 +4980,7 @@ describe("battle runtime: class action features", () => {
           _controlledVerticalSuspensionMovement,
         compelledApproach: _executeCompelledApproach,
         compelledFlee: _executeCompelledFlee,
+        directedMove: _executeDirectedMove,
         carriedCreaturePlacement: _carriedCreaturePlacement,
         brutalStrikeForcefulBlow: _brutalStrikeForcefulBlow,
         ...movementValue
@@ -4976,6 +5036,49 @@ describe("battle runtime: class action features", () => {
       tag: "invalid",
       reason: "invalidFill",
     });
+    // Fear is present before this attack starts, so its roll is qualified
+    // before its later uses. One route fact covers all Speeds in the move.
+    expectRouteKeepsFromFrightenedSource({
+      state,
+      subject: attackSubject,
+      fills: [
+        ...decisionFills,
+        ...grappleAndDamage,
+        unitFeatureDecisionFill(movementDecision, "use"),
+        forcefulMovementFill(10, [
+          {
+            speedKind: "fly",
+            path: testMovementPath({ distanceFeet: 10 }),
+            provokedOpportunityAttacks: [],
+          },
+        ]),
+      ],
+      moverId: fighterId,
+      sourceId: goblinId,
+    });
+    const awayFromGoblin = {
+      frightenedSourceApproaches: [{ sourceId: goblinId, movesCloser: false }],
+    };
+    const repeated = forcefulMovementFill(10, [
+      {
+        speedKind: "fly",
+        path: testMovementPath({ distanceFeet: 10 }),
+        provokedOpportunityAttacks: [],
+        ...awayFromGoblin,
+      },
+    ]);
+    expect(
+      resolveWithFearOutOfSightForTest({
+        state: frightenedState(state, fighterId, goblinId),
+        subject: attackSubject,
+        fills: [
+          ...decisionFills,
+          ...grappleAndDamage,
+          unitFeatureDecisionFill(movementDecision, "use"),
+          { ...repeated, value: { ...repeated.value, ...awayFromGoblin } },
+        ],
+      }),
+    ).toMatchObject({ tag: "invalid", message: NEEDS_APPROACH_FACTS });
     const switchedSpeed = requireResolved(
       resolveBattleSubject({
         state: afterMovementAccepted.state,
