@@ -96,6 +96,16 @@ export type ClassLevelPathScenario = {
   readonly throughLevelEight: ClassLevelDecisions;
   readonly levels: Readonly<Record<ComparedClassLevel, ClassLevelDecisions>>;
   readonly table: Readonly<Record<ComparedClassLevel, ClassTableRow>>;
+  /**
+   * Replaces the default level gain for a class whose gain carries more than
+   * plain feature choices and list-prepared spells (spellbook, Metamagic,
+   * weapon mastery, ability score improvement).
+   */
+  readonly levelGain?: (input: {
+    readonly level: ComparedClassLevel;
+    readonly build: CharacterBuild;
+    readonly defaultGain: CharacterBuildClassLevelGain;
+  }) => CharacterBuildClassLevelGain;
 };
 
 /**
@@ -344,8 +354,18 @@ export function advanceClassLevelPathBuild(
   return advanceCharacterBuildClassLevel({
     build,
     unitLibrary,
-    levelGain: classLevelPathGain(scenario, unitLibrary, build, level),
+    levelGain: levelGainFor(scenario, unitLibrary, build, level),
   });
+}
+
+function levelGainFor(
+  scenario: ClassLevelPathScenario,
+  unitLibrary: UnitCatalog,
+  build: CharacterBuild,
+  level: ComparedClassLevel,
+): CharacterBuildClassLevelGain {
+  const defaultGain = classLevelPathGain(scenario, unitLibrary, build, level);
+  return scenario.levelGain?.({ level, build, defaultGain }) ?? defaultGain;
 }
 
 function retainedAndRestored(
