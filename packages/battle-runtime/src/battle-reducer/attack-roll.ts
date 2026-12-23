@@ -1,3 +1,4 @@
+import type { BattleFrightenedSourceSightWitness } from "../battle-state-execution.ts";
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { combatantStateSenses } from "./observer-senses.ts";
@@ -279,6 +280,7 @@ type CreatureAttackBlindsight = {
   readonly targetSeesWithBlindsight?: boolean;
   readonly attackerSeesInvisibleWithTruesight?: boolean;
   readonly targetSeesInvisibleWithTruesight?: boolean;
+  readonly frightenedRollHoleId?: BattleFrightenedSourceSightWitness["rollHoleId"];
 };
 
 function creatureTargetAttackRollModeContributions(
@@ -302,6 +304,9 @@ function creatureTargetAttackRollModeContributions(
     means: input.means,
     targetSpatialFacts: input.targetSpatialFacts,
     ranged,
+    ...(input.frightenedRollHoleId === undefined
+      ? {}
+      : { frightenedRollHoleId: input.frightenedRollHoleId }),
     ...(input.attackerSeesWithBlindsight === true
       ? { attackerSeesWithBlindsight: true }
       : {}),
@@ -324,6 +329,7 @@ export function requiredSpellObjectTargetAttackRollMode(
   targetObjectId: BattleObjectId,
   sightFact: { readonly attackerCanSeeObject: boolean },
   enemyProximity: RangedAttackEnemyProximityEvidence | null,
+  frightenedRollHoleId = ATTACK_ROLL_HOLE_ID,
 ): AttackRollMode | undefined | SpatialQualificationIssue {
   const means = { kind: "spell" as const, invocation };
   const ranged = rangedAttackRollCircumstances(state, {
@@ -344,6 +350,7 @@ export function requiredSpellObjectTargetAttackRollMode(
     means,
     targetSpatialFacts: [],
     ranged,
+    frightenedRollHoleId,
   });
 }
 
@@ -401,6 +408,7 @@ export function requiredSpellAttackRollMode(
   targetSpatialFacts: readonly BattleTargetSpatialFact[],
   enemyProximity: RangedAttackEnemyProximityEvidence | null,
   observerSenses?: BattleObserverSenses,
+  frightenedRollHoleId = ATTACK_ROLL_HOLE_ID,
 ): AttackRollMode | undefined | SpatialQualificationIssue {
   const sight = spellAttackObserverSenses(
     state,
@@ -418,6 +426,7 @@ export function requiredSpellAttackRollMode(
     targetSpatialFacts,
     enemyProximity,
     ...sight,
+    frightenedRollHoleId,
   });
   return "tag" in contributions
     ? contributions
@@ -2016,6 +2025,7 @@ export function qualifiedAttackRollMode(
   target: BattleCreatureState,
   attack: SupportedAttackActionOption,
   facts: readonly BattleTargetSpatialFact[],
+  frightenedRollHoleId = ATTACK_ROLL_HOLE_ID,
 ): ReturnType<typeof requiredAttackRollMode> {
   const evidence = qualifyAttackEnemyProximity(
     state,
@@ -2031,6 +2041,8 @@ export function qualifiedAttackRollMode(
     attack,
     facts,
     evidence,
+    false,
+    { frightenedRollHoleId },
   );
 }
 

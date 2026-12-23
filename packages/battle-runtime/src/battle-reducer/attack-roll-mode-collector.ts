@@ -1,3 +1,5 @@
+import { frightenedRollHasDisadvantage } from "./frightened-source-sight.ts";
+import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ROLL_MODE_COLLECTOR
@@ -79,6 +81,7 @@ import {
  */
 const ATTACK_ROLL_MODE_SOURCES = [
   "attackerCondition",
+  "frightenedSource",
   "grappledAttacker",
   "attackerCannotSeeTarget",
   "targetCannotSeeAttacker",
@@ -147,6 +150,7 @@ const NOT_RANGED: RangedAttackRollCircumstances = {
 
 /** Everything the collector reads about one attack roll. */
 export type AttackRollModeContext = {
+  readonly frightenedRollHoleId?: import("../battle-state-execution.ts").BattleFrightenedSourceSightWitness["rollHoleId"];
   readonly attackerId: CombatantId;
   readonly target: AttackRollModeTarget;
   readonly means: AttackRollModeMeans;
@@ -194,6 +198,14 @@ function forCreatureTarget(
  * an object.
  */
 const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
+  frightenedSource: (facts) =>
+    disadvantageIf(
+      frightenedRollHasDisadvantage(
+        facts.state,
+        facts.attackerId,
+        facts.frightenedRollHoleId ?? ATTACK_ROLL_HOLE_ID,
+      ),
+    ),
   attackerCondition: (facts) =>
     attackerConditionAttackRollModeSources(
       facts.attacker === undefined

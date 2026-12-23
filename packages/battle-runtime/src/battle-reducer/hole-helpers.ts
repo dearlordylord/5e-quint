@@ -208,7 +208,10 @@ function skillCheck(
     readonly requiresTableSpatialFact?: true;
   },
 ): BattleSkillCheck {
-  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, check);
+  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, {
+    ...check,
+    frightenedRollHoleId: hole.holeId,
+  });
   return {
     hole: {
       holeInstanceKey: hole.holeInstanceKey,
@@ -675,6 +678,7 @@ export function escapeGrappleCheck(
     ability,
     skill,
     endingCondition: "grappled",
+    frightenedRollHoleId: ESCAPE_GRAPPLE_OUTCOME_HOLE_ID,
   });
   return {
     hole: {

@@ -76,6 +76,7 @@ function classifyWeaponAttackOverrideFill(
       hitPointHealingDistribution: ordinaryFillIsInvalid,
       compelledDropPosition: ordinaryFillIsInvalid,
       heldObjectFacts: ordinaryFillIsInvalid,
+      frightenedSourceSight: ordinaryFillIsInvalid,
       toolPossessionFacts: ordinaryFillIsInvalid,
       objectInteractionRuling: ordinaryFillIsInvalid,
       consumableHealingRecipient: ordinaryFillIsInvalid,

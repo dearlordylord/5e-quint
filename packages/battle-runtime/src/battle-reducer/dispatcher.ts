@@ -1,3 +1,4 @@
+import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
   continueWithObjectOutcomes,
   stateWithCurrentInterruptFrame,
@@ -487,9 +488,11 @@ function resolveBattleSubjectInternal(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): BattleResolutionResult {
-  return withEndedOngoingFeatureFlightFallCleanup(
-    input.state,
-    resolveNormalizedBattleSubject(input, options),
+  return resolveWithFrightenedRollQualification(input, (qualified) =>
+    withEndedOngoingFeatureFlightFallCleanup(
+      qualified.state,
+      resolveNormalizedBattleSubject(qualified, options),
+    ),
   );
 }
 

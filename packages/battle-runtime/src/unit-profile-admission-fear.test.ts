@@ -3,6 +3,13 @@ import { PositiveInteger } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { statBlockCatalog } from "./battle-runtime.test-support.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
+import { Result } from "effect";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import {
+  settleBattleRuntimeTransaction,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+} from "./battle-runtime-transaction.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L3-FEAR fear
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-drop-held-and-dash-away
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
@@ -22,6 +29,7 @@ import {
   battleResolutionHolesForTest,
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
   attackDamageDispositionFill,
+  attackTargetFill,
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   battleEffectExecutionRefForTest,
@@ -1158,4 +1166,187 @@ describe("Fear drops only explicitly held counted thrown Gear", () => {
       ),
     ).toHaveLength(4);
   });
+});
+
+describe("Frightened checks its own source before an attack", () => {
+  test("an actual Fear target attacking a third creature asks about the caster, then qualifies the roll", () => {
+    const state = nowhereToMove(
+      targetTurn(
+        battle({
+          statBlockTargets: [
+            {
+              combatantId: allyId,
+              statBlock: statBlockRecord(),
+              initiative: 5,
+            },
+          ],
+        }),
+      ),
+    );
+    const subject = characterAttackSubjectForTest(
+      state,
+      spellTargetId,
+      "Unarmed Strike",
+    );
+    const first = resolveBattleSubject({ state, subject, fills: [] });
+    const target = attackTargetFill(
+      requireResultHole(first, "targetChoice"),
+      spellTargetId,
+      allyId,
+    );
+    const question = resolveBattleSubject({ state, subject, fills: [target] });
+    const sight = requireResultHole(question, "frightenedSourceSight");
+    expect(sight).toMatchObject({
+      rollerId: spellTargetId,
+      sourceIds: [spellCasterId],
+    });
+    const answer = (
+      sourceId: CombatantId,
+      hasSightLine: boolean,
+    ): BattleFill => ({
+      kind: "frightenedSourceSight",
+      holeId: sight.holeId,
+      value: {
+        sourceFacts: [
+          {
+            sourceId,
+            spatial: {
+              distanceFeet: movementFeet(30),
+              cover: "none",
+              hasSightLine,
+              illumination: "brightLight",
+            },
+          },
+        ],
+      },
+    });
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [target, answer(allyId, true)],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    const inSight = resolveBattleSubject({
+      state,
+      subject,
+      fills: [target, answer(spellCasterId, true)],
+    });
+    const roll = requireResultHole(inSight, "attackRoll");
+    expect(roll.rollMode).toBe("disadvantage");
+    expect(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          target,
+          attackRollFill(roll, {
+            total: 1,
+            naturalD20: 1,
+            rollMode: "disadvantage",
+            rolledD20s: [1, 7],
+          }),
+        ],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    const outOfSight = resolveBattleSubject({
+      state,
+      subject,
+      fills: [target, answer(spellCasterId, false)],
+    });
+    expect(
+      requireResultHole(outOfSight, "attackRoll").rollMode,
+    ).toBeUndefined();
+    const accepted = resolveBattleSubject({
+      state,
+      subject,
+      fills: [
+        target,
+        answer(spellCasterId, true),
+        attackRollFill(roll, {
+          total: 1,
+          naturalD20: 1,
+          rollMode: "disadvantage",
+          rolledD20s: [1, 7],
+        }),
+      ],
+    });
+    expect(accepted.tag).not.toBe("invalid");
+  });
+});
+
+test("an accepted fear-source sight answer survives a saved pending attack and replay", () => {
+  const session = battle();
+  const state = nowhereToMove(targetTurn(session));
+  const subject = characterAttackSubjectForTest(
+    state,
+    spellTargetId,
+    "Unarmed Strike",
+  );
+  const target = attackTargetFill(
+    requireResultHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "targetChoice",
+    ),
+    spellTargetId,
+    spellCasterId,
+  );
+  const sight = requireResultHole(
+    resolveBattleSubject({ state, subject, fills: [target] }),
+    "frightenedSourceSight",
+  );
+  const answer = {
+    kind: "frightenedSourceSight",
+    holeId: sight.holeId,
+    value: {
+      sourceFacts: [
+        {
+          sourceId: spellCasterId,
+          spatial: {
+            distanceFeet: movementFeet(5),
+            cover: "none",
+            hasSightLine: true,
+            illumination: "brightLight",
+          },
+        },
+      ],
+    },
+  } as const satisfies BattleFill;
+  const pending = settleBattleRuntimeTransaction({
+    session: battleRuntimeSessionForTest({ state, context: session.context }),
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject, fills: [target, answer] },
+  });
+  if (pending.tag !== "needsHoles")
+    throw Error(`Expected pending attack, got ${pending.tag}`);
+  const saved = Result.getOrThrow(
+    retainBattleRuntimeContinuation(
+      pending.resolution.session,
+      pending.transaction,
+    ),
+  );
+  const restored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(structuredClone(saved)),
+  );
+  const roll = requireResultHole(
+    resolveBattleSubject({ state, subject, fills: [target, answer] }),
+    "attackRoll",
+  );
+  const finished = settleBattleRuntimeTransaction({
+    session: restored.session,
+    transaction: restored.transaction,
+    operation: {
+      kind: "ordinarySubject",
+      subject,
+      fills: [
+        attackRollFill(roll, {
+          total: 1,
+          naturalD20: 1,
+          rollMode: "disadvantage",
+          rolledD20s: [1, 7],
+        }),
+      ],
+    },
+  });
+  expect(finished.tag).toBe("settled");
 });

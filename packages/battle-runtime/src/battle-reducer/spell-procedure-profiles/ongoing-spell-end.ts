@@ -1,3 +1,4 @@
+import { frightenedRollHasDisadvantage } from "../frightened-source-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { combatantIdsOnBattlefield } from "../away-from-battlefield.ts";
 import { d20RollModifierHoleField } from "../d20-roll-modifier-terms.ts";
@@ -1423,6 +1424,15 @@ function ongoingSpellEndAbilityCheckHole(
       `battle:spell:ongoing-end:check:${ongoingSpellEffectRefKey(effect)}`,
     ),
     kind: "spellcastingAbilityCheck",
+    ...(frightenedRollHasDisadvantage(
+      state,
+      casterId,
+      holeId(
+        `battle:spell:ongoing-end:check:${ongoingSpellEffectRefKey(effect)}`,
+      ),
+    )
+      ? { rollMode: "disadvantage" as const }
+      : {}),
     label: `Spellcasting ability check (DC ${dc})`,
     dc,
     // A spellcasting ability check uses no skill, so only a roll modifier

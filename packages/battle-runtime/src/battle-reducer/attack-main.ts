@@ -7307,6 +7307,7 @@ function prepareWeaponMasteryCleaveAttack(input: {
     secondTarget,
     cleaveAttack,
     cleaveTargetFacts,
+    WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
   );
   if (typeof cleaveRollMode === "object")
     return {
@@ -7618,6 +7619,7 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
     secondTarget,
     hordeBreakerAttack,
     targetFacts,
+    HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
   );
   if (typeof hordeBreakerRollMode === "object")
     return {

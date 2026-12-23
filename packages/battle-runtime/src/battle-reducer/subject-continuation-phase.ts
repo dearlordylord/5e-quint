@@ -39,6 +39,10 @@ export function acceptedSubjectReplayEvidence(
 ): BattleAcceptedSubjectReplayEvidence {
   return {
     ...optionalProperty(
+      "acceptedFrightenedSourceSight",
+      source.acceptedFrightenedSourceSight,
+    ),
+    ...optionalProperty(
       "acceptedReactionRollReductions",
       source.acceptedReactionRollReductions,
     ),
@@ -119,6 +123,7 @@ export function stateForSubjectContinuation(
     acceptedOrdinaryObjectAttackRoll: _previousOrdinaryObjectAttack,
     acceptedAttackAmmunitionSpend: _previousAmmunition,
     acceptedThrownWeaponRelease: _previousThrow,
+    acceptedFrightenedSourceSight: _previousFrightenedSight,
     ...phase
   } = subjectContinuationPhaseFor(
     state,

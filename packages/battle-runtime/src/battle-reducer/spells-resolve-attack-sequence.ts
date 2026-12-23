@@ -664,6 +664,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     input.target.spatialFacts,
     input.target.enemyProximity,
     input.input.battleObserverSenses,
+    spellAttackSequencePartAttackRollHoleId(input.invocation, input.partIndex),
   );
   if (typeof requiredRollMode === "object")
     return invalidResult(
@@ -1599,6 +1600,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
     input.target.objectId,
     sightFact,
     input.target.enemyProximity,
+    spellAttackSequencePartAttackRollHoleId(input.invocation, input.partIndex),
   );
   const rollInput = prepareAttackRollInput({
     errorState: input.input.state,

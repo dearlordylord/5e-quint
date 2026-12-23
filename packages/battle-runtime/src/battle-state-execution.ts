@@ -5527,7 +5527,27 @@ export type BattleTakenD20TestFeatureDie = BattleD20TestRollKey & {
 };
 
 /** Accepted roll and attack outcomes owned by a subject while its resolution can replay. */
+export type BattleFrightenedSourceSightWitness = {
+  readonly rollerId: CombatantId;
+  readonly rollHoleId: BattleHoleId;
+  readonly rollHoleInstanceKey: HoleInstanceKey;
+  readonly sourceIds: readonly CombatantId[];
+  readonly withinLineOfSight: boolean;
+};
+
+export type BattleFrightenedSourceSightHole = {
+  readonly kind: "frightenedSourceSight";
+  readonly holeId: BattleHoleId;
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly label: string;
+  readonly rollerId: CombatantId;
+  readonly rollHoleId: BattleHoleId;
+  readonly rollHoleInstanceKey: HoleInstanceKey;
+  readonly sourceIds: readonly CombatantId[];
+};
+
 export type BattleAcceptedSubjectReplayEvidence = {
+  readonly acceptedFrightenedSourceSight?: ReadonlyNonEmptyArray<BattleFrightenedSourceSightWitness>;
   /** Reaction reductions owned by the subject, keyed to their triggering roll. Raw fills stay unchanged. */
   readonly acceptedReactionRollReductions?: ReadonlyNonEmptyArray<BattleReactionRollReduction>;
   /**
@@ -9158,6 +9178,7 @@ export type BattleHole =
   | BattleSpellAreaChoiceHole
   | BattleTeleportDestinationHole
   | BattleSpatialMeleeSpellAttackProxyPositionHole
+  | BattleFrightenedSourceSightHole
   | BattleHeldObjectFactsHole
   | BattleObjectInteractionRulingHole
   | BattleCompelledDropPositionHole
@@ -9614,6 +9635,16 @@ export type BattleFill =
         readonly allocations: readonly BattleHitPointHealingPoolAllocation[];
       };
       readonly spatialFacts: readonly BattleTargetSpatialFact[];
+    }
+  | {
+      readonly kind: "frightenedSourceSight";
+      readonly holeId: BattleHoleId;
+      readonly value: {
+        readonly sourceFacts: readonly {
+          readonly sourceId: CombatantId;
+          readonly spatial: import("./battle-reducer/observer-sight.ts").ObserverSightSpatialFacts;
+        }[];
+      };
     }
   | {
       readonly kind: "heldObjectFacts";

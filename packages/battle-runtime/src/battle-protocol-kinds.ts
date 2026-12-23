@@ -75,6 +75,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
     .pipe(
       byBattleFillKind("heldObjectFacts", () => "heldObjectFacts" as const),
       byBattleFillKind(
+        "frightenedSourceSight",
+        () => "frightenedSourceSight" as const,
+      ),
+      byBattleFillKind(
         "helpAttackAllyDecision",
         () => "helpAttackAllyDecision" as const,
       ),

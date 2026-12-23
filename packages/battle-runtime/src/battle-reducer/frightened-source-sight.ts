@@ -1,0 +1,156 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.PERCEPTION.OBSERVER_SIGHT
+// RAW: rules-glossary.md, Frightened: Disadvantage while the source is within
+// line of sight. Blinded and Invisible do not themselves break line of sight.
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import {
+  holeId,
+  holeInstanceKey,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
+import type {
+  BattleFill,
+  BattleFrightenedSourceSightHole,
+  BattleFrightenedSourceSightWitness,
+  BattleObserverSenses,
+  BattleState,
+} from "../battle-state-execution.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
+import type { CombatantId } from "../identity.ts";
+import { givesCondition } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
+import { combatantStateSenses } from "./observer-senses.ts";
+import { resolveObserverLineOfSight } from "./observer-sight.ts";
+import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
+
+export function frightenedSourceIds(
+  state: BattleState,
+  rollerId: CombatantId,
+): readonly CombatantId[] {
+  const roller = state.combatants.get(rollerId);
+  if (
+    roller === undefined ||
+    !hasCondition(combatantConditions(state, roller), "frightened")
+  )
+    return [];
+  return [
+    ...new Set(
+      roller.activeEffects.flatMap((effect) =>
+        effect.kind === "condition" &&
+        givesCondition(effect, "frightened") &&
+        state.combatants.has(effect.sourceCombatantId)
+          ? [effect.sourceCombatantId]
+          : [],
+      ),
+    ),
+  ];
+}
+
+export function frightenedSourceSightHole(
+  input: Omit<
+    BattleFrightenedSourceSightHole,
+    "kind" | "holeId" | "holeInstanceKey" | "label"
+  >,
+): BattleFrightenedSourceSightHole {
+  const key = JSON.stringify([
+    "frightened-source-sight",
+    input.rollerId,
+    input.rollHoleId,
+    input.rollHoleInstanceKey,
+    input.sourceIds,
+  ]);
+  return {
+    ...input,
+    kind: "frightenedSourceSight",
+    holeId: holeId(key),
+    holeInstanceKey: holeInstanceKey(key),
+    label:
+      "Line of sight from this roller to each source of fear before the roll",
+  };
+}
+
+export function resolveFrightenedSourceSight(input: {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly hole: BattleFrightenedSourceSightHole;
+  readonly fill: Extract<
+    BattleFill,
+    { readonly kind: "frightenedSourceSight" }
+  >;
+  readonly battleObserverSenses?: BattleObserverSenses;
+}):
+  | { readonly tag: "invalid"; readonly message: string }
+  | {
+      readonly tag: "resolved";
+      readonly state: BattleState;
+      readonly witness: BattleFrightenedSourceSightWitness;
+    } {
+  const { state, hole, fill } = input;
+  if (fill.holeId !== hole.holeId)
+    return {
+      tag: "invalid",
+      message: "Source-of-fear sight answer is not for the current roll.",
+    };
+  const facts = fill.value.sourceFacts;
+  if (
+    facts.length !== hole.sourceIds.length ||
+    new Set(facts.map((f) => f.sourceId)).size !== facts.length ||
+    facts.some((f) => !hole.sourceIds.includes(f.sourceId))
+  )
+    return {
+      tag: "invalid",
+      message:
+        "Source-of-fear sight facts must name each current source exactly once.",
+    };
+  const roller = state.combatants.get(hole.rollerId);
+  const senses =
+    input.battleObserverSenses?.(state, hole.rollerId) ??
+    (roller === undefined ? [] : combatantStateSenses(state, roller));
+  const witness: BattleFrightenedSourceSightWitness = {
+    rollerId: hole.rollerId,
+    rollHoleId: hole.rollHoleId,
+    rollHoleInstanceKey: hole.rollHoleInstanceKey,
+    sourceIds: hole.sourceIds,
+    withinLineOfSight: facts.some(
+      ({ spatial }) =>
+        resolveObserverLineOfSight({ senses, spatial }).tag ===
+        "withinLineOfSight",
+    ),
+  };
+  const phase = subjectContinuationPhaseFor(state, input.subject);
+  return {
+    tag: "resolved",
+    witness,
+    state: {
+      ...state,
+      subjectResolutionPhase: {
+        ...phase,
+        acceptedFrightenedSourceSight: [
+          ...(phase.acceptedFrightenedSourceSight ?? []),
+          witness,
+        ],
+      },
+    },
+  };
+}
+
+/** Only the current subject's most recently qualified roll can supply this source. */
+export function frightenedRollHasDisadvantage(
+  state: BattleState,
+  rollerId: CombatantId,
+  rollHoleId: BattleFrightenedSourceSightWitness["rollHoleId"],
+): boolean {
+  const sources = frightenedSourceIds(state, rollerId);
+  if (
+    sources.length === 0 ||
+    state.subjectResolutionPhase.kind !== "subjectContinuation"
+  )
+    return false;
+  const witness =
+    state.subjectResolutionPhase.acceptedFrightenedSourceSight?.findLast(
+      (w) =>
+        w.rollerId === rollerId &&
+        w.rollHoleId === rollHoleId &&
+        w.sourceIds.length === sources.length &&
+        w.sourceIds.every((id) => sources.includes(id)),
+    );
+  return witness?.withinLineOfSight === true;
+}

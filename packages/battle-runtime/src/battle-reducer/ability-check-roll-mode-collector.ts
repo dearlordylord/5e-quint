@@ -1,3 +1,4 @@
+import { frightenedRollHasDisadvantage } from "./frightened-source-sight.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
 // KERNEL-COVERAGE: runtime-owner BATTLE.HELP.ABILITY_CHECK_ASSIST
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE
@@ -62,6 +63,7 @@ import { activeOngoingFeatureAbilityCheckRollModes } from "./creature-state-quer
 /** Where an ability check's Advantage or Disadvantage comes from. */
 export const ABILITY_CHECK_ROLL_MODE_SOURCES = [
   "rollerCondition",
+  "frightenedSource",
   "wornArmor",
   "sizeChangeEffect",
   "ongoingFeature",
@@ -84,6 +86,7 @@ export type AbilityCheckRollModeContribution = {
 };
 
 type AbilityCheckContextBase = {
+  readonly frightenedRollHoleId?: import("../battle-state-execution.ts").BattleFrightenedSourceSightWitness["rollHoleId"];
   readonly ability: Ability;
   /** The condition the check is made to end, when it is made to end one. */
   readonly endingCondition?: Condition;
@@ -361,6 +364,16 @@ export function abilityCheckRollModeContributions(
   if (roller === undefined) return [];
   return [
     ...rollerConditionContributions(state, roller),
+    ...contributionsWhen(
+      context.frightenedRollHoleId !== undefined &&
+        frightenedRollHasDisadvantage(
+          state,
+          rollerId,
+          context.frightenedRollHoleId,
+        ),
+      "frightenedSource",
+      "disadvantage",
+    ),
     ...sizeChangeContributions(roller, context.ability),
     ...ongoingFeatureContributions(state, roller, context.ability),
     ...activeEffectContributions(state, roller, context.ability),

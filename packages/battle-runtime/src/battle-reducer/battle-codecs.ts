@@ -1,3 +1,4 @@
+import { ObserverSightSpatialFactsSchema } from "../battle-subjects.ts";
 import {
   BATTLE_EXHAUSTION_LEVELS,
   EXHAUSTION_D20_TEST_PENALTIES,
@@ -3390,6 +3391,14 @@ const BattleHolePayloadMembers = [
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("frightenedSourceSight"),
+    rollerId: CombatantId,
+    rollHoleId: BattleHoleIdSchema,
+    rollHoleInstanceKey: BattleHoleInstanceKeySchema,
+    sourceIds: Schema.Array(CombatantId),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("heldObjectFacts"),
     actorId: CombatantId,
     countedThrownGear: Schema.optionalKey(
@@ -5992,6 +6001,18 @@ type BattleFillEncoded =
       readonly spatialFacts: readonly BattleTargetSpatialFactEncoded[];
     }
   | {
+      readonly kind: "frightenedSourceSight";
+      readonly holeId: string;
+      readonly value: {
+        readonly sourceFacts: readonly {
+          readonly sourceId: string;
+          readonly spatial: Schema.Codec.Encoded<
+            typeof ObserverSightSpatialFactsSchema
+          >;
+        }[];
+      };
+    }
+  | {
       readonly kind: "heldObjectFacts";
       readonly holeId: string;
       readonly value: {
@@ -7302,6 +7323,18 @@ export const BattleFillSchema: Schema.Codec<
         ...BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES,
         ...TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
       ]),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("frightenedSourceSight"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        sourceFacts: Schema.Array(
+          Schema.Struct({
+            sourceId: CombatantId,
+            spatial: ObserverSightSpatialFactsSchema,
+          }),
+        ),
+      }),
     }),
     Schema.Struct({
       kind: Schema.Literal("heldObjectFacts"),
@@ -10372,6 +10405,7 @@ function serializedBattleHoleExecutionReferences(
         (value.countedThrownGear ?? []).map((pool) =>
           owned(pool.resourcePoolRef, value.actorId),
         ),
+      frightenedSourceSight: noSerializedExecutionReferences,
       objectInteractionRuling: noSerializedExecutionReferences,
       compelledDropPosition: noSerializedExecutionReferences,
       weaponDropPosition: noSerializedExecutionReferences,

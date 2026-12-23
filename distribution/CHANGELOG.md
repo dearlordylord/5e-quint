@@ -84,6 +84,14 @@
   `saveGatedCondition` as Charm Person does: any creature within 30 feet, one
   more for each slot level above 4, Charmed for 1 hour or until the caster or
   its allies damage it.
+- Frightened creatures whose spell or feature records the source now qualify
+  attack rolls and ability checks against that source's line of sight before
+  rolling. The new `frightenedSourceSight` question identifies each source
+  separately, including one other than the attack target. Accepted answers
+  belong to one roll and survive its continuation replay. Blinded and Invisible
+  do not themselves remove this Disadvantage; an obstructed sight line does.
+  Standalone Frightened conditions without a source remain table adjudicated.
+
 - Fear runs in battle, through `saveGatedCondition` with the new failed-save
   effect `dropHeldAndDashAway`. Each creature in the Cone that fails its Wisdom
   save drops what it is holding: a `compelledDropPosition` hole for each object
