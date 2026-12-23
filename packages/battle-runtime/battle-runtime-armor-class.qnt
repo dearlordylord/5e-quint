@@ -58,6 +58,7 @@ module battleRuntimeArmorClass {
         | ShieldOfFaithArmorClassBonus => false
         | SpiderClimbClimbSpeedGrant(_) => false
         | FlySpeedHoverGrant(_) => false
+        | StoneskinDamageResistance(_) => false
         | BarkskinArmorClassFloor(_) => false
         | AidHitPointMaximumIncrease(_) => false
         | HeroismFrightenedImmunity => false

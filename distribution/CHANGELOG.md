@@ -336,6 +336,17 @@
   Creation counts the background's increases, and a level gain counts the
   feats of earlier levels. A saved character that never qualified for its
   second class no longer restores.
+- Stoneskin and Greater Invisibility join the SRD unit catalog and run in
+  battle. Stoneskin gives one willing creature Resistance to Bludgeoning,
+  Piercing and Slashing damage while the caster concentrates, up to 1 hour;
+  the diamond dust it consumes stays with the table. Its `scalarBuff`
+  invocation carries the new effect `damageResistances`, one
+  `damageResistance` active effect per damage type. Greater Invisibility gives
+  one touched creature the Invisible condition for up to 1 minute, and the
+  target keeps it when it attacks, deals damage or casts a spell. Breaking: a
+  `directCondition` invocation's active effect may now have the `end` kind
+  `expiry` as well as `targetAction`.
+
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in

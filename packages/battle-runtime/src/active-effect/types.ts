@@ -628,6 +628,16 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
   };
 
 /**
+ * A condition a spell gives directly: it lasts for the spell's duration, and
+ * may also end when a target of the spell acts.
+ */
+type DirectConditionSpellActiveEffectShape = {
+  readonly conditions: ReadonlyNonEmptyArray<Condition>;
+  readonly end: ConditionEffectTargetActionEnd | ConditionEffectExpiryEnd;
+  readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+};
+
+/**
  * An active effect that gives a creature one or more conditions until it
  * expires or its ending clause ends it.
  */
@@ -653,11 +663,7 @@ export type ConditionActiveEffect = ConditionActiveEffectFields &
           | ConditionEffectCountedEndTurnSaveEnd;
         readonly expiresAt: BattleActiveEffectExpiration;
       }
-    | {
-        readonly conditions: ReadonlyNonEmptyArray<Condition>;
-        readonly end: ConditionEffectTargetActionEnd;
-        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
-      }
+    | DirectConditionSpellActiveEffectShape
     | {
         readonly conditions: readonly [
           CreatureTypeProtectionPreventedCondition,
@@ -1498,7 +1504,7 @@ export type SpellTargetDamageRider =
 
 export type DirectConditionSpellActiveEffectTemplate =
   BattleSpellActiveEffectTemplate<
-    ConditionActiveEffectEndingBy<"targetAction">
+    ConditionActiveEffectFields & DirectConditionSpellActiveEffectShape
   >;
 
 /** A spell's Speed modifier effect, whose change is of one kind. */

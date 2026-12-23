@@ -29,11 +29,15 @@ module battleRuntimeDirectConditionLifecycleMbt {
   }
 
   action init = {
-    nondet slotLedgerLevel = directConditionMinimumSlotLevel.to(directConditionMaximumSlotLevel).oneOf()
+    nondet endsOnTargetAction = Set(true, false).oneOf()
+    val spellEnd =
+      if (endsOnTargetAction) DirectConditionEndsOnTargetAction else DirectConditionEndsOnExpiry
+    nondet slotLedgerLevel = directConditionMinimumSlotLevel(spellEnd).to(directConditionMaximumSlotLevel).oneOf()
     nondet hasNonSpellSource = Set(true, false).oneOf()
     all {
       qState' = directConditionWitnessState(
         {
+        spellEnd: spellEnd,
         actionAvailable: true,
         slotLedger: {
           slotLevel: slotLedgerLevel,
@@ -52,7 +56,7 @@ module battleRuntimeDirectConditionLifecycleMbt {
   }
 
   action doCastDirectCondition = {
-    nondet slotLevel = directConditionMinimumSlotLevel.to(4).oneOf()
+    nondet slotLevel = 2.to(4).oneOf()
     all {
       recordNextState(resolveDirectConditionCast(qState.lifecycle, slotLevel)),
     }

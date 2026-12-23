@@ -2330,6 +2330,7 @@ type GlyphStoredSpellFullDurationEffect = Exclude<
         | "spellArmorClassBonus"
         | "spellArmorClassFloor"
         | "hitPointMaximumIncrease"
+        | "damageResistance"
         | "d20RollModifier"
         | "abilityCheckRollMode"
         | "spellCreatureSizeChange"
@@ -2440,9 +2441,7 @@ function glyphStoredSpellFullDurationEffectSupportsExpiration(
     effect.kind === "directionalPersistentArea" ||
     isGlyphStoredSpellSpeedModifierEffect(effect) ||
     effect.kind === "specialSpeedGrant" ||
-    effect.kind === "spellArmorClassBonus" ||
-    effect.kind === "spellArmorClassFloor" ||
-    effect.kind === "hitPointMaximumIncrease" ||
+    isGlyphStoredSpellDefenseEffect(effect) ||
     effect.kind === "d20RollModifier" ||
     isGlyphStoredSpellRollModeEffect(effect) ||
     effect.kind === "spellCreatureSizeChange" ||
@@ -2470,6 +2469,26 @@ function isGlyphStoredSpellRollModeEffect(
   return (
     effect.kind === "abilityCheckRollMode" ||
     effect.kind === "attackAndAbilityCheckRollModeEndTurnSave"
+  );
+}
+
+function isGlyphStoredSpellDefenseEffect(
+  effect: BattleActiveEffect,
+): effect is Extract<
+  BattleActiveEffect,
+  {
+    readonly kind:
+      | "spellArmorClassBonus"
+      | "spellArmorClassFloor"
+      | "hitPointMaximumIncrease"
+      | "damageResistance";
+  }
+> {
+  return (
+    effect.kind === "spellArmorClassBonus" ||
+    effect.kind === "spellArmorClassFloor" ||
+    effect.kind === "hitPointMaximumIncrease" ||
+    effect.kind === "damageResistance"
   );
 }
 

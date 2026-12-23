@@ -853,8 +853,11 @@
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Invisibility"],
-      "title": "Battle direct spell-owned condition application, concentration cleanup, duration cleanup, and target-action early end"
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Invisibility",
+        ".references/srd-5.2.1/spells.md#Greater Invisibility"
+      ],
+      "title": "Battle direct spell-owned condition application, concentration cleanup, duration cleanup, and target-action early end where the spell has one"
     },
     {
       "id": "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
@@ -2420,6 +2423,10 @@
         },
         {
           "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts"
+        },
+        {
+          "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-mage-armor-and-armor-of-shadows.test.ts"
         },
         {
@@ -2465,9 +2472,10 @@
         ".references/srd-5.2.1/spells.md#Mage Armor",
         ".references/srd-5.2.1/spells.md#Longstrider",
         ".references/srd-5.2.1/spells.md#Shield of Faith",
-        ".references/srd-5.2.1/spells.md#Spider Climb"
+        ".references/srd-5.2.1/spells.md#Spider Climb",
+        ".references/srd-5.2.1/spells.md#Stoneskin"
       ],
-      "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+      "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
     },
     {
       "id": "BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION",
