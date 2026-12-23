@@ -71,9 +71,9 @@ describe("complete Stat Block mechanics admission", () => {
     expect(admitted).toHaveLength(45);
     expect(rejected).toHaveLength(285);
     expect(issueReasonCounts).toEqual({
-      unsupported_mechanics: 1341,
+      unsupported_mechanics: 1309,
       no_admitted_procedure: 76,
-      ambiguous_mechanics: 72,
+      ambiguous_mechanics: 99,
       incomplete_graph: 14,
     });
   });

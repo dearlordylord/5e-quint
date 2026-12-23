@@ -1,15 +1,28 @@
+import {
+  settleBattleRuntimeTransaction,
+  battlePendingTransactionEnvelopeForSession,
+} from "./index.ts";
+import {
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+} from "./index.ts";
+import {
+  requireResultHole,
+  singleTargetSavingThrowOutcomeFill,
+} from "./unit-profile-admission.test-support.ts";
 import { withDamageCurse } from "./bestow-curse.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
-import { Schema } from "effect";
+import { Result, Schema } from "effect";
 import { SpatialMeleeSpellAttackProxyRepeatTargetingSchema } from "./active-effect/codecs.ts";
 import { admittedSpellInvocationCastingFacts } from "./battle-reducer/spell-procedure-profiles/profile.ts";
 import {
   battleResolutionHolesForTest,
   goblinId,
+  statBlockCatalog,
   grantBardicInspirationToGoblin,
 } from "./battle-runtime.test-support.ts";
 import {
@@ -106,6 +119,7 @@ import {
   D20_TEST_NATURAL_ONE_REROLL_EFFECT_KIND,
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+  type BattleFailedSavingThrowSuccessDecision,
   type BattleSpellCastReactionFact,
   type GlyphStoredSpellInvocationCandidate,
 } from "./battle-state-execution.ts";
@@ -113,6 +127,8 @@ import type {
   BattleSpellDamageRollAbilityModifierFill,
   BattleSpellDamageRollAbilityModifierOption,
 } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
   BattleHoleSchema,
   retainBattleRuntimeSession,
@@ -197,7 +213,10 @@ import {
   withElementals,
   withModifiers,
 } from "./spell-attack-rider-modifier.test-support.ts";
-import { damageRollFillWithGroups } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  abilityCheckFill,
+  damageRollFillWithGroups,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   empoweredEvocationUnitRef,
@@ -317,6 +336,9 @@ const glyphStoredMoonbeamAreaId = battleAreaId(
   "glyph-stored-persistentAreaSaveDamage-area",
 );
 const glyphStoredWebAreaId = battleAreaId("glyph-stored-web-area");
+const glyphStoredBlackTentaclesAreaId = battleAreaId(
+  "glyph-stored-black-tentacles-area",
+);
 const glyphStoredGustOfWindAreaId = battleAreaId(
   "glyph-stored-gust-of-wind-area",
 );
@@ -444,6 +466,21 @@ const GLYPH_STORED_AREA_ONGOING_RELEASE_CASES = [
         glyphStoredWebAreaId,
         originAnchor,
       ),
+    ],
+  },
+  {
+    label: "Black Tentacles",
+    spellId: "black_tentacles",
+    slotLevel: 4,
+    procedure: "persistentAreaSaveDamage",
+    effectKind: "persistentAreaSaveDamage",
+    areaId: glyphStoredBlackTentaclesAreaId,
+    fillsFromHoles: (holes, originAnchor = glyphStoredAreaOriginAnchor) => [
+      glyphStoredAreaChoiceFill(requireReleaseHole(holes, "spellAreaChoice"), {
+        kind: "anchoredPointOriginGroundSquareArea",
+        areaId: glyphStoredBlackTentaclesAreaId,
+        originAnchor,
+      }),
     ],
   },
   {
@@ -2865,6 +2902,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       }
       const session = sessionWithGlyphEffect(
         requireCompletedGlyphEffect({
+          sourceSpellLevel: glyphLevelStoring(releaseCase.slotLevel),
           anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
           release: { kind: "spellGlyph", storedInvocation },
         }),
@@ -2964,6 +3002,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       );
       const state = stateWithGlyphEffect(
         requireCompletedGlyphEffect({
+          sourceSpellLevel: glyphLevelStoring(releaseCase.slotLevel),
           anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
           release: { kind: "spellGlyph", storedInvocation },
         }),
@@ -5257,6 +5296,77 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(Number(rerolled.state.combatants.get(spellTargetId)?.hp)).toBe(38);
   });
 
+  test("explosive-rune release offers a failed save's choice to succeed, and spends its use", () => {
+    const state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+      }),
+      glyphBattle({
+        targetStatBlock: assertStatBlockForTest(
+          statBlockCatalog,
+          statBlockId("stat_block_balor"),
+        ),
+      }),
+    );
+    const effect = glyphEffects(state)[0];
+    if (effect === undefined) throw new Error("Expected the Glyph.");
+    const profile = requireGlyphExplosiveRuneProfile();
+    const release = (
+      decision?: BattleFailedSavingThrowSuccessDecision,
+    ): ReturnType<typeof releaseGlyphExplosiveRune> =>
+      releaseGlyphExplosiveRune({
+        state,
+        profile,
+        witness: glyphExplosiveRuneReleaseWitness({
+          effectRef: glyphEffectRef(state),
+          effect,
+          profile,
+          state,
+          outcomes: [
+            {
+              targetId: spellTargetId,
+              succeeded: false,
+              d20TestRoll: { tag: "single", naturalD20: DieRollResult(3) },
+              ...(decision === undefined
+                ? {}
+                : { failedSavingThrowSuccess: decision }),
+            },
+          ],
+        }),
+      });
+    const usesLeft = (battle: BattleState) => {
+      const { origin } = requireCombatant(battle, spellTargetId);
+      if (origin.kind !== "statBlock")
+        throw new Error("Expected a Stat Block.");
+      return origin.execution.resourcePools.flatMap((pool) =>
+        pool.kind === "failedSavingThrowSuccess"
+          ? [Number(pool.usesRemaining)]
+          : [],
+      );
+    };
+
+    expect(release()).toMatchObject({
+      tag: "needsHoles",
+      holes: [
+        {
+          kind: "savingThrowOutcome",
+          failedSavingThrowSuccesses: [{ rollerId: spellTargetId }],
+        },
+      ],
+    });
+    const declined = release({ kind: "decline" });
+    const succeeded = release({ kind: "succeed" });
+    if (declined.tag !== "released" || succeeded.tag !== "released")
+      throw new Error("Expected both releases to resolve.");
+    expect(usesLeft(declined.state)).toEqual([3]);
+    expect(usesLeft(succeeded.state)).toEqual([2]);
+    expect(
+      Number(requireCombatant(succeeded.state, spellTargetId).hp),
+    ).toBeGreaterThan(
+      Number(requireCombatant(declined.state, spellTargetId).hp),
+    );
+  });
+
   test("explosive-rune release can clean up a triggered glyph with no creatures in the area", () => {
     const state = stateWithGlyphEffect(
       requireCompletedGlyphEffect({
@@ -7424,6 +7534,11 @@ function requireGlyphMechanics(spell: SpellRecord): GlyphWardingMechanics {
   return spell.mechanics;
 }
 
+// A Glyph of Warding cast at level 3 or higher stores a spell of up to its level.
+function glyphLevelStoring(slotLevel: TestSpellSlotLevel) {
+  return testBattleSpellEffectLevel(Math.max(3, slotLevel));
+}
+
 function testBattleSpellEffectLevel(value: number) {
   const parsed = parseBattleSpellEffectLevel(value);
   if (parsed === null) {
@@ -7943,5 +8058,340 @@ describe("glyph stored spell attack: another spell's rider roll", () => {
       RIDER_TARGET_HP - 12 - 8 - CHARISMA_MODIFIER,
     );
     expect(castingsUsed(released.state)).toEqual([elementalsRef]);
+  });
+});
+
+function retainedGlyphJsonRoundTrip<T>(retained: T): T {
+  const encoded = JSON.stringify(retained, (_key, value: unknown) =>
+    value instanceof Map
+      ? { testMapEntries: [...value] }
+      : value instanceof Set
+        ? { testSetValues: [...value] }
+        : value,
+  );
+  const decoded: T = JSON.parse(encoded, (_key, value: unknown) => {
+    if (typeof value !== "object" || value === null) return value;
+    if ("testMapEntries" in value && Array.isArray(value.testMapEntries))
+      return new Map(value.testMapEntries);
+    if ("testSetValues" in value && Array.isArray(value.testSetValues))
+      return new Set(value.testSetValues);
+    return value;
+  });
+  return decoded;
+}
+
+test("same-caster stored Glyph castings retain independent holds", () => {
+  const invocation = storedSpellInvocation(
+    "black_tentacles",
+    4,
+    "persistentAreaSaveDamage",
+  );
+  const session = glyphBattleSession({
+    preparedSpells: [spellRecord("black_tentacles")],
+    spellSlots: [{ spellLevel: 4, count: 1 }],
+    targetHp: 100,
+    targetMaxHp: 100,
+  });
+  let state = session.state;
+  const sources: string[] = [];
+  for (let i = 0; i < 2; i++) {
+    state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        sourceSpellLevel: testBattleSpellEffectLevel(4),
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        release: { kind: "spellGlyph", storedInvocation: invocation },
+      }),
+      state,
+    );
+    const ref = glyphEffectRef(state),
+      area = battleAreaId(`independent-glyph-area-${i}`);
+    const release = (fills: readonly BattleFill[]) =>
+      releaseGlyphStoredSpell({
+        executionRegistry,
+        state,
+        profile: requireGlyphStoredSpellProfile(),
+        witness: storedAreaReleaseWitness({
+          effectRef: ref,
+          originAnchorId: spellTargetId,
+          fills,
+        }),
+      });
+    const first = release([]);
+    const hole = requireReleaseHole(
+      expectNeedsReleaseHoles(first),
+      "spellAreaChoice",
+    );
+    const result = release([
+      glyphStoredAreaChoiceFill(hole, {
+        kind: "anchoredPointOriginGroundSquareArea",
+        areaId: area,
+        originAnchor: glyphStoredAreaOriginAnchor,
+      }),
+    ]);
+    if (result.tag !== "released") throw new Error(JSON.stringify(result));
+    state = result.state;
+    const effect = requireCombatant(state, spellCasterId).activeEffects.find(
+      (e) => e.kind === "persistentAreaSaveDamage" && e.areaId === area,
+    );
+    if (effect?.kind !== "persistentAreaSaveDamage")
+      throw new Error("Expected tentacles area");
+    sources.push(effect.sourceProcedureRef);
+    const subject = {
+      tag: "runtimeCommand",
+      actorId: spellTargetId,
+      command: "persistentAreaSaveDamageSave",
+      sameSpellAreaMembership: requireCombatant(state, spellCasterId)
+        .activeEffects.filter(
+          (e) => e.kind === "persistentAreaSaveDamage" && e.areaId !== area,
+        )
+        .map((e) => ({ effectRef: e.effectRef, holdsSaver: false })),
+      areaMembershipTrigger: {
+        kind: "appearsInArea",
+        areaId: area,
+        effectRef: effect.effectRef,
+      },
+    } as const;
+    const ask = resolveBattleSubject({ state, subject, fills: [] });
+    const save = singleTargetSavingThrowOutcomeFill(
+      requireResultHole(ask, "savingThrowOutcome"),
+      spellTargetId,
+      false,
+    );
+    const dice = resolveBattleSubject({ state, subject, fills: [save] });
+    const damage = damageRollFillWithGroups(
+      requireResultHole(dice, "rolledDice"),
+      [[1, 1, 1]],
+    );
+    const done = resolveBattleSubject({
+      state,
+      subject,
+      fills: [save, damage],
+    });
+    if (done.tag !== "resolved") throw new Error(JSON.stringify(done));
+    state = done.state;
+    if (i === 0) {
+      const a = endTurn({ state, actorId: spellCasterId });
+      if (a.tag !== "resolved") throw new Error(JSON.stringify(a));
+      const b = endTurn({ state: a.state, actorId: spellTargetId });
+      if (b.tag !== "resolved") throw new Error(JSON.stringify(b));
+      state = b.state;
+      const repeatSubject = {
+        ...subject,
+        areaMembershipTrigger: {
+          ...subject.areaMembershipTrigger,
+          kind: "firstEntryOnTurn" as const,
+        },
+      };
+      const repeatAsk = resolveBattleSubject({
+        state,
+        subject: repeatSubject,
+        fills: [],
+      });
+      const repeatSave = singleTargetSavingThrowOutcomeFill(
+        requireResultHole(repeatAsk, "savingThrowOutcome"),
+        spellTargetId,
+        false,
+      );
+      const repeatDice = resolveBattleSubject({
+        state,
+        subject: repeatSubject,
+        fills: [repeatSave],
+      });
+      const repeatDamage = damageRollFillWithGroups(
+        requireResultHole(repeatDice, "rolledDice"),
+        [[1, 1, 1]],
+      );
+      const repeated = resolveBattleSubject({
+        state,
+        subject: repeatSubject,
+        fills: [repeatSave, repeatDamage],
+      });
+      if (repeated.tag !== "resolved")
+        throw new Error(JSON.stringify(repeated));
+      state = repeated.state;
+      expect(
+        requireCombatant(state, spellTargetId).activeEffects.filter(
+          (candidate) =>
+            candidate.kind === "condition" &&
+            candidate.conditions.some(
+              (condition) => condition === "restrained",
+            ),
+        ),
+      ).toHaveLength(1);
+      const c = endTurn({ state, actorId: spellCasterId });
+      if (c.tag !== "resolved") throw new Error("Expected next target turn");
+      const d = endTurn({ state: c.state, actorId: spellTargetId });
+      if (d.tag !== "resolved") throw new Error("Expected next caster turn");
+      state = d.state;
+    }
+  }
+  const holds = requireCombatant(state, spellTargetId).activeEffects.filter(
+    (e) =>
+      e.kind === "condition" &&
+      e.conditions.some((condition) => condition === "restrained"),
+  );
+  expect(sources[0]).toBe(sources[1]);
+  expect(holds).toHaveLength(2);
+  expect(Number(requireCombatant(state, spellTargetId).hp)).toBe(91);
+  expect(casterSpellSlotExpended(state, 4)).toBe(0);
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(
+      battleRuntimeSessionForTest({ ...session, state }),
+      null,
+    ),
+  );
+  const decoded = retainedGlyphJsonRoundTrip(retained);
+  const tampered = {
+    ...decoded,
+    sessions: decoded.sessions.map((saved) => ({
+      ...saved,
+      state: {
+        ...saved.state,
+        combatants: new Map(
+          [...saved.state.combatants].map(([id, creature]) => [
+            id,
+            {
+              ...creature,
+              activeEffects: creature.activeEffects.map((effect) =>
+                isConditionActiveEffectEndingBy(effect, "escape")
+                  ? {
+                      ...effect,
+                      end: {
+                        ...effect.end,
+                        sourceAreaEffectRef: effect.effectRef,
+                      },
+                    }
+                  : effect,
+              ),
+            },
+          ]),
+        ),
+      },
+    })),
+  };
+  expect(Result.isFailure(restoreBattleRuntimeContinuation(tampered))).toBe(
+    true,
+  );
+  const unlinked = {
+    ...decoded,
+    sessions: decoded.sessions.map((saved) => ({
+      ...saved,
+      state: {
+        ...saved.state,
+        combatants: new Map(
+          [...saved.state.combatants].map(([id, creature]) => [
+            id,
+            {
+              ...creature,
+              activeEffects: creature.activeEffects.map((effect) => {
+                if (!isConditionActiveEffectEndingBy(effect, "escape"))
+                  return effect;
+                const { sourceAreaEffectRef: _sourceAreaEffectRef, ...end } =
+                  effect.end;
+                return { ...effect, end };
+              }),
+            },
+          ]),
+        ),
+      },
+    })),
+  };
+  expect(Result.isFailure(restoreBattleRuntimeContinuation(unlinked))).toBe(
+    true,
+  );
+  const restored = Result.getOrThrow(restoreBattleRuntimeContinuation(decoded));
+  expect(restored.session.state).toEqual(state);
+  const turn = endTurn({
+    state: restored.session.state,
+    actorId: spellCasterId,
+  });
+  if (turn.tag !== "resolved") throw new Error("Expected escape turn");
+  const escape = discoverBattleActCandidates(turn.state).find(
+    ({ subject }) =>
+      subject.tag === "action" && subject.action === "escapeSpellRestraint",
+  );
+  if (escape === undefined) throw new Error("Expected escape action");
+  const needsEscape = settleBattleRuntimeTransaction({
+    session: battleRuntimeSessionForTest({ ...session, state: turn.state }),
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject: escape.subject, fills: [] },
+  });
+  if (needsEscape.tag !== "needsHoles")
+    throw new Error("Expected pending escape check");
+  const pending = Result.getOrThrow(
+    retainBattleRuntimeContinuation(
+      needsEscape.resolution.session,
+      needsEscape.transaction,
+    ),
+  );
+  const pendingRestored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(retainedGlyphJsonRoundTrip(pending)),
+  );
+  if (pendingRestored.transaction === null)
+    throw new Error("Expected retained pending escape owner");
+  const envelope = battlePendingTransactionEnvelopeForSession(
+    pendingRestored.transaction,
+    pendingRestored.session,
+  );
+  if (envelope.tag !== "valid" || envelope.envelope.frontier.kind !== "holes")
+    throw new Error("Expected restored escape frontier");
+  const frontier = envelope.envelope.frontier;
+  const escaped = settleBattleRuntimeTransaction({
+    session: pendingRestored.session,
+    transaction: pendingRestored.transaction,
+    operation: {
+      kind: "ordinarySubject",
+      subject: frontier.replaySubject,
+      fills: [
+        abilityCheckFill(
+          requireReleaseHole(frontier.holes, "abilityCheck"),
+          30,
+        ),
+      ],
+    },
+  });
+  if (escaped.tag !== "settled")
+    throw new Error("Expected settled successful escape");
+  expect(escaped.session.state.currentTurnResources.actionResources).toEqual(
+    [],
+  );
+  expect(casterSpellSlotExpended(escaped.session.state, 4)).toBe(0);
+  expect(
+    Number(requireCombatant(escaped.session.state, spellTargetId).hp),
+  ).toBe(91);
+  expect(
+    requireCombatant(escaped.session.state, spellTargetId).activeEffects.filter(
+      (candidate) =>
+        candidate.kind === "condition" &&
+        candidate.conditions.some((condition) => condition === "restrained"),
+    ),
+  ).toHaveLength(1);
+  const firstArea = requireCombatant(state, spellCasterId).activeEffects.find(
+    (candidate) => candidate.kind === "persistentAreaSaveDamage",
+  );
+  if (firstArea === undefined) throw new Error("Expected first area");
+  let expiring = state.combatants;
+  if (firstArea.expiresAt.kind !== "duration")
+    throw new Error("Expected stored duration");
+  for (let tick = 0; tick < Number(firstArea.expiresAt.durationTicks); tick++)
+    expiring = tickDurationEffects(
+      expiring,
+      undefined,
+      new Set([firstArea.effectRef]),
+    ).value;
+  const remaining = expiring
+    .get(spellTargetId)
+    ?.activeEffects.filter(
+      (candidate) =>
+        candidate.kind === "condition" &&
+        candidate.conditions.some((condition) => condition === "restrained"),
+    );
+  expect(remaining).toHaveLength(1);
+  expect(
+    remaining?.map((effect) =>
+      effect.kind === "condition" ? effect.end : undefined,
+    )[0],
+  ).not.toMatchObject({
+    sourceAreaEffectRef: firstArea.effectRef,
   });
 });
