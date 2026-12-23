@@ -18582,6 +18582,9 @@ function reducerRouteHolesFromRuntimeHole(
   if (hole.kind === "directionalPersistentAreaDirectionChoice") {
     return ["directionalPersistentAreaDirectionChoice"];
   }
+  if (hole.kind === "directedMoveDirectionChoice") {
+    return ["directedMoveDirectionChoice"];
+  }
   // Area wind strength is caller/table-supplied environmental evidence, not a
   // durable reducer-route frontier.
   if (hole.kind === "areaWindStrength") return [];
@@ -18734,6 +18737,11 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
   if (hole.kind === "directionalPersistentAreaDirectionChoice") {
     throw new Error(
       "Battle runtime MBT does not model Gust of Wind direction-choice holes.",
+    );
+  }
+  if (hole.kind === "directedMoveDirectionChoice") {
+    throw new Error(
+      "Battle runtime MBT does not model directed-movement direction-choice holes.",
     );
   }
   if (hole.kind === "objectDropResolution") {
@@ -18889,7 +18897,7 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Generic battle runtime MBT leaves simultaneous Cloudkill start-turn ordering to its focused witness.",
           );
         }),
-        Match.when({ kind: "consumableHealingRecipient" }, () => {
+        Match.when({ kind: "consumableRecipient" }, () => {
           throw new Error(
             "Generic Battle runtime MBT leaves potion recipients to the focused Potion of Healing witness.",
           );

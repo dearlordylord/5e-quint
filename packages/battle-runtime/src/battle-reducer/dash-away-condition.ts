@@ -11,6 +11,7 @@ import {
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
+import { frightenedSourceIdsField } from "./frightened-approach.ts";
 
 import type {
   BattleActiveEffect,
@@ -117,6 +118,7 @@ export function dashAwayIsPending(
 export function dashAwayMovementHole(
   state: BattleState,
   actorId: CombatantId,
+  fleesFromId?: CombatantId,
 ): ReturnType<typeof movementHole> | null {
   const speedKinds = movementHole(state, actorId).speedKinds.map(
     ({ kind }) => ({
@@ -129,7 +131,10 @@ export function dashAwayMovementHole(
   return speedKinds.some(({ movementBudgetFeet }) =>
     combatantCanMoveWithBudget(state, actorId, movementBudgetFeet),
   )
-    ? movementHoleWithBudget(actorId, walk.movementBudgetFeet, speedKinds)
+    ? {
+        ...movementHoleWithBudget(actorId, walk.movementBudgetFeet, speedKinds),
+        ...frightenedSourceIdsField(state, actorId, fleesFromId),
+      }
     : null;
 }
 

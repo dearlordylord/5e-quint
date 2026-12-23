@@ -187,7 +187,7 @@ in  { challengeRating = 12
             { name = "Magic Resistance"
             , description =
                 "The archmage has Advantage on saving throws against spells and other magical effects."
-            , effectKind = None Text
+            , effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect"
             }
         ]
       , alignment = { order = "neutral", morality = "neutral" }

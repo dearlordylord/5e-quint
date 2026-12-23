@@ -18,7 +18,7 @@
 module battleRuntimeBlurAttackRollDefense {
   import battleRuntimePerceptionGatedAttackRollDefense.* from "./battle-runtime-perception-gated-attack-roll-defense"
   import battleRuntimeModel.* from "./battle-runtime-model"
-  import attackRollModeCollectorCore as Sight from "../shared-algebras/proofs/rule-core/attack-roll-mode-collector-core"
+  import observerSight as Sight from "../shared-algebras/proofs/rule-core/observer-sight"
   import battleRuntimeConcentration.* from "./battle-runtime-concentration"
   import battleRuntimeSpellAttackRollAndVisibilityFacts.* from "./battle-runtime-spell-attack-roll-and-visibility-facts"
 
@@ -30,20 +30,27 @@ module battleRuntimeBlurAttackRollDefense {
   pure def activeEffectsContainBlurAttackRollDefense(effects: Set[ActiveEffect]): bool =
     effects.contains(blurAttackRollDefenseEffect)
 
+  // Blur's own question: does the attacker perceive the caster with Blindsight
+  // or Truesight? Seeing the caster another way doesn't help.
+  pure def attackerImmuneToBlur(attackerSight: Sight::ObserverSightFacts): bool =
+    match Sight::observerSightBy(attackerSight, Set("blindsight", "truesight")) {
+      | Sees(_) => true
+      | DoesNotSee => false
+      | NeedsSpatialFacts => false
+    }
+
   pure def blurAttackRollDefenseAttackRollMode(
     attackerEffects: Set[ActiveEffect],
     targetEffects: Set[ActiveEffect],
     attackerCanSeeTargetBySight: bool,
-    attackerBlindsight: Sight::ObserverBlindsight,
-    targetDistanceFeet: int,
-    tableWitnessesBypassSense: bool,
+    attackerSight: Sight::ObserverSightFacts,
   ): SpellAttackRollMode = {
-    val perceivesWithBlindsight = Sight::seesWithBlindsight(attackerBlindsight, targetDistanceFeet)
+    val immune = attackerImmuneToBlur(attackerSight)
     match perceptionGatedAttackRollMode(
-      activeEffectsGrantAttackRollAdvantage(targetEffects, attackerCanSeeTargetBySight or perceivesWithBlindsight),
+      activeEffectsGrantAttackRollAdvantage(targetEffects, attackerCanSeeTargetBySight or immune),
       activeEffectsGrantAttackRollDisadvantage(attackerEffects),
       activeEffectsContainBlurAttackRollDefense(targetEffects),
-      perceivesWithBlindsight or tableWitnessesBypassSense,
+      immune,
     ) {
       | PerceptionGatedAdvantageAttackRoll => AdvantageSpellAttackRoll
       | PerceptionGatedDisadvantageAttackRoll => DisadvantageSpellAttackRoll

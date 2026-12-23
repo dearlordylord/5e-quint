@@ -57,7 +57,7 @@ if (statBlocks.tag !== "ok")
   throw new Error("Expected the SRD Stat Block catalog.");
 const statBlockCatalog = statBlocks.catalog;
 
-function onlyPendingHole<K extends "consumableHealingRecipient" | "rolledDice">(
+function onlyPendingHole<K extends "consumableRecipient" | "rolledDice">(
   pending: BattleRuntimeTransactionResult,
   kind: K,
 ) {
@@ -200,7 +200,7 @@ test.each(["drink", "administer"] as const)(
     const offer = discoverBattleActs(session).find(
       ({ subject }) =>
         subject.tag === "runtimeCommand" &&
-        subject.command === "consumeHeldHealingPotion",
+        subject.command === "consumeHeldPotion",
     );
     if (offer === undefined)
       throw new Error("Expected one offered held potion.");
@@ -212,17 +212,14 @@ test.each(["drink", "administer"] as const)(
         transaction: null,
         operation: { kind: "ordinarySubject", subject, fills: [] },
       }),
-      "consumableHealingRecipient",
+      "consumableRecipient",
     );
     expect(recipient.hole).toMatchObject({
       choices: [actorId, otherId],
       administerRangeFeet: 5,
     });
     function answerRecipient(
-      value: Extract<
-        BattleFill,
-        { kind: "consumableHealingRecipient" }
-      >["value"],
+      value: Extract<BattleFill, { kind: "consumableRecipient" }>["value"],
     ) {
       return settleBattleRuntimeTransaction({
         session: recipient.pending.resolution.session,
@@ -232,7 +229,7 @@ test.each(["drink", "administer"] as const)(
           subject,
           fills: [
             {
-              kind: "consumableHealingRecipient",
+              kind: "consumableRecipient",
               holeId: recipient.hole.holeId,
               value,
             },
@@ -311,7 +308,7 @@ test.each(["drink", "administer"] as const)(
       discoverBattleActs(resolved.session).some(
         ({ subject }) =>
           subject.tag === "runtimeCommand" &&
-          subject.command === "consumeHeldHealingPotion",
+          subject.command === "consumeHeldPotion",
       ),
     ).toBe(false);
     const retainedBattle = requireSuccess(

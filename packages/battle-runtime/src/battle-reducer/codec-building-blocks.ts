@@ -64,7 +64,7 @@ import { StatBlockAttackDamageComponentRef } from "../stat-block-attack-damage-s
 import { selectedStatBlockAttackDamageHasCanonicalComponentRefs } from "../statblock-attack-damage-support.ts";
 import { ammunitionMagicBelongsToWeapon } from "../ammunition-stock.ts";
 import {
-  CharacterWeaponMagicSchema,
+  WeaponBonusTemplateMagicSchema,
   WeaponExecutionFactsSchema,
   CharacterWeaponAttackExecutionWeaponSchema,
 } from "../character-weapon-execution-schema.ts";
@@ -306,7 +306,7 @@ const MechanicalAttackDamageAbilityModifierChoiceSchema = Schema.Struct(
 const WeaponAttackAdmissionFields = {
   weaponDelivery: Schema.optionalKey(AdmittedThrownWeaponDeliverySchema),
   meleeGripDamage: Schema.optionalKey(AdmittedVersatileMeleeDamageSchema),
-  ammunitionMagic: Schema.optionalKey(CharacterWeaponMagicSchema),
+  ammunitionMagic: Schema.optionalKey(WeaponBonusTemplateMagicSchema),
 };
 const WeaponAttackAdmissionFilter = Schema.makeFilter(
   (
@@ -831,6 +831,11 @@ const TargetListSpellTargetingSchema = Schema.Struct({
   minTargets: Schema.Literal(1),
   maxTargets: Schema.Finite,
 });
+const AnyNumberOfTargetsSpellTargetingSchema = Schema.Struct({
+  kind: Schema.Literal("targetList"),
+  minTargets: Schema.Literal(1),
+  maxTargets: Schema.Literal("allLegalTargets"),
+});
 const PointOriginSphereSpellTargetingSchema = Schema.Struct({
   kind: Schema.Literal("pointOriginSphere"),
   radiusFeet: MovementFeet,
@@ -862,6 +867,7 @@ const SaveGatedConditionAreaSpellTargetingSchema = Schema.Union([
 
 export const SaveGatedConditionSpellTargetingSchema = Schema.Union([
   TargetListSpellTargetingSchema,
+  AnyNumberOfTargetsSpellTargetingSchema,
   SaveGatedConditionAreaSpellTargetingSchema,
 ]);
 
@@ -975,6 +981,11 @@ export const SpellConditionCountedRepeatSaveSchema = Schema.Struct({
   savingThrowDisadvantageAbilities: Schema.NonEmptyArray(AbilitySchema),
 });
 
+export const SpellConditionDirectedMoveSaveSchema = Schema.Struct({
+  kind: Schema.Literal("afterDirectedMove"),
+  save: SpellConditionRepeatSaveSchema,
+});
+
 const SpellFailedSaveFixedConditionEffectSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("fixed"),
@@ -994,6 +1005,7 @@ const SpellFailedSaveFixedConditionEffectSchema = Schema.Union([
       SpellConditionRepeatSaveSchema,
       SpellConditionDamageRepeatSaveSchema,
       SpellConditionCountedRepeatSaveSchema,
+      SpellConditionDirectedMoveSaveSchema,
     ]),
   }),
 ]);
@@ -1017,6 +1029,7 @@ const SpellFailedSaveConditionChoiceEffectSchema = Schema.Union([
       SpellConditionRepeatSaveSchema,
       SpellConditionDamageRepeatSaveSchema,
       SpellConditionCountedRepeatSaveSchema,
+      SpellConditionDirectedMoveSaveSchema,
     ]),
   }),
 ]);

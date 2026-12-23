@@ -20,6 +20,7 @@ let headband =
 
       , mechanics =
           { family = "passive"
+          , condition = { kind = "wearing_item" }
           , grants =
               [ { kind = "set_ability_score"
                 , ability = "int"

@@ -4,9 +4,6 @@
 // SRD 5.2.1, spells.md, Bestow Curse. One creature within Touch range makes a
 // Wisdom save. If it fails, the caster picks one curse for it, and the slot
 // decides how long the curse lasts and whether it needs Concentration.
-//
-// The curse that adds 1d8 Necrotic damage to the caster's own damage isn't
-// offered: its option in the content stays unowned.
 
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
@@ -300,48 +297,48 @@ function turnStartDodgeCurse(
     : [];
 }
 
-/** The one option this profile knows but doesn't offer. */
-function addsDamageToCastersDamage(operation: CurseOperation): boolean {
+function extraDamageCurses(
+  operation: CurseOperation,
+  effect: Extract<CurseOperation["effect"], { readonly kind: "damage" }>,
+): readonly SpellCurse[] {
+  const { amount, damageType } = effect;
+  if (amount.kind !== "fixed" || typeof damageType !== "string") return [];
+  const { dice, dieSize } = amount.expr;
+  const expr = { dice, dieSize };
   return sameStructure(operation, {
     trigger: {
       kind: "on_caster_deals_damage_to_attachment",
       damageSource: ["attack_roll", "spell"],
     },
-    effect: {
-      kind: "damage",
-      damageType: "necrotic",
-      amount: { kind: "fixed", expr: { dice: 1, dieSize: 8 } },
-    },
-  });
+    effect: { kind: "damage", damageType, amount: { kind: "fixed", expr } },
+  })
+    ? [{ kind: "extraDamageFromCaster", damage: { expr, damageType } }]
+    : [];
 }
-
-type CurseOption =
-  | {
-      readonly tag: "offered";
-      readonly curses: ReadonlyNonEmptyArray<SpellCurse>;
-    }
-  | { readonly tag: "notOffered" }
-  | { readonly tag: "unsupported" };
 
 function offeredCurses(operation: CurseOperation): readonly SpellCurse[] {
   const { effect } = operation;
   if (effect.kind === "save_gate")
     return turnStartDodgeCurse(operation, effect);
+  if (effect.kind === "damage") return extraDamageCurses(operation, effect);
   return effect.kind === "modify_roll_advantage"
     ? [...abilityCurses(operation, effect), ...attackCurses(operation)]
     : [];
 }
 
-function curseOption({
-  operations,
-}: CurseOccurrence["options"][number]): CurseOption {
-  const [operation, ...others] = operations;
-  if (others.length > 0) return { tag: "unsupported" };
-  const curses = spellProcedureNonEmpty(offeredCurses(operation));
-  if (curses !== undefined) return { tag: "offered", curses };
-  return addsDamageToCastersDamage(operation)
-    ? { tag: "notOffered" }
-    : { tag: "unsupported" };
+/**
+ * The curses the caster can pick from, unless the profile can't run one of the
+ * spell's options.
+ */
+function everyCurse(
+  options: CurseOccurrence["options"],
+): ReadonlyNonEmptyArray<SpellCurse> | undefined {
+  const curses = options.map(({ operations: [operation, ...others] }) =>
+    others.length === 0 ? offeredCurses(operation) : [],
+  );
+  return curses.some((option) => option.length === 0)
+    ? undefined
+    : spellProcedureNonEmpty(curses.flat());
 }
 
 /** How long a curse of this duration lasts, unless the profile can't run it. */
@@ -424,26 +421,18 @@ function admitMechanics(
   if (phase === undefined) return { tag: "notRepresented" };
 
   const effectPath = spellActivationEffectPath(PHASE, EFFECT);
-  const options = phase.onFail.options.map(curseOption);
-  const curses = spellProcedureNonEmpty(
-    options.flatMap((option) =>
-      option.tag === "offered" ? option.curses : [],
-    ),
-  );
+  const curses = everyCurse(phase.onFail.options);
   const issues = [
     ...headerIssues(mechanics),
     ...(mechanics.phases.length === 1
       ? []
       : [issue("phases", spellMechanicsRootPath())]),
     ...phaseIssues(phase),
-    ...(options.some(({ tag }) => tag === "unsupported")
-      ? [issue("curseOption", effectPath)]
-      : []),
   ];
   if (curses === undefined) {
     return {
       tag: "unsupported",
-      issues: [issue("offeredCurses", effectPath), ...issues],
+      issues: [issue("curseOption", effectPath), ...issues],
     };
   }
   const unsupported = spellProcedureNonEmpty(issues);
@@ -471,6 +460,8 @@ function admitMechanics(
           spellActivationPhasePath(PHASE),
           spellActivationAttachmentPath(PHASE),
         ],
+        // No spell that ends a curse runs in battle yet, so the effect's
+        // removal stays unowned.
         unowned: [effectPath],
       },
       admit: (spell, ctx) =>

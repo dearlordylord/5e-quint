@@ -14,7 +14,7 @@ import {
 import { Result } from "effect";
 
 import type { CharacterSheet, SheetBuildHistory } from "./sheet-types.ts";
-import { isCharacterSheetWithSpellSlots } from "./spell-slots.ts";
+import { characterSheetWithEquipment } from "./equipment-loadout.ts";
 
 export type { CheckedDawnOccurrence } from "@dnd/character-creation-runtime/consumer-protocol";
 
@@ -109,11 +109,7 @@ export function applyCharacterSheetOwnedItemDawnRecharge<
       poolId,
       rolls: fill.value,
     }),
-    ({ owned }) => {
-      const equipment = { ...sheet.build.equipment, owned };
-      return isCharacterSheetWithSpellSlots(sheet)
-        ? { ...sheet, build: { ...sheet.build, equipment } }
-        : { ...sheet, build: { ...sheet.build, equipment } };
-    },
+    ({ owned }) =>
+      characterSheetWithEquipment(sheet, { ...sheet.build.equipment, owned }),
   );
 }

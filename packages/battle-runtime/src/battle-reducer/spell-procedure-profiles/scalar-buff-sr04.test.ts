@@ -109,6 +109,25 @@ describe("scalar-buff procedure projection", () => {
       },
     ],
     [
+      "stoneskin",
+      {
+        branchKind: "nonInstant",
+        targeting: {
+          kind: "targetList",
+          count: { kind: "fixed", count: 1 },
+          requiredTargetDisposition: "willing",
+        },
+        duration: {
+          kind: "concentration",
+          upTo: { amount: 1, unit: "hour" },
+        },
+        effect: {
+          kind: "damageResistances",
+          damageTypes: ["bludgeoning", "piercing", "slashing"],
+        },
+      },
+    ],
+    [
       "aid",
       {
         branchKind: "nonInstant",

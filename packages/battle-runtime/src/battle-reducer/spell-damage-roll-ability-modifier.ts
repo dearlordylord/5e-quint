@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import {
   abilityModifier,
   abilityScoreToMod,
@@ -126,7 +127,7 @@ export function spellDamageRollAbilityModifierOptions(
   // The filter reads the damage type the spell deals after Transmuted Spell
   // (ASSUMPTIONS.md A95).
   if (caster?.origin.kind !== "character") return null;
-  const abilityScores = caster.origin.d20Statistics.abilityScores;
+  const abilityScores = characterAbilityScores(caster.origin);
   const options = spellDamageRollAbilityModifierBindings(
     caster.origin.execution,
   ).flatMap(({ procedureRef, modifier }) =>

@@ -111,8 +111,8 @@ describe("complete-catalog Stat Block procedure pressure", () => {
     );
 
     expect(report.dispositionCounts).toEqual({
-      executable: 1450,
-      textOnly: 705,
+      executable: 1484,
+      textOnly: 671,
       tableOwned: 54,
       initializationOwned: 0,
       tableWorldContinuation: 0,

@@ -762,7 +762,7 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "resolveReleaseReadiedSpellCommand",
     "resolveReleaseReadiedMovementCommand",
     "resolveReportReadyTriggerCommand",
-    "resolveDispersePersistentAreaTraitCommand",
+    "resolveDispersePersistentAreaCommand",
     "resolveDisperseTranslatingPersistentAreaCommand",
     "resolveLinkedDefenseResistanceDamageShareSeparationCommand",
     "resolveReleaseSpellCreatedHeldObjectCommand",
@@ -2906,10 +2906,25 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
   ),
 );
 
+EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
+  ...exactCollisionsAt(
+    "resistance",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
+    [
+      {
+        identifier: "DamageResistanceTemplateSchema",
+        roles: ["declaration-identifier"],
+      },
+      { identifier: "grant_resistance", roles: ["discriminant-literal"] },
+    ],
+    "Damage Resistance is a generic damage relationship, not the Resistance spell",
+  ),
+);
+
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "72e232ee41823256430558856fcde786150797d9e64c4a23a20336277cd13a71",
-  siteCount: 1815,
-  violationCount: 1960,
+  sha256: "4aee8c030ca4c0944e2d2bed943de9bc10e081e13af275b7af41256d0bc859ce",
+  siteCount: 1841,
+  violationCount: 1993,
 };
 
 function escapeForRegExp(text) {

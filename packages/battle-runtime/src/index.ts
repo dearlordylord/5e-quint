@@ -235,6 +235,7 @@ export {
 export {
   battleHoleAcceptsFill,
   battleHoleFamilyKind,
+  climbingSkillCheck,
   temporaryAbilityCheckRollModeInfluenceSkillCheck,
   type BattleSkillCheck,
   type BattleHoleFamilyKind,
@@ -375,6 +376,7 @@ export {
   type ObserverLocationDecision,
   type ObserverSightDecision,
   type ObserverSightFacts,
+  type ObserverSightLineFacts,
   type ObserverSightMeans,
   type ObserverSightSpatialFacts,
 } from "./battle-reducer/observer-sight.ts";
@@ -595,6 +597,7 @@ export {
   type BattleConditionEndTurnSavingThrowOutcomeHole,
   type BattleSpellDamageRollHole,
   type BattleAllocatedSpellDamageRollHole,
+  type BattleFrightenedSourceApproachFact,
   type BattleDamageTypeChoiceHole,
   type BattleSpellHealingRollHole,
   type BattleSpellEffectEarlyEnd,
@@ -664,6 +667,7 @@ export {
   battleInitializationIssueMessage,
   removeBattleRuntimeCombatants,
   requiredInitiativeRollModeForCombatant,
+  initiativeItemBonusForCombatant,
   startBattleWithInitialInitiativeSetup,
   type InitialInitiativeSetup,
   type InitiativeSwapCandidateWitness,

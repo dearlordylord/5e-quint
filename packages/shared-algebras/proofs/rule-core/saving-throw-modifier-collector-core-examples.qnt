@@ -81,6 +81,27 @@ module savingThrowModifierCollectorCoreExamples {
     }
   }
 
+  run magicResistanceGivesAdvantageOnlyAgainstMagic = all {
+    val wisdomSave = { ...plainDexteritySave, ability: WisdomSave }
+    all {
+      assert(magicResistantSavingThrowRequirement(wisdomSave, true) == rolledWith(AdvantageD20TestRoll, 0)),
+      assert(magicResistantSavingThrowRequirement(wisdomSave, false) == rolledWith(NormalD20TestRoll, 0)),
+    }
+  }
+
+  run magicResistanceCancelsWithRestrained = all {
+    val restrained = { ...plainDexteritySave, restrained: true }
+    all {
+      assert(magicResistantSavingThrowRequirement(restrained, true) == rolledWith(NormalD20TestRoll, 0)),
+      assert(magicResistantSavingThrowRequirement(restrained, false) == rolledWith(DisadvantageD20TestRoll, 0)),
+    }
+  }
+
+  run magicResistanceDoesNotPreventAnAutomaticFailure = all {
+    val paralyzed = { ...plainDexteritySave, failsStrengthAndDexteritySaves: true }
+    assert(magicResistantSavingThrowRequirement(paralyzed, true) == AutomaticallyFailedSave)
+  }
+
   run grappleTargetChoosesBetweenStrengthAndDexterity = all {
     val restrained = { ...plainDexteritySave, restrained: true }
     val paralyzed = { ...plainDexteritySave, failsStrengthAndDexteritySaves: true }

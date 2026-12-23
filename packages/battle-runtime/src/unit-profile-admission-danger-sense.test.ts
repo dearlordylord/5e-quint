@@ -14,7 +14,10 @@ import { spellSlotInvocationRef } from "./index.ts";
 import { requireActorAdmittedSpellActForTest } from "./spell-effect-fixture.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { Result } from "effect";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   applyCondition,
   barbarianDangerSenseUnitId,
@@ -117,7 +120,7 @@ describe("L12G deterministic Danger Sense admission", () => {
     expect(
       savingThrowTargetModifiers(
         state.state,
-        { ability: "dex" },
+        { ability: "dex", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([
@@ -129,7 +132,7 @@ describe("L12G deterministic Danger Sense admission", () => {
     expect(
       savingThrowTargetModifiers(
         state.state,
-        { ability: "con" },
+        { ability: "con", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([]);
@@ -154,7 +157,7 @@ describe("L12G deterministic Danger Sense admission", () => {
     expect(
       savingThrowTargetModifiers(
         incapacitatedState,
-        { ability: "dex" },
+        { ability: "dex", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([]);

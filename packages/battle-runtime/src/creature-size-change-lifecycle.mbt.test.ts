@@ -43,7 +43,10 @@ import {
 import { combatantEffectiveSize } from "./battle-reducer/druid-wild-shape.ts";
 import { INITIAL_TURN_RESOURCES } from "./battle-reducer/battle-runtime-protocol.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   attackRollFill,
   attackTargetFill,
@@ -596,7 +599,7 @@ function creatureSizeChangeProjection(
   const strengthSavingThrowRollMode =
     savingThrowTargetModifiers(
       state.battle,
-      { ability: "str" },
+      { ability: "str", against: AGAINST_NONMAGICAL_EFFECT },
       "everyCombatant",
     ).targetRollModes.find(
       (projection) => projection.targetId === spellTargetId,

@@ -14,15 +14,13 @@ import type {
   CharacterBattleCreatureState,
   UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
-import {
-  halfCurrentSpeedMovementBudget,
-  opportunityAttackThreatsForMovement,
-} from "./movement-speed.ts";
+import { frightenedSourceIdsField } from "./frightened-approach.ts";
+import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import {
   parseBattleMovement,
   resolveMoveAfterMovement,
 } from "./movement-procedures.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -199,6 +197,10 @@ function resolveChosenActivationMovement(
             actorId: request.subject.actorId,
             movementBudgetFeet: budget.movementBudgetFeet,
             speedKinds: budget.speedKinds,
+            ...frightenedSourceIdsField(
+              input.activatedState,
+              request.subject.actorId,
+            ),
           },
         ])
       : invalidActivationMovement(
@@ -238,28 +240,21 @@ function resolveActivationMovementEffects(
   effectFills: readonly BattleFill[],
 ): BattleResolutionResult {
   const request = input.input;
-  const threats = opportunityAttackThreatsForMovement(
-    input.activatedState,
+  const interrupt = openOpportunityAttackWindow({
+    state: request.state,
+    windowState: input.activatedState,
     movement,
-  );
-  if (threats.length > 0) {
-    if (effectFills.length > 0)
-      return invalidActivationMovement(
-        request,
-        "Movement effects are resolved after Opportunity Attacks.",
-      );
-    const interrupt = maybeOpenInterruptWindow(
-      input.activatedState,
-      {
-        trigger: "opportunityAttack",
-        moverId: request.subject.actorId,
-        threats,
-        continuation: { kind: "movement", subject: request.subject, movement },
-      },
-      undefined,
-    );
-    if (interrupt !== null) return interrupt;
-  }
+    continuation: { kind: "movement", subject: request.subject, movement },
+    battleObserverSenses: request.battleObserverSenses,
+    handledInterruptTrigger: undefined,
+  });
+  if (interrupt !== null)
+    return interrupt.tag === "needsHoles" && effectFills.length > 0
+      ? invalidActivationMovement(
+          request,
+          "Movement effects are resolved after Opportunity Attacks.",
+        )
+      : interrupt;
   const result = resolveMoveAfterMovement({
     state: input.activatedState,
     subject: request.subject,

@@ -2457,6 +2457,7 @@ describe("battle runtime: Weapon Mastery", () => {
     }
     expect(
       resolveHuntersPreyHordeBreakerContinuation({
+        battleObserverSenses: undefined,
         state: cleaveDecisionResult.state,
         subject,
         firstTargetId: goblinId,
@@ -2908,6 +2909,7 @@ describe("battle runtime: Weapon Mastery", () => {
     if (attack === undefined) throw new Error("Expected the Greataxe attack.");
     const resolved = requireResolved(
       resolveWeaponMasteryCleaveContinuation({
+        battleObserverSenses: undefined,
         state: afterAttackHit.state,
         subject,
         firstTargetId: goblinId,

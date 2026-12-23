@@ -4,6 +4,8 @@
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.stunning-strike
 
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
+import { AGAINST_NONMAGICAL_EFFECT } from "./saving-throw-modifier-collector.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { breakConcentrationIfCombatantIsIncapacitated } from "./damage-apply.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -216,7 +218,7 @@ function stunningStrikeSavingThrowHole(
   const actor = focus.actor;
   const focusSaveDc = focus.execution.effectSaveDc;
   const abilityModifier = scoreModifier(
-    actor.origin.d20Statistics.abilityScores[focusSaveDc.ability],
+    characterAbilityScores(actor.origin)[focusSaveDc.ability],
   );
   const ability = hit.execution.stunningStrike.savingThrow.ability;
   return {
@@ -229,6 +231,7 @@ function stunningStrikeSavingThrowHole(
       actorId: hit.actorId,
       targetId: hit.targetId,
       ability,
+      against: AGAINST_NONMAGICAL_EFFECT,
       dc: {
         kind: "fixed",
         dc: difficultyClass(
@@ -427,6 +430,7 @@ function stunningStrikeExecution(
       spellInvocation: () => undefined,
       unavailableSpellInvocation: () => undefined,
       effectOccurrenceSource: () => undefined,
+      heldConsumable: () => undefined,
     }),
   );
 }

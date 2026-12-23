@@ -15,6 +15,7 @@ let luckstone =
 
       , mechanics =
           { family = "passive"
+          , condition = { kind = "item_on_person" }
           , grants =
               [ { kind = "modify_roll_numeric"
                 , delta =

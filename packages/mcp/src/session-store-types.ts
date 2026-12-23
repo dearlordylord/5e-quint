@@ -156,6 +156,7 @@ export type McpBattleStateSnapshot =
 export type McpInitialInitiativeCombatantSnapshot = {
   readonly combatantId: ReturnType<typeof snapshotBattle>["turnOrder"][number];
   readonly initiative: number;
+  readonly itemBonus: number;
   readonly rollMode: "normal" | "advantage" | "disadvantage";
 };
 export type McpSessionSnapshot = {
