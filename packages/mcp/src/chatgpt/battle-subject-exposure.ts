@@ -76,6 +76,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.creatureTypeProtectionPossessionAttempt": tool(
     "report_possession_attempt",
   ),
+  "runtimeCommand.designateDirectedMove": tool("redirect_spell_area"),
   "runtimeCommand.directionalPersistentAreaDirectionChange": tool(
     "redirect_spell_area",
   ),
@@ -99,6 +100,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.executeCompelledDrop": tool("compelled_drop"),
   "runtimeCommand.executeCompelledFlee": tool("move"),
   "runtimeCommand.executeCompelledGrovel": tool("compelled_grovel"),
+  "runtimeCommand.executeDirectedMove": tool("move"),
   "runtimeCommand.fixedCostMovementReplacement": tool("move"),
   "runtimeCommand.grantedAreaSaveDamageAction": tool(
     "use_granted_area_damage_action",

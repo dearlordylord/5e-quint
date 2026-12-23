@@ -3,7 +3,6 @@ import type { Condition } from "@dnd/shared/types";
 import { expect } from "vitest";
 import { ATTACK_RESOLVERS } from "./battle-reducer/attack-main.ts";
 import { resolveBattleInterrupt } from "./battle-reducer/dispatcher.ts";
-import { spendReaction } from "./battle-reducer/interrupt-execution.ts";
 import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurry-attack.ts";
 import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
@@ -101,21 +100,19 @@ export function opensOpportunityAttack(
  * A route that moves a creature past a Blinded reactor opens the Opportunity
  * Attack only when the senses the session supplies include Blindsight. It
  * refuses an Invisible mover in a reactor's Truesight range when the threat
- * doesn't give the line, and reports the state the route started from.
+ * doesn't give the line, and reports the unchanged state the route started from.
  */
 export function expectRouteReadsReactorSenses(
   state: BattleState,
   creatures: {
     readonly reactorId: CombatantId;
     readonly moverId: CombatantId;
-    /** Set on a route a Reaction starts, which spends it before the movement. */
-    readonly reactionSpentBy?: CombatantId;
   },
   resolve: (
     resolvers: ReturnType<typeof resolversWithSenses>,
   ) => BattleResolutionResult,
 ): void {
-  const { reactorId, moverId, reactionSpentBy } = creatures;
+  const { reactorId, moverId } = creatures;
   const blinded = withBlindedCombatant(state, reactorId);
   const opens = (rangeFeet: number | undefined) =>
     opensOpportunityAttack(
@@ -144,10 +141,6 @@ export function expectRouteReadsReactorSenses(
     reason: "invalidFill",
     message:
       "Whether an Opportunity Attack's reactor sees the mover depends on its Truesight's line: supply the threat's moverSightFacts.",
-    snapshot: snapshotBattle(
-      reactionSpentBy === undefined
-        ? invisible
-        : spendReaction(invisible, reactionSpentBy),
-    ),
+    snapshot: snapshotBattle(invisible),
   });
 }

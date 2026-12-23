@@ -195,6 +195,10 @@ import {
   boundPersistentAreaSaveConditionEffect,
   boundPersistentAreaSaveConditionEscapeEffect,
 } from "./persistent-spell-area-binding.ts";
+import {
+  actsWithPendingDirectedMove,
+  designateDirectedMoveActs,
+} from "./directed-move-discovery.ts";
 import { boundFixedCostMovementReplacementEffect } from "./spell-modifier-binding.ts";
 import {
   canonicalHeldObjectIdsForActor,
@@ -495,7 +499,7 @@ function compelledMovementActs(
             : ("executeCompelledFlee" as const),
         effectRef: spellActiveEffectExecutionRef(effect),
       },
-      initialHoles: compelledMovementHoles(input, effect),
+      initialHoles: compelledMovementHoles(input, effect, option),
     })),
   ];
 }
@@ -503,9 +507,14 @@ function compelledMovementActs(
 function compelledMovementHoles(
   input: { readonly state: BattleState; readonly actorId: CombatantId },
   effect: BattleActiveEffect,
+  option: "approach" | "flee",
 ): BattleActDiscoveryCandidate["initialHoles"] {
   if (isDashAwayConditionEffect(effect)) {
-    const hole = dashAwayMovementHole(input.state, input.actorId);
+    const hole = dashAwayMovementHole(
+      input.state,
+      input.actorId,
+      effect.sourceCombatantId,
+    );
     return hole === null ? [] : [hole];
   }
   return combatantCanMoveInState(input.state, input.actorId)
@@ -901,7 +910,7 @@ function discoverBattleActsWithoutRouteEvents(
       subject: { tag: "runtimeCommand", actorId, command: "endTurn" },
       initialHoles: [],
     });
-    return acts;
+    return actsWithPendingDirectedMove(state, actorId, acts);
   }
   acts.push(...statBlockMultiattackActs(state, actorId));
   if (
@@ -1061,6 +1070,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...ramMovablePersistentAreaRamActs(state, actorId));
   acts.push(...movablePersistentAreaRepositionActs(state, actorId));
   acts.push(...directionalPersistentAreaDirectionChangeActs(state, actorId));
+  acts.push(...designateDirectedMoveActs(state, actorId));
   acts.push(...movementActs(state, actorId));
   acts.push(...persistentAreaSaveConditionEntrySaveActs(state, actorId));
   acts.push(...persistentAreaSaveConditionEscapeEntrySaveActs(state, actorId));
@@ -1103,7 +1113,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...readiedSpellReleaseActs(state, actorId));
   acts.push(...discoverLegendaryActionActs(state));
 
-  return acts;
+  return actsWithPendingDirectedMove(state, actorId, acts);
 }
 
 function companionProtocolActs(
@@ -2558,6 +2568,7 @@ export function actorHasClassFeatureExtraAttackActionResource(
 const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
   "endTurn",
   "move",
+  "executeDirectedMove",
   "standFromProne",
   "dropProne",
   "escapeGrappleWithMovement",

@@ -298,6 +298,21 @@
   `statBlockAttackType`, and its counted weapons are a `thrownWeapon` resource
   pool. A battle or Play Session saved before this version with a creature whose
   attacks changed here, such as the Ogre, can't be restored.
+- Compulsion joins the SRD unit catalog and runs in battle, through
+  `saveGatedCondition` on any number of creatures within 30 feet
+  (`spellTargetList`). While the caster concentrates, its Bonus Action
+  `designateDirectedMove` asks for a direction (`directedMoveDirectionChoice`,
+  filled with a `directionId` the table names) for every creature the spell
+  still Charms. On its next turn each of them must make that move with
+  `executeDirectedMove` before it can `move` or end its turn; the movement fill
+  carries `directedMove` with the same `directionId`. A second act, whose
+  subject has the `route` `nowhereToGo` in place of `safestRoute`, takes no fill
+  and says that the creature has nowhere to go. After the move it repeats its
+  save in a `savingThrowOutcome` hole that carries `conditionDirectedMoveSave`.
+  The rest of the turn is its own (ASSUMPTIONS A134). The Surface has the
+  effect `caster_directed_movement` and the repeat save cadence
+  `after_caster_directed_movement`.
+
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in

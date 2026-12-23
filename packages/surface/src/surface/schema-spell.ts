@@ -782,6 +782,16 @@ export const CompelledDashAwayEachTurnSchema = Schema.Struct({
   unavailable: Schema.Literal("nowhere_to_move"),
 });
 
+export const CasterDirectedMovementSchema = Schema.Struct({
+  kind: Schema.Literal("caster_directed_movement"),
+  whileCondition: Schema.Literal("charmed"),
+  designationCost: Schema.Literal("bonus_action"),
+  direction: Schema.Literal("horizontal"),
+  timing: Schema.Literal("target_next_turn"),
+  distance: Schema.Literal("as_far_as_possible"),
+  route: Schema.Literal("safest_available"),
+});
+
 export const JumpMovementReplacementSchema = Schema.Struct({
   kind: Schema.Literal("jump_movement_replacement"),
   frequency: Schema.Literal("once_on_each_target_turn"),
@@ -1011,6 +1021,9 @@ type ForcedReactionMovement = Schema.Schema.Type<
 >;
 type CompelledDashAwayEachTurn = Schema.Schema.Type<
   typeof CompelledDashAwayEachTurnSchema
+>;
+type CasterDirectedMovement = Schema.Schema.Type<
+  typeof CasterDirectedMovementSchema
 >;
 type JumpMovementReplacement = Schema.Schema.Type<
   typeof JumpMovementReplacementSchema
@@ -1284,6 +1297,7 @@ type EffectAtom =
     }
   | ForcedReactionMovement
   | CompelledDashAwayEachTurn
+  | CasterDirectedMovement
   | JumpMovementReplacement
   | FeatherFallMitigation
   | AudibleEffect
@@ -3826,6 +3840,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         }),
         ForcedReactionMovementSchema,
         CompelledDashAwayEachTurnSchema,
+        CasterDirectedMovementSchema,
         JumpMovementReplacementSchema,
         FeatherFallMitigationSchema,
         AudibleEffectSchema,
@@ -4984,7 +4999,11 @@ export const SaveSuccessOutcomeSchema: Schema.Codec<
 ).pipe(Schema.annotate({ identifier: "SaveSuccessOutcome" }));
 
 export const RepeatSaveSpecSchema = Schema.Struct({
-  cadence: Schema.Literals(["end_of_target_turn", "on_target_takes_damage"]),
+  cadence: Schema.Literals([
+    "end_of_target_turn",
+    "on_target_takes_damage",
+    "after_caster_directed_movement",
+  ]),
   /** The save is only made when this holds at the cadence. */
   onlyWhen: optionalExact(
     Schema.Literal("target_lacks_line_of_sight_to_caster"),

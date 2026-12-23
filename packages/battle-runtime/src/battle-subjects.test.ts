@@ -315,6 +315,12 @@ describe("BattleSubject identity", () => {
       executeCompelledDrop: { effectRef },
       executeCompelledApproach: { effectRef },
       executeCompelledFlee: { effectRef },
+      designateDirectedMove: {},
+      executeDirectedMove: {
+        effectRef,
+        directionId: "runtime-command-direction",
+        route: "safestRoute",
+      },
       controlledVerticalSuspensionAltitudeControl: { effectRef, targetId },
       resolveFallDamageLanding: { targetId },
       resolveGrantedFlightEnd: { targetId },

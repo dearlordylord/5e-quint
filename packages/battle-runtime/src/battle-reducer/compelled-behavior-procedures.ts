@@ -370,8 +370,14 @@ function admitCompelledFleeMovement(
   return { tag: "ok", movement: movement.movement };
 }
 
-function compelledMovementOpportunityReactionWindow(
-  input: CompelledApproachInput | CompelledFleeInput,
+/** The Opportunity Attacks a compelled move provokes, before it is made. */
+export function compelledMovementOpportunityReactionWindow(
+  input: Pick<
+    AdmittedBattleResolutionInput,
+    "state" | "subject" | "fills" | "battleObserverSenses"
+  > & {
+    readonly handledInterruptTrigger?: BattleInterruptTrigger;
+  },
   movement: BattleResolvedMovement,
 ): BattleResolutionResult | null {
   return openOpportunityAttackWindow({

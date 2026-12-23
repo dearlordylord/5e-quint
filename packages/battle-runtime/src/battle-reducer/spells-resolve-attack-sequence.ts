@@ -1376,6 +1376,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         occurrenceKey: damageOccurrenceKey,
       },
       damageSourceId: input.actorId,
+      spatialFacts: input.target.spatialFacts,
     },
   );
   const damage =

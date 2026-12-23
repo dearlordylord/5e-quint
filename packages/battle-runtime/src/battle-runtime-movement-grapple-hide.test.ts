@@ -2220,7 +2220,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
     expect(opportunityWindow.state.readiedResponses.has(fighterId)).toBe(false);
     expectRouteReadsReactorSenses(
       awaitingReaction.state,
-      { reactorId: goblinId, moverId: fighterId, reactionSpentBy: fighterId },
+      { reactorId: goblinId, moverId: fighterId },
       (resolve) =>
         resolve.interrupt(
           interruptDecisionFill(decision, {

@@ -1,7 +1,8 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_GRAZE BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-graze
 import { Result } from "effect";
-import { classLevel, difficultyClass } from "@dnd/shared/types";
+import type { BattleFill } from "./index.ts";
+import { classLevel, difficultyClass, movementFeet } from "@dnd/shared/types";
 import { unitId as parseUnitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 import {

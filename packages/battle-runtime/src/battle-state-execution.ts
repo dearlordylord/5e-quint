@@ -2132,6 +2132,7 @@ export type BattleOrdinaryMovementFillValue = BattleMovementFillValueCommon & {
   readonly controlledVerticalSuspensionMovement?: BattleControlledVerticalSuspensionMovementFact;
   readonly compelledApproach?: BattleCompelledApproachMovementFact;
   readonly compelledFlee?: BattleCompelledFleeMovementFact;
+  readonly directedMove?: BattleDirectedMoveMovementFact;
   readonly brutalStrikeForcefulBlow?: never;
   readonly additionalSpeedSegments?: never;
 };
@@ -2142,6 +2143,7 @@ export type BattleBrutalStrikeForcefulBlowMovementFillValue =
     readonly controlledVerticalSuspensionMovement?: never;
     readonly compelledApproach?: never;
     readonly compelledFlee?: never;
+    readonly directedMove?: never;
     // The first segment is represented by the common fields above. Later
     // segments make RAW switching between represented Speeds explicit without
     // duplicating the first segment or a derived total distance.
@@ -2239,6 +2241,14 @@ export type BattleCompelledApproachMovementFact = {
  */
 export type BattleCompelledFleeMovementFact = {
   readonly kind: "compelledFleeFastestAvailableRouteAwayFromSource";
+};
+/**
+ * The table's ruling that the route goes in the designated direction by the
+ * safest way, as far as the creature's movement can take it.
+ */
+export type BattleDirectedMoveMovementFact = {
+  readonly kind: "directedMoveSafestRouteInDirection";
+  readonly directionId: BattleLineDirectionId;
 };
 export type BattleBrutalStrikeForcefulBlowMovementFact = {
   readonly kind: "brutalStrikeForcefulBlowStraightTowardTarget";
@@ -7743,6 +7753,41 @@ export type BattleDirectionalPersistentAreaDirectionChoiceHole = {
   readonly directionId: BattleLineDirectionId;
   readonly requiresTableSpatialFact: true;
 };
+/**
+ * The horizontal direction, as the table names it, that every creature in
+ * `targetIds` must move in on its next turn.
+ */
+export type BattleDirectedMoveDirectionChoiceHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "directedMoveDirectionChoice";
+  readonly label: string;
+  readonly sourceCombatantId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly targetIds: ReadonlyNonEmptyArray<CombatantId>;
+  readonly requiresTableSpatialFact: true;
+};
+/** The save a creature makes once it has moved the way it was directed. */
+export type BattleConditionDirectedMoveSavingThrowOutcomeHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "savingThrowOutcome";
+  readonly label: string;
+  readonly conditionDirectedMoveSave: {
+    readonly targetId: CombatantId;
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly sourceCombatantId: CombatantId;
+    readonly conditions: ReadonlyNonEmptyArray<Condition>;
+    readonly save: SpellConditionRepeatSave;
+  };
+  readonly ability: Ability;
+  readonly dc: DcSource;
+  readonly areaChoices: readonly [];
+  readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
+  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
+  readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+} & BattleSavingThrowAfterRollHoleOptions;
 export type BattleConditionEndTurnSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -9376,6 +9421,8 @@ export type BattleHole =
   | BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleDirectionalPersistentAreaSavingThrowOutcomeHole
   | BattleDirectionalPersistentAreaDirectionChoiceHole
+  | BattleDirectedMoveDirectionChoiceHole
+  | BattleConditionDirectedMoveSavingThrowOutcomeHole
   | BattleConditionEndTurnSavingThrowOutcomeHole
   | BattleConditionCountedEndTurnSavingThrowOutcomeHole
   | BattleTurnConstraintEndTurnSavingThrowOutcomeHole
@@ -9928,6 +9975,13 @@ export type BattleFill =
     }
   | {
       readonly kind: "directionalPersistentAreaDirectionChoice";
+      readonly holeId: BattleHoleId;
+      readonly value: {
+        readonly directionId: BattleLineDirectionId;
+      };
+    }
+  | {
+      readonly kind: "directedMoveDirectionChoice";
       readonly holeId: BattleHoleId;
       readonly value: {
         readonly directionId: BattleLineDirectionId;

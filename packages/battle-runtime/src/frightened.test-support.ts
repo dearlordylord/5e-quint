@@ -75,26 +75,37 @@ export function fear(
 export function resolveWithFearOutOfSightForTest(
   input: Parameters<typeof resolveBattleSubject>[0],
 ): BattleResolutionResult {
-  const fills = [...input.fills];
-  let result = resolveBattleSubject({ ...input, fills });
-  while (result.tag === "needsHoles" && result.frontier.kind === "holes") {
-    const hole = result.frontier.holes.find(
-      (h) => h.kind === "frightenedSourceSight",
-    );
-    if (hole === undefined || hole.kind !== "frightenedSourceSight") break;
-    fills.push({
-      kind: "frightenedSourceSight",
-      holeId: hole.holeId,
-      value: {
-        sourceFacts: hole.sourceIds.map((sourceId) => ({
-          sourceId,
-          spatial: at(5, { ...LIT, hasSightLine: false }),
-        })),
-      },
-    });
-    result = resolveBattleSubject({ ...input, fills });
+  const fills: BattleFill[] = [];
+  let state = input.state;
+  const answerCurrentSight = (): BattleResolutionResult => {
+    let result = resolveBattleSubject({ ...input, state, fills });
+    while (result.tag === "needsHoles" && result.frontier.kind === "holes") {
+      const hole = result.frontier.holes.find(
+        (h) => h.kind === "frightenedSourceSight",
+      );
+      if (hole === undefined || hole.kind !== "frightenedSourceSight") break;
+      fills.push({
+        kind: "frightenedSourceSight",
+        holeId: hole.holeId,
+        value: {
+          sourceFacts: hole.sourceIds.map((sourceId) => ({
+            sourceId,
+            spatial: at(5, { ...LIT, hasSightLine: false }),
+          })),
+        },
+      });
+      result = resolveBattleSubject({ ...input, state, fills });
+    }
+    if (result.tag !== "invalid") state = result.state;
+    return result;
+  };
+  // These fixtures start with Fear already present. Answer each roll's sight
+  // before submitting that roll or its later outcome uses.
+  for (const fill of input.fills) {
+    answerCurrentSight();
+    fills.push(fill);
   }
-  return result;
+  return answerCurrentSight();
 }
 
 type MovementFill = Extract<BattleFill, { readonly kind: "movement" }>;

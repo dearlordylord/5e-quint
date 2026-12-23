@@ -125,6 +125,7 @@ import {
   NO_SAVE_METAMAGIC_SELECTIONS,
   spellSavingThrowOutcomeHole,
   spellSavingThrowTargeting,
+  type SpellSavingThrowTargeting,
   spellTargetHole,
   spellTargetIsLegal,
   spellTargetListHole,
@@ -173,7 +174,6 @@ import {
   type BattleSpellSavingThrowOutcomeValue,
   type BattleState,
   type BattleImmediateAreaPushDisposition,
-  type SpellTargeting,
   type BonusActionSpellBattleResolutionInput,
   type SaveDamageResult,
   type SpellSelectedFailedSaveConditionEffect,
@@ -3554,9 +3554,24 @@ function validateTargetListSavingThrowOutcomeIdentities(input: {
   return null;
 }
 
+type TargetListSavingThrowTargeting = Extract<
+  SpellSavingThrowTargeting,
+  { readonly kind: "targetList" }
+>;
+
+function targetCountFitsTargetList(
+  count: number,
+  { minTargets, maxTargets }: TargetListSavingThrowTargeting,
+): boolean {
+  return (
+    count >= minTargets &&
+    (maxTargets === "allLegalTargets" || count <= maxTargets)
+  );
+}
+
 function validateTargetListSavingThrowOutcomes(input: {
   readonly value: BattleSpellSavingThrowOutcomeValue;
-  readonly targeting: Extract<SpellTargeting, { readonly kind: "targetList" }>;
+  readonly targeting: TargetListSavingThrowTargeting;
   readonly targetListIds: readonly CombatantId[] | undefined;
   readonly context: SavingThrowSelectionValidationContext;
 }): string | null {
@@ -3570,10 +3585,7 @@ function validateTargetListSavingThrowOutcomes(input: {
   if (outcomes.length === 0) {
     return "Target-list save-gate spell must include at least one target Saving Throw outcome.";
   }
-  if (
-    input.targetListIds.length < input.targeting.minTargets ||
-    input.targetListIds.length > input.targeting.maxTargets
-  ) {
+  if (!targetCountFitsTargetList(input.targetListIds.length, input.targeting)) {
     return "Target-list save-gate spell target count is outside the selected spell's target count.";
   }
   if (outcomes.length !== input.targetListIds.length) {

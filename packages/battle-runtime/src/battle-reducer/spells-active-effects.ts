@@ -2030,8 +2030,22 @@ function conditionRepeatSaveEnd(
   dashesAway: boolean = false,
 ): Extract<
   ConditionEffectEnd,
-  { readonly kind: "countedEndTurnSave" | "damageSave" | "endTurnSave" }
+  {
+    readonly kind:
+      | "countedEndTurnSave"
+      | "damageSave"
+      | "endTurnSave"
+      | "directedMoveSave";
+  }
 > {
+  if ("kind" in repeatSave && repeatSave.kind === "afterDirectedMove") {
+    return {
+      kind: "directedMoveSave",
+      save: repeatSave.save,
+      heightenedSpellTargetDisadvantage,
+      designatedMove: null,
+    };
+  }
   if (isCountedSpellConditionRepeatSave(repeatSave)) {
     return {
       kind: "countedEndTurnSave",

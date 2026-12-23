@@ -1916,3 +1916,40 @@ be increased only by increasing the ability modifier".
 [Extra damage](packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts) ·
 [Later damage](packages/battle-runtime/src/battle-reducer/later-spell-damage.ts) ·
 [Curses](packages/battle-runtime/src/battle-reducer/spell-curse.ts).
+
+## A134: Compulsion's directed move comes before the creature's other movement and the end of its turn, and only a creature that moved repeats the save
+
+**Assumption:** The caster of Compulsion may take the Bonus Action from the
+turn it casts the spell. The direction it designates holds for every creature
+the spell still Charms, for that creature's next turn only, and replaces an
+earlier one. The caster needn't still be within 30 feet of the creatures.
+
+On that turn the creature moves in the direction with the movement it has,
+along the safest route the table supplies. It may act, take a Bonus Action and
+stand up from Prone first, but it can't move in another way or end its turn
+until it has made the move. It doesn't take the Dash action for it. The route
+may be shorter than its movement when that is as far as the table rules it can
+go, and what is left of its movement is then its own. The movement provokes
+Opportunity Attacks. An order of Command for that turn comes first (A96).
+
+A creature that can't move, or that the table rules has nowhere to go in the
+direction, stays where it is. It then repeats no save, and the direction is
+used up.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Compulsion": "For
+the duration, you can take a Bonus Action to designate a direction that is
+horizontal to you. Each Charmed target must use as much of its movement as
+possible to move in that direction on its next turn, taking the safest route.
+After moving in this way, a target repeats the save, ending the spell on itself
+on a success." The rules don't say when in the turn the creature moves, or
+whether a creature that couldn't move repeats the save. The move is owed on the
+turn, so it binds what would make it impossible: spending the movement
+elsewhere and ending the turn. "Its movement" is what it has, so nothing
+compels an action to add to it. The save is made "after moving in this way", so
+a creature that didn't move makes none.
+`.references/srd-5.2.1/playing-the-game.md`, "Avoiding Opportunity Attacks",
+spares a creature "moved without using your movement, action, Bonus Action, or
+Reaction", and this creature uses its movement.
+
+[Direction and pending move](packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts) ·
+[Movement and save](packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts).

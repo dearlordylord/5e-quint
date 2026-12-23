@@ -1,12 +1,19 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.PERCEPTION.OBSERVER_SIGHT BATTLE.CONDITION.FRIGHTENED_SOURCE
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.ROLL_MODE_COLLECTOR BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
 // Paul's source-sight matrix exercised through the integrated exact-roll witness protocol.
+import { Hp, movementFeet } from "@dnd/shared/types";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { BattleFillSchema } from "./battle-reducer/battle-codecs.ts";
 import { frightenedSourceIds } from "./battle-reducer/frightened-source-sight.ts";
 import {
   battleId,
+  armorClass,
+  battleObjectId,
+  movementFill,
+  interruptDecisionFill,
+  attackExecutionSelectionForSubjectForTest,
+  opportunityAttackProcedureSelectionForTest,
   attackInitialTargetHole,
   attackTargetFill,
   characterSeed,
@@ -29,6 +36,7 @@ import {
 } from "./creature-sight-cases.test-support.ts";
 import type {
   BattleFill,
+  CombatantId,
   BattleRuntimeSession,
   BattleSubject,
   ObserverSightSpatialFacts,
@@ -42,6 +50,7 @@ import {
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   spellAct,
+  spellObjectTargetFill,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -50,7 +59,7 @@ const FOG = { ...LIT, obscuredBy: "heavyObscurement" } as const;
 const MAGICAL_DARKNESS = { ...LIT, obscuredBy: "magicalDarkness" } as const;
 const NO_LINE = { ...LIT, hasSightLine: false };
 function fighterSession(
-  input: { readonly sense?: Sense } = {},
+  input: { readonly sense?: Sense; readonly fighterInitiative?: number } = {},
 ): BattleRuntimeSession {
   return startBattleSessionRight({
     battleId: battleId("frightened-source-matrix"),
@@ -58,7 +67,7 @@ function fighterSession(
       characterSeed({
         combatantId: fighterId,
         displayName: "Fighter",
-        initiative: 20,
+        initiative: input.fighterInitiative ?? 20,
         characterUnitRefs: senseUnitRefs(input.sense, "fighter"),
       }),
       statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
@@ -346,5 +355,165 @@ describe("Frightened source sight with exact-roll witnesses", () => {
     expect(frightenedSourceIds({ ...state, combatants }, fighterId)).toEqual(
       [],
     );
+  });
+});
+
+describe("Frightened object attacks and reactions use the actual roller", () => {
+  test.each([
+    { line: LIT, mode: "disadvantage" },
+    { line: NO_LINE, mode: undefined },
+  ] as const)("weapon object attack: $mode", ({ line, mode }) => {
+    const table = battleTable(
+      frightenedOf(fighterSession(), fighterId, wizardId),
+    );
+    const subject = fighterAttackSubject(table.state(), "Longsword");
+    const objectId = battleObjectId("feared-door");
+    const asked = table.hole(
+      table.answer(
+        subject,
+        codec({
+          kind: "objectTargetChoice",
+          holeId: attackInitialTargetHole(table.state(), subject).holeId,
+          value: objectId,
+          spatialFacts: [
+            {
+              kind: "attackObjectTarget",
+              actorId: fighterId,
+              objectId,
+              range: { kind: "meleeReach" },
+              attackerCanSeeObject: true,
+              cover: "none",
+              armorClass: armorClass(15),
+              damageDisposition: { kind: "hitPoints", hitPoints: Hp(30) },
+            },
+          ],
+        }),
+      ),
+      "frightenedSourceSight",
+    );
+    expect(asked.rollerId).toBe(fighterId);
+    expect(
+      table.hole(
+        table.answer(
+          subject,
+          sightAnswer(asked, [{ sourceId: wizardId, spatial: at(30, line) }]),
+        ),
+        "attackRoll",
+      ).rollMode,
+    ).toBe(mode);
+  });
+  test.each([
+    { spellId: fireBoltUnitId, line: LIT, mode: "disadvantage" },
+    { spellId: fireBoltUnitId, line: NO_LINE, mode: undefined },
+    { spellId: "eldritch_blast", line: LIT, mode: "disadvantage" },
+    { spellId: "eldritch_blast", line: NO_LINE, mode: undefined },
+  ] as const)("$spellId object attack: $mode", ({ spellId, line, mode }) => {
+    const session = frightenedOf(
+      spellBattle({
+        cantrips: [spellRecord(spellId)],
+        casterClassLevels: [{ className: "wizard", level: 1 }],
+      }),
+      spellCasterId,
+      spellTargetId,
+    );
+    const act = spellAct({ session, spellId });
+    const table = battleTable(session);
+    const asked = table.hole(
+      table.answer(
+        act.subject,
+        spellObjectTargetFill({
+          hole: requireHole(act.initialHoles, "objectTargetChoice"),
+          objectId: battleObjectId("feared-crate"),
+          spellId,
+          casterId: spellCasterId,
+          rangeFeet: movementFeet(120),
+          distanceFeet: movementFeet(30),
+          enemies: [],
+          attackerCanSeeObject: true,
+          ...(spellId === fireBoltUnitId
+            ? { ignitionDisposition: { kind: "notFlammable" as const } }
+            : {}),
+        }),
+      ),
+      "frightenedSourceSight",
+    );
+    expect(asked.rollerId).toBe(spellCasterId);
+    expect(
+      table.hole(
+        table.answer(
+          act.subject,
+          sightAnswer(asked, [
+            { sourceId: spellTargetId, spatial: at(30, line) },
+          ]),
+        ),
+        "attackRoll",
+      ).rollMode,
+    ).toBe(mode);
+  });
+  function opportunityAttack(sourceId: CombatantId) {
+    const table = battleTable(
+      frightenedOf(
+        fighterSession({ fighterInitiative: 1 }),
+        fighterId,
+        sourceId,
+      ),
+    );
+    const subject = {
+      tag: "runtimeCommand",
+      actorId: goblinId,
+      command: "move",
+    } satisfies BattleSubject;
+    const provoked = table.answer(
+      subject,
+      movementFill(table.hole(table.answer(subject), "movement"), {
+        distanceFeet: 5,
+        provokedOpportunityAttacks: [
+          {
+            reactorId: fighterId,
+            distanceFeet: movementFeet(5),
+            ...attackExecutionSelectionForSubjectForTest(
+              fighterAttackSubject(table.state(), "Longsword"),
+            ),
+          },
+        ],
+      }),
+    );
+    if (provoked.kind !== "interruptDecision")
+      throw new Error("Expected Opportunity Attack window");
+    const choice = provoked.choices.find(
+      (candidate) => candidate.kind === "nestedProcedure",
+    );
+    if (
+      choice?.kind !== "nestedProcedure" ||
+      choice.subject.command !== "opportunityAttack"
+    )
+      throw new Error("Expected Opportunity Attack");
+    const started = table.decide(
+      interruptDecisionFill(provoked.decisionHole, {
+        kind: "resolve",
+        responderId: fighterId,
+        choice: opportunityAttackProcedureSelectionForTest(choice),
+      }),
+    );
+    return { table, subject: choice.subject, started };
+  }
+  test.each([
+    { source: goblinId, line: LIT, mode: "disadvantage" },
+    { source: wizardId, line: LIT, mode: "disadvantage" },
+    { source: wizardId, line: NO_LINE, mode: undefined },
+  ] as const)("reactor source $source: $mode", ({ source, line, mode }) => {
+    const { table, subject, started } = opportunityAttack(source);
+    const asked = table.hole(started, "frightenedSourceSight");
+    expect(asked.rollerId).toBe(fighterId);
+    expect(asked.sourceIds).toEqual([source]);
+    expect(
+      table.hole(
+        table.answer(
+          subject,
+          sightAnswer(asked, [{ sourceId: source, spatial: at(30, line) }]),
+        ),
+        "attackRoll",
+      ).rollMode,
+    ).toBe(mode);
   });
 });

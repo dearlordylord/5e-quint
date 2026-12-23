@@ -493,7 +493,7 @@ test("incremental transaction refuses a different target-answer kind", () => {
             kind: "spellTargetAllocation",
             holeId: target.holeId,
             value: { allocations: [{ targetId: target.value, count: 1 }] },
-            spatialFacts: target.spatialFacts ?? [],
+            spatialFacts: [],
           },
           ward,
           fill,
@@ -522,7 +522,7 @@ test("low-level cumulative replay refuses a different target-answer kind", () =>
     transaction: null,
     operation: { kind: "ordinarySubject", subject, fills: [] },
   });
-  let accepted: BattleFill[] = [];
+  const accepted: BattleFill[] = [];
   let directResult: ReturnType<typeof resolveBattleSubject> | undefined;
   let target: Extract<BattleFill, { kind: "targetChoice" }> | undefined;
   let ward: BattleFill | undefined;
@@ -558,7 +558,7 @@ test("low-level cumulative replay refuses a different target-answer kind", () =>
           kind: "spellTargetAllocation",
           holeId: target.holeId,
           value: { allocations: [{ targetId: target.value, count: 1 }] },
-          spatialFacts: target.spatialFacts ?? [],
+          spatialFacts: [],
         };
         fills = [...accepted.map((f) => (f === target ? wrong : f)), fill];
         injected = true;

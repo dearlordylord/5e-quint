@@ -4968,6 +4968,7 @@ describe("battle runtime: class action features", () => {
           _controlledVerticalSuspensionMovement,
         compelledApproach: _executeCompelledApproach,
         compelledFlee: _executeCompelledFlee,
+        directedMove: _executeDirectedMove,
         carriedCreaturePlacement: _carriedCreaturePlacement,
         brutalStrikeForcefulBlow: _brutalStrikeForcefulBlow,
         ...movementValue
@@ -5023,9 +5024,10 @@ describe("battle runtime: class action features", () => {
       tag: "invalid",
       reason: "invalidFill",
     });
-    // One word from the table covers the route, whatever Speeds it uses.
+    // Fear is present before this attack starts, so its roll is qualified
+    // before its later uses. One route fact covers all Speeds in the move.
     expectRouteKeepsFromFrightenedSource({
-      state: afterMovementAccepted.state,
+      state,
       subject: attackSubject,
       fills: [
         ...decisionFills,
@@ -5055,11 +5057,7 @@ describe("battle runtime: class action features", () => {
     ]);
     expect(
       resolveWithFearOutOfSightForTest({
-        state: frightenedState(
-          afterMovementAccepted.state,
-          fighterId,
-          goblinId,
-        ),
+        state: frightenedState(state, fighterId, goblinId),
         subject: attackSubject,
         fills: [
           ...decisionFills,
