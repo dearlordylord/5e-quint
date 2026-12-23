@@ -24,6 +24,22 @@ const grapple: Grapple = {
   escapeCheckRollMode: "disadvantage",
 };
 
+const smothering: NonNullable<Grapple["smothering"]> = {
+  replacesHitDamage: "attacker_may_choose",
+  sourceAttacks: "cannot_repeat_this_attack",
+  condition: "blinded",
+  suffocating: true,
+  turnStartDamage: {
+    damageType: "bludgeoning",
+    amount: {
+      kind: "fixed",
+      static: 10,
+      expr: { dice: 2, dieSize: 6, flat: 3 },
+    },
+  },
+  halvesDamageAndTargetTakesTheSame: true,
+};
+
 const attackWith = (
   onHit: CreatureAttackRollMechanics["onHit"],
 ): CreatureAttackRollMechanics => ({
@@ -70,6 +86,51 @@ describe("Stat Block grapple-on-hit support", () => {
         ]),
       ),
     ).toEqual([{ escapeDc: 20, reachFeet: 10, creatureLimit: 1 }]);
+  });
+
+  test("a grapple can keep its target from teleporting, or smother it", () => {
+    expect(
+      supportedStatBlockAttackGrappleRiders(
+        attackWith([
+          damage,
+          {
+            kind: "grapple_target",
+            escapeDc: PositiveInteger(20),
+            creatureLimit: PositiveInteger(1),
+            preventsTeleportation: true,
+            smothering,
+          },
+        ]),
+      ),
+    ).toEqual([
+      {
+        escapeDc: 20,
+        reachFeet: 10,
+        creatureLimit: 1,
+        preventsTeleportation: true,
+        smothering: {
+          condition: "blinded",
+          turnStartDamage: {
+            expr: { dice: 2, dieSize: 6, flat: 3 },
+            damageType: "bludgeoning",
+          },
+        },
+      },
+    ]);
+  });
+
+  test("refuses smothering under another condition than Blinded", () => {
+    expect(
+      statBlockAttackMechanicsSupport(
+        attackWith([
+          damage,
+          {
+            ...grapple,
+            smothering: { ...smothering, condition: "deafened" },
+          },
+        ]),
+      ).kind,
+    ).toBe("unsupported");
   });
 
   test.each([

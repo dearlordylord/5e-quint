@@ -49,6 +49,7 @@ import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
   BRUTAL_STRIKE_DECISION_HOLE_ID,
+  SMOTHERING_DECISION_HOLE_ID,
   TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
@@ -153,6 +154,7 @@ export function selectedAttackFillSet(
     tacticalMasterReplacementDecision,
     hordeBreakerTacticalMasterReplacementDecision,
     brutalStrikeDecision,
+    smotheringDecision,
     cunningStrikeOption,
     cunningStrikeSavingThrow,
     cunningStrikeMovement,
@@ -250,6 +252,7 @@ export function selectedAttackFillSet(
     tacticalMasterReplacementDecision,
     hordeBreakerTacticalMasterReplacementDecision,
     brutalStrikeDecision,
+    smotheringDecision,
     cunningStrikeOption,
     cunningStrikeSavingThrow,
     cunningStrikeMovement,
@@ -356,6 +359,7 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     tacticalMasterReplacementDecision: undefined,
     hordeBreakerTacticalMasterReplacementDecision: undefined,
     brutalStrikeDecision: undefined,
+    smotheringDecision: undefined,
     cunningStrikeOption: undefined,
     cunningStrikeSavingThrow: undefined,
     cunningStrikeMovement: undefined,
@@ -755,6 +759,16 @@ function processUnitFeatureDecisionGroupB(
       "Brutal Strike decision was filled twice.",
       (value) => {
         context.brutalStrikeDecision = value;
+      },
+    );
+  }
+  if (fill.holeId === SMOTHERING_DECISION_HOLE_ID) {
+    return rememberSelectedAttackFill(
+      context.smotheringDecision,
+      fill,
+      "Smothering decision was filled twice.",
+      (value) => {
+        context.smotheringDecision = value;
       },
     );
   }

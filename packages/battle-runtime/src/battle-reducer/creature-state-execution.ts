@@ -371,6 +371,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   wound: nonSpatialActiveEffectOccurrence,
   burning: nonSpatialActiveEffectOccurrence,
   attachedMonster: nonSpatialActiveEffectOccurrence,
+  smotheringGrapple: nonSpatialActiveEffectOccurrence,
   spellWeaponAttackOverride: nonSpatialActiveEffectOccurrence,
   spellWeaponDamageRider: nonSpatialActiveEffectOccurrence,
   spellSiphoningAttack: nonSpatialActiveEffectOccurrence,

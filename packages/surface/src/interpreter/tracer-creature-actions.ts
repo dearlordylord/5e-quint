@@ -575,8 +575,28 @@ function traceStraightMovementRider(
   return { effectId, scalingEffect: null };
 }
 
+type GrappleTargetEffect = Extract<
+  CreatureAttackEffect,
+  { readonly kind: "grapple_target" }
+>;
+
+function smotheringFacts({
+  replacesHitDamage,
+  sourceAttacks,
+  condition,
+  turnStartDamage: { amount, damageType },
+}: NonNullable<GrappleTargetEffect["smothering"]>): readonly string[] {
+  return [
+    `replaces the hit's damage: ${replacesHitDamage}`,
+    `${condition} and suffocating while grappled`,
+    `takes ${describeDiceAmount(amount)} ${damageType} at each of its turn starts`,
+    "grappler's damage halved, target takes the same",
+    `grappler: ${sourceAttacks}`,
+  ];
+}
+
 function traceGrappleTarget(
-  effect: Extract<CreatureAttackEffect, { readonly kind: "grapple_target" }>,
+  effect: GrappleTargetEffect,
   nodes: TraceNode[],
   ids: IdGen,
 ): AttackEffectEntry {
@@ -593,6 +613,10 @@ function traceGrappleTarget(
     ...(effect.barredProcedureOrdinal === undefined
       ? []
       : [`not targetable by procedure ${effect.barredProcedureOrdinal}`]),
+    ...(effect.preventsTeleportation === undefined ? [] : ["can't teleport"]),
+    ...(effect.smothering === undefined
+      ? []
+      : smotheringFacts(effect.smothering)),
   ];
   nodes.push({
     id: effectId,

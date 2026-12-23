@@ -391,6 +391,12 @@ export const BRUTAL_STRIKE_DECISION_HOLE_ID = holeId(
 export const BRUTAL_STRIKE_DECISION_HOLE_INSTANCE = holeInstanceKey(
   "battle:unit-feature:brutal-strike:decision",
 );
+export const SMOTHERING_DECISION_HOLE_ID = holeId(
+  "battle:stat-block-attack:smothering:decision",
+);
+export const SMOTHERING_DECISION_HOLE_INSTANCE = holeInstanceKey(
+  "battle:stat-block-attack:smothering:decision",
+);
 export const CUNNING_STRIKE_OPTION_HOLE_ID = holeId(
   "battle:unit-feature:cunning-strike:option",
 );

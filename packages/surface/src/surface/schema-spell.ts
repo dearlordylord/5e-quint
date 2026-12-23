@@ -5896,12 +5896,37 @@ const statBlockDamageWithAlternativeFields = <
  * An attack that grapples on a hit. `creatureLimit` is how many creatures the
  * body parts the attack uses can hold at once.
  */
-const StatBlockGrappleTargetCommonFields = {
+const statBlockGrappleTargetFields = <
+  Integer extends Schema.Top,
+  Ordinal extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  ordinal: Ordinal,
+  rolledAmount: RolledAmount,
+) => ({
   kind: Schema.Literal("grapple_target"),
+  escapeDc: integer,
   maxCreatureSize: optionalExact(SizeSchema),
+  creatureLimit: integer,
   conditionWhileGrappled: optionalExact(ConditionSchema),
+  barredProcedureOrdinal: optionalExact(ordinal),
   escapeCheckRollMode: optionalExact(Schema.Literal("disadvantage")),
-} as const;
+  preventsTeleportation: optionalExact(Schema.Literal(true)),
+  smothering: optionalExact(
+    Schema.Struct({
+      replacesHitDamage: Schema.Literal("attacker_may_choose"),
+      sourceAttacks: Schema.Literal("cannot_repeat_this_attack"),
+      condition: ConditionSchema,
+      suffocating: Schema.Literal(true),
+      turnStartDamage: Schema.Struct({
+        damageType: DamageTypeSchema,
+        amount: rolledAmount,
+      }),
+      halvesDamageAndTargetTakesTheSame: Schema.Literal(true),
+    }),
+  ),
+});
 
 /**
  * An attack that moves its target on a hit: "pushes the target up to 10 feet
@@ -6293,12 +6318,13 @@ const creatureAttackEffectAtomUnionSchema = Schema.Union([
     ),
     grantedAttackProcedureOrdinal: optionalExact(Schema.Finite),
   }),
-  Schema.Struct({
-    ...StatBlockGrappleTargetCommonFields,
-    escapeDc: Schema.Finite,
-    creatureLimit: Schema.Finite,
-    barredProcedureOrdinal: optionalExact(Schema.Finite),
-  }),
+  Schema.Struct(
+    statBlockGrappleTargetFields(
+      Schema.Finite,
+      Schema.Finite,
+      StatBlockRolledDamageAmountSchema,
+    ),
+  ),
   Schema.Struct(statBlockForcedMovementFields(Schema.Finite)),
   Schema.Struct(
     statBlockTargetSavingThrowFields(
@@ -6682,12 +6708,13 @@ const authoredProcedureEffectAtomUnionSchema = Schema.Union([
       StatBlockProcedureOrdinalSchema,
     ),
   }),
-  Schema.Struct({
-    ...StatBlockGrappleTargetCommonFields,
-    escapeDc: StatBlockProcedurePositiveIntegerSchema,
-    creatureLimit: StatBlockProcedurePositiveIntegerSchema,
-    barredProcedureOrdinal: optionalExact(StatBlockProcedureOrdinalSchema),
-  }),
+  Schema.Struct(
+    statBlockGrappleTargetFields(
+      StatBlockProcedurePositiveIntegerSchema,
+      StatBlockProcedureOrdinalSchema,
+      StatBlockProcedureRolledDamageAmountSchema,
+    ),
+  ),
   Schema.Struct(
     statBlockForcedMovementFields(StatBlockProcedurePositiveIntegerSchema),
   ),

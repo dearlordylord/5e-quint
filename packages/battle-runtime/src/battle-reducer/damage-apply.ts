@@ -45,7 +45,7 @@ import type {
   StatBlockAttackLimit,
   StatBlockAttackTimedConditions,
 } from "../battle-action-options.ts";
-import { attachmentHostsSharingDamage } from "./attachments.ts";
+import { heldCreaturesSharingDamage } from "./monster-holds.ts";
 import { battleWithStatBlockAttackLimit } from "./stat-block-attack-limit.ts";
 import { battleWithStatBlockAttackTimedConditions } from "./stat-block-timed-condition.ts";
 import {
@@ -1111,14 +1111,14 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
 
 /**
  * Everyone who takes the damage this creature takes: those who warded it with
- * Warding Bond, the creature it is attached to if it is a Cloaker, and those
- * who warded that creature. Each takes it once.
+ * Warding Bond, the creature it holds if it is a Cloaker or an Animated Rug,
+ * and those who warded that creature. Each takes it once.
  */
 function creaturesTakingTheSameDamage(
   state: BattleState,
   target: BattleCreatureState,
 ): readonly BattleCreatureState[] {
-  const hosts = attachmentHostsSharingDamage(state, target.combatantId).flatMap(
+  const hosts = heldCreaturesSharingDamage(state, target.combatantId).flatMap(
     (hostId) => {
       const host = state.combatants.get(hostId);
       return host === undefined ? [] : [host];

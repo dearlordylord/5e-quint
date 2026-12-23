@@ -355,6 +355,29 @@ type StatBlockProcedureEffect =
       readonly barredProcedureOrdinal?: StatBlockProcedureOrdinal;
       /** "Ability checks made to escape this grapple have Disadvantage." */
       readonly escapeCheckRollMode?: "disadvantage";
+      /** "Until the grapple ends, the target [...] can't teleport." */
+      readonly preventsTeleportation?: true;
+      /**
+       * "The rug can give it the Grappled condition instead of dealing damage.
+       * Until the grapple ends, the target has the Blinded and Restrained
+       * conditions, is suffocating, and takes 10 (2d6 + 3) Bludgeoning damage
+       * at the start of each of its turns. While grappling the target, the rug
+       * can't take this action, the rug halves the damage it takes, and the
+       * target takes the same amount of damage."
+       */
+      readonly smothering?: {
+        readonly replacesHitDamage: "attacker_may_choose";
+        readonly sourceAttacks: "cannot_repeat_this_attack";
+        /** Besides `conditionWhileGrappled`. */
+        readonly condition: SurfaceCondition;
+        readonly suffocating: true;
+        /** Taken at the start of each of the grappled creature's turns. */
+        readonly turnStartDamage: {
+          readonly damageType: DamageType;
+          readonly amount: StatBlockProcedureRolledDamageAmount;
+        };
+        readonly halvesDamageAndTargetTakesTheSame: true;
+      };
     }
   /**
    * "If the target is a Medium or smaller creature, the satyr pushes the

@@ -8,7 +8,10 @@
 import type { BattleState } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
-import { isCoveringEffect, withExhaustionLevelsGained } from "./attachments.ts";
+import {
+  isCoveringEffect,
+  withExhaustionLevelsGained,
+} from "./monster-holds.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { battleAfterCreatureDies } from "./damage-apply.ts";
 import { exhaustionLevelAfterOneMore } from "./exhaustion.ts";

@@ -181,7 +181,7 @@ function conditionsLessImmunities(
     .concat(
       unappliedConditionsAffecting(creature, [
         ...grappleConditions,
-        ...attachmentConditions(creature),
+        ...monsterHoldConditions(creature),
       ]),
     )
     .filter((condition) => !immunities.includes(condition))
@@ -201,9 +201,9 @@ function dependsOnConditionIn(
   );
 }
 
-// What a monster attached to the creature gives it: the Cloaker's own
-// condition, or the one a Darkmantle that covers it gives.
-function attachmentConditions({
+// What a monster that holds on to the creature gives it: the Cloaker's own
+// condition, or the one a Darkmantle or an Animated Rug that covers it gives.
+function monsterHoldConditions({
   activeEffects,
 }: ConditionLedgerCreature): readonly Condition[] {
   return activeEffects.flatMap((effect) =>
@@ -211,7 +211,9 @@ function attachmentConditions({
       ? [effect.targetCondition, effect.covering?.condition].filter(
           (condition) => condition !== undefined,
         )
-      : [],
+      : effect.kind === "smotheringGrapple"
+        ? [effect.covering.condition]
+        : [],
   );
 }
 

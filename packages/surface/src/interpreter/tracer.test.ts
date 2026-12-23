@@ -92,6 +92,9 @@ const traceStatBlock = (
   record: Parameters<typeof traceStatBlockResult>[0],
 ): Trace => finalizedTrace(traceStatBlockResult(record));
 
+const SMOTHERING_GRAPPLE_LABEL =
+  "grapple_target\nescape DC 13\nholds up to 1\ncan't teleport\nreplaces the hit's damage: attacker_may_choose\nblinded and suffocating while grappled\ntakes 2d6+3 bludgeoning at each of its turn starts\ngrappler's damage halved, target takes the same\ngrappler: cannot_repeat_this_attack";
+
 describe("Surface trace interpreter", () => {
   test("traces each authored creature-type protection capability", () => {
     const trace = traceUnit(
@@ -832,6 +835,27 @@ describe("Surface trace interpreter", () => {
                       escapeCheckRollMode: "disadvantage",
                     },
                     {
+                      kind: "grapple_target",
+                      escapeDc: 13,
+                      creatureLimit: 1,
+                      preventsTeleportation: true,
+                      smothering: {
+                        replacesHitDamage: "attacker_may_choose",
+                        sourceAttacks: "cannot_repeat_this_attack",
+                        condition: "blinded",
+                        suffocating: true,
+                        turnStartDamage: {
+                          damageType: "bludgeoning",
+                          amount: {
+                            kind: "fixed",
+                            expr: { dice: 2, dieSize: 6, flat: 3 },
+                            static: 10,
+                          },
+                        },
+                        halvesDamageAndTargetTakesTheSame: true,
+                      },
+                    },
+                    {
                       kind: "forced_movement",
                       direction: "straight_away_from_source",
                       distance: { kind: "up_to", feet: 15 },
@@ -1241,6 +1265,7 @@ describe("Surface trace interpreter", () => {
     const grapples = [
       "grapple_target\nescape DC 15\ntarget size <= large\nholds up to 1\nrestrained while grappled\nnot targetable by procedure 3",
       "grapple_target\nescape DC 13 with disadvantage\nholds up to 2",
+      SMOTHERING_GRAPPLE_LABEL,
     ].map(requireNode);
     const movementsAndSaves = [
       "forced_movement\nup_to 15 feet straight_away_from_source",
@@ -1455,6 +1480,11 @@ describe("Surface trace interpreter", () => {
         category: "effect",
         atomKind: "grapple_target",
         label: "grapple_target\nescape DC 13 with disadvantage\nholds up to 2",
+      },
+      {
+        category: "effect",
+        atomKind: "grapple_target",
+        label: SMOTHERING_GRAPPLE_LABEL,
       },
       {
         category: "effect",

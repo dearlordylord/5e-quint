@@ -32,6 +32,7 @@ import type { CharacterWeaponAttackExecutionWeapon } from "./character-weapon-ex
 import type {
   AttachmentCondition,
   AttachmentFacts,
+  SpellTurnStartDamage,
   WoundFacts,
 } from "./active-effect/types.ts";
 import type { AttackDamageAbilityModifierChoice } from "./battle-reducer/attack-damage-ability-modifier-choice.ts";
@@ -279,6 +280,7 @@ export type StatBlockAttackGrappleEffect = Extract<
   { readonly kind: "grapple_target" }
 > & {
   readonly conditionWhileGrappled?: StatBlockAttackGrappleCondition;
+  readonly smothering?: { readonly condition: AttachmentCondition };
 };
 
 /** A push or pull the hit gives its target (Hooves, Harpoon). */
@@ -529,6 +531,17 @@ export type StatBlockAttackGrappleHold = {
   readonly barredProcedureOrdinal?: StatBlockProcedureOrdinal;
   /** "Ability checks made to escape this grapple have Disadvantage." */
   readonly escapeCheckRollMode?: "disadvantage";
+  /** "Until the grapple ends, the target [...] can't teleport." */
+  readonly preventsTeleportation?: true;
+};
+
+/**
+ * "The rug can give it the Grappled condition instead of dealing damage": what
+ * that grapple does to the creature it covers, besides holding it.
+ */
+export type StatBlockAttackSmothering = {
+  readonly condition: AttachmentCondition;
+  readonly turnStartDamage: SpellTurnStartDamage;
 };
 
 /**
@@ -541,6 +554,7 @@ export type StatBlockAttackGrappleRider = StatBlockAttackGrappleHold & {
   readonly reachFeet: MovementFeet;
   readonly targetSizePredicate?: StatBlockAttackHitTargetSizePredicate;
   readonly creatureLimit: PositiveInteger;
+  readonly smothering?: StatBlockAttackSmothering;
 };
 
 /** Whose next turn ends a hit's condition, and at which end of it. */
@@ -795,6 +809,11 @@ export type StatBlockAttackActionOption = {
    * attack's first damage component. An offered option never has it.
    */
   readonly alternativeDamageApplies?: true;
+  /**
+   * Set once a hit has its attacker's decision: the attack smothers its target
+   * instead of dealing damage. An offered option never has it.
+   */
+  readonly smothersInsteadOfDamage?: true;
 };
 
 export type SupportedAttackActionOption =

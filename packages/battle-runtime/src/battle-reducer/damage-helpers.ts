@@ -26,7 +26,7 @@ import {
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { attachmentHostsSharingDamage } from "./attachments.ts";
+import { heldCreaturesSharingDamage } from "./monster-holds.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { emanationAuraResistsDamageType } from "./emanation-aura-membership.ts";
 import {
@@ -160,6 +160,7 @@ export function fixedAttackDamageByTypeEntries(
       ];
     }),
     Match.when({ kind: "statBlockAttack" }, (statBlockAttack) => {
+      if (statBlockAttack.smothersInsteadOfDamage === true) return [];
       if (
         activeStatBlockDamageComponents(statBlockAttack, attackRoll).some(
           (component) => component.kind === "rolled",
@@ -1099,8 +1100,8 @@ export function adjustedDamageAmounts(
     if (damageType === linkedType) linked = adjusted;
   }
   return {
-    total: damageAmountSharedWithAttachmentHost(state, target, total),
-    linked: damageAmountSharedWithAttachmentHost(state, target, linked),
+    total: damageAmountSharedWithHeldCreature(state, target, total),
+    linked: damageAmountSharedWithHeldCreature(state, target, linked),
   };
 }
 
@@ -1110,7 +1111,7 @@ export function damageAmountAfterTargetAdjustments(
   amount: number,
   damageType: DamageType,
 ): number {
-  return damageAmountSharedWithAttachmentHost(
+  return damageAmountSharedWithHeldCreature(
     state,
     target,
     damageAmountAfterDefenses(state, target, amount, damageType),
@@ -1118,17 +1119,18 @@ export function damageAmountAfterTargetAdjustments(
 }
 
 /**
- * The damage an attached Cloaker takes, which the creature it is on takes too.
+ * The damage taken by a monster that shares it with the creature it holds, a
+ * Cloaker or an Animated Rug: half of it, which that creature takes too.
  * RAW: monsters-A-Z.md, Cloaker, "Attach": "While the cloaker is attached to a
  * target, the cloaker halves the damage it takes (round down), and the target
  * takes the same amount of damage that the cloaker takes."
  */
-function damageAmountSharedWithAttachmentHost(
+function damageAmountSharedWithHeldCreature(
   state: BattleState,
   target: BattleCreatureState,
   amount: number,
 ): number {
-  return attachmentHostsSharingDamage(state, target.combatantId).length === 0
+  return heldCreaturesSharingDamage(state, target.combatantId).length === 0
     ? amount
     : Math.floor(amount / 2);
 }

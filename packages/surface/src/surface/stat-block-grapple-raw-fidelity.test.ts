@@ -61,6 +61,15 @@ describe("grapple-on-hit RAW fidelity", () => {
     ],
     [MONSTERS, "Vampire Spawn", "Claw", 13, "medium", 2, {}],
     [MONSTERS, "Ankheg", "Bite", 13, "large", 1, {}],
+    [
+      MONSTERS,
+      "Tarrasque",
+      "Bite",
+      20,
+      undefined,
+      1,
+      { ...RESTRAINED, preventsTeleportation: true },
+    ],
   ] as const)(
     "%#: %s's %s grapples as printed",
     (
@@ -87,24 +96,85 @@ describe("grapple-on-hit RAW fidelity", () => {
     },
   );
 
+  test("the Animated Rug can smother its target instead of dealing damage", () => {
+    const at = ["Animated Rug of Smothering", "Smother"] as const;
+    const raw = rawProcedureProjection(MONSTERS, ...at);
+    const damage = {
+      damageType: "bludgeoning",
+      amount: { static: 10, expr: { dice: 2, dieSize: 6, flat: 3 } },
+    };
+
+    expect(raw).toMatchObject({
+      kind: "attack_roll",
+      onHit: [
+        { kind: "damage", ...damage },
+        {
+          kind: "grapple_target",
+          escapeDc: 13,
+          maxCreatureSize: "medium",
+          creatureLimit: 1,
+          conditionWhileGrappled: "restrained",
+          smothering: {
+            replacesHitDamage: "attacker_may_choose",
+            sourceAttacks: "cannot_repeat_this_attack",
+            condition: "blinded",
+            suffocating: true,
+            turnStartDamage: damage,
+            halvesDamageAndTargetTakesTheSame: true,
+          },
+        },
+      ],
+    });
+    expect(authoredProcedureProjection(MONSTERS, ...at)).toEqual(raw);
+  });
+
+  test("the Tarrasque's Multiattack runs, because its Bite does", () => {
+    const at = ["Tarrasque", "Multiattack"] as const;
+    const raw = rawProcedureProjection(MONSTERS, ...at);
+
+    expect(raw).toMatchObject({
+      kind: "multiattack",
+      dispatches: [
+        { procedureName: "Bite", count: 1 },
+        { procedureNames: ["Claw", "Tail"], count: 3 },
+      ],
+    });
+    expect(authoredProcedureProjection(MONSTERS, ...at)).toEqual(raw);
+  });
+
+  test("the Roper's Tentacle deals no damage and is itself a target, so it stays text-only", () => {
+    expect(rawProcedureProjection(MONSTERS, "Roper", "Tentacle")).toMatchObject(
+      { kind: "textOnly" },
+    );
+    expect(
+      authoredProcedureProjection(MONSTERS, "Roper", "Tentacle"),
+    ).toMatchObject({ kind: "textOnly" });
+  });
+
   test.each([
-    // Smother replaces its damage, and holds the target's head.
-    ["Animated Rug of Smothering", "Smother"],
-    // Tentacle deals no damage and is itself a target.
-    ["Roper", "Tentacle"],
-    // The held creature can't teleport.
-    ["Tarrasque", "Bite"],
-  ])(
-    "the %s's %s does more than the grapple, so it stays text-only",
-    (...at) => {
-      expect(rawProcedureProjection(MONSTERS, ...at)).toMatchObject({
-        kind: "textOnly",
-      });
-      expect(authoredProcedureProjection(MONSTERS, ...at)).toMatchObject({
-        kind: "textOnly",
-      });
-    },
-  );
+    [
+      "smothering several creatures",
+      "The rug can smother only one creature at a time.",
+      "The rug can smother two creatures at a time.",
+    ],
+    [
+      "another creature halving its damage",
+      "the rug halves the damage it takes",
+      "the carpet halves the damage it takes",
+    ],
+  ])("%s keeps Smother text-only", (_, printed, changed) => {
+    const source = MONSTERS.source.replaceAll(printed, changed);
+    expect(source).not.toBe(MONSTERS.source);
+
+    expect(
+      rawProcedureProjection(
+        MONSTERS,
+        "Animated Rug of Smothering",
+        "Smother",
+        source,
+      ),
+    ).toMatchObject({ kind: "textOnly" });
+  });
 
   test("an unread sentence after the grapple keeps the attack text-only", () => {
     const printed = "from one of two pincers.";

@@ -49,6 +49,7 @@ import {
   spellTeleportDestinationHole,
   spellTeleportDestinationHoleId,
 } from "../spells-targeting.ts";
+import { grapplePreventsTeleportation } from "../stat-block-grapple.ts";
 import { magicSuppressionTransitInvalidReason } from "../magic-suppression-transit-blocking.ts";
 import type {
   SpellAdmissionContext,
@@ -565,10 +566,11 @@ function admitSelfTeleport(
 }
 
 function discoverSelfTeleportCastAct(
-  _state: BattleState,
+  state: BattleState,
   actorId: CombatantId,
   invocation: import("../../battle-state-execution.ts").BattleExecutableSpellInvocation<SelfTeleportInvocation>,
 ): readonly BattleActDiscoveryCandidate[] {
+  if (grapplePreventsTeleportation(state, actorId)) return [];
   return [
     {
       subject: {
@@ -585,6 +587,13 @@ function discoverSelfTeleportCastAct(
 function resolveSelfTeleport(
   input: SelfTeleportResolveInput,
 ): BattleResolutionResult {
+  if (grapplePreventsTeleportation(input.input.state, input.actorId)) {
+    return invalidResult(
+      input.input.state,
+      "staleSubject",
+      "The grapple on the caster keeps it from teleporting.",
+    );
+  }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !fillsBelongToSpellCastHoles(input.input.fills, [

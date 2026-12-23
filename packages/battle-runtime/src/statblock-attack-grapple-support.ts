@@ -14,6 +14,7 @@ import {
   STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS,
   type StatBlockAttackGrappleEffect,
   type StatBlockAttackGrappleRider,
+  type StatBlockAttackSmothering,
   type SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -29,7 +30,9 @@ export function statBlockAttackHitEffectIsGrapple(
     (effect.conditionWhileGrappled === undefined ||
       STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS.some(
         (condition) => condition === effect.conditionWhileGrappled,
-      ))
+      )) &&
+    (effect.smothering === undefined ||
+      effect.smothering.condition === "blinded")
   );
 }
 
@@ -89,5 +92,21 @@ function statBlockAttackGrappleRider(
         : StatBlockProcedureOrdinalSchema.make(effect.barredProcedureOrdinal),
     ),
     ...optionalProperty("escapeCheckRollMode", effect.escapeCheckRollMode),
+    ...optionalProperty("preventsTeleportation", effect.preventsTeleportation),
+    ...optionalProperty(
+      "smothering",
+      effect.smothering === undefined
+        ? undefined
+        : statBlockAttackSmothering(effect.smothering),
+    ),
   };
+}
+
+function statBlockAttackSmothering({
+  condition,
+  turnStartDamage: { amount, damageType },
+}: NonNullable<
+  StatBlockAttackGrappleEffect["smothering"]
+>): StatBlockAttackSmothering {
+  return { condition, turnStartDamage: { expr: amount.expr, damageType } };
 }

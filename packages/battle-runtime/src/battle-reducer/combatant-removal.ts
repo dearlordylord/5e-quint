@@ -1,4 +1,4 @@
-import { battleWithoutAttachmentsWhere } from "./attachments.ts";
+import { battleWithoutMonsterHoldsWhere } from "./monster-holds.ts";
 import { removeFromInitiative } from "@dnd/shared-algebras/initiative-algebra";
 import * as Option from "effect/Option";
 import { Result } from "effect";
@@ -85,7 +85,7 @@ export function removeCombatantsFromBattle(input: {
   /* v8 ignore stop -- @preserve */
   const combatants = new Map(
     [
-      ...battleWithoutAttachmentsWhere(input.state, ({ effect }) =>
+      ...battleWithoutMonsterHoldsWhere(input.state, ({ effect }) =>
         removeIds.has(effect.sourceCombatantId),
       ).combatants,
     ]

@@ -429,6 +429,16 @@ const StatBlockAttackGrappleRiderSchema = Schema.Struct({
   ),
   barredProcedureOrdinal: Schema.optionalKey(StatBlockProcedureOrdinalSchema),
   escapeCheckRollMode: Schema.optionalKey(Schema.Literal("disadvantage")),
+  preventsTeleportation: Schema.optionalKey(Schema.Literal(true)),
+  smothering: Schema.optionalKey(
+    Schema.Struct({
+      condition: Schema.Literal("blinded"),
+      turnStartDamage: Schema.Struct({
+        expr: DiceExprSchema,
+        damageType: DamageTypeSchema,
+      }),
+    }),
+  ),
 });
 
 const StatBlockAttackTimedConditionRiderSchema = Schema.Union([
@@ -653,6 +663,7 @@ const StatBlockAttackActionOptionSchema = Schema.Struct({
   ),
   straightMovementRiderApplies: Schema.optionalKey(Schema.Literal(true)),
   alternativeDamageApplies: Schema.optionalKey(Schema.Literal(true)),
+  smothersInsteadOfDamage: Schema.optionalKey(Schema.Literal(true)),
 });
 
 export const SupportedAttackActionOptionSchema = Schema.Union([
@@ -704,6 +715,7 @@ const MechanicalStatBlockAttackActionOptionSchema = Schema.Struct({
   ),
   straightMovementRiderApplies: Schema.optionalKey(Schema.Literal(true)),
   alternativeDamageApplies: Schema.optionalKey(Schema.Literal(true)),
+  smothersInsteadOfDamage: Schema.optionalKey(Schema.Literal(true)),
 });
 
 const MechanicalCharacterWeaponAttackActionOptionSchema = Schema.Struct({

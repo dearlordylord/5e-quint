@@ -7076,7 +7076,8 @@ export type BattleSpellTurnStartDamageRollHole = Extract<
           readonly dc: DcSource;
         }
       | { readonly kind: "burning" }
-      | { readonly kind: "attachedMonster" };
+      | { readonly kind: "attachedMonster" }
+      | { readonly kind: "smotheringGrapple" };
     readonly damage: SpellTurnStartDamage;
   };
   /** The modifiers the caster's features can add to this later roll. */
@@ -8679,6 +8680,7 @@ export const BATTLE_START_TURN_OCCURRENCE_KINDS = [
   "woundHitPointLoss",
   "burningDamage",
   "attachedMonsterDamage",
+  "smotheringGrappleDamage",
   "persistentAreaSourceTurnTranslation",
 ] as const;
 export type BattleStartTurnOccurrenceKind =

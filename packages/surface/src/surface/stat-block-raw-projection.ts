@@ -518,6 +518,20 @@ const AttackEffectProjectionSchema = Schema.Union([
     conditionWhileGrappled: exactOptional(ConditionSchema),
     barredAttackName: exactOptional(Schema.String),
     escapeCheckRollMode: exactOptional(Schema.Literal("disadvantage")),
+    preventsTeleportation: exactOptional(Schema.Literal(true)),
+    smothering: exactOptional(
+      Schema.Struct({
+        replacesHitDamage: Schema.Literal("attacker_may_choose"),
+        sourceAttacks: Schema.Literal("cannot_repeat_this_attack"),
+        condition: ConditionSchema,
+        suffocating: Schema.Literal(true),
+        turnStartDamage: Schema.Struct({
+          damageType: DamageTypeSchema,
+          amount: DamageAmountProjectionSchema,
+        }),
+        halvesDamageAndTargetTakesTheSame: Schema.Literal(true),
+      }),
+    ),
   }),
   Schema.Struct({
     kind: Schema.Literal("forced_movement"),
@@ -4048,7 +4062,7 @@ const straightMovementAttackEffect = (
 };
 
 const GRAPPLE_TARGET_TEXT =
-  /(?:If the target is a (Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller creature, it|The target) has the Grappled condition \(escape DC (\d+)\)(?: from (?:one of (two|four|ten) [a-z]+|(?:both|all [a-z]+)(?: of the [a-z]+'s)?(?: [a-z]+)+))?(?:\. While Grappled, the target has the ([A-Z][a-z]+) condition(?: and can't be targeted by the [a-z]+'s ([A-Z][A-Za-z ]+))?|, and it has the ([A-Z][a-z]+) condition until the grapple ends)?(\. Ability checks made to escape this grapple have Disadvantage)?$/;
+  /(?:If the target is a (Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller creature, it|The target|, and the target) has the Grappled condition \(escape DC (\d+)\)(?: from (?:one of (two|four|ten) [a-z]+|(?:both|all [a-z]+)(?: of the [a-z]+'s)?(?: [a-z]+)+))?(?:\. While Grappled, the target has the ([A-Z][a-z]+) condition(?: and can't be targeted by the [a-z]+'s ([A-Z][A-Za-z ]+))?|, and it has the ([A-Z][a-z]+) condition until the grapple ends|\. Until the grapple ends, the target has the ([A-Z][a-z]+) condition and can't teleport)?(\. Ability checks made to escape this grapple have Disadvantage)?$/;
 
 /**
  * How many creatures an attack holds when each takes one of its body parts.
@@ -4078,9 +4092,9 @@ const grappleTargetAttackEffect = (
     whileGrappled,
     barredAttackName,
     untilGrappleEnds,
+    whileUnableToTeleport,
     escapeDisadvantage,
   ] = grapple;
-  const condition = whileGrappled ?? untilGrappleEnds;
   return [
     {
       kind: "grapple_target",
@@ -4100,22 +4114,43 @@ const grappleTargetAttackEffect = (
               `${field}.targetSize`,
             ),
           }),
-      ...(condition === undefined
-        ? {}
-        : {
-            conditionWhileGrappled: parsedLiteral(
-              issueContext,
-              CONDITIONS,
-              condition.toLowerCase(),
-              `${field}.condition`,
-            ),
-          }),
+      ...grappledConditionFields(
+        issueContext,
+        whileGrappled ?? untilGrappleEnds,
+        whileUnableToTeleport,
+        `${field}.condition`,
+      ),
       ...(barredAttackName === undefined ? {} : { barredAttackName }),
       ...(escapeDisadvantage === undefined
         ? {}
         : { escapeCheckRollMode: "disadvantage" as const }),
     },
   ];
+};
+
+/**
+ * The condition that a grapple gives with the Grappled condition, printed alone
+ * or with "and can't teleport".
+ */
+const grappledConditionFields = (
+  issueContext: ProjectionIssueContext,
+  aloneCondition: string | undefined,
+  conditionWithoutTeleporting: string | undefined,
+  field: string,
+) => {
+  const condition = aloneCondition ?? conditionWithoutTeleporting;
+  if (condition === undefined) return {};
+  return {
+    conditionWhileGrappled: parsedLiteral(
+      issueContext,
+      CONDITIONS,
+      condition.toLowerCase(),
+      field,
+    ),
+    ...(conditionWithoutTeleporting === undefined
+      ? {}
+      : { preventsTeleportation: true as const }),
+  };
 };
 
 /**
@@ -4500,6 +4535,70 @@ const splitAttachText = (
     };
   }
   return { immediate: hit, attach: [] };
+};
+
+/** The Animated Rug's Smother. */
+const SMOTHER_TEXT =
+  /\. If the target is a (?<size>[A-Z][a-z]+) or smaller creature, the (?<source>[a-z]+) can give it the Grappled condition \(escape DC (?<escapeDc>\d+)\) instead of dealing damage\. Until the grapple ends, the target has the (?<condition>[A-Z][a-z]+) and (?<conditionWhileGrappled>[A-Z][a-z]+) conditions, is suffocating, and takes (?<turnStartDamage>\d+ \(\d+d\d+(?: [+−-] \d+)?\) [A-Z][a-z]+ damage) at the start of each of its turns\. The \k<source> can smother only one creature at a time\. While grappling the target, the \k<source> can't take this action, the \k<source> halves the damage it takes \(round down\), and the target takes the same amount of damage$/;
+
+/** A hit's text split into its damage and the grapple that can replace it. */
+const splitSmotherText = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): {
+  readonly immediate: string;
+  readonly smother: readonly AttackEffectProjection[];
+} => {
+  const groups = hit.match(SMOTHER_TEXT)?.groups;
+  if (groups === undefined) return { immediate: hit, smother: [] };
+  const field = `procedures.${entryName}.smother`;
+  const turnStartDamage = parseDamage(
+    issueContext,
+    groups.turnStartDamage ?? "",
+    `${field}.turnStartDamage`,
+  );
+  /* v8 ignore next -- @preserve -- the smother text captures only a printed damage */
+  if (turnStartDamage === undefined) return { immediate: hit, smother: [] };
+  return {
+    immediate: hit.replace(SMOTHER_TEXT, ""),
+    smother: [
+      {
+        kind: "grapple_target",
+        escapeDc: positiveIntegerEvidence(
+          issueContext,
+          groups.escapeDc ?? "",
+          `${field}.escapeDc`,
+        ),
+        maxCreatureSize: printedSize(
+          issueContext,
+          groups.size,
+          `${field}.targetSize`,
+        ),
+        creatureLimit: 1,
+        conditionWhileGrappled: printedCondition(
+          issueContext,
+          groups.conditionWhileGrappled,
+          `${field}.conditionWhileGrappled`,
+        ),
+        smothering: {
+          replacesHitDamage: "attacker_may_choose",
+          sourceAttacks: "cannot_repeat_this_attack",
+          condition: printedCondition(
+            issueContext,
+            groups.condition,
+            `${field}.condition`,
+          ),
+          suffocating: true,
+          turnStartDamage: {
+            damageType: turnStartDamage.damageType,
+            amount: turnStartDamage.amount,
+          },
+          halvesDamageAndTargetTakesTheSame: true,
+        },
+      },
+    ],
+  };
 };
 
 const HIT_POINT_MAXIMUM_DECREASE_TEXT =
@@ -5089,9 +5188,14 @@ const parseSimpleAttack = (
   const attack = matchedSimpleAttack(entry.description);
   if (attack === undefined) return undefined;
   const { match, attackType, advantage, hitText } = attack;
-  const { immediate: hit, attach } = splitAttachText(
+  const { immediate, attach } = splitAttachText(
     issueContext,
     attack.hit,
+    entry.name,
+  );
+  const { immediate: hit, smother } = splitSmotherText(
+    issueContext,
+    immediate,
     entry.name,
   );
   const parsedDamages = parsedAttackDamages(
@@ -5113,6 +5217,7 @@ const parseSimpleAttack = (
   const onHit = [
     ...projectedOnHit,
     ...attackConditionEffects(issueContext, hit, entry.name),
+    ...smother,
     ...attach,
   ];
   if (attackHitResidual(hit) !== "") return undefined;
@@ -6552,7 +6657,22 @@ const projectAttackEffect = (
     }),
     Match.when(
       { kind: "grapple_target" },
-      ({ barredProcedureOrdinal, ...grapple }) => {
+      ({ barredProcedureOrdinal, smothering, ...held }) => {
+        const grapple = {
+          ...held,
+          ...(smothering === undefined
+            ? {}
+            : {
+                smothering: {
+                  ...smothering,
+                  turnStartDamage: projectDamageFields(
+                    issueContext,
+                    smothering.turnStartDamage,
+                    `${field}.smothering.turnStartDamage`,
+                  ),
+                },
+              }),
+        };
         if (barredProcedureOrdinal === undefined) return grapple;
         const barredAttackName = referencedAttackName(
           issueContext,

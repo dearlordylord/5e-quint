@@ -18,9 +18,9 @@ import type { BattleEffectExecutionRef, CombatantId } from "../identity.ts";
 import {
   attachmentsOf,
   battleAttachments,
-  battleWithoutAttachment,
   type BattleAttachment,
 } from "./attachments.ts";
+import { battleWithoutMonsterHold } from "./monster-holds.ts";
 import { battleMovementBudgetForActor } from "./movement-speed.ts";
 import { skillCheck, type BattleSkillCheck } from "./hole-helpers.ts";
 import {
@@ -53,7 +53,7 @@ export function selfDetachCostFeet(
 ): number | null {
   const cost = Number(attachment.effect.detach.sourceMovementFeet);
   const { speedKinds } = battleMovementBudgetForActor(
-    battleWithoutAttachment(state, attachment),
+    battleWithoutMonsterHold(state, attachment),
     attachment.effect.sourceCombatantId,
   );
   return speedKinds.some(({ remainingFeet }) => Number(remainingFeet) >= cost)

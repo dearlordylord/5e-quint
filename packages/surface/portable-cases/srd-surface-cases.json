@@ -39832,10 +39832,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 12,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -41928,8 +41928,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 11,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -42092,10 +42092,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 15,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
                         "barredProcedureOrdinal": 3
                       }
                     ],
@@ -42768,8 +42768,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 11,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -43367,10 +43367,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 13,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -43868,8 +43868,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -44546,8 +44546,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -50777,10 +50777,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 17,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
                         "barredProcedureOrdinal": 3
                       }
                     ],
@@ -51665,8 +51665,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 4
                       }
                     ],
@@ -52355,11 +52355,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Smother",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the rug can give it the Grappled condition (escape DC 13) instead of dealing damage. Until the grapple ends, the target has the Blinded and Restrained conditions, is suffocating, and takes 10 (2d6 + 3) Bludgeoning damage at the start of each of its turns. The rug can smother only one creature at a time. While grappling the target, the rug can't take this action, the rug halves the damage it takes (round down), and the target takes the same amount of damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "escapeDc": 13,
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
+                        "smothering": {
+                          "replacesHitDamage": "attacker_may_choose",
+                          "sourceAttacks": "cannot_repeat_this_attack",
+                          "condition": "blinded",
+                          "suffocating": true,
+                          "turnStartDamage": {
+                            "damageType": "bludgeoning",
+                            "amount": {
+                              "kind": "fixed",
+                              "expr": {
+                                "dice": 2,
+                                "dieSize": 6,
+                                "flat": 3
+                              },
+                              "static": 10
+                            }
+                          },
+                          "halvesDamageAndTargetTakesTheSame": true
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Smother"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -52510,8 +52559,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1
                       }
                     ],
@@ -54238,8 +54287,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1
                       }
                     ],
@@ -61005,8 +61054,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -61626,10 +61675,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 14,
-                        "creatureLimit": 2
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 2,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -62107,8 +62156,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -71655,8 +71704,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 15,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -76070,8 +76119,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -76227,8 +76276,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 14,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -80907,9 +80956,9 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 20,
-                        "creatureLimit": 10
+                        "creatureLimit": 10,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -84917,10 +84966,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "escapeCheckRollMode": "disadvantage",
                         "escapeDc": 13,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "escapeCheckRollMode": "disadvantage"
                       }
                     ],
                     "attackType": "melee",
@@ -87417,8 +87466,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 13,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -89826,10 +89875,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 19,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -91688,10 +91737,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 17,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -91891,10 +91940,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "huge",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 19,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "huge",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -98937,21 +98986,71 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The tarrasque makes one Bite attack and three other attacks, using Claw or Tail in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinals": [
+                          3,
+                          4
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +19, reach 15 ft. Hit: 36 (4d12 + 10) Piercing damage, and the target has the Grappled condition (escape DC 20). Until the grapple ends, the target has the Restrained condition and can't teleport.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 19
+                    },
+                    "reachFeet": 15,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 12,
+                            "flat": 10
+                          },
+                          "static": 36
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "escapeDc": 20,
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
+                        "preventsTeleportation": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -100642,8 +100741,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 13,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -100885,8 +100984,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -131015,10 +131114,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 12,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -132971,8 +133070,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 11,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -133135,10 +133234,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 15,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
                         "barredProcedureOrdinal": 3
                       }
                     ],
@@ -133811,8 +133910,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 11,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -134410,10 +134509,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 13,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -134911,8 +135010,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -135589,8 +135688,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -140867,10 +140966,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 17,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
                         "barredProcedureOrdinal": 3
                       }
                     ],
@@ -141621,8 +141720,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 4
                       }
                     ],
@@ -142311,11 +142410,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Smother",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the rug can give it the Grappled condition (escape DC 13) instead of dealing damage. Until the grapple ends, the target has the Blinded and Restrained conditions, is suffocating, and takes 10 (2d6 + 3) Bludgeoning damage at the start of each of its turns. The rug can smother only one creature at a time. While grappling the target, the rug can't take this action, the rug halves the damage it takes (round down), and the target takes the same amount of damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "escapeDc": 13,
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
+                        "smothering": {
+                          "replacesHitDamage": "attacker_may_choose",
+                          "sourceAttacks": "cannot_repeat_this_attack",
+                          "condition": "blinded",
+                          "suffocating": true,
+                          "turnStartDamage": {
+                            "damageType": "bludgeoning",
+                            "amount": {
+                              "kind": "fixed",
+                              "expr": {
+                                "dice": 2,
+                                "dieSize": 6,
+                                "flat": 3
+                              },
+                              "static": 10
+                            }
+                          },
+                          "halvesDamageAndTargetTakesTheSame": true
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Smother"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -142466,8 +142614,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1
                       }
                     ],
@@ -144194,8 +144342,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1
                       }
                     ],
@@ -150961,8 +151109,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -151582,10 +151730,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 14,
-                        "creatureLimit": 2
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 2,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -152063,8 +152211,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -161611,8 +161759,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 15,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -166026,8 +166174,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -166183,8 +166331,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 14,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -170863,9 +171011,9 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 20,
-                        "creatureLimit": 10
+                        "creatureLimit": 10,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -174873,10 +175021,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "escapeCheckRollMode": "disadvantage",
                         "escapeDc": 13,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "escapeCheckRollMode": "disadvantage"
                       }
                     ],
                     "attackType": "melee",
@@ -177373,8 +177521,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 13,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -179782,10 +179930,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 19,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -181644,10 +181792,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 17,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -181847,10 +181995,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "huge",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 19,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "huge",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -188893,21 +189041,71 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The tarrasque makes one Bite attack and three other attacks, using Claw or Tail in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinals": [
+                          3,
+                          4
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +19, reach 15 ft. Hit: 36 (4d12 + 10) Piercing damage, and the target has the Grappled condition (escape DC 20). Until the grapple ends, the target has the Restrained condition and can't teleport.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 19
+                    },
+                    "reachFeet": 15,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 12,
+                            "flat": 10
+                          },
+                          "static": 36
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "escapeDc": 20,
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
+                        "preventsTeleportation": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -190598,8 +190796,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 13,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -190841,8 +191039,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -198386,10 +198584,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 12,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -200482,8 +200680,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 11,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -200646,10 +200844,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 15,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
                         "barredProcedureOrdinal": 3
                       }
                     ],
@@ -201322,8 +201520,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 11,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -201921,10 +202119,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 13,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -202422,8 +202620,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -203100,8 +203298,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -209331,10 +209529,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 17,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
                         "barredProcedureOrdinal": 3
                       }
                     ],
@@ -210219,8 +210417,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 4
                       }
                     ],
@@ -210909,11 +211107,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Smother",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the rug can give it the Grappled condition (escape DC 13) instead of dealing damage. Until the grapple ends, the target has the Blinded and Restrained conditions, is suffocating, and takes 10 (2d6 + 3) Bludgeoning damage at the start of each of its turns. The rug can smother only one creature at a time. While grappling the target, the rug can't take this action, the rug halves the damage it takes (round down), and the target takes the same amount of damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "escapeDc": 13,
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
+                        "smothering": {
+                          "replacesHitDamage": "attacker_may_choose",
+                          "sourceAttacks": "cannot_repeat_this_attack",
+                          "condition": "blinded",
+                          "suffocating": true,
+                          "turnStartDamage": {
+                            "damageType": "bludgeoning",
+                            "amount": {
+                              "kind": "fixed",
+                              "expr": {
+                                "dice": 2,
+                                "dieSize": 6,
+                                "flat": 3
+                              },
+                              "static": 10
+                            }
+                          },
+                          "halvesDamageAndTargetTakesTheSame": true
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Smother"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -211064,8 +211311,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1
                       }
                     ],
@@ -212792,8 +213039,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1
                       }
                     ],
@@ -219559,8 +219806,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -220180,10 +220427,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 14,
-                        "creatureLimit": 2
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 2,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -220661,8 +220908,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -230209,8 +230456,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 15,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -234624,8 +234871,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -234781,8 +235028,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 14,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -239461,9 +239708,9 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 20,
-                        "creatureLimit": 10
+                        "creatureLimit": 10,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -243471,10 +243718,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "escapeCheckRollMode": "disadvantage",
                         "escapeDc": 13,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "escapeCheckRollMode": "disadvantage"
                       }
                     ],
                     "attackType": "melee",
@@ -245971,8 +246218,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 13,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -248380,10 +248627,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 19,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -250242,10 +250489,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 17,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -250445,10 +250692,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "huge",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 19,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "huge",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -257491,21 +257738,71 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The tarrasque makes one Bite attack and three other attacks, using Claw or Tail in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinals": [
+                          3,
+                          4
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +19, reach 15 ft. Hit: 36 (4d12 + 10) Piercing damage, and the target has the Grappled condition (escape DC 20). Until the grapple ends, the target has the Restrained condition and can't teleport.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 19
+                    },
+                    "reachFeet": 15,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 12,
+                            "flat": 10
+                          },
+                          "static": 36
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "escapeDc": 20,
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
+                        "preventsTeleportation": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -259196,8 +259493,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 13,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -259439,8 +259736,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -267992,10 +268289,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 12,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -270088,8 +270385,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 11,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -270252,10 +270549,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 15,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
                         "barredProcedureOrdinal": 3
                       }
                     ],
@@ -270928,8 +271225,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 11,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -271527,10 +271824,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 13,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -272028,8 +272325,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -272706,8 +273003,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -278937,10 +279234,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 17,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
                         "barredProcedureOrdinal": 3
                       }
                     ],
@@ -279825,8 +280122,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 4
                       }
                     ],
@@ -280515,11 +280812,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Smother",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, the rug can give it the Grappled condition (escape DC 13) instead of dealing damage. Until the grapple ends, the target has the Blinded and Restrained conditions, is suffocating, and takes 10 (2d6 + 3) Bludgeoning damage at the start of each of its turns. The rug can smother only one creature at a time. While grappling the target, the rug can't take this action, the rug halves the damage it takes (round down), and the target takes the same amount of damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "escapeDc": 13,
+                        "maxCreatureSize": "medium",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
+                        "smothering": {
+                          "replacesHitDamage": "attacker_may_choose",
+                          "sourceAttacks": "cannot_repeat_this_attack",
+                          "condition": "blinded",
+                          "suffocating": true,
+                          "turnStartDamage": {
+                            "damageType": "bludgeoning",
+                            "amount": {
+                              "kind": "fixed",
+                              "expr": {
+                                "dice": 2,
+                                "dieSize": 6,
+                                "flat": 3
+                              },
+                              "static": 10
+                            }
+                          },
+                          "halvesDamageAndTargetTakesTheSame": true
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Smother"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -280670,8 +281016,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1
                       }
                     ],
@@ -282398,8 +282744,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 13,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 1
                       }
                     ],
@@ -289165,8 +289511,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -289786,10 +290132,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 14,
-                        "creatureLimit": 2
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 2,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -290267,8 +290613,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],
@@ -299815,8 +300161,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 15,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -304230,8 +304576,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 12,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -304387,8 +304733,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 14,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 1
                       }
                     ],
@@ -309067,9 +309413,9 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 20,
-                        "creatureLimit": 10
+                        "creatureLimit": 10,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -313077,10 +313423,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "escapeCheckRollMode": "disadvantage",
                         "escapeDc": 13,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "escapeCheckRollMode": "disadvantage"
                       }
                     ],
                     "attackType": "melee",
@@ -315577,8 +315923,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 13,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -317986,10 +318332,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 19,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -319848,10 +320194,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 17,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "large",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -320051,10 +320397,10 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "huge",
-                        "conditionWhileGrappled": "restrained",
                         "escapeDc": 19,
-                        "creatureLimit": 1
+                        "maxCreatureSize": "huge",
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained"
                       }
                     ],
                     "attackType": "melee",
@@ -326909,21 +327255,71 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The tarrasque makes one Bite attack and three other attacks, using Claw or Tail in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinals": [
+                          3,
+                          4
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +19, reach 15 ft. Hit: 36 (4d12 + 10) Piercing damage, and the target has the Grappled condition (escape DC 20). Until the grapple ends, the target has the Restrained condition and can't teleport.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 19
+                    },
+                    "reachFeet": 15,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 12,
+                            "flat": 10
+                          },
+                          "static": 36
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "escapeDc": 20,
+                        "creatureLimit": 1,
+                        "conditionWhileGrappled": "restrained",
+                        "preventsTeleportation": true
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -328614,8 +329010,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "medium",
                         "escapeDc": 13,
+                        "maxCreatureSize": "medium",
                         "creatureLimit": 2
                       }
                     ],
@@ -328857,8 +329253,8 @@
                       },
                       {
                         "kind": "grapple_target",
-                        "maxCreatureSize": "large",
                         "escapeDc": 14,
+                        "maxCreatureSize": "large",
                         "creatureLimit": 2
                       }
                     ],

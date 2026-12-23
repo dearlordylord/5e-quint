@@ -93,6 +93,7 @@ import type { SourcedSpellWeaponAttackOverrideTemplate as SpellWeaponAttackOverr
 import type {
   BattleActiveEffectExpiration,
   BattleAttachmentActiveEffectExpiration,
+  BattleGrappleActiveEffectExpiration,
   BattleFireActiveEffectExpiration,
 } from "./expiration.ts";
 
@@ -673,12 +674,29 @@ export type AttachedMonsterActiveEffect = BattleActiveEffectSource &
   AttachmentFacts & {
     readonly kind: "attachedMonster";
     /** The Darkmantle covers the creature, which can't see or breathe. */
-    readonly covering?: {
-      readonly condition: AttachmentCondition;
-      /** The levels suffocating has given it, which it loses once uncovered. */
-      readonly exhaustionLevelsGained: number;
-    };
+    readonly covering?: MonsterCovering;
     readonly expiresAt: BattleAttachmentActiveEffectExpiration;
+  };
+
+/** What a monster that covers a creature gives it, besides suffocation. */
+export type MonsterCovering = {
+  readonly condition: AttachmentCondition;
+  /** The levels suffocating has given it, which it loses once uncovered. */
+  readonly exhaustionLevelsGained: number;
+};
+
+/**
+ * An Animated Rug smothering the creature that has this effect, for as long as
+ * its grapple holds: "the rug halves the damage it takes (round down), and the
+ * target takes the same amount of damage". `sourceCombatantId` is the rug.
+ */
+export type SmotheringGrappleActiveEffect = BattleActiveEffectSource &
+  BattleReplayAddressableEffect & {
+    readonly kind: "smotheringGrapple";
+    readonly covering: MonsterCovering;
+    /** Taken at the start of each of the creature's own turns. */
+    readonly turnStartDamage: SpellTurnStartDamage;
+    readonly expiresAt: BattleGrappleActiveEffectExpiration;
   };
 
 export type BattleActiveEffect = (
@@ -786,6 +804,7 @@ export type BattleActiveEffect = (
   | WoundActiveEffect
   | BurningActiveEffect
   | AttachedMonsterActiveEffect
+  | SmotheringGrappleActiveEffect
   | (BattleSpellEffectBase & {
       readonly kind: "abilityD20TestRollModeEndTurnSave";
       readonly ability: Ability;
@@ -1348,6 +1367,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "wound",
   "burning",
   "attachedMonster",
+  "smotheringGrapple",
 ] as const satisfies readonly BattleActiveEffect["kind"][];
 
 type MissingBattleActiveEffectKind = Exclude<

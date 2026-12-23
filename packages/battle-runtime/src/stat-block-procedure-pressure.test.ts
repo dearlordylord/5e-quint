@@ -46,7 +46,7 @@ const EXPECTED_OCCURRENCE_COUNTS = {
   spellReference: 309,
   resourceDeclaration: 195,
   resourceReference: 165,
-  procedureReference: 152,
+  procedureReference: 155,
 } as const;
 
 const SOURCE_AUTHORITY = canonicalSourceAuthority();
@@ -65,7 +65,7 @@ describe("complete-catalog Stat Block procedure pressure", () => {
     expect(report.records.map(({ statBlockId }) => statBlockId)).toEqual(
       srdStatBlockCollection.statBlocks.map(({ id }) => id),
     );
-    expect(report.occurrenceCount).toBe(2708);
+    expect(report.occurrenceCount).toBe(2711);
     expect(report.occurrenceCounts).toEqual(EXPECTED_OCCURRENCE_COUNTS);
     expect(report.occurrences).toEqual(
       srdStatBlockCollection.statBlocks.flatMap((record, index) =>
@@ -111,8 +111,8 @@ describe("complete-catalog Stat Block procedure pressure", () => {
     );
 
     expect(report.dispositionCounts).toEqual({
-      executable: 1478,
-      textOnly: 686,
+      executable: 1484,
+      textOnly: 683,
       tableOwned: 54,
       initializationOwned: 0,
       tableWorldContinuation: 0,

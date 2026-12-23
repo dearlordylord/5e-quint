@@ -2,6 +2,21 @@
 
 ## 0.2.0 — unreleased
 
+- Two more Stat Block attacks that grapple run: the Animated Rug of Smothering's
+  Smother and the Tarrasque's Bite, with the Tarrasque's Multiattack. A Smother
+  that hits a Medium or smaller creature asks the attacker, with a
+  `unitFeatureDecision` hole, whether to grapple the target instead of dealing
+  damage. Until that grapple ends, the target is Blinded and Restrained, takes
+  damage at the start of each of its turns, gains a level of Exhaustion at the
+  end of each of them, and takes the same damage as the rug, which is halved. A
+  creature in the Tarrasque's Bite can't cast Misty Step (ASSUMPTIONS A158).
+  Breaking: an authored `grapple_target`, and the attack option's `grappleRider`,
+  can have `preventsTeleportation` and `smothering`; the attack option can have
+  `smothersInsteadOfDamage`; a grapple can have `preventsTeleportation`; an active
+  effect's `kind` can be `smotheringGrapple` and its `expiresAt` can be
+  `untilGrappleEnds`; the `trigger` of a `spellTurnStartDamage` can be
+  `smotheringGrapple`; and a start-of-turn occurrence can be
+  `smotheringGrappleDamage`.
 - Attacks that attach the monster to its target run: the Stirge's Proboscis, the
   Cloaker's Attach and Multiattack, and the Darkmantle's Crush. While it is
   attached, the Stirge drains its target at the start of each of its turns, the

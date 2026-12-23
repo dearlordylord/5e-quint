@@ -16,10 +16,7 @@ import type {
   BattleState,
   DetachMonsterBattleResolutionInput,
 } from "../battle-state-execution.ts";
-import {
-  battleWithoutAttachment,
-  type BattleAttachment,
-} from "./attachments.ts";
+import type { BattleAttachment } from "./attachments.ts";
 import { abilityCheckFill } from "./attack-resolution.ts";
 import { spendTurnAction } from "./battle-discovery.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
@@ -31,6 +28,7 @@ import {
   selfDetachCostFeet,
 } from "./detach-monster-policy.ts";
 import type { BattleSkillCheck } from "./hole-helpers.ts";
+import { battleWithoutMonsterHold } from "./monster-holds.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 
@@ -68,7 +66,7 @@ export function resolveDetachFromCreature(
     );
   }
   return resolvedResult(
-    battleWithoutAttachment(
+    battleWithoutMonsterHold(
       battleWithCreature(
         {
           ...state,
@@ -98,7 +96,7 @@ export function resolveEndAttachment(
   const attachment = selectedAttachment(state, subject);
   return attachment === undefined
     ? noLongerAttached(state)
-    : resolvedResult(battleWithoutAttachment(state, attachment));
+    : resolvedResult(battleWithoutMonsterHold(state, attachment));
 }
 
 /** A creature takes an action to detach the monster from its target. */
@@ -192,7 +190,7 @@ function battleAfterDetachAction(
   }
   const afterAction = { ...state, currentTurnResources: spent.success };
   return resolvedResult(
-    detached ? battleWithoutAttachment(afterAction, attachment) : afterAction,
+    detached ? battleWithoutMonsterHold(afterAction, attachment) : afterAction,
   );
 }
 

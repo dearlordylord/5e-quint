@@ -375,10 +375,13 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
     ),
     Match.when(
       { kind: "grapple_target" },
-      ({ creatureLimit, escapeDc, barredAttackName }) => {
+      ({ creatureLimit, escapeDc, barredAttackName, smothering }) => {
         expect(creatureLimit).toBeGreaterThan(0);
         expect(escapeDc).toBeGreaterThan(0);
         expect(barredAttackName).not.toBe("");
+        if (smothering !== undefined) {
+          expectIndependentDamageAmount(smothering.turnStartDamage.amount);
+        }
       },
     ),
     Match.when({ kind: "forced_movement" }, ({ distance }) => {

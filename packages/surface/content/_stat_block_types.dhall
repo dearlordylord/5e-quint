@@ -318,6 +318,15 @@ let WhileAttached : Type =
       , sourceMovesOnlyWithTarget : Optional Bool
       }
 
+let Smothering : Type =
+      { replacesHitDamage : Text
+      , sourceAttacks : Text
+      , condition : Text
+      , suffocating : Bool
+      , turnStartDamage : TurnStartDamage
+      , halvesDamageAndTargetTakesTheSame : Bool
+      }
+
 let DetachCheck : Type = { ability : Text, skill : Text, dc : Natural }
 
 let Detach : Type =
@@ -342,6 +351,8 @@ let Effect : Type =
       , conditionWhileGrappled : Optional Text
       , barredProcedureOrdinal : Optional Natural
       , escapeCheckRollMode : Optional Text
+      , preventsTeleportation : Optional Bool
+      , smothering : Optional Smothering
       , grantedAttackProcedureOrdinal : Optional Natural
       , direction : Optional Text
       , distance : Optional ForcedMovementDistance
@@ -378,6 +389,8 @@ let defaultEffect : Effect =
       , conditionWhileGrappled = None Text
       , barredProcedureOrdinal = None Natural
       , escapeCheckRollMode = None Text
+      , preventsTeleportation = None Bool
+      , smothering = None Smothering
       , grantedAttackProcedureOrdinal = None Natural
       , direction = None Text
       , distance = None ForcedMovementDistance
@@ -678,6 +691,8 @@ let GrappleTargetInput : Type =
       , conditionWhileGrappled : Optional Text
       , barredProcedureOrdinal : Optional Natural
       , escapeCheckRollMode : Optional Text
+      , preventsTeleportation : Optional Bool
+      , smothering : Optional Smothering
       }
 
 let defaultGrappleTarget =
@@ -685,7 +700,23 @@ let defaultGrappleTarget =
       , conditionWhileGrappled = None Text
       , barredProcedureOrdinal = None Natural
       , escapeCheckRollMode = None Text
+      , preventsTeleportation = None Bool
+      , smothering = None Smothering
       }
+
+let smothering : { condition : Text, turnStartDamage : DamageInput } -> Optional Smothering =
+      λ(input : { condition : Text, turnStartDamage : DamageInput }) ->
+        Some
+          { replacesHitDamage = "attacker_may_choose"
+          , sourceAttacks = "cannot_repeat_this_attack"
+          , condition = input.condition
+          , suffocating = True
+          , turnStartDamage =
+            { damageType = input.turnStartDamage.damageType
+            , amount = rolledAmount input.turnStartDamage.(RolledAmountInput)
+            }
+          , halvesDamageAndTargetTakesTheSame = True
+          }
 
 let grappleTarget : GrappleTargetInput -> Effect =
       λ(input : GrappleTargetInput) ->
@@ -697,6 +728,8 @@ let grappleTarget : GrappleTargetInput -> Effect =
             , conditionWhileGrappled = input.conditionWhileGrappled
             , barredProcedureOrdinal = input.barredProcedureOrdinal
             , escapeCheckRollMode = input.escapeCheckRollMode
+            , preventsTeleportation = input.preventsTeleportation
+            , smothering = input.smothering
             }
 
 let upToFeet : Natural -> ForcedMovementDistance =
@@ -1822,6 +1855,7 @@ in  { Effect
     , straightMovementRiderGrantingAttack
     , grappleTarget
     , defaultGrappleTarget
+    , smothering
     , upToFeet
     , exactlyFeet
     , pushTarget

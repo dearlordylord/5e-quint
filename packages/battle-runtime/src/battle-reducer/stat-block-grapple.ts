@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SMOTHERING_GRAPPLE
 // A grapple that a stat block attack's hit starts, and what it keeps its
 // grappler from targeting while it holds.
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Grappling": "Some stat blocks
@@ -8,6 +9,7 @@
 // target another creature unless it ends the grapple."
 import type {
   StatBlockAttackActionOption,
+  StatBlockAttackGrappleRider,
   SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import type {
@@ -22,13 +24,34 @@ import { statBlockProcedureBinding } from "../stat-block-execution-state.ts";
 import { creatureSizeIsAtMost } from "../statblock-attack-hit-condition-support.ts";
 import { grappledBy } from "./creature-state-leaves.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
+import { battleWithSmotheredCreature } from "./monster-holds.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
 import { statBlockExecutionForActor } from "./stat-block-execution-for-actor.ts";
 
 /**
- * The battle once a hit's grapple takes hold. It doesn't on a target that is
+ * Whether a hit's grapple takes hold of the target. It doesn't on one that is
  * too large, immune to the Grappled condition, or already Grappled
  * (ASSUMPTIONS A111).
+ */
+export function attackGrappleTakesHold(
+  state: BattleState,
+  target: BattleCreatureState,
+  { targetSizePredicate }: StatBlockAttackGrappleRider,
+): boolean {
+  return (
+    (targetSizePredicate === undefined ||
+      creatureSizeIsAtMost(
+        combatantEffectiveSize(state, target),
+        targetSizePredicate.maxCreatureSize,
+      )) &&
+    grappledBy(state, target.combatantId) === undefined &&
+    !conditionApplicationPreventedByConditionImmunity(state, target, "grappled")
+  );
+}
+
+/**
+ * The battle once a hit's grapple takes hold. One that smothers its target
+ * does only if the attacker chose it instead of the hit's damage.
  */
 export function battleWithStatBlockAttackGrapple(input: {
   readonly state: BattleState;
@@ -40,13 +63,9 @@ export function battleWithStatBlockAttackGrapple(input: {
   const rider = attack.attack.onHit.grappleRider;
   if (
     rider === undefined ||
-    (rider.targetSizePredicate !== undefined &&
-      !creatureSizeIsAtMost(
-        combatantEffectiveSize(state, target),
-        rider.targetSizePredicate.maxCreatureSize,
-      )) ||
-    grappledBy(state, target.combatantId) !== undefined ||
-    conditionApplicationPreventedByConditionImmunity(state, target, "grappled")
+    (rider.smothering !== undefined &&
+      attack.smothersInsteadOfDamage !== true) ||
+    !attackGrappleTakesHold(state, target, rider)
   ) {
     return state;
   }
@@ -59,8 +78,29 @@ export function battleWithStatBlockAttackGrapple(input: {
     ...optionalProperty("conditionWhileGrappled", rider.conditionWhileGrappled),
     ...optionalProperty("barredProcedureOrdinal", rider.barredProcedureOrdinal),
     ...optionalProperty("escapeCheckRollMode", rider.escapeCheckRollMode),
+    ...optionalProperty("preventsTeleportation", rider.preventsTeleportation),
   };
-  return { ...state, grapples: [...state.grapples, link] };
+  const grappled = { ...state, grapples: [...state.grapples, link] };
+  return rider.smothering === undefined
+    ? grappled
+    : battleWithSmotheredCreature({
+        ...input,
+        state: grappled,
+        smothering: rider.smothering,
+      });
+}
+
+/** Whether a grapple keeps the creature from teleporting (ASSUMPTIONS A158). */
+export function grapplePreventsTeleportation(
+  state: Pick<BattleState, "grapples">,
+  creatureId: CombatantId,
+): boolean {
+  return state.grapples.some(
+    (link) =>
+      link.targetId === creatureId &&
+      isStatBlockAttackGrappleLink(link) &&
+      link.preventsTeleportation === true,
+  );
 }
 
 /**
@@ -68,7 +108,8 @@ export function battleWithStatBlockAttackGrapple(input: {
  * attack target the creature. An attack whose body parts all hold a creature
  * can target only one of those (ASSUMPTIONS A111), and a grapple can keep
  * another attack off the creature it holds ("can't be targeted by the
- * crocodile's Tail").
+ * crocodile's Tail"). An attack that smothers can't be made at all while it
+ * does: "While grappling the target, the rug can't take this action."
  */
 export function grapplesLetAttackTarget(input: {
   readonly state: BattleState;
@@ -85,8 +126,9 @@ export function grapplesLetAttackTarget(input: {
   const heldByAttack = held.filter(
     (link) => link.attackProcedureRef === attack.procedureRef,
   );
-  const creatureLimit = attack.attack.onHit.grappleRider?.creatureLimit;
+  const { creatureLimit, smothering } = attack.attack.onHit.grappleRider ?? {};
   return (
+    (smothering === undefined || heldByAttack.length === 0) &&
     (creatureLimit === undefined ||
       heldByAttack.length < creatureLimit ||
       heldByAttack.some(holdsTarget)) &&

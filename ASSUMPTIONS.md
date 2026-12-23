@@ -1854,9 +1854,42 @@ breath for a number of minutes equal to 1 plus its Constitution modifier"; but
 the Darkmantle's target "is suffocating" while it is covered.
 
 [Attaching](packages/battle-runtime/src/battle-reducer/stat-block-attachment.ts) ·
-[What it limits and when it ends](packages/battle-runtime/src/battle-reducer/attachments.ts) ·
+[What it limits](packages/battle-runtime/src/battle-reducer/attachments.ts) ·
+[When it ends](packages/battle-runtime/src/battle-reducer/monster-holds.ts) ·
 [Who can detach it](packages/battle-runtime/src/battle-reducer/detach-monster-policy.ts) ·
 [Detaching](packages/battle-runtime/src/battle-reducer/detach-monster.ts) ·
 [Suffocating](packages/battle-runtime/src/battle-reducer/suffocation.ts) ·
 [Shared damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit.qnt).
+
+## A158: When a rug smothers its target, and what a grapple against teleporting stops
+
+**Assumption:** The Animated Rug of Smothering's hit asks whether it smothers its
+target, once the hit is settled and before any damage is rolled.
+
+- It asks only when the grapple would take hold: the target is Medium or smaller,
+  isn't Immune to the Grappled condition and isn't already Grappled (A111). Any
+  other hit deals its damage.
+- A hit that smothers deals no damage at all, from any source.
+- While the rug holds a creature this way it can't make the attack at all, not
+  against that creature and not as an Opportunity Attack or a readied attack.
+- The target takes the damage at the start of its own turns, not when the grapple
+  starts. It suffocates and shares the rug's damage as A154 says for the
+  Darkmantle's and the Cloaker's targets.
+- Everything the rug does to its target ends with the grapple, however it ends.
+- A creature that the Tarrasque's Bite holds can't cast a spell that only
+  teleports its caster, such as Misty Step: it isn't offered. The table rules on
+  any other teleportation.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Animated Rug of
+Smothering," Smother: "the rug can give it the Grappled condition (escape DC 13)
+instead of dealing damage," and "While grappling the target, the rug can't take
+this action." It doesn't say when the rug decides, or what an attack outside its
+turn can do. "Tarrasque," Bite: "Until the grapple ends, the target has the
+Restrained condition and can't teleport." It doesn't say whether the target can
+still spend a spell slot on a teleport that fails.
+
+[The choice](packages/battle-runtime/src/battle-reducer/stat-block-smothering.ts) ·
+[The grapple](packages/battle-runtime/src/battle-reducer/stat-block-grapple.ts) ·
+[What it does and when it ends](packages/battle-runtime/src/battle-reducer/monster-holds.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-smothering-grapple.qnt).

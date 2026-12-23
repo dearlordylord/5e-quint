@@ -14,6 +14,7 @@ import { stateWithThrownWeaponReleasedPendingContinuation } from "./thrown-weapo
 import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
 import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
+import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
@@ -1257,23 +1258,18 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
   }
   const hitRiders = attackHitRiders({
     state: hitUses.state,
+    invalidState: input.context.input.state,
+    attackRolledState: input.attackRolledState,
+    subject: input.context.input.subject,
     attackerId: input.context.input.subject.reactorId,
     targetId: input.target.combatantId,
     attack: input.attack,
+    smotheringDecision: input.fillSet.smotheringDecision,
     attackRoll: input.effectiveAttackRoll,
     hit: input.hit,
     targetSpatialFacts: input.context.targetSpatialFacts,
   });
-  if (hitRiders.tag === "invalid") {
-    return {
-      tag: "result",
-      result: invalidResult(
-        input.context.input.state,
-        "invalidFill",
-        hitRiders.message,
-      ),
-    };
-  }
+  if (hitRiders.tag === "result") return hitRiders;
   const target = hitRiders.state.combatants.get(input.target.combatantId);
   /* v8 ignore start -- @preserve -- Internal invariant: no use at the hit removes a creature from the battle. */
   if (target === undefined) {
@@ -1303,6 +1299,7 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     tag: "ok",
     afterHitUses: {
       ...input,
+      attack: hitRiders.attack,
       attackRolledState: hitRiders.state,
       target,
       afterDamage: hitUses.afterDamage,
@@ -1363,9 +1360,10 @@ function resolveReactionAttackHitDamagePath(
   // A rider (Sneak Attack, Hunter's Mark) rolls its dice on top of a flat
   // weapon's fixed damage, as on the main attack path.
   const fixedDamageAmount =
-    input.hitDamageRiders.length > 0 ||
-    input.spellTargetDamageRiders.length > 0 ||
-    input.spellWeaponDamageRiders.length > 0
+    !attackSmothersInsteadOfDamage(input.attack) &&
+    (input.hitDamageRiders.length > 0 ||
+      input.spellTargetDamageRiders.length > 0 ||
+      input.spellWeaponDamageRiders.length > 0)
       ? null
       : fixedAttackDamageAmount(
           input.attackRolledState,

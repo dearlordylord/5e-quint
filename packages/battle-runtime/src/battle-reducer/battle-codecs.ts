@@ -1817,6 +1817,7 @@ const BattleSpellTurnStartDamageSourceSchema = Schema.Struct({
     }),
     Schema.Struct({ kind: Schema.Literal("burning") }),
     Schema.Struct({ kind: Schema.Literal("attachedMonster") }),
+    Schema.Struct({ kind: Schema.Literal("smotheringGrapple") }),
   ]),
   damage: SpellTurnDamageSchema,
 });
@@ -1827,6 +1828,7 @@ const SPELL_TURN_START_DAMAGE_EFFECT_KINDS = {
   saveToEnd: "spellTurnStartDamageAndSave",
   burning: "burning",
   attachedMonster: "attachedMonster",
+  smotheringGrapple: "smotheringGrapple",
 } as const satisfies Record<
   BattleSpellTurnStartDamageRollHole["spellTurnStartDamage"]["trigger"]["kind"],
   BattleActiveEffect["kind"]

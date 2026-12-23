@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 248,
-    "covered": 232,
+    "total": 249,
+    "covered": 233,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 203,
+      "battle": 204,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 232,
+      "covered": 233,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -6280,10 +6280,11 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit.qnt"
       ],
-      "reason": "The QNT owner covers when a hit attaches the monster and when it covers its target, what each monster can attack while it is attached, that the Cloaker's halved damage is rounded down, what each way to detach it needs, and that suffocating gives one level of Exhaustion a turn, which goes once nothing covers the creature. attachments.ts reads and ends attachments, stat-block-attachment.ts makes them, detach-monster.ts takes the monster off, and suffocation.ts counts the levels. The runtime contract covers the Stirge's Proboscis and its damage at the start of its turns, the Cloaker's Attach, Tail and Multiattack and the damage it shares, the Darkmantle's Crush, Opportunity Attacks and readied attacks, movement, Concentration, death and removal; it does not claim model-based sequencing parity.",
+      "reason": "The QNT owner covers when a hit attaches the monster and when it covers its target, what each monster can attack while it is attached, that the Cloaker's halved damage is rounded down, what each way to detach it needs, and that suffocating gives one level of Exhaustion a turn, which goes once nothing covers the creature. attachments.ts reads attachments, monster-holds.ts ends them, stat-block-attachment.ts makes them, detach-monster.ts takes the monster off, and suffocation.ts counts the levels. The runtime contract covers the Stirge's Proboscis and its damage at the start of its turns, the Cloaker's Attach, Tail and Multiattack and the damage it shares, the Darkmantle's Crush, Opportunity Attacks and readied attacks, movement, Concentration, death and removal; it does not claim model-based sequencing parity.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/attachments.ts",
+        "packages/battle-runtime/src/battle-reducer/monster-holds.ts",
         "packages/battle-runtime/src/battle-reducer/stat-block-attachment.ts",
         "packages/battle-runtime/src/battle-reducer/detach-monster.ts",
         "packages/battle-runtime/src/battle-reducer/detach-monster-policy.ts",
@@ -6300,6 +6301,35 @@
         "ASSUMPTIONS.md#A154"
       ],
       "title": "A Stat Block attack that hits can attach the monster to its target: while it is attached the monster's attacks and movement are limited, and it drains, blinds, suffocates or shares its damage with the target, until its movement, an action or the table takes it off"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.SMOTHERING_GRAPPLE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-smothering-grapple.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-smothering-grapple.qnt"
+      ],
+      "reason": "The QNT owner covers the choice between smothering and damage, a hit whose grapple can't take hold, that a monster that smothers can't make the attack, that all effects end with the grapple, and which grapple keeps its target from teleporting. stat-block-smothering.ts asks for the choice, monster-holds.ts puts the effect on the target and ends it with the grapple, and stat-block-grapple.ts starts the grapple and limits the attack. The runtime contract covers the rug's Smother as an action, an Opportunity Attack and a readied attack, its damage at the start of the target's turns, Exhaustion, Concentration, escape, release, death, removal and the damage it shares, the Tarrasque's Bite and Multiattack, and Misty Step in its grapple; it does not claim model-based sequencing parity. Suffocating and shared damage follow the attach on a hit obligation.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/stat-block-smothering.ts",
+        "packages/battle-runtime/src/battle-reducer/monster-holds.ts",
+        "packages/battle-runtime/src/battle-reducer/stat-block-grapple.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Animated Rug of Smothering",
+        ".references/srd-5.2.1/monsters-A-Z.md#Tarrasque",
+        ".references/srd-5.2.1/rules-glossary.md#Suffocation [Hazard]",
+        "ASSUMPTIONS.md#A158"
+      ],
+      "title": "A Stat Block attack that hits can smother its target in a grapple instead of dealing damage: until the grapple ends the target is Blinded, suffocates, takes damage at the start of its turns and shares the monster's damage; and a grapple can keep its target from teleporting"
     },
     {
       "id": "BATTLE.STAT_BLOCK.DAMAGE_TYPE_CHOICE",
@@ -9669,12 +9699,13 @@
         "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS",
         "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT",
         "BATTLE.STAT_BLOCK.BURNING_ON_HIT",
-        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT"
+        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT",
+        "BATTLE.STAT_BLOCK.SMOTHERING_GRAPPLE"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleSpellTurnStartDamageRollHole",
-      "reason": "Turn-start spell damage rolls reuse shared HP damage and the generic damage-disposition split; timed after-hit spell damage lifecycle is covered by the after-hit rider obligation. The damage of a Stat Block attack's condition is covered by the condition until an end-turn save obligation. The damage of the Burning hazard is covered by the burning on a hit obligation. The damage of a Stirge attached to a creature, at the start of its own turns, is covered by the attach on a hit obligation.",
+      "reason": "Turn-start spell damage rolls reuse shared HP damage and the generic damage-disposition split; timed after-hit spell damage lifecycle is covered by the after-hit rider obligation. The damage of a Stat Block attack's condition is covered by the condition until an end-turn save obligation. The damage of the Burning hazard is covered by the burning on a hit obligation. The damage of a Stirge attached to a creature, at the start of its own turns, is covered by the attach on a hit obligation. The damage of a creature that an Animated Rug smothers is covered by the smothering grapple obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -10023,11 +10054,14 @@
     },
     {
       "classification": "semantic-frontier",
-      "coveredByObligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "coveredByObligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.STAT_BLOCK.SMOTHERING_GRAPPLE"
+      ],
       "followUpTaskIds": [],
       "holeKind": "unitFeatureDecision",
       "id": "BattleUnitFeatureDecisionHole",
-      "reason": "Feature use-or-decline decisions can spend resources or open continuations such as Cleave and zero-damage redirect. Supported passive, persistent-effect, attack-scaling, mastery, activation, reaction, bonus-action, and failed-roll resource profiles map to the feature procedure obligation.",
+      "reason": "Feature use-or-decline decisions can spend resources or open continuations such as Cleave and zero-damage redirect. Supported passive, persistent-effect, attack-scaling, mastery, activation, reaction, bonus-action, and failed-roll resource profiles map to the feature procedure obligation. The choice to smother a target instead of dealing damage maps to the smothering grapple obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -14626,6 +14660,18 @@
       "evidence": "Focused run-block evidence for a first and a later hit, each monster's attack limit, rounding the shared damage down, each way off with and without what it needs, and suffocating under one or two monsters.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns when a hit asks whether to smother, what each choice does, when the smothering attack can't be made, what the grapple does to its target until it ends, and which grapple keeps its target from teleporting.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.SMOTHERING_GRAPPLE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-smothering-grapple.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for each choice, a grapple that can't take hold, the attack while it smothers, the effects with and without the grapple, and teleporting.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-smothering-grapple-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -20013,6 +20059,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-smothering-grapple.qnt",
       "role": "semantic-core"
     },
     {
@@ -25444,6 +25495,26 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "bool",
+        "if-expression",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.SMOTHERING_GRAPPLE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-smothering-grapple-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-smothering-grapple.qnt"
       ],
       "status": "generation-subset-clean"
     },

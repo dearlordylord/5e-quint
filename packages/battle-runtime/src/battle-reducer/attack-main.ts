@@ -302,6 +302,7 @@ import {
 } from "./cunning-strike.ts";
 import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
+import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
 import {
   attackRequiresObjectFlammability,
@@ -2119,6 +2120,18 @@ function fixedDamageAfterTargetAdjustments(
   };
 }
 
+/** The hit's fixed damage: none when it smothers its target instead. */
+function fixedDamageOfHit(
+  state: BattleState,
+  target: BattleCreatureState,
+  attack: BoundSupportedAttackActionOption,
+  rolled: ReturnType<typeof fixedDamageAfterTargetAdjustments>,
+): ReturnType<typeof fixedDamageAfterTargetAdjustments> {
+  return attackSmothersInsteadOfDamage(attack)
+    ? fixedDamageAfterTargetAdjustments(state, target, [])
+    : rolled;
+}
+
 type AttackFillSetAttackRoll = Extract<
   AttackFillSet,
   { readonly tag: "ok" }
@@ -2774,14 +2787,7 @@ function resolveSelectedAttackBeforeDamage<
           settled: input.attackHitOrderProgress.hit,
         });
   if (rollStage.tag !== "rolled") return rollStage;
-  const {
-    attacker,
-    attackRolledState,
-    hit,
-    settled,
-    fixedDamageByTypeBeforeTargetAdjustments,
-    fixedDamageAmount,
-  } = rollStage;
+  const { attacker, attackRolledState, hit, settled } = rollStage;
   const {
     attackRoll: effectiveAttackRoll,
     criticalHit: critical,
@@ -2921,22 +2927,26 @@ function resolveSelectedAttackBeforeDamage<
   const selectedCunningStrike = cunningStrikeOption.cunningStrike;
   /** The hit's damage riders, the Sneak Attack less any Cunning Strike cost. */
   const hitDamageRiders = cunningStrikeOption.attackDamageRiders;
-  const weaponHitAppliedState = damageSpellCast.state;
   const hitRiders = attackHitRiders({
-    state: weaponHitAppliedState,
+    state: damageSpellCast.state,
+    invalidState: input.state,
+    attackRolledState,
+    subject: input.subject,
     attackerId,
     targetId: target.combatantId,
     attack,
+    smotheringDecision: fillSet.smotheringDecision,
     attackRoll: effectiveAttackRoll,
     hit,
     targetSpatialFacts: fillSet.targetSpatialFacts,
   });
-  if (hitRiders.tag === "invalid") {
-    return invalidResult(input.state, "invalidFill", hitRiders.message);
-  }
+  if (hitRiders.tag === "result") return hitRiders.result;
+  attack = hitRiders.attack;
   const hitAppliedState = hitRiders.state;
   const shovePushes = [...hitOrderShovePushes, ...hitRiders.shovePushes];
   const damageTarget = requireCurrentAttackParticipant(hitAppliedState, target);
+  const { fixedDamageByTypeBeforeTargetAdjustments, fixedDamageAmount } =
+    fixedDamageOfHit(hitAppliedState, damageTarget, attack, rollStage);
   if (
     fixedDamageAmount !== null &&
     fixedDamageByTypeBeforeTargetAdjustments !== null

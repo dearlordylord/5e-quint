@@ -65,7 +65,7 @@ import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurr
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
 import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
-import { normalizeBattleAttachments } from "./battle-reducer/attachments.ts";
+import { normalizeBattleMonsterHolds } from "./battle-reducer/monster-holds.ts";
 import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
 import { participantIsDead } from "./battle-reducer/turn-order-advance.ts";
 import { advanceAfterCurrentActorDeath } from "./battle-reducer/turn-boundary-lifecycle.ts";
@@ -511,9 +511,9 @@ export function completeBattleResolution(
   return { ...result, state, snapshot: snapshotBattleFromState(state) };
 }
 
-/** The battle without the grapples and attachments that have ended. */
+/** The battle without the grapples and other holds that have ended. */
 function normalizeBattleHolds(state: BattleState): BattleState {
-  return normalizeBattleAttachments(normalizeBattleGrapples(state));
+  return normalizeBattleMonsterHolds(normalizeBattleGrapples(state));
 }
 
 /**

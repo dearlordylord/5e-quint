@@ -283,6 +283,10 @@ export type AttackFillSet =
       readonly brutalStrikeDecision:
         | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;
+      /** Whether the hit smothers its target instead of dealing damage. */
+      readonly smotheringDecision:
+        | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
+        | undefined;
       /** The Cunning Strike effect added to the hit's Sneak Attack, or none. */
       readonly cunningStrikeOption:
         | Extract<BattleFill, { readonly kind: "cunningStrikeOption" }>

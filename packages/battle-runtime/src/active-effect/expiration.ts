@@ -37,6 +37,11 @@ export type BattleAttachmentActiveEffectExpiration = {
   readonly kind: "untilDetached";
 };
 
+/** Ends with the grapple that the effect comes with. */
+export type BattleGrappleActiveEffectExpiration = {
+  readonly kind: "untilGrappleEnds";
+};
+
 export type DurationBattleActiveEffectExpiration = {
   readonly kind: "duration";
   readonly durationTicks: ElapsedTimeTicks;

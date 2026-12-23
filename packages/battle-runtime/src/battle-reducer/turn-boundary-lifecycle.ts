@@ -33,6 +33,7 @@ import type {
   ConditionEffectFollowUpSave,
   ConditionTurnStartDamage,
   AttachedMonsterActiveEffect,
+  SmotheringGrappleActiveEffect,
   BurningActiveEffect,
   WoundActiveEffect,
 } from "../active-effect/types.ts";
@@ -445,6 +446,10 @@ type StartTurnOccurrenceHandle =
       readonly effect: AttachedMonsterDamageEffect;
     }
   | {
+      readonly kind: "smotheringGrappleDamage";
+      readonly effect: SmotheringGrappleActiveEffect;
+    }
+  | {
       readonly kind: "persistentAreaSourceTurnTranslation";
       readonly movement: TranslatingPersistentAreaStartTurnMovement;
     };
@@ -524,6 +529,9 @@ function startTurnOccurrenceOptionForHandle(
       spellTurnStartDamageOccurrenceOption(effect),
     ),
     Match.when({ kind: "attachedMonsterDamage" }, ({ effect }) =>
+      spellTurnStartDamageOccurrenceOption(effect),
+    ),
+    Match.when({ kind: "smotheringGrappleDamage" }, ({ effect }) =>
       spellTurnStartDamageOccurrenceOption(effect),
     ),
     Match.when({ kind: "woundHitPointLoss" }, ({ wound }) =>
@@ -1730,6 +1738,7 @@ function spellTurnStartDamageEffects(
             hasCondition(combatantConditions(state, combatant), condition),
           )) ||
         effect.kind === "spellTurnStartDamageAndSave" ||
+        effect.kind === "smotheringGrapple" ||
         isBurningEffect(effect),
     ),
     ...attachmentsOf(state, combatant.combatantId)
@@ -1774,6 +1783,7 @@ function spellTurnStartDamageTarget(
 type SpellTurnStartDamageEffect =
   | BurningActiveEffect
   | AttachedMonsterDamageEffect
+  | SmotheringGrappleActiveEffect
   | (ConditionActiveEffect & {
       readonly turnStartDamage: ConditionTurnStartDamage;
     })
@@ -1800,6 +1810,10 @@ function spellTurnStartDamageOccurrenceHandle(
     Match.when({ kind: "attachedMonster" }, (attached) => ({
       kind: "attachedMonsterDamage" as const,
       effect: attached,
+    })),
+    Match.when({ kind: "smotheringGrapple" }, (smothering) => ({
+      kind: "smotheringGrappleDamage" as const,
+      effect: smothering,
     })),
     Match.when({ kind: "spellTurnStartDamageAndSave" }, (spell) => ({
       kind: "spellTurnStartDamageAndSave" as const,
@@ -1974,7 +1988,12 @@ function spellTurnStartDamageForEffect(
   effect: SpellTurnStartDamageEffect,
 ): SpellTurnStartDamage {
   if (effect.kind === "burning") return BURNING_TURN_START_DAMAGE;
-  if (effect.kind === "attachedMonster") return effect.turnStartDamage;
+  if (
+    effect.kind === "attachedMonster" ||
+    effect.kind === "smotheringGrapple"
+  ) {
+    return effect.turnStartDamage;
+  }
   if (effect.kind !== "condition") return effect.damage;
   const { expr, damageType } = effect.turnStartDamage;
   return { expr, damageType };
@@ -1986,7 +2005,11 @@ function spellTurnStartDamageTrigger(
   if (effect.kind === "condition") {
     return { kind: "condition", conditions: effect.conditions };
   }
-  if (effect.kind === "burning" || effect.kind === "attachedMonster") {
+  if (
+    effect.kind === "burning" ||
+    effect.kind === "attachedMonster" ||
+    effect.kind === "smotheringGrapple"
+  ) {
     return { kind: effect.kind };
   }
   return {
@@ -2006,7 +2029,11 @@ function spellTurnStartDamageTrigger(
 function spellTurnStartDamageLaterSource(
   effect: SpellTurnStartDamageEffect,
 ): LaterSpellDamageRollSource | null {
-  if (effect.kind === "burning" || effect.kind === "attachedMonster") {
+  if (
+    effect.kind === "burning" ||
+    effect.kind === "attachedMonster" ||
+    effect.kind === "smotheringGrapple"
+  ) {
     return null;
   }
   if (effect.kind !== "condition") return effect;
@@ -3336,7 +3363,13 @@ type StartTurnDamageEffectResolution =
       readonly tag: "damageOnly";
       readonly effect: Extract<
         SpellTurnStartDamageEffect,
-        { readonly kind: "condition" | "burning" | "attachedMonster" }
+        {
+          readonly kind:
+            | "condition"
+            | "burning"
+            | "attachedMonster"
+            | "smotheringGrapple";
+        }
       >;
     }
   | {
@@ -4144,6 +4177,13 @@ function resolveOrderedStartTurnOccurrenceHandle(input: {
       }),
     ),
     Match.when({ kind: "attachedMonsterDamage" }, (handle) =>
+      resolveOrderedSpellTurnStartDamageOccurrence({
+        ...input,
+        handle,
+        occurrence,
+      }),
+    ),
+    Match.when({ kind: "smotheringGrappleDamage" }, (handle) =>
       resolveOrderedSpellTurnStartDamageOccurrence({
         ...input,
         handle,
