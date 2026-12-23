@@ -62,6 +62,7 @@ import {
 } from "./spells-damage-fills.ts";
 import { spellAreaChoiceHole } from "./spells-holes-fills.ts";
 import { spendSpellCastResources } from "./spells-resolve-resources.ts";
+import { casterSeesPoint } from "./caster-sight.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -90,6 +91,7 @@ type StoredGlyphCenteredSpellAreaChoice = Extract<
       | "pointOriginSphereDiameterArea"
       | "anchoredPointOriginSphereArea"
       | "anchoredPointOriginCylinderArea"
+      | "anchoredPointOriginGroundSquareArea"
       | "pointOriginCubeArea";
   }
 >;
@@ -817,6 +819,88 @@ export function resolvePersistentAreaSaveCompositeSpellAct(input: {
   });
 }
 
+type StationaryPersistentAreaSpellInvocation = Extract<
+  BattleExecutableSpellInvocation,
+  {
+    readonly procedure: "persistentAreaSaveDamage";
+    readonly lifecycle: { readonly kind: "stationary" };
+  }
+>;
+
+// Why the table's area can't be the one this spell's hole asks for, if so.
+function stationaryPersistentAreaChoiceIssue(input: {
+  readonly input:
+    | ActionSpellBattleResolutionInput
+    | BonusActionSpellBattleResolutionInput;
+  readonly actorId: CombatantId;
+  readonly invocation: StationaryPersistentAreaSpellInvocation;
+  readonly areaChoice: BattleSpellAreaIdentityChoice;
+  readonly releaseResource?: AreaOngoingSpellReleaseResource;
+}): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const { areaChoice } = input;
+  const { state } = input.input;
+  if (input.invocation.targeting.kind === "pointOriginGroundSquare") {
+    return visibleGroundSquareChoiceIssue(input);
+  }
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  return areaChoice.kind !== "anchoredPointOriginSphereArea" ||
+    areaChoice.areaId.length === 0
+    ? invalidResult(
+        state,
+        "invalidFill",
+        "stationary persistent area area id must be a non-empty sphere area.",
+      )
+    : null;
+  /* v8 ignore stop -- @preserve */
+}
+
+// Black Tentacles fills "a 20-foot square on ground that you can see", so its
+// caster must see the ground it picks. A glyph that releases the spell centers
+// the square on the creature that triggered it instead, and nobody picks.
+function visibleGroundSquareChoiceIssue(input: {
+  readonly input:
+    | ActionSpellBattleResolutionInput
+    | BonusActionSpellBattleResolutionInput;
+  readonly actorId: CombatantId;
+  readonly areaChoice: BattleSpellAreaIdentityChoice;
+  readonly releaseResource?: AreaOngoingSpellReleaseResource;
+}): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const { areaChoice, releaseResource } = input;
+  const { state } = input.input;
+  if (releaseResource?.kind === "storedGlyphSpellRelease") {
+    return areaChoice.kind === "anchoredPointOriginGroundSquareArea"
+      ? invalidStoredGlyphAreaCenterResult({
+          state,
+          areaChoice,
+          releaseResource,
+        })
+      : invalidResult(
+          state,
+          "invalidFill",
+          "A stored ground-square spell must be centered on the triggering creature.",
+        );
+  }
+  if (areaChoice.kind !== "unanchoredPointOriginGroundSquareArea") {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "The area must be a ground square with the caster's view of it.",
+    );
+  }
+  return casterSeesPoint({
+    state,
+    casterId: input.actorId,
+    battleObserverSenses: input.input.battleObserverSenses,
+    sightFacts: areaChoice.casterSightFacts,
+  })
+    ? null
+    : invalidResult(
+        state,
+        "invalidFill",
+        "The caster must see the ground the area fills.",
+      );
+}
+
 export function resolveStationaryPersistentAreaAreaHazardSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -837,7 +921,7 @@ export function resolveStationaryPersistentAreaAreaHazardSpellAct(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "stationary persistent area uses one table-supplied sphere area fill.",
+      "stationary persistent area uses one table-supplied area fill.",
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -846,19 +930,12 @@ export function resolveStationaryPersistentAreaAreaHazardSpellAct(input: {
       spellAreaChoiceHole(input.invocation),
     ]);
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    input.fillSet.areaChoice.kind !== "anchoredPointOriginSphereArea" ||
-    input.fillSet.areaChoice.areaId.length === 0
-  ) {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "stationary persistent area area id must be a non-empty sphere area.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
   const areaChoice = input.fillSet.areaChoice;
+  const areaIssue = stationaryPersistentAreaChoiceIssue({
+    ...input,
+    areaChoice,
+  });
+  if (areaIssue !== null) return areaIssue;
 
   return resolveAreaOngoingSpellEffect({
     state: input.input.state,

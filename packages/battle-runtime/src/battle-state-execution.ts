@@ -3105,6 +3105,20 @@ export type BattleSpellAreaIdentityChoice =
       readonly areaId: BattleAreaId;
     }
   | {
+      // A square of ground its caster must see (Black Tentacles), with the
+      // table's facts about the caster's view of it.
+      readonly kind: "unanchoredPointOriginGroundSquareArea";
+      readonly areaId: BattleAreaId;
+      readonly casterSightFacts: ObserverSightSpatialFacts;
+    }
+  | {
+      // A square of ground a stored spell's release centers on a creature,
+      // which its caster needn't see.
+      readonly kind: "anchoredPointOriginGroundSquareArea";
+      readonly areaId: BattleAreaId;
+      readonly originAnchor: BattleSpellAreaOriginAnchor;
+    }
+  | {
       readonly kind: "pointOriginSphereDiameterArea";
       readonly areaId: BattleAreaId;
       readonly originAnchor: BattleSpellAreaOriginAnchor;
@@ -4471,6 +4485,7 @@ type SupportedSpellInvocationShape =
       readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "persistentAreaSaveDamage";
       readonly lifecycle: { readonly kind: "stationary" };
+      readonly hazard: { readonly kind: "damageHalvedOnSave" };
       readonly spell: BattleSpellAdmissionSource;
       readonly ability: Extract<Ability, "con">;
       readonly dc: DcSource;
@@ -4483,6 +4498,26 @@ type SupportedSpellInvocationShape =
       readonly damage: {
         readonly expr: DiceExpr;
         readonly damageType: Extract<DamageType, "piercing">;
+      };
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: { readonly kind: "stationary" };
+      readonly hazard: { readonly kind: "damageAndRestrained" };
+      readonly spell: BattleSpellAdmissionSource;
+      readonly ability: Extract<Ability, "str">;
+      readonly dc: DcSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOriginGroundSquare" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "bludgeoning">;
       };
     }
   | {
@@ -7308,11 +7343,11 @@ export type BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole = {
     readonly areaId: BattleAreaId;
     readonly trigger: BattleStationaryPersistentAreaSaveDamageTrigger;
     readonly save: {
-      readonly ability: Extract<Ability, "con">;
+      readonly ability: Extract<Ability, "con" | "str">;
       readonly dc: DcSource;
     };
   };
-  readonly ability: Extract<Ability, "con">;
+  readonly ability: Extract<Ability, "con" | "str">;
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
@@ -7358,7 +7393,7 @@ export type BattleStationaryPersistentAreaSaveDamageRollHole = Extract<
     readonly trigger: BattleStationaryPersistentAreaSaveDamageTrigger;
     readonly damage: {
       readonly expr: DiceExpr;
-      readonly damageType: Extract<DamageType, "piercing">;
+      readonly damageType: Extract<DamageType, "piercing" | "bludgeoning">;
     };
   };
   readonly critical: false;

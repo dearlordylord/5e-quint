@@ -2508,11 +2508,11 @@ const GenericSavingThrowHoleBaseMembers = [
         "endsTurnInArea",
       ]),
       save: Schema.Struct({
-        ability: Schema.Literal("con"),
+        ability: Schema.Literals(["con", "str"]),
         dc: DcSourceSchema,
       }),
     }),
-    ability: Schema.Literal("con"),
+    ability: Schema.Literals(["con", "str"]),
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
@@ -3796,7 +3796,7 @@ const BattleHolePayloadMembers = [
         ]),
         damage: Schema.Struct({
           expr: DiceExprSchema,
-          damageType: Schema.Literal("piercing"),
+          damageType: Schema.Literals(["piercing", "bludgeoning"]),
         }),
       }),
       critical: Schema.Literal(false),
@@ -5558,6 +5558,20 @@ type BattleFillEncoded =
             readonly areaId: string;
           }
         | {
+            readonly kind: "unanchoredPointOriginGroundSquareArea";
+            readonly areaId: string;
+            readonly casterSightFacts: Schema.Codec.Encoded<
+              typeof ObserverSightSpatialFactsSchema
+            >;
+          }
+        | {
+            readonly kind: "anchoredPointOriginGroundSquareArea";
+            readonly areaId: string;
+            readonly originAnchor:
+              | { readonly kind: "tableSelectedPoint" }
+              | { readonly kind: "combatant"; readonly combatantId: string };
+          }
+        | {
             readonly kind: "pointOriginSphereDiameterArea";
             readonly areaId: string;
             readonly originAnchor:
@@ -6956,6 +6970,16 @@ export const BattleFillSchema: Schema.Codec<
         Schema.Struct({
           kind: Schema.Literal("unanchoredPointOriginSphereArea"),
           areaId: BattleAreaId,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("unanchoredPointOriginGroundSquareArea"),
+          areaId: BattleAreaId,
+          casterSightFacts: ObserverSightSpatialFactsSchema,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("anchoredPointOriginGroundSquareArea"),
+          areaId: BattleAreaId,
+          originAnchor: BattleSpellAreaOriginAnchorSchema,
         }),
         Schema.Struct({
           kind: Schema.Literal("pointOriginSphereDiameterArea"),

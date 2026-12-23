@@ -1317,8 +1317,8 @@ the decision rests on conditions and effects alone, as before; where only a
 special sense could decide, the answer is that the facts are missing, never a
 sighting; where no facts could make a sighting (Tremorsense alone), the
 answer is that the observer doesn't see. Whether a caster sees a point it
-picks (Call Lightning's storm cloud and each of its bolts) is the same
-decision, with a target that is never Invisible or hidden; there the table
+picks (Call Lightning's storm cloud and each of its bolts, the ground Black
+Tentacles fills) is the same decision, with a target that is never Invisible or hidden; there the table
 always gives the facts, since a point has no state of its own to fall back
 on, and a point the caster doesn't see is refused. The observer's senses are its Stat
 Block's or Wild Shape form's, plus its class features' and species traits';
@@ -1333,7 +1333,8 @@ See Invisibility and Blindsight already did.
 sight" is the glossary's point: it pinpoints, it doesn't see), "Blinded",
 "Invisible" and "Heavily Obscured". `spells.md`, "Conjure Woodland Beings":
 "a creature you can see"; "Call Lightning": "a point within range that you
-can see" and "a point you can see under the cloud". The runtime owns no positions, so range, cover and
+can see" and "a point you can see under the cloud"; "Black Tentacles": "a
+20-foot square on ground that you can see within range". The runtime owns no positions, so range, cover and
 light come from the table; the rules don't say how a table measures them.
 Hide grants the Invisible condition, and Truesight can see Invisible creatures;
 the condition has no exception for the source that granted it. Visibility
@@ -1348,7 +1349,8 @@ does not replace the independent range, path, cover or area-membership checks.
 
 **Assumption:** When the areas of two or more castings of the same spell hold
 a creature at the moment one of them would make it save (Conjure Woodland
-Beings, Spirit Guardians, Cloudkill, Insect Plague), only one casting applies:
+Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles), only one
+casting applies:
 the most potent, which for a damage area is the one with more damage (more or
 bigger dice), or the most recent of equally potent castings. Recency is the
 round and turn order of the turns they were cast on; two castings of one turn
@@ -1489,3 +1491,26 @@ name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
+
+## A142: Black Tentacles hurt a creature before they hold it, and each casting holds it separately
+
+**Assumption:** A creature that fails its save against Black Tentacles takes
+the damage first and is Restrained after it. If the damage ends the spell (the
+caster is caught by its own tentacles and loses Concentration), nothing is
+left to hold the creature. The hold stays when the creature is moved out of
+the area, and a later successful save there doesn't end it. A creature that
+two castings have caught is held by each: an escape, or the end of one spell,
+ends only that spell's hold. A Glyph of Warding that stores the spell centers
+the square on the creature that set it off, and nobody has to see the ground.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Black Tentacles":
+"it takes 3d6 Bludgeoning damage, and it has the Restrained condition until
+the spell ends", on "ground that you can see within range". The entry gives no
+order for the damage and the condition; this takes them as written. The hold
+ends with "the spell" or the check, and nothing else is named. "Glyph of
+Warding": "If the spell affects an area, the area is centered on that
+creature." It doesn't say whether the stored spell's sight requirement remains; its
+caster may be nowhere near.
+
+[Hold](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).

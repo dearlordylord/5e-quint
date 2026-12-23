@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 237,
-    "covered": 221,
+    "total": 238,
+    "covered": 222,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 192,
+      "battle": 193,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 221,
+      "covered": 222,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8754,6 +8754,31 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell on its caster grants Resistance to one damage type and, once an attack is over, deals damage of the paired type back to a creature whose melee attack roll hit the caster from within the spell's distance, once per attack roll"
+    },
+    {
+      "id": "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-restraining-area-save-damage"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/restraining-persistent-area-save-damage.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Black Tentacles",
+        ".references/srd-5.2.1/rules-glossary.md#Restrained [Condition]",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's lingering square of Difficult Terrain asks a creature for a save as the area appears, as it enters and as it ends its turn there, once a turn; failing it deals damage and gives the Restrained condition until the spell ends or the creature takes an action to escape"
     }
   ],
   "battleHoleFrontier": [
@@ -8788,12 +8813,13 @@
       "coveredByObligationIds": [
         "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
         "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
-        "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE"
+        "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole",
-      "reason": "Insect Plague Saving Throw outcomes consume table-triggered appearance, entry, or end-turn area membership witnesses and drive generic save-for-half damage sequencing. Automatic geometry, pathfinding, area membership derivation, visibility obstruction, and area placement remain table/environment-owned boundary facts; the focused Insect Plague lifecycle owner covers reducer-owned trigger timing and effect consequences.",
+      "reason": "Insect Plague Saving Throw outcomes consume table-triggered appearance, entry, or end-turn area membership witnesses and drive generic save-for-half damage sequencing. Black Tentacles' decide its Bludgeoning damage and its Restrained condition instead. Automatic geometry, pathfinding, area membership derivation, visibility obstruction, and area placement remain table/environment-owned boundary facts; the focused Insect Plague lifecycle owner covers reducer-owned trigger timing and effect consequences.",
       "subject": "battle-hole-family"
     },
     {
@@ -8801,12 +8827,13 @@
       "coveredByObligationIds": [
         "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
-        "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE"
+        "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleStationaryPersistentAreaSaveDamageRollHole",
-      "reason": "Insect Plague damage rolls provide the Piercing damage total after table-triggered active-area membership and Constitution save outcome are known. Shared HP damage and generic damage disposition own damage application; the focused Insect Plague lifecycle owner covers hazard-trigger sequencing.",
+      "reason": "Insect Plague damage rolls provide the Piercing damage total after table-triggered active-area membership and Constitution save outcome are known. Black Tentacles' provide the Bludgeoning total after a failed Strength save only. Shared HP damage and generic damage disposition own damage application; the focused Insect Plague lifecycle owner covers hazard-trigger sequencing.",
       "subject": "battle-hole-family"
     },
     {
@@ -12508,6 +12535,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"],
       "profileId": "spell.invocation-melee-hit-retaliatory-damage"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"],
+      "profileId": "spell.invocation-restraining-area-save-damage"
     }
   ],
   "qntOwnerRoles": [
@@ -17156,6 +17187,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models one area and one creature: when the save is due, the damage and hold a failed save gives, the order of the two when the damage ends the spell, the escape attempt, and the end of the hold.",
+      "obligationIds": ["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the three moments of the save and its once-per-turn limit, a held creature saving again, Immunity to the Restrained condition, damage that ends the caster's Concentration, the escape's cost and DC, and the hold ending with the spell.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -19304,6 +19347,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-rest-benefit-application.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt",
       "role": "semantic-core"
     },
     {
@@ -26679,6 +26732,29 @@
         "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26994,6 +27070,7 @@
     "spell.invocation-persistent-armor-effect",
     "spell.invocation-ray-of-enfeeblement-d20-lifecycle",
     "spell.invocation-ray-of-enfeeblement-damage-penalty",
+    "spell.invocation-restraining-area-save-damage",
     "spell.invocation-roll-modifier",
     "spell.invocation-sanctuary-targeting-interdiction",
     "spell.invocation-save-gated-condition-immunity",

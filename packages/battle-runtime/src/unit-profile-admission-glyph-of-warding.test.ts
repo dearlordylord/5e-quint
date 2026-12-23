@@ -311,6 +311,9 @@ const glyphStoredMoonbeamAreaId = battleAreaId(
   "glyph-stored-persistentAreaSaveDamage-area",
 );
 const glyphStoredWebAreaId = battleAreaId("glyph-stored-web-area");
+const glyphStoredBlackTentaclesAreaId = battleAreaId(
+  "glyph-stored-black-tentacles-area",
+);
 const glyphStoredGustOfWindAreaId = battleAreaId(
   "glyph-stored-gust-of-wind-area",
 );
@@ -438,6 +441,21 @@ const GLYPH_STORED_AREA_ONGOING_RELEASE_CASES = [
         glyphStoredWebAreaId,
         originAnchor,
       ),
+    ],
+  },
+  {
+    label: "Black Tentacles",
+    spellId: "black_tentacles",
+    slotLevel: 4,
+    procedure: "persistentAreaSaveDamage",
+    effectKind: "persistentAreaSaveDamage",
+    areaId: glyphStoredBlackTentaclesAreaId,
+    fillsFromHoles: (holes, originAnchor = glyphStoredAreaOriginAnchor) => [
+      glyphStoredAreaChoiceFill(requireReleaseHole(holes, "spellAreaChoice"), {
+        kind: "anchoredPointOriginGroundSquareArea",
+        areaId: glyphStoredBlackTentaclesAreaId,
+        originAnchor,
+      }),
     ],
   },
   {
@@ -2474,6 +2492,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       }
       const session = sessionWithGlyphEffect(
         requireCompletedGlyphEffect({
+          sourceSpellLevel: glyphLevelStoring(releaseCase.slotLevel),
           anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
           release: { kind: "spellGlyph", storedInvocation },
         }),
@@ -2573,6 +2592,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       );
       const state = stateWithGlyphEffect(
         requireCompletedGlyphEffect({
+          sourceSpellLevel: glyphLevelStoring(releaseCase.slotLevel),
           anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
           release: { kind: "spellGlyph", storedInvocation },
         }),
@@ -6988,6 +7008,11 @@ function requireGlyphMechanics(spell: SpellRecord): GlyphWardingMechanics {
     throw new Error("Expected Glyph of Warding mechanics in test fixture.");
   }
   return spell.mechanics;
+}
+
+// A Glyph of Warding cast at level 3 or higher stores a spell of up to its level.
+function glyphLevelStoring(slotLevel: TestSpellSlotLevel) {
+  return testBattleSpellEffectLevel(Math.max(3, slotLevel));
 }
 
 function testBattleSpellEffectLevel(value: number) {

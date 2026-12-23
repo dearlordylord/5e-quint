@@ -253,3 +253,4 @@
 {"profileId":"magic-item.armor-burden-relief-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}
 {"profileId":"magic-item.critical-hit-suppression-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}
 {"profileId":"spell.invocation-melee-hit-retaliatory-damage","obligationIds":["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"]}
+{"profileId":"spell.invocation-restraining-area-save-damage","obligationIds":["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"]}

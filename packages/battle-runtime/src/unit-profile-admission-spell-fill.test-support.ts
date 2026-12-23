@@ -225,6 +225,10 @@ type InsectPlagueAreaHazardEffect = Extract<
     BoundPersistentAreaSaveDamageEffect,
     { readonly kind: "stationary" }
   >["facts"]["damage"];
+  readonly hazard: Extract<
+    BoundPersistentAreaSaveDamageEffect,
+    { readonly kind: "stationary" }
+  >["facts"]["hazard"];
 };
 type CloudkillAreaHazardEffect = Extract<
   BoundPersistentAreaSaveDamageEffect,
@@ -1872,6 +1876,7 @@ function activeInsectPlagueAreaHazardEffect(
         ...binding.effect,
         save: { ability: binding.facts.ability, dc: binding.facts.dc },
         damage: binding.facts.damage,
+        hazard: binding.facts.hazard,
       }
     : undefined;
 }

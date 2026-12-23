@@ -101,7 +101,7 @@ import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
 import {
   applyPersistentAreaSaveConditionProneToTarget,
   applyPersistentAreaSaveCompositeFailedSaveEffect,
-  applyPersistentAreaSaveConditionEscapeRestrainedCondition,
+  applyAreaRestraintUntilEscape,
   markPersistentAreaSaveCompositeSavedThisTurn,
   markMovablePersistentAreaSavedThisTurn,
   addMovablePersistentAreaShapeShiftSuppression,
@@ -640,7 +640,7 @@ function applyPersistentAreaSaveConditionEscapeOutcome(input: {
   readonly succeeded: boolean;
 }): BattleState {
   if (input.succeeded) return input.state;
-  return applyPersistentAreaSaveConditionEscapeRestrainedCondition(
+  return applyAreaRestraintUntilEscape(
     input.state,
     input.targetId,
     input.effect,

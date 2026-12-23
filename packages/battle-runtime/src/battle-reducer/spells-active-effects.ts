@@ -3111,16 +3111,25 @@ export function markOriginAttachedPersistentAreaAreaHazardSavedThisTurn(
   );
 }
 
-export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
+/**
+ * Restrains a creature that failed its save against an area spell for as long
+ * as the area's own effect lasts, or until it succeeds on the Strength
+ * (Athletics) check it can take an action to make. A creature the same area
+ * already holds keeps one restraint, not two.
+ */
+export function applyAreaRestraintUntilEscape(
   state: BattleState,
   targetId: CombatantId,
-  effect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "persistentAreaSaveConditionEscape" }
+  effect: Pick<
+    Extract<
+      BattleActiveEffect,
+      { readonly kind: "persistentAreaSaveConditionEscape" }
+    >,
+    "sourceProcedureRef" | "sourceCombatantId" | "expiresAt"
   >,
 ): BattleState {
   const target = state.combatants.get(targetId);
-  /* v8 ignore start -- @preserve -- Defensive internal guard: PersistentAreaSaveConditionEscape failed-save outcomes are validated against the current combatant map before restraint is applied. */
+  /* v8 ignore start -- @preserve -- Defensive internal guard: an area spell's failed-save outcomes are validated against the current combatant map before restraint is applied. */
   if (target === undefined) {
     return state;
   }

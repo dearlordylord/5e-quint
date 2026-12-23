@@ -534,7 +534,18 @@ function isPersistentAreaSaveConditionRepresentation(
   ) {
     return false;
   }
-  return true;
+  return !failedSaveDealsDamage(mechanics.initialPhase);
+}
+
+// A ground square whose failed save also deals damage is another procedure's.
+function failedSaveDealsDamage(
+  phase: PersistentAreaSaveConditionMechanics["initialPhase"],
+): boolean {
+  return (
+    phase?.kind === "save_gate" &&
+    phase.onFail.kind === "composite" &&
+    phase.onFail.effects.some(({ kind }) => kind === "damage")
+  );
 }
 
 function admitPersistentAreaSaveCondition(

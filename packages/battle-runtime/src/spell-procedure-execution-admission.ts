@@ -314,19 +314,44 @@ export function spellProcedureExecution(
       }),
       persistentAreaSaveDamage: (value) =>
         Match.value(value).pipe(
-          Match.when({ lifecycle: { kind: "stationary" } }, (stationary) => ({
-            ability: stationary.ability,
-
-            damage: stationary.damage,
-            dc: stationary.dc,
-            durationTicks: stationary.durationTicks,
-            lifecycle: stationary.lifecycle,
-            procedure: stationary.procedure,
-            rangeFeet: stationary.rangeFeet,
-            spellCombiningKey: stationary.spell.spellCombiningKey,
-            targeting: stationary.targeting,
-            ...projectCastingFacts(stationary),
-          })),
+          Match.when(
+            {
+              lifecycle: { kind: "stationary" },
+              hazard: { kind: "damageHalvedOnSave" },
+            },
+            (stationary) => ({
+              ability: stationary.ability,
+              damage: stationary.damage,
+              dc: stationary.dc,
+              durationTicks: stationary.durationTicks,
+              hazard: stationary.hazard,
+              lifecycle: stationary.lifecycle,
+              procedure: stationary.procedure,
+              rangeFeet: stationary.rangeFeet,
+              spellCombiningKey: stationary.spell.spellCombiningKey,
+              targeting: stationary.targeting,
+              ...projectCastingFacts(stationary),
+            }),
+          ),
+          Match.when(
+            {
+              lifecycle: { kind: "stationary" },
+              hazard: { kind: "damageAndRestrained" },
+            },
+            (stationary) => ({
+              ability: stationary.ability,
+              damage: stationary.damage,
+              dc: stationary.dc,
+              durationTicks: stationary.durationTicks,
+              hazard: stationary.hazard,
+              lifecycle: stationary.lifecycle,
+              procedure: stationary.procedure,
+              rangeFeet: stationary.rangeFeet,
+              spellCombiningKey: stationary.spell.spellCombiningKey,
+              targeting: stationary.targeting,
+              ...projectCastingFacts(stationary),
+            }),
+          ),
           Match.when(
             { lifecycle: { kind: "originAttached" } },
             (originAttached) => ({

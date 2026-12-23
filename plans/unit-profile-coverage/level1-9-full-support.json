@@ -823,6 +823,44 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
+        "table-spatial-derivation"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "spell",
+      "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the square lies on ground within range.",
+      "selectedIdentity": {
+        "owner": "battle-runtime deterministic Black Tentacles admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/black_tentacles.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Wizard spell list Black Tentacles",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_black_tentacles",
+          "levelBand": "spell-level-4",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 10913,
+            "lineStart": 10913,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-runtime-detached-table-adjudication",
+      "strictTargetClosed": true,
+      "unitId": "black_tentacles"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
@@ -10274,7 +10312,7 @@
       ]
     },
     {
-      "count": 93,
+      "count": 94,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -10288,6 +10326,7 @@
         "augury",
         "aura_of_life",
         "awaken",
+        "black_tentacles",
         "calm_emotions",
         "charm_person",
         "clairvoyance",
@@ -10475,8 +10514,8 @@
       "numerator": 1064,
       "percent": "99.4%",
       "rowsByStatus": {
-        "accepted": 675,
-        "accepted-no-battle-effect": 389,
+        "accepted": 676,
+        "accepted-no-battle-effect": 388,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
@@ -10502,13 +10541,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 370,
+      "denominator": 371,
       "numerator": 217,
-      "percent": "58.6%"
+      "percent": "58.5%"
     },
     "strictTargetClosure": {
-      "denominator": 370,
-      "numerator": 370,
+      "denominator": 371,
+      "numerator": 371,
       "percent": "100%"
     }
   },
@@ -10579,47 +10618,6 @@
           }
         ],
         "unitId": "bard_countercharm"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "future active area-control hazard Spell Effect plus table/spatial ground-area membership owner",
-              "reason": "A future owner must carry the Concentration-owned tentacle area, Difficult Terrain projection, once-per-turn entry/end-turn save ledger, Strength save damage, spell-owned Restrained condition, and action-cost Strength (Athletics) escape check. Table/spatial ownership must supply the 20-foot-square placement, ground validity, area entry, turn-end membership, and movement facts without duplicating map geometry or condition state.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Wizard spell list Black Tentacles",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_black_tentacles",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has spell-level-4 spell-list Unit pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Wizard spell list Black Tentacles",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_black_tentacles",
-            "levelBand": "spell-level-4",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 10913,
-              "lineStart": 10913,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "black_tentacles"
       },
       {
         "decision": "catalog-only/no-runtime-profile",
@@ -21715,16 +21713,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 289,
-      "numerator": 289,
+      "denominator": 290,
+      "numerator": 290,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 47,
+      "not-applicable": 48,
       "witness-present": 242
     },
     "rowsByStatus": {
-      "not-applicable": 47,
+      "not-applicable": 48,
       "not-required": 81,
       "witness-present": 242
     }
@@ -23622,7 +23620,7 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
-      "profile-subset-supported": 72,
+      "profile-subset-supported": 73,
       "supported-profile": 217,
       "unsupported-profile": 81
     },
@@ -23632,10 +23630,10 @@
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 39,
-      "closed-runtime-detached-table-adjudication": 93,
+      "closed-runtime-detached-table-adjudication": 94,
       "supported-profile": 217
     },
-    "nonSupportedFrontier": 153,
-    "strictDenominator": 370
+    "nonSupportedFrontier": 154,
+    "strictDenominator": 371
   }
 }
