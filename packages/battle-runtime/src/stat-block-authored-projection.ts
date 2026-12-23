@@ -8,7 +8,11 @@ import {
   NonNegativeInteger,
   PositiveInteger,
 } from "@dnd/shared/types";
-import type { ReadonlyNonEmptyArray, Size } from "@dnd/shared/types";
+import type {
+  DamageType,
+  ReadonlyNonEmptyArray,
+  Size,
+} from "@dnd/shared/types";
 import type {
   StatBlockProcedureEntry,
   StatBlockProcedureOrdinal,
@@ -39,6 +43,7 @@ import {
   type AuthoredExecutableProcedureEntry,
 } from "./procedure-admission/stat-block-procedure-execution-decision.ts";
 import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
+import { resolveAuthoredStatBlockDamageType } from "./stat-block-damage-type-choice.ts";
 import type {
   BattleStatBlockInvalidResourceDeclaration,
   BattleStatBlockProjectionFailure,
@@ -83,6 +88,23 @@ export function resolveAuthoredStatBlockSize(
       size: selectedSize,
     },
   });
+}
+
+/** The GM's choices a Stat Block leaves open, settled before a battle. */
+export type AuthoredStatBlockChoices = {
+  readonly size?: Size | undefined;
+  readonly chosenDamageType?: DamageType | undefined;
+};
+
+export function resolveAuthoredStatBlockChoices(
+  record: StatBlockRecord,
+  choices: AuthoredStatBlockChoices,
+): Result.Result<StatBlockRecord, BattleStatBlockProjectionFailure> {
+  return Result.flatMap(
+    resolveAuthoredStatBlockSize(record, choices.size),
+    (sized) =>
+      resolveAuthoredStatBlockDamageType(sized, choices.chosenDamageType),
+  );
 }
 
 /**
@@ -135,6 +157,19 @@ type AuthoredStatBlockScalarProjection = {
   readonly legendaryActionUses: BattleStatBlockExecutionSource["legendaryActionUses"];
 };
 
+/** Why the Stat Block's Resistances and Immunities aren't settled, if so. */
+function unsettledDefenseReason(
+  source: StandaloneStatBlock,
+): BattleStatBlockProjectionScalarFailureReason | null {
+  if (source.resistances?.kind === "choose_one_from") {
+    return "unresolvedDamageTypeChoice";
+  }
+  return source.immunities !== undefined &&
+    "qualifiedConditions" in source.immunities
+    ? "unsupportedQualifiedConditionImmunity"
+    : null;
+}
+
 function authoredStatBlockScalarProjection(
   source: StandaloneStatBlock,
 ): Result.Result<
@@ -150,11 +185,9 @@ function authoredStatBlockScalarProjection(
   if (concreteSpeeds.some((speed) => "availability" in speed)) {
     return Result.fail(failure("unsupportedFormRestrictedSpeed"));
   }
-  if (
-    source.immunities !== undefined &&
-    "qualifiedConditions" in source.immunities
-  ) {
-    return Result.fail(failure("unsupportedQualifiedConditionImmunity"));
+  const unsettledDefense = unsettledDefenseReason(source);
+  if (unsettledDefense !== null) {
+    return Result.fail(failure(unsettledDefense));
   }
   const legendaryActionUses = authoredLegendaryActionUses(
     source.legendaryActions?.uses,

@@ -5828,9 +5828,29 @@ const StatBlockPrintedOrRolledDamageAmountSchema = Schema.Union([
   }),
 ]);
 
-/** A Life Drain: the hit's damage taken comes off the creature's maximum. */
+/**
+ * A Life Drain: the hit's damage taken comes off the creature's maximum, or
+ * only the damage of one type (the Clay Golem's Slam).
+ */
 const StatBlockHitPointMaximumDecreaseEffectSchema = Schema.Struct({
   kind: Schema.Literal("decrease_hit_point_maximum_by_damage_taken"),
+  damageType: optionalExact(DamageTypeSchema),
+});
+
+/** "Being underwater doesn't grant Resistance to this Fire damage." */
+const StatBlockDamageResistanceExceptionFields = {
+  resistanceNotGrantedBy: optionalExact(Schema.Literal("being_underwater")),
+} as const;
+
+/**
+ * Damage of the type the GM chose for the creature's Resistance: "7 (2d6)
+ * damage of the type chosen for the Draconic Origin trait."
+ */
+const statBlockDamageOfChosenResistanceTypeFields = <Amount extends Schema.Top>(
+  amount: Amount,
+) => ({
+  kind: Schema.Literal("damage_of_chosen_resistance_type"),
+  amount,
 });
 
 /**
@@ -6170,7 +6190,13 @@ const creatureAttackEffectAtomUnionSchema = Schema.Union([
     damageType: DamageTypeRefSchema,
     amount: StatBlockPrintedOrRolledDamageAmountSchema,
     timing: optionalExact(Schema.Literal("end_of_next_turn")),
+    ...StatBlockDamageResistanceExceptionFields,
   }),
+  Schema.Struct(
+    statBlockDamageOfChosenResistanceTypeFields(
+      StatBlockPrintedOrRolledDamageAmountSchema,
+    ),
+  ),
   Schema.Struct(
     statBlockDamageWithAlternativeFields(
       StatBlockPrintedOrRolledDamageAmountSchema,
@@ -6547,7 +6573,13 @@ const authoredProcedureEffectAtomUnionSchema = Schema.Union([
     kind: Schema.Literal("damage"),
     damageType: DamageTypeSchema,
     amount: StatBlockProcedureDamageAmountSchema,
+    ...StatBlockDamageResistanceExceptionFields,
   }),
+  Schema.Struct(
+    statBlockDamageOfChosenResistanceTypeFields(
+      StatBlockProcedureDamageAmountSchema,
+    ),
+  ),
   Schema.Struct(
     statBlockDamageWithAlternativeFields(
       StatBlockProcedureDamageAmountSchema,
@@ -8397,6 +8429,20 @@ const hasKnownThrownGear = (block: StandaloneStatBlockBase): boolean =>
       ) !== undefined,
   );
 
+/** Damage of a chosen type needs the choice: a Resistance the GM picks. */
+const hasResistanceChoiceForChosenDamage = (
+  block: StandaloneStatBlockBase,
+): boolean =>
+  block.resistances?.kind === "choose_one_from" ||
+  allProcedureEntries(block).every(
+    (entry) =>
+      entry.kind !== "executable" ||
+      entry.procedure.kind !== "attack_roll" ||
+      entry.procedure.onHit.every(
+        ({ kind }) => kind !== "damage_of_chosen_resistance_type",
+      ),
+  );
+
 export const StandaloneStatBlockSchema: Schema.Codec<
   StandaloneStatBlock,
   StandaloneStatBlockEncoded,
@@ -8411,6 +8457,10 @@ export const StandaloneStatBlockSchema: Schema.Codec<
     Schema.makeFilter(hasKnownThrownGear, {
       message:
         "Every weapon a Stat Block attack throws from its Gear must name one of its Gear entries.",
+    }),
+    Schema.makeFilter(hasResistanceChoiceForChosenDamage, {
+      message:
+        "A Stat Block attack that deals damage of the chosen Resistance's type needs a Resistance choice.",
     }),
   ),
 );

@@ -33,6 +33,10 @@ import {
   type AuthoredStatBlockProcedureExecutionDecision,
   type StatBlockProcedureExecutionFailedFact,
 } from "./procedure-admission/stat-block-procedure-execution-decision.ts";
+import {
+  procedureEntryWithAnyChosenDamageType,
+  statBlockWithAnyChosenDamageType,
+} from "./stat-block-damage-type-choice.ts";
 import { isArmorClassIncludedSpellInvocation } from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
 import { statBlockTraitSupport } from "./statblock-action-execution-support.ts";
 import {
@@ -868,22 +872,20 @@ function addAuthoredSectionOccurrences(
       sectionShape(authoredSection),
       sectionDisposition(authoredSection),
     );
+    const executionDecision = (entry: StatBlockProcedurePressureEntry) =>
+      authoredStatBlockProcedureExecutionDecision(
+        statBlockWithAnyChosenDamageType(record.statBlock),
+        section,
+        procedureEntryWithAnyChosenDamageType(record.statBlock, entry),
+      );
     const decisions = new Map(
       entries.map((entry) => [
         entry.procedureOrdinal,
-        authoredStatBlockProcedureExecutionDecision(
-          record.statBlock,
-          section,
-          entry,
-        ),
+        executionDecision(entry),
       ]),
     );
     for (const entry of entries) {
-      const decision = authoredStatBlockProcedureExecutionDecision(
-        record.statBlock,
-        section,
-        entry,
-      );
+      const decision = executionDecision(entry);
       add(
         "procedure",
         {

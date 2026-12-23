@@ -2,6 +2,20 @@
 
 ## 0.2.0 — unreleased
 
+- Three Stat Block attacks with special damage run, and so does the
+  Half-Dragon's Multiattack. The Clay Golem's Slam reduces its target's Hit Point
+  maximum by the Acid damage taken only (ASSUMPTIONS A104). The Half-Dragon's
+  Claw deals damage of the type that the GM chose for its Draconic Origin: a
+  battle now takes that choice as the combatant's `chosenDamageType`, which gives
+  the Half-Dragon its Resistance too, and the MCP tools take it as
+  `chosenDamageType` (ASSUMPTIONS A149). The Dragon Turtle's Bite says that its
+  Fire damage gets no Resistance from being underwater. Breaking: an authored
+  attack's `onHit` can hold a `damage_of_chosen_resistance_type`, its `damage` a
+  `resistanceNotGrantedBy`, and its `decrease_hit_point_maximum_by_damage_taken`
+  a `damageType`; the attack option's `hitPointMaximumDecrease` can have a
+  `damageType`; and a Stat Block projection can fail with
+  `unresolvedDamageTypeChoice`, `invalidDamageTypeSelection` or
+  `inapplicableDamageTypeSelection`.
 - Attacks that start fires run: the Fire Elemental's Burn and Multiattack, and
   the Magmin's Touch. A creature they hit starts burning, and takes 1d4 Fire
   damage at the start of each of its turns. It stops burning when it takes the

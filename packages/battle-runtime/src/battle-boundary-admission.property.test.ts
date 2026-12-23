@@ -2296,15 +2296,15 @@ describe("battle boundary admission owners", () => {
     ).toMatchObject({ _tag: "Failure" });
     expect(
       admitBattleStatBlockCombatant({
-        battleId: battleId("boundary-stat-block-resistance-choice"),
-        combatantId: combatantId("boundary-stat-block-resistance-choice"),
-        statBlock: projectedStatBlockRuntimeSource({
-          ...authoredSource,
+        battleId: battleId("boundary-stat-block-damage-type-choice"),
+        combatantId: combatantId("boundary-stat-block-damage-type-choice"),
+        statBlock: {
+          ...source,
           statBlock: {
-            ...authoredSource.statBlock,
+            ...source.statBlock,
             resistances: { kind: "choose_one_from", options: ["fire"] },
           },
-        }),
+        },
         startingScopeOrdinal: battleExecutionScopeOrdinal(0),
       }),
     ).toMatchObject({ _tag: "Failure" });

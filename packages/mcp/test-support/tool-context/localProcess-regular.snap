@@ -1,7 +1,7 @@
-{"toolCount":26,"totalBytes":74184,"definitionCount":35,"responseBytes":74218}
+{"toolCount":26,"totalBytes":74918,"definitionCount":35,"responseBytes":74952}
 {"name":"apply_character_creation_choices","totalBytes":3492,"inputBytes":3071,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"8636613a5a3e0f026ed1b789a03586a2fcc6a9e9e8b601d8e4a460022c120d45"}
 {"name":"apply_character_session_operation","totalBytes":32968,"inputBytes":32059,"outputBytes":0,"descriptionBytes":608,"definitionCount":29,"sha256":"295e0566b2bb54a614d71bfe933595fe50d266c8361131f2c20d1b8b7e5db3f0"}
-{"name":"battle_lifecycle","totalBytes":4914,"inputBytes":4413,"outputBytes":0,"descriptionBytes":219,"definitionCount":1,"sha256":"a0b54bc0218dddf9bc3f08756c5d5c172288d13227acb9d392848a12ea2257d0"}
+{"name":"battle_lifecycle","totalBytes":5281,"inputBytes":4780,"outputBytes":0,"descriptionBytes":219,"definitionCount":1,"sha256":"404bcff5bfe72a1dc0851c5b95d2296176ee31e9ea34db435a3c779966cb6e97"}
 {"name":"cancel_battle_action","totalBytes":1032,"inputBytes":480,"outputBytes":0,"descriptionBytes":258,"definitionCount":0,"sha256":"1e37799bc0a73f53ad48de031c0adf734cadc2ac4ee6edb369f01a2843d91d91"}
 {"name":"create_character_draft","totalBytes":1018,"inputBytes":484,"outputBytes":0,"descriptionBytes":246,"definitionCount":0,"sha256":"b3f9b5f11b653edd981b1849d3f9803ebb3cbd0f99c03cb8aaadf6d59f45b7e5"}
 {"name":"create_play_session","totalBytes":494,"inputBytes":62,"outputBytes":0,"descriptionBytes":150,"definitionCount":0,"sha256":"0e358f401ee32fac8de79dbe52adbe757ce87d0e3972de23bcf3a09d1d0624c8"}
@@ -24,4 +24,4 @@
 {"name":"resolve_battle_act","totalBytes":2378,"inputBytes":1796,"outputBytes":0,"descriptionBytes":303,"definitionCount":0,"sha256":"84eac2a56f6fe24c901d35ccbc2e3c267e313ae5f44e99c584077fb525a8dc7e"}
 {"name":"roll_dice","totalBytes":1695,"inputBytes":812,"outputBytes":0,"descriptionBytes":621,"definitionCount":1,"sha256":"14f1b6c45570b43351a0e64bf5c2be645e62e841dbfe35920ac2e9d2be973eee"}
 {"name":"select_stat_block","totalBytes":850,"inputBytes":524,"outputBytes":0,"descriptionBytes":50,"definitionCount":0,"sha256":"0d7b2ce376fdb4cd6781a8ad309651884fdf59762309bbc79b689bef0a1a7c7a"}
-{"name":"start_battle","totalBytes":5033,"inputBytes":4586,"outputBytes":0,"descriptionBytes":180,"definitionCount":2,"sha256":"ee559807faa968724a400f5f68a7c599befd56f3b48e504a66c5c1dcb03ba26b"}
+{"name":"start_battle","totalBytes":5400,"inputBytes":4953,"outputBytes":0,"descriptionBytes":180,"definitionCount":2,"sha256":"c692c41a2dbd050acd1c88e7de509af68978e50077a41ed722c7be806d9aa290"}

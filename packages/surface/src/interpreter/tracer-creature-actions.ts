@@ -355,9 +355,32 @@ function traceCreatureAttackEffect(
 
 function traceDamageMovementOrScalingEffect(
   effect:
+    | Parameters<typeof traceDamageOfChosenResistanceType>[0]
     | Parameters<typeof traceDamageWithAlternative>[0]
     | Parameters<typeof traceCreatureAttackDamage>[0]
     | Parameters<typeof traceConditionalBonusDamage>[0]
+    | Parameters<typeof traceMovementSaveOrScalingEffect>[0],
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): AttackEffectEntry | null {
+  if (effect.kind === "damage_with_alternative") {
+    return traceDamageWithAlternative(effect, nodes, ids);
+  }
+  if (effect.kind === "damage_of_chosen_resistance_type") {
+    return traceDamageOfChosenResistanceType(effect, nodes, ids);
+  }
+  if (effect.kind === "damage") {
+    return traceCreatureAttackDamage(effect, nodes, edges, ids);
+  }
+  if (effect.kind === "conditional_bonus_damage") {
+    return traceConditionalBonusDamage(effect, nodes, edges, ids);
+  }
+  return traceMovementSaveOrScalingEffect(effect, nodes, edges, ids);
+}
+
+function traceMovementSaveOrScalingEffect(
+  effect:
     | Parameters<typeof traceForcedMovement>[0]
     | Parameters<typeof traceStartBurning>[0]
     | Parameters<typeof traceShortLivedEffect>[0]
@@ -367,15 +390,6 @@ function traceDamageMovementOrScalingEffect(
   edges: TraceEdge[],
   ids: IdGen,
 ): AttackEffectEntry | null {
-  if (effect.kind === "damage_with_alternative") {
-    return traceDamageWithAlternative(effect, nodes, ids);
-  }
-  if (effect.kind === "damage") {
-    return traceCreatureAttackDamage(effect, nodes, edges, ids);
-  }
-  if (effect.kind === "conditional_bonus_damage") {
-    return traceConditionalBonusDamage(effect, nodes, edges, ids);
-  }
   if (isShortLivedEffect(effect)) {
     return traceShortLivedEffect(effect, nodes, ids);
   }
@@ -399,6 +413,24 @@ function describePrintedAmount(
   >["amount"],
 ): string {
   return "expr" in amount ? describeDiceAmount(amount) : String(amount.static);
+}
+
+function traceDamageOfChosenResistanceType(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "damage_of_chosen_resistance_type" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: `${effect.kind}\n${describePrintedAmount(effect.amount)} of the chosen Resistance's type`,
+  });
+  return { effectId, scalingEffect: null };
 }
 
 function traceDamageWithAlternative(
@@ -508,7 +540,7 @@ function traceHitPointMaximumDecrease(
     id: effectId,
     category: "effect",
     atomKind: effect.kind,
-    label: `${effect.kind}\nHit Point maximum -= damage taken`,
+    label: `${effect.kind}\nHit Point maximum -= ${effect.damageType === undefined ? "" : `${effect.damageType} `}damage taken`,
   });
   return { effectId, scalingEffect: null };
 }

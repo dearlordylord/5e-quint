@@ -1215,6 +1215,9 @@ so the model ties the save to the hit alone (owner ruling).
 amount equal to the damage taken" (Harm's failed save) counts the damage the
 creature takes after Resistance and Vulnerability, including what Temporary
 Hit Points absorb (as in A72), and not capped at the Hit Points it had left.
+A drain equal to the damage of one type taken (the Clay Golem's Slam: "equal to
+the Acid damage taken") counts only that part of the hit's damage, by the same
+rules; a reduction of the whole damage takes its share from each type (A43).
 The damage applies first, so the Massive Damage and 0 Hit Points tests use the
 maximum before the drain. Hit Points above the new maximum drop to it. A
 drain's floor ("can't reduce ... below 1") is measured against the maximum
@@ -1782,3 +1785,28 @@ fire. An object has no turns.
 [Putting it out](packages/battle-runtime/src/battle-reducer/extinguish-fire.ts) ·
 [The damage](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit.qnt).
+
+## A149: One choice gives the Half-Dragon its Resistance and its Claw's damage
+
+**Assumption:** The GM chooses the Half-Dragon's Draconic Origin once, before the
+battle starts, with the `chosenDamageType` of its combatant input. That damage
+type is its Resistance and the type of the 2d6 damage its Claw deals, and it
+doesn't change during the battle. A battle doesn't start with a Half-Dragon whose
+choice is open, or with a type that the trait doesn't list.
+
+The Dragon Turtle's Bite needs no choice from the table. "Being underwater
+doesn't grant Resistance to this Fire damage" is a fact of the Stat Block, and the
+battle gives no creature Resistance to Fire damage for being underwater, so the
+Bite's Fire damage is already right. A host that adds that Resistance itself must
+leave damage with `resistanceNotGrantedBy: "being_underwater"` out of it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Half-Dragon,"
+Draconic Origin: "The half-dragon is related to a type of dragon associated with
+one of the following damage types (GM's choice): Acid, Cold, Fire, Lightning, or
+Poison. This choice affects other aspects of the stat block." It doesn't say when
+the GM chooses. `playing-the-game.md`, "Underwater Combat": "Anything underwater
+has Resistance to Fire damage."
+
+[Choice](packages/battle-runtime/src/stat-block-damage-type-choice.ts) ·
+[Drain by type](packages/battle-runtime/src/battle-reducer/attack-damage-events.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-damage-type-choice.qnt).

@@ -1,7 +1,7 @@
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { movementFeet, resourceCount } from "@dnd/shared/types";
-import type { Condition, MovementFeet } from "@dnd/shared/types";
+import type { Condition, DamageType, MovementFeet } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { Result, Schema } from "effect";
@@ -54,6 +54,7 @@ export const monster = (
   combatantId: CombatantId,
   initiative: number,
   onlyItsActions = false,
+  chosenDamageType?: DamageType,
 ) => {
   const authored = assertStatBlockForTest(
     statBlockCatalog,
@@ -70,6 +71,7 @@ export const monster = (
     ...(typeof statBlock.statBlock.size === "string"
       ? {}
       : { size: "medium" as const }),
+    ...(chosenDamageType === undefined ? {} : { chosenDamageType }),
   };
 };
 
@@ -110,6 +112,8 @@ export const battleWith = (
     readonly initiative?: number;
     readonly others?: readonly ReturnType<typeof monster>[];
     readonly onlyItsActions?: boolean;
+    readonly chosenDamageType?: DamageType;
+    readonly targetChosenDamageType?: DamageType;
   } = {},
 ) =>
   startBattleRight({
@@ -120,10 +124,17 @@ export const battleWith = (
         goblinId,
         options.initiative ?? 20,
         options.onlyItsActions,
+        options.chosenDamageType,
       ),
       options.target === undefined
         ? characterSeed({ initiative: 10, currentHp: 200, maxHp: 200 })
-        : monster(options.target, fighterId, 10),
+        : monster(
+            options.target,
+            fighterId,
+            10,
+            false,
+            options.targetChosenDamageType,
+          ),
       ...(options.others ?? []),
     ],
   });

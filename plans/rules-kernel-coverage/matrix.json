@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 246,
-    "covered": 230,
+    "total": 247,
+    "covered": 231,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 201,
+      "battle": 202,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 230,
+      "covered": 231,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -6262,6 +6262,31 @@
       "title": "A Stat Block attack that hits can set a creature or a flammable object on fire: a burning creature takes Fire damage at the start of each of its turns until its action or the table puts the fire out"
     },
     {
+      "id": "BATTLE.STAT_BLOCK.DAMAGE_TYPE_CHOICE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-special-attack-damage.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-damage-type-choice.qnt"
+      ],
+      "reason": "The QNT owner covers an open choice, an offered type, a type that isn't offered and a Stat Block with nothing to choose, and that the chosen type is the Resistance and the attack's damage type. The runtime contract covers the Half-Dragon's Claw and Multiattack with each Draconic Origin, its Resistance, the rejected starts and restoring its saved execution; it does not claim model-based sequencing parity. The Half-Dragon's Dragon's Breath stays text.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/stat-block-damage-type-choice.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Half-Dragon",
+        "ASSUMPTIONS.md#A149"
+      ],
+      "title": "A Stat Block that offers a choice of Resistances starts a battle only with one of them chosen, and that one choice settles both its Resistance and the type of the damage its attacks deal of the chosen type"
+    },
+    {
       "id": "BATTLE.CONDITION.PETRIFIED_DEFENSES",
       "kind": "state-transition",
       "parityWitnesses": [
@@ -8903,6 +8928,10 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-special-attack-damage.test.ts"
         }
       ],
       "profiles": ["spell.invocation-failed-save-hit-point-maximum-decrease"],
@@ -8911,6 +8940,7 @@
       ],
       "runtime": "battle",
       "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/attack-damage-events.ts",
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
         "packages/battle-runtime/src/battle-reducer/hit-point-maximum.ts",
         "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts"
@@ -8919,9 +8949,10 @@
       "surfaceEvidence": [
         ".references/srd-5.2.1/playing-the-game.md#Hit Point Maximum of 0",
         ".references/srd-5.2.1/spells.md#Harm",
+        ".references/srd-5.2.1/monsters-A-Z.md#Clay Golem",
         ".references/srd-5.2.1/spells.md#Aura of Life"
       ],
-      "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
+      "title": "A drain reduces the creature's Hit Point maximum by the damage it took, or by its damage of one type, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
     },
     {
       "id": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
@@ -14532,6 +14563,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns whether a Stat Block's choice of Resistance is settled, and the Resistance and attack damage type that the chosen type gives.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.DAMAGE_TYPE_CHOICE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-damage-type-choice.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for a chosen type, printed damage, an open choice, a type that isn't offered and a Stat Block with fixed Resistances.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-damage-type-choice-tests.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Owns the Petrified condition's Resistance to all damage and Immunity to the Poisoned condition.",
       "obligationIds": ["BATTLE.CONDITION.PETRIFIED_DEFENSES"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt",
@@ -19804,6 +19847,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-damage-type-choice.qnt",
       "role": "semantic-core"
     },
     {
@@ -25307,6 +25355,27 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "variant",
+        "set",
+        "membership",
+        "pure-def",
+        "bool",
+        "if-expression",
+        "comparison",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.DAMAGE_TYPE_CHOICE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-damage-type-choice-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-damage-type-choice.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "record",
         "pure-def",
         "bool",
@@ -27146,8 +27215,10 @@
         "if-expression",
         "int",
         "let-binding",
+        "pattern-match",
         "pure-def",
-        "record"
+        "record",
+        "variant"
       ],
       "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
       "proofOnly": [

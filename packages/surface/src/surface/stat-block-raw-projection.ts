@@ -438,6 +438,7 @@ const DamageProjectionSchema = Schema.Struct({
   kind: Schema.Literal("damage"),
   damageType: DamageTypeSchema,
   amount: DamageAmountProjectionSchema,
+  resistanceNotGrantedBy: exactOptional(Schema.Literal("being_underwater")),
 });
 
 const TurnConditionExpirationSchema = Schema.Literals([
@@ -470,6 +471,10 @@ type AlternativeDamageCondition = Schema.Schema.Type<
 const AttackEffectProjectionSchema = Schema.Union([
   DamageProjectionSchema,
   Schema.Struct({
+    kind: Schema.Literal("damage_of_chosen_resistance_type"),
+    amount: DamageAmountProjectionSchema,
+  }),
+  Schema.Struct({
     kind: Schema.Literal("damage_with_alternative"),
     damageType: DamageTypeSchema,
     amount: DamageAmountProjectionSchema,
@@ -491,6 +496,7 @@ const AttackEffectProjectionSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("decrease_hit_point_maximum_by_damage_taken"),
+    damageType: exactOptional(DamageTypeSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("straight_movement_rider"),
@@ -3781,9 +3787,16 @@ const parsedAttackDamages = (
   );
   /* v8 ignore next -- @preserve -- matchAll and parseDamage use the same complete damage-expression grammar */
   if (damages.some((damage) => damage === undefined)) return undefined;
-  const parsed = damages.filter(
-    (damage): damage is DamageProjection => damage !== undefined,
-  );
+  const underwaterResistanceExceptionType = hit
+    .match(UNDERWATER_RESISTANCE_EXCEPTION_TEXT)
+    ?.groups?.damageType?.toLowerCase();
+  const parsed = damages
+    .filter((damage): damage is DamageProjection => damage !== undefined)
+    .map((damage) =>
+      damage.damageType === underwaterResistanceExceptionType
+        ? { ...damage, resistanceNotGrantedBy: "being_underwater" as const }
+        : damage,
+    );
   const [first, ...rest] = parsed;
   return first === undefined ? undefined : [first, ...rest];
 };
@@ -4261,15 +4274,67 @@ const startBurningEffect = (hit: string): readonly AttackEffectProjection[] => {
 };
 
 const HIT_POINT_MAXIMUM_DECREASE_TEXT =
-  /If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken/;
+  /(?:If the target is a creature, its|, and the target's) Hit Point maximum decreases by an amount equal to the (?:(?<damageType>[A-Z][a-z]+) )?damage taken/;
 
-/** A Life Drain's sentence after the hit's damage. */
+/** A Life Drain's sentence after the hit's damage, or its type's damage. */
 const hitPointMaximumDecreaseAttackEffect = (
+  issueContext: ProjectionIssueContext,
   hit: string,
-): readonly AttackEffectProjection[] =>
-  HIT_POINT_MAXIMUM_DECREASE_TEXT.test(hit)
-    ? [{ kind: "decrease_hit_point_maximum_by_damage_taken" }]
-    : [];
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const match = hit.match(HIT_POINT_MAXIMUM_DECREASE_TEXT);
+  if (match === null) return [];
+  const damageType = match.groups?.damageType;
+  return [
+    {
+      kind: "decrease_hit_point_maximum_by_damage_taken",
+      ...(damageType === undefined
+        ? {}
+        : {
+            damageType: parsedLiteral(
+              issueContext,
+              DAMAGE_TYPES,
+              damageType.toLowerCase(),
+              `procedures.${entryName}.hitPointMaximumDecrease.damageType`,
+            ),
+          }),
+    },
+  ];
+};
+
+/** The Half-Dragon's Claw. */
+const CHOSEN_RESISTANCE_TYPE_DAMAGE_TEXT =
+  /(\d+) \((\d+)d(\d+)(?: ([+−-]) (\d+))?\) damage of the type chosen for the [A-Z][A-Za-z ]+ trait$/;
+
+/** A hit's damage of the type its Stat Block's Resistance choice settles. */
+const chosenResistanceTypeDamageEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const match = hit.match(CHOSEN_RESISTANCE_TYPE_DAMAGE_TEXT);
+  if (match === null) return [];
+  const field = `procedures.${entryName}.chosenResistanceTypeDamage`;
+  return [
+    {
+      kind: "damage_of_chosen_resistance_type",
+      amount: parsedDamageAmount(
+        issueContext,
+        match,
+        field,
+        positiveIntegerEvidence(
+          issueContext,
+          matchCapture(match, 1),
+          `${field}.static`,
+        ),
+      ),
+    },
+  ];
+};
+
+/** The Dragon Turtle's Bite. */
+const UNDERWATER_RESISTANCE_EXCEPTION_TEXT =
+  /(?<=(?<damageType>[A-Z][a-z]+) damage\. )Being underwater doesn't grant Resistance to this \k<damageType> damage$/;
 
 const DURATION_TEXT = String.raw`(?:(?<DURATION>\d+) (?<UNIT>round|minute|hour|day)s?)`;
 const durationText = (amount: string, unit: string): string =>
@@ -4601,7 +4666,8 @@ const attackConditionEffects = (
     entryName,
   ),
   ...grappleTargetAttackEffect(issueContext, hit, entryName),
-  ...hitPointMaximumDecreaseAttackEffect(hit),
+  ...hitPointMaximumDecreaseAttackEffect(issueContext, hit, entryName),
+  ...chosenResistanceTypeDamageEffect(issueContext, hit, entryName),
   ...straightMovementAttackEffect(issueContext, hit, entryName),
   ...turnConditionAttackEffects(issueContext, hit, entryName),
   ...sizedForcedMovementAttackEffects(issueContext, hit, entryName),
@@ -4617,6 +4683,7 @@ const attackConditionEffects = (
 
 const attackHitResidual = (hit: string): string =>
   hit
+    .replace(UNDERWATER_RESISTANCE_EXCEPTION_TEXT, "")
     .replace(TARGET_SAVING_THROW_TEXT, "")
     .replace(WOUND_SAVING_THROW_TEXT, "")
     .replace(LONG_REST_SAVE_TEXT, "")
@@ -4632,6 +4699,7 @@ const attackHitResidual = (hit: string): string =>
       "",
     )
     .replace(HIT_POINT_MAXIMUM_DECREASE_TEXT, "")
+    .replace(CHOSEN_RESISTANCE_TYPE_DAMAGE_TEXT, "")
     .replace(TURN_CONDITION_TEXT, "")
     .replace(SIZED_FORCED_MOVEMENT_TEXT, "")
     .replace(PUSHED_TARGET_TEXT, "")
@@ -6077,6 +6145,9 @@ const projectDamage = (
 ): DamageProjection => ({
   kind: "damage",
   ...projectDamageFields(issueContext, damage, field),
+  ...(damage.resistanceNotGrantedBy === undefined
+    ? {}
+    : { resistanceNotGrantedBy: damage.resistanceNotGrantedBy }),
 });
 
 const projectSavingThrowFailure = (
@@ -6201,9 +6272,22 @@ const projectAttackEffect = (
       condition: sized.condition,
       maxCreatureSize: sized.maxCreatureSize,
     })),
-    Match.when({ kind: "decrease_hit_point_maximum_by_damage_taken" }, () => ({
-      kind: "decrease_hit_point_maximum_by_damage_taken" as const,
-    })),
+    Match.when(
+      { kind: "decrease_hit_point_maximum_by_damage_taken" },
+      (drain) => drain,
+    ),
+    Match.when(
+      { kind: "damage_of_chosen_resistance_type" },
+      ({ kind, amount }) => ({
+        kind,
+        amount: projectRolledAmount(
+          issueContext,
+          amount,
+          "chosen-type static damage",
+          field,
+        ),
+      }),
+    ),
     Match.when({ kind: "straight_movement_rider" }, (rider) => {
       const grantedAttackName =
         rider.grantedAttackProcedureOrdinal === undefined
@@ -6564,6 +6648,7 @@ const projectExecutableProcedure = (
           projectDamage(issueContext, damage, `procedures.${save.name}.onFail`),
         ),
         Match.whenOr(
+          { kind: "damage_of_chosen_resistance_type" },
           { kind: "damage_with_alternative" },
           { kind: "conditional_bonus_damage" },
           { kind: "apply_condition_if_target_size_at_most" },
@@ -6587,6 +6672,7 @@ const projectExecutableProcedure = (
         Match.when({ kind: "half_damage" }, () => "half_damage" as const),
         Match.whenOr(
           { kind: "damage" },
+          { kind: "damage_of_chosen_resistance_type" },
           { kind: "damage_with_alternative" },
           { kind: "conditional_bonus_damage" },
           { kind: "apply_condition_if_target_size_at_most" },

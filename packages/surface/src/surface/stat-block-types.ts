@@ -257,6 +257,13 @@ type StatBlockProcedureEffect =
       readonly kind: "damage";
       readonly damageType: DamageType;
       readonly amount: StatBlockProcedureDamageAmount;
+      /** "Being underwater doesn't grant Resistance to this Fire damage." */
+      readonly resistanceNotGrantedBy?: "being_underwater";
+    }
+  /** "7 (2d6) damage of the type chosen for the Draconic Origin trait." */
+  | {
+      readonly kind: "damage_of_chosen_resistance_type";
+      readonly amount: StatBlockProcedureDamageAmount;
     }
   /**
    * "5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is
@@ -290,8 +297,13 @@ type StatBlockProcedureEffect =
   /**
    * "If the target is a creature, its Hit Point maximum decreases by an
    * amount equal to the damage taken" (a Life Drain): after the hit's damage.
+   * With a `damageType`, only that damage counts: "[...] equal to the Acid
+   * damage taken."
    */
-  | { readonly kind: "decrease_hit_point_maximum_by_damage_taken" }
+  | {
+      readonly kind: "decrease_hit_point_maximum_by_damage_taken";
+      readonly damageType?: DamageType;
+    }
   /**
    * "If the target is a Large or smaller creature and the elk moved 20+ feet
    * straight toward it immediately before the hit, the target takes an extra

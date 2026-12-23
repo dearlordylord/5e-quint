@@ -564,7 +564,12 @@ const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   savingThrowRider: Schema.optionalKey(StatBlockAttackSavingThrowRiderSchema),
   limitRider: Schema.optionalKey(StatBlockAttackLimitRiderSchema),
   burningRider: Schema.optionalKey(StatBlockAttackBurningRiderSchema),
-  hitPointMaximumDecrease: Schema.optionalKey(HitPointMaximumDecreaseSchema),
+  hitPointMaximumDecrease: Schema.optionalKey(
+    Schema.Struct({
+      ...HitPointMaximumDecreaseSchema.fields,
+      damageType: Schema.optionalKey(DamageTypeSchema),
+    }),
+  ),
 });
 
 const SelectedStatBlockAttackRollCommonFields = {

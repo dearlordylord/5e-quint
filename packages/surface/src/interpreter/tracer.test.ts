@@ -738,6 +738,18 @@ describe("Surface trace interpreter", () => {
                     },
                     { kind: "decrease_hit_point_maximum_by_damage_taken" },
                     {
+                      kind: "decrease_hit_point_maximum_by_damage_taken",
+                      damageType: "acid",
+                    },
+                    {
+                      kind: "damage_of_chosen_resistance_type",
+                      amount: {
+                        kind: "fixed",
+                        static: 7,
+                        expr: { dice: 2, dieSize: 6 },
+                      },
+                    },
+                    {
                       kind: "damage_with_alternative",
                       damageType: "piercing",
                       amount: {
@@ -1149,6 +1161,10 @@ describe("Surface trace interpreter", () => {
     const fixedHitPointMaximumDecrease = requireNode(
       "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= damage taken",
     );
+    const specialDamageEffects = [
+      "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= acid damage taken",
+      "damage_of_chosen_resistance_type\n2d6 of the chosen Resistance's type",
+    ].map(requireNode);
     const timedConditions = [
       "apply_condition\nfrightened\nuntil source_next_turn_start",
       "apply_condition\npoisoned\nuntil target_next_turn_end\ncan't regain Hit Points",
@@ -1203,6 +1219,7 @@ describe("Surface trace interpreter", () => {
       fixedDeferredThunder,
       fixedProne,
       fixedHitPointMaximumDecrease,
+      ...specialDamageEffects,
       ...alternativeDamages,
       ...timedConditions,
       ...straightMovementRiders,
@@ -1310,6 +1327,18 @@ describe("Surface trace interpreter", () => {
         atomKind: "decrease_hit_point_maximum_by_damage_taken",
         label:
           "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= damage taken",
+      },
+      {
+        category: "effect",
+        atomKind: "decrease_hit_point_maximum_by_damage_taken",
+        label:
+          "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= acid damage taken",
+      },
+      {
+        category: "effect",
+        atomKind: "damage_of_chosen_resistance_type",
+        label:
+          "damage_of_chosen_resistance_type\n2d6 of the chosen Resistance's type",
       },
       {
         category: "effect",

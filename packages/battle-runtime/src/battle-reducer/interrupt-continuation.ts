@@ -2,7 +2,6 @@ import {
   continueWithObjectOutcomes,
   stateWithCurrentInterruptFrame,
 } from "./retained-object-outcomes.ts";
-import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import { attackLimit } from "../statblock-attack-limit-support.ts";
 import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
 import { attackGrantForHostSubject } from "./statblock-attacks.ts";
@@ -68,6 +67,7 @@ import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
 import {
   attackDamageEventAmountForTarget,
+  attackDamageEventHitPointMaximumDecrease,
   battleAttackHostParticipantId,
 } from "./attack-damage-events.ts";
 import {
@@ -401,7 +401,7 @@ function resumeAttackDamageInterruptedProcedure(input: {
     targetId: continuation.target.combatantId,
     damageAmount,
     deathFailuresAtZeroHp: attackDamageDeathFailuresAtZeroHp(continuation),
-    ...attackDamageContinuationHitRiders(continuation),
+    ...attackDamageContinuationHitRiders(state, continuation),
     damageDisposition: continuation.continuation.damageDisposition,
     attackDamageRiders: continuation.continuation.attackDamageRiders,
     saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
@@ -1241,6 +1241,7 @@ function attackDamageInterruptionParticipantId(
  * can be a stat block attack; a follow-up is a weapon's.
  */
 function attackDamageContinuationHitRiders(
+  state: BattleState,
   continuation: Extract<
     BattleInterruptedProcedure,
     { readonly kind: "attackDamage" }
@@ -1251,7 +1252,12 @@ function attackDamageContinuationHitRiders(
 > {
   return Match.value(continuation.continuation).pipe(
     Match.when({ kind: "primaryAttackDamage" }, ({ attack }) => ({
-      hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
+      hitPointMaximumDecrease: attackDamageEventHitPointMaximumDecrease(
+        state,
+        state.combatants.get(continuation.target.combatantId),
+        attack,
+        continuation.damageInput,
+      ),
       timedConditions: attackTimedConditions(attack),
       limit: attackLimit(attack),
     })),

@@ -6,11 +6,15 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
-import type { BattleState } from "./battle-state-execution.ts";
+import type {
+  BattleCreatureState,
+  BattleState,
+} from "./battle-state-execution.ts";
 import type { BattleStatBlockProjectionFailure } from "./stat-block-projection-failure.ts";
 import {
   projectAuthoredStatBlock,
-  resolveAuthoredStatBlockSize,
+  resolveAuthoredStatBlockChoices,
+  type AuthoredStatBlockChoices,
 } from "./stat-block-authored-projection.ts";
 import { statBlockSpellInvocationAdmissionPlan } from "./stat-block-spell-invocation-admission-plan.ts";
 import { admitStatBlockSpellInvocations } from "./stat-block-spell-invocation-admission.ts";
@@ -24,6 +28,7 @@ import {
   ResourceCount,
   abilityScoreToMod,
   resourceCount,
+  type DamageType,
   type PositiveInteger,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
@@ -1102,6 +1107,25 @@ export function restoreStatBlockExecutionAdmission<
   return Result.succeed(restored.success[0]);
 }
 
+/**
+ * The GM's choices that the creature started with: the battle keeps them only
+ * as the creature's own Size and Resistances.
+ */
+function startedStatBlockChoices(
+  authored: StatBlockRecord["statBlock"],
+  creature: Pick<BattleCreatureState, "size"> & {
+    readonly resistances: readonly DamageType[];
+  },
+): AuthoredStatBlockChoices {
+  return {
+    size: typeof authored.size === "string" ? undefined : creature.size,
+    chosenDamageType:
+      authored.resistances?.kind === "choose_one_from"
+        ? creature.resistances[0]
+        : undefined,
+  };
+}
+
 /** Re-admit catalog-backed spell facts before trusting a persisted execution. */
 export function restoreAuthoredStatBlockExecutionAdmission(input: {
   readonly state: BattleState;
@@ -1119,9 +1143,12 @@ export function restoreAuthoredStatBlockExecutionAdmission(input: {
   const actor = input.state.combatants.get(input.actorId);
   if (actor?.origin.kind !== "statBlock")
     return Result.fail("missingStatBlockActor");
-  const resolvedStatBlock = resolveAuthoredStatBlockSize(
+  const resolvedStatBlock = resolveAuthoredStatBlockChoices(
     input.statBlock,
-    typeof input.statBlock.statBlock.size === "string" ? undefined : actor.size,
+    startedStatBlockChoices(input.statBlock.statBlock, {
+      size: actor.size,
+      resistances: actor.origin.mechanics.resistances,
+    }),
   );
   if (Result.isFailure(resolvedStatBlock))
     return Result.fail(resolvedStatBlock.failure);

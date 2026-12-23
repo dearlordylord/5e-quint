@@ -2230,7 +2230,13 @@ export function resolvedSpellDamageApplication(
     state,
     target,
     damageAmount: resolved.damageAmount,
-    hitPointMaximumDecrease,
+    ...optionalProperty(
+      "hitPointMaximumDecrease",
+      hitPointMaximumDecrease && {
+        floor: hitPointMaximumDecrease.floor,
+        damageTaken: resolved.damageAmount,
+      },
+    ),
     deathFailuresAtZeroHp: critical ? 2 : 1,
     damageDisposition,
     damageSourceId,

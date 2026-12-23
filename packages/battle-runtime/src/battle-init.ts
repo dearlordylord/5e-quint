@@ -13,6 +13,7 @@ import type {
   AbilityModifier,
   AttackBonus,
   Condition,
+  DamageType,
   Hp,
   ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
@@ -58,7 +59,7 @@ import type {
 import type { BattleStatBlockPresentationSource } from "./battle-runtime-context.ts";
 import {
   projectAuthoredStatBlock,
-  resolveAuthoredStatBlockSize,
+  resolveAuthoredStatBlockChoices,
   type AuthoredStatBlockProjection,
 } from "./stat-block-authored-projection.ts";
 import { battleStatBlockProjectionFailureMessage } from "./stat-block-projection-failure.ts";
@@ -188,6 +189,7 @@ export type BattleDruidWildShapeKnownFormIssue =
       readonly statBlockId: StatBlockId;
       readonly reason:
         | "nonLiteralSize"
+        | "unresolvedDamageTypeChoice"
         | "unresolvedGmSpeedChoice"
         | "unsupportedFormRestrictedSpeed"
         | "unsupportedQualifiedConditionImmunity"
@@ -226,10 +228,14 @@ type WildShapeKnownFormScalarProjectionFailureReason = Exclude<
   | "unsupportedProcedureBinding"
   | "invalidSizeSelection"
   | "inapplicableSizeSelection"
+  | "invalidDamageTypeSelection"
+  | "inapplicableDamageTypeSelection"
 >;
 
 const WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES = {
   nonLiteralSize: "Druid Wild Shape battle forms require literal Size.",
+  unresolvedDamageTypeChoice:
+    "Druid Wild Shape battle forms require settled Resistances.",
   unsupportedLairConditionalLegendaryActionUses:
     "Druid Wild Shape battle forms cannot select lair-conditional Legendary Action uses without lair context.",
   unsupportedFormRestrictedSpeed:
@@ -371,6 +377,14 @@ function wildShapeProjectionDisposition(
         reason,
       },
     })),
+    Match.when({ reason: "unresolvedDamageTypeChoice" }, ({ reason }) => ({
+      kind: "issue" as const,
+      issue: {
+        tag: "battleDruidWildShapeKnownFormIssue" as const,
+        statBlockId,
+        reason,
+      },
+    })),
     Match.when(
       { reason: "unsupportedLairConditionalLegendaryActionUses" },
       ({ reason }) => ({
@@ -421,12 +435,19 @@ function wildShapeProjectionDisposition(
         },
       }),
     ),
-    // Wild Shape projects each authored form without a caller Size choice;
-    // these admission-only branches are therefore unreachable here.
+    // Wild Shape projects each authored form without a caller Size or
+    // Resistance choice; these admission-only branches are therefore
+    // unreachable here.
     Match.when({ reason: "invalidSizeSelection" }, () => ({
       kind: "skip" as const,
     })),
     Match.when({ reason: "inapplicableSizeSelection" }, () => ({
+      kind: "skip" as const,
+    })),
+    Match.when({ reason: "invalidDamageTypeSelection" }, () => ({
+      kind: "skip" as const,
+    })),
+    Match.when({ reason: "inapplicableDamageTypeSelection" }, () => ({
       kind: "skip" as const,
     })),
     Match.exhaustive,
@@ -462,6 +483,11 @@ export function wildShapeKnownFormsIssueMessage(
           { reason: "nonLiteralSize" },
           () =>
             WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES.nonLiteralSize,
+        ),
+        Match.when(
+          { reason: "unresolvedDamageTypeChoice" },
+          () =>
+            WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES.unresolvedDamageTypeChoice,
         ),
         Match.when(
           { reason: "unsupportedLairConditionalLegendaryActionUses" },
@@ -636,6 +662,12 @@ export type AuthoredStatBlockBattleInitInput = {
   readonly initiative: InitiativeScore;
   /** Required only when the authored Stat Block declares alternative Sizes. */
   readonly size?: Size;
+  /**
+   * Required only when the authored Stat Block offers alternative Resistances
+   * (the Half-Dragon's Draconic Origin). Attacks that deal damage of the
+   * chosen type deal this one.
+   */
+  readonly chosenDamageType?: DamageType;
   // defaults to max
   readonly currentHp?: Hp;
   readonly tempHp?: Hp;
@@ -734,9 +766,9 @@ export function projectAuthoredStatBlockBattleInit(
   StatBlockBattleCombatantInit,
   AuthoredStatBlockBattleInitIssue
 > {
-  const resolvedStatBlock = resolveAuthoredStatBlockSize(
+  const resolvedStatBlock = resolveAuthoredStatBlockChoices(
     input.statBlock,
-    input.size,
+    input,
   );
   if (Result.isFailure(resolvedStatBlock)) {
     return Result.fail({

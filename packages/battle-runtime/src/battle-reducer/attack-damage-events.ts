@@ -6,6 +6,7 @@ import {
   type DamageAmount,
 } from "@dnd/shared/types";
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
+// KERNEL-COVERAGE: runtime-owner BATTLE.HIT_POINTS.MAXIMUM_DECREASE
 import type {
   BattleAttackDamageInterruptionContinuation,
   BattleAttackDamageInterruptionFrame,
@@ -19,10 +20,14 @@ import type {
   BattleReactionModifierChoice,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
+import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type { CombatantId } from "../identity.ts";
+import type { SettledHitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
+import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import { FRENZY_DAMAGE_TYPE_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isSpellEmanationTargetDamageTypeHoleId } from "./spell-emanation-target-damage.ts";
 import {
+  adjustedDamageAmounts,
   damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
   entriesAfterProportionalDamageReduction,
@@ -88,6 +93,31 @@ export function attackDamageEventAmountForTarget(
       damageAmountByTypeEntriesToMap(attackDamageEventEntries(event)),
     ),
   );
+}
+
+/**
+ * The drain the attack's hit deals with this damage, if it has one, at the
+ * damage it measures: all the target takes, or only that of the drain's type
+ * (ASSUMPTIONS.md A104).
+ */
+export function attackDamageEventHitPointMaximumDecrease(
+  state: BattleState,
+  target: BattleCreatureState | undefined,
+  attack: SupportedAttackActionOption,
+  event: BattleAttackDamageEvent,
+): SettledHitPointMaximumDecrease | undefined {
+  const decrease = attackHitPointMaximumDecrease(attack);
+  if (decrease === undefined || target === undefined) return undefined;
+  const { total, linked } = adjustedDamageAmounts(
+    state,
+    target,
+    damageAmountByTypeEntriesToMap(attackDamageEventEntries(event)),
+    decrease.damageType,
+  );
+  return {
+    floor: decrease.floor,
+    damageTaken: decrease.damageType === undefined ? total : linked,
+  };
 }
 
 export function attackDamageEventAmountBeforeTargetAdjustments(

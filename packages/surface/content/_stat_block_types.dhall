@@ -304,6 +304,7 @@ let Effect : Type =
       { kind : Text
       , damageType : Optional Text
       , amount : Optional Amount
+      , resistanceNotGrantedBy : Optional Text
       , alternative : Optional AlternativeDamage
       , condition : Optional Text
       , expiresAt : Optional ConditionExpirationRecord
@@ -336,6 +337,7 @@ let defaultEffect : Effect =
       { kind = ""
       , damageType = None Text
       , amount = None Amount
+      , resistanceNotGrantedBy = None Text
       , alternative = None AlternativeDamage
       , condition = None Text
       , expiresAt = None ConditionExpirationRecord
@@ -526,6 +528,17 @@ let damage : DamageInput -> Effect =
             , kind = "damage"
             }
 
+let damageUnaffectedByUnderwaterResistance : DamageInput -> Effect =
+      λ(input : DamageInput) ->
+        damage input // { resistanceNotGrantedBy = Some "being_underwater" }
+
+let damageOfChosenResistanceType : RolledAmountInput -> Effect =
+      λ(input : RolledAmountInput) ->
+        defaultEffect
+        //  { amount = Some (rolledAmount input)
+            , kind = "damage_of_chosen_resistance_type"
+            }
+
 let StaticDamageInput : Type = { damageType : Text, static : Natural }
 
 let staticDamage : StaticDamageInput -> Effect =
@@ -679,6 +692,13 @@ let pushTarget : ForcedMovementInput -> Effect =
 
 let pullTarget : ForcedMovementInput -> Effect =
       forcedMovement "straight_toward_source"
+
+let decreaseHitPointMaximumByDamageTaken : { damageType : Text } -> Effect =
+      λ(input : { damageType : Text }) ->
+        defaultEffect
+        //  { kind = "decrease_hit_point_maximum_by_damage_taken"
+            , damageType = Some input.damageType
+            }
 
 let nextAttackRollAgainstTargetAdvantage : Effect =
           defaultEffect
@@ -1681,6 +1701,9 @@ in  { Effect
     , nextAttackRollBySourceAdvantage
     , preventReactions
     , decreaseSpeed
+    , decreaseHitPointMaximumByDamageTaken
+    , damageOfChosenResistanceType
+    , damageUnaffectedByUnderwaterResistance
     , startBurning
     , startBurningUnlessWornOrCarried
     , targetSavingThrow

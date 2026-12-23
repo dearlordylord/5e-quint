@@ -195,6 +195,15 @@ type SupportedStatBlockAttackHitTargetSizeConditionEffect = Extract<
   readonly condition: "prone";
 };
 
+/**
+ * What a hit's drain takes from the target's Hit Point maximum: the damage it
+ * takes from the hit (Life Drain), or only that of one type (the Clay Golem's
+ * Slam).
+ */
+export type StatBlockAttackHitPointMaximumDecrease = HitPointMaximumDecrease & {
+  readonly damageType?: DamageType;
+};
+
 /** A drain by the damage the hit deals (Life Drain). */
 type SupportedStatBlockAttackHitPointMaximumDecreaseEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
@@ -1025,7 +1034,7 @@ export type SelectedStatBlockAttackHitEffects = {
   readonly burningRider?: StatBlockAttackBurningRider;
   readonly savingThrowRider?: StatBlockAttackSavingThrowRider;
   /** The hit drains the target's Hit Point maximum by the damage it takes. */
-  readonly hitPointMaximumDecrease?: HitPointMaximumDecrease;
+  readonly hitPointMaximumDecrease?: StatBlockAttackHitPointMaximumDecrease;
 };
 
 export type SelectedStatBlockAttackRollMechanics = OmitEach<

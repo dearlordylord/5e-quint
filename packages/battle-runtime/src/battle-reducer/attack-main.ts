@@ -194,6 +194,7 @@ import {
   attackDamageEventAfterPendingReductions,
   attackDamageEventAmountBeforeTargetAdjustments,
   attackDamageEventAmountForTarget,
+  attackDamageEventHitPointMaximumDecrease,
   attackDamageEventEntries,
   attackDamageEventWithEntries,
   attackDamageInterruptionFrame,
@@ -308,7 +309,6 @@ import {
 } from "./burning.ts";
 import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
 import { battleWithAttackersNextAttackRollRider } from "./stat-block-next-attack-roll.ts";
-import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import { attackLimit } from "../statblock-attack-limit-support.ts";
 import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
 import type {
@@ -3176,7 +3176,12 @@ function resolveSelectedAttackBeforeDamage<
         targetId: target.combatantId,
         damageAmount: toDamageAmount(reducedFixedDamageAmount),
         deathFailuresAtZeroHp: critical ? 2 : 1,
-        hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
+        hitPointMaximumDecrease: attackDamageEventHitPointMaximumDecrease(
+          spellReducedState,
+          spellReduction.target,
+          attack,
+          reducedDamageEventAfterSpellReduction,
+        ),
         timedConditions: attackTimedConditions(attack),
         limit: attackLimit(attack),
         damageDisposition: fillSet.damageDisposition,
@@ -3754,7 +3759,12 @@ function resolveSelectedAttackBeforeDamage<
         targetId: target.combatantId,
         damageAmount: toDamageAmount(reducedDamageAmount),
         deathFailuresAtZeroHp: critical ? 2 : 1,
-        hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
+        hitPointMaximumDecrease: attackDamageEventHitPointMaximumDecrease(
+          spellReducedState,
+          spellReduction.target,
+          attack,
+          reducedDamageEventAfterSpellReduction,
+        ),
         timedConditions: attackTimedConditions(attack),
         limit: attackLimit(attack),
         damageDisposition: fillSet.damageDisposition,

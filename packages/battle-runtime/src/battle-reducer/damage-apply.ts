@@ -35,7 +35,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
-import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
+import type { SettledHitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import {
   combatantConditionsApartFromAuras,
   isConditionActiveEffect,
@@ -539,7 +539,7 @@ export type BattleHitPointDamageApplication = {
   readonly target: BattleCreatureState;
   readonly damageAmount: number;
   /** The damage also reduces the target's Hit Point maximum (a drain). */
-  readonly hitPointMaximumDecrease?: HitPointMaximumDecrease | undefined;
+  readonly hitPointMaximumDecrease?: SettledHitPointMaximumDecrease | undefined;
   readonly deathFailuresAtZeroHp: 1 | 2;
   readonly damageDisposition?: BattleAttackDamageDisposition | undefined;
   readonly damageSourceId?: CombatantId | undefined;
@@ -701,7 +701,6 @@ function damagedAndDrainedCreature(
     input.state,
     damaged,
     input.hitPointMaximumDecrease,
-    input.damageAmount,
   );
   return {
     drained,
@@ -712,7 +711,7 @@ function damagedAndDrainedCreature(
 
 /**
  * The creature after a drain reduces its Hit Point maximum by the damage it
- * took, never below the floor. A creature an aura protects keeps its maximum
+ * measures, never below the floor. A creature an aura protects keeps its maximum
  * (Aura of Life), a dead one is past it, and Hit Points above the new maximum
  * drop to it ("You can't have more Hit Points than your Hit Point maximum").
  * The creature dies if its maximum reaches 0 (playing-the-game.md, "Hit Point
@@ -721,12 +720,11 @@ function damagedAndDrainedCreature(
 function creatureAfterHitPointMaximumDecrease(
   state: BattleState,
   creature: BattleCreatureState,
-  decrease: HitPointMaximumDecrease,
-  damageTaken: number,
+  decrease: SettledHitPointMaximumDecrease,
 ): BattleCreatureState {
   const maximum = Number(effectiveHitPointMaximum(creature));
   const reduction = Math.min(
-    Math.max(0, Math.floor(damageTaken)),
+    Math.max(0, Math.floor(decrease.damageTaken)),
     Math.max(0, maximum - decrease.floor),
   );
   if (
@@ -1277,7 +1275,7 @@ export type AttackDamageApplication = {
   readonly damageDisposition: BattleAttackDamageDisposition;
   readonly attackDamageRiders: readonly AttackDamageRider[];
   /** The hit's damage also drains the target's maximum (Life Drain). */
-  readonly hitPointMaximumDecrease?: HitPointMaximumDecrease | undefined;
+  readonly hitPointMaximumDecrease?: SettledHitPointMaximumDecrease | undefined;
   /** The conditions the hit gives until a turn, once its damage is dealt. */
   readonly timedConditions?: StatBlockAttackTimedConditions | undefined;
   /** The limit the hit puts on its target, once its damage is dealt. */
