@@ -409,7 +409,12 @@ describe("Stinking Cloud start-of-turn save", () => {
           }),
         ],
       }),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "Area Difficult Terrain movement fact does not match an active Difficult Terrain area.",
+    });
   });
 
   test("a creature immune to the Poisoned condition keeps its actions", () => {
