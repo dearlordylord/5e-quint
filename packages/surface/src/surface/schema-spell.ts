@@ -4,7 +4,7 @@ import {
   statBlockGearEntry,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
 } from "./stat-block-types.ts";
-import { Effect, Schema, Tuple } from "effect";
+import { Effect, Schema, Struct, Tuple } from "effect";
 import {
   AbilityScore,
   CharacterLevel,
@@ -765,15 +765,9 @@ export const CommandTargetNextTurnOptionsSchema = Schema.Struct({
   }),
 });
 
-export const COMMAND_TARGET_NEXT_TURN_OPTIONS = [
-  "approach",
-  "drop",
-  "flee",
-  "grovel",
-  "halt",
-] as const satisfies ReadonlyArray<
-  keyof typeof CommandTargetNextTurnOptionsSchema.fields
->;
+export const COMMAND_TARGET_NEXT_TURN_OPTIONS = Struct.keys(
+  CommandTargetNextTurnOptionsSchema.fields,
+);
 
 export const ForcedReactionMovementSchema = Schema.Struct({
   kind: Schema.Literal("forced_reaction_movement"),

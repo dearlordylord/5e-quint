@@ -166,6 +166,7 @@ import {
   type BattleOrdinaryHole,
   type BattleHoleId,
   type BattleObjectDamageOutcome,
+  type BattleCompelledBehaviorOption,
   type BattleObjectIgnitionOutcome,
   type BattleResolutionResult,
   type BattleSpellAreaSavingThrowOutcomeValue,
@@ -3127,12 +3128,7 @@ function validateSaveGatedConditionImmunityTargets(
 type ChosenOption =
   | {
       readonly tag: "chosen";
-      readonly option: NonNullable<
-        Extract<
-          SpellFillSet,
-          { readonly tag: "ok" }
-        >["compelledBehaviorOptionChoice"]
-      >;
+      readonly option: BattleCompelledBehaviorOption;
     }
   | { readonly tag: "result"; readonly result: BattleResolutionResult };
 

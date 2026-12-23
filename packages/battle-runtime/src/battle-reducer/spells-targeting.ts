@@ -805,10 +805,13 @@ function compelledBehaviorOptionChoices({
   RuntimeSpellProcedure,
   { readonly procedure: "compelledNextTurnBehavior" }
 >): readonly BattleCompelledBehaviorOption[] {
-  return castingSource.tag === "spellAccess" &&
-    castingSource.printedOptions !== undefined
-    ? castingSource.printedOptions
-    : COMPELLED_BEHAVIOR_OPTIONS;
+  const printed =
+    castingSource.tag === "spellAccess"
+      ? castingSource.printedOptions
+      : undefined;
+  return printed === undefined
+    ? COMPELLED_BEHAVIOR_OPTIONS
+    : COMPELLED_BEHAVIOR_OPTIONS.filter((option) => printed.includes(option));
 }
 
 export function compelledBehaviorOptionChoiceHoleId(

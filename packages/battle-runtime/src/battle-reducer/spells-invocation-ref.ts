@@ -41,9 +41,14 @@ function invocationSourceRef(invocation: AuthoredSpellInvocation) {
     : { tag: "classSpellcasting" as const };
 }
 
-function itemPrintedConeLengthFeet({ spell }: AuthoredSpellInvocation) {
-  return spell.castingSource.tag === "spellAccess"
-    ? spell.castingSource.printedConeLengthFeet
+/** The length of the Cone the spell is cast in, where its item prints one. */
+function itemPrintedConeLengthFeet(invocation: AuthoredSpellInvocation) {
+  const { castingSource } = invocation.spell;
+  return castingSource.tag === "spellAccess" &&
+    castingSource.printedConeLengthFeet !== undefined &&
+    "targeting" in invocation &&
+    invocation.targeting.kind === "selfOriginCone"
+    ? invocation.targeting.lengthFeet
     : undefined;
 }
 

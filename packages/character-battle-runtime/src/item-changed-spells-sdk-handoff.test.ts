@@ -9,6 +9,7 @@ import {
   type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
 import { unitId } from "@dnd/shared/game-facts";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { abilityScore } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
@@ -221,7 +222,7 @@ describe("a Wand of Fear", () => {
     expect(
       requireHoleFromList(initialHoles, "compelledBehaviorOptionChoice")
         .choices,
-    ).toEqual(["flee", "grovel"]);
+    ).toEqual(["grovel", "flee"]);
     const command = targetsEnemy("command");
     expect(
       resolveBattleRuntimeSubject({
@@ -350,9 +351,12 @@ describe("a Staff of Healing", () => {
           ),
       ],
     );
-    expect(
-      requireCombatant(restored.state, enemyId).standaloneConditions,
-    ).toEqual(requireCombatant(restored.state, holderId).standaloneConditions);
+    const poisoned = (battle: BattleRuntimeSession) =>
+      hasCondition(
+        requireCombatant(battle.state, enemyId).standaloneConditions,
+        "poisoned",
+      );
+    expect([session, restored].map(poisoned)).toEqual([true, false]);
     expect(chargePool(restored)).toEqual({ kind: "live", remaining: 6 });
 
     const healed = settle(
