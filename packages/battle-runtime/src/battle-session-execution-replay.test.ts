@@ -28,6 +28,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import {
   endBattleRuntimeTurn,
+  endBattleRuntimeTurnWithTableD20TestCircumstances,
   resolveBattleRuntimeInterrupt,
   resolveBattleRuntimeSubject,
   resolveBattleRuntimeSubjectForReplay,
@@ -94,6 +95,24 @@ describe("battle runtime ordinary continuation replay", () => {
       ...accepted,
       holeId: holeId("battle-public-end-turn-stale-death-save"),
     };
+
+    for (const resolve of [
+      () =>
+        endBattleRuntimeTurn({ session, actorId: fighterId, fills: [stale] }),
+      () =>
+        endBattleRuntimeTurnWithTableD20TestCircumstances({
+          session,
+          actorId: fighterId,
+          fills: [stale],
+          d20TestResolutionId: "retry-test",
+          tableD20TestCircumstanceDecisions: [],
+        }),
+    ]) {
+      const result = resolve();
+      expect(result).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      expect(result.session).toBe(session);
+      expect(result.envelope).toEqual(initial.envelope);
+    }
 
     const rejected = resolveBattleRuntimeSubject({
       session,

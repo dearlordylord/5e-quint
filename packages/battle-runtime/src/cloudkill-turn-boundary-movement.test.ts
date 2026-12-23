@@ -1,3 +1,8 @@
+import {
+  endBattleRuntimeTurn,
+  resolveBattleRuntimeSubject,
+  endBattleRuntimeTurnWithTableD20TestCircumstances,
+} from "./battle-session-execution.ts";
 import { sourceTurnTranslationPersistentAreaSaveDamageProfile } from "./battle-reducer/spell-procedure-profiles/source-turn-translation-persistent-area-save-damage.ts";
 import { persistentAreaSaveConditionProfile } from "./battle-reducer/spell-procedure-profiles/persistent-area-save-condition.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -4879,6 +4884,28 @@ describe("Cloudkill source-turn movement", () => {
       cloudkillSecondaryTargetId,
       false,
     );
+
+    const retryInput = {
+      session: initial.resolution.session,
+      actorId: endTurnSubject.actorId,
+      fills: [orderFill, movementFill, movementFill],
+    };
+    const expectedRetry = resolveBattleRuntimeSubject({
+      ...retryInput,
+      subject: endTurnSubject,
+    });
+    for (const result of [
+      endBattleRuntimeTurn(retryInput),
+      endBattleRuntimeTurnWithTableD20TestCircumstances({
+        ...retryInput,
+        d20TestResolutionId: "cloudkill-retry",
+        tableD20TestCircumstanceDecisions: [],
+      }),
+    ]) {
+      expect(result).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      expect(result.session).toBe(retryInput.session);
+      expect(result.envelope).toEqual(expectedRetry.envelope);
+    }
 
     const interrupted = requireTransactionNeedsHoles(
       settleBattleRuntimeTransaction({

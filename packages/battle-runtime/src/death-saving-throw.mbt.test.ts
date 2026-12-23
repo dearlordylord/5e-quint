@@ -1,3 +1,4 @@
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 // KERNEL-COVERAGE: parity-witness BATTLE.DAMAGE.DEATH_SAVING_THROW_LIFECYCLE
 import { describe, expect, it } from "vitest";
 import { deathSaveCount } from "@dnd/shared/types";
@@ -41,6 +42,7 @@ import {
   combatantId,
   currentBattleCheckpointFrontierEnvelope,
   resolveBattleRuntimeSubject,
+  endBattleRuntimeTurn,
   type CharacterBattleCombatantInit,
   type BattleFill,
   type BattleHole,
@@ -99,6 +101,7 @@ const deathSavingThrowDriverSchema = {
   doFillDeathSavingThrow: {
     roll: mbtPickSchemas.int,
   },
+  doRejectStaleDeathSavingThrow: {},
   doRejectWrongActorEndTurnAfterResolved: {},
   step: {},
 } as const;
@@ -124,7 +127,14 @@ function createDeathSavingThrowDriver() {
 
     function submit(nextFills: readonly BattleFill[]): void {
       fills = nextFills;
+      const direct = endBattleRuntimeTurn({
+        session,
+        actorId: fighterId,
+        fills,
+      });
       const result = resolveBattleRuntimeSubject({ session, subject, fills });
+      expect(direct.tag).toBe(result.tag);
+      expect(direct.envelope).toEqual(result.envelope);
       session = result.session;
       envelope = result.envelope;
       lastResult = result.tag;
@@ -147,6 +157,15 @@ function createDeathSavingThrowDriver() {
       },
       doFillDeathSavingThrow: ({ roll }) => {
         fillDeathSavingThrow(roll);
+      },
+      doRejectStaleDeathSavingThrow: () => {
+        const hole = findHole(battleRuntimeHoles(envelope), "deathSavingThrow");
+        submit([
+          {
+            ...deathSavingThrowFill(hole, 5),
+            holeId: holeId("stale-death-save"),
+          },
+        ]);
       },
       doRejectWrongActorEndTurnAfterResolved: () => {
         submit(fills);
@@ -187,7 +206,7 @@ describe("Death Saving Throw MBT parity", () => {
         driver: createDeathSavingThrowDriver(),
         backend: "typescript",
         nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(3),
+        maxSteps: focusedMbtMaxSteps(5),
         stateCheck: deathSavingThrowStateCheck,
       });
     },
