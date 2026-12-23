@@ -1620,6 +1620,7 @@ refuses.
 [Death time](packages/battle-runtime/src/battle-reducer/creature-death.ts) ·
 [Casting](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/revive-dead-creature.ts) ·
 [Return to life](packages/battle-runtime/src/battle-reducer/damage-apply.ts).
+
 ## A127: Freedom of Movement stops what spells do to Speed, not what they do otherwise
 
 **Assumption:** What Freedom of Movement stops, and how its escape is paid:
@@ -1667,6 +1668,7 @@ Speed 0 finds the 5 feet.
 [Speed](packages/battle-runtime/src/battle-reducer/speed-collector.ts) ·
 [Movement costs](packages/battle-runtime/src/battle-reducer/movement-path.ts) ·
 [Escape](packages/battle-runtime/src/battle-reducer/grapple-movement-escape.ts).
+
 ## A114: Phantasmal Killer's "Psychic damage again" is a new full roll of the casting's dice
 
 **Assumption:** When a target of Phantasmal Killer fails the save at the end of
@@ -1698,6 +1700,7 @@ operator for integration.
 
 [Effect and end-of-turn save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
 [Admission](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts).
+
 ## A116: Fear's flight comes first in the turn, takes the Dash only with somewhere to go, and leaves the rest of the turn
 
 **Assumption:** A creature Frightened by Fear flees at the start of each of its
@@ -1732,6 +1735,7 @@ caster before it runs, and standing up is part of getting away.
 [Movement](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts) ·
 [Drop](packages/battle-runtime/src/battle-reducer/spell-forced-drop.ts) ·
 [End-of-turn save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts).
+
 ## A119: A creature in Banishment's demiplane is out of reach but keeps its turns, and one sent to another plane has no more turns
 
 **Assumption:** While Banishment holds a creature in the demiplane, nothing on
@@ -1763,6 +1767,7 @@ and time passes for it as for everyone else.
 [Away from the battlefield](packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts) ·
 [Transport](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts) ·
 [Turn order](packages/battle-runtime/src/battle-reducer/turn-order-advance.ts).
+
 ## A121: Which of Bestow Curse's curses applies, and what its forced Dodge costs
 
 **Assumption:** A creature cursed by two castings of Bestow Curse keeps both,
@@ -1784,6 +1789,7 @@ leaves nothing else the action could be spent on first.
 [Curses](packages/battle-runtime/src/battle-reducer/spell-curse.ts) ·
 [Spell](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts) ·
 [Turn-start save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts).
+
 ## A109: A monster's thrown weapons are counted from its Gear
 
 **Assumption:** A "Melee or Ranged Attack Roll" is one attack the monster makes
@@ -1818,3 +1824,20 @@ unmodelled are the separate model choices stated above.
 [Counting](packages/battle-runtime/src/stat-block-execution-state.ts) ·
 [Thrown Gear](packages/battle-runtime/src/procedure-admission/stat-block-procedure-execution-decision.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack.qnt).
+
+## A132: A Chromatic Orb that hits a Mirror Image duplicate doesn't leap
+
+**Assumption:** When a duplicate takes the hit of a Chromatic Orb attack, no
+damage is rolled, so the orb can't leap and the spell ends there, as it does on
+a miss.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Mirror Image," says
+"one of the duplicates is hit instead of you, and the duplicate is destroyed.
+The duplicates otherwise ignore all other damage and effects." "Chromatic Orb"
+has the target take 3d8 damage on a hit, and leap "if you roll the same number
+on two or more of the d8s." The rules don't say whether the caster still rolls
+damage against a duplicate that ignores it, to see whether the orb leaps. The
+model asks for no damage roll against a duplicate, as for every other attack.
+
+[Chromatic Orb](packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts) ·
+[Mirror Image](packages/battle-runtime/src/battle-reducer/duplicate-hit-interception.ts).

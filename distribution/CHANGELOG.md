@@ -334,6 +334,12 @@
   Reaction to the burst's failed save no longer opens the windows for the hit
   and the casting again.
 
+- Chromatic Orb rolls for Mirror Image's duplicates. A hit on a creature with
+  duplicates up went straight to its damage; it now asks for the duplicates'
+  roll (`duplicateHitInterceptionRoll`) first, at the first target and at each
+  leap. A duplicate that takes the hit is destroyed, no damage is rolled, and
+  the spell ends without a leap (ASSUMPTIONS A132).
+
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll
   hole, on the attack made as it is cast and on each later turn's attack,

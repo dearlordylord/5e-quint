@@ -32,6 +32,7 @@ import {
   type BattleFill,
   type BattleHoleId,
   type BattleResolutionResult,
+  type BattleRolledDiceFill,
   type BattleState,
   type BattleSpellCastReactionFact,
   type BattleTargetSpatialFact,
@@ -101,6 +102,12 @@ import {
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import {
+  duplicateHitInterceptionCheck,
+  duplicateHitInterceptionRollHoleId,
+  duplicateHitInterceptionRollIsUnasked,
+  isDuplicateHitInterceptionDuplicateRollFill,
+} from "./duplicate-hit-interception.ts";
+import {
   parseAttackTargetChoiceFill,
   type BattleAttackTargetChoiceFill,
 } from "./roll-trigger-relationship-facts.ts";
@@ -166,6 +173,9 @@ export type ChainedSpellStepFills = {
   readonly target: ChainedSpellTargetChoiceFill | undefined;
   readonly attackRoll:
     | Extract<BattleFill, { readonly kind: "attackRoll" }>
+    | undefined;
+  readonly duplicateHitInterceptionRoll:
+    | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
   readonly damageRoll:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
@@ -677,29 +687,31 @@ export function resolveChainedSpellAttackDamageAct(input: {
       invocation: input.invocation,
       targetSpatialFacts: step.target.spatialFacts,
     });
-    if (!hit) {
-      const missUses = resolveAnyAttackHitUsesForSubject({
-        state: replayState,
-        subject: input.input.subject,
-        invalidFillState: input.input.state,
-        actorId: input.actorId,
-        attackRollHoleId: chainedSpellAttackRollHoleId(
-          input.invocation,
-          stepIndex,
-        ),
-        hit: false,
-        criticalHit: false,
-        fills: fillSet.triggeredUseFills,
-        meleeHit: null,
-      });
-      if (missUses.tag === "result") return missUses.result;
+    const attackOutcome = chainedSpellStepAttackOutcome({
+      input: input.input,
+      actorId: input.actorId,
+      state: attackRolledState,
+      target,
+      targetSpatialFacts: step.target.spatialFacts,
+      attackRollHoleId: chainedSpellAttackRollHoleId(
+        input.invocation,
+        stepIndex,
+      ),
+      hit,
+      critical,
+      step,
+      triggeredUseFills: fillSet.triggeredUseFills,
+    });
+    if (attackOutcome.tag === "result") return attackOutcome.result;
+    if (attackOutcome.tag === "targetNotHit") {
+      replayState = attackOutcome.state;
       if (
         !chainedSpellLaterStepsAreEmpty(fillSet, input.invocation, stepIndex)
       ) {
         return invalidResult(
           input.input.state,
           "invalidFill",
-          "chosen-damage bouncing attack chain cannot continue after a missed attack roll.",
+          "chosen-damage bouncing attack chain cannot continue after an attack that doesn't hit its target.",
         );
       }
       const extraFillValidation = validateChainedSpellFollowUpFills({
@@ -1071,6 +1083,137 @@ export function resolveChainedSpellAttackDamageAct(input: {
   /* v8 ignore stop -- @preserve */
 }
 
+type ChainedSpellStepAttack = {
+  readonly input:
+    | ActionSpellBattleResolutionInput
+    | BonusActionSpellBattleResolutionInput;
+  readonly actorId: CombatantId;
+  /** The state with the attack roll recorded. */
+  readonly state: BattleState;
+  readonly target: BattleCreatureState;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  readonly attackRollHoleId: BattleHoleId;
+  readonly hit: boolean;
+  readonly critical: boolean;
+  readonly step: Pick<
+    ChainedSpellStepFills,
+    "duplicateHitInterceptionRoll" | "damageRoll"
+  >;
+  readonly triggeredUseFills: TriggeredUseFills;
+};
+
+type ChainedSpellStepAttackResult = {
+  readonly tag: "result";
+  readonly result: Exclude<
+    BattleResolutionResult,
+    { readonly tag: "resolved" }
+  >;
+};
+
+type ChainedSpellStepAttackOutcome =
+  | ChainedSpellStepAttackResult
+  | { readonly tag: "targetHit" }
+  | { readonly tag: "targetNotHit"; readonly state: BattleState };
+
+/**
+ * Whether a step's attack hits its target. A miss and a hit that a duplicate
+ * takes don't: no damage is rolled, so the orb has nothing to leap on (A132).
+ */
+function chainedSpellStepAttackOutcome(
+  attack: ChainedSpellStepAttack,
+): ChainedSpellStepAttackOutcome {
+  const struck = attack.hit
+    ? chainedSpellStepHitOutcome(attack)
+    : chainedSpellStepMissOutcome(attack);
+  if (struck.tag !== "targetNotHit") return struck;
+  const uses = resolveAnyAttackHitUsesForSubject({
+    state: struck.state,
+    beforeDuplicateDestroyed: attack.state,
+    subject: attack.input.subject,
+    invalidFillState: attack.input.state,
+    actorId: attack.actorId,
+    attackRollHoleId: attack.attackRollHoleId,
+    hit: attack.hit,
+    criticalHit: attack.critical,
+    fills: attack.triggeredUseFills,
+    meleeHit: null,
+  });
+  return uses.tag === "result"
+    ? uses
+    : { tag: "targetNotHit", state: uses.state };
+}
+
+function chainedSpellStepMissOutcome(
+  attack: ChainedSpellStepAttack,
+): ChainedSpellStepAttackOutcome {
+  return duplicateHitInterceptionRollIsUnasked({
+    hit: attack.hit,
+    hitReactionsAreDone: attack.input.handledInterruptTrigger === "attackHit",
+    roll: attack.step.duplicateHitInterceptionRoll,
+  })
+    ? invalidChainedSpellStepAttack(
+        attack,
+        "Duplicate-interception roll is only valid after a chained spell attack hits.",
+      )
+    : { tag: "targetNotHit", state: attack.state };
+}
+
+/** The target's duplicates are rolled for before the Reactions to the hit. */
+function chainedSpellStepHitOutcome(
+  attack: ChainedSpellStepAttack,
+): ChainedSpellStepAttackOutcome {
+  const attacker = attack.state.combatants.get(attack.actorId);
+  /* v8 ignore start -- @preserve -- Internal replay invariant: recording an attack roll preserves the already-resolved spell attacker in the combatant map. */
+  if (attacker === undefined) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        attack.input.state,
+        "missingCombatant",
+        "Chained spell attacker is no longer in this battle.",
+      ),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const interception = duplicateHitInterceptionCheck({
+    state: attack.state,
+    attacker,
+    target:
+      attack.state.combatants.get(attack.target.combatantId) ?? attack.target,
+    targetSpatialFacts: attack.targetSpatialFacts,
+    triggeringAttackRollHoleId: attack.attackRollHoleId,
+    fill: attack.step.duplicateHitInterceptionRoll,
+  });
+  if (interception.tag === "needsHoles") {
+    return {
+      tag: "result",
+      result: needsHolesResult(attack.state, attack.input.subject, [
+        interception.hole,
+      ]),
+    };
+  }
+  if (interception.tag === "invalid") {
+    return invalidChainedSpellStepAttack(attack, interception.message);
+  }
+  if (interception.tag !== "hitDuplicate") return { tag: "targetHit" };
+  return attack.step.damageRoll === undefined
+    ? { tag: "targetNotHit", state: interception.state }
+    : invalidChainedSpellStepAttack(
+        attack,
+        "Chained spell damage is not valid when a duplicate takes the hit.",
+      );
+}
+
+function invalidChainedSpellStepAttack(
+  attack: ChainedSpellStepAttack,
+  message: string,
+): ChainedSpellStepAttackResult {
+  return {
+    tag: "result",
+    result: invalidResult(attack.input.state, "invalidFill", message),
+  };
+}
+
 export function resolveCompletedChainedSpell(input: {
   readonly relationships: readonly BattleFill[];
   readonly consumedRelationships: ReadonlySet<BattleFill["holeId"]>;
@@ -1141,6 +1284,7 @@ export function emptyChainedSpellStepFills(): ChainedSpellStepFills {
   return {
     target: undefined,
     attackRoll: undefined,
+    duplicateHitInterceptionRoll: undefined,
     damageRoll: undefined,
   };
 }
@@ -1331,15 +1475,16 @@ export function chainedSpellFillSet(
         steps[stepIndex] = { ...step, attackRoll: fill };
         continue;
       }
+      const rolledDiceField = chainedSpellStepRolledDiceField(fill);
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (step.damageRoll !== undefined) {
+      if (step[rolledDiceField] !== undefined) {
         return {
           tag: "invalid",
-          message: "Chained spell damage roll was filled twice for one step.",
+          message: `Chained spell roll (${rolledDiceField}) was filled twice for one step.`,
         };
       }
       /* v8 ignore stop -- @preserve */
-      steps[stepIndex] = { ...step, damageRoll: fill };
+      steps[stepIndex] = { ...step, [rolledDiceField]: fill };
       continue;
     }
     if (fill.kind === "concentrationSavingThrow") {
@@ -1477,16 +1622,38 @@ export function chainedSpellStepIndexForFill(
     }
     if (
       fill.kind === "rolledDice" &&
-      (fill.holeId ===
-        chainedSpellDamageRollHoleId(invocation, stepIndex, false) ||
-        fill.holeId ===
-          chainedSpellDamageRollHoleId(invocation, stepIndex, true))
+      chainedSpellStepRolledDiceHoleIds(invocation, stepIndex).includes(
+        fill.holeId,
+      )
     ) {
       return stepIndex;
     }
   }
-  /* v8 ignore next -- @preserve -- Malformed resolution input: callers pass only target, attack-roll, or damage fills whose hole ids were emitted for this chained spell. */
+  /* v8 ignore next -- @preserve -- Malformed resolution input: callers pass only target, attack-roll, duplicate-interception, or damage fills whose hole ids were emitted for this chained spell. */
   return null;
+}
+
+/** The dice a step can roll: for its target's duplicates and for damage. */
+function chainedSpellStepRolledDiceHoleIds(
+  invocation: ChainedSpellInvocation,
+  stepIndex: number,
+): readonly BattleHoleId[] {
+  return [
+    duplicateHitInterceptionRollHoleId(
+      chainedSpellAttackRollHoleId(invocation, stepIndex),
+    ),
+    chainedSpellDamageRollHoleId(invocation, stepIndex, false),
+    chainedSpellDamageRollHoleId(invocation, stepIndex, true),
+  ];
+}
+
+/** Which of a step's rolls a dice fill of that step answers. */
+function chainedSpellStepRolledDiceField(
+  fill: BattleRolledDiceFill,
+): "duplicateHitInterceptionRoll" | "damageRoll" {
+  return isDuplicateHitInterceptionDuplicateRollFill(fill)
+    ? "duplicateHitInterceptionRoll"
+    : "damageRoll";
 }
 
 /**
@@ -1506,6 +1673,7 @@ export function chainedSpellLaterStepsAreEmpty(
       stepIndex <= completedStepIndex ||
       (step.target === undefined &&
         step.attackRoll === undefined &&
+        step.duplicateHitInterceptionRoll === undefined &&
         step.damageRoll === undefined &&
         !triggeredUseFillsNameAttack(
           fillSet.triggeredUseFills,
