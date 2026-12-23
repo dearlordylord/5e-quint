@@ -153,10 +153,13 @@ export default [
   {
     files: ["packages/surface/src/surface/schema-spell.ts"],
     rules: {
-      // This exact derived interface preserves references in emitted declarations.
+      // These exact derived interfaces preserve references in emitted declarations.
       "@typescript-eslint/no-empty-object-type": [
         "error",
-        { allowWithName: "^CreatureStatBlockProjectionFieldSchemas$" },
+        {
+          allowWithName:
+            "^(CreatureStatBlockProjectionFieldSchemas|(CreatureAttack|AuthoredProcedure)EffectAtomSchema)$",
+        },
       ],
     },
   },

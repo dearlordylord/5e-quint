@@ -6196,7 +6196,7 @@ const statBlockTargetSavingThrowFields = <
   ),
 });
 
-const CreatureAttackEffectAtomSchema = Schema.Union([
+const creatureAttackEffectAtomUnionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("damage"),
     damageType: DamageTypeRefSchema,
@@ -6262,6 +6262,13 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
   StatBlockApplyConditionEffectSchema,
   EffectAtomSchema,
 ]);
+
+/** Named so emitted declarations refer to this union instead of repeating it. */
+export interface CreatureAttackEffectAtomSchema extends Readonly<
+  typeof creatureAttackEffectAtomUnionSchema
+> {}
+const CreatureAttackEffectAtomSchema: CreatureAttackEffectAtomSchema =
+  creatureAttackEffectAtomUnionSchema;
 
 const CreatureAttackRollMechanicsCommonFields = {
   attackAbility: Schema.Union([AbilitySchema, Schema.Literal("spellcasting")]),
@@ -6552,7 +6559,7 @@ const StatBlockProcedureDamageAmountSchema = Schema.Union([
   }),
 ]);
 
-const AuthoredProcedureEffectAtomSchema = Schema.Union([
+const authoredProcedureEffectAtomUnionSchema = Schema.Union([
   StatBlockApplyConditionEffectSchema,
   ApplyConditionEffectSchema,
   Schema.Struct({
@@ -6617,6 +6624,13 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
   ),
   StatBlockNextAttackRollDisadvantageEffectSchema,
 ]);
+
+/** Named so emitted declarations refer to this union instead of repeating it. */
+export interface AuthoredProcedureEffectAtomSchema extends Readonly<
+  typeof authoredProcedureEffectAtomUnionSchema
+> {}
+const AuthoredProcedureEffectAtomSchema: AuthoredProcedureEffectAtomSchema =
+  authoredProcedureEffectAtomUnionSchema;
 
 const AuthoredSaveSuccessOutcomeSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("half_damage") }),
