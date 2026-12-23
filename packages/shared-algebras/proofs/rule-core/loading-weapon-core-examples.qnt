@@ -52,18 +52,19 @@ module loadingWeaponCoreExamples {
       initialAttackActionAttackCountState,
       { additionalAttacks: OneAdditionalAttack }
     )
-    val stock = { ammunitionKind: BoltAmmunition, remaining: 2 }
+    val bolt = nonmagicalAmmunition(BoltAmmunition)
+    val stock = { piece: bolt, remaining: 2 }
     val hands = TwoHandedOperatingHands({
       left: AmmunitionHandHoldsAttackingWeapon,
       right: AmmunitionHandHoldsAttackingWeapon,
     })
-    val remaining = ammunitionAfterAcceptedAttack(stock, BoltAmmunition)
+    val remaining = ammunitionAfterAcceptedAttack(stock, bolt)
     val extraAttackWithAnotherWeapon = resolveExtraAttackSlot(first.state)
     all {
       assert(first.attackWasResolved),
-      assert(ammunitionAttackReady(stock, BoltAmmunition, hands)),
+      assert(ammunitionAttackReady(stock, bolt, hands)),
       assert(remaining.remaining == 1),
-      assert(ammunitionAttackReady(remaining, BoltAmmunition, hands)),
+      assert(ammunitionAttackReady(remaining, bolt, hands)),
       assert(not(loadingWeaponFireAllowed(ordinary, Set(ordinary)))),
       assert(extraAttackWithAnotherWeapon.attackWasResolved),
       assert(not(extraAttackWithAnotherWeapon.actionWasSpent)),

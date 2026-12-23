@@ -1935,6 +1935,9 @@ export function attackExecutionSelectionForSubjectForTest(
         ...(subject.weaponDelivery === undefined
           ? {}
           : { weaponDelivery: subject.weaponDelivery }),
+        ...(subject.ammunitionMagicBonus === undefined
+          ? {}
+          : { ammunitionMagicBonus: subject.ammunitionMagicBonus }),
       };
 }
 

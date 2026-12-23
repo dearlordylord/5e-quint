@@ -20,6 +20,7 @@ import {
   strengthAndDexteritySaveFailingConditions,
 } from "@dnd/shared-algebras/conditions-algebra";
 import type { Condition, ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { CreatureType } from "@dnd/shared/game-facts";
 import type { Ability } from "@dnd/surface/surface/types";
 import type { CombatantId } from "../identity.ts";
 import type {
@@ -32,6 +33,7 @@ import type {
   BattleSpellTargetListRelationshipFact,
   BattleState,
   BattleStrengthOrDexteritySavingThrowChoices,
+  SpellSavingThrowRollModeRule,
 } from "../battle-state-execution.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import { passiveSavingThrowRollModeDisposition } from "../unit-feature-execution-constants.ts";
@@ -97,6 +99,11 @@ export type SavingThrowContribution =
       readonly role: "automaticFailure";
       readonly source: "targetCondition";
       readonly condition: StrengthAndDexteritySaveFailingCondition;
+    }
+  | {
+      readonly role: "automaticFailure";
+      readonly source: "spellSaveRule";
+      readonly creatureType: CreatureType;
     };
 
 /** A spell whose own text gives some targets Advantage or Disadvantage. */
@@ -301,7 +308,7 @@ function spellSaveRuleContributions(
   state: BattleState,
   target: BattleCreatureState,
   rule: SpellSaveRollModeRuleContext | undefined,
-): readonly RollModeContribution[] {
+): readonly SavingThrowContribution[] {
   const saveRollModeRule = rule?.invocation.saveRollModeRule;
   if (
     rule === undefined ||
@@ -333,8 +340,22 @@ function spellSaveRuleContributions(
       target.combatantId,
       invocation,
     )
-    ? rollModeContributions("spellSaveRule", saveRollModeRule.mode)
+    ? spellSaveRuleModeContributions(saveRollModeRule)
     : [];
+}
+
+function spellSaveRuleModeContributions(
+  saveRollModeRule: SpellSavingThrowRollModeRule,
+): readonly SavingThrowContribution[] {
+  return saveRollModeRule.mode === "automaticFailure"
+    ? [
+        {
+          role: "automaticFailure",
+          source: "spellSaveRule",
+          creatureType: saveRollModeRule.creatureType,
+        },
+      ]
+    : rollModeContributions("spellSaveRule", saveRollModeRule.mode);
 }
 
 function procedureRollModeContributions(
@@ -542,16 +563,32 @@ export function savingThrowTargetModifiers(
       savingThrowBonusesFromContributions(entries),
     ),
     targetAutomaticFailures: contributions.flatMap(
-      ({ targetId, contributions: entries }) => {
-        const [first, ...rest] = entries.flatMap((entry) =>
-          entry.role === "automaticFailure" ? [entry.condition] : [],
-        );
-        return first === undefined
-          ? []
-          : [{ targetId, conditions: [first, ...rest] }];
-      },
+      ({ targetId, contributions: entries }) =>
+        automaticFailureProjections(targetId, entries),
     ),
   };
+}
+
+// One entry per target that fails without rolling: its failing conditions,
+// or else the creature type the spell's own rule names.
+function automaticFailureProjections(
+  targetId: CombatantId,
+  entries: readonly SavingThrowContribution[],
+): readonly BattleSavingThrowAutomaticFailureProjection[] {
+  const failures = entries.flatMap((entry) =>
+    entry.role === "automaticFailure" ? [entry] : [],
+  );
+  const [first, ...rest] = failures.flatMap((entry) =>
+    entry.source === "targetCondition" ? [entry.condition] : [],
+  );
+  if (first !== undefined) {
+    return [{ targetId, conditions: [first, ...rest] }];
+  }
+  return failures.flatMap((entry) =>
+    entry.source === "spellSaveRule"
+      ? [{ targetId, creatureType: entry.creatureType }]
+      : [],
+  );
 }
 
 /**

@@ -11,9 +11,8 @@
 --   "Using a Higher-Level Spell Slot. The damage increases by 1d8
 --    for each spell slot level above 4."
 --
--- ZERO-WIDENING VALIDATION REFERENCE. Standard save_gate + damage +
--- half_damage. "Plant auto-fails" is a creature-type-conditional
--- save modifier (A5-related deferral — DM agenda). "Target a
+-- Standard save_gate + damage + half_damage. "Plant auto-fails" is
+-- autoFailIfTarget: a Plant creature fails without rolling. "Target a
 -- nonmagical plant that isn't a creature" is object targeting +
 -- narrative (no creature mechanics apply); omitted as DM agenda
 -- (session resolves non-combat narrative effects).
@@ -24,7 +23,7 @@ let blight =
       , name = "Blight"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-A-D#Blight"
+          , section = "spells.md#Blight"
           }
 
       , mechanics =
@@ -60,6 +59,8 @@ let blight =
                         }
                     }
                 , onSuccess = { kind = "half_damage" }
+                , autoFailIfTarget =
+                    { kind = "creature_type", creatureType = "plant" }
                 }
               ]
           }
