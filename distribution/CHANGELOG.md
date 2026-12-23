@@ -2,6 +2,35 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: Black Tentacles joins the SRD unit catalog and runs in battle, through
+  `persistentAreaSaveDamage`. Its cast takes the table's 20-foot square of
+  ground with the caster's view of it (`unanchoredPointOriginGroundSquareArea`,
+  whose `casterSightFacts` decide whether the caster sees it). A creature in
+  the square as it appears, entering it or ending its turn there makes a
+  Strength save, once a turn, with `persistentAreaSaveDamageSave`. If it fails,
+  it takes 3d6 Bludgeoning damage and is Restrained until the spell ends or it
+  takes the `escapeSpellRestraint` action (ASSUMPTIONS A142). Stationary
+  `persistentAreaSaveDamage` invocations and effects now carry a `hazard`:
+  `damageHalvedOnSave` for Insect Plague, `damageAndRestrained` for Black
+  Tentacles. Saved battles and Play Session continuations with an active or
+  prepared Insect Plague fail to load and must be migrated by hand, by adding
+  that field.
+- Legendary Resistance has a typed trait for the 32 SRD Stat Blocks that have
+  it; admission still requires supported actions and the rest of the creature's
+  mechanics. A saving throw a supported creature fails, with or without a roll, is asked
+  again with `failedSavingThrowSuccesses` while it has a use left; answer with
+  the same outcome and `failedSavingThrowSuccess: { kind: "succeed" }` or
+  `{ kind: "decline" }`. The choice comes after rerolls and added dice
+  (ASSUMPTIONS A141). A Concentration saving throw offers it too. A Grapple's
+  or a Shove's save and Sanctuary's save still take the table's final result.
+- A battle can start with a creature whose uses depend on its lair. Its input
+  takes `inLair` (MCP's `start_battle` too), which sets its Legendary Actions
+  and Legendary Resistance. Without it, initialization fails with
+  `unresolvedLairPresence`, which replaces
+  `unsupportedLairConditionalLegendaryActionUses`. MCP's `list_stat_blocks`
+  says which Stat Blocks need it in `usesDependOnLair`.
+- The Stat Block trait carries the new effect kind
+  `choose_success_on_failed_saving_throw`, with its `uses`.
 - Frightened attack rolls and supported ability checks use one dedicated
   `frightenedSourceSight` question tied to the actual roller and exact roll.
   Answer `value.sourceFacts` with each current source's `sourceId` and `spatial`

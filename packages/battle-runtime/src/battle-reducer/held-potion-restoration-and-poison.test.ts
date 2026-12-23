@@ -36,6 +36,7 @@ import { describe, expect, test } from "vitest";
 import {
   attackDamageDispositionFill,
   battleProcedureExecutionRefForTest,
+  battleResolutionHolesForTest,
   combatantId,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
@@ -341,6 +342,72 @@ describe("a Potion of Poison", () => {
     expect(asked.find(isPoisonSave)?.targetRollModes).toEqual([
       { targetId: satyr.combatantId, rollMode: "advantage" },
     ]);
+  });
+
+  // monsters-A-Z.md, "Aboleth": "Legendary Resistance".
+  test("lets a creature with Legendary Resistance succeed on its failed save", () => {
+    // The shared fixture can't answer whether a creature is in its lair.
+    const aboleth = {
+      combatantId: combatantId("aboleth"),
+      statBlock: assertStatBlockForTest(
+        statBlockCatalog,
+        statBlockId("stat_block_aboleth"),
+      ),
+      unitCatalog: unitLibrary,
+      initiative: initiativeScore(5),
+      inLair: false,
+      ammunitionStocks: [],
+      conditions: [],
+    };
+    const battle = potionBattle(POISON, {}, {}, [aboleth]);
+    const target = { ...battle, recipientId: aboleth.combatantId };
+    const [recipient, damage, save] = use(
+      target,
+      "administer",
+      poisonAnswers([1, 2, 3, 4], true),
+    ).fills;
+    if (
+      recipient === undefined ||
+      damage === undefined ||
+      save?.kind !== "savingThrowOutcome"
+    )
+      throw new Error("Expected the potion's three answers.");
+    const resolve = (answer: BattleFill) =>
+      resolveBattleSubject({
+        state: battle.state,
+        subject: battle.subject,
+        fills: [recipient, damage, answer],
+      });
+    const failed = {
+      ...save,
+      value: {
+        ...save.value,
+        outcomes: save.value.outcomes.map((outcome) => ({
+          ...outcome,
+          succeeded: false,
+        })),
+      },
+    };
+    const asked = resolve(failed);
+    if (asked.tag !== "needsHoles")
+      throw new Error("Expected the choice to succeed.");
+    expect(battleResolutionHolesForTest(asked)[0]).toMatchObject({
+      holeId: save.holeId,
+      failedSavingThrowSuccesses: [{ rollerId: aboleth.combatantId }],
+    });
+    const chosen = resolve({
+      ...failed,
+      value: {
+        ...failed.value,
+        outcomes: failed.value.outcomes.map((outcome) => ({
+          ...outcome,
+          failedSavingThrowSuccess: { kind: "succeed" as const },
+        })),
+      },
+    });
+    if (chosen.tag !== "resolved")
+      throw new Error(`Expected the choice to resolve, got ${chosen.tag}.`);
+    expect(isPoisoned(chosen.state, aboleth.combatantId)).toBe(false);
   });
 
   test("refuses answers that belong to no question", () => {

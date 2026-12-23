@@ -28,7 +28,7 @@ in  { challengeRating = 14
             }
         , traits =
             [ T.trait { name = "Amphibious", description = "The dragon can breathe air and water.", effectKind = None Text }
-            , T.trait { name = "Legendary Resistance (3/Day, or 4/Day in Lair)", description = "If the dragon fails a saving throw, it can choose to succeed instead.", effectKind = None Text }
+            , T.succeedOnFailedSave { name = "Legendary Resistance (3/Day, or 4/Day in Lair)", description = "If the dragon fails a saving throw, it can choose to succeed instead.", uses = T.lairBonusUses { usesOutsideLair = 3, additionalUsesInLair = 1 } }
             ]
         , alignment = { order = "chaotic", morality = "evil" }
         , communication = { kind = "spoken_and_understood", languages = { kind = "named", languages = [ "Common", "Draconic" ] } }

@@ -1408,6 +1408,12 @@ itself is at its own place and takes no facts. Bardic Inspiration asks the same
 question the other way round, whether its target sees the Bard, and a target
 that hears the Bard within 60 feet doesn't need to.
 
+Whether a caster sees a point it picks (Call Lightning's cloud and bolts, or
+Black Tentacles' ground) uses the same decision. The point is never Invisible or
+hidden, and the table supplies its spatial facts because it has no state of its
+own. A point outside the caster's sight is refused. Black Tentacles asks for
+"ground that you can see within range"; the Glyph exception is recorded in A142.
+
 A Frightened creature has Disadvantage on its attack rolls and ability checks
 while a source of its fear is within its line of sight. The source is the
 creature whose spell, feature or other effect frightens it. Before each attack
@@ -1466,7 +1472,8 @@ not replace the independent range, path, cover or area-membership checks.
 
 **Assumption:** When the areas of two or more castings of the same spell hold
 a creature at the moment one of them would make it save (Conjure Woodland
-Beings, Spirit Guardians, Cloudkill, Insect Plague), only one casting applies:
+Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles), only one
+casting applies:
 the most potent, which for a damage area is the one with more damage (more or
 bigger dice), or the most recent of equally potent castings. Recency is the
 round and turn order of the turns they were cast on; two castings of one turn
@@ -2190,6 +2197,56 @@ to a condition already given. Spells that tie the two together say so, such as
 Hold Person's "for the duration".
 
 [Ruling](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).
+
+## A141: A creature chooses to succeed on a failed saving throw after every other decision on it
+
+**Assumption:** Legendary Resistance's choice comes once a saving throw's
+rerolls and added dice are decided, on the outcome they leave. Every failed
+saving throw offers it, one that fails without a roll too, such as a Stunned
+creature's Dexterity save. The uses are full when the battle starts. The table
+says once, when the creature joins the battle, whether it is in its lair; the
+answer sets the uses of Legendary Resistance and of Legendary Actions for the
+whole battle.
+
+A Grapple's or a Shove's save, and the save Sanctuary asks an attacker for,
+reach the runtime as the table's final result, as they do for rerolls and
+added dice. The runtime doesn't offer the choice there and spends no use.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, such as
+"Lich": "Legendary Resistance (4/Day, or 5/Day in Lair). If the lich fails a
+saving throw, it can choose to succeed instead." The text doesn't say when the
+creature chooses. A save that a reroll or an added die could still turn hasn't
+failed yet, so the choice follows A68's sequence. "Automatically fail" (such
+as `.references/srd-5.2.1/rules-glossary.md`, "Stunned") is still a failed
+saving throw. The rules don't say what happens to uses already spent or left
+when a creature enters or leaves its lair during a fight, or how many it spent
+earlier the same day.
+
+[Choice](packages/battle-runtime/src/battle-reducer/failed-saving-throw-success.ts) ·
+[Lair](packages/battle-runtime/src/stat-block-authored-projection.ts).
+
+## A142: Black Tentacles hurt a creature before they hold it, and each casting holds it separately
+
+**Assumption:** A creature that fails its save against Black Tentacles takes
+the damage first and is Restrained after it. If the damage ends the spell (the
+caster is caught by its own tentacles and loses Concentration), nothing is
+left to hold the creature. The hold stays when the creature is moved out of
+the area, and a later successful save there doesn't end it. A creature that
+two castings have caught is held by each: an escape, or the end of one spell,
+ends only that spell's hold. A Glyph of Warding that stores the spell centers
+the square on the creature that set it off, and nobody has to see the ground.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Black Tentacles":
+"it takes 3d6 Bludgeoning damage, and it has the Restrained condition until
+the spell ends", on "ground that you can see within range". The entry gives no
+order for the damage and the condition; this takes them as written. The hold
+ends with "the spell" or the check, and nothing else is named. "Glyph of
+Warding": "If the spell affects an area, the area is centered on that
+creature." It doesn't say whether the stored spell's sight requirement
+remains; its caster may be nowhere near.
+
+[Hold](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).
 
 ## A138: A Potion of Poison is damage from whoever gives it, and what outlasts a battle is the table's
 

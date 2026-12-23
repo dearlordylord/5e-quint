@@ -1,0 +1,212 @@
+{
+  "id": "black_tentacles",
+  "kind": "spell",
+  "mechanics": {
+    "attachment": {
+      "holeId": "black_tentacles_square",
+      "kind": "hole",
+      "label": "writhing tentacles",
+      "value": {
+        "kind": "area",
+        "origin": {
+          "kind": "point_within_range"
+        },
+        "shape": {
+          "kind": "ground_square",
+          "sideFeet": 20
+        }
+      }
+    },
+    "castingTime": {
+      "kind": "action"
+    },
+    "components": {
+      "m": "a tentacle",
+      "s": true,
+      "v": true
+    },
+    "duration": {
+      "kind": "concentration",
+      "upTo": {
+        "amount": 1,
+        "unit": "minute"
+      }
+    },
+    "family": "ongoing_effect",
+    "initialPhase": {
+      "ability": "str",
+      "attachment": {
+        "holeId": "black_tentacles_square",
+        "kind": "hole",
+        "label": "writhing tentacles",
+        "value": {
+          "kind": "area",
+          "origin": {
+            "kind": "point_within_range"
+          },
+          "shape": {
+            "kind": "ground_square",
+            "sideFeet": 20
+          }
+        }
+      },
+      "dc": {
+        "kind": "caster_spell_save_dc"
+      },
+      "kind": "save_gate",
+      "onFail": {
+        "effects": [
+          {
+            "amount": {
+              "expr": {
+                "dice": 3,
+                "dieSize": 6
+              },
+              "kind": "fixed"
+            },
+            "damageType": "bludgeoning",
+            "kind": "damage"
+          },
+          {
+            "condition": "restrained",
+            "duration": "spell_duration",
+            "kind": "apply_condition"
+          }
+        ],
+        "kind": "composite"
+      },
+      "onSuccess": {
+        "kind": "none"
+      },
+      "usageLimit": {
+        "kind": "once_per_turn",
+        "limitGroup": "black_tentacles_save_per_turn"
+      }
+    },
+    "level": 4,
+    "operations": [
+      {
+        "effect": {
+          "kind": "area_is_difficult_terrain"
+        },
+        "trigger": {
+          "kind": "passive"
+        }
+      },
+      {
+        "effect": {
+          "ability": "str",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "save_gate",
+          "onFail": {
+            "effects": [
+              {
+                "amount": {
+                  "expr": {
+                    "dice": 3,
+                    "dieSize": 6
+                  },
+                  "kind": "fixed"
+                },
+                "damageType": "bludgeoning",
+                "kind": "damage"
+              },
+              {
+                "condition": "restrained",
+                "duration": "spell_duration",
+                "kind": "apply_condition"
+              }
+            ],
+            "kind": "composite"
+          },
+          "onSuccess": {
+            "kind": "none"
+          }
+        },
+        "trigger": {
+          "kind": "on_creature_enters_area"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "black_tentacles_save_per_turn"
+        }
+      },
+      {
+        "effect": {
+          "ability": "str",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "save_gate",
+          "onFail": {
+            "effects": [
+              {
+                "amount": {
+                  "expr": {
+                    "dice": 3,
+                    "dieSize": 6
+                  },
+                  "kind": "fixed"
+                },
+                "damageType": "bludgeoning",
+                "kind": "damage"
+              },
+              {
+                "condition": "restrained",
+                "duration": "spell_duration",
+                "kind": "apply_condition"
+              }
+            ],
+            "kind": "composite"
+          },
+          "onSuccess": {
+            "kind": "none"
+          }
+        },
+        "trigger": {
+          "kind": "on_creature_ends_turn_in_area"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "black_tentacles_save_per_turn"
+        }
+      },
+      {
+        "effect": {
+          "ability": "str",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "ability_check_gate",
+          "onPass": {
+            "condition": "restrained",
+            "kind": "remove_condition"
+          },
+          "skill": "athletics"
+        },
+        "predicate": {
+          "condition": "restrained",
+          "kind": "has_condition"
+        },
+        "trigger": {
+          "cost": {
+            "kind": "action"
+          },
+          "kind": "on_affected_creature_spends_action"
+        }
+      }
+    ],
+    "range": {
+      "feet": 90,
+      "kind": "point"
+    },
+    "school": "conjuration"
+  },
+  "name": "Black Tentacles",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "spells.md#Black Tentacles"
+  }
+}

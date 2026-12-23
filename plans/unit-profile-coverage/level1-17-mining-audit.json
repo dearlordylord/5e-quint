@@ -32,10 +32,10 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 28,
-      "catalog-installed-owner-evidence-present": 76,
+      "catalog-installed-owner-evidence-present": 77,
       "catalog-only/dead-for-now": 48,
       "missing-authored-record": 38,
-      "missing-authored-runtime-closed": 8
+      "missing-authored-runtime-closed": 7
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
       "spell-level-3": 42,
@@ -53,15 +53,15 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 746,
-      "accepted-no-battle-effect": 486,
+      "accepted": 747,
+      "accepted-no-battle-effect": 485,
       "battle-runtime-required": 82,
       "owner-evidence-required": 123,
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1190,
-      "not-installed": 251
+      "installed": 1191,
+      "not-installed": 250
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 292,
@@ -76,12 +76,12 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 63,
-      "catalog-installed-owner-evidence-present": 750,
+      "catalog-installed-owner-evidence-present": 751,
       "catalog-installed-owner-evidence-required": 3,
       "catalog-only/dead-for-now": 271,
       "class-progression-follow-up-required": 57,
       "missing-authored-record": 82,
-      "missing-authored-runtime-closed": 11,
+      "missing-authored-runtime-closed": 10,
       "non-runtime": 204
     },
     "rowsByLevelBand": {
@@ -129,9 +129,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 213,
-      "profile-subset-supported": 218,
+      "profile-subset-supported": 219,
       "supported-profile": 405,
-      "unsupported-profile": 605
+      "unsupported-profile": 604
     }
   },
   "rows": [
@@ -59118,26 +59118,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/black_tentacles.json",
+          "state": "authored-record-present",
+          "unitId": "black_tentacles"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active area-control hazard Spell Effect plus table/spatial ground-area membership owner",
-          "reason": "A future owner must carry the Concentration-owned tentacle area, Difficult Terrain projection, once-per-turn entry/end-turn save ledger, Strength save damage, spell-owned Restrained condition, and action-cost Strength (Athletics) escape check. Table/spatial ownership must supply the 20-foot-square placement, ground validity, area entry, turn-end membership, and movement facts without duplicating map geometry or condition state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the square lies on ground within range.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "black_tentacles"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -78739,26 +78741,28 @@
       "spellName": "Black Tentacles",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/black_tentacles.json",
+          "state": "authored-record-present",
+          "unitId": "black_tentacles"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active area-control hazard Spell Effect plus table/spatial ground-area membership owner",
-          "reason": "A future owner must carry the Concentration-owned tentacle area, Difficult Terrain projection, once-per-turn entry/end-turn save ledger, Strength save damage, spell-owned Restrained condition, and action-cost Strength (Athletics) escape check. Table/spatial ownership must supply the 20-foot-square placement, ground validity, area entry, turn-end membership, and movement facts without duplicating map geometry or condition state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the square lies on ground within range.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "black_tentacles"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
