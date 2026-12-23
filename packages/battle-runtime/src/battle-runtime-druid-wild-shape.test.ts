@@ -1,5 +1,6 @@
 import { firstMeleeAttack } from "./attack-roll-spatial.test-support.ts";
 import { attackRollModeContributions } from "./battle-reducer/attack-roll-mode-collector.ts";
+import { opportunityAttackExecutionCandidates } from "./battle-reducer/movement-speed.ts";
 import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import {
@@ -3994,6 +3995,42 @@ test("a form's Bloodied trait reads the druid's Hit Points while it is in the fo
   ]);
 });
 
+test("a form's Agile keeps the druid from provoking Opportunity Attacks as long as the form lasts", () => {
+  const form = syntheticCoordinatedShape([
+    {
+      name: "Agile",
+      description:
+        "The form doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+      effect: { kind: "movement_does_not_provoke_opportunity_attacks" },
+    },
+  ]);
+  const initial = druidWildShapeSession({
+    knownForms: druidWildShapeKnownFormsReplacingRidingHorse(form),
+  }).state;
+  const provokes = (state: BattleState) =>
+    opportunityAttackExecutionCandidates(state, goblinId, druidId).length > 0;
+  const assumed = requireResolved(
+    resolveDruidWildShapeWithoutLoadoutEquipment(
+      initial,
+      wildShapeSubject(initial, {
+        action: "assumeForm",
+        formStatBlockId: syntheticCoordinatedShapeId,
+      }),
+    ),
+  ).state;
+  const dismissTurn = restoreBonusAction(assumed);
+  const dismissed = requireResolved(
+    resolveDruidWildShape(
+      dismissTurn,
+      wildShapeSubject(dismissTurn, { action: "dismiss" }),
+    ),
+  ).state;
+
+  expect(provokes(initial)).toBe(true);
+  expect(provokes(assumed)).toBe(false);
+  expect(provokes(dismissed)).toBe(true);
+});
+
 test("a new form is in no light until the table reports it", () => {
   const form = syntheticCoordinatedShape([
     {
@@ -4191,8 +4228,12 @@ test("classifies eligible Wild Shape Beast action surfaces without making ids th
         }),
       }),
       expect.objectContaining({
-        category: "tableOrProseOnlyTrait",
+        category: "traitDerivedUnprovokingMovement",
         exampleStatBlockIds: expect.arrayContaining([ratId]),
+      }),
+      expect.objectContaining({
+        category: "tableOrProseOnlyTrait",
+        exampleStatBlockIds: expect.arrayContaining([spiderId]),
       }),
       expect.objectContaining({
         category: "statBlockActionMultiattack",

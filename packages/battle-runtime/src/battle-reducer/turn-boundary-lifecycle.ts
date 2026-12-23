@@ -9,6 +9,7 @@ import { combinedSpellEffects } from "./combining-spell-effects.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SELF_RESTORATION_END_TURN
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.self-restoration-end-turn
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.REACTION_ON_EVERY_TURN
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 // KERNEL-COVERAGE: runtime-owner BATTLE.HELP.ABILITY_CHECK_ASSIST
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001
@@ -1268,6 +1269,20 @@ function outgoingLongCastMustFail(
   );
 }
 
+/**
+ * SRD 5.2.1 monsters-A-Z.md, "Marilith", Reactive: "can take one Reaction on
+ * every turn of combat", so another creature's turn gives it its Reaction back,
+ * and an unused one doesn't add up.
+ */
+function combatantWithReactionOnEveryTurn(
+  combatant: BattleCreatureState,
+): BattleCreatureState {
+  return combatant.origin.kind === "statBlock" &&
+    combatant.origin.mechanics.reactionOnEveryTurn
+    ? { ...combatant, reactionAvailable: true }
+    : combatant;
+}
+
 function resetStartingTurnCombatants(
   state: BattleState,
   actorId: CombatantId,
@@ -1280,7 +1295,7 @@ function resetStartingTurnCombatants(
             state,
             resetPerTurnCharacterResources(combatant),
           )
-        : combatant,
+        : combatantWithReactionOnEveryTurn(combatant),
     ]),
   );
 }

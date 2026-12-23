@@ -224,6 +224,8 @@ function statBlockCombatantMechanics(
     savingThrowRollModes: statBlock.savingThrowRollModes,
     stateAttackRollModes: statBlock.stateAttackRollModes,
     abilityCheckRollModes: statBlock.abilityCheckRollModes,
+    unprovokingMovements: statBlock.unprovokingMovements,
+    reactionOnEveryTurn: statBlock.reactionOnEveryTurn,
     skillModifiers: statBlock.skillModifiers ?? [],
     vulnerabilities: statBlock.vulnerabilities?.damageTypes ?? [],
     resistances,

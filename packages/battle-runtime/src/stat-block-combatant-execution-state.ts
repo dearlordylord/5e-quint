@@ -32,6 +32,8 @@ export type BattleStatBlockCombatantMechanics = {
   readonly savingThrowRollModes: BattleStatBlockRuntimeFacts["savingThrowRollModes"];
   readonly stateAttackRollModes: BattleStatBlockRuntimeFacts["stateAttackRollModes"];
   readonly abilityCheckRollModes: BattleStatBlockRuntimeFacts["abilityCheckRollModes"];
+  readonly unprovokingMovements: BattleStatBlockRuntimeFacts["unprovokingMovements"];
+  readonly reactionOnEveryTurn: BattleStatBlockRuntimeFacts["reactionOnEveryTurn"];
   readonly skillModifiers: readonly CreatureSkillModifier[];
   readonly vulnerabilities: readonly DamageType[];
   readonly resistances: readonly DamageType[];

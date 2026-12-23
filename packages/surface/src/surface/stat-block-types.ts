@@ -834,6 +834,15 @@ type CreatureTrait = {
         readonly kind: "attack_roll_disadvantage_in_bright_light";
       }
     | {
+        readonly kind: "movement_does_not_provoke_opportunity_attacks";
+      }
+    | {
+        readonly kind: "flying_does_not_provoke_opportunity_attacks";
+      }
+    | {
+        readonly kind: "one_reaction_on_every_turn";
+      }
+    | {
         readonly kind: "emanation_attack_roll_and_saving_throw_advantage";
         readonly radiusFeet: PositiveInteger;
       }

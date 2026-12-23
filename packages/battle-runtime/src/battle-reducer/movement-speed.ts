@@ -10,6 +10,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.UNPROVOKING_MOVEMENT
 
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { unarmedStrikeWithRaisedStrength } from "./character-attack-ability-scores.ts";
@@ -68,6 +69,7 @@ import {
   combatantD20AbilityModifier,
   combatantD20ProficiencyBonus,
   combatantEffectiveSize,
+  combatantStatBlockUnprovokingMovements,
 } from "./druid-wild-shape.ts";
 
 export {
@@ -260,6 +262,33 @@ export type OpportunityAttackThreatsForMovement =
   | { readonly tag: "invalid"; readonly message: string };
 
 /**
+ * Whether a movement of the mover's own can provoke Opportunity Attacks: not
+ * after Disengage, nor where a trait of its own or its Wild Shape form's Stat
+ * Block says so (SRD 5.2.1 animals.md, "Deer", Agile: "when it moves out of an
+ * enemy's reach"; "Giant Owl", Flyby: "when it flies out of an enemy's
+ * reach"). Without a `speedKind`, whether some movement of its can.
+ */
+function movementMayProvokeOpportunityAttacks(
+  state: BattleState,
+  moverId: CombatantId,
+  speedKind: BattleMovementSpeedKind | undefined,
+): boolean {
+  if (
+    moverId === currentActorId(state) &&
+    state.currentTurnResources.disengaged
+  ) {
+    return false;
+  }
+  const mover = state.combatants.get(moverId);
+  return (
+    mover === undefined ||
+    !combatantStatBlockUnprovokingMovements(state, mover).some(
+      (movement) => movement === "any" || movement === speedKind,
+    )
+  );
+}
+
+/**
  * The table's threats that open an Opportunity Attack: the reactor can take
  * the Reaction with that attack, and sees the mover (SRD 5.2.1
  * playing-the-game.md, "Opportunity Attacks": "a creature that you can see").
@@ -270,8 +299,11 @@ export function opportunityAttackThreatsForMovement(
   battleObserverSenses: BattleObserverSenses | undefined,
 ): OpportunityAttackThreatsForMovement {
   if (
-    movement.moverId === currentActorId(state) &&
-    state.currentTurnResources.disengaged
+    !movementMayProvokeOpportunityAttacks(
+      state,
+      movement.moverId,
+      movement.speedKind,
+    )
   ) {
     return { tag: "ok", threats: [] };
   }
@@ -427,18 +459,20 @@ export function opportunityAttackLeavesReach(input: {
  * places the mover. A reactor that only a special sense could show the mover is
  * listed; the threat's spatial facts settle that when the mover moves. A
  * character's class and species senses need the session's
- * `battleObserverSenses` (`battleObserverSensesForContext`).
+ * `battleObserverSenses` (`battleObserverSensesForContext`). Give the mover's
+ * `speedKind` when it is known: a creature with Flyby provokes nothing while it
+ * flies, but does when it walks.
  */
 export function opportunityAttackExecutionCandidates(
   state: BattleState,
   reactorId: CombatantId,
   moverId: CombatantId,
   battleObserverSenses?: BattleObserverSenses,
+  speedKind?: BattleMovementSpeedKind,
 ): readonly BattleOpportunityAttackExecutionCandidate[] {
   if (
     reactorId === moverId ||
-    (moverId === currentActorId(state) &&
-      state.currentTurnResources.disengaged) ||
+    !movementMayProvokeOpportunityAttacks(state, moverId, speedKind) ||
     !combatantCanTakeReactions(state, state.combatants.get(reactorId)) ||
     !opportunityAttackReactorMaySee(
       state,

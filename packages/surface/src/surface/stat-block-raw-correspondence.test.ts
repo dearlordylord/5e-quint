@@ -776,6 +776,7 @@ const sourceCorrespondence: readonly SourceCorrespondenceExpectation[] = [
         trait(
           "Flyby",
           "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+          { kind: "flying_does_not_provoke_opportunity_attacks" },
         ),
       ],
     }),
@@ -823,6 +824,7 @@ const sourceCorrespondence: readonly SourceCorrespondenceExpectation[] = [
         trait(
           "Agile",
           "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+          { kind: "movement_does_not_provoke_opportunity_attacks" },
         ),
       ],
     }),

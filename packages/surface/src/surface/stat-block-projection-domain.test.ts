@@ -231,6 +231,9 @@ const traits = fc.oneof(
       "attack_roll_and_ability_check_disadvantage_in_sunlight" as const,
       "d20_test_disadvantage_in_sunlight" as const,
       "attack_roll_disadvantage_in_bright_light" as const,
+      "movement_does_not_provoke_opportunity_attacks" as const,
+      "flying_does_not_provoke_opportunity_attacks" as const,
+      "one_reaction_on_every_turn" as const,
     )
     .map((kind) => [
       {
@@ -595,6 +598,24 @@ function expectIndependentProjectionInvariants(
       Match.when(
         {
           kind: "attack_roll_disadvantage_in_bright_light",
+        },
+        () => undefined,
+      ),
+      Match.when(
+        {
+          kind: "movement_does_not_provoke_opportunity_attacks",
+        },
+        () => undefined,
+      ),
+      Match.when(
+        {
+          kind: "flying_does_not_provoke_opportunity_attacks",
+        },
+        () => undefined,
+      ),
+      Match.when(
+        {
+          kind: "one_reaction_on_every_turn",
         },
         () => undefined,
       ),

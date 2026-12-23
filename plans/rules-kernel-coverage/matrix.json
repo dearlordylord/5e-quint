@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 257,
-    "covered": 241,
+    "total": 259,
+    "covered": 243,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 209,
+      "battle": 211,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 241,
+      "covered": 243,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -6016,6 +6016,57 @@
         "ASSUMPTIONS.md#A109"
       ],
       "title": "A Stat Block's Melee or Ranged Attack Roll is offered as a melee attack and as a ranged one, and an accepted ranged attack uses up one weapon from the Gear entry it throws from, until none is left for either"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.UNPROVOKING_MOVEMENT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-stat-block-opportunity-attack-and-reaction-traits.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits.qnt"
+      ],
+      "reason": "The QNT owner covers which movement each trait keeps from provoking. movement-speed drops the table's threats for such a movement, and leaves the mover out of the Opportunity Attack candidates, next to Disengage. The runtime contract covers Agile, Flyby flying and walking, a Wild Shape form, and the same reactor's Opportunity Attack against a creature without the trait; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/movement-speed.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/animals.md#Deer",
+        ".references/srd-5.2.1/animals.md#Giant Owl",
+        ".references/srd-5.2.1/playing-the-game.md#Opportunity Attacks"
+      ],
+      "title": "A creature whose Stat Block trait says so provokes no Opportunity Attacks with its own movement: any of it with Agile, only its flying with Flyby"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.REACTION_ON_EVERY_TURN",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-stat-block-opportunity-attack-and-reaction-traits.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits.qnt"
+      ],
+      "reason": "The QNT owner covers when a spent Reaction comes back with and without the trait. turn-boundary-lifecycle gives it back as every turn starts. The runtime contract covers Opportunity Attacks on two creatures' turns in a row, a second one refused on the same turn, and a creature without the trait; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Marilith",
+        ".references/srd-5.2.1/playing-the-game.md#Reactions"
+      ],
+      "title": "A creature whose Stat Block trait lets it take one Reaction on every turn regains a spent Reaction at the start of each turn, never more than one a turn"
     },
     {
       "bridgeOwners": [
@@ -15093,6 +15144,21 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns which of a creature's own movement a Stat Block trait keeps from provoking Opportunity Attacks, and when a trait gives a spent Reaction back.",
+      "obligationIds": [
+        "BATTLE.STAT_BLOCK.REACTION_ON_EVERY_TURN",
+        "BATTLE.STAT_BLOCK.UNPROVOKING_MOVEMENT"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for Agile and Flyby against flying and other movement, and for a spent Reaction with and without a Reaction on every turn.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits-tests.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Focused Bonus Action lifecycle run-block evidence.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle-examples.qnt",
@@ -20856,6 +20922,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-resource-lifecycle-examples.qnt",
       "role": "proof-only"
     },
@@ -26070,6 +26141,44 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "pure-def",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.UNPROVOKING_MOVEMENT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "pure-def",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.REACTION_ON_EVERY_TURN",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits.qnt"
       ],
       "status": "generation-subset-clean"
     },

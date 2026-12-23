@@ -3298,6 +3298,26 @@ const RAW_TRAIT_EFFECTS: ReadonlyArray<{
       kind: "attack_roll_disadvantage_in_bright_light",
     },
   },
+  {
+    pattern:
+      /^The .+ doesn't provoke an Opportunity Attack when it moves out of an enemy's reach\.$/,
+    effect: {
+      kind: "movement_does_not_provoke_opportunity_attacks",
+    },
+  },
+  {
+    pattern:
+      /^The .+ doesn't provoke an Opportunity Attack when it flies out of an enemy's reach\.$/,
+    effect: {
+      kind: "flying_does_not_provoke_opportunity_attacks",
+    },
+  },
+  {
+    pattern: /^The .+ can take one Reaction on every turn of combat\.$/,
+    effect: {
+      kind: "one_reaction_on_every_turn",
+    },
+  },
 ];
 
 const RAW_ROLL_ADVANTAGE_EMANATION_TRAIT =

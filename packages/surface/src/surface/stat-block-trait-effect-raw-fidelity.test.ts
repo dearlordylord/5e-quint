@@ -8,7 +8,7 @@ import { discoverSrdStatBlocks } from "../../../../scripts/srd521-stat-block-par
 
 import { srdStatBlockCollection } from "./stat-block-catalog.ts";
 
-const STATE_ROLL_MODE_TRAIT_NAMES = [
+const TRAIT_NAMES = [
   "Bloodied Fury",
   "Bloodied Frenzy",
   "Blood Frenzy",
@@ -17,6 +17,9 @@ const STATE_ROLL_MODE_TRAIT_NAMES = [
   "Sunlight Weakness",
   "Light Sensitivity",
   "Aura of Authority",
+  "Agile",
+  "Flyby",
+  "Reactive",
 ] as const;
 
 const EXPECTED_TRAITS = {
@@ -32,13 +35,37 @@ const EXPECTED_TRAITS = {
     name: "Light Sensitivity",
     effect: { kind: "attack_roll_disadvantage_in_bright_light" },
   },
+  Deer: {
+    name: "Agile",
+    effect: { kind: "movement_does_not_provoke_opportunity_attacks" },
+  },
   Drider: {
     name: "Sunlight Sensitivity",
     effect: { kind: "attack_roll_and_ability_check_disadvantage_in_sunlight" },
   },
+  "Flying Snake": {
+    name: "Flyby",
+    effect: { kind: "flying_does_not_provoke_opportunity_attacks" },
+  },
+  Gargoyle: {
+    name: "Flyby",
+    effect: { kind: "flying_does_not_provoke_opportunity_attacks" },
+  },
   "Giant Boar": {
     name: "Bloodied Fury",
     effect: { kind: "melee_attack_roll_advantage_while_bloodied" },
+  },
+  "Giant Owl": {
+    name: "Flyby",
+    effect: { kind: "flying_does_not_provoke_opportunity_attacks" },
+  },
+  "Giant Wasp": {
+    name: "Flyby",
+    effect: { kind: "flying_does_not_provoke_opportunity_attacks" },
+  },
+  Hippogriff: {
+    name: "Flyby",
+    effect: { kind: "flying_does_not_provoke_opportunity_attacks" },
   },
   "Hobgoblin Captain": {
     name: "Aura of Authority",
@@ -50,6 +77,22 @@ const EXPECTED_TRAITS = {
   "Kobold Warrior": {
     name: "Sunlight Sensitivity",
     effect: { kind: "attack_roll_and_ability_check_disadvantage_in_sunlight" },
+  },
+  Marilith: {
+    name: "Reactive",
+    effect: { kind: "one_reaction_on_every_turn" },
+  },
+  Owl: {
+    name: "Flyby",
+    effect: { kind: "flying_does_not_provoke_opportunity_attacks" },
+  },
+  Pteranodon: {
+    name: "Flyby",
+    effect: { kind: "flying_does_not_provoke_opportunity_attacks" },
+  },
+  Rat: {
+    name: "Agile",
+    effect: { kind: "movement_does_not_provoke_opportunity_attacks" },
   },
   "Sahuagin Warrior": {
     name: "Blood Frenzy",
@@ -93,12 +136,12 @@ const repositoryRoot = join(
   "../../../../",
 );
 
-function isStateRollModeTraitName(name: string | undefined): boolean {
-  return STATE_ROLL_MODE_TRAIT_NAMES.some((candidate) => candidate === name);
+function isCheckedTraitName(name: string | undefined): boolean {
+  return TRAIT_NAMES.some((candidate) => candidate === name);
 }
 
 /** Each creature whose RAW entry has one of the traits, with its text. */
-function rawStateRollModeTraits(): ReadonlyMap<
+function rawCheckedTraits(): ReadonlyMap<
   string,
   { readonly name: string; readonly description: string }
 > {
@@ -113,7 +156,7 @@ function rawStateRollModeTraits(): ReadonlyMap<
           const [, traitName, description] = line.match(TRAIT_LINE) ?? [];
           return traitName !== undefined &&
             description !== undefined &&
-            isStateRollModeTraitName(traitName)
+            isCheckedTraitName(traitName)
             ? [[name, { name: traitName, description }] as const]
             : [];
         }),
@@ -122,16 +165,16 @@ function rawStateRollModeTraits(): ReadonlyMap<
   );
 }
 
-describe("Stat Block traits that change rolls by a creature's state or surroundings, RAW fidelity", () => {
+describe("Stat Block traits with a typed effect of their own, RAW fidelity", () => {
   test("every RAW creature that has one, and no other, carries its effect", () => {
-    const raw = rawStateRollModeTraits();
+    const raw = rawCheckedTraits();
     const effectKinds: ReadonlySet<string> = new Set(
       Object.values(EXPECTED_TRAITS).map(({ effect }) => effect.kind),
     );
     const authored = Object.fromEntries(
       srdStatBlockCollection.statBlocks.flatMap(({ name, statBlock }) =>
         (statBlock.traits ?? []).flatMap((trait) =>
-          isStateRollModeTraitName(trait.name) ||
+          isCheckedTraitName(trait.name) ||
           (trait.effect !== undefined && effectKinds.has(trait.effect.kind))
             ? [[name, trait] as const]
             : [],

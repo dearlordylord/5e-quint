@@ -358,6 +358,13 @@ export type StatBlockTraitSavingThrowRollMode =
     }
   | StatBlockTraitInLightRollMode;
 
+/**
+ * The movement of its own that a Stat Block trait keeps from provoking
+ * Opportunity Attacks: Agile's "when it moves out of an enemy's reach", or
+ * Flyby's "when it flies out of an enemy's reach".
+ */
+export type StatBlockTraitUnprovokingMovement = "any" | "fly";
+
 export const STAT_BLOCK_ATTACK_SECTIONS = [
   "actions",
   "legendaryActions",

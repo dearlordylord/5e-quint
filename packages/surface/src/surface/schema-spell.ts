@@ -7042,6 +7042,15 @@ export const CreatureTraitEffectSchema = Schema.Union([
     kind: Schema.Literal("attack_roll_disadvantage_in_bright_light"),
   }),
   Schema.Struct({
+    kind: Schema.Literal("movement_does_not_provoke_opportunity_attacks"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("flying_does_not_provoke_opportunity_attacks"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("one_reaction_on_every_turn"),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("emanation_attack_roll_and_saving_throw_advantage"),
     radiusFeet: BrandedPositiveIntegerSchema,
   }),

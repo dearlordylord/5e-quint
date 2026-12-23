@@ -88,9 +88,11 @@ export const STAT_BLOCK_PROCEDURE_PRESSURE_EXECUTION_OWNERS = [
   "battle-runtime Stat Block resource pool",
   "battle-runtime Stat Block trait Emanation aura",
   "battle-runtime Stat Block trait attack-roll mode",
+  "battle-runtime Stat Block trait Reaction on every turn",
   "battle-runtime Stat Block trait saving-throw mode",
   "battle-runtime Stat Block trait state roll mode",
   "battle-runtime Stat Block trait failed-saving-throw success",
+  "battle-runtime Stat Block trait unprovoking movement",
   "battle-runtime delegated Bonus Action procedure",
   "battle-runtime generic Stat Block Multiattack control",
   "battle-runtime generic Stat Block attack procedure",
@@ -117,6 +119,7 @@ export const STAT_BLOCK_PROCEDURE_PRESSURE_RUNTIME_SHAPES = [
   "failedSavingThrowSuccess",
   "legendaryActions",
   "multiattack",
+  "reactionOnEveryTurn",
   "recharge",
   "recharge_after_rest",
   "resourceReference",
@@ -124,6 +127,7 @@ export const STAT_BLOCK_PROCEDURE_PRESSURE_RUNTIME_SHAPES = [
   "spellcastingGroup",
   "spellInvocation",
   "stateRollMode",
+  "unprovokingMovement",
 ] as const;
 
 export type StatBlockProcedurePressureRuntimeShape =
@@ -1244,6 +1248,16 @@ function traitDisposition(
       kind: "executable" as const,
       owner: "battle-runtime Stat Block trait Emanation aura" as const,
       runtimeShape: "emanationAura" as const,
+    })),
+    Match.when({ kind: "unprovokingMovement" }, () => ({
+      kind: "executable" as const,
+      owner: "battle-runtime Stat Block trait unprovoking movement" as const,
+      runtimeShape: "unprovokingMovement" as const,
+    })),
+    Match.when({ kind: "reactionOnEveryTurn" }, () => ({
+      kind: "executable" as const,
+      owner: "battle-runtime Stat Block trait Reaction on every turn" as const,
+      runtimeShape: "reactionOnEveryTurn" as const,
     })),
     Match.when({ kind: "failedSavingThrowSuccess" }, () => ({
       kind: "executable" as const,

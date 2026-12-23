@@ -44,7 +44,9 @@ import {
   statBlockTraitAbilityCheckRollModes,
   statBlockTraitEmanationAuras,
   statBlockTraitSavingThrowRollModes,
+  statBlockTraitGivesReactionOnEveryTurn,
   statBlockTraitStateAttackRollModes,
+  statBlockTraitUnprovokingMovements,
   statBlockFailedSavingThrowSuccessUses,
 } from "./statblock-action-execution-support.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -304,6 +306,8 @@ function runtimeStatBlockProjection(
     stateAttackRollModes: statBlockTraitStateAttackRollModes(source.traits),
     abilityCheckRollModes: statBlockTraitAbilityCheckRollModes(source.traits),
     emanationAuras: statBlockTraitEmanationAuras(source.traits),
+    unprovokingMovements: statBlockTraitUnprovokingMovements(source.traits),
+    reactionOnEveryTurn: statBlockTraitGivesReactionOnEveryTurn(source.traits),
     ...(source.savingThrowModifiers === undefined
       ? {}
       : { savingThrowModifiers: source.savingThrowModifiers }),

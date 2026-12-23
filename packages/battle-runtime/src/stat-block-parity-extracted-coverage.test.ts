@@ -168,6 +168,11 @@ describe("extracted Stat Block parity branches", () => {
       owner: "battle-runtime Stat Block trait failed-saving-throw success",
     },
     {
+      effect: { kind: "one_reaction_on_every_turn" },
+      category: "traitDerivedReactionOnEveryTurn",
+      owner: "battle-runtime Stat Block trait Reaction on every turn",
+    },
+    {
       effect: {
         kind: "emanation_attack_roll_and_saving_throw_advantage",
         radiusFeet: PositiveInteger(10),

@@ -7,9 +7,9 @@
     "occurrenceCount": 2645
   },
   "stateCounts": {
-    "executable": 1571,
+    "executable": 1581,
     "missingOwner": 273,
-    "textOnly": 744,
+    "textOnly": 734,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
@@ -242,7 +242,7 @@
     },
     {
       "rowId": "stat-block-17:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.unprovoking-movement"
     },
     {
       "rowId": "stat-block-17:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -310,7 +310,7 @@
     },
     {
       "rowId": "stat-block-23:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.unprovoking-movement"
     },
     {
       "rowId": "stat-block-23:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -590,7 +590,7 @@
     },
     {
       "rowId": "stat-block-41:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.unprovoking-movement"
     },
     {
       "rowId": "stat-block-41:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -742,7 +742,7 @@
     },
     {
       "rowId": "stat-block-50:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.unprovoking-movement"
     },
     {
       "rowId": "stat-block-50:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -962,7 +962,7 @@
     },
     {
       "rowId": "stat-block-66:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.unprovoking-movement"
     },
     {
       "rowId": "stat-block-66:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -1038,7 +1038,7 @@
     },
     {
       "rowId": "stat-block-72:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.unprovoking-movement"
     },
     {
       "rowId": "stat-block-72:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -1050,7 +1050,7 @@
     },
     {
       "rowId": "stat-block-73:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.unprovoking-movement"
     },
     {
       "rowId": "stat-block-73:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -4630,7 +4630,7 @@
     },
     {
       "rowId": "stat-block-175:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.unprovoking-movement"
     },
     {
       "rowId": "stat-block-175:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -5838,7 +5838,7 @@
     },
     {
       "rowId": "stat-block-209:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.unprovoking-movement"
     },
     {
       "rowId": "stat-block-209:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -6802,7 +6802,7 @@
     },
     {
       "rowId": "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.reaction-on-every-turn"
     },
     {
       "rowId": "stat-block-230:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -12151,6 +12151,54 @@
       "memberRowIds": ["stat-block-211:{\"kind\":\"trait\",\"traitOrdinal\":1}"]
     },
     {
+      "id": "stat-block.trait.unprovoking-movement",
+      "title": "Stat Block trait movement that provokes no Opportunity Attacks",
+      "state": "executable",
+      "formalEvidenceState": "covered",
+      "obligationId": "BATTLE.STAT_BLOCK.UNPROVOKING_MOVEMENT",
+      "occurrenceCount": 9,
+      "dispositionCounts": {
+        "executable": 9,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "initializationOwned": 0,
+        "tableWorldContinuation": 0,
+        "malformed": 0
+      },
+      "statBlockCount": 9,
+      "memberRowIds": [
+        "stat-block-17:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-23:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-41:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-50:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-66:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-72:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-73:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-175:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-209:{\"kind\":\"trait\",\"traitOrdinal\":1}"
+      ]
+    },
+    {
+      "id": "stat-block.trait.reaction-on-every-turn",
+      "title": "Stat Block trait that gives one Reaction on every turn",
+      "state": "executable",
+      "formalEvidenceState": "covered",
+      "obligationId": "BATTLE.STAT_BLOCK.REACTION_ON_EVERY_TURN",
+      "occurrenceCount": 1,
+      "dispositionCounts": {
+        "executable": 1,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "initializationOwned": 0,
+        "tableWorldContinuation": 0,
+        "malformed": 0
+      },
+      "statBlockCount": 1,
+      "memberRowIds": ["stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":3}"]
+    },
+    {
       "id": "stat-block.trait.failed-saving-throw-success",
       "title": "Stat Block trait choice to succeed on a failed saving throw",
       "state": "executable",
@@ -13448,24 +13496,22 @@
       "id": "stat-block.text-only.trait",
       "title": "Text-only Stat Block trait presentation",
       "state": "textOnly",
-      "occurrenceCount": 240,
+      "occurrenceCount": 230,
       "dispositionCounts": {
         "executable": 0,
         "missingOwner": 0,
-        "textOnly": 240,
+        "textOnly": 230,
         "tableOwned": 0,
         "initializationOwned": 0,
         "tableWorldContinuation": 0,
         "malformed": 0
       },
-      "statBlockCount": 164,
+      "statBlockCount": 155,
       "memberRowIds": [
         "stat-block-4:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-13:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-15:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-16:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-17:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-23:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-24:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-24:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-31:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13475,14 +13521,12 @@
         "stat-block-36:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-39:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-40:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-41:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-44:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-45:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-46:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-46:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-47:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-47:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-50:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-52:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-55:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-56:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13492,11 +13536,8 @@
         "stat-block-64:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-65:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-65:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-66:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-68:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-69:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-72:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-73:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-74:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-75:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-78:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13570,7 +13611,6 @@
         "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":4}",
-        "stat-block-175:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-176:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-176:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-177:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13596,7 +13636,6 @@
         "stat-block-204:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-209:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-212:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-213:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13614,7 +13653,6 @@
         "stat-block-225:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-228:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-232:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-233:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-234:{\"kind\":\"trait\",\"traitOrdinal\":1}",

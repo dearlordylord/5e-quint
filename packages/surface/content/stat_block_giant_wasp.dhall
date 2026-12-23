@@ -64,7 +64,7 @@ in  { challengeRating = 0.5
             { name = "Flyby"
             , description =
                 "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
-            , effectKind = None Text
+            , effectKind = Some "flying_does_not_provoke_opportunity_attacks"
             }
         ]
       }

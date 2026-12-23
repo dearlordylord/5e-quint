@@ -29,6 +29,7 @@ const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
   "traitDerivedConditionalAttackRollAdvantage",
   "traitDerivedConditionalSavingThrowAdvantage",
   "traitDerivedStateRollMode",
+  "traitDerivedUnprovokingMovement",
   ...WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES,
 ] as const;
 
@@ -54,6 +55,7 @@ const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_CATEGORIES = [
   ...WILD_SHAPE_FORM_ACTION_SECTION_CATEGORIES,
   "traitDerivedEmanationAura",
   "traitDerivedFailedSavingThrowSuccess",
+  "traitDerivedReactionOnEveryTurn",
   "tableOrProseOnlyTrait",
 ] as const;
 
@@ -152,6 +154,11 @@ const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_BOUNDARIES = {
     owner: "battle-runtime Stat Block trait Emanation aura",
     reason:
       "A trait's Emanation aura belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
+  },
+  traitDerivedReactionOnEveryTurn: {
+    owner: "battle-runtime Stat Block trait Reaction on every turn",
+    reason:
+      "A trait's Reaction on every turn belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
   },
   traitDerivedFailedSavingThrowSuccess: {
     owner: "battle-runtime Stat Block trait failed-saving-throw success",
@@ -288,6 +295,10 @@ function addStatBlockTraitCategory(
         categories.add("traitDerivedConditionalSavingThrowAdvantage"),
       stateRollMode: () => categories.add("traitDerivedStateRollMode"),
       emanationAura: () => categories.add("traitDerivedEmanationAura"),
+      unprovokingMovement: () =>
+        categories.add("traitDerivedUnprovokingMovement"),
+      reactionOnEveryTurn: () =>
+        categories.add("traitDerivedReactionOnEveryTurn"),
       failedSavingThrowSuccess: () =>
         categories.add("traitDerivedFailedSavingThrowSuccess"),
       textOnly: () => categories.add("tableOrProseOnlyTrait"),

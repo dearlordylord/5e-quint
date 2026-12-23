@@ -445,6 +445,17 @@ export function combatantStatBlockAbilityCheckRollModes(
         .abilityCheckRollModes ?? []);
 }
 
+/** The movement its own or its form's traits keep from provoking Opportunity Attacks. */
+export function combatantStatBlockUnprovokingMovements(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): BattleStatBlockCombatantMechanics["unprovokingMovements"] {
+  return combatant.origin.kind === "statBlock"
+    ? combatant.origin.mechanics.unprovokingMovements
+    : (activeDruidWildShapeForm(state, combatant)?.statBlock
+        .unprovokingMovements ?? []);
+}
+
 export function removeEndedDruidWildShapeEffects(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,

@@ -17,6 +17,7 @@ import type {
   StatBlockTraitInLightRollMode,
   StatBlockTraitSavingThrowRollMode,
   StatBlockTraitStateAttackRollMode,
+  StatBlockTraitUnprovokingMovement,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
 import type { EmanationAura } from "./battle-reducer/procedure-execution-codecs.ts";
@@ -86,6 +87,11 @@ export type StatBlockTraitSupport =
       readonly kind: "emanationAura";
       readonly aura: EmanationAura;
     }
+  | {
+      readonly kind: "unprovokingMovement";
+      readonly movement: StatBlockTraitUnprovokingMovement;
+    }
+  | { readonly kind: "reactionOnEveryTurn" }
   | {
       readonly kind: "failedSavingThrowSuccess";
       readonly uses: StatBlockUses;
@@ -191,6 +197,17 @@ export function statBlockTraitSupport(
           ] as const,
         },
       }),
+      movement_does_not_provoke_opportunity_attacks: () => ({
+        kind: "unprovokingMovement" as const,
+        movement: "any" as const,
+      }),
+      flying_does_not_provoke_opportunity_attacks: () => ({
+        kind: "unprovokingMovement" as const,
+        movement: "fly" as const,
+      }),
+      one_reaction_on_every_turn: () => ({
+        kind: "reactionOnEveryTurn" as const,
+      }),
       choose_success_on_failed_saving_throw: ({ uses }) => ({
         kind: "failedSavingThrowSuccess" as const,
         uses,
@@ -259,6 +276,23 @@ export function statBlockTraitEmanationAuras(
     const support = statBlockTraitSupport(trait);
     return support.kind === "emanationAura" ? [support.aura] : [];
   });
+}
+
+export function statBlockTraitUnprovokingMovements(
+  traits: StandaloneStatBlock["traits"],
+): readonly StatBlockTraitUnprovokingMovement[] {
+  return (traits ?? []).flatMap((trait) => {
+    const support = statBlockTraitSupport(trait);
+    return support.kind === "unprovokingMovement" ? [support.movement] : [];
+  });
+}
+
+export function statBlockTraitGivesReactionOnEveryTurn(
+  traits: StandaloneStatBlock["traits"],
+): boolean {
+  return (traits ?? []).some(
+    (trait) => statBlockTraitSupport(trait).kind === "reactionOnEveryTurn",
+  );
 }
 
 /** How often its traits let a creature succeed on a saving throw it failed. */

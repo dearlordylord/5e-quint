@@ -42942,7 +42942,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -43678,7 +43681,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -46177,7 +46183,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -47449,7 +47458,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -49585,7 +49597,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -50390,7 +50405,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -50522,7 +50540,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -71313,7 +71334,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -78739,7 +78763,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -83515,7 +83542,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -108512,7 +108542,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -108644,7 +108677,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -110197,7 +110233,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -110329,7 +110368,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -112253,7 +112295,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -112385,7 +112430,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -130026,7 +130074,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -130762,7 +130813,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -133121,7 +133175,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -134393,7 +134450,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -136787,7 +136847,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -157170,7 +157233,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -164596,7 +164662,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -169372,7 +169441,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -193675,7 +193747,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -194411,7 +194486,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -196910,7 +196988,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -198182,7 +198263,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -200318,7 +200402,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -201123,7 +201210,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -201255,7 +201345,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -222046,7 +222139,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -229472,7 +229568,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -234248,7 +234347,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -259626,7 +259728,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -260362,7 +260467,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -262861,7 +262969,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -264133,7 +264244,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -266269,7 +266383,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -267074,7 +267191,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -267206,7 +267326,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -287997,7 +288120,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -295423,7 +295549,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -300199,7 +300328,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },

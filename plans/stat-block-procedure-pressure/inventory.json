@@ -3976,8 +3976,8 @@
     "procedureReference": 89
   },
   "dispositionCounts": {
-    "executable": 1571,
-    "textOnly": 744,
+    "executable": 1581,
+    "textOnly": 734,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
@@ -5334,8 +5334,12 @@
     {
       "rowId": "stat-block-17:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"movement_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
       "witness": {
         "recordOrdinal": 17,
         "statBlockId": "stat_block_deer",
@@ -5732,8 +5736,12 @@
     {
       "rowId": "stat-block-23:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"flying_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
       "witness": {
         "recordOrdinal": 23,
         "statBlockId": "stat_block_flying_snake",
@@ -7357,8 +7365,12 @@
     {
       "rowId": "stat-block-41:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"flying_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
       "witness": {
         "recordOrdinal": 41,
         "statBlockId": "stat_block_giant_owl",
@@ -8229,8 +8241,12 @@
     {
       "rowId": "stat-block-50:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"flying_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
       "witness": {
         "recordOrdinal": 50,
         "statBlockId": "stat_block_giant_wasp",
@@ -9489,8 +9505,12 @@
     {
       "rowId": "stat-block-66:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"flying_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
       "witness": {
         "recordOrdinal": 66,
         "statBlockId": "stat_block_owl",
@@ -9931,8 +9951,12 @@
     {
       "rowId": "stat-block-72:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"flying_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
       "witness": {
         "recordOrdinal": 72,
         "statBlockId": "stat_block_pteranodon",
@@ -9997,8 +10021,12 @@
     {
       "rowId": "stat-block-73:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"movement_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
       "witness": {
         "recordOrdinal": 73,
         "statBlockId": "stat_block_rat",
@@ -32264,8 +32292,12 @@
     {
       "rowId": "stat-block-175:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"flying_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
       "witness": {
         "recordOrdinal": 175,
         "statBlockId": "stat_block_gargoyle",
@@ -39728,8 +39760,12 @@
     {
       "rowId": "stat-block-209:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"flying_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
       "witness": {
         "recordOrdinal": 209,
         "statBlockId": "stat_block_hippogriff",
@@ -45801,8 +45837,12 @@
     {
       "rowId": "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":3}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"one_reaction_on_every_turn\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait Reaction on every turn",
+        "runtimeShape": "reactionOnEveryTurn"
+      },
       "witness": {
         "recordOrdinal": 230,
         "statBlockId": "stat_block_marilith",
@@ -81403,6 +81443,35 @@
       ]
     },
     {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime Stat Block trait Reaction on every turn\",\"runtimeShape\":\"reactionOnEveryTurn\"},\"kind\":\"trait\",\"structuralShape\":\"{\\\"effect\\\":{\\\"kind\\\":\\\"one_reaction_on_every_turn\\\"}}\"}",
+      "kind": "trait",
+      "structuralShape": "{\"effect\":{\"kind\":\"one_reaction_on_every_turn\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait Reaction on every turn",
+        "runtimeShape": "reactionOnEveryTurn"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":3}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 230,
+          "statBlockId": "stat_block_marilith",
+          "statBlockName": "Marilith",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 11071,
+            "lastLine": 11165
+          },
+          "location": { "kind": "trait", "traitOrdinal": 3 }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime Stat Block trait saving-throw mode\",\"runtimeShape\":\"conditionalSavingThrowRollMode\"},\"kind\":\"trait\",\"structuralShape\":\"{\\\"effect\\\":{\\\"kind\\\":\\\"saving_throw_advantage_against_spell_or_other_magical_effect\\\"}}\"}",
       "kind": "trait",
       "structuralShape": "{\"effect\":{\"kind\":\"saving_throw_advantage_against_spell_or_other_magical_effect\"}}",
@@ -81739,6 +81808,107 @@
             "path": ".references/srd-5.2.1/animals.md",
             "firstLine": 1936,
             "lastLine": 2007
+          },
+          "location": { "kind": "trait", "traitOrdinal": 1 }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime Stat Block trait unprovoking movement\",\"runtimeShape\":\"unprovokingMovement\"},\"kind\":\"trait\",\"structuralShape\":\"{\\\"effect\\\":{\\\"kind\\\":\\\"flying_does_not_provoke_opportunity_attacks\\\"}}\"}",
+      "kind": "trait",
+      "structuralShape": "{\"effect\":{\"kind\":\"flying_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
+      "occurrenceCount": 7,
+      "statBlockCount": 7,
+      "memberRowIds": [
+        "stat-block-23:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-41:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-50:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-66:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-72:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-175:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-209:{\"kind\":\"trait\",\"traitOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 23,
+          "statBlockId": "stat_block_flying_snake",
+          "statBlockName": "Flying Snake",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 1573,
+            "lastLine": 1644
+          },
+          "location": { "kind": "trait", "traitOrdinal": 1 }
+        },
+        {
+          "recordOrdinal": 41,
+          "statBlockId": "stat_block_giant_owl",
+          "statBlockName": "Giant Owl",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 2888,
+            "lastLine": 2965
+          },
+          "location": { "kind": "trait", "traitOrdinal": 1 }
+        },
+        {
+          "recordOrdinal": 50,
+          "statBlockId": "stat_block_giant_wasp",
+          "statBlockName": "Giant Wasp",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 3566,
+            "lastLine": 3637
+          },
+          "location": { "kind": "trait", "traitOrdinal": 1 }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime Stat Block trait unprovoking movement\",\"runtimeShape\":\"unprovokingMovement\"},\"kind\":\"trait\",\"structuralShape\":\"{\\\"effect\\\":{\\\"kind\\\":\\\"movement_does_not_provoke_opportunity_attacks\\\"}}\"}",
+      "kind": "trait",
+      "structuralShape": "{\"effect\":{\"kind\":\"movement_does_not_provoke_opportunity_attacks\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait unprovoking movement",
+        "runtimeShape": "unprovokingMovement"
+      },
+      "occurrenceCount": 2,
+      "statBlockCount": 2,
+      "memberRowIds": [
+        "stat-block-17:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-73:{\"kind\":\"trait\",\"traitOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 17,
+          "statBlockId": "stat_block_deer",
+          "statBlockName": "Deer",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 1147,
+            "lastLine": 1219
+          },
+          "location": { "kind": "trait", "traitOrdinal": 1 }
+        },
+        {
+          "recordOrdinal": 73,
+          "statBlockId": "stat_block_rat",
+          "statBlockName": "Rat",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/animals.md",
+            "firstLine": 5241,
+            "lastLine": 5313
           },
           "location": { "kind": "trait", "traitOrdinal": 1 }
         }
@@ -82505,15 +82675,13 @@
       "kind": "trait",
       "structuralShape": "{}",
       "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
-      "occurrenceCount": 240,
-      "statBlockCount": 164,
+      "occurrenceCount": 230,
+      "statBlockCount": 155,
       "memberRowIds": [
         "stat-block-4:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-13:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-15:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-16:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-17:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-23:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-24:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-24:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-31:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -82523,14 +82691,12 @@
         "stat-block-36:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-39:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-40:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-41:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-44:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-45:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-46:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-46:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-47:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-47:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-50:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-52:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-55:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-56:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -82540,11 +82706,8 @@
         "stat-block-64:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-65:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-65:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-66:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-68:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-69:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-72:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-73:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-74:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-75:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-78:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -82618,7 +82781,6 @@
         "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":4}",
-        "stat-block-175:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-176:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-176:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-177:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -82644,7 +82806,6 @@
         "stat-block-204:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-209:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-212:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-213:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -82662,7 +82823,6 @@
         "stat-block-225:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-228:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-232:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-233:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-234:{\"kind\":\"trait\",\"traitOrdinal\":1}",

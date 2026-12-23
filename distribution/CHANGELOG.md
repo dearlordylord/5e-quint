@@ -2,6 +2,20 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block traits on Opportunity Attacks and Reactions run in battles. A
+  creature with Agile (Deer, and the familiar form Rat) provokes no Opportunity
+  Attacks when it moves, and one with Flyby (Flying Snake, Gargoyle, Giant Owl,
+  Giant Wasp, Hippogriff, Pteranodon, and the familiar form Owl) none when it
+  flies; so does a Druid in such a form. A creature with Reactive (Marilith) can
+  take one Reaction on every turn: a spent one comes back as each turn starts.
+  `opportunityAttackExecutionCandidates` takes the mover's `speedKind`, which
+  decides whether a creature with Flyby is a candidate.
+- Breaking: those traits carry new effect kinds
+  (`movement_does_not_provoke_opportunity_attacks`,
+  `flying_does_not_provoke_opportunity_attacks` and
+  `one_reaction_on_every_turn`), and a Stat Block's mechanics in a battle have
+  the new required `unprovokingMovements` and `reactionOnEveryTurn`, so Play
+  Session continuations saved before this change no longer decode.
 - Stat Block traits that depend on light run in battles: Sunlight Sensitivity
   (Kobold Warrior, Specter, Drider, Wight and Wraith: attack rolls and ability
   checks), Sunlight Weakness (Shadow: every D20 Test) and Light Sensitivity

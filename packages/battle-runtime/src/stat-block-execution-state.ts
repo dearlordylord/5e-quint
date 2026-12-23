@@ -50,6 +50,7 @@ import type {
   StatBlockTraitInLightRollMode,
   StatBlockTraitSavingThrowRollMode,
   StatBlockTraitStateAttackRollMode,
+  StatBlockTraitUnprovokingMovement,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
 import type { SupportedStatBlockBonusActionStandardAction } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -477,6 +478,10 @@ export type BattleStatBlockRuntimeFacts = {
   readonly abilityCheckRollModes: readonly StatBlockTraitInLightRollMode[];
   /** The Emanation auras its traits give it. */
   readonly emanationAuras: readonly EmanationAura[];
+  /** The movement of its own its traits keep from provoking Opportunity Attacks. */
+  readonly unprovokingMovements: readonly StatBlockTraitUnprovokingMovement[];
+  /** Whether a trait lets it take one Reaction on every turn, not one a round. */
+  readonly reactionOnEveryTurn: boolean;
 };
 
 export type BattleStatBlockCombatantFacts = Omit<

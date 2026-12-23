@@ -128,6 +128,14 @@ const semanticFamiliesByPressureOwner = new Map([
     "stat-block.trait.emanation-aura",
   ],
   [
+    "battle-runtime Stat Block trait unprovoking movement",
+    "stat-block.trait.unprovoking-movement",
+  ],
+  [
+    "battle-runtime Stat Block trait Reaction on every turn",
+    "stat-block.trait.reaction-on-every-turn",
+  ],
+  [
     "battle-runtime Stat Block trait failed-saving-throw success",
     "stat-block.trait.failed-saving-throw-success",
   ],
@@ -235,6 +243,20 @@ const semanticFamilyDefinitions = [
     state: "executable",
     formalEvidenceState: "covered",
     obligationId: "BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE",
+  },
+  {
+    id: "stat-block.trait.unprovoking-movement",
+    title: "Stat Block trait movement that provokes no Opportunity Attacks",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.UNPROVOKING_MOVEMENT",
+  },
+  {
+    id: "stat-block.trait.reaction-on-every-turn",
+    title: "Stat Block trait that gives one Reaction on every turn",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.REACTION_ON_EVERY_TURN",
   },
   // The trait is a choice on the creature's own saving throws, which every
   // saving throw asks for, so no Stat Block profile owns it.
