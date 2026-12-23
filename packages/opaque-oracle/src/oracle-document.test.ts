@@ -1629,7 +1629,7 @@ describe("Opaque Oracle document JSON Schemas", () => {
     expect(inventory.identifiers).toContain("OracleBattleEntered");
 
     expect(sourceSemanticRefinementReasonCounts()).toEqual({
-      canonicalExecutionReferenceSyntax: 9,
+      canonicalExecutionReferenceSyntax: 10,
       creationHoleIdSyntax: 1,
       creationHoleSourceCorrelation: 1,
       creationHoleCardinalityCorrelation: 1,
