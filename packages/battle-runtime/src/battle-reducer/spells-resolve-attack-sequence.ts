@@ -134,7 +134,10 @@ import {
   spellTargetInterdictionRequests,
   validateSpellAttackSequencePartDamageFill,
 } from "./spells-holes-fills.ts";
-import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
+import {
+  duplicateHitInterceptionCheck,
+  duplicateHitInterceptionRollIsUnasked,
+} from "./duplicate-hit-interception.ts";
 import type {
   SpellFillSet,
   SpellAttackSequencePartFillSet,
@@ -519,6 +522,23 @@ function resolveSpellAttackSequencePart(input: {
   return resolveSpellAttackSequenceObjectPart({ ...input, target });
 }
 
+/**
+ * Whether the Reactions to this part's hit are done. A sequence replayed from
+ * its start, without progress, opens no window after its first.
+ */
+function spellAttackSequencePartHitWindowIsHandled(
+  part: Pick<
+    Parameters<typeof resolveSpellAttackSequencePart>[0],
+    "input" | "beforePart"
+  >,
+): boolean {
+  return (
+    part.input.handledInterruptTrigger === "attackHit" &&
+    (part.input.spellAttackSequenceProgress === undefined ||
+      part.beforePart.hitWindowHandled)
+  );
+}
+
 function openSpellAttackSequencePartHitWindow(input: {
   readonly part: Parameters<typeof resolveSpellAttackSequenceCreaturePart>[0];
   readonly hit: boolean;
@@ -538,12 +558,7 @@ function openSpellAttackSequencePartHitWindow(input: {
     spellTargetDamageRiders,
   } = input;
   if (!input.hit) return null;
-  const progress = part.input.spellAttackSequenceProgress;
-  if (
-    part.input.handledInterruptTrigger === "attackHit" &&
-    (progress === undefined || part.beforePart.hitWindowHandled)
-  )
-    return null;
+  if (spellAttackSequencePartHitWindowIsHandled(part)) return null;
 
   const continuation = spellReplayContinuation(part.input);
   return maybeOpenInterruptWindow(
@@ -898,7 +913,13 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     },
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: Mirror Image emits a duplicate roll only after this sequence attack has hit. */
-  if (!hit && input.partFill.duplicateHitInterceptionRoll !== undefined) {
+  if (
+    duplicateHitInterceptionRollIsUnasked({
+      hit,
+      hitReactionsAreDone: spellAttackSequencePartHitWindowIsHandled(input),
+      roll: input.partFill.duplicateHitInterceptionRoll,
+    })
+  ) {
     const partName = spellAttackSequencePartName();
     return invalidResult(
       input.input.state,

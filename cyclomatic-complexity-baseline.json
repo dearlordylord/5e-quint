@@ -387,7 +387,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
       "module/binding:resolveSpellAttackSequenceAct": 20,
-      "module/binding:resolveSpellAttackSequenceCreaturePart": 62,
+      "module/binding:resolveSpellAttackSequenceCreaturePart": 61,
       "module/binding:resolveSpellAttackSequenceObjectPart": 19
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
@@ -441,7 +441,7 @@
       "module/binding:resolveBonusActionDashSpellAct": 11,
       "module/binding:resolveBonusActionSpellAct": 26,
       "module/binding:resolveSpellActInternal": 160,
-      "module/binding:resolveSpellActInternal/call:iife:argument--1": 39
+      "module/binding:resolveSpellActInternal/call:iife:argument--1": 38
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
       "module/binding:spatialMeleeSpellAttackProxyPositionInvalidReason": 10,

@@ -184,7 +184,11 @@ import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
+import {
+  duplicateHitInterceptionCheck,
+  duplicateHitInterceptionRollIsUnasked,
+  isDuplicateHitInterceptionDuplicateRollFill,
+} from "./duplicate-hit-interception.ts";
 import {
   type RegisteredSpellProcedure,
   type RegisteredSpellProcedureExecution,
@@ -3125,7 +3129,13 @@ function resolveSpellActInternal(
     if (siphoningCastCommit.tag === "invalid") return siphoningCastCommit;
     const attackRolledStateBeforeHitContinuations = siphoningCastCommit.state;
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (!hit && fillSet.duplicateHitInterceptionRoll !== undefined) {
+    if (
+      duplicateHitInterceptionRollIsUnasked({
+        hit,
+        hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
+        roll: fillSet.duplicateHitInterceptionRoll,
+      })
+    ) {
       /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
       return invalidResult(
         input.state,
@@ -3275,7 +3285,8 @@ function resolveSpellActInternal(
           attackRollDependentFillHoleIds: input.fills
             .filter(
               (fill) =>
-                fill.kind === "rolledDice" ||
+                (fill.kind === "rolledDice" &&
+                  !isDuplicateHitInterceptionDuplicateRollFill(fill)) ||
                 fill.kind === "concentrationSavingThrow",
             )
             .map((fill) => fill.holeId),
