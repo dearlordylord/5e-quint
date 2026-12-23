@@ -148,6 +148,19 @@ export function damageAmountByTypeEntriesAfterScalarReduction(
   return entriesAfterProportionalDamageReduction(entries, reductionAmount);
 }
 
+const ATTACK_HIT_REPLAY_FILL_KINDS: ReadonlySet<BattleFill["kind"]> = new Set([
+  "targetChoice",
+  "targetSpatialFacts",
+  "targetingSaveInterdictionOutcome",
+  "attackRoll",
+  "weaponDropPosition",
+]);
+
+/**
+ * The attack's answers up to its hit, which a Reaction to the hit resumes from.
+ * They include a ward's save that let the attack through, so it isn't asked for
+ * again.
+ */
 export function attackFillsForAttackHitReplay(
   fills: readonly BattleFill[],
   acceptedMasteryReplacement?: Extract<
@@ -157,10 +170,7 @@ export function attackFillsForAttackHitReplay(
 ): readonly BattleFill[] {
   return fills.filter(
     (fill) =>
-      fill.kind === "targetChoice" ||
-      fill.kind === "targetSpatialFacts" ||
-      fill.kind === "attackRoll" ||
-      fill.kind === "weaponDropPosition" ||
+      ATTACK_HIT_REPLAY_FILL_KINDS.has(fill.kind) ||
       fill === acceptedMasteryReplacement ||
       (fill.kind === "damageTypeChoice" &&
         (fill.holeId === FRENZY_DAMAGE_TYPE_HOLE_ID ||

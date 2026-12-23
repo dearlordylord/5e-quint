@@ -9326,11 +9326,11 @@ export type BattleGrappleOutcomeHole = {
   readonly dc: DifficultyClass;
   readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
 } & (
-  | {
+  | ({
       readonly mode: "grappleSave";
       readonly targetSavingThrowChoices: BattleStrengthOrDexteritySavingThrowChoices;
       readonly rollMode?: never;
-    }
+    } & BattleSavingThrowAfterRollHoleOptions)
   | {
       readonly mode: "escapeCheck";
       readonly rollMode?: AttackRollMode;
@@ -9339,19 +9339,33 @@ export type BattleGrappleOutcomeHole = {
       readonly targetSavingThrowChoices?: never;
     }
 );
-export type BattleShoveOutcomeValue =
+/** Whether a check to escape a grapple succeeded, by the table's total. */
+export type BattleEscapeGrappleCheckOutcome = {
+  readonly succeeded: boolean;
+  readonly d20TestRoll?: never;
+  readonly withoutRoll?: never;
+  readonly d20TestRerolls?: never;
+  readonly d20TestAddedDice?: never;
+  readonly failedSavingThrowSuccess?: never;
+};
+/** The target's saving throw against a Grapple, or a check to escape one. */
+export type BattleGrappleOutcomeValue =
+  | BattleD20TestOutcome
+  | BattleEscapeGrappleCheckOutcome;
+/** What a Shove does to a target whose saving throw stands failed. */
+export type BattleShoveFailedEffect =
+  | { readonly kind: "prone" }
   | {
-      readonly succeeded: true;
-    }
-  | {
-      readonly succeeded: false;
-      readonly failedEffect:
-        | { readonly kind: "prone" }
-        | {
-            readonly kind: "pushAway";
-            readonly disposition: BattleShovePushDisposition;
-          };
+      readonly kind: "pushAway";
+      readonly disposition: BattleShovePushDisposition;
     };
+export type BattleShoveOutcomeValue = BattleD20TestOutcome & {
+  /**
+   * Required once the save stands failed, after its rerolls, added dice and
+   * choice to succeed. It does nothing on a save that stands successful.
+   */
+  readonly failedEffect?: BattleShoveFailedEffect;
+};
 export type BattleShoveOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -9362,27 +9376,29 @@ export type BattleShoveOutcomeHole = {
   readonly dc: DifficultyClass;
   readonly targetSavingThrowChoices: BattleStrengthOrDexteritySavingThrowChoices;
   readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
+} & BattleSavingThrowAfterRollHoleOptions;
+/** What an attack or spell does once its save against the ward stands failed. */
+export type BattleTargetingSaveInterdictionFailedOutcome =
+  | { readonly kind: "loseAttackOrSpell" }
+  | ({
+      readonly kind: "newTarget";
+      readonly targetId: CombatantId;
+      readonly spatialFacts: readonly BattleTargetSpatialFact[];
+    } & (
+      | {
+          readonly replacementTargetKind: "attackRoll";
+          readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleAttackRollRelationshipFact>;
+        }
+      | { readonly replacementTargetKind: "nonAttack" }
+    ));
+/** The triggering creature's saving throw against the ward. */
+export type BattleTargetingSaveInterdictionOutcome = BattleD20TestOutcome & {
+  /**
+   * Required once the save stands failed, after its rerolls, added dice and
+   * choice to succeed. It does nothing on a save that stands successful.
+   */
+  readonly failedOutcome?: BattleTargetingSaveInterdictionFailedOutcome;
 };
-export type BattleTargetingSaveInterdictionOutcome =
-  | {
-      readonly saveSucceeded: true;
-    }
-  | {
-      readonly saveSucceeded: false;
-      readonly outcome:
-        | { readonly kind: "loseAttackOrSpell" }
-        | ({
-            readonly kind: "newTarget";
-            readonly targetId: CombatantId;
-            readonly spatialFacts: readonly BattleTargetSpatialFact[];
-          } & (
-            | {
-                readonly replacementTargetKind: "attackRoll";
-                readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleAttackRollRelationshipFact>;
-              }
-            | { readonly replacementTargetKind: "nonAttack" }
-          ));
-    };
 type BattleTargetingSaveInterdictionOutcomeHoleBase = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -9399,7 +9415,7 @@ type BattleTargetingSaveInterdictionOutcomeHoleBase = {
   readonly choices: readonly CombatantId[];
   /** The terms that reach the triggering creature's saving throw. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
-};
+} & BattleSavingThrowAfterRollHoleOptions;
 export type BattleTargetingSaveInterdictionOutcomeHole =
   BattleTargetingSaveInterdictionOutcomeHoleBase &
     (
@@ -10243,9 +10259,7 @@ export type BattleFill =
   | {
       readonly kind: "grappleOutcome";
       readonly holeId: BattleHoleId;
-      readonly value: {
-        readonly succeeded: boolean;
-      };
+      readonly value: BattleGrappleOutcomeValue;
       readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleSavingThrowRelationshipFact>;
     }
   | {

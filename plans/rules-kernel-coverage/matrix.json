@@ -5907,13 +5907,17 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-legendary-resistance.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/grapple-shove-ward-saves-after-roll.test.ts"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/stat-block-failed-saving-throw-success-core.qnt"
       ],
-      "reason": "The QNT owner gives the uses a creature starts with, one count or a count and what its lair adds, which stay unknown until the table says whether the creature is in its lair; it offers the choice while a use is left, every reroll and added die is decided and the save stands failed; choosing makes the save succeed and spends one use, declining keeps the failure and the use, and a decision is refused where nothing was offered. The Stat Block projection settles the starting uses from the table's lair fact, the execution state holds them as a pool no procedure spends from, d20-test-after-roll-decisions asks for the choice after the save's rerolls and added dice, and failed-saving-throw-success owns availability, the option, the decision checks and the spend, which d20-test-source-spend records on the subject so a replay does not spend twice. The witness covers a spell's save, a save failed without a roll, the repeated save at the end of a turn, a Concentration save, declining, no offer on a success or without a use, the order after a Bardic Inspiration die, a replay, and a Lich's uses in and outside its lair.",
+      "reason": "The QNT owner gives the uses a creature starts with, one count or a count and what its lair adds, which stay unknown until the table says whether the creature is in its lair; it offers the choice while a use is left, every reroll and added die is decided and the save stands failed; choosing makes the save succeed and spends one use, declining keeps the failure and the use, and a decision is refused where nothing was offered. The Stat Block projection settles the starting uses from the table's lair fact, the execution state holds them as a pool no procedure spends from, d20-test-after-roll-decisions asks for the choice after the save's rerolls and added dice, and failed-saving-throw-success owns availability, the option, the decision checks and the spend, which d20-test-source-spend records on the subject so a replay does not spend twice. The witnesses cover a spell's save, a save failed without a roll, the repeated save at the end of a turn, a Concentration save, declining, no offer on a success or without a use, the order after a Bardic Inspiration die, a replay, a Lich's uses in and outside its lair, and the saves against a Grapple, a Shove, Punch and Grab and Sanctuary, also after a Reaction.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/failed-saving-throw-success.ts",
@@ -5924,7 +5928,7 @@
         ".references/srd-5.2.1/monsters-A-Z.md#Balor",
         ".references/srd-5.2.1/monsters-A-Z.md#Lich",
         "UBIQUITOUS_LANGUAGE.md#D20-Rolls",
-        "ASSUMPTIONS.md#A140-A-creature-chooses-to-succeed-on-a-failed-saving-throw-after-every-other-decision-on-it"
+        "ASSUMPTIONS.md#A141-A-creature-chooses-to-succeed-on-a-failed-saving-throw-after-every-other-decision-on-it"
       ],
       "title": "A Stat Block creature with uses of such a trait can choose to succeed on a saving throw that stands failed, and spends a use"
     },
@@ -6843,7 +6847,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/heroic-inspiration-reroll-core.qnt"
       ],
-      "reason": "The QNT owner admits a Heroic Inspiration reroll only for a player character who has it, on any D20 Test; an admitted reroll replaces the roll as it stands, the original or another source's reroll of it, or under Advantage or Disadvantage one chosen d20 of any face, keeps a total's modifiers or replaces a Saving Throw's or Death Saving Throw's bare d20, and spends Heroic Inspiration, while a decline keeps both. heroic-inspiration-reroll owns availability, the option, the decision checks and the spend; attack-roll-d20-test-rerolls applies it in turn with the natural-1 reroll and Seeking Spell on every attack roll; d20-test-reroll-fills checks every ability check, saving throw and Concentration save before the subject resolves, with d20-test-outcome-rerolls owning the rolls that stand; the Glyph release and the Death Saving Throw apply it in one step. The executable parity witnesses cover the offer, decline, reroll and spend on attacks, saving throws, an area save, Concentration, ability checks, Death Saving Throws and an end-of-turn repeat save, the chosen die under Advantage, the kept modifiers, sources deciding in turn with the natural-1 reroll and Seeking Spell, Opportunity and spell attacks, interrupt replays, fill equality and the codec.",
+      "reason": "The QNT owner admits a Heroic Inspiration reroll only for a player character who has it, on any D20 Test; an admitted reroll replaces the roll as it stands, the original or another source's reroll of it, or under Advantage or Disadvantage one chosen d20 of any face, keeps a total's modifiers or replaces a Saving Throw's or Death Saving Throw's bare d20, and spends Heroic Inspiration, while a decline keeps both. heroic-inspiration-reroll owns availability, the option, the decision checks and the spend; attack-roll-d20-test-rerolls applies it in turn with the natural-1 reroll and Seeking Spell on every attack roll; d20-test-reroll-fills checks every ability check and saving throw, among them a Concentration save and the saves against a Grapple, a Shove and Sanctuary, before the subject resolves, with d20-test-outcome-rerolls owning the rolls that stand; the Glyph release and the Death Saving Throw apply it in one step. The executable parity witnesses cover the offer, decline, reroll and spend on attacks, saving throws, an area save, Concentration, ability checks, Death Saving Throws and an end-of-turn repeat save, the chosen die under Advantage, the kept modifiers, sources deciding in turn with the natural-1 reroll and Seeking Spell, Opportunity and spell attacks, interrupt replays, fill equality and the codec.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/heroic-inspiration-reroll.ts",

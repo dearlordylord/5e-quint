@@ -21,8 +21,25 @@
   again with `failedSavingThrowSuccesses` while it has a use left; answer with
   the same outcome and `failedSavingThrowSuccess: { kind: "succeed" }` or
   `{ kind: "decline" }`. The choice comes after rerolls and added dice
-  (ASSUMPTIONS A141). A Concentration saving throw offers it too. A Grapple's
-  or a Shove's save and Sanctuary's save still take the table's final result.
+  (ASSUMPTIONS A141). A Concentration saving throw offers it too, and so do a
+  Grapple's, a Shove's and Sanctuary's save.
+- Breaking: a creature that saves against a Grapple, a Shove, Punch and Grab
+  or Sanctuary makes the decisions after the roll that other saving throws
+  offer: rerolls, added dice, then the choice to succeed. The save's outcome
+  has the shape of a Concentration saving throw's: `succeeded` with
+  `d20TestRoll`, or with `withoutRoll: true` when there was no roll. In
+  `shoveOutcome`, `failedEffect` stays beside it. In
+  `targetingSaveInterdictionOutcome`, `succeeded` replaces `saveSucceeded` and
+  `failedOutcome` replaces `outcome`. `failedEffect` and `failedOutcome` are
+  needed once the save stands failed; a save that stands successful ignores
+  them. A target that automatically fails both saves of a Grapple or a Shove
+  gives `withoutRoll: true`, and another target rolls with the roll mode of a
+  save it can choose. A check to escape a grapple still answers
+  `grappleOutcome` with `succeeded` alone. Saved battles and Play Session
+  continuations that hold one of these saves must be migrated by hand.
+- An attack that hits a creature with Sanctuary no longer asks for the
+  attacker's save against it again after a Reaction to the hit, and the
+  decisions on a readied action's roll are paid for once.
 - A battle can start with a creature whose uses depend on its lair. Its input
   takes `inLair` (MCP's `start_battle` too), which sets its Legendary Actions
   and Legendary Resistance. Without it, initialization fails with

@@ -25,6 +25,7 @@ import type {
   BattleSubject,
 } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
+import { targetingSaveInterdictionNewTarget } from "./d20-test-rolls-that-stand.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 
 type CombatantsBattle = Pick<BattleState, "combatants">;
@@ -215,10 +216,10 @@ function fillCreatureIds(
         value.allocations.map(({ targetId }) => targetId),
       ongoingSpellTargetChoice: ({ value }) =>
         value.kind === "combatant" ? [value.combatantId] : [],
-      targetingSaveInterdictionOutcome: ({ value }) =>
-        !value.saveSucceeded && value.outcome.kind === "newTarget"
-          ? [value.outcome.targetId]
-          : [],
+      targetingSaveInterdictionOutcome: ({ value }) => {
+        const newTarget = targetingSaveInterdictionNewTarget(value);
+        return newTarget === undefined ? [] : [newTarget.targetId];
+      },
       persistentAreaSourceTurnTranslation: ({ value }) =>
         value.affectedCombatantIdsInResolutionOrder,
       savingThrowOutcome: (save) =>

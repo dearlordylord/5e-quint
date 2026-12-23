@@ -557,7 +557,11 @@ function resolveBattleSubjectThroughD20TestRerolls(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): BattleResolutionResult {
-  if (subjectResumesActiveReplay(input, options)) {
+  if (
+    subjectResumesActiveReplay(input, options) ||
+    // The release of a readied action folds the decisions on the action's rolls.
+    options.readiedActionActorId !== undefined
+  ) {
     return resolveBattleSubjectAfterD20TestRerolls(input, options);
   }
   const d20TestRerolls = resolveD20TestRerollFills({

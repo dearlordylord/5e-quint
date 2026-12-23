@@ -2200,10 +2200,6 @@ says once, when the creature joins the battle, whether it is in its lair; the
 answer sets the uses of Legendary Resistance and of Legendary Actions for the
 whole battle.
 
-A Grapple's or a Shove's save, and the save Sanctuary asks an attacker for,
-reach the runtime as the table's final result, as they do for rerolls and
-added dice. The runtime doesn't offer the choice there and spends no use.
-
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, such as
 "Lich": "Legendary Resistance (4/Day, or 5/Day in Lair). If the lich fails a
 saving throw, it can choose to succeed instead." The text doesn't say when the

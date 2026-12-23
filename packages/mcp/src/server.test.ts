@@ -9112,6 +9112,7 @@ describe("MCP server route", () => {
           holeId: shoveOutcome.holeId,
           value: {
             succeeded: false,
+            withoutRoll: true,
             failedEffect: {
               kind: "pushAway",
               disposition: {

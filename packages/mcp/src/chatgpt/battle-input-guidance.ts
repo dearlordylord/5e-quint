@@ -24,7 +24,10 @@ import {
   requestedDiceValue,
   diceGroupsValue,
 } from "./battle-dice-input-schema.ts";
-import { requestedSavingThrowValue } from "./battle-saving-throw-input-schema.ts";
+import {
+  requestedGrappleOutcomeValue,
+  requestedSavingThrowValue,
+} from "./battle-saving-throw-input-schema.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
 import { d20RollModifierInstructions } from "./d20-roll-modifier-input-instructions.ts";
 import { savingThrowInputInstructions } from "./saving-throw-input-instructions.ts";
@@ -54,7 +57,9 @@ function requestedValue(
   if (Option.isSome(dice)) return dice.value;
   if (isAllocatedSpellDamageRollHole(hole))
     return allocatedDamageDiceValue(schema, hole, definitions);
-  return requestedSavingThrowValue(schema, hole, definitions);
+  return hole.kind === "grappleOutcome"
+    ? requestedGrappleOutcomeValue(schema, hole.mode, definitions)
+    : requestedSavingThrowValue(schema, hole, definitions);
 }
 
 function allocatedDamageDiceValue(
@@ -155,11 +160,6 @@ function contextualInputInstructions(
     ...(hole.kind === "grantedFlightEndDisposition"
       ? [
           "Use notAloft if the creature was on the ground, or canStopFall with the reason if the table confirms it can stop the fall. For cannotStopFall, include reactionSpellTargetFacts, using [] if there are no eligible Reaction targets.",
-        ]
-      : []),
-    ...(hole.kind === "savingThrowOutcome"
-      ? [
-          "For every rolled Saving Throw, include d20TestRoll with the actual natural d20 result and succeeded after the target's modifiers. withoutRoll: true is only for a rules-supported outcome that required no roll; it is not a replacement for missing roll data.",
         ]
       : []),
     ...(isAllocatedSpellDamageRollHole(hole)

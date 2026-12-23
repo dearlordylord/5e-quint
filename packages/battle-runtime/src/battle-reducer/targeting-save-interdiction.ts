@@ -11,7 +11,7 @@ import type {
   BattleCreatureState,
   BattleFill,
   BattleHoleId,
-  BattleTargetingSaveInterdictionOutcome,
+  BattleTargetingSaveInterdictionFailedOutcome,
   BattleTargetingSaveInterdictionOutcomeHole,
   BattleSpellLeapTargetSpatialFactRequest,
   BattleSpellTargetSpatialFactRequest,
@@ -24,12 +24,20 @@ import { battleStateAfterDirectConditionTargetActionEarlyEndForActor } from "./d
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 import { withThrownWeaponLandingFrom } from "./thrown-weapon-attack.ts";
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
+import {
+  targetingSaveInterdictionConsequenceThatStands,
+  targetingSaveInterdictionNewTarget,
+} from "./d20-test-rolls-that-stand.ts";
 import { savingThrowD20RollModifierHoleField } from "./emanation-aura.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import {
   boundTargetingSaveInterdictionEffect,
   type BoundTargetingSaveInterdictionEffect,
 } from "./spell-modifier-binding.ts";
+
+/** Why a ward's save that stands failed is refused without what it does. */
+export const TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE =
+  "A failed save against the ward needs failedOutcome: a new target, or the attack or spell lost.";
 
 type TargetingSaveInterdictionCheckCommon =
   | { readonly tag: "notWarded" }
@@ -56,10 +64,7 @@ type AttackRollTargetingSaveInterdictionCheck =
       readonly outcomeFill: TargetingSaveInterdictionOutcomeFill;
       readonly targetId: CombatantId;
       readonly spatialFacts: Extract<
-        Exclude<
-          BattleTargetingSaveInterdictionOutcome,
-          { readonly saveSucceeded: true }
-        >["outcome"],
+        BattleTargetingSaveInterdictionFailedOutcome,
         { readonly kind: "newTarget" }
       >["spatialFacts"];
       readonly relationshipFacts:
@@ -75,10 +80,7 @@ type AttackRollInterdictionReplacementTarget = Extract<
   { readonly tag: "newTarget" }
 >;
 type AttackRollInterdictionNewTargetOutcome = Extract<
-  Exclude<
-    BattleTargetingSaveInterdictionOutcome,
-    { readonly saveSucceeded: true }
-  >["outcome"],
+  BattleTargetingSaveInterdictionFailedOutcome,
   { readonly kind: "newTarget"; readonly replacementTargetKind: "attackRoll" }
 >;
 
@@ -180,8 +182,9 @@ function allocationsMovedByOutcome(
   { holeId: outcomeHoleId, value }: TargetingSaveInterdictionOutcomeFill,
   targetEventId: BattleHoleId,
 ): readonly TargetAllocation[] | null {
-  if (value.saveSucceeded || value.outcome.kind !== "newTarget") return null;
-  const { replacementTargetKind, targetId: replacementId } = value.outcome;
+  const newTarget = targetingSaveInterdictionNewTarget(value);
+  if (newTarget === undefined) return null;
+  const { replacementTargetKind, targetId: replacementId } = newTarget;
   const warded = allocations.find(({ targetId }) =>
     outcomeHoleId.endsWith(
       `:${targetId}:${targetEventId}:${replacementTargetKind}`,
@@ -246,10 +249,7 @@ type NonAttackTargetingSaveInterdictionCheck =
       readonly outcomeFill: TargetingSaveInterdictionOutcomeFill;
       readonly targetId: CombatantId;
       readonly spatialFacts: Extract<
-        Exclude<
-          BattleTargetingSaveInterdictionOutcome,
-          { readonly saveSucceeded: true }
-        >["outcome"],
+        BattleTargetingSaveInterdictionFailedOutcome,
         {
           readonly kind: "newTarget";
           readonly replacementTargetKind: "nonAttack";
@@ -357,15 +357,24 @@ function targetingSaveInterdictionOutcomeCheck(
 ):
   | AttackRollTargetingSaveInterdictionCheck
   | NonAttackTargetingSaveInterdictionCheck {
-  const { value } = outcomeFill;
-  if (value.saveSucceeded) {
+  const consequence = targetingSaveInterdictionConsequenceThatStands(
+    outcomeFill.value,
+  );
+  if (consequence.tag === "succeeded") {
     return { tag: "saveSucceeded" };
   }
-  if (value.outcome.kind === "loseAttackOrSpell") {
+  if (consequence.tag === "failureMissing") {
+    return {
+      tag: "invalid",
+      message: TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE,
+    };
+  }
+  const outcome = consequence.failure;
+  if (outcome.kind === "loseAttackOrSpell") {
     return { tag: "lost" };
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (value.outcome.targetId === input.wardedCombatantId) {
+  if (outcome.targetId === input.wardedCombatantId) {
     return {
       tag: "invalid",
       message:
@@ -374,7 +383,7 @@ function targetingSaveInterdictionOutcomeCheck(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!input.state.combatants.has(value.outcome.targetId)) {
+  if (!input.state.combatants.has(outcome.targetId)) {
     return {
       tag: "invalid",
       message:
@@ -383,7 +392,7 @@ function targetingSaveInterdictionOutcomeCheck(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (value.outcome.replacementTargetKind !== input.replacementTargetKind) {
+  if (outcome.replacementTargetKind !== input.replacementTargetKind) {
     return {
       tag: "invalid",
       message:
@@ -391,18 +400,18 @@ function targetingSaveInterdictionOutcomeCheck(
     };
   }
   /* v8 ignore stop -- @preserve */
-  if (value.outcome.replacementTargetKind === "nonAttack") {
+  if (outcome.replacementTargetKind === "nonAttack") {
     return {
       tag: "newTarget",
       outcomeFill,
-      targetId: value.outcome.targetId,
-      spatialFacts: value.outcome.spatialFacts,
+      targetId: outcome.targetId,
+      spatialFacts: outcome.spatialFacts,
     };
   }
   return attackRollTargetingSaveInterdictionOutcomeCheck(
     input,
     outcomeFill,
-    value.outcome,
+    outcome,
   );
 }
 

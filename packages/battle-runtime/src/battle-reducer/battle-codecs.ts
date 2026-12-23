@@ -4678,18 +4678,22 @@ const BattleHolePayloadMembers = [
     },
     AbilityCheckAfterRollHoleOptionsFields,
   ),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("grappleOutcome"),
-    actorId: CombatantId,
-    targetId: CombatantId,
-    dc: DifficultyClass,
-    relationshipFactRequest: Schema.optionalKey(
-      BattleSavingThrowRelationshipFactRequestSchema,
-    ),
-    mode: Schema.Literal("grappleSave"),
-    targetSavingThrowChoices: BattleStrengthOrDexteritySavingThrowChoicesSchema,
-  }),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("grappleOutcome"),
+      actorId: CombatantId,
+      targetId: CombatantId,
+      dc: DifficultyClass,
+      relationshipFactRequest: Schema.optionalKey(
+        BattleSavingThrowRelationshipFactRequestSchema,
+      ),
+      mode: Schema.Literal("grappleSave"),
+      targetSavingThrowChoices:
+        BattleStrengthOrDexteritySavingThrowChoicesSchema,
+    },
+    SavingThrowAfterRollHoleOptionsFields,
+  ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("grappleOutcome"),
@@ -4703,77 +4707,89 @@ const BattleHolePayloadMembers = [
     rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
     ...BattleD20RollModifierTermsField,
   }),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("shoveOutcome"),
-    actorId: CombatantId,
-    targetId: CombatantId,
-    dc: DifficultyClass,
-    relationshipFactRequest: Schema.optionalKey(
-      BattleSavingThrowRelationshipFactRequestSchema,
-    ),
-    targetSavingThrowChoices: BattleStrengthOrDexteritySavingThrowChoicesSchema,
-  }),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("targetingSaveInterdictionOutcome"),
-    sourceProcedureRef: BattleProcedureExecutionRef,
-    triggeringProcedureRef: BattleProcedureExecutionRef,
-    sourceCombatantId: CombatantId,
-    wardedCombatantId: CombatantId,
-    triggeringCombatantId: CombatantId,
-    triggeringTargetEventId: BattleHoleIdSchema,
-    ability: Schema.Literal("wis"),
-    dc: DcSourceSchema,
-    choices: Schema.Array(CombatantId),
-    ...BattleD20RollModifierTermsField,
-    replacementTargetKind: Schema.Literal("attackRoll"),
-    attack: Schema.optionalKey(Schema.Struct(BattleAttackTargetRequestFields)),
-    relationshipFactRequest: Schema.optionalKey(
-      Schema.Struct({
-        kind: Schema.Literal("attackRollTargetIsEnemy"),
-        attackerId: CombatantId,
-      }),
-    ),
-    spellTargetSpatialFactRequest: Schema.optionalKey(
-      Schema.Struct({
-        casterId: CombatantId,
-        sourceProcedureRef: BattleProcedureExecutionRef,
-        rangeFeet: MovementFeet,
-        visibility: Schema.Literals([
-          "requiresSight",
-          "notSpecifiedByProcedure",
-        ]),
-        requiresKnownWillingTarget: Schema.optionalKey(Schema.Literal(true)),
-        requiresSpiritDecision: Schema.optionalKey(Schema.Literal(true)),
-        requiresExactDistance: Schema.optionalKey(Schema.Literal(true)),
-        requiresEnemyProximityQualification: Schema.optionalKey(
-          Schema.Literal(true),
-        ),
-      }),
-    ),
-    spellLeapTargetSpatialFactRequest: Schema.optionalKey(
-      Schema.Struct({
-        previousTargetId: CombatantId,
-        rangeFeet: MovementFeet,
-      }),
-    ),
-  }),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("targetingSaveInterdictionOutcome"),
-    sourceProcedureRef: BattleProcedureExecutionRef,
-    triggeringProcedureRef: BattleProcedureExecutionRef,
-    sourceCombatantId: CombatantId,
-    wardedCombatantId: CombatantId,
-    triggeringCombatantId: CombatantId,
-    triggeringTargetEventId: BattleHoleIdSchema,
-    ability: Schema.Literal("wis"),
-    dc: DcSourceSchema,
-    choices: Schema.Array(CombatantId),
-    ...BattleD20RollModifierTermsField,
-    replacementTargetKind: Schema.Literal("nonAttack"),
-  }),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("shoveOutcome"),
+      actorId: CombatantId,
+      targetId: CombatantId,
+      dc: DifficultyClass,
+      relationshipFactRequest: Schema.optionalKey(
+        BattleSavingThrowRelationshipFactRequestSchema,
+      ),
+      targetSavingThrowChoices:
+        BattleStrengthOrDexteritySavingThrowChoicesSchema,
+    },
+    SavingThrowAfterRollHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("targetingSaveInterdictionOutcome"),
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      triggeringProcedureRef: BattleProcedureExecutionRef,
+      sourceCombatantId: CombatantId,
+      wardedCombatantId: CombatantId,
+      triggeringCombatantId: CombatantId,
+      triggeringTargetEventId: BattleHoleIdSchema,
+      ability: Schema.Literal("wis"),
+      dc: DcSourceSchema,
+      choices: Schema.Array(CombatantId),
+      ...BattleD20RollModifierTermsField,
+      replacementTargetKind: Schema.Literal("attackRoll"),
+      attack: Schema.optionalKey(
+        Schema.Struct(BattleAttackTargetRequestFields),
+      ),
+      relationshipFactRequest: Schema.optionalKey(
+        Schema.Struct({
+          kind: Schema.Literal("attackRollTargetIsEnemy"),
+          attackerId: CombatantId,
+        }),
+      ),
+      spellTargetSpatialFactRequest: Schema.optionalKey(
+        Schema.Struct({
+          casterId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          rangeFeet: MovementFeet,
+          visibility: Schema.Literals([
+            "requiresSight",
+            "notSpecifiedByProcedure",
+          ]),
+          requiresKnownWillingTarget: Schema.optionalKey(Schema.Literal(true)),
+          requiresSpiritDecision: Schema.optionalKey(Schema.Literal(true)),
+          requiresExactDistance: Schema.optionalKey(Schema.Literal(true)),
+          requiresEnemyProximityQualification: Schema.optionalKey(
+            Schema.Literal(true),
+          ),
+        }),
+      ),
+      spellLeapTargetSpatialFactRequest: Schema.optionalKey(
+        Schema.Struct({
+          previousTargetId: CombatantId,
+          rangeFeet: MovementFeet,
+        }),
+      ),
+    },
+    SavingThrowAfterRollHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("targetingSaveInterdictionOutcome"),
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      triggeringProcedureRef: BattleProcedureExecutionRef,
+      sourceCombatantId: CombatantId,
+      wardedCombatantId: CombatantId,
+      triggeringCombatantId: CombatantId,
+      triggeringTargetEventId: BattleHoleIdSchema,
+      ability: Schema.Literal("wis"),
+      dc: DcSourceSchema,
+      choices: Schema.Array(CombatantId),
+      ...BattleD20RollModifierTermsField,
+      replacementTargetKind: Schema.Literal("nonAttack"),
+    },
+    SavingThrowAfterRollHoleOptionsFields,
+  ),
   pairedBattleHoleMemberWithFields(
     {
       ...BattleHoleBaseFieldsSchema,
@@ -5143,9 +5159,74 @@ const BattleD20TestRolledOutcomeSchema = Schema.Struct(
 const BattleD20TestWithoutRollOutcomeSchema = Schema.Struct(
   BattleD20TestWithoutRollOutcomeFields,
 );
-const BattleConcentrationSavingThrowValueSchema = Schema.Union([
+const BattleD20TestOutcomeSchema = Schema.Union([
   BattleD20TestRolledOutcomeSchema,
   BattleD20TestWithoutRollOutcomeSchema,
+]);
+const BattleGrappleOutcomeValueSchema = Schema.Union([
+  BattleD20TestRolledOutcomeSchema,
+  BattleD20TestWithoutRollOutcomeSchema,
+  Schema.Struct({
+    succeeded: Schema.Boolean,
+    d20TestRoll: Schema.optionalKey(Schema.Never),
+    withoutRoll: Schema.optionalKey(Schema.Never),
+    d20TestRerolls: Schema.optionalKey(Schema.Never),
+    d20TestAddedDice: Schema.optionalKey(Schema.Never),
+    failedSavingThrowSuccess: Schema.optionalKey(Schema.Never),
+  }),
+]);
+const BattleShoveFailedEffectField = {
+  failedEffect: Schema.optionalKey(
+    Schema.Union([
+      Schema.Struct({ kind: Schema.Literal("prone") }),
+      Schema.Struct({
+        kind: Schema.Literal("pushAway"),
+        disposition: BattleImmediateAreaPushDispositionSchema,
+      }),
+    ]),
+  ),
+} as const;
+const BattleShoveOutcomeValueSchema = Schema.Union([
+  Schema.Struct({
+    ...BattleD20TestRolledOutcomeFields,
+    ...BattleShoveFailedEffectField,
+  }),
+  Schema.Struct({
+    ...BattleD20TestWithoutRollOutcomeFields,
+    ...BattleShoveFailedEffectField,
+  }),
+]);
+const BattleTargetingSaveInterdictionFailedOutcomeField = {
+  failedOutcome: Schema.optionalKey(
+    Schema.Union([
+      Schema.Struct({ kind: Schema.Literal("loseAttackOrSpell") }),
+      Schema.Struct({
+        kind: Schema.Literal("newTarget"),
+        targetId: CombatantId,
+        spatialFacts: BattleTargetSpatialFactsSchema,
+        replacementTargetKind: Schema.Literal("attackRoll"),
+        relationshipFacts: Schema.optionalKey(
+          BattleAttackRollRelationshipFactsSchema,
+        ),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("newTarget"),
+        targetId: CombatantId,
+        spatialFacts: BattleTargetSpatialFactsSchema,
+        replacementTargetKind: Schema.Literal("nonAttack"),
+      }),
+    ]),
+  ),
+} as const;
+const BattleTargetingSaveInterdictionOutcomeSchema = Schema.Union([
+  Schema.Struct({
+    ...BattleD20TestRolledOutcomeFields,
+    ...BattleTargetingSaveInterdictionFailedOutcomeField,
+  }),
+  Schema.Struct({
+    ...BattleD20TestWithoutRollOutcomeFields,
+    ...BattleTargetingSaveInterdictionFailedOutcomeField,
+  }),
 ]);
 const BattleSavingThrowOutcomeSchema = Schema.Union([
   Schema.Struct({
@@ -6348,24 +6429,9 @@ type BattleFillEncoded =
   | {
       readonly kind: "targetingSaveInterdictionOutcome";
       readonly holeId: string;
-      readonly value:
-        | { readonly saveSucceeded: true }
-        | {
-            readonly saveSucceeded: false;
-            readonly outcome:
-              | { readonly kind: "loseAttackOrSpell" }
-              | ({
-                  readonly kind: "newTarget";
-                  readonly targetId: string;
-                  readonly spatialFacts: readonly BattleTargetSpatialFactEncoded[];
-                } & (
-                  | {
-                      readonly replacementTargetKind: "attackRoll";
-                      readonly relationshipFacts?: BattleAttackRollRelationshipFactsEncoded;
-                    }
-                  | { readonly replacementTargetKind: "nonAttack" }
-                ));
-          };
+      readonly value: Schema.Codec.Encoded<
+        typeof BattleTargetingSaveInterdictionOutcomeSchema
+      >;
     }
   | {
       readonly kind: "interruptDecision";
@@ -6472,37 +6538,17 @@ type BattleFillEncoded =
   | {
       readonly kind: "grappleOutcome";
       readonly holeId: string;
-      readonly value: {
-        readonly succeeded: boolean;
-      };
+      readonly value: Schema.Codec.Encoded<
+        typeof BattleGrappleOutcomeValueSchema
+      >;
       readonly relationshipFacts?: BattleSavingThrowRelationshipFactsEncoded;
     }
   | {
       readonly kind: "shoveOutcome";
       readonly holeId: string;
-      readonly value:
-        | { readonly succeeded: true }
-        | {
-            readonly succeeded: false;
-            readonly failedEffect:
-              | { readonly kind: "prone" }
-              | {
-                  readonly kind: "pushAway";
-                  readonly disposition:
-                    | {
-                        readonly kind: "pushed";
-                        readonly distanceFeet: number;
-                        readonly destinationId: string;
-                        readonly provokesOpportunityAttacks: false;
-                      }
-                    | {
-                        readonly kind: "blocked";
-                        readonly distanceFeet: number;
-                        readonly reason: "blocked" | "noLegalDestination";
-                        readonly provokesOpportunityAttacks: false;
-                      };
-                };
-          };
+      readonly value: Schema.Codec.Encoded<
+        typeof BattleShoveOutcomeValueSchema
+      >;
       readonly relationshipFacts?: BattleSavingThrowRelationshipFactsEncoded;
     };
 
@@ -7711,7 +7757,7 @@ export const BattleFillSchema: Schema.Codec<
     Schema.Struct({
       kind: Schema.Literal("concentrationSavingThrow"),
       holeId: BattleHoleIdSchema,
-      value: BattleConcentrationSavingThrowValueSchema,
+      value: BattleD20TestOutcomeSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("attackDamageDisposition"),
@@ -7783,9 +7829,7 @@ export const BattleFillSchema: Schema.Codec<
     Schema.Struct({
       kind: Schema.Literal("grappleOutcome"),
       holeId: BattleHoleIdSchema,
-      value: Schema.Struct({
-        succeeded: Schema.Boolean,
-      }),
+      value: BattleGrappleOutcomeValueSchema,
       relationshipFacts: Schema.optionalKey(
         BattleSavingThrowRelationshipFactsSchema,
       ),
@@ -7793,23 +7837,7 @@ export const BattleFillSchema: Schema.Codec<
     Schema.Struct({
       kind: Schema.Literal("shoveOutcome"),
       holeId: BattleHoleIdSchema,
-      value: Schema.Union([
-        Schema.Struct({
-          succeeded: Schema.Literal(true),
-        }),
-        Schema.Struct({
-          succeeded: Schema.Literal(false),
-          failedEffect: Schema.Union([
-            Schema.Struct({
-              kind: Schema.Literal("prone"),
-            }),
-            Schema.Struct({
-              kind: Schema.Literal("pushAway"),
-              disposition: BattleImmediateAreaPushDispositionSchema,
-            }),
-          ]),
-        }),
-      ]),
+      value: BattleShoveOutcomeValueSchema,
       relationshipFacts: Schema.optionalKey(
         BattleSavingThrowRelationshipFactsSchema,
       ),
@@ -7817,36 +7845,7 @@ export const BattleFillSchema: Schema.Codec<
     Schema.Struct({
       kind: Schema.Literal("targetingSaveInterdictionOutcome"),
       holeId: BattleHoleIdSchema,
-      value: Schema.Union([
-        Schema.Struct({
-          saveSucceeded: Schema.Literal(true),
-        }),
-        Schema.Struct({
-          saveSucceeded: Schema.Literal(false),
-          outcome: Schema.Union([
-            Schema.Struct({
-              kind: Schema.Literal("loseAttackOrSpell"),
-            }),
-            Schema.Union([
-              Schema.Struct({
-                kind: Schema.Literal("newTarget"),
-                targetId: CombatantId,
-                spatialFacts: BattleTargetSpatialFactsSchema,
-                replacementTargetKind: Schema.Literal("attackRoll"),
-                relationshipFacts: Schema.optionalKey(
-                  BattleAttackRollRelationshipFactsSchema,
-                ),
-              }),
-              Schema.Struct({
-                kind: Schema.Literal("newTarget"),
-                targetId: CombatantId,
-                spatialFacts: BattleTargetSpatialFactsSchema,
-                replacementTargetKind: Schema.Literal("nonAttack"),
-              }),
-            ]),
-          ]),
-        }),
-      ]),
+      value: BattleTargetingSaveInterdictionOutcomeSchema,
     }),
   ]),
 ).pipe(Schema.annotate({ identifier: "BattleFill" }));

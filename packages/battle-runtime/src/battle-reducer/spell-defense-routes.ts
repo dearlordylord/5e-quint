@@ -14,6 +14,7 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import { zeroHitPointSpellEffectTeardownRouteForResolution } from "./combatant-lifecycle-routes.ts";
 import { activeFeatureSpellAttackRollModeResolutionRouteEvents } from "./active-feature-spell-routes.ts";
+import { targetingSaveInterdictionConsequenceThatStands } from "./d20-test-rolls-that-stand.ts";
 import { battleHoleFamilyKind } from "./hole-helpers.ts";
 import { markedDamageRiderTransferRouteForResolution } from "./marked-damage-routes.ts";
 import { passiveDamageAdjustmentRouteForSpellDamageResolution } from "./passive-projection-routes.ts";
@@ -130,8 +131,11 @@ export function wardedTargetInterdictionRouteForResolution(
     ];
   }
   if (fill.kind === "targetingSaveInterdictionOutcome") {
+    const consequence = targetingSaveInterdictionConsequenceThatStands(
+      fill.value,
+    );
     const replacementTarget =
-      !fill.value.saveSucceeded && fill.value.outcome.kind === "newTarget";
+      consequence.tag === "failed" && consequence.failure.kind === "newTarget";
     const route: BattleReducerRouteEvent[] = [
       discoverBattleActsRoute(
         "wardedTargetInterdiction",
@@ -159,7 +163,7 @@ export function wardedTargetInterdictionRouteForResolution(
     } else {
       route.push(
         wardedTargetInterdictionResolveWithoutFill(
-          fill.value.saveSucceeded
+          consequence.tag === "succeeded"
             ? "battleHoleFrontier"
             : "battleActionEconomy",
         ),
