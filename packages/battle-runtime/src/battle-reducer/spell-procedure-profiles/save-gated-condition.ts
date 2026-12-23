@@ -8,6 +8,8 @@ import {
 } from "../saving-throw-metamagic-holes.ts";
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-directed-movement
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DIRECTED_MOVEMENT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-condition-save
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-drop-held-and-dash-away
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
@@ -29,14 +31,9 @@ import {
 // applied.
 //
 // RAW anchors:
-//   - SRD 5.2.1 Spells: Animal Friendship, Blindness/Deafness, Charm Person,
-//     Color Spray, Entangle, Fear, and Hold Person each use a Saving Throw to gate a
-//     condition.
 //   - SRD 5.2.1 Spells: Animal Friendship, Banishment, Blindness/Deafness,
-//     Charm Person, Color Spray, Entangle, and Hold Person each use a Saving
-//     Throw to gate a condition.
-//     Color Spray, Dominate Beast, Entangle, and Hold Person each use a
-//     Saving Throw to gate a condition.
+//     Charm Person, Color Spray, Compulsion, Dominate Beast, Entangle, Fear,
+//     and Hold Person use Saving Throws to gate conditions.
 //   - UBIQUITOUS_LANGUAGE.md: Saving Throw, Condition, Magic Action, and Spell
 //     Invocation.
 
@@ -80,6 +77,7 @@ import {
   SaveGatedConditionSpellTargetingSchema,
   SpellConditionCountedRepeatSaveSchema,
   SpellConditionDamageRepeatSaveSchema,
+  SpellConditionDirectedMoveSaveSchema,
   SpellConditionEscapeSchema,
   SpellConditionRepeatSaveSchema,
   SpellSavingThrowRollModeRuleSchema,
@@ -122,6 +120,7 @@ const SpellFailedSaveConditionRepeatFields = {
   repeatSave: Schema.Union([
     SpellConditionRepeatSaveSchema,
     SpellConditionDamageRepeatSaveSchema,
+    SpellConditionDirectedMoveSaveSchema,
     SpellConditionCountedRepeatSaveSchema,
   ]),
 };

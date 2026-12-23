@@ -1,4 +1,6 @@
-{ challengeRating = 1
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 1
 , id = "stat_block_sphinx_of_wonder"
 , kind = "statBlock"
 , name = "Sphinx of Wonder"
@@ -87,10 +89,13 @@
     , { feet = { kind = "literal", value = 40 }, kind = "fly" }
     ]
   , traits =
-    [ { description =
-          "The sphinx has Advantage on saving throws against spells and other magical effects."
-      , name = "Magic Resistance"
-      }
+    [ T.trait
+          { name = "Magic Resistance"
+          , description =
+              "The sphinx has Advantage on saving throws against spells and other magical effects."
+          , effectKind = Some
+              "saving_throw_advantage_against_spell_or_other_magical_effect"
+          }
     ]
   }
 }

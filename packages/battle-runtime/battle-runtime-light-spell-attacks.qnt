@@ -46,7 +46,7 @@ module battleRuntimeLightSpellAttacks {
       false,
     )
 
-  pure def resolveProduceFlameHurlWithMirrorImageDuplicateRoll(state: BattleState, attackTotal: int, naturalD20: int, damageRoll: int, concentrationSaveSucceeded: bool, mirrorImageDuplicateHighestRoll: int, attackerPerceivesTargetWithBlindsightOrTruesight: bool): BattleState = resolveProduceFlameHurlWithMirrorImageDuplicateRollAtShieldOfferBoundary(state, attackTotal, naturalD20, damageRoll, concentrationSaveSucceeded, mirrorImageDuplicateHighestRoll, attackerPerceivesTargetWithBlindsightOrTruesight, LightShieldOfferPending)
+  pure def resolveProduceFlameHurlWithMirrorImageDuplicateRoll(state: BattleState, attackTotal: int, naturalD20: int, damageRoll: int, concentrationSaveSucceeded: bool, mirrorImageDuplicateHighestRoll: int, attackerHasBlindsightOrTruesight: bool): BattleState = resolveProduceFlameHurlWithMirrorImageDuplicateRollAtShieldOfferBoundary(state, attackTotal, naturalD20, damageRoll, concentrationSaveSucceeded, mirrorImageDuplicateHighestRoll, attackerHasBlindsightOrTruesight, LightShieldOfferPending)
 
   pure def resolveProduceFlameHurlWithMirrorImageDuplicateRollAtShieldOfferBoundary(
     state: BattleState,
@@ -55,7 +55,7 @@ module battleRuntimeLightSpellAttacks {
     damageRoll: int,
     concentrationSaveSucceeded: bool,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
     shieldOfferBoundary: LightShieldOfferBoundary,
   ): BattleState =
     if (
@@ -76,7 +76,7 @@ module battleRuntimeLightSpellAttacks {
       mirrorImageRedirectsAttackRollHit(
         state.fighter.activeEffects,
         state.goblin.activeEffects,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
         mirrorImageDuplicateHighestRoll,
       )
     ) {
@@ -87,7 +87,7 @@ module battleRuntimeLightSpellAttacks {
         goblin: combatantAfterMirrorImageAttackRollHit(
           rolled.fighter.activeEffects,
           rolled.goblin,
-          attackerPerceivesTargetWithBlindsightOrTruesight,
+          attackerHasBlindsightOrTruesight,
           mirrorImageDuplicateHighestRoll,
         ),
         actionAvailable: false,

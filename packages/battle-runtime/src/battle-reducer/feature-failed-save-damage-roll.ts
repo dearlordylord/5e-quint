@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.feature-failed-save-damage-roll
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
@@ -53,7 +54,7 @@ export function featureFailedSaveDamageRollDice(
   return {
     dice: Math.max(
       minimum,
-      scoreModifier(actor.origin.d20Statistics.abilityScores[ability]),
+      scoreModifier(characterAbilityScores(actor.origin)[ability]),
     ),
     dieSize: roll.dice.dieSize,
   };

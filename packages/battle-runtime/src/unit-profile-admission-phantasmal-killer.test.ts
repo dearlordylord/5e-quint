@@ -12,7 +12,10 @@ import phantasmalKillerInput from "../../surface/content/phantasmal_killer.json"
 import { attackRollModeForTest } from "./attack-roll-spatial.test-support.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { breakBattleConcentration } from "./battle-reducer/damage-apply.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { tickDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import {
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
@@ -170,7 +173,7 @@ function rollModes(state: BattleState) {
     ),
     savingThrows: savingThrowTargetModifiers(
       state,
-      { ability: "wis" },
+      { ability: "wis", against: AGAINST_NONMAGICAL_EFFECT },
       "everyCombatant",
     ).targetRollModes.filter(({ targetId }) => targetId === spellTargetId),
   };

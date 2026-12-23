@@ -99,6 +99,7 @@ import type {
   SpellEffectSpellAccess,
   SpellTargeting,
 } from "./spell-invocation-vocabulary.ts";
+import type { RolledTurnBehaviorTable } from "./rolled-turn-behavior.ts";
 import type { WeaponAttackOverrideSpellProcedureExecution } from "./weapon-attack-override.ts";
 import { Schema } from "effect";
 import {
@@ -1534,21 +1535,51 @@ export type StagedSaveConditionSpellProcedureExecution =
     readonly escapeAction: StagedSaveConditionEscapeAction;
   };
 
+/**
+ * An area that knocks creatures Prone and breaks their Concentration, on
+ * Difficult Terrain: they save when they enter it and when they start a turn
+ * there.
+ */
+export type ProneAndConcentrationLossAreaHazard = {
+  readonly hazard: { readonly kind: "proneAndConcentrationLoss" };
+  readonly ability: "dex";
+  readonly targeting: {
+    readonly kind: "pointOriginCylinder";
+    readonly radiusFeet: MovementFeet;
+    readonly heightFeet: MovementFeet;
+  };
+};
+
+/**
+ * An area that poisons a creature that starts its turn there, until that turn
+ * ends, and keeps it from actions and Bonus Actions meanwhile. A strong wind
+ * ends it.
+ */
+export type PoisonedWithoutActionsAreaHazard = {
+  readonly hazard: {
+    readonly kind: "poisonedWithoutActions";
+    readonly environmentalEnd: "strongWind";
+  };
+  readonly ability: "con";
+  readonly targeting: {
+    readonly kind: "pointOriginSphere";
+    readonly radiusFeet: MovementFeet;
+  };
+};
+
+export type PersistentAreaSaveCompositeHazard =
+  | ProneAndConcentrationLossAreaHazard
+  | PoisonedWithoutActionsAreaHazard;
+
 export type PersistentAreaSaveCompositeSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
-    readonly ability: "dex";
     readonly access: LeveledSpellAccess;
     readonly dc: DcSource;
     readonly durationTicks: ElapsedTimeTicks;
     readonly procedure: "persistentAreaSaveComposite";
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
-    readonly targeting: {
-      readonly kind: "pointOriginCylinder";
-      readonly radiusFeet: MovementFeet;
-      readonly heightFeet: MovementFeet;
-    };
-  };
+  } & PersistentAreaSaveCompositeHazard;
 
 export type SaveGatedTurnConstraintBundleSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -1566,6 +1597,23 @@ export type SaveGatedTurnConstraintBundleSpellProcedureExecution =
       readonly kind: "pointOriginCube";
       readonly sideFeet: MovementFeet;
     };
+  };
+
+export type SaveGatedRolledTurnBehaviorSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly ability: "wis";
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly dc: DcSource;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "saveGatedRolledTurnBehavior";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: Extract<
+      SpellTargeting,
+      { readonly kind: "pointOriginSphere" }
+    >;
+    readonly turnBehavior: RolledTurnBehaviorTable;
   };
 
 export type SpellAttackDamageClassCantripSpellProcedureExecution =
@@ -2043,6 +2091,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly stagedSaveCondition: StagedSaveConditionSpellProcedureExecution;
   readonly persistentAreaSaveComposite: PersistentAreaSaveCompositeSpellProcedureExecution;
   readonly saveGatedTurnConstraintBundle: SaveGatedTurnConstraintBundleSpellProcedureExecution;
+  readonly saveGatedRolledTurnBehavior: SaveGatedRolledTurnBehaviorSpellProcedureExecution;
   readonly spellAttackDamage:
     | SpellAttackDamageClassCantripSpellProcedureExecution
     | SpellAttackDamagePreparedSpellProcedureExecution;

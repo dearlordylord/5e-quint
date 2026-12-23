@@ -321,6 +321,8 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   conditionImmunity: nonSpatialActiveEffectOccurrence,
   conditionSavingThrowRollMode: nonSpatialActiveEffectOccurrence,
   creatureTypeProtection: nonSpatialActiveEffectOccurrence,
+  abilityScoreFloor: nonSpatialActiveEffectOccurrence,
+  climbingCheckAdvantage: nonSpatialActiveEffectOccurrence,
   d20RollModifier: nonSpatialActiveEffectOccurrence,
   damageResistance: nonSpatialActiveEffectOccurrence,
   movableLightManifestation: nonSpatialActiveEffectOccurrence,
@@ -353,6 +355,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   selfTransformation: nonSpatialActiveEffectOccurrence,
   afterHitDamageAndIllumination: nonSpatialActiveEffectOccurrence,
   saveGatedTurnConstraintBundle: nonSpatialActiveEffectOccurrence,
+  rolledTurnBehavior: nonSpatialActiveEffectOccurrence,
   sourceDamageRollPenalty: nonSpatialActiveEffectOccurrence,
   specialSpeedGrant: nonSpatialActiveEffectOccurrence,
   spellArmorClassBonus: nonSpatialActiveEffectOccurrence,
@@ -478,6 +481,9 @@ export function combatantOriginSnapshot(
     Match.when({ kind: "character" }, (origin) => ({
       kind: "character" as const,
       characterId: origin.characterId,
+      ...(origin.attunement === undefined
+        ? {}
+        : { attunement: { kind: origin.attunement.kind } }),
       execution: {
         scopeRef: origin.execution.scopeRef,
         procedureBindings: characterProcedureBindingSnapshots(

@@ -2488,9 +2488,26 @@ export function spellFillSetSavingThrowTargeting(
         invocation.procedure === "controlledVerticalSuspension" ||
         invocation.procedure === "persistentAreaSaveCondition" ||
         invocation.procedure === "directionalPersistentArea" ||
-        invocation.procedure === "saveGatedTurnConstraintBundle"
+        isTurnLimitingAreaSaveInvocation(invocation)
       ? invocation.targeting
       : { kind: "singleCombatant" };
+}
+
+function isTurnLimitingAreaSaveInvocation<I extends RuntimeSpellProcedure>(
+  invocation: I,
+): invocation is I &
+  Extract<
+    RuntimeSpellProcedure,
+    {
+      readonly procedure:
+        | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior";
+    }
+  > {
+  return (
+    invocation.procedure === "saveGatedTurnConstraintBundle" ||
+    invocation.procedure === "saveGatedRolledTurnBehavior"
+  );
 }
 
 function isTargetAbilityChoicesRollModifierInvocation<

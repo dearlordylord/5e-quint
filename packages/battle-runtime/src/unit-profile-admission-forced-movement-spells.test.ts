@@ -1,3 +1,8 @@
+import {
+  expectRouteKeepsFromFrightenedSource,
+  frightenedState,
+} from "./frightened.test-support.ts";
+import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV51 thunderwave
@@ -830,6 +835,7 @@ describe("SRDINV52 deterministic Dissonant Whispers Spell Unit admission", () =>
     const spell = spellRecord(dissonantWhispersUnitId);
     const state = spellBattle({
       preparedSpells: [spell],
+      extraTargetIds: [thunderwaveSecondTargetId],
       targetHp: 30,
       targetMaxHp: 30,
     });
@@ -873,31 +879,55 @@ describe("SRDINV52 deterministic Dissonant Whispers Spell Unit admission", () =>
       "movement",
     );
 
+    const fills = [
+      targetFill,
+      saveFill,
+      damageRollFillWithGroups(damageRoll, [[3, 4, 5]]),
+      movementFill(movement, {
+        distanceFeet: 30,
+        provokedOpportunityAttacks: [
+          {
+            reactorId: spellCasterId,
+            distanceFeet: movementFeet(5),
+            ...attackExecutionSelectionForSubjectForTest(
+              characterAttackSubjectForTest(
+                state.state,
+                spellCasterId,
+                "Unarmed Strike",
+              ),
+            ),
+          },
+        ],
+      }),
+    ];
     const result = resolveBattleSubject({
       state: state.state,
       subject: act.subject,
-      fills: [
-        targetFill,
-        saveFill,
-        damageRollFillWithGroups(damageRoll, [[3, 4, 5]]),
-        movementFill(movement, {
-          distanceFeet: 30,
-          provokedOpportunityAttacks: [
-            {
-              reactorId: spellCasterId,
-              distanceFeet: movementFeet(5),
-              ...attackExecutionSelectionForSubjectForTest(
-                characterAttackSubjectForTest(
-                  state.state,
-                  spellCasterId,
-                  "Unarmed Strike",
-                ),
-              ),
-            },
-          ],
-        }),
-      ],
+      fills,
     });
+    expectRouteKeepsFromFrightenedSource({
+      state: state.state,
+      subject: act.subject,
+      fills,
+      moverId: spellTargetId,
+      sourceId: thunderwaveSecondTargetId,
+    });
+    // The spell already sends the target away from its caster.
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state: frightenedState(state.state, spellTargetId, spellCasterId),
+          subject: act.subject,
+          fills,
+        }),
+        "interruptDecision",
+      ).trigger,
+    ).toBe("opportunityAttack");
+    expectRouteReadsReactorSenses(
+      state.state,
+      { reactorId: spellCasterId, moverId: spellTargetId },
+      (resolve) => resolve.subject(act.subject, fills),
+    );
 
     const reaction = requireResultHole(result, "interruptDecision");
     expect(reaction.trigger).toBe("opportunityAttack");

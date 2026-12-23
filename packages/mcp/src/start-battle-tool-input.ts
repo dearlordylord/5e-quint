@@ -65,7 +65,8 @@ const CharacterSessionCombatantArgsSchema = Schema.Struct({
   ),
   initiative: IntegerSchema.pipe(
     Schema.annotate({
-      description: "Caller-supplied Initiative score.",
+      description:
+        "Caller-supplied final Initiative score, including applicable item bonuses. The score is used unchanged.",
     }),
   ),
   ammunitionStocks: Schema.Array(CharacterAmmunitionStockArgsSchema).pipe(

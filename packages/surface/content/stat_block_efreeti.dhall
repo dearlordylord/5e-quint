@@ -65,7 +65,7 @@ in  { challengeRating = 11
             ]
         , traits =
             [ T.trait { name = "Elemental Restoration", description = "If the efreeti dies outside the Elemental Plane of Fire, its body dissolves into ash, and it gains a new body in 1d4 days, reviving with all its Hit Points somewhere on the Plane of Fire.", effectKind = None Text }
-            , T.trait { name = "Magic Resistance", description = "The efreeti has Advantage on saving throws against spells and other magical effects.", effectKind = None Text }
+            , T.trait { name = "Magic Resistance", description = "The efreeti has Advantage on saving throws against spells and other magical effects.", effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect" }
             , T.trait { name = "Wishes", description = "The efreeti has a 30 percent chance of knowing the Wish spell. If the efreeti knows it, the efreeti can cast it only on behalf of a non-genie creature who communicates a wish in a way the efreeti can understand. If the efreeti casts the spell for the creature, the efreeti suffers none of the spell's stress. Once the efreeti has cast it three times, the efreeti can't do so again for 365 days.", effectKind = None Text }
             ]
         , alignment = { order = "neutral", morality = "neutral" }

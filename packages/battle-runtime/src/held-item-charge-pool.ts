@@ -25,6 +25,12 @@ const poolFacts = {
 const livePoolFields = {
   ...poolFacts,
   lastChargeDestruction: Schema.optionalKey(LastChargeDestructionSchema),
+  /**
+   * Present when the item requires Attunement its holder lacks: the item keeps
+   * its charges, and the holder can't use them. Only a Short Rest attunes, so
+   * this lasts the whole battle.
+   */
+  unattuned: Schema.optionalKey(Schema.Literal(true)),
 };
 const HeldItemChargePoolInitSchema = Schema.Struct({
   ...livePoolFields,

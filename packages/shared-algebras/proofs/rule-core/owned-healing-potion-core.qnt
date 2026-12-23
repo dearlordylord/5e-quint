@@ -11,6 +11,7 @@ module ownedHealingPotionCore {
   import actionTurnProcedures.* from "./action-turn-procedures"
   import hitPointDamage.* from "./hit-point-damage"
   import hitPointRecovery.* from "./hit-point-recovery"
+  import ownedPotionUseCore.* from "./owned-potion-use-core"
   import zeroHitPointLifecycle.* from "./zero-hit-point-lifecycle"
 
   type OwnedHealingPotionState[v] = {
@@ -54,17 +55,15 @@ module ownedHealingPotionCore {
     facts: HealingPotionUseFacts[v, t],
     roll: HealingPotionRoll[v, t],
   ): HealingPotionUseResult[v, t] = {
-    val bonusActionSpend = spendActionCost(state.turn, BonusActionCost)
-    val distanceQualified = if (facts.administrator == facts.offer.recipient)
-      facts.recipientDistanceFeet == 0
-      else facts.recipientDistanceFeet >= 0 and facts.recipientDistanceFeet <= 5
     val factsQualified = all {
-      bonusActionSpend.admitted,
-      state.ownedVials.contains(facts.offer.vial),
-      facts.vialAccessible,
-      distanceQualified,
-      facts.recipientSwallowsPotion,
-      not(facts.recipientVitals.dead),
+      canUseOwnedPotion(state, {
+        offer: facts.offer,
+        administrator: facts.administrator,
+        vialAccessible: facts.vialAccessible,
+        recipientDistanceFeet: facts.recipientDistanceFeet,
+        recipientSwallowsPotion: facts.recipientSwallowsPotion,
+        recipientDead: facts.recipientVitals.dead,
+      }),
       legalHitPointRecoveryState(
         facts.recipientVitals,
         facts.recipientDeathSavingThrows,
@@ -80,10 +79,7 @@ module ownedHealingPotionCore {
     }
     if (not(factsQualified and rollQualified)) RejectedHealingPotionUse
     else ResolvedHealingPotionUse({
-      state: {
-        turn: bonusActionSpend.turn,
-        ownedVials: state.ownedVials.exclude(Set(facts.offer.vial)),
-      },
+      state: afterOwnedPotionUse(state, facts.offer.vial),
       recipient: facts.offer.recipient,
       recovery: applyHitPointHealing(
         facts.recipientVitals,

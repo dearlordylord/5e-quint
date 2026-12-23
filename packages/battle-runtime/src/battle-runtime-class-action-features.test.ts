@@ -4,6 +4,12 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FACTORY-549 fighter_tactical_shift
+import {
+  expectRouteKeepsFromFrightenedSource,
+  frightenedState,
+  NEEDS_APPROACH_FACTS,
+  resolveWithFearOutOfSightForTest,
+} from "./frightened.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -225,10 +231,13 @@ describe("battle runtime: class action features", () => {
         actionResources: [],
         actionTakenThisTurn: false,
         currentHasBonusAction: true,
+        bonusActionsBarred: false,
+        actionAndBonusActionBarred: false,
         actionOrBonusActionExclusion: { kind: "notRestricted" },
         movementActionBonusActionExclusion: { kind: "notRestricted" },
         objectInteraction: "available",
         compelledHalt: null,
+        rolledTurnBehavior: null,
         jumpDistanceMultiplier: null,
         heightenedStepOfTheWindCarriedCreatures: [],
         spellSlotUsesThisTurn: [],
@@ -410,10 +419,13 @@ describe("battle runtime: class action features", () => {
         actionResources: [],
         actionTakenThisTurn: false,
         currentHasBonusAction: true,
+        bonusActionsBarred: false,
+        actionAndBonusActionBarred: false,
         actionOrBonusActionExclusion: { kind: "notRestricted" },
         movementActionBonusActionExclusion: { kind: "notRestricted" },
         objectInteraction: "available",
         compelledHalt: null,
+        rolledTurnBehavior: null,
         jumpDistanceMultiplier: null,
         heightenedStepOfTheWindCarriedCreatures: [],
         spellSlotUsesThisTurn: [],
@@ -471,10 +483,13 @@ describe("battle runtime: class action features", () => {
         actionResources: [],
         actionTakenThisTurn: false,
         currentHasBonusAction: true,
+        bonusActionsBarred: false,
+        actionAndBonusActionBarred: false,
         actionOrBonusActionExclusion: { kind: "notRestricted" },
         movementActionBonusActionExclusion: { kind: "notRestricted" },
         objectInteraction: "available",
         compelledHalt: null,
+        rolledTurnBehavior: null,
         jumpDistanceMultiplier: null,
         heightenedStepOfTheWindCarriedCreatures: [],
         spellSlotUsesThisTurn: [],
@@ -817,6 +832,13 @@ describe("battle runtime: class action features", () => {
       distanceFeet: 5,
       provokedOpportunityAttacks: [],
     });
+    expectRouteKeepsFromFrightenedSource({
+      state: session.state,
+      subject: act.subject,
+      fills: [healingRoll, use, order, shortMove],
+      moverId: fighterId,
+      sourceId: goblinId,
+    });
     for (const { fills, message } of [
       {
         fills: [healingRoll, shortMove],
@@ -1069,10 +1091,13 @@ describe("battle runtime: class action features", () => {
         actionResources: [{ kind: "action", source: "turn" }],
         actionTakenThisTurn: false,
         currentHasBonusAction: false,
+        bonusActionsBarred: false,
+        actionAndBonusActionBarred: false,
         actionOrBonusActionExclusion: { kind: "notRestricted" },
         movementActionBonusActionExclusion: { kind: "notRestricted" },
         objectInteraction: "available",
         compelledHalt: null,
+        rolledTurnBehavior: null,
         jumpDistanceMultiplier: null,
         heightenedStepOfTheWindCarriedCreatures: [],
         spellSlotUsesThisTurn: [],
@@ -4955,6 +4980,7 @@ describe("battle runtime: class action features", () => {
           _controlledVerticalSuspensionMovement,
         compelledApproach: _executeCompelledApproach,
         compelledFlee: _executeCompelledFlee,
+        directedMove: _executeDirectedMove,
         carriedCreaturePlacement: _carriedCreaturePlacement,
         brutalStrikeForcefulBlow: _brutalStrikeForcefulBlow,
         ...movementValue
@@ -5010,6 +5036,49 @@ describe("battle runtime: class action features", () => {
       tag: "invalid",
       reason: "invalidFill",
     });
+    // Fear is present before this attack starts, so its roll is qualified
+    // before its later uses. One route fact covers all Speeds in the move.
+    expectRouteKeepsFromFrightenedSource({
+      state,
+      subject: attackSubject,
+      fills: [
+        ...decisionFills,
+        ...grappleAndDamage,
+        unitFeatureDecisionFill(movementDecision, "use"),
+        forcefulMovementFill(10, [
+          {
+            speedKind: "fly",
+            path: testMovementPath({ distanceFeet: 10 }),
+            provokedOpportunityAttacks: [],
+          },
+        ]),
+      ],
+      moverId: fighterId,
+      sourceId: goblinId,
+    });
+    const awayFromGoblin = {
+      frightenedSourceApproaches: [{ sourceId: goblinId, movesCloser: false }],
+    };
+    const repeated = forcefulMovementFill(10, [
+      {
+        speedKind: "fly",
+        path: testMovementPath({ distanceFeet: 10 }),
+        provokedOpportunityAttacks: [],
+        ...awayFromGoblin,
+      },
+    ]);
+    expect(
+      resolveWithFearOutOfSightForTest({
+        state: frightenedState(state, fighterId, goblinId),
+        subject: attackSubject,
+        fills: [
+          ...decisionFills,
+          ...grappleAndDamage,
+          unitFeatureDecisionFill(movementDecision, "use"),
+          { ...repeated, value: { ...repeated.value, ...awayFromGoblin } },
+        ],
+      }),
+    ).toMatchObject({ tag: "invalid", message: NEEDS_APPROACH_FACTS });
     const switchedSpeed = requireResolved(
       resolveBattleSubject({
         state: afterMovementAccepted.state,

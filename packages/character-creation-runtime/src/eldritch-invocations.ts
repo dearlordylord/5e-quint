@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE
 import { unitId } from "@dnd/shared/game-facts";
+import { PositiveInteger } from "@dnd/shared/types";
 import {
   isFixedDistancePointRange,
   type EffectAtom,
@@ -110,6 +111,16 @@ export const ARMOR_OF_SHADOWS_INVOCATION_OPTION = {
   slotFreeSelfCastSpellId: unitId("mage_armor") satisfies SpellRecord["id"],
 } as const;
 
+// SRD 5.2.1 classes.md:9056–9060. The invocation grants a sense of its own.
+export const DEVILS_SIGHT_INVOCATION_OPTION = {
+  ...invocationOption({
+    invocationId: "devils_sight",
+    label: "Devil's Sight",
+    prerequisites: [{ kind: "minimumWarlockLevel", level: 2 }],
+  }),
+  normalSightInTheDarkRangeFeet: PositiveInteger(120),
+} as const;
+
 // SRD 5.2.1 classes.md:9034-9235. This catalog is character-creation
 // option ownership only; invocation execution remains outside this package.
 export const SRD_ELDRITCH_INVOCATION_OPTIONS = [
@@ -131,11 +142,7 @@ export const SRD_ELDRITCH_INVOCATION_OPTIONS = [
     label: "Ascendant Step",
     prerequisites: [{ kind: "minimumWarlockLevel", level: 5 }],
   }),
-  invocationOption({
-    invocationId: "devils_sight",
-    label: "Devil's Sight",
-    prerequisites: [{ kind: "minimumWarlockLevel", level: 2 }],
-  }),
+  DEVILS_SIGHT_INVOCATION_OPTION,
   invocationOption({
     invocationId: "devouring_blade",
     label: "Devouring Blade",

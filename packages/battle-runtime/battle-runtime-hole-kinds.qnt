@@ -23,6 +23,7 @@ module battleRuntimeHoleKinds {
     | DeathSavingThrowHoleKind
     | EndTurnOccurrenceOrderHoleKind
     | GrappleOutcomeHoleKind
+    | DirectedMoveDirectionChoiceHoleKind
     | DirectionalPersistentAreaDirectionChoiceHoleKind
     | HitPointHealingDistributionHoleKind
     | InterruptDecisionHoleKind

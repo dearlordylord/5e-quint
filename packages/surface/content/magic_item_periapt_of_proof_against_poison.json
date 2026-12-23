@@ -5,6 +5,9 @@
   "id": "magic_item_periapt_of_proof_against_poison",
   "kind": "magic_item",
   "mechanics": {
+    "condition": {
+      "kind": "wearing_item"
+    },
     "family": "passive",
     "grants": [
       {

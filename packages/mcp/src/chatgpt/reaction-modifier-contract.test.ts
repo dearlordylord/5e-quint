@@ -162,10 +162,16 @@ describe("ChatGPT atomic Reaction modifier input", () => {
     if (guidance.kind !== "reactionDecision")
       throw new Error("Expected Reaction guidance.");
     expect(
-      guidance.choices.some(
-        (entry) => entry.selection.kind === "reactionModifier",
+      guidance.choices.flatMap(({ selection }) =>
+        selection.kind === "reactionModifier"
+          ? [selection.sightRequirement]
+          : [],
       ),
-    ).toBe(true);
+    ).toEqual([choice.sightRequirement]);
+    expect(choice.sightRequirement).toMatchObject({
+      withinFeet: 60,
+      sightFacts: "optional",
+    });
     expect(guidance.readyCalls.map((call) => call.tool)).toEqual([
       "decline_reaction",
     ]);
@@ -200,6 +206,25 @@ describe("ChatGPT atomic Reaction modifier input", () => {
       ),
     );
     expect(validate(input).valid).toBe(true);
+    const withSightFacts = (illumination: string) => ({
+      fill: {
+        ...input.fill,
+        value: {
+          ...input.fill.value,
+          choice: {
+            ...input.fill.value.choice,
+            sightFacts: {
+              distanceFeet: 5,
+              cover: "none",
+              hasSightLine: true,
+              illumination,
+            },
+          },
+        },
+      },
+    });
+    expect(validate(withSightFacts("darkness")).valid).toBe(true);
+    expect(validate(withSightFacts("starlight")).valid).toBe(false);
     const beforeMissingRoll = root.sessionStore.snapshot();
     const missingRoll = CHATGPT_EXECUTION_TOOLS.reduce_attack_roll.handle(
       root,
