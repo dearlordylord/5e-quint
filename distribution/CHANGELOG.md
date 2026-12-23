@@ -7,7 +7,9 @@
   (Berserker, saving throws too), Blood Frenzy (Sahuagin Warrior) and Blurred
   Form (Steam Mephit). They reach any attack roll the creature makes, Unarmed
   Strikes included, and a Druid in a form that has one. The traits carry new
-  effect kinds, such as `attack_roll_advantage_while_bloodied`.
+  effect kinds, such as `attack_roll_advantage_while_bloodied`. Breaking: a Stat
+  Block's mechanics in a battle have the new required `stateAttackRollModes`, so
+  Play Session continuations saved before this change no longer decode.
 - Frightened attack rolls and supported ability checks use one dedicated
   `frightenedSourceSight` question tied to the actual roller and exact roll.
   Answer `value.sourceFacts` with each current source's `sourceId` and `spatial`
