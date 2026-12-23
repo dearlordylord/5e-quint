@@ -49,6 +49,7 @@ import {
   decodeAbilityScoreIncreaseOptionId,
 } from "./choice-option-codecs.ts";
 import { projectClassDefinitionFacts } from "./character-definition-projection.ts";
+import { preparedSpellListExpansions } from "./prepared-spell-list-expansion.ts";
 import {
   projectCharacterCreationFeature,
   type CharacterCreationClassFeatureFacts,
@@ -2920,26 +2921,15 @@ type PreparedSpellListExpansionInput = {
 function listPreparedSpellEligibleSpellLists(
   input: PreparedSpellListExpansionInput,
 ): readonly ClassSpellListName[] {
-  const additionalSpellLists = characterBuildFeatureUnitIds(
-    input.build,
-    input.unitLibrary,
-  ).flatMap((featureUnitId) => {
-    const unit = input.unitLibrary.getUnit(featureUnitId);
-    if (Option.isNone(unit)) return [];
-    const projection = projectCharacterCreationFeature(unit.value);
-    if (
-      projection.tag !== "readable" ||
-      projection.value.kind !== "class_feature"
-    )
-      return [];
-    const facts = projection.value.facts;
-    return facts.className === input.className &&
-      facts.acquiredAtLevel <= input.nextClassLevel &&
-      facts.mechanics.family === "prepared_spell_list_expansion" &&
-      facts.mechanics.baseSpellList === input.className
-      ? facts.mechanics.additionalEligibleSpellLists
-      : [];
-  });
+  const additionalSpellLists = preparedSpellListExpansions({
+    featureUnitIds: characterBuildFeatureUnitIds(
+      input.build,
+      input.unitLibrary,
+    ),
+    className: input.className,
+    classLevel: input.nextClassLevel,
+    unitLibrary: input.unitLibrary,
+  }).flatMap((expansion) => expansion.additionalSpellLists);
   return [...new Set([input.className, ...additionalSpellLists])];
 }
 

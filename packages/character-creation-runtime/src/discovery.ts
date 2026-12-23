@@ -161,10 +161,10 @@ import {
   isListPreparedSpellcastingCreation,
   isPactMagicSpellcastingCreation,
   isWizardSpellcastingCreation,
-  listPreparedSpellOptionsAvailableToSpellcasting,
   spellsAlwaysPreparedFromFirstClassLevel,
   type ReadableClassSpellcasting,
 } from "./class-spellcasting.ts";
+import { listPreparedSpellOptionsAtClassLevel } from "./prepared-spell-list-expansion.ts";
 import {
   projectCharacterDefinition,
   type CharacterDefinitionProjection,
@@ -476,9 +476,12 @@ export function classSpellcastingChoiceHoles(
       facts,
       unitLibrary,
     );
-    const preparedSpells = listPreparedSpellOptionsAvailableToSpellcasting(
+    const preparedSpells = listPreparedSpellOptionsAtClassLevel({
+      facts,
       spellcasting,
-    ).filter((spell) => !alwaysPrepared.has(authoredUnitId(spell.spellId)));
+      classLevel,
+      unitLibrary,
+    }).filter((spell) => !alwaysPrepared.has(authoredUnitId(spell.spellId)));
     return compactChoiceHoles([
       ...(spellcasting.cantripAccess == null
         ? []

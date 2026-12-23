@@ -197,6 +197,7 @@ import {
   isWizardSpellcastingCreation,
   type ReadableClassSpellcasting,
 } from "./class-spellcasting.ts";
+import { preparedSpellsFitListExpansions } from "./prepared-spell-list-expansion.ts";
 import {
   languageFromCreationChoiceOptionId,
   languageFromSurfaceLanguageId,
@@ -817,6 +818,14 @@ export function executableSupportIssues(
       { tag: "preparedSpellSelectionMismatch" },
     ),
     ...expectedValueIssue(
+      selectedPreparedSpellsFitSpellListExpansions(
+        selections,
+        dependencies.classFactsByUnitId.value,
+        unitLibrary,
+      ),
+      { tag: "preparedSpellSelectionMismatch" },
+    ),
+    ...expectedValueIssue(
       finalizedWizardSpellbookSelectionsAreDistinct(selections),
       { tag: "duplicateWizardSpellbookSelection" },
     ),
@@ -1238,6 +1247,24 @@ function selectedPreparedSpellsAreInSelectedSpellbook(
       preparedSpellsAreInSpellbook(selections, spellcasting)
     );
   });
+}
+
+function selectedPreparedSpellsFitSpellListExpansions(
+  selections: FinalizedCharacterSelections,
+  classFactsByUnitId: ClassFactsByUnitId,
+  unitLibrary: UnitCatalog,
+): boolean {
+  return [...classFactsByUnitId].every(([classUnitId, facts]) =>
+    preparedSpellsFitListExpansions({
+      facts,
+      classLevel: classLevelForUnit(selections.progression, classUnitId),
+      preparedSpellIds: selectedUnitRefsForChoiceSource(
+        unitChoiceSelections(selections),
+        unitSource(classUnitId, CLASS_PREPARED_SPELL_CHOICE_KEY),
+      ),
+      unitLibrary,
+    }),
+  );
 }
 
 function preparedSpellsAreInSpellbook(
@@ -1869,7 +1896,7 @@ function unsupportedFinalizationCauseMessage(
     Match.when(
       { tag: "preparedSpellSelectionMismatch" },
       () =>
-        "Finalized prepared spells must be selected from the spellbook and match available Spell Slot levels.",
+        "Finalized prepared spells must fit the spellbook or spell lists and available Spell Slot levels.",
     ),
     Match.when(
       { tag: "duplicateWizardSpellbookSelection" },
