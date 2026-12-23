@@ -5,6 +5,7 @@ import {
   battleTablePositionId,
   combatantId,
   discoverBattleActs,
+  initiativeScore,
   resolveBattleRuntimeSubject,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
@@ -20,7 +21,7 @@ import { unitId } from "@dnd/shared/game-facts";
 import { OwnedItemInstanceIdSchema, resourceCount } from "@dnd/shared/types";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
-import { Result } from "effect";
+import { Option, Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   interruptDecisionFill,
@@ -28,7 +29,10 @@ import {
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "../../battle-runtime/src/battle-reducer/battle-runtime-protocol.ts";
 import { characterRetainedSpellProcedureExecution } from "../../battle-runtime/src/character-execution-queries.ts";
-import { settleCharacterSheetFromBattle } from "./index.ts";
+import {
+  characterSheetBattleInit,
+  settleCharacterSheetFromBattle,
+} from "./index.ts";
 import { settle } from "./potion-sdk.test-support.ts";
 import {
   battleSessionFromSheets,
@@ -406,6 +410,28 @@ describe("a wand that casts a spell for its charges", () => {
     const { session } = wandBattle(wizard("fireball"), fireballs(7, false));
     expect(itemCasts(session)).toEqual([]);
     expect(chargePool(session)).toEqual({ kind: "live", remaining: 7 });
+  });
+
+  test("a wand can't enter battle without the record of the spell it casts", () => {
+    const { sheet } = wandBattle(nonCaster(), magicMissiles(7));
+    const missing = unitId("magic_missile");
+    const result = characterSheetBattleInit({
+      sheet,
+      combatantId: holderId,
+      displayName: "Wand holder",
+      initiative: initiativeScore(20),
+      ammunitionStocks: [],
+      unitLibrary: {
+        ...unitLibrary,
+        getUnit: (id) =>
+          id === missing ? Option.none() : unitLibrary.getUnit(id),
+      },
+      statBlockCatalog: srdStatBlockCatalog,
+    });
+    expect(result).toMatchObject({
+      _tag: "Failure",
+      failure: { message: expect.stringContaining(missing) },
+    });
   });
 });
 
