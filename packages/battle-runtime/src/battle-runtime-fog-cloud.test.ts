@@ -593,7 +593,7 @@ describe("battle runtime: Fog Cloud", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "staleSubject",
-      message: "persistent-area trait area is no longer active.",
+      message: "persistent area is no longer active.",
     });
   });
 

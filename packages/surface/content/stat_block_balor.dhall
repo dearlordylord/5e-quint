@@ -47,7 +47,7 @@ in { challengeRating = 19
     [ T.trait { name = "Death Throes", description = "The balor explodes when it dies. Dexterity Saving Throw: DC 20, each creature in a 30-foot Emanation originating from the balor. Failure: 31 (9d6) Fire damage plus 31 (9d6) Force damage. Success: Half damage. Failure or Success: If the balor dies outside the Abyss, it gains a new body instantly, reviving with all its Hit Points somewhere in the Abyss.", effectKind = None Text }
     , T.trait { name = "Fire Aura", description = "At the end of each of the balor's turns, each creature in a 5-foot Emanation originating from the balor takes 13 (3d8) Fire damage.", effectKind = None Text }
     , T.trait { name = "Legendary Resistance (3/Day)", description = "If the balor fails a saving throw, it can choose to succeed instead.", effectKind = None Text }
-    , T.trait { name = "Magic Resistance", description = "The balor has Advantage on saving throws against spells and other magical effects.", effectKind = None Text }
+    , T.trait { name = "Magic Resistance", description = "The balor has Advantage on saving throws against spells and other magical effects.", effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect" }
     ]
   , size = "huge"
       , speeds =

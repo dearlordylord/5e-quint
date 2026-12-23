@@ -27,6 +27,11 @@ export type TurnStartDodgeCurseEffect = SpellCurseEffect & {
   readonly curse: TurnStartDodgeCurse;
 };
 
+type ExtraDamageCurse = Extract<
+  SpellCurse,
+  { readonly kind: "extraDamageFromCaster" }
+>;
+
 /** The curses that apply to the creature, one for each spell. */
 function appliedSpellCurses(
   creature: BattleCreatureState,
@@ -67,5 +72,19 @@ export function turnStartDodgeCurses(
   return appliedSpellCurses(creature).filter(
     (effect): effect is TurnStartDodgeCurseEffect =>
       effect.curse.kind === "turnStartDodge",
+  );
+}
+
+/** The curses that make the creature take extra damage from the caster. */
+export function extraDamageCursesFrom(
+  creature: BattleCreatureState,
+  casterId: CombatantId,
+): readonly (SpellCurseEffect & { readonly curse: ExtraDamageCurse })[] {
+  return appliedSpellCurses(creature).filter(
+    (
+      effect,
+    ): effect is SpellCurseEffect & { readonly curse: ExtraDamageCurse } =>
+      effect.curse.kind === "extraDamageFromCaster" &&
+      effect.sourceCombatantId === casterId,
   );
 }

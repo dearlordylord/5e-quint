@@ -38,7 +38,7 @@ import {
   snapshotBattle,
 } from "./battle-snapshot.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { movementHole } from "./movement-holes.ts";
 import {
   parseBattleMovement,
@@ -52,7 +52,6 @@ import {
 import {
   battleMovementBudgetForActor,
   combatantCanMoveInState,
-  opportunityAttackThreatsForMovement,
 } from "./movement-speed.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
@@ -79,6 +78,8 @@ import {
   pendingMoveAwayConditionEffectsForActor,
 } from "./compelled-behavior-discovery.ts";
 
+import type { FrightenedRouteLimit } from "./frightened-approach.ts";
+import { frightenedSourceIds } from "./frightened-source-sight.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 
 const COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION = {
@@ -208,7 +209,13 @@ function admitCompelledApproachMovement(
     input.state,
     input.subject.actorId,
     movementFill,
-    { kind: "compelledApproach" },
+    {
+      kind: "compelledApproach",
+      frightenedLimit: {
+        kind:
+          input.handledInterruptTrigger === undefined ? "check" : "answered",
+      },
+    },
   );
   /* v8 ignore start -- @preserve -- Malformed fill: parseBattleMovement rejects routes that contradict the actor's admitted position, speed, or compelled approach behavior constraints. */
   if (movement.tag === "invalid") {
@@ -252,30 +259,42 @@ function compelledFleeRouteLength(
 ): CompelledFleeRouteLength {
   return fleeEffect?.kind === "nextTurnFlee" &&
     input.handledInterruptTrigger === undefined &&
-    !hasMoveAwayCondition(input.state, input.subject.actorId)
+    !frightenedLimitsCompelledRoute(input.state, input.subject.actorId)
     ? "remainingMovement"
     : "asFarAsItCan";
 }
 
 /**
- * Whether the creature is Frightened by a move-away condition (Turn Undead, Fear),
- * which limits any Command order's movement to routes that don't bring it
- * closer to that condition's source. A creature immune to Frightened has the
- * condition's move away without that limit.
+ * Whether the creature is Frightened of another in the battle, by Turn Undead
+ * or anything else: any Command order's movement then takes only routes that
+ * don't bring it closer to that creature, or none.
  */
-function hasMoveAwayCondition(
+function frightenedLimitsCompelledRoute(
   state: BattleState,
   actorId: CombatantId,
 ): boolean {
-  return moveAwayConditionEffectsForActor(state, actorId).some((effect) =>
-    givesCondition(effect, "frightened"),
+  return (
+    moveAwayConditionEffectsForActor(state, actorId).some((effect) =>
+      givesCondition(effect, "frightened"),
+    ) || frightenedSourceIds(state, actorId).length > 0
   );
+}
+
+/** An interrupted route replays as it was admitted, whatever is feared now. */
+function compelledFleeFrightenedLimit(
+  input: CompelledFleeInput,
+  fleeEffect: CompelledFleeEffect | null,
+): FrightenedRouteLimit {
+  return fleeEffect === null || input.handledInterruptTrigger !== undefined
+    ? { kind: "answered" }
+    : { kind: "check", fleesFromId: fleeEffect.effect.sourceCombatantId };
 }
 
 function admitCompelledFleeMovement(
   input: CompelledFleeInput,
   movementFills: NonEmptyCompelledMovementFills,
   routeLength: CompelledFleeRouteLength,
+  frightenedLimit: FrightenedRouteLimit,
 ): CompelledFleeMovementAdmission {
   /* v8 ignore start -- @preserve -- Malformed fill set: compelled flee behavior exposes exactly one Movement hole. */
   if (movementFills.length > 1) {
@@ -323,7 +342,7 @@ function admitCompelledFleeMovement(
     input.state,
     input.subject.actorId,
     movementFill,
-    { kind: "compelledFlee" },
+    { kind: "compelledFlee", frightenedLimit },
   );
   /* v8 ignore start -- @preserve -- Malformed fill: parseBattleMovement rejects routes that contradict the actor's admitted position, speed, or compelled flee behavior constraints. */
   if (movement.tag === "invalid") {
@@ -351,27 +370,28 @@ function admitCompelledFleeMovement(
   return { tag: "ok", movement: movement.movement };
 }
 
-function compelledMovementOpportunityReactionWindow(
-  input: CompelledApproachInput | CompelledFleeInput,
+/** The Opportunity Attacks a compelled move provokes, before it is made. */
+export function compelledMovementOpportunityReactionWindow(
+  input: Pick<
+    AdmittedBattleResolutionInput,
+    "state" | "subject" | "fills" | "battleObserverSenses"
+  > & {
+    readonly handledInterruptTrigger?: BattleInterruptTrigger;
+  },
   movement: BattleResolvedMovement,
 ): BattleResolutionResult | null {
-  const threats = opportunityAttackThreatsForMovement(input.state, movement);
-  if (threats.length === 0) return null;
-  if (input.handledInterruptTrigger === "opportunityAttack") return null;
-  return maybeOpenInterruptWindow(
-    input.state,
-    {
-      trigger: "opportunityAttack",
-      moverId: input.subject.actorId,
-      threats,
-      continuation: {
-        kind: "replay",
-        subject: input.subject,
-        fills: input.fills,
-      },
+  return openOpportunityAttackWindow({
+    state: input.state,
+    windowState: input.state,
+    movement,
+    continuation: {
+      kind: "replay",
+      subject: input.subject,
+      fills: input.fills,
     },
-    undefined,
-  );
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
 }
 
 type CompelledBehaviorReplayParentPositionFields =
@@ -955,11 +975,11 @@ function resolveCompelledApproachCommand(
   );
   const nonEmptyMovementFills = nonEmptyCompelledMovementFills(movementFills);
   if (nonEmptyMovementFills === null) {
-    // A turned creature submitted without a route is the table's ruling that
-    // it can't approach without moving closer to what frightens it.
+    // A Frightened creature submitted without a route is the table's ruling
+    // that it can't approach without moving closer to what frightens it.
     if (
       !combatantCanMoveInState(input.state, input.subject.actorId) ||
-      hasMoveAwayCondition(input.state, input.subject.actorId)
+      frightenedLimitsCompelledRoute(input.state, input.subject.actorId)
     ) {
       if (input.fills.length > 0) {
         return invalidResult(
@@ -1122,7 +1142,11 @@ function resolveCompelledFleeWithoutRoute(
     });
   }
   return needsHolesResult(input.state, input.subject, [
-    movementHole(input.state, input.subject.actorId),
+    movementHole(
+      input.state,
+      input.subject.actorId,
+      fleeEffect.effect.sourceCombatantId,
+    ),
   ]);
 }
 
@@ -1153,6 +1177,7 @@ function resolveCompelledFleeCommand(
     fleeing,
     nonEmptyMovementFills,
     compelledFleeRouteLength(input, fleeEffect),
+    compelledFleeFrightenedLimit(input, fleeEffect),
   );
   if (movementAdmission.tag === "invalid") {
     return compelledFleeWithUnfitRoute(

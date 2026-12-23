@@ -18,6 +18,7 @@ import {
   type BattleObjectCustodyQuery,
 } from "./object-custody-queries.ts";
 
+/** The Battle object of an owned item instance, whether it is held or worn. */
 export function heldItemBattleObjectId(
   scopeRef: BattleCharacterExecutionScopeRef,
   instanceId: HeldOwnedItem["instanceId"],
@@ -36,7 +37,7 @@ function carriedOwnedItem(
   if (
     item === undefined ||
     origin.heldItemChargePool?.disposition.kind === "destroyed" ||
-    origin.heldConsumableHealing?.disposition.kind === "consumed"
+    origin.heldConsumable?.disposition.kind === "consumed"
   )
     return {};
   const objectId = heldItemBattleObjectId(
@@ -49,7 +50,7 @@ function carriedOwnedItem(
 }
 
 export function effectiveHeldOwnedItem(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   actor: BattleCreatureState,
 ): HeldOwnedItem | undefined {
   if (
@@ -61,7 +62,7 @@ export function effectiveHeldOwnedItem(
 }
 
 export function characterEffectiveLoadout(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   actor: CharacterBattleCreatureState,
 ): CharacterBattleLoadoutRef {
   const loadout = characterEffectiveLoadoutFromOrigin(
@@ -102,7 +103,24 @@ export function characterEffectiveLoadoutFromOrigin(
     !loadoutWeaponIsHeld(state, actorId, selected.offHandWeapon.itemId)
       ? {}
       : { offHandWeapon: selected.offHandWeapon }),
+    ...wornItemsOffGround(state, actorId, origin),
   };
+}
+
+function wornItemsOffGround(
+  state: BattleObjectCustodyQuery,
+  actorId: CombatantId,
+  origin: CharacterBattleCreatureState["origin"],
+): Pick<CharacterBattleLoadoutRef, "wornItems"> {
+  const [first, ...rest] = (origin.selectedLoadout.wornItems ?? []).filter(
+    ({ instanceId }) =>
+      !battleObjectIsOnGround(
+        state,
+        actorId,
+        heldItemBattleObjectId(origin.execution.scopeRef, instanceId),
+      ),
+  );
+  return first === undefined ? {} : { wornItems: [first, ...rest] };
 }
 
 /** Whether the character has sheathed or stowed this loadout weapon. */

@@ -43,7 +43,26 @@ describe("admitWeaponMagicTemplateVariant", () => {
     );
   });
 
-  test("refuses Defender, whose bonus needs Attunement and a choice", () => {
+  test("admits a +1 bonus that requires Attunement, for an attuned wielder", () => {
+    const plusOne = onlyVariant(plusN, "magic_item_weapon_plus_1");
+    expect(
+      admitWeaponMagicTemplateVariant({
+        template: plusN,
+        variant: {
+          ...plusOne,
+          magic: { ...plusOne.magic, attunement: { requiresAttunement: true } },
+        },
+      }),
+    ).toMatchObject(
+      Result.succeed({
+        kind: "bonusTemplate",
+        variantId: "magic_item_weapon_plus_1",
+        bonus: 1,
+      }),
+    );
+  });
+
+  test("refuses Defender, whose bonus the wielder can move to Armor Class", () => {
     const defender = weaponTemplate(defenderInput);
     const admitted = admitWeaponMagicTemplateVariant({
       template: defender,
@@ -114,7 +133,7 @@ describe("admitAmmunitionMagicTemplateVariant", () => {
     expect(admitted.failure[0]).toMatchObject({
       reason: "unsupported_mechanics",
       message:
-        "Battle runs only a nonattuned +1, +2 or +3 bonus to ammunition's attack and damage rolls, not the mechanics of magic_item_ammunition_1_2_or_3 variant magic_item_ammunition_plus_2.",
+        "Battle runs only a +1, +2 or +3 bonus to ammunition's attack and damage rolls, not the mechanics of magic_item_ammunition_1_2_or_3 variant magic_item_ammunition_plus_2.",
     });
   });
 });

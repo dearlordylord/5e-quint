@@ -95,8 +95,10 @@ export function buildFor(name: string, level: number): CharacterBuild {
 export function wizardSpellcastingGainChoicesForBuild(
   build: CharacterBuild,
 ): NonNullable<CharacterBuildClassLevelGain["gainedChoices"]> {
-  const source = build.spellcasting?.sources[0];
   const classUnit = unitLibrary.requireUnit("class_wizard");
+  const source = build.spellcasting?.sources.find(
+    ({ sourceUnitId }) => sourceUnitId === classUnit.id,
+  );
   if (
     source === undefined ||
     classUnit.kind !== "class" ||

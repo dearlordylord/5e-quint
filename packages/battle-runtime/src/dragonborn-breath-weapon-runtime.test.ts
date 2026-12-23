@@ -23,9 +23,11 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   battleStateWithAllocatedEffectForTest,
+  goblinId,
   rageResource,
   requireCharacterSpellProcedureRefForTest,
   requireCharacterUnitProcedureRefForTest,
+  statBlockCreatureInit,
   supportedBattleUnitRef,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -50,6 +52,7 @@ import {
   startBattle,
 } from "./unit-profile-admission.test-support.ts";
 import { extraAttackBattleUnitRef } from "./unit-profile-admission-feature-fixture.test-support.ts";
+import { battleStateWithMagicResistanceForTest } from "./magic-resistance.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
@@ -87,6 +90,19 @@ describe("Dragonborn Breath Weapon runtime", () => {
       source: { kind: "resourcePool", resourcePoolRef },
       execution: { kind: "attackActionAreaSaveDamageReplacement" },
     });
+  });
+
+  // RAW: character-origins.md, "Breath Weapon": "an exhalation of magical
+  // energy" (ASSUMPTIONS.md A136).
+  test("Magic Resistance gives Advantage on its saving throw", () => {
+    const state = battleStateWithMagicResistanceForTest(
+      breathWeaponBattle({ includeStatBlockTarget: true }).state,
+      goblinId,
+    );
+    expect(
+      requireHole(breathWeaponAct(state).initialHoles, "savingThrowOutcome")
+        .targetRollModes,
+    ).toEqual([{ targetId: goblinId, rollMode: "advantage" }]);
   });
 
   test("positive unit-feature damage requests a repeat save and applies its outcome", () => {
@@ -742,6 +758,7 @@ function breathWeaponBattle(
     readonly fighterLevel?: number;
     readonly includeRage?: boolean;
     readonly includeDamageRepeatSave?: boolean;
+    readonly includeStatBlockTarget?: boolean;
     readonly usesRemaining?: number;
   } = {},
 ): BattleRuntimeSession {
@@ -808,6 +825,9 @@ function breathWeaponBattle(
         currentHp: 20,
         maxHp: 20,
       }),
+      ...(input.includeStatBlockTarget === true
+        ? [statBlockCreatureInit({ initiative: 8 })]
+        : []),
     ],
   });
   if (Result.isFailure(result)) {
