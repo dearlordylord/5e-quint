@@ -4,7 +4,12 @@ import {
 } from "@dnd/character-sheet-runtime";
 import { StatBlockId, UnitId } from "@dnd/shared/game-facts";
 import { ArmorClassSchema } from "@dnd/shared-algebras/armor-class-algebra";
-import { HAND_USES, MovementFeet, ResourceCount } from "@dnd/shared/types";
+import {
+  HAND_USES,
+  MovementFeet,
+  OwnedItemInstanceIdSchema,
+  ResourceCount,
+} from "@dnd/shared/types";
 import {
   AbilitySchema,
   ArmorAcFormulaSchema,
@@ -105,6 +110,7 @@ const ArmorClassBonusSchema = Schema.Union([
     kind: Schema.Literal("flat"),
     bonus: IntegerSchema,
     sourceUnitId: Schema.optionalKey(UnitId),
+    wornItemInstanceId: Schema.optionalKey(OwnedItemInstanceIdSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("shield"),
@@ -117,6 +123,7 @@ const ArmorClassBonusSchema = Schema.Union([
     kind: Schema.Literal("unarmored_no_shield"),
     bonus: IntegerSchema,
     sourceUnitId: Schema.optionalKey(UnitId),
+    wornItemInstanceId: Schema.optionalKey(OwnedItemInstanceIdSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("wearing_armor"),

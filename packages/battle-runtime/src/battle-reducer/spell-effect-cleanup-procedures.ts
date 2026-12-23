@@ -6,9 +6,11 @@ import type {
   BattleActiveEffect,
   BattleResolutionInput,
   BattleResolutionResult,
+  BattleState,
 } from "../battle-state-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
+import { boundPersistentAreaSaveCompositeEffect } from "./persistent-spell-area-binding.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import {
@@ -18,7 +20,25 @@ import {
 } from "./linked-defense-damage-share.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
 
-export function resolveDispersePersistentAreaTraitCommand(
+/** A persistent area whose caster loses it when a strong wind reaches it. */
+export type StrongWindEndedPersistentAreaEffect = Extract<
+  BattleActiveEffect,
+  { readonly kind: "persistentAreaTrait" | "persistentAreaSaveComposite" }
+>;
+
+export function strongWindEndsPersistentArea(
+  state: BattleState,
+  effect: BattleActiveEffect,
+): effect is StrongWindEndedPersistentAreaEffect {
+  return (
+    effect.kind === "persistentAreaTrait" ||
+    (effect.kind === "persistentAreaSaveComposite" &&
+      boundPersistentAreaSaveCompositeEffect(state, effect)?.hazard.kind ===
+        "poisonedWithoutActions")
+  );
+}
+
+export function resolveDispersePersistentAreaCommand(
   input: BattleResolutionInput & {
     readonly subject: Extract<
       BattleSubject,
@@ -35,27 +55,27 @@ export function resolveDispersePersistentAreaTraitCommand(
     return invalidResult(
       input.state,
       "invalidFill",
-      "persistent-area trait strong-wind dispersal uses no fills.",
+      "persistent-area strong-wind dispersal uses no fills.",
     );
   }
   /* v8 ignore stop -- @preserve */
-  const persistentAreaTrait = [...input.state.combatants.values()]
+  const persistentArea = [...input.state.combatants.values()]
     .flatMap((combatant) => combatant.activeEffects)
     .find(
       (effect) =>
-        effect.kind === "persistentAreaTrait" &&
+        strongWindEndsPersistentArea(input.state, effect) &&
         effect.areaId === input.subject.areaId,
     );
-  if (persistentAreaTrait === undefined) {
+  if (persistentArea === undefined) {
     return invalidResult(
       input.state,
       "staleSubject",
-      "persistent-area trait area is no longer active.",
+      "persistent area is no longer active.",
     );
   }
   const nextState = breakBattleConcentration(
     input.state,
-    persistentAreaTrait.sourceCombatantId,
+    persistentArea.sourceCombatantId,
   );
   return {
     tag: "resolved",

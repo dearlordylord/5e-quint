@@ -12,6 +12,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.ranger-tireless
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
+  characterBuildAbilityScoresInEffect,
   characterBuildFeatureUnitIds,
   characterBuildMonkUncannyMetabolismFacts,
   characterBuildMonksFocusFacts,
@@ -240,7 +241,9 @@ export function characterSheetMonksFocusSaveDc(
     dc: difficultyClass(
       facts.success.saveDc.base +
         abilityScoreToMod(
-          sheet.build.abilityScores[facts.success.saveDc.ability],
+          characterBuildAbilityScoresInEffect(sheet.build, unitLibrary)[
+            facts.success.saveDc.ability
+          ],
         ) +
         characterSheetProficiencyBonusForCharacterLevel(
           characterLevel(computeTotalLevel(sheet.build.progression)),
@@ -376,7 +379,9 @@ export function useRangerTirelessTemporaryHitPoints<
     );
   }
   const abilityModifier = abilityScoreToMod(
-    input.sheet.build.abilityScores[profile.success.ability],
+    characterBuildAbilityScoresInEffect(input.sheet.build, input.unitLibrary)[
+      profile.success.ability
+    ],
   );
   const grantedTemporaryHitPoints = Hp(Math.max(1, roll + abilityModifier));
   return Result.succeed({
@@ -1398,7 +1403,11 @@ function characterSheetResourceCapacity(
       resourceCount(
         Math.max(
           cap.minimum ?? 0,
-          abilityScoreToMod(input.build.abilityScores[cap.ability]),
+          abilityScoreToMod(
+            characterBuildAbilityScoresInEffect(input.build, input.unitLibrary)[
+              cap.ability
+            ],
+          ),
         ),
       ),
     );

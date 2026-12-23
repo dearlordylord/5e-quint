@@ -116,6 +116,10 @@ const semanticFamiliesByPressureOwner = new Map([
     "stat-block.attack-procedure",
   ],
   [
+    "battle-runtime Stat Block trait saving-throw mode",
+    "stat-block.trait.saving-throw-mode",
+  ],
+  [
     "battle-runtime delegated Bonus Action procedure",
     "stat-block.bonus-action-lifecycle",
   ],
@@ -192,6 +196,15 @@ const semanticFamilyDefinitions = [
     rawRequirementIds: ["RAW-STAT-BLOCK-LIMITED-USAGE-001"],
     profileId: "stat-block.resource-lifecycle",
     obligationId: "BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE",
+  },
+  // The trait is one source of Advantage on the target's own saving throws, so
+  // the rule every saving throw reads owns it, not a Stat Block profile.
+  {
+    id: "stat-block.trait.saving-throw-mode",
+    title: "Stat Block trait Advantage on saving throws",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.SAVING_THROW.MODIFIER_COLLECTOR",
   },
 ];
 
@@ -556,11 +569,11 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
       (family) => family.id === "stat-block.spell-invocation.unrestricted",
     );
     if (
-      invocation.dispositionCounts.executable !== 110 ||
-      invocation.dispositionCounts.missingOwner !== 176
+      invocation.dispositionCounts.executable !== 111 ||
+      invocation.dispositionCounts.missingOwner !== 175
     )
       fail(
-        "Unrestricted invocation partition must remain110 executable and176 typed unsupported.",
+        "Unrestricted invocation partition must remain111 executable and175 typed unsupported.",
       );
     const selfOnly = families.find(
       (family) =>
@@ -806,7 +819,17 @@ function validateCoverageJoin(
         );
       }
     }
-    if (family.profileId === undefined) continue;
+    if (family.profileId === undefined) {
+      if (
+        family.obligationId !== undefined &&
+        obligations.get(family.obligationId)?.status !== "covered"
+      ) {
+        fail(
+          `${family.id} references uncovered obligation ${family.obligationId}.`,
+        );
+      }
+      continue;
+    }
     const profile = profiles.get(family.profileId);
     if (profile === undefined) {
       fail(`${family.id} references missing profile ${family.profileId}.`);

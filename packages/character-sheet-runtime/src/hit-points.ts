@@ -242,6 +242,47 @@ function isCharacterBuildProjectionIssues(
   return Array.isArray(issue);
 }
 
+/**
+ * The sheet's Hit Points once its normal maximum is this one. SRD 5.2.1
+ * rules-glossary.md "Hit Points": "You can't have more Hit Points than your
+ * Hit Point maximum". A drain stays, and playing-the-game.md "Hit Point Maximum
+ * of 0" says that a "creature dies if its Hit Point maximum reaches 0".
+ */
+export function characterSheetHitPointsUnderNormalMaximum(
+  sheet: Pick<CharacterSheet, "hitPointMaximumReduction" | "hitPoints">,
+  normalMaximum: HpType,
+): Pick<CharacterSheet, "hitPointMaximumReduction" | "hitPoints"> {
+  const { hitPoints } = sheet;
+  const hitPointMaximumReduction = Hp(
+    Math.min(Number(sheet.hitPointMaximumReduction), Number(normalMaximum)),
+  );
+  const maximum = Hp(Number(normalMaximum) - Number(hitPointMaximumReduction));
+  if (hitPoints.tag === "zero" && hitPoints.lifecycle.tag === "dead")
+    return { hitPointMaximumReduction, hitPoints };
+  if (maximum === Hp(0))
+    return {
+      hitPointMaximumReduction,
+      hitPoints: {
+        tag: "zero",
+        tempHp: hitPoints.tempHp,
+        lifecycle: {
+          tag: "dead",
+          deathSaves: {
+            successes: deathSaveCount(0),
+            failures: deathSaveCount(3),
+          },
+        },
+      },
+    };
+  return {
+    hitPointMaximumReduction,
+    hitPoints:
+      hitPoints.tag === "positive" && hitPoints.currentHp > maximum
+        ? { ...hitPoints, currentHp: maximum }
+        : hitPoints,
+  };
+}
+
 export function characterSheetHitPointsCurrentHp(
   hitPoints: CharacterSheetHitPoints,
 ): HpType {
@@ -430,7 +471,7 @@ export function parseHp(
 function characterSheetBuildNormalHitPointMaximum(input: {
   readonly build: Pick<
     CharacterBuild,
-    "progression" | "species" | "abilityScores" | "features"
+    "progression" | "species" | "abilityScores" | "equipment" | "features"
   >;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<HpType, CharacterSheetIssue> {
@@ -447,7 +488,7 @@ function characterSheetBuildNormalHitPointMaximum(input: {
 function characterSheetBuildNormalHitPointMaximumWithIssues(input: {
   readonly build: Pick<
     CharacterBuild,
-    "progression" | "species" | "abilityScores" | "features"
+    "progression" | "species" | "abilityScores" | "equipment" | "features"
   >;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<

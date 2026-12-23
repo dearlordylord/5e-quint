@@ -1,3 +1,4 @@
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import {
   battleResolutionHolesForTest,
   simultaneousEffectOrderFill,
@@ -705,6 +706,21 @@ describe("battle fill protocol boundary owners", () => {
         },
       },
     } as Extract<BattleFill, { readonly kind: "movement" }>;
+    expectRouteKeepsFromFrightenedSource({
+      state,
+      subject,
+      fills: [
+        targetChoice,
+        useDecisionFill,
+        attackRollValue,
+        order,
+        forceful,
+        useMovement,
+        canonicalMovement,
+      ],
+      moverId: fighterId,
+      sourceId: goblinId,
+    });
     expectInvalid(
       resolveBattleSubject({
         state,
@@ -1985,16 +2001,13 @@ describe("battle fill protocol boundary owners", () => {
     if (flameInvocation?.procedure !== "saveGatedDamage") {
       throw new Error("Expected canonical Flame Strike save-gated damage.");
     }
-    const flameTarget = flameSession.state.combatants.get(skeletonId);
-    if (flameTarget === undefined)
-      throw new Error("Expected Flame Strike target.");
     const extraComponentRoll = damageRollFillWithGroups(
       { kind: "rolledDice", holeId: holeId("boundary-flame-extra-component") },
       [[1], [2], [3]],
     );
     expect(
       spellDamageByTypeForTarget(
-        flameTarget,
+        flameSession.state,
         flameInvocation,
         extraComponentRoll,
       ).size,

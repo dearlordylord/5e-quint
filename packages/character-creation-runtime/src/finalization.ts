@@ -9,6 +9,7 @@ import {
   type FeatScoreSelection,
 } from "./feat-selection-score-sequence.ts";
 // KERNEL-COVERAGE: runtime-owner CREATION.FEATURE.PROFICIENCY_CHOICE
+// KERNEL-COVERAGE: runtime-owner CREATION.MULTICLASS.PREREQUISITE_ADMISSION
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-proficiency-choice
 // KERNEL-COVERAGE: runtime-owner CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.feat-grant-occurrences
@@ -71,6 +72,7 @@ import type {
   PassiveMechanics,
   DragonbornSpeciesRecord,
   UnitRecord,
+  WizardSpellcastingCreation,
 } from "@dnd/surface/surface/types";
 import {
   discoverCreationHoles,
@@ -97,6 +99,11 @@ import {
   rolledHitDieResultAboveHitDie,
   rolledHitDieResultAboveHitDieMessage,
 } from "./character-progression-types.ts";
+import {
+  multiclassPrerequisiteShortfall,
+  multiclassPrerequisiteShortfallMessage,
+} from "./multiclass-prerequisites.ts";
+import { spellcastingSlotPoolForProgression } from "./multiclass-spell-slots.ts";
 import {
   backgroundToolChoiceSpec,
   classFeatureGrantChoiceHoles,
@@ -127,6 +134,7 @@ import {
   type CharacterCreationClassFeatureFacts,
   type CharacterCreationSpeciesTraitFacts,
 } from "./character-feature-projection.ts";
+import { characterBuildAbilityScoresInEffect } from "./character-build-worn-items.ts";
 import { characterBuildClassFeatureOwnerLevel } from "./class-feature-facts.ts";
 import {
   decodeAbilityScoreIncreaseOptionId,
@@ -247,7 +255,6 @@ import {
   type CharacterBuildPactMagicSlotPool,
   type CharacterBuildSpellcasting,
   type CharacterBuildSpellcastingSource,
-  type CharacterBuildSpellcastingSlotPool,
   type CharacterBuildSpellSlotCapacity,
   type CreationChoiceOption,
   type CreationChoiceOptionDecodeCause,
@@ -311,10 +318,6 @@ type BackgroundAbilityScoreIncreaseDelta = {
 
 type ClassCreationFacts = CharacterDefinitionClassFacts;
 type SpeciesCreationFacts = CharacterDefinitionSpeciesFacts;
-type WizardClassCreationFacts = Extract<
-  CharacterDefinitionClassFacts,
-  { readonly className: "wizard" }
->;
 
 type ClassFactsByUnitId = ReadonlyMap<UnitRecord["id"], ClassCreationFacts>;
 type FinalizationIssues = NonEmptyReadonlyArray<CreationFinalizationIssue>;
@@ -787,6 +790,12 @@ export function executableSupportIssues(
           { tag: "selectedFeatPrerequisitesNotMet" },
         )
       : []),
+    ...multiclassPrerequisiteIssues(
+      selections.progression,
+      dependencies.background,
+      unitLibrary,
+      supportProfile,
+    ),
     ...expectedValueIssue(
       magicInitiateSpellListsAreDistinct(selections, unitLibrary),
       { tag: "duplicateMagicInitiateSpellList" },
@@ -798,14 +807,13 @@ export function executableSupportIssues(
       ),
       { tag: "missingSpellcastingFacts" },
     ),
-    ...(dependencies.classFactsByUnitId.value.has(
-      startingClassUnitId(selections.progression),
-    )
-      ? expectedValueIssue(
-          selectedPreparedSpellsAreInSelectedSpellbook(selections, unitLibrary),
-          { tag: "preparedSpellSelectionMismatch" },
-        )
-      : []),
+    ...expectedValueIssue(
+      selectedPreparedSpellsAreInSelectedSpellbook(
+        selections,
+        dependencies.classFactsByUnitId.value,
+      ),
+      { tag: "preparedSpellSelectionMismatch" },
+    ),
     ...expectedValueIssue(
       finalizedWizardSpellbookSelectionsAreDistinct(selections),
       { tag: "duplicateWizardSpellbookSelection" },
@@ -823,6 +831,49 @@ export function executableSupportIssues(
         )
       : []),
   ];
+}
+
+/**
+ * A supported class path adds a class only as character level 2, before any
+ * class feature can raise an ability score, so the background's scores are the
+ * ones the character qualifies with. An unsupported path has its own issue: its
+ * later classes may qualify with scores this function doesn't know.
+ */
+function multiclassPrerequisiteIssues(
+  progression: FinalizedCharacterSelections["progression"],
+  background: ExecutableSupportDependencies["background"],
+  unitLibrary: UnitCatalog,
+  supportProfile: CharacterCreationSupportProfile,
+): readonly CreationFinalizationIssue[] {
+  if (
+    Result.isFailure(background) ||
+    !isSupportedProgression(progression, supportProfile)
+  ) {
+    return [];
+  }
+  const abilityScores = background.success.scoresAfterBackground;
+  return progression.advancements.flatMap(({ classUnitId }, index) =>
+    Option.match(
+      multiclassPrerequisiteShortfall({
+        abilityScores,
+        currentClassUnitIds: progressionClassUnitIds({
+          ...progression,
+          advancements: progression.advancements.slice(0, index),
+        }),
+        gainedClassUnitId: classUnitId,
+        unitLibrary,
+      }),
+      {
+        onNone: () => [],
+        onSome: (shortfall) => [
+          illegalFinalizationIssue({
+            tag: "multiclassPrerequisitesNotMet",
+            ...shortfall,
+          }),
+        ],
+      },
+    ),
+  );
 }
 
 function magicInitiateSpellListsAreDistinct(
@@ -1170,35 +1221,27 @@ function spellcastingFactsAuthoredForSelectedClassLevels(
   });
 }
 
-export function selectedPreparedSpellsAreInSelectedSpellbook(
+function selectedPreparedSpellsAreInSelectedSpellbook(
   selections: FinalizedCharacterSelections,
-  unitLibrary: UnitCatalog,
+  classFactsByUnitId: ClassFactsByUnitId,
 ): boolean {
-  const classUnit = unitLibrary.getUnit(
-    startingClassUnitId(selections.progression),
-  );
-  if (Option.isNone(classUnit)) return false;
-  const classProjection = projectCharacterDefinition(classUnit.value);
-  if (
-    classProjection.tag !== "readable" ||
-    classProjection.value.kind !== "class" ||
-    !isWizardClassCreationFacts(classProjection.value.facts)
-  ) {
-    return true;
-  }
+  return [...classFactsByUnitId].every(([classUnitId, classFacts]) => {
+    const spellcasting = classSpellcastingCreation(
+      classFacts,
+      classLevelForUnit(selections.progression, classUnitId),
+    );
+    return (
+      spellcasting === undefined ||
+      !isWizardSpellcastingCreation(spellcasting) ||
+      preparedSpellsAreInSpellbook(selections, spellcasting)
+    );
+  });
+}
 
-  const spellcasting = classSpellcastingCreationAtLevel(
-    classProjection.value.facts.spellcasting,
-    classLevelForUnit(
-      selections.progression,
-      startingClassUnitId(selections.progression),
-    ),
-  );
-  /* v8 ignore start -- @preserve -- Admitted Wizard class facts project Wizard spellcasting at every supported character-creation level. */
-  if (spellcasting == null || !isWizardSpellcastingCreation(spellcasting)) {
-    return false;
-  }
-  /* v8 ignore stop -- @preserve */
+function preparedSpellsAreInSpellbook(
+  selections: FinalizedCharacterSelections,
+  spellcasting: WizardSpellcastingCreation,
+): boolean {
   const unitChoices = unitChoiceSelections(selections);
   const selectedSpellbook = new Set(
     selectedWizardSpellbookUnitRefs(unitChoices),
@@ -1746,13 +1789,12 @@ function illegalFinalizationCauseMessage(
         `Cannot project selected species lineage for species trait: ${traitUnitId}.`,
     ),
     Match.when(
-      { tag: "multipleSpellcastingSlotPools" },
-      () =>
-        "Cannot finalize multiclass Spell Slot pools without a supported multiclass slot projection.",
-    ),
-    Match.when(
       { tag: "multiplePactMagicSlotPools" },
       () => "Cannot finalize multiple Pact Magic slot pools.",
+    ),
+    Match.when(
+      { tag: "multiclassPrerequisitesNotMet" },
+      multiclassPrerequisiteShortfallMessage,
     ),
     Match.exhaustive,
   );
@@ -2858,7 +2900,7 @@ function rolledHitDieResultIssues(
 export function characterBuildHitPoints(
   build: Pick<
     CharacterBuild,
-    "progression" | "species" | "abilityScores" | "features"
+    "progression" | "species" | "abilityScores" | "equipment" | "features"
   >,
   unitLibrary: UnitCatalog,
 ): Result.Result<CharacterBuildHitPoints, ProjectionIssues> {
@@ -2893,19 +2935,20 @@ export function characterBuildHitPoints(
     return Result.fail(hitPointMaximumGrantBonus.failure);
   }
 
-  const constitutionModifier = abilityModifier(build.abilityScores.con);
   const levelIssues = nonEmptyReadonlyArray(
     characterBuildHitPointLevelIssues(
       build.progression,
       classFactsByUnitId.success,
-      constitutionModifier,
+      abilityModifier(build.abilityScores.con),
     ),
   );
   if (levelIssues !== undefined) return Result.fail(levelIssues);
 
   const maximum = normalHitPointMaximum({
     startingHitPointDie: startingClassFacts.hitPointDie,
-    constitutionModifier,
+    constitutionModifier: abilityModifier(
+      characterBuildAbilityScoresInEffect(build, unitLibrary).con,
+    ),
     higherLevelHitPointGains: build.progression.advancements.flatMap(
       (advancement) => {
         const facts = classFactsByUnitId.success.get(advancement.classUnitId);
@@ -4062,15 +4105,15 @@ function supportedFinalizationChoiceHoles(
     speciesSelectedOriginFeatGrantChoiceHolesForFinalization(input).flatMap(
       (hole) => compact([requireUnitChoiceCreationHole(hole)]),
     );
-  const spellcastingHoles = classSpellcastingChoiceHoles(
-    startingClassUnitId(input.selections.progression),
-    input.classFacts,
-    classLevelForUnit(
-      input.selections.progression,
-      startingClassUnitId(input.selections.progression),
-    ),
-    input.unitLibrary,
-  ).flatMap((hole) => compact([requireUnitChoiceCreationHole(hole)]));
+  const spellcastingHoles = [...input.classFactsByUnitId].flatMap(
+    ([classUnitId, facts]) =>
+      classSpellcastingChoiceHoles(
+        classUnitId,
+        facts,
+        classLevelForUnit(input.selections.progression, classUnitId),
+        input.unitLibrary,
+      ).flatMap((hole) => compact([requireUnitChoiceCreationHole(hole)])),
+  );
   const selectedClassFeatureAcquisitionGrantHoles = [
     ...input.classFactsByUnitId,
   ].flatMap(([classUnitId, facts]) =>
@@ -5542,7 +5585,6 @@ function combineCatalogEquipment(
 
 type FinalizedSpellcastingSourceProjection = {
   readonly source: CharacterBuildSpellcastingSource;
-  readonly spellcastingSlotPool?: CharacterBuildSpellcastingSlotPool;
   readonly pactMagicSlotPool?: CharacterBuildPactMagicSlotPool;
 };
 
@@ -5552,7 +5594,6 @@ export function finalizedBuildSpellcasting(input: {
   readonly supportedSelections: ExecutableSupportSelections;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterBuildSpellcasting | undefined, FinalizationIssues> {
-  const startingUnitId = startingClassUnitId(input.selections.progression);
   const projections = [...input.classFactsByUnitId].flatMap(
     ([classUnitId, classFacts]) => {
       const projection = finalizedBuildSpellcastingSource({
@@ -5562,7 +5603,6 @@ export function finalizedBuildSpellcasting(input: {
           input.selections.progression,
           classUnitId,
         ),
-        includeEmptySource: classUnitId === startingUnitId,
         selections: input.selections,
         supportedSelections: input.supportedSelections,
         unitLibrary: input.unitLibrary,
@@ -5577,12 +5617,8 @@ export function finalizedBuildSpellcasting(input: {
     return Result.succeed(undefined);
   }
 
-  const spellcastingSlotPool = singleSpellcastingSlotPool(projections);
-  /* v8 ignore start -- @preserve -- Support admission rejects incompatible duplicate ordinary or Pact Magic pool projections. */
-  if (Result.isFailure(spellcastingSlotPool)) {
-    return Result.fail([spellcastingSlotPool.failure]);
-  }
   const pactMagicSlotPool = singlePactMagicSlotPool(projections);
+  /* v8 ignore start -- @preserve -- Support admission rejects a second Pact Magic pool projection. */
   if (Result.isFailure(pactMagicSlotPool)) {
     return Result.fail([pactMagicSlotPool.failure]);
   }
@@ -5591,9 +5627,10 @@ export function finalizedBuildSpellcasting(input: {
   return Result.succeed({
     sources,
     slotPools: {
-      ...(spellcastingSlotPool.success === undefined
-        ? {}
-        : { spellcasting: spellcastingSlotPool.success }),
+      ...spellcastingSlotPoolForProgression({
+        progression: input.selections.progression,
+        unitLibrary: input.unitLibrary,
+      }),
       ...(pactMagicSlotPool.success === undefined
         ? {}
         : { pactMagic: pactMagicSlotPool.success }),
@@ -5605,7 +5642,6 @@ function finalizedBuildSpellcastingSource(input: {
   readonly classUnitId: UnitRecord["id"];
   readonly classFacts: ClassCreationFacts;
   readonly classLevel: number;
-  readonly includeEmptySource: boolean;
   readonly selections: FinalizedCharacterSelections;
   readonly supportedSelections: ExecutableSupportSelections;
   readonly unitLibrary: UnitCatalog;
@@ -5630,13 +5666,6 @@ function finalizedBuildSpellcastingSource(input: {
       supportedSelections.unitChoices,
       unitSource(classUnitId, CLASS_PREPARED_SPELL_CHOICE_KEY),
     );
-    if (
-      !input.includeEmptySource &&
-      cantrips.length === 0 &&
-      preparedSpells.length === 0
-    ) {
-      return undefined;
-    }
 
     return {
       source: {
@@ -5646,10 +5675,6 @@ function finalizedBuildSpellcastingSource(input: {
         spellbook: [],
         preparedSpells,
         spellcastingFocuses: [spellcasting.spellcastingFocus],
-      },
-      spellcastingSlotPool: {
-        kind: "spellcasting",
-        slots: spellcasting.spellSlotProjection.slots,
       },
     };
   }
@@ -5663,13 +5688,6 @@ function finalizedBuildSpellcastingSource(input: {
       supportedSelections.unitChoices,
       unitSource(classUnitId, CLASS_PREPARED_SPELL_CHOICE_KEY),
     );
-    if (
-      !input.includeEmptySource &&
-      cantrips.length === 0 &&
-      preparedSpells.length === 0
-    ) {
-      return undefined;
-    }
 
     return {
       source: {
@@ -5707,14 +5725,6 @@ function finalizedBuildSpellcastingSource(input: {
     supportedSelections.unitChoices,
     unitSource(classUnitId, WIZARD_PREPARED_SPELL_CHOICE_KEY),
   );
-  if (
-    !input.includeEmptySource &&
-    cantrips.length === 0 &&
-    spellbook.length === 0 &&
-    preparedSpells.length === 0
-  ) {
-    return undefined;
-  }
 
   return {
     source: {
@@ -5724,10 +5734,6 @@ function finalizedBuildSpellcastingSource(input: {
       spellbook: [...spellbook, ...featureSpellbook],
       preparedSpells,
       spellcastingFocuses: spellcasting.spellcastingFocuses,
-    },
-    spellcastingSlotPool: {
-      kind: "spellcasting",
-      slots: spellcasting.spellSlotProjection.slots,
     },
   };
 }
@@ -5757,31 +5763,6 @@ function selectedClassFeatureAcquisitionCantripUnitRefs(input: {
         );
   });
 }
-
-function singleSpellcastingSlotPool(
-  projections: readonly FinalizedSpellcastingSourceProjection[],
-): Result.Result<
-  CharacterBuildSpellcastingSlotPool | undefined,
-  CreationFinalizationIssue
-> {
-  const pools = projections.flatMap((projection) =>
-    projection.spellcastingSlotPool === undefined
-      ? []
-      : [projection.spellcastingSlotPool],
-  );
-  const first = pools[0];
-  if (first === undefined) {
-    return Result.succeed(undefined);
-  }
-  if (pools.length === 1) {
-    return Result.succeed(first);
-    /* v8 ignore start -- @preserve -- Support admission rejects a second ordinary spell-slot pool before finalization. */
-  }
-  return Result.fail(
-    illegalFinalizationIssue({ tag: "multipleSpellcastingSlotPools" }),
-  );
-}
-/* v8 ignore stop -- @preserve */
 
 function singlePactMagicSlotPool(
   projections: readonly FinalizedSpellcastingSourceProjection[],
@@ -5819,12 +5800,6 @@ function ownedEquipmentDefaultSlot(
   }
 
   return "main";
-}
-
-function isWizardClassCreationFacts(
-  facts: ClassCreationFacts,
-): facts is WizardClassCreationFacts {
-  return facts.className === "wizard";
 }
 
 function classSpellcastingCreation(

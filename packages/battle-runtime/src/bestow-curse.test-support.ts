@@ -1,10 +1,12 @@
 import {
   combatantId,
   type BattleFill,
+  type BattleProcedureExecutionRef,
   type BattleResolutionResult,
   type BattleState,
   type CombatantId,
 } from "./index.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import type { SpellCurse } from "./active-effect/types.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -13,10 +15,14 @@ import {
   abilityCheckRollModeFromContributions,
 } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import {
+  AGAINST_NONMAGICAL_EFFECT,
   savingThrowContributions,
   savingThrowRollModeFromContributions,
 } from "./battle-reducer/saving-throw-modifier-collector.ts";
-import { requireResolved } from "./battle-runtime.test-support.ts";
+import {
+  battleStateWithAllocatedEffectForTest,
+  requireResolved,
+} from "./battle-runtime.test-support.ts";
 import {
   spellCasterId,
   spellTargetId,
@@ -57,6 +63,11 @@ export const dodgeCurse: SpellCurse = {
     dc: { kind: "caster_spell_save_dc" },
     failureForces: "dodge",
   },
+};
+
+export const damageCurse: SpellCurse = {
+  kind: "extraDamageFromCaster",
+  damage: { expr: { dice: 1, dieSize: 8 }, damageType: "necrotic" },
 };
 
 export const curseBystanderId = combatantId(
@@ -127,6 +138,29 @@ export function curse(
   return battleRuntimeSessionForTest({ ...session, state });
 }
 
+/** The state with a caster's damage curse on a creature, not cast in battle. */
+export function withDamageCurse(
+  state: BattleState,
+  curseOn: {
+    readonly casterId: CombatantId;
+    readonly targetId: CombatantId;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  },
+): BattleState {
+  return battleStateWithAllocatedEffectForTest({
+    state,
+    ownerId: curseOn.targetId,
+    effect: {
+      kind: "spellCurse",
+      sourceCombatantId: curseOn.casterId,
+      sourceProcedureRef: curseOn.sourceProcedureRef,
+      spellCombiningKey: SpellCombiningKeySchema.make(bestowCurseUnitId),
+      curse: damageCurse,
+      expiresAt: { kind: "untilDispelled" },
+    },
+  });
+}
+
 /** The same battle with the caster's turn resources back. */
 export function withFreshTurn(
   session: BattleRuntimeSession,
@@ -150,6 +184,7 @@ export function targetSaveRollMode(state: BattleState, ability: Ability) {
   return savingThrowRollModeFromContributions(
     savingThrowContributions(state, requireCombatant(state, spellTargetId), {
       ability,
+      against: AGAINST_NONMAGICAL_EFFECT,
     }),
   );
 }

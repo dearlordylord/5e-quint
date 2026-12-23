@@ -163,7 +163,7 @@ type EndTurnSaveHoleFrontiers = {
   readonly hitPointBudgetConditionRepeat: readonly BattleOrdinaryHole[];
   readonly condition: readonly BattleOrdinaryHole[];
   readonly countedCondition: readonly BattleOrdinaryHole[];
-  readonly saveGatedTurnConstraintBundle: readonly BattleOrdinaryHole[];
+  readonly turnConstraint: readonly BattleOrdinaryHole[];
   readonly abilityD20TestRollMode: readonly BattleOrdinaryHole[];
 };
 
@@ -174,7 +174,7 @@ export function firstMissingEndTurnSaveHoleFrontier(
     frontiers.hitPointBudgetConditionRepeat,
     frontiers.condition,
     frontiers.countedCondition,
-    frontiers.saveGatedTurnConstraintBundle,
+    frontiers.turnConstraint,
     frontiers.abilityD20TestRollMode,
   ]);
 }

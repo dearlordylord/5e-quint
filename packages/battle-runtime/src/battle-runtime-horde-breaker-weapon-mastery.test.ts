@@ -13,6 +13,7 @@ import type {
   BattleResolutionResult,
 } from "./battle-state-execution.ts";
 import { battleObjectId } from "./identity.ts";
+import { battleStateWithRolledTurnBehavior } from "./battle-reducer/rolled-turn-behavior.ts";
 import {
   HORDE_HIT,
   hordeBreakerWeaponAttack,
@@ -25,11 +26,14 @@ import {
 import {
   attackExecutionSelectionForSubjectForTest,
   battleProcedureExecutionRefForSpellHoleForTest,
+  battleProcedureExecutionRefForTest,
   attackRollFill,
   attackTargetSpatialFact,
   battleFrontierInterruptDecisionForState,
   battleResolutionHolesForTest,
+  battleStateWithAllocatedEffectForTest,
   damageRollFillWithGroups,
+  elapsedTimeTicks,
   goblinId,
   hasCondition,
   interruptDecisionFill,
@@ -120,6 +124,43 @@ test("a Greataxe miss offers Horde Breaker and the follow-up hit enables Cleave"
   expect(
     complete.state.currentTurnResources.huntersPreyHordeBreakerUsedThisTurn,
   ).toHaveLength(1);
+});
+
+test("a creature that rolled to make one melee attack gets no Horde Breaker or Cleave attack", () => {
+  const { session, subject, beforePrimary, primaryRoll } =
+    primaryWeaponAttackWithHordeBreaker({
+      weaponId: "weapon_greataxe",
+      masteryId: "mastery_cleave",
+    });
+  const confused = battleStateWithAllocatedEffectForTest({
+    state: session.state,
+    ownerId: subject.actorId,
+    effect: {
+      kind: "rolledTurnBehavior",
+      sourceProcedureRef: battleProcedureExecutionRefForTest("confusion"),
+      sourceCombatantId: wizardId,
+      expiresAt: {
+        kind: "concentration",
+        combatantId: wizardId,
+        durationTicks: elapsedTimeTicks(10),
+      },
+    },
+  });
+  const state = battleStateWithRolledTurnBehavior(confused, {
+    kind: "oneMeleeAttackAgainstRandomCreature",
+  });
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state, subject, fills });
+  const hit = [...beforePrimary, attackRollFill(primaryRoll, HORDE_HIT)];
+  const damage = requireHole(resolve(hit), "rolledDice");
+
+  const attacked = requireResolved(
+    resolve([...hit, damageRollFillWithGroups(damage, [[2]])]),
+  );
+  expect(attacked.state.currentTurnResources).toMatchObject({
+    huntersPreyHordeBreakerUsedThisTurn: [],
+    weaponMasteryCleaveAttackersUsedThisTurn: [],
+  });
 });
 
 // A flat-damage weapon (like the SRD Blowgun's "1 Piercing") rolls no damage,

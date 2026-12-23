@@ -33,6 +33,7 @@ import {
   LIST_PREPARED_SPELLCASTING_CLASS_NAMES,
   LevelAxisSchema,
   LightArmorAcFormulaSchema,
+  LinkedSpeedSchema,
   MagicItemRaritySchema,
   MediumArmorAcFormulaSchema,
   NON_SPELLCASTING_CLASS_NAMES,
@@ -44,6 +45,7 @@ import {
   SpeciesRecordKindSchema,
   StandardActionKindSchema,
   surfaceSchemaRole,
+  TimeSpanDurationValueSchema,
   type SurfaceIdentityKind,
   type SurfaceSpecializedLinkSourceRole,
   type SurfaceProjectionKind,
@@ -77,6 +79,7 @@ import {
   CreatureControlSchema,
   CreatureDismissalSchema,
   CreatureModeSchema,
+  DamageTypeChoiceHoleSchema,
   DcSourceSchema,
   DurationEndTriggerSchema,
   DurationSchema,
@@ -450,6 +453,7 @@ const baseEquipmentPredicateSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("holding_item") }),
   Schema.Struct({ kind: Schema.Literal("peering_through_item") }),
   Schema.Struct({ kind: Schema.Literal("wearing_item") }),
+  Schema.Struct({ kind: Schema.Literal("item_on_person") }),
   Schema.Struct({ kind: Schema.Literal("unarmored") }),
   Schema.Struct({ kind: Schema.Literal("unarmed_or_monk_weapons_only") }),
   Schema.Struct({
@@ -6109,15 +6113,107 @@ export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
   }),
 );
 
-export const ConsumableHealingMagicItemMechanicsSchema = Schema.Struct({
-  family: Schema.Literal("consumable_healing"),
+// SRD 5.2.1 magic-items.md "Using a Potion": "Drinking a potion or
+// administering it to another creature requires a Bonus Action."
+const potionUseFields = codecFields({
   activationCost: Schema.Struct({ kind: Schema.Literal("bonus_action") }),
   recipient: Schema.Struct({
     kind: Schema.Literal("drink_or_administer"),
     administerRangeFeet: Schema.Literal(5),
     requirement: Schema.Literal("swallow"),
   }),
+});
+
+export const ConsumableHealingMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("consumable_healing"),
+  ...potionUseFields,
   amount: ItemRolledHealingAmountSchema,
+});
+
+/**
+ * A magic item consumed for effects that last a set time on whoever takes it.
+ * `effect_of_spell` gives the effect of a spell without casting it: the item
+ * sets the duration, and nobody concentrates.
+ */
+export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("consumable_effects"),
+  ...potionUseFields,
+  duration: Schema.Struct({
+    kind: Schema.Literal("timed"),
+    value: Schema.Struct({
+      unit: TimeSpanDurationValueSchema.fields.unit,
+      amount: TimeSpanDurationValueSchema.fields.amount,
+    }),
+    earlyEnd: exactOptional(
+      Schema.Tuple([
+        Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
+        Schema.Struct({ kind: Schema.Literal("target_deals_damage") }),
+        Schema.Struct({ kind: Schema.Literal("target_casts_spell") }),
+      ]),
+    ),
+  }),
+  effects: Schema.NonEmptyArray(
+    Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal("grant_resistance"),
+        damageType: Schema.Union([
+          Schema.Struct({ kind: Schema.Literal("all_damage_types") }),
+          // The GM's choice for each copy of the item.
+          DamageTypeChoiceHoleSchema,
+        ]),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("grant_temp_hp"),
+        amount: Schema.Struct({
+          kind: Schema.Literal("fixed"),
+          expr: Schema.Struct({
+            dice: Schema.Literal(0),
+            dieSize: Schema.Literal(1),
+            flat: ItemChargeCountSchema,
+          }),
+        }),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("effect_of_spell"),
+        spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition"),
+        condition: Schema.Literal("invisible"),
+      }),
+      // A speed equal to the creature's Speed. A creature that flies this way
+      // can hover.
+      Schema.Struct({
+        kind: Schema.Literal("grant_speed"),
+        speedKind: Schema.Literal("climb"),
+        feet: LinkedSpeedSchema,
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("grant_speed"),
+        speedKind: Schema.Literal("fly"),
+        feet: LinkedSpeedSchema,
+        hover: Schema.Literal(true),
+      }),
+      // Advantage on the checks made to climb, not on every Athletics check.
+      Schema.Struct({
+        kind: Schema.Literal("modify_roll_advantage"),
+        mode: Schema.Literal("advantage"),
+        on: Schema.Tuple([Schema.Literal("ability_check")]),
+        abilityCheckTrigger: Schema.Struct({ kind: Schema.Literal("climb") }),
+        skillFilter: Schema.Struct({
+          kind: Schema.Literal("fixed"),
+          skills: Schema.Tuple([Schema.Literal("athletics")]),
+        }),
+      }),
+      // "floor": no effect on a creature whose score is as high already.
+      Schema.Struct({
+        kind: Schema.Literal("set_ability_score"),
+        ability: Schema.Literal("str"),
+        value: AbilityScore,
+        mode: Schema.Literal("floor"),
+      }),
+    ]),
+  ),
 });
 
 const magicItemMechanicsMembers = codecMembers(
@@ -6125,6 +6221,7 @@ const magicItemMechanicsMembers = codecMembers(
   CompositeMagicItemMechanicsSchema,
   SharedChargePoolMagicItemMechanicsSchema,
   ConsumableHealingMagicItemMechanicsSchema,
+  ConsumableEffectsMagicItemMechanicsSchema,
 );
 type MagicItemMechanicsCodec = Schema.Union<typeof magicItemMechanicsMembers>;
 export type MagicItemMechanics = Schema.Schema.Type<MagicItemMechanicsCodec>;

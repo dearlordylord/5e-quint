@@ -89,9 +89,13 @@ describe("interrupt lifecycle", () => {
         snapshot: snapshotBattle(resumedState),
       }),
     );
-    const execution = InterruptLifecycleExecution.fromResolvers(() => {
-      throw new Error("Declining must not execute an interrupt subject.");
-    }, continuationResumer);
+    const execution = InterruptLifecycleExecution.fromResolvers(
+      () => {
+        throw new Error("Declining must not execute an interrupt subject.");
+      },
+      continuationResumer,
+      undefined,
+    );
 
     expect(
       resolveInterruptLifecycleDecision({
@@ -316,6 +320,7 @@ describe("interrupt lifecycle", () => {
     const execution = InterruptLifecycleExecution.fromResolvers(
       subjectResolver,
       continuationResumer,
+      undefined,
     );
 
     const fill = {
@@ -538,9 +543,13 @@ describe("interrupt lifecycle", () => {
         holeId: decisionHole.holeId,
         value: { kind: "decline", responderId: wizardId },
       },
-      execution: InterruptLifecycleExecution.fromResolvers(() => {
-        throw new Error("Declining must not execute an interrupt subject.");
-      }, continuationResumer),
+      execution: InterruptLifecycleExecution.fromResolvers(
+        () => {
+          throw new Error("Declining must not execute an interrupt subject.");
+        },
+        continuationResumer,
+        undefined,
+      ),
     });
     expect(outcome).toMatchObject({
       tag: "withInterruptRoute",
@@ -662,14 +671,18 @@ describe("interrupt lifecycle", () => {
     };
 
     expect(
-      opportunityAttackThreatsForMovement(unavailableState, {
-        moverId: secondWizardId,
-        speedKind: "walk",
-        movementCostFeet: movementFeet(5),
-        provokedOpportunityAttacks: [threat],
-        spendsTurnMovement: false,
-      }),
-    ).toEqual([]);
+      opportunityAttackThreatsForMovement(
+        unavailableState,
+        {
+          moverId: secondWizardId,
+          speedKind: "walk",
+          movementCostFeet: movementFeet(5),
+          provokedOpportunityAttacks: [threat],
+          spendsTurnMovement: false,
+        },
+        undefined,
+      ),
+    ).toEqual({ tag: "ok", threats: [] });
     expect(
       opportunityAttackReactionChoices(unavailableState, secondWizardId, [
         threat,

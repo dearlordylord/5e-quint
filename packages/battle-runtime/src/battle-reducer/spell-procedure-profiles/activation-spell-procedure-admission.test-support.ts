@@ -143,46 +143,6 @@ export function isCharacterSpellAdmissionActor(
   );
 }
 
-export function greaterInvisibilityCollisionSpell() {
-  const base = spellRecord("invisibility");
-  if (base.mechanics.family !== "activation") {
-    throw new Error("Expected activation mechanics.");
-  }
-  return decodeSpellRecordForTest({
-    ...base,
-    id: "synthetic_greater_invisibility_collision",
-    name: "Synthetic Greater Invisibility Collision",
-    provenance: {
-      kind: "synthetic-test",
-      section: "synthetic_greater_invisibility_collision",
-    },
-    mechanics: {
-      ...base.mechanics,
-      level: 4,
-      duration: {
-        kind: "concentration",
-        upTo: { amount: 1, unit: "minute" },
-      },
-      phases: base.mechanics.phases.map((phase) =>
-        phase.kind !== "direct" ||
-        phase.attachment.kind !== "hole" ||
-        phase.attachment.value.kind !== "target"
-          ? phase
-          : {
-              ...phase,
-              attachment: {
-                ...phase.attachment,
-                value: {
-                  ...phase.attachment.value,
-                  selection: { mode: "one" },
-                },
-              },
-            },
-      ),
-    },
-  });
-}
-
 export function renamedSpell(spellId: string, syntheticId: string) {
   const base = spellRecord(spellId);
   return decodeSpellRecordForTest({

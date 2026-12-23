@@ -1,8 +1,12 @@
 import {
-  heldConsumableHealingIssue,
-  initializeHeldConsumableHealing,
-} from "../held-consumable-healing.ts";
-import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+  attunementEndFacts,
+  creatureWithoutAttunement,
+} from "../attunement-end.ts";
+import {
+  heldConsumableIssue,
+  initializeHeldConsumable,
+} from "../held-consumable.ts";
+import { combatantOwnConditions } from "../active-effect/condition-ledger.ts";
 import {
   heldItemChargePoolInitIssue,
   initializeHeldItemChargePool,
@@ -53,7 +57,10 @@ import {
 } from "@dnd/shared/game-facts";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
-import type { ZeroHpLifecycle } from "../zero-hp-lifecycle.ts";
+import {
+  zeroHpLifecycleIsTerminal,
+  type ZeroHpLifecycle,
+} from "../zero-hp-lifecycle.ts";
 import {
   battleCharacterExecutionScopeRef,
   type BattleCharacterExecutionScopeRef,
@@ -79,6 +86,7 @@ import {
   type CharacterBattleWeaponMasterySelection,
 } from "../character-creature-execution-facts.ts";
 import {
+  characterBattleResourceMaxUses,
   characterBattleActivationAlternateCostInitIssue,
   characterBattleSpellSlotForFeatureUseExchangeInitIssue,
   characterBattleSpellSlotForFeatureUseExchanges,
@@ -112,8 +120,10 @@ import type { BattleDruidWildShapeKnownFormRuntime } from "../druid-wild-shape-k
 import {
   boundUnitFeatureProcedureFactsFromProfile,
   characterExecutionFromUnits,
+  characterExecutionWithHeldConsumable,
   type CharacterProcedureBinding,
 } from "../character-execution-admission.ts";
+import type { CharacterExecutionState } from "../character-execution-vocabulary.ts";
 import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import {
   type BattleCreatureKnockOutLifecycle,
@@ -331,23 +341,26 @@ function selectedGearObjectIds({
   );
 }
 
-function heldItemIdentityIssues(
+function ownedItemIdentityIssues(
   init: CharacterBattleCreatureInit,
   scopeRef: BattleCharacterExecutionScopeRef,
 ): BattleStateInitLeafIssue[] {
-  const item = init.selectedLoadout.heldItem;
-  if (item === undefined) return [];
-  const objectId = heldItemBattleObjectId(scopeRef, item.instanceId);
+  const { heldItem, wornItems = [] } = init.selectedLoadout;
+  const itemIds = [
+    ...(heldItem === undefined ? [] : [heldItem]),
+    ...wornItems,
+  ].map(({ instanceId }) => heldItemBattleObjectId(scopeRef, instanceId));
   const otherIds = [
     ...selectedGearObjectIds(init.selectedLoadout),
     ...(init.otherOwnedWeapons ?? []).map(({ itemId }) => itemId),
   ];
-  return otherIds.includes(objectId)
+  return new Set(itemIds).size < itemIds.length ||
+    itemIds.some((objectId) => otherIds.includes(objectId))
     ? [
         {
           tag: "battleStateInitIssue",
           message:
-            "A held item instance must have a distinct Battle object identity.",
+            "Each held or worn item instance must have a distinct Battle object identity.",
         },
       ]
     : [];
@@ -480,6 +493,149 @@ function initializeAdmittedHeldItemChargePool(
   init: CharacterBattleCreatureInit["heldItemChargePool"],
 ) {
   return init === undefined ? undefined : initializeHeldItemChargePool(init);
+}
+
+const ATTUNEMENT_END_INIT_FACT_KEYS = new Set([
+  "armorClass",
+  "unarmoredArmorClassBases",
+  "speed",
+  "maxHp",
+  "selectedLoadout",
+  "heldItemChargePool",
+  "attack",
+  "unarmedStrike",
+  "offHandAttack",
+  "otherOwnedWeapons",
+  "unitFeatures",
+  "resources",
+  "spellcasting",
+]);
+
+function withCharacterAttunementAdmission(
+  battleId: BattleId,
+  input: CharacterBattleCombatantInit,
+  creatureInit: CharacterBattleCreatureInit,
+  startingScopeOrdinal: BattleExecutionScopeOrdinal,
+  admission: Extract<
+    ReturnType<typeof battleCreatureStateAdmissionFromInit>,
+    {
+      readonly tag: "admitted";
+      readonly runtimeContext: CharacterBattleRuntimeContext;
+    }
+  >,
+): ReturnType<typeof battleCreatureStateAdmissionFromInit> {
+  const admittedCreature = admission.creature;
+  let creatureWithAttunement = admittedCreature;
+  let alternateContextForAttunement: CharacterBattleRuntimeContext["spellcastingPresentationSource"];
+  if (creatureInit.attunementEnd === undefined) return admission;
+  if (
+    Object.keys(creatureInit.attunementEnd).some(
+      (key) => !ATTUNEMENT_END_INIT_FACT_KEYS.has(key),
+    )
+  )
+    return {
+      tag: "invalid",
+      issues: [
+        {
+          tag: "battleStateInitIssue",
+          message:
+            "Attunement ending contains facts outside its static projection.",
+        },
+      ],
+    };
+  {
+    const { attunementEnd, ...openingInit } = creatureInit;
+    const alternate = battleCreatureStateAdmissionFromInit(
+      battleId,
+      {
+        ...input,
+        creatureInit: { ...openingInit, ...attunementEnd, currentHp: Hp(0) },
+      },
+      startingScopeOrdinal,
+    );
+    if (alternate.tag === "invalid") return alternate;
+    if (!("runtimeContext" in alternate))
+      return {
+        tag: "invalid",
+        issues: [
+          {
+            tag: "battleStateInitIssue",
+            message: "Attunement ending must retain the character owner.",
+          },
+        ],
+      };
+    alternateContextForAttunement =
+      alternate.runtimeContext.spellcastingPresentationSource;
+    const capacityLosses = attunementCapacityLosses(
+      admission.creature,
+      creatureInit,
+    );
+    const end = attunementEndFacts(
+      admittedCreature,
+      alternate.creature,
+      capacityLosses,
+    );
+    if (end === null)
+      return {
+        tag: "invalid",
+        issues: [
+          {
+            tag: "battleStateInitIssue",
+            message:
+              "Attunement ending must preserve item and procedure identities.",
+          },
+        ],
+      };
+    creatureWithAttunement = {
+      ...admittedCreature,
+      origin: {
+        ...admittedCreature.origin,
+        attunement: { kind: "available", end },
+      },
+    };
+  }
+  return {
+    ...admission,
+    runtimeContext: {
+      ...admission.runtimeContext,
+      ...optionalProperty(
+        "attunementEndSpellcastingPresentationSource",
+        alternateContextForAttunement,
+      ),
+    },
+    creature: zeroHpLifecycleIsTerminal(creatureWithAttunement)
+      ? creatureWithoutAttunement(creatureWithAttunement)
+      : creatureWithAttunement,
+  };
+}
+
+function attunementCapacityLosses(
+  creature: CharacterBattleCreatureState,
+  creatureInit: CharacterBattleCreatureInit,
+) {
+  return creature.origin.resources.flatMap((resource, index) => {
+    const uses = attunementResourceCapacityLoss(
+      creatureInit.resources?.[index],
+      creatureInit.attunementEnd?.resources?.[index],
+      creature.origin.classLevels,
+    );
+    return uses === 0
+      ? []
+      : [{ resourcePoolRef: resource.resourcePoolRef, uses }];
+  });
+}
+
+function attunementResourceCapacityLoss(
+  before: CharacterBattleResourceInit | undefined,
+  after: CharacterBattleResourceInit | undefined,
+  classLevels: CharacterBattleCreatureState["origin"]["classLevels"],
+): number {
+  if (before === undefined || after === undefined) return 0;
+  const oldMaximum = characterBattleResourceMaxUses({ ...before, classLevels });
+  const newMaximum = characterBattleResourceMaxUses({ ...after, classLevels });
+  return oldMaximum === undefined || newMaximum === undefined
+    ? 0
+    : Math.max(0, oldMaximum - newMaximum);
 }
 
 export function battleCreatureStateAdmissionFromInit(
@@ -665,7 +821,7 @@ export function battleCreatureStateAdmissionFromInit(
     );
     const initInvariantIssues = [
       ...characterBattleInitInvariantIssues(input.combatantId, creatureInit),
-      ...heldItemIdentityIssues(
+      ...ownedItemIdentityIssues(
         creatureInit,
         battleCharacterExecutionScopeRef(
           battleId,
@@ -772,7 +928,10 @@ export function battleCreatureStateAdmissionFromInit(
       origin: {
         kind: "character",
         characterId: creatureInit.characterId,
-        execution: execution.success.execution,
+        execution: characterExecutionWithSelectedConsumable(
+          execution.success.execution,
+          creatureInit,
+        ),
         classLevels,
         knownLanguages: creatureInit.knownLanguages,
         d20Statistics: creatureInit.d20Statistics,
@@ -784,8 +943,8 @@ export function battleCreatureStateAdmissionFromInit(
           initializeAdmittedHeldItemChargePool(creatureInit.heldItemChargePool),
         ),
         ...optionalProperty(
-          "heldConsumableHealing",
-          initializeHeldConsumableHealing(creatureInit.heldConsumableHealing),
+          "heldConsumable",
+          initializeHeldConsumable(creatureInit.heldConsumable),
         ),
         unarmoredArmorClassBases:
           creatureInit.unarmoredArmorClassBases ??
@@ -830,22 +989,32 @@ export function battleCreatureStateAdmissionFromInit(
         { readonly kind: "character" }
       >,
     });
-    return {
-      tag: "admitted",
-      creature: admittedCreature,
-      nextScopeOrdinal: wildShapeAdmission.nextScopeOrdinal,
-      runtimeContext: {
-        resourceOwnership,
-        ...optionalProperty(
-          "spellcastingPresentationSource",
-          spellcastingPresentationSource,
-        ),
-        spellPresentationSources: [],
-        unitProcedureOwnership: execution.success.unitProcedureOwnership,
-        unitPresentationSources: creatureInit.characterUnitRefs,
-        ...wildShapePresentationsProjection(wildShapeAdmission),
+    return withCharacterAttunementAdmission(
+      battleId,
+      input,
+      creatureInit,
+      startingScopeOrdinal,
+      {
+        tag: "admitted",
+        creature: admittedCreature,
+        nextScopeOrdinal: wildShapeAdmission.nextScopeOrdinal,
+        runtimeContext: {
+          resourceOwnership,
+          ...optionalProperty(
+            "spellcastingPresentationSource",
+            spellcastingPresentationSource,
+          ),
+          spellPresentationSources: [],
+          unitProcedureOwnership: execution.success.unitProcedureOwnership,
+          unitPresentationSources: creatureInit.characterUnitRefs,
+          ...optionalProperty(
+            "speciesLineageId",
+            creatureInit.speciesLineageId,
+          ),
+          ...wildShapePresentationsProjection(wildShapeAdmission),
+        },
       },
-    };
+    );
   }
 
   const statBlockCreatureInit = input.creatureInit;
@@ -1221,6 +1390,21 @@ function characterBattleLoadoutTwoHandedGripIssues(
   return [];
 }
 
+function characterExecutionWithSelectedConsumable(
+  execution: CharacterExecutionState,
+  {
+    heldConsumable,
+    selectedLoadout,
+  }: Pick<CharacterBattleCreatureInit, "heldConsumable" | "selectedLoadout">,
+): CharacterExecutionState {
+  return heldConsumable === undefined || selectedLoadout.heldItem === undefined
+    ? execution
+    : characterExecutionWithHeldConsumable(
+        execution,
+        selectedLoadout.heldItem.instanceId,
+      );
+}
+
 function characterBattleHeldItemHandIssues(
   creatureInit: CharacterBattleCreatureInit,
 ): BattleStateInitLeafIssue[] {
@@ -1231,10 +1415,10 @@ function characterBattleHeldItemHandIssues(
   );
   const itemIssue =
     poolIssue ??
-    heldConsumableHealingIssue(
+    heldConsumableIssue(
       heldItem,
       creatureInit.heldItemChargePool,
-      creatureInit.heldConsumableHealing,
+      creatureInit.heldConsumable,
       "initial",
     );
   if (itemIssue !== null)
@@ -1692,7 +1876,7 @@ export function combatantKnockedOutUnconscious(
   /* v8 ignore start -- @preserve -- Forged-state defense: the BattleCreatureState union couples Knocked Out metadata to branded 1 HP and KnockedOutConditionState, so parsed/constructed states cannot violate this relationship. */
   if (
     Number(combatant.hp) !== 1 ||
-    !hasCondition(combatantConditionsApartFromAuras(combatant), "unconscious")
+    !hasCondition(combatantOwnConditions(combatant), "unconscious")
   ) {
     return battleStateInitIssue(
       "BattleCreatureState invariant violated: Knocked Out Unconscious requires exactly 1 HP and the Unconscious condition.",

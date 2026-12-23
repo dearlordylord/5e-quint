@@ -1943,6 +1943,7 @@ describe("battle runtime: Hunter's Prey", () => {
     const decisionFill = unitFeatureDecisionFill(decision, "use");
     const target = requireHole(
       resolveHuntersPreyHordeBreakerContinuation({
+        battleObserverSenses: undefined,
         state: declined.state,
         subject,
         firstTargetId: goblinId,
@@ -1970,6 +1971,7 @@ describe("battle runtime: Hunter's Prey", () => {
     const followupFills = [decisionFill, secondTargetFill];
     const hordeRoll = requireHole(
       resolveHuntersPreyHordeBreakerContinuation({
+        battleObserverSenses: undefined,
         state: declined.state,
         subject,
         firstTargetId: goblinId,
@@ -1985,6 +1987,7 @@ describe("battle runtime: Hunter's Prey", () => {
     ];
     const hordeDamage = requireHole(
       resolveHuntersPreyHordeBreakerContinuation({
+        battleObserverSenses: undefined,
         state: declined.state,
         subject,
         firstTargetId: goblinId,
@@ -1996,6 +1999,7 @@ describe("battle runtime: Hunter's Prey", () => {
     );
     const resolved = requireResolved(
       resolveHuntersPreyHordeBreakerContinuation({
+        battleObserverSenses: undefined,
         state: declined.state,
         subject,
         firstTargetId: goblinId,

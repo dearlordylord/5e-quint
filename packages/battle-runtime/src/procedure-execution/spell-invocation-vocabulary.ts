@@ -5,6 +5,7 @@ import type {
   StatBlockSpellInvocationRef,
   CombatantId,
 } from "../identity.ts";
+import type { SpellAnyNumberOfTargetsTargeting } from "./spell-execution-vocabulary.ts";
 
 /** Authored-identity-free access facts retained for spell execution. */
 export type StatBlockCantripSpellAccess = {
@@ -161,6 +162,7 @@ type SaveGatedDamageAreaSpellTargeting =
 
 export type SaveGatedConditionSpellTargeting =
   | SpellTargetingByKind<"targetList">
+  | SpellAnyNumberOfTargetsTargeting
   | SaveGatedConditionAreaSpellTargeting;
 
 export type SaveGatedDamageSpellTargeting =

@@ -9,6 +9,8 @@ import { CombatantId } from "../identity.ts";
 import type { MovementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import { damageTakenReactionTriggerMatches } from "./damage-taken-reaction-trigger-match.ts";
+import type { SpellCurseDamageRider } from "../active-effect/types.ts";
+import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 import type { SpellProcedureExecution } from "../character-execution.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
@@ -44,6 +46,17 @@ import type {
 } from "../battle-state-execution.ts";
 
 export { triggeredArmorDefenseSpellMatchesTrigger } from "./triggered-armor-defense-reaction.ts";
+
+/** The reactor's curses that add damage to its spell on what damaged it. */
+function damagerCurseRiders(
+  state: BattleState,
+  reactorId: CombatantId,
+  frame: BattleInterruptCheckpointInput,
+): readonly SpellCurseDamageRider[] {
+  return frame.trigger === "afterDamage"
+    ? spellCurseDamageRiders(state, reactorId, frame.damageSourceId)
+    : [];
+}
 
 export function triggeredReactionSpellChoices(
   state: BattleState,
@@ -122,6 +135,7 @@ export function triggeredReactionSpellChoices(
                   saveGatedDamageRollHole(
                     state.combatants.get(reactorId),
                     executableInvocation,
+                    damagerCurseRiders(state, reactorId, frame),
                   ),
                 ]
               : executableInvocation.procedure ===

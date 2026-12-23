@@ -68,18 +68,8 @@ import {
 
 import {
   damageAmount as toDamageAmount,
-  type CoverType,
-  type MovementFeet,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import { combatantStateSenses } from "./observer-senses.ts";
-import {
-  blindsightPerceivesAt,
-  gatherObserverFacts,
-  gatherObserverSightFacts,
-  truesightSeesInvisibleAt,
-  type BattleObserverSense,
-} from "./observer-sight.ts";
 
 import {
   attackActionOptionForSubject,
@@ -144,7 +134,6 @@ import {
   resolveTriggeredUsesAfterAttackDamage,
   triggeredUseFillsAtPointIssue,
   triggeredUseFillsNameAttack,
-  triggeredUseFillsOutsidePoint,
   type FollowUpAttackProcedure,
   type FollowUpAttackTurn,
   type OfferedFollowUpAttack,
@@ -213,6 +202,7 @@ import {
 } from "./attack-resolvers.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
   maybeOpenSaveFailedAtPrimaryAttackDamageWindow,
   type SaveFailedAtDamage,
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
@@ -271,14 +261,18 @@ import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.t
 import {
   battleStateAfterTargetActionEarlyEndForActor,
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
-import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import {
+  attackTargetHitFillsArePresent,
+  weaponAttackDuplicateHit,
+} from "./weapon-attack-duplicate-hit.ts";
 import {
   attackHitAfterDamage,
   attackHitUsesAfterDamage,
   attackHitUsesAfterDamageWork,
-  resolveAnyAttackHitUsesForSubject,
   resolveFollowUpAttackHitUsesForSubject,
   resolveAttackHitUses,
   HIT_ORDER_WITHOUT_REACTION_WINDOWS,
@@ -414,6 +408,7 @@ import {
   validateAttackDamageFill,
 } from "./attack-resolution.ts";
 import { resolveAttackWithWeaponChange } from "./attack-weapon-change.ts";
+import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
 
 export function resolveAttack(
   input: AttackBattleResolutionInput,
@@ -430,6 +425,19 @@ function resolveAttackAfterWeaponChange(
       input.state,
       "unsupportedActOption",
       "Attack resolution requires a supported Attack action option.",
+    );
+  }
+  if (
+    !rolledTurnBehaviorAllowsAttackOption(
+      input.state,
+      input.subject.actorId,
+      attack,
+    )
+  ) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "The creature rolled to make one melee attack this turn.",
     );
   }
   return resolveSelectedAttackProcedure(
@@ -890,6 +898,7 @@ function prepareOrdinaryObjectAttackRoll<
     input.attackerId,
     input.attack,
     input.objectFact,
+    input.input.battleObserverSenses,
   );
   if (attackRoll === undefined) {
     return input.fillSet.damageRoll !== undefined ||
@@ -1517,7 +1526,7 @@ function resolveAttackRollStage<
   const settled = settleAttackRoll(stage);
   if (settled.tag !== "settled") return settled;
   const rolled = attackRolledStateAfterRoll(stage, settled);
-  const duplicate = duplicateHitInterceptionResult(stage, settled, rolled);
+  const duplicate = duplicateHitResult(stage, settled, rolled);
   if (duplicate !== null) return duplicate;
   const { input, attack, attackerId, target, fillSet, grantedBy } = stage;
   const { attackRolledState } = rolled;
@@ -1750,119 +1759,42 @@ function attackRolledStateAfterRoll<
 }
 
 /**
- * A duplicate-hit interception at the attack's hit, or `null` when none
- * redirects the hit: its question, or the attack ended on the duplicate.
+ * The attack's end when a duplicate takes its hit, or a question or refusal on
+ * the way; `null` when the attack goes on against its target.
  */
-function duplicateHitInterceptionResult<
-  Attack extends BoundSupportedAttackActionOption,
->(
-  stage: AttackRollStageInput<Attack>,
-  settled: SettledAttackRoll,
-  rolled: RolledAttack,
-): BattleResolutionResult | null {
-  const { input, attackerId, target, fillSet } = stage;
-  const { hit } = settled;
-  const { attackRolledState } = rolled;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!hit && fillSet.duplicateHitInterceptionRoll !== undefined) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "duplicate-hit interception duplicate roll is only valid after an attack-roll hit.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (!hit) return null;
-  {
-    const duplicateInterceptionAttacker =
-      attackRolledState.combatants.get(attackerId);
-    /* v8 ignore start -- @preserve -- Defensive inconsistent-state guard: attackRolledState is produced from the admitted state by resource/effect updates that preserve the already-resolved attacker entry. */
-    if (duplicateInterceptionAttacker === undefined) {
-      return invalidResult(
-        input.state,
-        "missingCombatant",
-        "Attack actor is no longer in this battle.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    const duplicateInterceptionCheck = duplicateHitInterceptionCheck({
-      state: attackRolledState,
-      attacker: duplicateInterceptionAttacker,
-      target: requireCurrentAttackParticipant(attackRolledState, target),
-      targetSpatialFacts: fillSet.targetSpatialFacts,
-      triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
-      fill: fillSet.duplicateHitInterceptionRoll,
-    });
-    if (duplicateInterceptionCheck.tag === "needsHoles") {
-      return needsHolesResult(attackRolledState, input.subject, [
-        duplicateInterceptionCheck.hole,
-      ]);
-    }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (duplicateInterceptionCheck.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        duplicateInterceptionCheck.message,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    return duplicateInterceptionCheck.tag === "hitDuplicate"
-      ? duplicateHitResult(stage, settled, rolled, duplicateInterceptionCheck)
-      : null;
-  }
-  return null;
-}
-
-/** The attack's hit redirected to a duplicate: the uses at the hit, then the attack ends. */
 function duplicateHitResult<Attack extends BoundSupportedAttackActionOption>(
   {
     input,
     attack,
     attackerId,
+    target,
     fillSet,
     spendAttackProcedure,
     brutalStrikePending,
   }: AttackRollStageInput<Attack>,
   { hit, effectiveAttackRoll, criticalThreshold }: SettledAttackRoll,
   { attackRolledState }: RolledAttack,
-  duplicateInterceptionCheck: Extract<
-    ReturnType<typeof duplicateHitInterceptionCheck>,
-    { readonly tag: "hitDuplicate" }
-  >,
-): BattleResolutionResult {
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (attackPostDuplicateHitInterceptionFillsArePresent(fillSet)) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Attack damage and after-hit fills are not valid when duplicate-hit interception redirects the hit to a duplicate.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const hitUses = resolveAnyAttackHitUsesForSubject({
-    state: duplicateInterceptionCheck.state,
-    beforeDuplicateDestroyed: attackRolledState,
-    subject: input.subject,
-    invalidFillState: input.state,
-    actorId: attackerId,
+): BattleResolutionResult | null {
+  const duplicate = weaponAttackDuplicateHit({
+    resolution: input,
+    attackRolledState,
+    attackerId,
+    targetId: target.combatantId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     hit,
-    // The duplicate has none of the target's conditions.
-    criticalHit: attackRollIsCriticalHit(
-      effectiveAttackRoll,
-      criticalThreshold,
-    ),
-    fills: fillSet.triggeredUseFills,
-    // The hit struck a duplicate, not a creature.
-    meleeHit: null,
+    roll: effectiveAttackRoll,
+    criticalThreshold,
+    duplicateRoll: fillSet.duplicateHitInterceptionRoll,
+    triggeredUseFills: fillSet.triggeredUseFills,
+    targetHitFillsArePresent:
+      attackTargetHitFillsArePresent(fillSet) ||
+      !cleaveFillIsAbsent(fillSet) ||
+      !hordeBreakerFillIsAbsent(fillSet),
   });
-  return Match.value(hitUses).pipe(
+  return Match.value(duplicate).pipe(
+    Match.when({ tag: "attackContinues" }, () => null),
     Match.when({ tag: "result" }, ({ result }) => result),
-    Match.when({ tag: "ok" }, ({ state }) =>
+    Match.when({ tag: "hitDuplicate" }, ({ state }) =>
       spendAttackProcedure(
         battleStateAfterBrutalStrikeAttackCompletion(
           state,
@@ -2338,13 +2270,12 @@ function resolveSelectedAttackBeforeDamage<
     return resolveSelectedAttackProcedure(
       {
         ...input,
-        fills: [
-          ...input.fills
-            .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-            .map((fill) =>
-              fill === originalTargetFill ? replacementTargetFill : fill,
-            ),
-        ],
+        fills: fillsWithMovedTarget({
+          fills: input.fills,
+          outcomeFill: interdictionCheck.outcomeFill,
+          originalFill: originalTargetFill,
+          movedFill: replacementTargetFill,
+        }),
       },
       attack,
       spendSelectedAttackProcedure,
@@ -2416,28 +2347,7 @@ function resolveSelectedAttackBeforeDamage<
     fillSet.targetSpatialFacts,
     targetAdmission.enemyProximity,
     false,
-    {
-      attackerSeesWithBlindsight: attackObserverUsesBlindsight(
-        input,
-        attackerId,
-        targetAdmission,
-      ),
-      targetSeesWithBlindsight: attackTargetUsesBlindsight(
-        input,
-        target.combatantId,
-        targetAdmission,
-      ),
-      attackerSeesInvisibleWithTruesight: attackObserverTruesightSeesInvisible(
-        input,
-        { observerId: attackerId, targetId: target.combatantId },
-        targetAdmission.distanceFeet,
-      ),
-      targetSeesInvisibleWithTruesight: attackObserverTruesightSeesInvisible(
-        input,
-        { observerId: target.combatantId, targetId: attackerId },
-        targetAdmission.distanceFeet,
-      ),
-    },
+    input.battleObserverSenses,
   );
   if (typeof initialRequiredRollMode === "object")
     return invalidResult(
@@ -2717,7 +2627,7 @@ function resolveSelectedAttackBeforeDamage<
     input.attackHitOrderProgress === undefined &&
     input.handledInterruptTrigger !== "attackHit"
   ) {
-    const reactionWindow = maybeOpenInterruptWindow(
+    const reactionWindow = maybeOpenSightReactionWindow(
       stateWithThrownWeaponReleasedPendingContinuation({
         state: attackRolledState,
         attackerId,
@@ -2757,6 +2667,7 @@ function resolveSelectedAttackBeforeDamage<
         },
       },
       input.handledInterruptTrigger,
+      input.battleObserverSenses,
     );
     if (reactionWindow !== null) {
       return reactionWindow;
@@ -2938,6 +2849,7 @@ function resolveSelectedAttackBeforeDamage<
         saveGatedConditionWithRepeatDamageRepeatSaves:
           fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
         damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
+        battleObserverSenses: input.battleObserverSenses,
       });
     if ("message" in redirectState) {
       return invalidResult(
@@ -3135,6 +3047,7 @@ function resolveSelectedAttackBeforeDamage<
       fills: input.fills,
       fillSet,
       handledInterruptTrigger: input.handledInterruptTrigger,
+      battleObserverSenses: input.battleObserverSenses,
       firstTargetId: target.combatantId,
       attack,
       event: {
@@ -3444,6 +3357,7 @@ function resolveSelectedAttackBeforeDamage<
         saveGatedConditionWithRepeatDamageRepeatSaves:
           fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
         damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
+        battleObserverSenses: input.battleObserverSenses,
       });
     if ("message" in redirectState) {
       return invalidResult(
@@ -3496,7 +3410,7 @@ function resolveSelectedAttackBeforeDamage<
     }
     const primaryConcentrationSavingThrows =
       primaryAttackConcentrationSavingThrows(input.fills);
-    const attackDamageReactionWindow = maybeOpenInterruptWindow(
+    const attackDamageReactionWindow = maybeOpenSightReactionWindow(
       sapRedirectState,
       {
         trigger: "attackDamage",
@@ -3539,6 +3453,7 @@ function resolveSelectedAttackBeforeDamage<
         }),
       },
       input.handledInterruptTrigger,
+      input.battleObserverSenses,
     );
     if (attackDamageReactionWindow !== null) {
       const spent = spendAttackProcedure(
@@ -3738,6 +3653,7 @@ function resolveSelectedAttackBeforeDamage<
       fills: input.fills,
       fillSet,
       handledInterruptTrigger: input.handledInterruptTrigger,
+      battleObserverSenses: input.battleObserverSenses,
       firstTargetId: target.combatantId,
       attack,
       event: {
@@ -3793,6 +3709,7 @@ function resolveSelectedAttackBeforeDamage<
     withPrimaryAttackFollowUpFrameAfterHandledWindow(
       resolveAttackFollowUpContinuations(ATTACK_RESOLVERS, {
         ...missWork,
+        battleObserverSenses: input.battleObserverSenses,
         state: spent.state,
         handledInterruptTrigger: input.handledInterruptTrigger,
       }),
@@ -3874,6 +3791,7 @@ function resolvePrimaryAttackAfterDamage(input: {
   readonly fills: readonly BattleFill[];
   readonly fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>;
   readonly handledInterruptTrigger: AttackProcedureResolutionInput["handledInterruptTrigger"];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
   readonly firstTargetId: CombatantId;
   readonly attack: BoundSupportedAttackActionOption;
   readonly event: BattleAfterDamageEvent;
@@ -3929,7 +3847,10 @@ function resolvePrimaryAttackAfterDamage(input: {
     objectIgnitions: [],
     droppedObjects: [],
     handledInterruptTrigger: input.handledInterruptTrigger,
-    attackResolvers: ATTACK_RESOLVERS,
+    attackExecution: {
+      resolvers: ATTACK_RESOLVERS,
+      battleObserverSenses: input.battleObserverSenses,
+    },
     ...nonEmptyArrayProperty("shovePushesBeforeDamage", input.shovePushes),
     ...optionalProperty("hitUsesAfterDamage", hitUsesAfterDamage),
   };
@@ -3964,6 +3885,7 @@ function resolvePrimaryAttackAfterDamage(input: {
     attack: input.attack,
     fills: followUpFills,
     handledInterruptTrigger: input.handledInterruptTrigger,
+    battleObserverSenses: input.battleObserverSenses,
   };
   const work = resolveAttackHitWorkAfterDamage({
     uses: { ...input.usesAfterDamage, state },
@@ -4655,10 +4577,12 @@ function resolvePrimaryAttackFollowUp(input: {
   readonly state: BattleState;
   readonly work: BattlePrimaryAttackFollowUp;
   readonly handledInterruptTrigger: AttackProcedureResolutionInput["handledInterruptTrigger"];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult {
   if (input.work.hordeBreakerDamage !== undefined) {
     return resolveHordeBreakerAfterDamage({
       state: input.state,
+      battleObserverSenses: input.battleObserverSenses,
       work: {
         ...input.work,
         hordeBreakerDamage: input.work.hordeBreakerDamage,
@@ -4671,6 +4595,7 @@ function resolvePrimaryAttackFollowUp(input: {
         state: input.state,
         ...input.work,
         handledInterruptTrigger: input.handledInterruptTrigger,
+        battleObserverSenses: input.battleObserverSenses,
       }),
       input.work.shovePushesBeforeDamage ?? [],
     ),
@@ -4688,8 +4613,9 @@ type HordeBreakerAfterDamageWork = BattlePrimaryAttackFollowUp & {
 function resolveHordeBreakerAfterDamage(input: {
   readonly state: BattleState;
   readonly work: HordeBreakerAfterDamageWork;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult {
-  const { state, work } = input;
+  const { state, work, battleObserverSenses } = input;
   const { hordeBreakerDamage: _damage, ...parent } = work;
   const damage = resolveHordeBreakerDamageDealt(state, work);
   if (damage.tag === "invalid")
@@ -4709,7 +4635,12 @@ function resolveHordeBreakerAfterDamage(input: {
     ...parent,
     ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
   };
-  const cleave = startHordeBreakerCleave(damage.state, work, parentWork);
+  const cleave = startHordeBreakerCleave(
+    damage.state,
+    work,
+    parentWork,
+    battleObserverSenses,
+  );
   if (cleave.tag === "result") {
     return keepHordeBreakerAfterDamageQuestion(
       parentWork.hitUsesAfterDamage === undefined
@@ -4726,6 +4657,7 @@ function resolveHordeBreakerAfterDamage(input: {
         state: settledState,
         work: parentWork,
         handledInterruptTrigger: undefined,
+        battleObserverSenses,
       });
 }
 
@@ -4788,6 +4720,7 @@ function startHordeBreakerCleave(
   state: BattleState,
   work: HordeBreakerAfterDamageWork,
   parent: Omit<BattlePrimaryAttackFollowUp, "hordeBreakerDamage">,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): FollowUpAttackOutcome {
   const damage = work.hordeBreakerDamage;
   const cleave = weaponMasteryCleaveSelection(
@@ -4812,6 +4745,7 @@ function startHordeBreakerCleave(
         "weaponMasteryCleave",
       ),
       handledInterruptTrigger: undefined,
+      battleObserverSenses,
       ...(parent.hitUsesAfterDamage === undefined
         ? {}
         : {
@@ -4944,6 +4878,7 @@ function resumePrimaryAttackFollowUp(input: {
   readonly state: BattleState;
   readonly frame: BattlePrimaryAttackFollowUpFrame;
   readonly fills: readonly BattleFill[];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult {
   return resumeFromKeptFrame(
     {
@@ -4956,6 +4891,7 @@ function resumePrimaryAttackFollowUp(input: {
         state,
         work: { ...input.frame.continuation, fills },
         handledInterruptTrigger: input.frame.handledInterruptTrigger,
+        battleObserverSenses: input.battleObserverSenses,
       }),
   );
 }
@@ -5232,32 +5168,6 @@ function withOpenHandTechniqueShovePushes(
     : result;
 }
 
-function attackPostDuplicateHitInterceptionFillsArePresent(
-  fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>,
-): boolean {
-  return [
-    triggeredUseFillsOutsidePoint(fillSet.triggeredUseFills, {
-      attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-      outcome: "attackHit",
-    }),
-    !cleaveFillIsAbsent(fillSet),
-    fillSet.damageRoll !== undefined,
-    fillSet.damageDispositionFilled,
-    fillSet.spellDamageReductionRoll !== undefined,
-    fillSet.sourceDamageRollPenaltyRolls.length > 0,
-    [
-      fillSet.attackDamageReductionRedirectDamageType,
-      fillSet.attackDamageReductionRedirectDecision,
-      fillSet.attackDamageReductionRedirectTarget,
-      fillSet.attackDamageReductionRedirectSave,
-      fillSet.attackDamageReductionRedirectDamage,
-    ].some((fill) => fill !== undefined),
-    fillSet.saveGatedConditionWithRepeatDamageRepeatSaves.length > 0,
-    fillSet.concentrationSavingThrows.length > 0,
-    !hordeBreakerFillIsAbsent(fillSet),
-  ].some(Boolean);
-}
-
 /**
  * Cleave's attack, resumed once a Reaction to its roll has had its turn, then
  * the hit's work after it.
@@ -5311,6 +5221,7 @@ function resumeFollowUpAttack(input: {
   readonly state: BattleState;
   readonly frame: BattleFollowUpAttackFrame;
   readonly fills: readonly BattleFill[];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult {
   const saved = input.frame.continuation;
   if (
@@ -5325,6 +5236,7 @@ function resumeFollowUpAttack(input: {
         resolveHordeBreakerAfterDamage({
           state,
           work: { ...work, fills, hordeBreakerDamage },
+          battleObserverSenses: input.battleObserverSenses,
         }),
     );
   }
@@ -5338,6 +5250,7 @@ function resumeFollowUpAttack(input: {
           state,
           fills,
           handledInterruptTrigger: input.frame.handledInterruptTrigger,
+          battleObserverSenses: input.battleObserverSenses,
         },
         procedure,
       ),
@@ -5359,6 +5272,7 @@ function afterFollowUpAttack(
       state: made.state,
       work: input.primaryHitAfterHordeBreaker,
       handledInterruptTrigger: undefined,
+      battleObserverSenses: input.battleObserverSenses,
     });
   }
   return input.hitUsesAfterDamage === undefined
@@ -5376,6 +5290,7 @@ type WeaponMasteryTurnAdditionalWeaponAttackFills = {
   readonly decision: ParsedAttackFillSet["weaponMasteryCleaveDecision"];
   readonly target: ParsedAttackFillSet["weaponMasteryCleaveTarget"];
   readonly attackRoll: ParsedAttackFillSet["weaponMasteryCleaveAttackRoll"];
+  readonly duplicateHitInterceptionRoll: ParsedAttackFillSet["weaponMasteryCleaveDuplicateHitInterceptionRoll"];
   readonly damageRoll: ParsedAttackFillSet["weaponMasteryCleaveDamageRoll"];
   readonly damageDispositionFilled: boolean;
   readonly sourceDamageRollPenaltyRolls: ParsedAttackFillSet["sourceDamageRollPenaltyRolls"];
@@ -5388,6 +5303,7 @@ type ProcedureExecutionAdditionalWeaponAttackFills = {
   readonly decision: ParsedAttackFillSet["huntersPreyHordeBreakerDecision"];
   readonly target: ParsedAttackFillSet["huntersPreyHordeBreakerTarget"];
   readonly attackRoll: ParsedAttackFillSet["huntersPreyHordeBreakerAttackRoll"];
+  readonly duplicateHitInterceptionRoll: ParsedAttackFillSet["huntersPreyHordeBreakerDuplicateHitInterceptionRoll"];
   readonly damageRoll: ParsedAttackFillSet["huntersPreyHordeBreakerDamageRoll"];
   readonly damageDispositionFilled: boolean;
   readonly sourceDamageRollPenaltyRolls: ParsedAttackFillSet["sourceDamageRollPenaltyRolls"];
@@ -5405,6 +5321,7 @@ type AdditionalWeaponAttackActiveFills<
   Fills,
   | "target"
   | "attackRoll"
+  | "duplicateHitInterceptionRoll"
   | "damageRoll"
   | "damageDispositionFilled"
   | "sourceDamageRollPenaltyRolls"
@@ -5532,6 +5449,8 @@ function weaponMasteryCleaveAdditionalWeaponAttackFills(
     decision: fillSet.weaponMasteryCleaveDecision,
     target: fillSet.weaponMasteryCleaveTarget,
     attackRoll: fillSet.weaponMasteryCleaveAttackRoll,
+    duplicateHitInterceptionRoll:
+      fillSet.weaponMasteryCleaveDuplicateHitInterceptionRoll,
     damageRoll: fillSet.weaponMasteryCleaveDamageRoll,
     damageDispositionFilled: fillSet.weaponMasteryCleaveDamageDispositionFilled,
     sourceDamageRollPenaltyRolls: sourceDamageRollPenaltyRollsForDamageRollHole(
@@ -5554,6 +5473,8 @@ function huntersPreyHordeBreakerAdditionalWeaponAttackFills(
       fillSet.hordeBreakerTacticalMasterReplacementDecision,
     target: fillSet.huntersPreyHordeBreakerTarget,
     attackRoll: fillSet.huntersPreyHordeBreakerAttackRoll,
+    duplicateHitInterceptionRoll:
+      fillSet.huntersPreyHordeBreakerDuplicateHitInterceptionRoll,
     damageRoll: fillSet.huntersPreyHordeBreakerDamageRoll,
     damageDispositionFilled:
       fillSet.huntersPreyHordeBreakerDamageDispositionFilled,
@@ -5597,6 +5518,7 @@ function additionalWeaponAttackFillsAfterDecisionAreAbsent(
     (!("tacticalMasterReplacement" in fills) ||
       fills.tacticalMasterReplacement === undefined) &&
     fills.attackRoll === undefined &&
+    fills.duplicateHitInterceptionRoll === undefined &&
     fills.damageRoll === undefined &&
     !fills.damageDispositionFilled &&
     fills.sourceDamageRollPenaltyRolls.length === 0
@@ -5804,6 +5726,7 @@ function additionalWeaponAttackActiveFills<
   return {
     target: fills.target,
     attackRoll: fills.attackRoll,
+    duplicateHitInterceptionRoll: fills.duplicateHitInterceptionRoll,
     damageRoll: fills.damageRoll,
     damageDispositionFilled: fills.damageDispositionFilled,
     sourceDamageRollPenaltyRolls: fills.sourceDamageRollPenaltyRolls,
@@ -6040,6 +5963,7 @@ function additionalWeaponAttackDamageSourceHoleId(
 }
 
 type AdditionalWeaponAttackDamageInput = {
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
   readonly family: AdditionalWeaponAttackFamily;
   readonly state: BattleState;
   readonly invalidFillState: BattleState;
@@ -6158,10 +6082,11 @@ function resolveAdditionalWeaponAttackDamage(
       damageRelationships: input.damageRelationships,
     },
   });
-  const attackDamageReactionWindow = maybeOpenInterruptWindow(
+  const attackDamageReactionWindow = maybeOpenSightReactionWindow(
     usedState,
     { trigger: "attackDamage", continuation },
     input.handledInterruptTrigger,
+    input.battleObserverSenses,
   );
   return (
     attackDamageReactionWindow ??
@@ -6169,7 +6094,10 @@ function resolveAdditionalWeaponAttackDamage(
       usedState,
       continuation,
       input.handledInterruptTrigger ?? "attackDamage",
-      ATTACK_RESOLVERS,
+      {
+        resolvers: ATTACK_RESOLVERS,
+        battleObserverSenses: input.battleObserverSenses,
+      },
     )
   );
 }
@@ -6278,6 +6206,9 @@ type FollowUpAttackRolled = {
   readonly state: BattleState;
   readonly hit: boolean;
   readonly critical: boolean;
+  /** The roll, for a hit on something without the target's conditions. */
+  readonly roll: BattleAttackRollResult;
+  readonly criticalThreshold: ReturnType<typeof criticalThresholdForAttack>;
 };
 
 /** The damage riders a follow-up attack's hit can carry. */
@@ -6291,9 +6222,9 @@ type FollowUpAttackRiders = {
 };
 
 /**
- * A follow-up attack once its roll is in: its Reaction window on a hit, its
- * hit uses or Graze on a miss, then its damage, with the riders any weapon
- * attack's hit carries.
+ * A follow-up attack once its roll is in: a duplicate that takes its hit, its
+ * Reaction window on a hit, its hit uses or Graze on a miss, then its damage,
+ * with the riders any weapon attack's hit carries.
  */
 function resolveFollowUpAttackAfterRoll(
   input: FollowUpAttackInput,
@@ -6302,6 +6233,13 @@ function resolveFollowUpAttackAfterRoll(
 ): FollowUpAttackOutcome {
   const rolled = followUpAttackRolled(input, prepared);
   if (rolled.tag === "result") return rolled;
+  const duplicateHit = followUpAttackDuplicateHit({
+    input,
+    procedure,
+    prepared,
+    rolled,
+  });
+  if (duplicateHit !== null) return duplicateHit;
   const riders = followUpAttackDamageRiders(input, prepared, rolled);
   if (riders.tag === "result") return riders;
   const reactionWindow = followUpAttackHitReactionWindow({
@@ -6414,7 +6352,14 @@ function followUpAttackRolled(
     attack: prepared.attack,
     targetSpatialFacts: prepared.targetFacts,
   });
-  return { tag: "rolled", state, hit, critical };
+  return {
+    tag: "rolled",
+    state,
+    hit,
+    critical,
+    roll: attackRoll.attackRoll,
+    criticalThreshold: attackRoll.criticalThreshold,
+  };
 }
 
 function followUpAttackDamageRiders(
@@ -6476,6 +6421,56 @@ type FollowUpAttackStage = {
   readonly rolled: FollowUpAttackRolled;
 };
 
+/**
+ * A follow-up attack's end when a duplicate takes its hit, which deals no
+ * damage, or a question or refusal on the way; `null` when the attack goes on
+ * against its target.
+ */
+function followUpAttackDuplicateHit(
+  stage: FollowUpAttackStage,
+): FollowUpAttackOutcome | null {
+  const { input, procedure, prepared, rolled } = stage;
+  const { family } = prepared;
+  const attackerId = input.subject.actorId;
+  const attackRollHoleId = prepared.attackRoll.fill.holeId;
+  const duplicate = weaponAttackDuplicateHit({
+    resolution: input,
+    attackRolledState: rolled.state,
+    attackerId,
+    targetId: prepared.secondTargetId,
+    attackRollHoleId,
+    hit: rolled.hit,
+    roll: rolled.roll,
+    criticalThreshold: rolled.criticalThreshold,
+    duplicateRoll: family.fills.duplicateHitInterceptionRoll,
+    triggeredUseFills: input.fillSet.triggeredUseFills,
+    targetHitFillsArePresent:
+      family.fills.damageRoll !== undefined ||
+      family.fills.damageDispositionFilled ||
+      family.fills.sourceDamageRollPenaltyRolls.length > 0 ||
+      weaponMasteryDamageDealtUsesWithoutDamageIssue(
+        input.fillSet.triggeredUseFills,
+        attackRollHoleId,
+      ) !== null ||
+      (procedure === "huntersPreyHordeBreaker" &&
+        hordeBreakerWithoutHitCleaveIssue(input) !== null),
+  });
+  return Match.value(duplicate).pipe(
+    Match.when({ tag: "attackContinues" }, () => null),
+    Match.when({ tag: "result" }, (stopped) => stopped),
+    Match.when({ tag: "hitDuplicate" }, ({ state }) => ({
+      tag: "ok" as const,
+      state: spendAdditionalWeaponAttack({
+        state,
+        attackerId,
+        attack: prepared.attack,
+        family,
+      }),
+    })),
+    Match.exhaustive,
+  );
+}
+
 /** The Reaction window to a follow-up attack's hit, when one opens. */
 function followUpAttackHitReactionWindow(
   stage: FollowUpAttackStage & { readonly riders: FollowUpAttackRiders },
@@ -6484,7 +6479,7 @@ function followUpAttackHitReactionWindow(
   if (!rolled.hit || input.handledInterruptTrigger === "attackHit") {
     return null;
   }
-  return maybeOpenInterruptWindow(
+  return maybeOpenSightReactionWindow(
     rolled.state,
     {
       trigger: "attackHit",
@@ -6528,6 +6523,7 @@ function followUpAttackHitReactionWindow(
       },
     },
     input.handledInterruptTrigger,
+    input.battleObserverSenses,
   );
 }
 
@@ -6592,13 +6588,14 @@ function resolveCleaveHitUsesAndMiss(
     : miss;
 }
 
-function hordeBreakerMissCleaveIssue(
-  stage: FollowUpAttackStage,
+/** Horde Breaker's attack hit no creature, so it can't set off Cleave itself. */
+function hordeBreakerWithoutHitCleaveIssue(
+  input: FollowUpAttackInput,
 ): string | null {
-  return stage.rolled.hit || stage.input.hitUsesAfterDamage !== undefined
+  return input.hitUsesAfterDamage !== undefined
     ? null
     : unofferedAdditionalWeaponAttackFillsIssue(
-        weaponMasteryCleaveAdditionalWeaponAttackFills(stage.input.fillSet),
+        weaponMasteryCleaveAdditionalWeaponAttackFills(input.fillSet),
         "weaponMasteryTurn",
       );
 }
@@ -6607,7 +6604,9 @@ function resolveHordeBreakerHitUsesAndMiss(
   stage: FollowUpAttackHitStage,
 ): FollowUpAttackHitUses {
   const { input, prepared, rolled } = stage;
-  const cleaveIssue = hordeBreakerMissCleaveIssue(stage);
+  const cleaveIssue = rolled.hit
+    ? null
+    : hordeBreakerWithoutHitCleaveIssue(input);
   if (cleaveIssue !== null) {
     return {
       tag: "result",
@@ -7154,6 +7153,7 @@ function resolveFollowUpAttackDamageDealt(
       stage.shovePushesBeforeDamage,
     ),
     handledInterruptTrigger: input.handledInterruptTrigger,
+    battleObserverSenses: input.battleObserverSenses,
     primaryAttackFollowUp: primaryAttackFollowUpAfter(input),
     ...(stage.hordeBreakerHitAfterDamage !== undefined
       ? {
@@ -7231,7 +7231,8 @@ function followUpAttackDamageDispositionHoleIdentity(
 
 /**
  * The fills of a follow-up attack's continuation at its hit: everything
- * through its attack roll, without its damage roll and damage dispositions.
+ * through its attack roll, without the duplicates' roll that let the hit
+ * through, its damage roll and damage dispositions.
  */
 function followUpAttackFillsThroughAttackRoll(
   fills: readonly BattleFill[],
@@ -7239,6 +7240,7 @@ function followUpAttackFillsThroughAttackRoll(
 ): readonly BattleFill[] {
   return fills.filter(
     (fill) =>
+      fill !== family.fills.duplicateHitInterceptionRoll &&
       fill !== family.fills.damageRoll &&
       fill.kind !== "attackDamageDisposition",
   );
@@ -7246,6 +7248,7 @@ function followUpAttackFillsThroughAttackRoll(
 
 function prepareWeaponMasteryCleaveAttack(input: {
   readonly state: BattleState;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
   readonly subject: BattleAttackHostSubject;
   readonly firstTargetId: BattleCreatureState["combatantId"];
   readonly attack: BoundSupportedAttackActionOption;
@@ -7314,6 +7317,7 @@ function prepareWeaponMasteryCleaveAttack(input: {
     secondTarget,
     cleaveAttack,
     cleaveTargetFacts,
+    input.battleObserverSenses,
     WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
   );
   if (typeof cleaveRollMode === "object")
@@ -7570,6 +7574,7 @@ function hordeBreakerTargetQuestion(
 
 function prepareHuntersPreyHordeBreakerAttack(input: {
   readonly state: BattleState;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
   readonly subject: BattleAttackHostSubject;
   readonly firstTargetId: BattleCreatureState["combatantId"];
   readonly attack: BoundSupportedAttackActionOption;
@@ -7626,6 +7631,7 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
     secondTarget,
     hordeBreakerAttack,
     targetFacts,
+    input.battleObserverSenses,
     HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
   );
   if (typeof hordeBreakerRollMode === "object")
@@ -7705,72 +7711,6 @@ function brutalStrikeAttackRollModeMatches(
     preForfeitMode === "advantage" &&
     d20TestRollMode(roll.d20TestRoll) === "normal"
   );
-}
-
-function attackTargetUsesBlindsight(
-  input: AttackProcedureResolutionInput,
-  targetId: CombatantId,
-  admission: Exclude<
-    ReturnType<typeof qualifyAttackTargetFacts>,
-    { readonly tag: "invalid" }
-  >,
-): boolean {
-  return (
-    admission.attackerCover !== undefined &&
-    attackObserverUsesBlindsight(input, targetId, {
-      cover: admission.attackerCover,
-      distanceFeet: admission.distanceFeet,
-    })
-  );
-}
-
-function attackObserverUsesBlindsight(
-  input: AttackProcedureResolutionInput,
-  observerId: CombatantId,
-  spatial: { readonly cover: CoverType; readonly distanceFeet: MovementFeet },
-): boolean {
-  const observer = input.state.combatants.get(observerId);
-  return (
-    observer !== undefined &&
-    blindsightPerceivesAt(
-      gatherObserverFacts(
-        input.state,
-        observer,
-        attackObserverSenses(input, observerId),
-      ),
-      spatial,
-    )
-  );
-}
-
-// The observer's senses: the session's, or without a session the ones the
-// battle state records (a Stat Block's, a Wild Shape form's), as the shared
-// sight decision reads them everywhere else.
-function attackObserverSenses(
-  input: AttackProcedureResolutionInput,
-  observerId: CombatantId,
-): readonly BattleObserverSense[] {
-  const observer = input.state.combatants.get(observerId);
-  return (
-    input.battleObserverSenses?.(input.state, observerId) ??
-    (observer === undefined ? [] : combatantStateSenses(input.state, observer))
-  );
-}
-
-/** Whether the observer's Truesight reaches an Invisible creature this far off. */
-function attackObserverTruesightSeesInvisible(
-  input: AttackProcedureResolutionInput,
-  pair: { readonly observerId: CombatantId; readonly targetId: CombatantId },
-  distanceFeet: MovementFeet,
-): boolean {
-  const facts = gatherObserverSightFacts({
-    state: input.state,
-    observer: input.state.combatants.get(pair.observerId),
-    target: input.state.combatants.get(pair.targetId),
-    senses: attackObserverSenses(input, pair.observerId),
-    spatial: undefined,
-  });
-  return facts !== undefined && truesightSeesInvisibleAt(facts, distanceFeet);
 }
 
 function attackRollModeAfterBrutalStrike(

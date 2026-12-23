@@ -1,3 +1,13 @@
+import {
+  MOVES_CLOSER,
+  NEEDS_APPROACH_FACTS,
+  fear,
+  frightenedOf,
+  frightenedState,
+  withApproaches,
+} from "./frightened.test-support.ts";
+import { at, LIT } from "./creature-sight-cases.test-support.ts";
+import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { battleObjectId, type CombatantId } from "./identity.ts";
@@ -2155,6 +2165,30 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       message: "No readied movement is currently being held.",
     });
 
+    const frightenedRelease = (fill: typeof readiedMove) =>
+      resolveBattleInterrupt({
+        state: frightenedState(awaitingReaction.state, fighterId, goblinId),
+        fill: interruptDecisionFill(decision, {
+          kind: "resolve",
+          responderId: fighterId,
+          choice: { kind: "releaseReadiedMovement", fills: [fill] },
+        }),
+      });
+    expect(frightenedRelease(readiedMove)).toMatchObject({
+      tag: "invalid",
+      message: NEEDS_APPROACH_FACTS,
+    });
+    expect(
+      frightenedRelease(
+        withApproaches(readiedMove, { sourceId: goblinId, movesCloser: true }),
+      ),
+    ).toMatchObject({ tag: "invalid", message: MOVES_CLOSER });
+    expect(
+      frightenedRelease(
+        withApproaches(readiedMove, { sourceId: goblinId, movesCloser: false }),
+      ).tag,
+    ).toBe("resolved");
+
     const goblinThreat = {
       reactorId: goblinId,
       distanceFeet: movementFeet(5),
@@ -2184,6 +2218,21 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       throw new Error("Expected nested Opportunity Attack interrupt.");
     }
     expect(opportunityWindow.state.readiedResponses.has(fighterId)).toBe(false);
+    expectRouteReadsReactorSenses(
+      awaitingReaction.state,
+      { reactorId: goblinId, moverId: fighterId },
+      (resolve) =>
+        resolve.interrupt(
+          interruptDecisionFill(decision, {
+            kind: "resolve",
+            responderId: fighterId,
+            choice: {
+              kind: "releaseReadiedMovement",
+              fills: [provokingReadiedMove],
+            },
+          }),
+        ),
+    );
 
     const released = resolveBattleInterrupt({
       state: awaitingReaction.state,
@@ -5113,6 +5162,31 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       hideAct === undefined
     )
       throw new Error("Expected Cunning Action acts.");
+    const afraid = frightenedOf(session, fighterId, goblinId);
+    const sightAsked = requireHole(
+      resolveBattleSubject({
+        state: afraid.state,
+        subject: hideAct.subject,
+        fills: [],
+      }),
+      "frightenedSourceSight",
+    );
+    expect(
+      requireHole(
+        resolveBattleSubject({
+          state: afraid.state,
+          subject: hideAct.subject,
+          fills: [
+            {
+              kind: "frightenedSourceSight",
+              holeId: sightAsked.holeId,
+              value: { sourceFacts: [fear(fighterId, goblinId, at(30, LIT))] },
+            },
+          ],
+        }),
+        "abilityCheck",
+      ).rollMode,
+    ).toBe("disadvantage");
     if (dashAct.subject.tag !== "bonusActionStandardAction") {
       throw new Error("Expected a Bonus Action Dash subject.");
     }
