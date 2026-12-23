@@ -43,6 +43,7 @@ import type {
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
   SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
+  UnhinderedMovementEffectTemplates,
 } from "./procedure-execution/spell-execution-vocabulary.ts";
 export type {
   AbilityCheckRollModeSpellEffect,
@@ -3419,6 +3420,22 @@ type ReviveDeadCreatureSpellInvocationShape = {
 };
 export type ReviveDeadCreatureSpellInvocation =
   CanonicalAuthoredSpellInvocation<ReviveDeadCreatureSpellInvocationShape>;
+};
+
+type UnhinderedMovementSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "unhinderedMovement";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly targeting: SpellTargetListTargeting & {
+    readonly requiredTargetDisposition: "willing";
+  };
+  readonly activeEffects: UnhinderedMovementEffectTemplates;
+  readonly rangeFeet: MovementFeet;
+};
+export type UnhinderedMovementSpellInvocation =
+  CanonicalAuthoredSpellInvocation<UnhinderedMovementSpellInvocationShape>;
 type SavingThrowAdvantageAndMaximizedHealingSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4733,6 +4750,7 @@ type SupportedSpellInvocationShape =
   | DuplicateHitInterceptionSpellInvocation
   | ConditionRemovalProtectionSpellInvocation
   | SpellDamageZeroHitPointProtectionInvocation
+  | UnhinderedMovementSpellInvocation
   | SavingThrowAdvantageAndMaximizedHealingSpellInvocation
   | DirectConditionRemovalSpellInvocation
   | ConditionImmunityAndTurnStartTemporaryHitPointsSpellInvocation
@@ -4904,6 +4922,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "duplicateHitInterception"
       | "conditionRemovalProtection"
       | "spellDamageZeroHitPointProtection"
+      | "unhinderedMovement"
       | "savingThrowAdvantageAndMaximizedHealing"
       | "chosenDamageResistance"
       | "meleeHitRetaliatoryDamage"

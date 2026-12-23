@@ -567,8 +567,11 @@ function runtimeCommandSubjectKind(
         "resolveMeleeHitRetaliatoryDamage",
         () => "runtimeTableDecision" as const,
       ),
+    )
+    .pipe(
       byCommand("creatureFalls", () => "runtimeMovement" as const),
       byCommand("dropProne", () => "runtimeMovement" as const),
+      byCommand("escapeGrappleWithMovement", () => "runtimeMovement" as const),
       byCommand(
         "interactWithObject",
         () => "runtimeObjectInteraction" as const,

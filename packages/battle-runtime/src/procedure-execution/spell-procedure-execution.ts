@@ -78,6 +78,7 @@ import type {
   SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
   SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
+  UnhinderedMovementEffectTemplates,
 } from "./spell-execution-vocabulary.ts";
 import type { SpellRuleExecutionFacts } from "./spell-rule-facts.ts";
 import type { BattleSpellEffectLevel } from "./spell-effect-level.ts";
@@ -392,6 +393,19 @@ export type ConditionImmunityAndTurnStartTemporaryHitPointsSpellProcedureExecuti
     readonly procedure: "conditionImmunityAndTurnStartTemporaryHitPoints";
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: SpellTargetListTargeting & {
+      readonly requiredTargetDisposition: "willing";
+    };
+  };
+
+export type UnhinderedMovementSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "unhinderedMovement";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly activeEffects: UnhinderedMovementEffectTemplates;
+    readonly rangeFeet: MovementFeet;
     readonly targeting: SpellTargetListTargeting & {
       readonly requiredTargetDisposition: "willing";
     };
@@ -1941,6 +1955,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly conditionImmunityAndTurnStartTemporaryHitPoints: ConditionImmunityAndTurnStartTemporaryHitPointsSpellProcedureExecution;
   readonly conditionRemovalProtection: ConditionRemovalProtectionSpellProcedureExecution;
   readonly spellDamageZeroHitPointProtection: SpellDamageZeroHitPointProtectionProcedureExecution;
+  readonly unhinderedMovement: UnhinderedMovementSpellProcedureExecution;
   readonly savingThrowAdvantageAndMaximizedHealing: SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution;
   readonly spellCastInterruptionReaction: SpellCastInterruptionReactionSpellProcedureExecution;
   readonly creatureSizeDecrease: CreatureSizeDecreaseSpellProcedureExecution;

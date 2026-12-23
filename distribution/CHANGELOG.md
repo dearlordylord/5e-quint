@@ -48,6 +48,19 @@
   Session continuations saved before this change no longer decode.
   Settling a battle into a Character Sheet now writes the battle's Exhaustion
   level to the sheet.
+- Freedom of Movement runs in battle (new spell procedure
+  `unhinderedMovement`, new active effect of the same kind). For an hour,
+  Difficult Terrain costs its targets no extra movement, spells don't reduce
+  their Speed or give them the Paralyzed or Restrained condition, and they
+  have a Swim Speed equal to their Speed. A target that is grappled is offered
+  a new act, the runtime command `escapeGrappleWithMovement` (MCP tool
+  `escape_grapple`), which ends one grapple for 5 feet of movement and no
+  action. Condition active effects that a spell gives now carry
+  `magical: true`. The spell's record no longer grants Immunity to the
+  Paralyzed and Restrained conditions; it uses four new effect atoms:
+  `ignore_difficult_terrain`, `block_magical_speed_reduction`,
+  `block_magical_condition` and `escape_nonmagical_restraints`. The readings
+  are in ASSUMPTIONS A127.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
@@ -138,7 +151,7 @@
 - Stinking Cloud, Freedom of Movement and Polymorph join the SRD unit
   catalog, so temperate and tropical Circle of the Land Druids can enter
   battle at every supported level; before, their circle spells had no
-  installed Unit. The three spells have no battle procedure yet:
+  installed Unit. Stinking Cloud and Polymorph have no battle procedure yet:
   `spellBattleSupport` answers `notBattleOwned` for them, and battle doesn't
   offer them.
 

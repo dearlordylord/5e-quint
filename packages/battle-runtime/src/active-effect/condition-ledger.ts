@@ -22,6 +22,10 @@ import type {
   ConditionActiveEffectEndingBy,
   ConditionEffectEnd,
 } from "./types.ts";
+import {
+  unhinderedMovementBlocksCondition,
+  unhinderedMovementEffect,
+} from "./unhindered-movement.ts";
 
 /** Whether this active effect gives its creature conditions. */
 export function isConditionActiveEffect(
@@ -131,6 +135,8 @@ export function conditionEffectHasCharmedConsequences(
  * any way." `auraImmunities` are the conditions the auras the creature
  * benefits from make it immune to (Aura of Courage, Aura of Devotion): facts
  * of the battle, not of the creature, so the caller reads them from it.
+ * An effect that keeps the creature's movement free also stops magical
+ * effects' Paralyzed and Restrained while it lasts (Freedom of Movement).
  */
 export function combatantConditionsUnderAuras(
   creature: ConditionLedgerCreature,
@@ -145,13 +151,24 @@ export function combatantConditionsUnderAuras(
     (conditions, immunity) => removeCondition(conditions, immunity),
     creature.standaloneConditions,
   );
+  const movementIsFree = unhinderedMovementEffect(creature) !== undefined;
   const conditions = creature.activeEffects
     .filter(isConditionActiveEffect)
-    .flatMap((effect): readonly Condition[] =>
-      conditionEffectHasCharmedConsequences(creature, auraImmunities, effect)
+    .flatMap((effect): readonly Condition[] => {
+      const given: readonly Condition[] = conditionEffectHasCharmedConsequences(
+        creature,
+        auraImmunities,
+        effect,
+      )
         ? [...effect.conditions, "incapacitated"]
-        : effect.conditions,
-    )
+        : effect.conditions;
+      return movementIsFree
+        ? given.filter(
+            (condition) =>
+              !unhinderedMovementBlocksCondition(effect, condition),
+          )
+        : given;
+    })
     .filter((condition) => !immunities.includes(condition))
     .reduce(applyCondition, standalone);
   return immuneToProne ? { ...conditions, prone: false } : conditions;

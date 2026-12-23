@@ -20,6 +20,7 @@ import { spellEmanationAuraProfile } from "./spell-emanation-aura.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
 import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-advantage-and-maximized-healing.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
+import { unhinderedMovementProfile } from "./unhindered-movement.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
 import { spellCastInterruptionReactionProfile } from "./spell-cast-interruption-reaction.ts";
 import {
@@ -486,6 +487,14 @@ const spellDamageZeroHitPointProtectionRegistration: SpellDamageZeroHitPointProt
   registeredSpellProcedureDeclaration<
     typeof spellDamageZeroHitPointProtectionProfile
   >(spellDamageZeroHitPointProtectionProfile);
+
+type UnhinderedMovementRegistration = RegisteredProfileDeclaration<
+  typeof unhinderedMovementProfile
+>;
+const unhinderedMovementRegistration: UnhinderedMovementRegistration =
+  registeredSpellProcedureDeclaration<typeof unhinderedMovementProfile>(
+    unhinderedMovementProfile,
+  );
 
 type SavingThrowAdvantageAndMaximizedHealingRegistration =
   RegisteredProfileDeclaration<
@@ -1003,6 +1012,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   conditionRemovalProtection: conditionRemovalProtectionRegistration,
   spellDamageZeroHitPointProtection:
     spellDamageZeroHitPointProtectionRegistration,
+  unhinderedMovement: unhinderedMovementRegistration,
   savingThrowAdvantageAndMaximizedHealing:
     savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,

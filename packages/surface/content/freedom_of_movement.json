@@ -34,7 +34,11 @@
                 "kind": "linear",
                 "perSlotAboveBase": 1
               },
-              "mode": "choose_up_to"
+              "disposition": "willing",
+              "mode": "choose_up_to",
+              "targetKinds": [
+                "creature"
+              ]
             }
           }
         },
@@ -42,12 +46,18 @@
           {
             "effects": [
               {
+                "kind": "ignore_difficult_terrain"
+              },
+              {
+                "kind": "block_magical_speed_reduction"
+              },
+              {
                 "condition": "paralyzed",
-                "kind": "grant_condition_immunity"
+                "kind": "block_magical_condition"
               },
               {
                 "condition": "restrained",
-                "kind": "grant_condition_immunity"
+                "kind": "block_magical_condition"
               },
               {
                 "feet": {
@@ -55,6 +65,10 @@
                 },
                 "kind": "grant_speed",
                 "speedKind": "swim"
+              },
+              {
+                "kind": "escape_nonmagical_restraints",
+                "movementCostFeet": 5
               }
             ],
             "kind": "composite"

@@ -20,6 +20,7 @@ import type {
   MarkedDamageRiderFindingAdvantage,
   SpellConditionEscape,
   SpellTurnStartDamage,
+  UnhinderedMovementEffect,
 } from "../active-effect/types.ts";
 import type {
   SpellAttackKind,
@@ -295,6 +296,23 @@ export type SpellRevival = {
   readonly deathWindowTicks: ElapsedTimeTicks;
   readonly hitPoints: PositiveInteger;
   readonly exhaustionReduction: PositiveInteger;
+};
+
+/** What each target of a spell that frees its movement gets. */
+export type UnhinderedMovementEffectTemplates = {
+  readonly unhinderedMovement: BattleSpellActiveEffectTemplate<UnhinderedMovementEffect>;
+  readonly swimSpeed: BattleSpellActiveEffectTemplate<
+    Extract<
+      BattleActiveEffect,
+      {
+        readonly kind: "specialSpeedGrant";
+        readonly speed: { readonly kind: "equalToSpeed" };
+      }
+    > & {
+      readonly speedKind: "swim";
+      readonly expiresAt: UnhinderedMovementEffect["expiresAt"];
+    }
+  >;
 };
 
 /** "Choose any number of creatures within range" (Beacon of Hope). */
