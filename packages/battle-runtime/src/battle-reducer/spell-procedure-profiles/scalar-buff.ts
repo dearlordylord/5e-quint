@@ -2151,7 +2151,11 @@ function applyScalarBuffEffect(
     };
     return battleStateWithFlySpeedGrantEndFallCleanupFrames(
       applied,
-      grantedFlightEndFallCleanupFramesForExpiredEffects(targetId, replacing),
+      grantedFlightEndFallCleanupFramesForExpiredEffects(
+        targetId,
+        replacing,
+        nextTarget.activeEffects,
+      ),
     );
   }, state);
 }

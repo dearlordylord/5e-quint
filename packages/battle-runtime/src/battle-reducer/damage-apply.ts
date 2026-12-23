@@ -359,6 +359,7 @@ function battleStateAfterCombatantConcentrationBreak(input: {
         (effect) =>
           !brokenFlySpeedGrantEffects.some((ended) => ended === effect),
       ),
+    broken.value.get(input.priorCombatant.combatantId)?.activeEffects ?? [],
   );
   const brokenState = battleStateWithFlySpeedGrantEndFallCleanupFrames(
     {
@@ -2161,11 +2162,15 @@ export function breakCombatantConcentration(
       if (expiring.some(spellEndTargetStatePromotesIncapacitated)) {
         spellEndTargetStatePromotionIds.push(id);
       }
-      grantedFlightEndFallCleanupFrames.push(
-        ...grantedFlightEndFallCleanupFramesForExpiredEffects(id, expiring),
-      );
       const activeEffects = combatant.activeEffects.filter(
         (effect) => !expiring.includes(effect),
+      );
+      grantedFlightEndFallCleanupFrames.push(
+        ...grantedFlightEndFallCleanupFramesForExpiredEffects(
+          id,
+          expiring,
+          activeEffects,
+        ),
       );
       const nextCombatantBase = {
         ...combatant,

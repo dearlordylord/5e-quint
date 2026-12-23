@@ -16,30 +16,22 @@ export type FlySpeedGrantEndFallCleanupFramesResult<T> = {
   readonly grantedFlightEndFallCleanupFrames: readonly BattleFlySpeedGrantEndFallCleanupFrame[];
 };
 
+/**
+ * The fall cleanup frames for effects that ended, given the ones the target
+ * still has. A Fly Speed from another effect, such as a second Potion of
+ * Flying, keeps the target aloft, so nothing is asked.
+ */
 export function grantedFlightEndFallCleanupFramesForExpiredEffects(
   targetId: CombatantId,
   expiring: readonly BattleActiveEffect[],
+  remaining: readonly BattleActiveEffect[],
 ): readonly BattleFlySpeedGrantEndFallCleanupFrame[] {
+  if (remaining.some(isEndedFlySpeedGrant)) return [];
   return expiring.filter(isEndedFlySpeedGrant).map((effect) => ({
     kind: "grantedFlightEndFallCleanup" as const,
     targetId,
     endedGrant: { kind: "activeEffect" as const, effect },
   }));
-}
-
-/**
- * The fall cleanup frames for effects whose time ran out. A target that still
- * has a Fly Speed from another effect, such as a second Potion of Flying, stays
- * aloft, so nothing is asked.
- */
-export function grantedFlightEndFallCleanupFramesForLapsedEffects(
-  targetId: CombatantId,
-  lapsed: readonly BattleActiveEffect[],
-  remaining: readonly BattleActiveEffect[],
-): readonly BattleFlySpeedGrantEndFallCleanupFrame[] {
-  return remaining.some(isEndedFlySpeedGrant)
-    ? []
-    : grantedFlightEndFallCleanupFramesForExpiredEffects(targetId, lapsed);
 }
 
 export function battleStateWithFlySpeedGrantEndFallCleanupFrames(

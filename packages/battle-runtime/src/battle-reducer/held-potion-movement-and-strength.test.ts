@@ -35,6 +35,7 @@ import type { BattleState } from "../battle-state-execution.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { abilityCheckRoll } from "./ability-check-roll-mode-collector.ts";
 import { attackActionOptionsForActor } from "./attack-damage-apply.ts";
+import { breakCombatantConcentration } from "./damage-apply.ts";
 import {
   combatantAbilityCheckModifier,
   combatantD20AbilityScore,
@@ -144,35 +145,58 @@ describe("a Potion of Flying", () => {
     ]);
   });
 
-  test("asks for no fall while a second potion still lasts", () => {
+  // The other effect is a second potion, or a Fly spell on Concentration.
+  function withOtherFlySpeed(expires: "duration" | "concentration") {
     const { state, creature } = drink("magic_item_potion_of_flying");
     const { combatantId: targetId } = creature;
-    const [first] = creature.activeEffects;
-    if (first?.kind !== "specialSpeedGrant")
-      throw new Error("Expected the potion's Fly Speed.");
-    const secondLastsLonger = battleStateWithAllocatedEffectForTest({
+    const casterId = combatantId("potion-recipient");
+    const sourceProcedureRef = battleProcedureExecutionRefForTest("other");
+    const durationTicks = elapsedTimeTicks(2 * ELAPSED_TIME_TICKS_PER_HOUR);
+    const flying = battleStateWithAllocatedEffectForTest({
       state,
       ownerId: targetId,
       effect: {
         kind: "specialSpeedGrant",
         speedKind: "fly",
         hover: true,
-        speed: first.speed,
-        sourceCombatantId: targetId,
-        sourceProcedureRef: battleProcedureExecutionRefForTest("second potion"),
-        expiresAt: {
-          kind: "duration",
-          durationTicks: elapsedTimeTicks(2 * ELAPSED_TIME_TICKS_PER_HOUR),
-        },
+        speed: { kind: "equalToSpeed" },
+        sourceCombatantId: casterId,
+        sourceProcedureRef,
+        expiresAt:
+          expires === "duration"
+            ? { kind: expires, durationTicks }
+            : { kind: expires, combatantId: casterId, durationTicks },
       },
     });
-    const later = afterAnHour(secondLastsLonger);
+    const concentration = {
+      sourceProcedureRef,
+      effectKind: "spellEffect",
+    } as const;
+    return { flying, targetId, casterId, concentration };
+  }
+
+  test("asks for no fall while a second potion still lasts", () => {
+    const { flying, targetId } = withOtherFlySpeed("duration");
+    const later = afterAnHour(flying);
     expect(speeds(later.state, targetId)).toEqual([
       ["walk", 30],
       ["fly", 30],
     ]);
     expect(later.falls).toEqual([]);
     expect(afterAnHour(later.state).falls).toHaveLength(1);
+  });
+
+  test("asks for no fall when a Fly spell loses Concentration first", () => {
+    const { flying, targetId, casterId, concentration } =
+      withOtherFlySpeed("concentration");
+    const broken = breakCombatantConcentration(
+      flying,
+      flying.combatants,
+      casterId,
+      concentration,
+    );
+    expect(broken.value.get(targetId)?.activeEffects).toHaveLength(1);
+    expect(broken.grantedFlightEndFallCleanupFrames).toEqual([]);
   });
 });
 

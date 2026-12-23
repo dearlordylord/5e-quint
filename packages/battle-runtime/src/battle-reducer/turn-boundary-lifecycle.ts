@@ -205,7 +205,6 @@ import {
 import {
   battleStateWithFlySpeedGrantEndFallCleanupFrames,
   grantedFlightEndFallCleanupFramesForExpiredEffects,
-  grantedFlightEndFallCleanupFramesForLapsedEffects,
 } from "./granted-flight-end-fall-cleanup.ts";
 import {
   checkSaveGatedConditionWithRepeatDamageRepeatSaveFills,
@@ -4802,7 +4801,7 @@ function tickCombatantDurationEffects(input: {
     ),
     expiredConcentrationSources: partition.expiredConcentrationSources,
     grantedFlightEndFallCleanupFrames:
-      grantedFlightEndFallCleanupFramesForLapsedEffects(
+      grantedFlightEndFallCleanupFramesForExpiredEffects(
         input.id,
         partition.expiringEffects,
         partition.activeEffects,
@@ -4922,11 +4921,15 @@ function expireConcentrationDurationSourceWithFlySpeedGrantEndFallCleanupFrames(
       ) {
         spellEndTargetStatePromotionIds.push(id);
       }
-      grantedFlightEndFallCleanupFrames.push(
-        ...grantedFlightEndFallCleanupFramesForExpiredEffects(id, expiring),
-      );
       const activeEffects = combatant.activeEffects.filter(
         (effect) => !expiring.includes(effect),
+      );
+      grantedFlightEndFallCleanupFrames.push(
+        ...grantedFlightEndFallCleanupFramesForExpiredEffects(
+          id,
+          expiring,
+          activeEffects,
+        ),
       );
       const concentrationExpired =
         id === source.combatantId &&

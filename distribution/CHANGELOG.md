@@ -74,6 +74,8 @@
 - Breaking: an active effect `specialSpeedGrant` that gives a Fly Speed can now
   have the speed `equalToSpeed`. The new active effect kinds are
   `climbingCheckAdvantage` and `abilityScoreFloor`.
+- When an effect that gives a Fly Speed ends, the table is asked about a fall
+  only if no other effect still gives the creature a Fly Speed.
 - A worn item that sets the Strength of a Wild Shape form also raises the saving
   throw and skill modifiers printed in the form's Stat Block.
 - Breaking: the held potion's names no longer say healing. The subject command
