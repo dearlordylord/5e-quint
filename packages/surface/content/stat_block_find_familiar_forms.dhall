@@ -114,7 +114,7 @@ in  [ { challengeRating = 0.0
       [ { feet = { kind = "literal", value = 5 }, kind = "walk" }
       , { feet = { kind = "literal", value = 30 }, kind = "fly" }
       ]
-    , traits = None (List { description : Text, effect : Optional { kind : Text }, name : Text })
+    , traits = None (List T.Trait)
     }
   }
 , { challengeRating = 0.0
@@ -492,7 +492,7 @@ in  [ { challengeRating = 0.0
       [ { feet = { kind = "literal", value = 10 }, kind = "walk" }
       , { feet = { kind = "literal", value = 60 }, kind = "fly" }
       ]
-    , traits = None (List { description : Text, effect : Optional { kind : Text }, name : Text })
+    , traits = None (List T.Trait)
     }
   }
 , { challengeRating = 0.0
@@ -1382,7 +1382,7 @@ in  [ { challengeRating = 0.0
       [ { feet = { kind = "literal", value = 30 }, kind = "walk" }
       , { feet = { kind = "literal", value = 30 }, kind = "climb" }
       ]
-    , traits = None (List { description : Text, effect : Optional { kind : Text }, name : Text })
+    , traits = None (List T.Trait)
     }
   }
 , { challengeRating = 0.125
@@ -1503,7 +1503,7 @@ in  [ { challengeRating = 0.0
       [ { feet = { kind = "literal", value = 30 }, kind = "walk" }
       , { feet = { kind = "literal", value = 30 }, kind = "swim" }
       ]
-    , traits = None (List { description : Text, effect : Optional { kind : Text }, name : Text })
+    , traits = None (List T.Trait)
     }
   }
 , { challengeRating = 1.0
@@ -2542,7 +2542,7 @@ in  [ { challengeRating = 0.0
       [ { feet = { kind = "literal", value = 10 }, kind = "walk" }
       , { feet = { kind = "literal", value = 40 }, kind = "fly" }
       ]
-    , traits = None (List { description : Text, effect : Optional { kind : Text }, name : Text })
+    , traits = None (List T.Trait)
     }
   }
 ]

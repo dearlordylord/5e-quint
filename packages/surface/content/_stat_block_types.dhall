@@ -1141,6 +1141,7 @@ let succeedOnFailedSave : SucceedOnFailedSaveInput -> Trait =
         }
 
 in  { Effect
+    , Trait
     , Dispatch
     , DispatchChoice
     , InvocationDelta
