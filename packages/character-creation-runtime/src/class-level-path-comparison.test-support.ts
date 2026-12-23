@@ -76,9 +76,16 @@ export type ClassTableRow = {
   readonly expertiseCount: number;
   /** Class or subclass features first granted at this level. */
   readonly gainedFeatureUnitIds: readonly UnitRecord["id"][];
-  /** Every feature whose uses the build projects as a resource. */
+  /**
+   * Every feature whose uses the build projects as a resource. Use maximums are
+   * not compared here: the build carries each scaling rule, not its value.
+   */
   readonly resourceUnitIds: readonly UnitRecord["id"][];
   readonly preparedSpellCount?: number;
+  /** Cantrips of the class's own spellcasting source. */
+  readonly cantripCount?: number;
+  /** Spellbook spells of the class's own spellcasting source (Wizard). */
+  readonly spellbookSpellCount?: number;
   readonly spellSlots?: readonly {
     readonly spellLevel: number;
     readonly count: number;
@@ -402,12 +409,17 @@ function expectClassTableRow(
   expect(sorted(facts.resources.map((resource) => resource.unitId))).toEqual(
     sorted(row.resourceUnitIds),
   );
+  const classSpellSource = facts.spellSources.find(
+    (source) => source.sourceUnitId === scenario.classUnitId,
+  );
   if (row.preparedSpellCount !== undefined)
-    expect(
-      facts.spellSources.find(
-        (source) => source.sourceUnitId === scenario.classUnitId,
-      )?.preparedSpells,
-    ).toHaveLength(row.preparedSpellCount);
+    expect(classSpellSource?.preparedSpells).toHaveLength(
+      row.preparedSpellCount,
+    );
+  if (row.cantripCount !== undefined)
+    expect(classSpellSource?.cantrips).toHaveLength(row.cantripCount);
+  if (row.spellbookSpellCount !== undefined)
+    expect(classSpellSource?.spellbook).toHaveLength(row.spellbookSpellCount);
   if (row.spellSlots !== undefined)
     expect(facts.slotPools.spellcasting?.slots).toEqual(row.spellSlots);
 }
