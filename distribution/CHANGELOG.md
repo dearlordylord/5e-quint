@@ -392,8 +392,6 @@
 - Breaking: the `attackDamageDisposition` hole's `attackerId` is optional. It is
   absent when no creature deals the damage, as when a creature drinks a Potion
   of Poison by itself.
-- `settleCharacterSheetFromBattle` brings the creature's Exhaustion level back
-  to the Character Sheet.
 - A condition that ends when its creature takes any damage, like the Frightened
   condition from Abjure Foes, now also ends on damage that no creature dealt,
   such as a fall.
