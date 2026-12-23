@@ -2846,12 +2846,6 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
   ),
   ...exactCollisionsAt(
     "fear",
-    "packages/battle-runtime/src/battle-reducer/frightened-roll-qualification.ts",
-    [{ identifier: "hasKnownFearSource", roles: ["declaration-identifier"] }],
-    "Source of fear describes the Frightened condition, not the Fear spell",
-  ),
-  ...exactCollisionsAt(
-    "fear",
     "packages/battle-runtime/src/battle-reducer/frightened-source-sight.ts",
     [
       {
@@ -2914,7 +2908,7 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "dd346d55feed856d36f2f8279035a9b67e665b37b77e74ab9801d86a6028e060",
+  sha256: "b9da7d9c0119a3afc30c1f484cfa0d11c2aa658bd8ab068cba379d4def432aaf",
   siteCount: 1815,
   violationCount: 1960,
 };
