@@ -6972,22 +6972,22 @@ export const StatBlockReactionSectionSchema = nonEmpty(
   ),
 );
 
-const StatBlockLairBonusLegendaryActionUsesSchema = Schema.Struct({
+const StatBlockLairBonusUsesSchema = Schema.Struct({
   kind: Schema.Literal("lair_bonus"),
   usesOutsideLair: StatBlockProcedurePositiveIntegerSchema,
   additionalUsesInLair: StatBlockProcedurePositiveIntegerSchema,
 });
 
-const StatBlockLegendaryActionUsesSchema = Schema.Union([
+const StatBlockUsesSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("fixed"),
     uses: StatBlockProcedurePositiveIntegerSchema,
   }),
-  StatBlockLairBonusLegendaryActionUsesSchema,
+  StatBlockLairBonusUsesSchema,
 ]);
 
 export const StatBlockLegendaryActionSectionSchema = Schema.Struct({
-  uses: StatBlockLegendaryActionUsesSchema,
+  uses: StatBlockUsesSchema,
   entries: StatBlockProcedureSectionSchema,
 });
 
@@ -7008,6 +7008,10 @@ export const CreatureTraitEffectSchema = Schema.Union([
     kind: Schema.Literal(
       "saving_throw_advantage_against_spell_or_other_magical_effect",
     ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("choose_success_on_failed_saving_throw"),
+    uses: StatBlockUsesSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("caster_shared_resistance"),

@@ -360,10 +360,12 @@ in  { challengeRating = 23
     , { feet = { kind = "literal", value = 80 }, kind = "fly" }
     ]
   , traits =
-    [ { description =
-          "If the dragon fails a saving throw, it can choose to succeed instead."
-      , name = "Legendary Resistance (4/Day, or 5/Day in Lair)"
-      }
+    [ T.succeedOnFailedSave
+          { name = "Legendary Resistance (4/Day, or 5/Day in Lair)"
+          , description =
+              "If the dragon fails a saving throw, it can choose to succeed instead."
+          , uses = T.lairBonusUses { usesOutsideLair = 4, additionalUsesInLair = 1 }
+          }
     ]
   }
 }
