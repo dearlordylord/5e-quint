@@ -1629,6 +1629,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    frightenedSourceSight: account(
+      "continuation",
+      "frightenedSourceSight",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     grappleOutcome: account(
       "continuation",
       "grappleOutcome",
