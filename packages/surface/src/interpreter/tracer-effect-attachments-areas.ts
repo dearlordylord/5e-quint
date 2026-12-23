@@ -81,6 +81,15 @@ export type AttachmentAndAreaEffectAtom = Extract<
   }
 >;
 
+function transportExileLabel(
+  e: Extract<AreaDirectEffectAtom, { readonly kind: "transport_exile" }>,
+): string {
+  const label = `transport_exile\ndest: ${e.destination}`;
+  return e.afterFullDuration === undefined
+    ? label
+    : `${label}\nafter full duration: ${e.afterFullDuration.creatureTypes.join(", ")} to ${e.afterFullDuration.destination}`;
+}
+
 export function traceAttachmentAndAreaEffectAtom(
   e: AttachmentAndAreaEffectAtom,
   nodes: TraceNode[],
@@ -105,7 +114,7 @@ export function traceAttachmentAndAreaEffectAtom(
         id,
         category: "effect",
         atomKind: "transport_exile",
-        label: `transport_exile\ndest: ${e.destination}`,
+        label: transportExileLabel(e),
       });
       return id;
     }

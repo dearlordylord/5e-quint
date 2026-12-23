@@ -675,6 +675,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.resolveMeleeHitRetaliatoryDamage": account(
+      "operation",
+      "runtimeCommand.resolveMeleeHitRetaliatoryDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts",
+        "resolveMeleeHitRetaliatoryDamage",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.creatureFalls": account(
       "operation",
       "runtimeCommand.creatureFalls",
@@ -1108,6 +1117,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.escapeGrappleWithMovement": account(
+      "operation",
+      "runtimeCommand.escapeGrappleWithMovement",
+      at(
+        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "resolveMovementProcedure",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.dropProne": account(
       "operation",
       "runtimeCommand.dropProne",
@@ -1521,6 +1539,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    spellCurseChoice: account(
+      "continuation",
+      "spellCurseChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     concentrationSavingThrow: account(
       "continuation",
       "concentrationSavingThrow",
@@ -1596,6 +1623,15 @@ export const OPERATION_ACCOUNTING = {
     directionalPersistentAreaDirectionChoice: account(
       "continuation",
       "directionalPersistentAreaDirectionChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
+    frightenedSourceSight: account(
+      "continuation",
+      "frightenedSourceSight",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -2568,6 +2604,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    meleeHitRetaliatoryDamage: account(
+      "dispatch",
+      "meleeHitRetaliatoryDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     chosenDamageResistance: account(
       "dispatch",
       "chosenDamageResistance",
@@ -2580,6 +2625,15 @@ export const OPERATION_ACCOUNTING = {
     compelledNextTurnBehavior: account(
       "dispatch",
       "compelledNextTurnBehavior",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    saveGatedCurse: account(
+      "dispatch",
+      "saveGatedCurse",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -2613,9 +2667,27 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    unhinderedMovement: account(
+      "dispatch",
+      "unhinderedMovement",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     spellDamageZeroHitPointProtection: account(
       "dispatch",
       "spellDamageZeroHitPointProtection",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    savingThrowAdvantageAndMaximizedHealing: account(
+      "dispatch",
+      "savingThrowAdvantageAndMaximizedHealing",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -2748,6 +2820,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    repeatableAreaSaveDamage: account(
+      "dispatch",
+      "repeatableAreaSaveDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     heldLight: account(
       "dispatch",
       "heldLight",
@@ -2796,6 +2877,15 @@ export const OPERATION_ACCOUNTING = {
     makeStable: account(
       "dispatch",
       "makeStable",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
+    reviveDeadCreature: account(
+      "dispatch",
+      "reviveDeadCreature",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3254,6 +3344,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    meleeHitRetaliatoryDamage: account(
+      "operation",
+      "cast:meleeHitRetaliatoryDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     chosenDamageResistance: account(
       "operation",
       "cast:chosenDamageResistance",
@@ -3266,6 +3365,15 @@ export const OPERATION_ACCOUNTING = {
     compelledNextTurnBehavior: account(
       "operation",
       "cast:compelledNextTurnBehavior",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    saveGatedCurse: account(
+      "operation",
+      "cast:saveGatedCurse",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3299,9 +3407,27 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    unhinderedMovement: account(
+      "operation",
+      "cast:unhinderedMovement",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     spellDamageZeroHitPointProtection: account(
       "operation",
       "cast:spellDamageZeroHitPointProtection",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    savingThrowAdvantageAndMaximizedHealing: account(
+      "operation",
+      "cast:savingThrowAdvantageAndMaximizedHealing",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
@@ -3434,6 +3560,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    repeatableAreaSaveDamage: account(
+      "operation",
+      "cast:repeatableAreaSaveDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     heldLight: account(
       "operation",
       "cast:heldLight",
@@ -3482,6 +3617,15 @@ export const OPERATION_ACCOUNTING = {
     makeStable: account(
       "operation",
       "cast:makeStable",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    reviveDeadCreature: account(
+      "operation",
+      "cast:reviveDeadCreature",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

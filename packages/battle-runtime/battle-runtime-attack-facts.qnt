@@ -27,7 +27,7 @@ module battleRuntimeAttackFacts {
     naturalD20: int,
     armorClass: int,
     criticalThreshold: int,
-    targetUnconscious: bool,
+    target: Combatant,
     targetDistanceFeet: int,
   ): bool =
     attackRollOutcomeIsCriticalHit(resolveAttackRollAgainstTarget(
@@ -38,7 +38,8 @@ module battleRuntimeAttackFacts {
         criticalThreshold: criticalThreshold,
       },
       {
-        unconscious: targetUnconscious,
+        paralyzed: activeEffectsProjectParalyzed(target.activeEffects),
+        unconscious: target.unconscious,
         distanceFeet: targetDistanceFeet,
       },
     ))

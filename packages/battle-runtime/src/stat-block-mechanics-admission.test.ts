@@ -74,7 +74,7 @@ describe("complete Stat Block mechanics admission", () => {
       unsupported_mechanics: 1327,
       no_admitted_procedure: 47,
       ambiguous_mechanics: 72,
-      incomplete_graph: 15,
+      incomplete_graph: 14,
     });
   });
 

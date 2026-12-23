@@ -16,8 +16,9 @@
 // - Feature, spell and effect sources (Large Form's "Advantage on Strength
 //   checks", Hex's "Disadvantage on ability checks made with the chosen
 //   ability", Hunter's Mark's Advantage on checks to find the target, a
-//   feature's Advantage on checks to end a condition) reach the check as
-//   counted Advantage and Disadvantage.
+//   feature's Advantage on checks to end a condition) and worn armor's
+//   "Disadvantage on Dexterity (Stealth) checks" (equipment.md#Stealth) reach
+//   the check as counted Advantage and Disadvantage.
 //
 // Scope: how the sources that reach one ability check combine. Which feature,
 // effect or procedure gives a source, and when a Help benefit is used up

@@ -124,6 +124,14 @@ module turnUndead {
       | ActiveTurnUndeadEffect(_) => Set(TurnUndeadFrightened, TurnUndeadIncapacitated)
     }
 
+  // Immunity removes conditions, while the failed save's movement keeps its
+  // own duration and ending events (ASSUMPTIONS.md A96).
+  pure def turnUndeadConditionsAfterImmunity(
+    effect: TurnUndeadEffect,
+    immunities: Set[TurnUndeadCondition],
+  ): Set[TurnUndeadCondition] =
+    turnUndeadConditionContributions(effect).filter(condition => not(immunities.contains(condition)))
+
   pure def turnUndeadRequiresRetreat(effect: TurnUndeadEffect, isTargetsTurn: bool): bool =
     effect != NoTurnUndeadEffect and isTargetsTurn
 

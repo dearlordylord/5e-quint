@@ -110,6 +110,13 @@ module battleRuntimeDeathSavingThrowMbt {
     ),
   }
 
+  action doRejectStaleDeathSavingThrow = all {
+    qState.protocol.holes == Set(DeathSavingThrow),
+    qState' = qState.with(
+      "protocol", witnessInvalidWithHoles(Set(DeathSavingThrow), WInvalidFill)
+    ),
+  }
+
   action doFillDeathSavingThrow = {
     // SRD 5.2.1 "Death Saving Throws": sample the rule edges for natural 1
     // (two failures), 2-9 (failure), 10-19 (success), and natural 20 (1 HP).
@@ -133,6 +140,30 @@ module battleRuntimeDeathSavingThrowMbt {
   action step = any {
     doDiscoverEndTurnDeathSavingThrow,
     doFillDeathSavingThrow,
+    doRejectStaleDeathSavingThrow,
     doRejectWrongActorEndTurnAfterResolved,
   }
+  action doRetryDiscover = all {
+    qState.protocol.result == WInit,
+    doDiscoverEndTurnDeathSavingThrow,
+  }
+  action doRetryReject = all {
+    qState.protocol.result == WNeedsHoles,
+    doRejectStaleDeathSavingThrow,
+  }
+  action doRetryAccept = all {
+    qState.protocol.result == WInvalid(WInvalidFill),
+    qState' = deathSavingThrowFilledState(qState, 5),
+  }
+  action retryStep = any { doRetryDiscover, doRetryReject, doRetryAccept }
+
+  run staleFillRetry = init
+    .then(doDiscoverEndTurnDeathSavingThrow)
+    .then(doRejectStaleDeathSavingThrow)
+    .then(all {
+      qState.protocol.holes == Set(DeathSavingThrow),
+      qState' = deathSavingThrowFilledState(qState, 5),
+    })
+    .then(all { assert(qState.currentTurnRole == targetTurnRole), qState' = qState })
+
 }
