@@ -217,7 +217,7 @@ describe("Greater Magic Resistance on saving throws", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: expect.stringContaining("automatically succeeds"),
+      message: `${goblinId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
     });
     expect(
       acidSplash(base.state, {

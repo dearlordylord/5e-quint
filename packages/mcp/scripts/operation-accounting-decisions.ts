@@ -4555,8 +4555,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "saveDamageReplacement",
       at(
-        "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
-        "saveDamageReplacementForInvocation",
+        "packages/battle-runtime/src/battle-reducer/save-damage-result.ts",
+        "halfDamageSaveResult",
       ),
       REASONS.unitFact,
     ),
@@ -5181,8 +5181,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "saveDamageReplacement",
       at(
-        "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
-        "saveDamageReplacementForInvocation",
+        "packages/battle-runtime/src/battle-reducer/save-damage-result.ts",
+        "halfDamageSaveResult",
       ),
       REASONS.unitFact,
     ),

@@ -893,7 +893,11 @@ function resolveUnitFeatureAreaDamageEntries(input: {
     CombatantId,
     BattleSavingThrowOutcome
   >;
-  readonly savingThrowAbility: Ability;
+  /**
+   * The ability of the saving throw that halves the damage on a success, or
+   * null where only the creatures that failed take it, in full.
+   */
+  readonly halvingSaveAbility: Ability | null;
   readonly damageRollTotal: number;
   readonly damageType: DamageType;
   readonly damageRollHoleId: BattleHoleId;
@@ -917,14 +921,17 @@ function resolveUnitFeatureAreaDamageEntries(input: {
     /* v8 ignore start -- @preserve -- Validation proves every affected target exists in the current battle. */
     if (target === undefined) continue;
     /* v8 ignore stop -- @preserve */
-    const damageRollTotal = damageAfterHalfDamageSave({
-      state: input.state,
-      target,
-      ability: input.savingThrowAbility,
-      savingThrowSucceeded:
-        input.outcomesByTargetId.get(targetId)?.succeeded === true,
-      rolledDamage: input.damageRollTotal,
-    });
+    const damageRollTotal =
+      input.halvingSaveAbility === null
+        ? input.damageRollTotal
+        : damageAfterHalfDamageSave({
+            state: input.state,
+            target,
+            ability: input.halvingSaveAbility,
+            savingThrowSucceeded:
+              input.outcomesByTargetId.get(targetId)?.succeeded === true,
+            rolledDamage: input.damageRollTotal,
+          });
     const damageAmount = damageAmountByTypeAfterTargetAdjustments(
       input.state,
       target,
@@ -1033,7 +1040,7 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
     state: input.input.state,
     damageTargetIds: input.damageTargetIds,
     outcomesByTargetId: input.outcomesByTargetId,
-    savingThrowAbility: input.savingThrowAbility,
+    halvingSaveAbility: input.savingThrowAbility,
     damageRollTotal: rolledDiceTotal(input.damageRoll.value),
     damageType: input.damageType,
     damageRollHoleId: input.damageRoll.holeId,
@@ -1352,7 +1359,7 @@ function featureFailedSaveDamageEntries(
     outcomesByTargetId: new Map(
       input.outcomes.map((outcome) => [outcome.targetId, outcome]),
     ),
-    savingThrowAbility: input.unitFeature.condition.save.ability,
+    halvingSaveAbility: null,
     damageRollTotal: damage.total,
     damageType: damage.damageType,
     damageRollHoleId: damage.rollHoleId,
@@ -2283,7 +2290,7 @@ function resolveAttackActionAreaSaveDamageAfterSpend(input: {
     state: input.input.state,
     damageTargetIds: input.damageTargetIds,
     outcomesByTargetId: input.outcomesByTargetId,
-    savingThrowAbility: input.savingThrowAbility,
+    halvingSaveAbility: input.savingThrowAbility,
     damageRollTotal: rolledDiceTotal(input.damageRoll.value),
     damageType: input.damageType,
     damageRollHoleId: input.damageRoll.holeId,

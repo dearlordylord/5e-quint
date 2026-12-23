@@ -1,3 +1,4 @@
+import type { UnitFeatureProcedureExecution } from "./character-execution-vocabulary.ts";
 import type { AdmittedThrownWeaponDelivery } from "./weapon-attack-delivery.ts";
 import type { HitPointMaximumDecrease } from "./procedure-execution/spell-execution-vocabulary.ts";
 export type { AdmittedThrownWeaponDelivery } from "./weapon-attack-delivery.ts";
@@ -371,11 +372,13 @@ export type StatBlockTraitUnprovokingMovement = "any" | "fly";
  * leave it half the damage, unless it is Incapacitated: Evasion, as a class
  * feature or a Stat Block trait.
  */
-export type SaveDamageReplacement = {
-  readonly ability: "dex";
-  readonly onSuccess: "none";
-  readonly onFail: "half";
-};
+export type SaveDamageReplacement = Pick<
+  Extract<
+    UnitFeatureProcedureExecution,
+    { readonly kind: "saveDamageReplacement" }
+  >,
+  "ability" | "onSuccess" | "onFail"
+>;
 
 /**
  * A condition a Stat Block trait says the creature has, with nothing that

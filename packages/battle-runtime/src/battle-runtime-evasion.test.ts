@@ -165,6 +165,17 @@ describe("an Assassin's Evasion against a spell cast at it", () => {
     expect(damageTaken(state, result, goblinId)).toBe(damage);
   });
 
+  test("doesn't come from a character's other procedures", () => {
+    const outcome = (savingThrowSucceeded: boolean) =>
+      halfDamageSaveResult({
+        state: base,
+        target: requireCombatant(base, wizardId),
+        ability: "dex",
+        savingThrowSucceeded,
+      });
+    expect([outcome(true), outcome(false)]).toEqual(["half", "full"]);
+  });
+
   test("doesn't reach a Constitution saving throw", () => {
     const outcome = (savingThrowSucceeded: boolean) =>
       halfDamageSaveResult({

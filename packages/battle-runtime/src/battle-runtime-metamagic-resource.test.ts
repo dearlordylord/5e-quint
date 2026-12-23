@@ -4650,7 +4650,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: expect.stringContaining("automatically succeeds"),
+      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
     });
     const awaitingDamage = resolveBattleSubject({
       state,
