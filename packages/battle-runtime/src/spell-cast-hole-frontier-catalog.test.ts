@@ -76,7 +76,6 @@ const WIZARD_RUNTIME_DETACHED_PREPARED_SPELL_IDS = [
   unitId("arcane_lock"),
   unitId("gentle_repose"),
   unitId("phantom_steed"),
-  unitId("stinking_cloud"),
 ] as const;
 const CATALOG_REPLAY_FRONTIER_LIMIT = PositiveInteger(20);
 const WIZARD_SPELL_SLOTS = [
@@ -253,6 +252,14 @@ function catalogFrontierFills(input: {
     }
     if (hole.kind === "conditionChoice") {
       fills.push(spellConditionChoiceFill(hole, hole.choices[0]));
+      continue;
+    }
+    if (hole.kind === "spellCurseChoice") {
+      fills.push({
+        kind: "spellCurseChoice",
+        holeId: hole.holeId,
+        value: hole.choices[0],
+      });
       continue;
     }
     if (hole.kind === "abilityChoice") {
@@ -677,6 +684,7 @@ describe("spell cast hole frontier catalog", () => {
         "saveGatedCondition: [spellTargetList, conditionChoice] -> [spellTargetList]",
         "saveGatedCondition: [spellTargetList] -> [spellTargetList]",
         "saveGatedConditionWithRepeat: [spellTargetList] -> [spellTargetList]",
+        "saveGatedCurse: [targetChoice] -> [targetChoice]",
         "saveGatedDamage: [savingThrowOutcome] -> [savingThrowOutcome]",
         "saveGatedDamage: [targetChoice] -> [targetChoice]",
         "saveGatedTurnConstraintBundle: [savingThrowOutcome] -> [savingThrowOutcome]",
@@ -760,6 +768,7 @@ describe("spell cast hole frontier catalog", () => {
         "saveGatedCondition: [spellTargetList, conditionChoice] => [spellTargetList] -> [conditionChoice] -> [savingThrowOutcome] -> resolved",
         "saveGatedCondition: [spellTargetList] => [spellTargetList] -> [savingThrowOutcome] -> resolved",
         "saveGatedConditionWithRepeat: [spellTargetList] => [spellTargetList] -> [savingThrowOutcome] -> resolved",
+        "saveGatedCurse: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> [spellCurseChoice] -> resolved",
         "saveGatedDamage: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "saveGatedDamage: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> [rolledDice] -> unsupported",
         "saveGatedTurnConstraintBundle: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",

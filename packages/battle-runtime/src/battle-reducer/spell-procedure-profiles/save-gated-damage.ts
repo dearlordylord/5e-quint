@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import type { AdmittedSpellFacts } from "./profile.ts";
 import { DamageTakenReactionTriggerSchema } from "../../damage-taken-reaction-trigger.ts";
 import { NO_SAVE_METAMAGIC_SELECTIONS } from "../spells-damage-fills.ts";
@@ -12,6 +13,8 @@ import {
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-damage-save-or-attack
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-end-turn-save-or-damage-again
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN
 import {
   DamageTypeSchema,
   DcSourceSchema,
@@ -304,6 +307,7 @@ const ReactionSpellInvocationCastingTimeSchema = Schema.Struct({
 });
 
 const SaveGatedDamageCommonFields = {
+  spellCombiningKey: SpellCombiningKeySchema,
   procedure: Schema.Literal("saveGatedDamage"),
   spellRuleFacts: SpellRuleExecutionFactsSchema,
   ability: AbilitySchema,

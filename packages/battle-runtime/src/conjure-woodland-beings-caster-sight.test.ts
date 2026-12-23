@@ -6,6 +6,7 @@ import { movementFeet } from "@dnd/shared/types";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import type { ObserverSightSpatialFacts } from "./battle-reducer/observer-sight.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 import { BattleSubjectSchema } from "./battle-subjects.ts";
 import {
@@ -18,7 +19,10 @@ import {
   trigger,
   type CasterSightScenario,
 } from "./conjure-woodland-beings-caster-sight.test-support.ts";
-import { combatantSightOfTarget } from "./index.ts";
+import {
+  combatantCanSeeWithBlindsight,
+  combatantSightOfTarget,
+} from "./index.ts";
 import {
   spellCasterId,
   spellTargetId,
@@ -183,7 +187,7 @@ describe("Conjure Woodland Beings sight goes through the shared decision", () =>
         observerId: spellCasterId,
         targetId: spellTargetId,
       }),
-    ).toEqual({ tag: "bySight", means: "vision" });
+    ).toEqual({ tag: "bySight", means: ["vision"] });
     expect(
       combatantSightOfTarget({
         session,
@@ -191,6 +195,69 @@ describe("Conjure Woodland Beings sight goes through the shared decision", () =>
         targetId: spellTargetId,
       }),
     ).toEqual({ tag: "notLocated" });
+  });
+
+  test("an Unconscious creature sees nobody, and can still be seen", () => {
+    const session = castSession({ targetUnconscious: true });
+    expect(
+      combatantSightOfTarget({
+        session,
+        observerId: spellTargetId,
+        targetId: spellCasterId,
+        spatial: NEAR,
+      }),
+    ).toEqual({ tag: "notLocated" });
+    expect(
+      combatantSightOfTarget({
+        session,
+        observerId: spellCasterId,
+        targetId: spellTargetId,
+        spatial: NEAR,
+      }),
+    ).toEqual({ tag: "bySight", means: ["vision"] });
+  });
+
+  test("an Unconscious creature's Blindsight tells it nothing", () => {
+    const awake = castSession({ senses: [["blindsight", 30]] });
+    const caster = awake.state.combatants.get(spellCasterId);
+    if (caster?.positiveHpUnconscious !== null) {
+      throw new Error("Expected the caster awake.");
+    }
+    const unconscious = battleRuntimeSessionForTest({
+      state: {
+        ...awake.state,
+        combatants: new Map(awake.state.combatants).set(spellCasterId, {
+          ...caster,
+          standaloneConditions: {
+            ...caster.standaloneConditions,
+            unconscious: true,
+          },
+        }),
+      },
+      context: awake.context,
+    });
+    const answers = (session: typeof awake) => ({
+      blindsight: combatantCanSeeWithBlindsight({
+        session,
+        observerId: spellCasterId,
+        distanceFeet: NEAR.distanceFeet,
+        cover: NEAR.cover,
+      }),
+      location: combatantSightOfTarget({
+        session,
+        observerId: spellCasterId,
+        targetId: spellTargetId,
+        spatial: NEAR,
+      }),
+    });
+    expect(answers(awake)).toEqual({
+      blindsight: true,
+      location: { tag: "bySight", means: ["vision", "blindsight"] },
+    });
+    expect(answers(unconscious)).toEqual({
+      blindsight: false,
+      location: { tag: "notLocated" },
+    });
   });
 
   test("the caster's sight facts survive the subject codec", () => {

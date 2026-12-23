@@ -167,7 +167,10 @@ function submitContinuationFill(
     operation: { kind: "ordinarySubject", subject, fills },
     statBlockCatalog: root.battleStatBlockExecutionCatalog,
   });
-  assert(result.tag === "settled" || result.tag === "needsHoles", result.tag);
+  assert(
+    result.tag === "settled" || result.tag === "needsHoles",
+    result.tag === "invalid" ? result.resolution.message : result.tag,
+  );
   value(root.sessionStore.storeBattleTransactionResult(session, result));
   return result.tag;
 }
@@ -239,6 +242,123 @@ function reopenPendingBattle(root: McpPlaySessionRoot) {
 }
 
 describe("canonical Play Session continuation codec", () => {
+  test("round-trips accepted Frightened source facts and resumes the pending attack", () => {
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    startContinuationBattle(
+      root,
+      characterSeed({
+        initiative: 20,
+        attack: null,
+        classLevels: [{ className: "wizard", level: classLevel(5) }],
+        spellcasting: wizardSpellcasting({
+          cantrips: [],
+          preparedSpells: [spellRecord("fear")],
+          spellSlots: [{ spellLevel: 3, count: 1 }],
+        }),
+      }),
+    );
+    const session = root.sessionStore.battleSession;
+    assert(session !== null);
+    const cast = spellAct({ session, spellId: "fear", slotLevel: 3 });
+    const castResult = submitContinuationFill(root, cast.subject, [
+      {
+        kind: "savingThrowOutcome",
+        holeId: findHole(cast.initialHoles, "savingThrowOutcome").holeId,
+        value: {
+          area: { originAnchorId: fighterId, affectedTargetIds: [goblinId] },
+          outcomes: [
+            { targetId: goblinId, succeeded: false, withoutRoll: true },
+          ],
+        },
+      },
+    ]);
+    if (castResult === "needsHoles") {
+      const held = readPendingBattle(root);
+      expect(
+        fillReopenedBattleHole(root, held, {
+          kind: "heldObjectFacts",
+          holeId: findHole(held.holes, "heldObjectFacts").holeId,
+          value: { objectIds: [] },
+        }).tag,
+      ).toBe("resolved");
+    }
+    expect(
+      submitContinuationFill(
+        root,
+        {
+          tag: "runtimeCommand",
+          actorId: fighterId,
+          command: "endTurn",
+        },
+        [],
+      ),
+    ).toBe("settled");
+    const targetSession = root.sessionStore.battleSession;
+    assert(targetSession !== null);
+    const flee = discoverBattleActs(targetSession).find(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "executeCompelledFlee",
+    );
+    assert(flee !== undefined);
+    expect(submitContinuationFill(root, flee.subject, [])).toBe("settled");
+    const attackSession = root.sessionStore.battleSession;
+    assert(attackSession !== null);
+    const attack = discoverBattleActs(attackSession).find(
+      ({ subject }) => subject.tag === "action" && subject.action === "attack",
+    );
+    assert(attack !== undefined);
+    expect(submitContinuationFill(root, attack.subject, [])).toBe("needsHoles");
+    const targets = readPendingBattle(root);
+    expect(
+      fillReopenedBattleHole(
+        root,
+        targets,
+        attackTargetFill(
+          findHole(targets.holes, "targetChoice"),
+          goblinId,
+          fighterId,
+        ),
+      ).tag,
+    ).toBe("needsHoles");
+    const sightFrontier = readPendingBattle(root);
+    const sight = findHole(sightFrontier.holes, "frightenedSourceSight");
+    const sourceFacts = [
+      {
+        sourceId: fighterId,
+        spatial: {
+          distanceFeet: movementFeet(5),
+          cover: "none",
+          hasSightLine: true,
+          illumination: "brightLight",
+        },
+      },
+    ] as const;
+    expect(
+      fillReopenedBattleHole(root, sightFrontier, {
+        kind: "frightenedSourceSight",
+        holeId: sight.holeId,
+        value: { sourceFacts },
+      }).tag,
+    ).toBe("needsHoles");
+    const { restored, frontier } = reopenPendingBattle(root);
+    const roll = findHole(frontier.holes, "attackRoll");
+    expect(roll.rollMode).toBe("disadvantage");
+    expect(
+      fillReopenedBattleHole(
+        restored,
+        frontier,
+        attackRollFill(roll, {
+          total: 1,
+          naturalD20: 1,
+          rollMode: "disadvantage",
+          rolledD20s: { first: 1, second: 7 },
+        }),
+      ).tag,
+    ).toBe("resolved");
+    expect(restored.sessionStore.getPendingBattleSelection()).toBeNull();
+  });
+
   test("round-trips the active Death Ward occurrence and its spent slot", () => {
     const root = createMcpPlaySessionRoot(undefined, undefined, seed);
     const prepared = wizardSpellcasting({

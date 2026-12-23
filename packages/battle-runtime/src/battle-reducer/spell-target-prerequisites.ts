@@ -3,14 +3,18 @@
 // of the target itself. Its imports stay below the spell routes, so the
 // saving throw modifier collector can read it.
 import { deathSaveStateIsDead } from "@dnd/shared-algebras/death-saves-algebra";
+import { combatantOnBattlefield } from "./away-from-battlefield.ts";
 import type {
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import type { SpellRevival } from "../procedure-execution/spell-execution-vocabulary.ts";
+import { creatureDiedWithin } from "./creature-death.ts";
 import { combatantWearingArmor } from "./creature-state-leaves.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
+import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
 import {
   SPELL_MAGICAL_EFFECT_SOURCE,
   magicalEffectTargetsInterdictionMessage,
@@ -24,7 +28,8 @@ export function spellTargetHasNonSpatialPrerequisites(
   targetId: CombatantId,
   invocation: RuntimeSpellProcedure,
 ): boolean {
-  const target = state.combatants.get(targetId);
+  const target = combatantOnBattlefield(state, targetId);
+  if (target === undefined) return false;
   if (
     magicalEffectTargetsInterdictionMessage({
       state,
@@ -36,7 +41,6 @@ export function spellTargetHasNonSpatialPrerequisites(
   }
   if (
     invocation.procedure === "persistentArmorEffect" &&
-    target !== undefined &&
     combatantWearingArmor(state, target)
   ) {
     return false;
@@ -55,10 +59,12 @@ export function spellTargetHasNonSpatialPrerequisites(
     return false;
   }
   if (invocation.procedure === "makeStable") {
-    return target !== undefined && combatantCanBeMadeStable(target);
+    return combatantCanBeMadeStable(target);
   }
-  const targetCreatureType =
-    target === undefined ? null : battleCreatureType(target);
+  if (invocation.procedure === "reviveDeadCreature") {
+    return combatantCanBeRevived(state, target, invocation.revival);
+  }
+  const targetCreatureType = battleCreatureType(target);
   if (
     invocation.procedure === "saveGatedCondition" &&
     invocation.targetCreatureTypes !== null &&
@@ -67,7 +73,18 @@ export function spellTargetHasNonSpatialPrerequisites(
   ) {
     return false;
   }
-  return target !== undefined;
+  return true;
+}
+
+function combatantCanBeRevived(
+  state: BattleState,
+  combatant: BattleCreatureState,
+  revival: SpellRevival,
+): boolean {
+  return (
+    Number(effectiveHitPointMaximum(combatant)) > 0 &&
+    creatureDiedWithin(state, combatant, revival.deathWindowTicks)
+  );
 }
 
 function combatantCanBeMadeStable(combatant: BattleCreatureState): boolean {

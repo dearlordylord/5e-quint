@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { Schema } from "effect";
 import { Result } from "effect";
@@ -509,6 +510,18 @@ function codecFixture() {
         kind: "activeEffect",
         ownerId: skeletonId,
         effect: {
+          kind: "spellCurse",
+          sourceProcedureRef: source.procedureRef,
+          sourceCombatantId: wizardId,
+          spellCombiningKey: SpellCombiningKeySchema.make("codec_curse"),
+          curse: { kind: "attacksAgainstCasterDisadvantage" },
+          expiresAt: { kind: "untilDispelled" },
+        },
+      },
+      {
+        kind: "activeEffect",
+        ownerId: skeletonId,
+        effect: {
           kind: "condition",
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
@@ -936,6 +949,7 @@ function codecFixture() {
     ),
     markedDamageRiderEffectRef: activeEffectRef("spellMarkedDamageRider"),
     spellTurnStartEffectRef: activeEffectRef("spellTurnStartDamageAndSave"),
+    spellCurseEffectRef: activeEffectRef("spellCurse"),
     saveGatedConditionWithRepeatEffectRef: activeEffectRef("condition"),
     protectionRelevantEffectRef: activeEffectRef("possession"),
     greaseEffectRef: activeEffectRef("persistentAreaSaveCondition"),
@@ -1124,6 +1138,14 @@ const savingThrowCases: readonly CodecCase[] = [
     }),
   ),
   successCase(
+    "spellCurseTurnStartSave",
+    saving("spellCurseTurnStartSave", "spellTurnStartSave", "wis", {
+      ...source,
+      effectRef: fixture.spellCurseEffectRef,
+      save: { ...save("wis"), failureForces: "dodge" },
+    }),
+  ),
+  successCase(
     "saveGatedConditionRepeatSave",
     saving(
       "saveGatedConditionRepeatSave",
@@ -1273,7 +1295,29 @@ const savingThrowCases: readonly CodecCase[] = [
       grantedAreaSaveDamageAction: {
         sourceCombatantId: wizardId,
         sourceProcedureRef: fixture.sourceProcedureRef,
-        lengthFeet: 15,
+        area: { kind: "attachedCreatureCone", lengthFeet: 15 },
+      },
+      ability: "dex",
+      dc: { kind: "caster_spell_save_dc" },
+      areaChoices: [],
+      targetRollModes: [],
+      targetBonuses: [],
+      targetAutomaticFailures: [],
+    }),
+  ),
+  successCase(
+    "grantedAreaSaveDamageActionHostAreaSave",
+    hole("grantedAreaSaveDamageActionHostAreaSave", {
+      kind: "savingThrowOutcome",
+      areaInput: { kind: "visiblePointSphereArea", originAnchorId: wizardId },
+      grantedAreaSaveDamageAction: {
+        sourceCombatantId: wizardId,
+        sourceProcedureRef: fixture.sourceProcedureRef,
+        area: {
+          kind: "pointSphereUnderHostArea",
+          radiusFeet: 5,
+          hostAreaId: "battle-codec-storm",
+        },
       },
       ability: "dex",
       dc: { kind: "caster_spell_save_dc" },
@@ -1445,6 +1489,17 @@ const rolledDiceCases: readonly CodecCase[] = [
       },
     }),
   ),
+  successCase(
+    "grantedAreaSaveDamageActionD10Damage",
+    rolled("grantedAreaSaveDamageActionD10Damage", {
+      grantedAreaSaveDamageAction: {
+        sourceCombatantId: wizardId,
+        sourceProcedureRef: fixture.sourceProcedureRef,
+        damageType: "lightning",
+        expr: { dice: 3, dieSize: 10 },
+      },
+    }),
+  ),
 ];
 
 const invalidSource = battleProcedureExecutionRefForTest(
@@ -1466,6 +1521,11 @@ const sourceOwningHoleCases: readonly EncodedHole[] = [
     kind: "compelledBehaviorOptionChoice",
     sourceProcedureRef: invalidSource,
     choices: ["approach"],
+  }),
+  hole("spellCurseChoice", {
+    kind: "spellCurseChoice",
+    sourceProcedureRef: invalidSource,
+    choices: [{ kind: "attacksAgainstCasterDisadvantage" }],
   }),
   hole("spatialMeleeSpellAttackProxyPosition", {
     kind: "spatialMeleeSpellAttackProxyPosition",
