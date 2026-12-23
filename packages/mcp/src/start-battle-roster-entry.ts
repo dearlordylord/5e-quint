@@ -191,6 +191,9 @@ export function rosterEntryForToolCombatant(input: {
                   ...(combatant.size === undefined
                     ? {}
                     : { size: combatant.size }),
+                  ...(combatant.inLair === undefined
+                    ? {}
+                    : { inLair: combatant.inLair }),
                   ...(combatant.currentHp === undefined
                     ? {}
                     : { currentHp: combatant.currentHp }),

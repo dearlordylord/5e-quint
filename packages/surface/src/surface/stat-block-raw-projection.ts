@@ -80,6 +80,7 @@ import type {
   StandaloneStatBlockSpeedEntry,
   StatBlockCommunication,
   StatBlockProcedureEntry,
+  StatBlockUses,
 } from "./stat-block-types.ts";
 import {
   multiattackDispatchProcedureOrdinals,
@@ -3320,6 +3321,32 @@ const parseRawRollAdvantageEmanation = (
       };
 };
 
+/** "If the dragon fails a saving throw, it can choose to succeed instead.", with the uses the trait's name prints. */
+const parseRawSuccessOnFailedSavingThrow = (
+  issueContext: ProjectionIssueContext,
+  entry: RawEntry,
+): StatBlockScopedFidelityProjection["traits"][number]["effect"] => {
+  if (
+    !/^If the .+ fails a saving throw, it can choose to succeed instead\.$/.test(
+      entry.description,
+    )
+  )
+    return undefined;
+  const printedUses = assess(issueContext, () =>
+    requireMatch(
+      issueContext,
+      entry.name,
+      /\((\d+)\/Day(?:, or (\d+)\/Day in Lair)?\)$/,
+      "traits.uses",
+    ),
+  );
+  if (printedUses === undefined) return undefined;
+  const uses = parseUsesWithLairBonus(issueContext, printedUses, "traits.uses");
+  return uses === undefined
+    ? undefined
+    : { kind: "choose_success_on_failed_saving_throw", uses };
+};
+
 const rawEntryName = (entry: RawEntry): string =>
   Match.value(entry.section).pipe(
     Match.when("Traits", (section) => `${section}/${entry.name}`),
@@ -3348,7 +3375,9 @@ const rawTraitEvidence = (
 ): StatBlockScopedFidelityProjection["traits"] =>
   Match.value(entry.section).pipe(
     Match.when("Traits", () => {
-      const effect = parseRawTraitEffect(entry.description);
+      const effect =
+        parseRawTraitEffect(entry.description) ??
+        parseRawSuccessOnFailedSavingThrow(issueContext, entry);
       return [
         decodeProjectionValue(
           issueContext,
@@ -4796,12 +4825,22 @@ const parseLegendaryActionUses = (
       "legendaryActionUses",
     ),
   );
-  if (uses === undefined) return undefined;
+  return uses === undefined
+    ? undefined
+    : parseUsesWithLairBonus(issueContext, uses, "legendaryActionUses");
+};
+
+/** The uses in a match whose first capture is the uses outside the lair and whose second, when printed, is the total in it. */
+const parseUsesWithLairBonus = (
+  issueContext: ProjectionIssueContext,
+  uses: RegExpMatchArray | readonly [],
+  path: "legendaryActionUses" | "traits.uses",
+): StatBlockUses | undefined => {
   const usesOutsideLair = assess(issueContext, () =>
     positiveIntegerEvidence(
       issueContext,
       matchCapture(uses, 1),
-      "legendaryActionUses.usesOutsideLair",
+      `${path}.usesOutsideLair`,
     ),
   );
   if (uses[2] === undefined) {
@@ -4814,7 +4853,7 @@ const parseLegendaryActionUses = (
     positiveIntegerEvidence(
       issueContext,
       matchCapture(uses, 2),
-      "legendaryActionUses.usesInLair",
+      `${path}.usesInLair`,
     ),
   );
   if (usesOutsideLair === undefined || usesInLair === undefined) {
@@ -4823,7 +4862,7 @@ const parseLegendaryActionUses = (
   if (usesInLair <= usesOutsideLair) {
     malformedEvidence(
       issueContext,
-      "legendaryActionUses.usesInLair",
+      `${path}.usesInLair`,
       matchCapture(uses, 2),
       "a printed in-lair total greater than uses outside the lair",
       undefined,
@@ -4831,13 +4870,13 @@ const parseLegendaryActionUses = (
     return {
       kind: "lair_bonus",
       usesOutsideLair,
-      additionalUsesInLair: 1,
+      additionalUsesInLair: PositiveInteger(1),
     };
   }
   return {
     kind: "lair_bonus",
     usesOutsideLair,
-    additionalUsesInLair: usesInLair - usesOutsideLair,
+    additionalUsesInLair: PositiveInteger(usesInLair - usesOutsideLair),
   };
 };
 

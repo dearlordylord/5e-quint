@@ -1078,10 +1078,41 @@ let resourceTextOnly : ResourceTextOnly -> Entry =
         , resourceRefs = someRefs input.resourceOrdinals
         }
 
-let TraitEffect : Type = { kind : Text, radiusFeet : Optional Natural }
+let TraitUses : Type =
+      { kind : Text
+      , uses : Optional Natural
+      , usesOutsideLair : Optional Natural
+      , additionalUsesInLair : Optional Natural
+      }
+
+let fixedUses : { uses : Natural } -> TraitUses =
+      λ(input : { uses : Natural }) ->
+        { kind = "fixed"
+        , uses = Some input.uses
+        , usesOutsideLair = None Natural
+        , additionalUsesInLair = None Natural
+        }
+
+let lairBonusUses
+    : { usesOutsideLair : Natural, additionalUsesInLair : Natural } -> TraitUses
+    = λ(input : { usesOutsideLair : Natural, additionalUsesInLair : Natural }) ->
+        { kind = "lair_bonus"
+        , uses = None Natural
+        , usesOutsideLair = Some input.usesOutsideLair
+        , additionalUsesInLair = Some input.additionalUsesInLair
+        }
+
+let TraitEffect : Type =
+      { kind : Text
+      , radiusFeet : Optional Natural
+      , uses : Optional TraitUses
+      }
 
 let Trait : Type =
-      { name : Text, description : Text, effect : Optional TraitEffect }
+      { name : Text
+      , description : Text
+      , effect : Optional TraitEffect
+      }
 
 let TraitInput : Type =
       { name : Text, description : Text, effectKind : Optional Text }
@@ -1095,7 +1126,11 @@ let trait : TraitInput -> Trait =
               { None = None TraitEffect
               , Some =
                   λ(effectKind : Text) ->
-                    Some { kind = effectKind, radiusFeet = None Natural }
+                    Some
+                      { kind = effectKind
+                      , radiusFeet = None Natural
+                      , uses = None TraitUses
+                      }
               }
               input.effectKind
         }
@@ -1112,10 +1147,28 @@ let emanationTrait : EmanationTraitInput -> Trait =
         { name = input.name
         , description = input.description
         , effect = Some
-          { kind = input.effectKind, radiusFeet = Some input.radiusFeet }
+          { kind = input.effectKind
+          , radiusFeet = Some input.radiusFeet
+          , uses = None TraitUses
+          }
+        }
+
+let SucceedOnFailedSaveInput : Type =
+      { name : Text, description : Text, uses : TraitUses }
+
+let succeedOnFailedSave : SucceedOnFailedSaveInput -> Trait =
+      λ(input : SucceedOnFailedSaveInput) ->
+        { name = input.name
+        , description = input.description
+        , effect = Some
+          { kind = "choose_success_on_failed_saving_throw"
+          , radiusFeet = None Natural
+          , uses = Some input.uses
+          }
         }
 
 in  { Effect
+    , Trait
     , Dispatch
     , DispatchChoice
     , InvocationDelta
@@ -1174,6 +1227,9 @@ in  { Effect
     , resourceTextOnly
     , trait
     , emanationTrait
+    , fixedUses
+    , lairBonusUses
+    , succeedOnFailedSave
     , invisibleInvokerLeavesNoTracks
     , vulnerabilityList
     , wineInsteadOfWater

@@ -104,7 +104,7 @@ import {
   applyPersistentAreaSaveConditionProneToTarget,
   applyPersistentAreaSaveCompositeFailedSaveEffect,
   applyPoisonedWithoutActionsEffect,
-  applyPersistentAreaSaveConditionEscapeRestrainedCondition,
+  applyAreaRestraintUntilEscape,
   markPersistentAreaSaveCompositeSavedThisTurn,
   markMovablePersistentAreaSavedThisTurn,
   addMovablePersistentAreaShapeShiftSuppression,
@@ -643,7 +643,7 @@ function applyPersistentAreaSaveConditionEscapeOutcome(input: {
   readonly succeeded: boolean;
 }): BattleState {
   if (input.succeeded) return input.state;
-  return applyPersistentAreaSaveConditionEscapeRestrainedCondition(
+  return applyAreaRestraintUntilEscape(
     input.state,
     input.targetId,
     input.effect,
@@ -1208,6 +1208,7 @@ function resolvePersistentAreaSaveConditionEscapeRestrainedNoLongerInAreaCommand
     );
   }
   const nextState = removePersistentAreaSaveConditionEscapeRestrainedCondition({
+    sourceAreaEffectRef: effect.effectRef,
     state: input.state,
     targetId: input.subject.actorId,
     sourceCombatantId: effect.sourceCombatantId,
