@@ -12,7 +12,7 @@
   carries `directedMove` with the same `directionId`, and a call without a
   movement fill says that it has nowhere to go. After the move it repeats its
   save in a `savingThrowOutcome` hole that carries `conditionDirectedMoveSave`.
-  The rest of the turn is its own (ASSUMPTIONS A133). The Surface has the
+  The rest of the turn is its own (ASSUMPTIONS A134). The Surface has the
   effect `caster_directed_movement` and the repeat save cadence
   `after_caster_directed_movement`.
 

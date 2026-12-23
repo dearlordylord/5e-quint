@@ -1484,7 +1484,7 @@ Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
 
-## A133: Compulsion's directed move comes before the creature's other movement and the end of its turn, and only a creature that moved repeats the save
+## A134: Compulsion's directed move comes before the creature's other movement and the end of its turn, and only a creature that moved repeats the save
 
 **Assumption:** The caster of Compulsion may take the Bonus Action from the
 turn it casts the spell. The direction it designates holds for every creature

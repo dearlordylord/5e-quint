@@ -159,7 +159,7 @@ function resolveDirectedMoveExecution(
   }
   const [movementFill, ...otherFills] = movementFillsFirst(input.fills);
   // A move submitted without a route is the table's ruling that the creature
-  // has nowhere to go in that direction (ASSUMPTIONS.md A133).
+  // has nowhere to go in that direction (ASSUMPTIONS.md A134).
   if (movementFill === undefined) {
     return resolvedResult(stateAfterDirectedMove(state, subject));
   }

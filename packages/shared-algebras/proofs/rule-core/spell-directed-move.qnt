@@ -16,7 +16,7 @@
 // direction the caster gives it, the move that direction asks for on its next
 // turn, and the save after that move. The route, and whether there is one, are
 // the table's facts.
-// ASSUMPTIONS.md A133: the move comes before the creature's other movement and
+// ASSUMPTIONS.md A134: the move comes before the creature's other movement and
 // the end of its turn, and a creature that doesn't move repeats no save.
 
 module spellDirectedMove {

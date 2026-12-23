@@ -9758,7 +9758,7 @@
         "packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts",
         "packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts"
       ],
-      "sourceBoundary": "Battle runtime admits a save-gated condition spell with Concentration by shape: a level-4 30-foot spell on any number of creatures whose failed-save composite applies Charmed and lets the caster direct the creature's movement with a Bonus Action, with one repeat save after that movement. The runtime owns the save, the caster's Bonus Action, the turn each direction is for, the move's budget and Opportunity Attacks, and the repeat save. The table supplies the creatures the caster can see within range, what the direction is, and the safest route in it or that there is none (ASSUMPTIONS A133).",
+      "sourceBoundary": "Battle runtime admits a save-gated condition spell with Concentration by shape: a level-4 30-foot spell on any number of creatures whose failed-save composite applies Charmed and lets the caster direct the creature's movement with a Bonus Action, with one repeat save after that movement. The runtime owns the save, the caster's Bonus Action, the turn each direction is for, the move's budget and Opportunity Attacks, and the repeat save. The table supplies the creatures the caster can see within range, what the direction is, and the safest route in it or that there is none (ASSUMPTIONS A134).",
       "taskRefs": [
         "SPELLS-L4-COMPULSION-QNT",
         "SPELLS-L4-COMPULSION"
@@ -61304,7 +61304,7 @@
           "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Compulsion Unit with Concentration up to 1 minute, on any number of creatures the caster chooses within 30 feet",
           "Wisdom save against the cast: each creature that fails has the Charmed condition until the spell ends",
           "the caster's Bonus Action, from the turn it casts the spell, designates one direction for every creature the spell still Charms, for that creature's next turn",
-          "on that turn the creature moves in the direction by the table's safest route before it moves in another way or ends its turn, unless it can't move or has nowhere to go, and the rest of the turn is its own (ASSUMPTIONS A133)",
+          "on that turn the creature moves in the direction by the table's safest route before it moves in another way or ends its turn, unless it can't move or has nowhere to go, and the rest of the turn is its own (ASSUMPTIONS A134)",
           "a Wisdom save after that movement, ending the spell on that creature on a success",
           "the spell ends with the caster's Concentration, or after 1 minute"
         ],
@@ -61332,7 +61332,7 @@
             "packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts",
             "packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts"
           ],
-          "sourceBoundary": "Battle runtime admits a save-gated condition spell with Concentration by shape: a level-4 30-foot spell on any number of creatures whose failed-save composite applies Charmed and lets the caster direct the creature's movement with a Bonus Action, with one repeat save after that movement. The runtime owns the save, the caster's Bonus Action, the turn each direction is for, the move's budget and Opportunity Attacks, and the repeat save. The table supplies the creatures the caster can see within range, what the direction is, and the safest route in it or that there is none (ASSUMPTIONS A133).",
+          "sourceBoundary": "Battle runtime admits a save-gated condition spell with Concentration by shape: a level-4 30-foot spell on any number of creatures whose failed-save composite applies Charmed and lets the caster direct the creature's movement with a Bonus Action, with one repeat save after that movement. The runtime owns the save, the caster's Bonus Action, the turn each direction is for, the move's budget and Opportunity Attacks, and the repeat save. The table supplies the creatures the caster can see within range, what the direction is, and the safest route in it or that there is none (ASSUMPTIONS A134).",
           "taskRefs": [
             "SPELLS-L4-COMPULSION-QNT",
             "SPELLS-L4-COMPULSION"
