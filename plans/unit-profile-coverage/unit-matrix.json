@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 581,
-      "numerator": 478,
+      "denominator": 582,
+      "numerator": 479,
       "percent": "82.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 669,
-      "numerator": 565,
+      "denominator": 670,
+      "numerator": 566,
       "percent": "84.5%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 566
+      "value": 567
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 303,
@@ -143,28 +143,28 @@
       "percent": "86.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 566,
-      "numerator": 566,
+      "denominator": 567,
+      "numerator": 567,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 229,
-      "numerator": 224,
+      "denominator": 230,
+      "numerator": 225,
       "percent": "97.8%"
     },
     "qntProofCoverage": {
-      "denominator": 229,
-      "numerator": 218,
+      "denominator": 230,
+      "numerator": 219,
       "percent": "95.2%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 275,
-      "numerator": 250,
+      "denominator": 276,
+      "numerator": 251,
       "percent": "90.9%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 275,
-      "numerator": 273,
+      "denominator": 276,
+      "numerator": 274,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "83.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 229,
-      "numerator": 224,
+      "denominator": 230,
+      "numerator": 225,
       "percent": "97.8%"
     },
     "runtimeParityCoverage": {
-      "denominator": 229,
-      "numerator": 224,
+      "denominator": 230,
+      "numerator": 225,
       "percent": "97.8%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "81.9%"
     },
     "supportedProfileCoverage": {
-      "denominator": 479,
+      "denominator": 480,
       "numerator": 303,
-      "percent": "63.3%"
+      "percent": "63.1%"
     }
   },
   "profiles": [
@@ -10393,18 +10393,44 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-restraining-area-save-damage",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/restraining-persistent-area-save-damage.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-4 Concentration spell with a 90-foot range and a 20-foot square of ground that is Difficult Terrain, asks for a Strength save as it appears, on entry and at the end of a turn there, and deals 3d6 Bludgeoning damage with the Restrained condition on a failure, which a Strength (Athletics) check as an action ends. The runtime owns the cast, whether the caster sees the ground, the active area, the saves, the damage, the condition and the escape. The table gives the sight facts and says who is in the square and when (ASSUMPTIONS A106, A107, A142).",
+      "taskRefs": [
+        "SPELLS-L4-BLACK-TENTACLES-QNT",
+        "SPELLS-L4-BLACK-TENTACLES"
+      ],
+      "title": "Spell invocation fills a square of ground with Difficult Terrain; a creature there as it appears, entering it or ending its turn there makes one save a turn against damage and the Restrained condition, which an action can end",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 275,
-        "numerator": 250,
+        "denominator": 276,
+        "numerator": 251,
         "percent": "90.9%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 275,
-        "numerator": 273,
+        "denominator": 276,
+        "numerator": 274,
         "percent": "99.3%"
       }
     },
@@ -15183,6 +15209,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's lingering square of Difficult Terrain asks a creature for a save as the area appears, as it enters and as it ends its turn there, once a turn; failing it deals damage and gives the Restrained condition until the spell ends or the creature takes an action to escape"
+          }
+        ],
+        "profileId": "spell.invocation-restraining-area-save-damage",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
         ]
       }
     ],
@@ -30055,6 +30097,22 @@
         "spell.invocation-directed-movement"
       ],
       "taskId": "SPELLS-L4-COMPULSION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model asks a creature for one save a turn as the area appears, on entry or at the end of its turn, deals the damage before the hold so that damage that ends the caster's Concentration holds nobody, keeps an earlier hold through a success, and ends the hold with a successful escape or the spell.",
+      "profileIds": [
+        "spell.invocation-restraining-area-save-damage"
+      ],
+      "taskId": "SPELLS-L4-BLACK-TENTACLES-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Black Tentacles from its Surface record, cast it on ground the caster sees and refuse ground it doesn't, price movement through it as Difficult Terrain, make the save at each of its three moments with both outcomes and one save a turn, deal damage alone to a creature with Immunity to the Restrained condition, try the escape on both sides of the DC, end the hold with Concentration, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-restraining-area-save-damage"
+      ],
+      "taskId": "SPELLS-L4-BLACK-TENTACLES"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -30101,12 +30159,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 248,
-        "installedUnitDenominator": 248,
+        "executableUnitDenominator": 249,
+        "installedUnitDenominator": 249,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 237,
-        "profileSubsetSupportedUnits": 75,
+        "profileFactDenominator": 238,
+        "profileSubsetSupportedUnits": 76,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
@@ -68782,6 +68840,93 @@
       ],
       "sourceRecordPath": "packages/surface/content/greater_invisibility.json",
       "unitId": "greater_invisibility"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime restraining area owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the caster's sight of the ground, the active area, the saves, the damage, the condition and the escape. The square's placement, that it lies on ground, and which creatures are in it, enter it or end their turns there remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the square lies on ground within range."
+            },
+            "mechanic": "automatic derivation of the square's geometry and of which creatures appear in it, enter it or end their turns there"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-restraining-area-save-damage"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Black Tentacles admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Black Tentacles Unit with Concentration up to 1 minute, on a 20-foot square of ground within 90 feet that the caster sees",
+          "the square projected as Difficult Terrain",
+          "a Strength save for a creature that the table says is in the square as it appears, enters it or ends its turn there, once a turn",
+          "a failed save deals 3d6 Bludgeoning damage and gives the Restrained condition until the spell ends, in the square or out of it; a success does neither",
+          "a creature with Immunity to the Restrained condition takes only the damage",
+          "the Restrained creature's action for a Strength (Athletics) check against the caster's spell save DC, which ends the condition on a success",
+          "the area and every hold end with the caster's Concentration or after 1 minute",
+          "two castings that hold a creature at once ask it for one save",
+          "a Glyph of Warding that stores the spell centers the square on the triggering creature"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-BLACK-TENTACLES"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-restraining-area-save-damage",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/restraining-persistent-area-save-damage.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-4 Concentration spell with a 90-foot range and a 20-foot square of ground that is Difficult Terrain, asks for a Strength save as it appears, on entry and at the end of a turn there, and deals 3d6 Bludgeoning damage with the Restrained condition on a failure, which a Strength (Athletics) check as an action ends. The runtime owns the cast, whether the caster sees the ground, the active area, the saves, the damage, the condition and the escape. The table gives the sight facts and says who is in the square and when (ASSUMPTIONS A106, A107, A142).",
+          "taskRefs": [
+            "SPELLS-L4-BLACK-TENTACLES-QNT",
+            "SPELLS-L4-BLACK-TENTACLES"
+          ],
+          "title": "Spell invocation fills a square of ground with Difficult Terrain; a creature there as it appears, entering it or ending its turn there makes one save a turn against damage and the Restrained condition, which an action can end",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/black_tentacles.json",
+      "unitId": "black_tentacles"
     },
     {
       "catalogAdmission": {

@@ -24,7 +24,7 @@ export type BattleStatBlockProjectionScalarFailureReason =
   | "unresolvedGmSpeedChoice"
   | "unsupportedFormRestrictedSpeed"
   | "unsupportedQualifiedConditionImmunity"
-  | "unsupportedLairConditionalLegendaryActionUses";
+  | "unresolvedLairPresence";
 
 export type BattleStatBlockProjectionFailure =
   | {
@@ -100,9 +100,9 @@ export function battleStatBlockProjectionFailureMessage(
         "battle initialization cannot apply a qualified condition Immunity without its qualifying state",
     ),
     Match.when(
-      "unsupportedLairConditionalLegendaryActionUses",
+      "unresolvedLairPresence",
       () =>
-        "battle initialization does not own the lair context needed to select Legendary Action uses",
+        "battle initialization requires the table to say whether the creature is in its lair, because its uses depend on it",
     ),
     Match.when(
       "invalidSizeSelection",

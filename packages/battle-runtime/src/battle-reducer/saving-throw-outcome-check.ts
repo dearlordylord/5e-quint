@@ -130,9 +130,16 @@ export function savingThrowFailureMarginIssue(
     : `${outcome.targetId}'s saving throw outcome can't say whether it failed by 5 or more: only a failed roll does, where the hole asks for it.`;
 }
 
+/**
+ * Whether a roll failed once its rerolls and added dice are in. A creature that
+ * then chooses to succeed still says its roll's margin: it gives the margin
+ * before it is asked, and keeps it on the fill that carries the choice.
+ */
 function isRolledFailure(outcome: BattleSavingThrowOutcome): boolean {
   return (
-    outcome.withoutRoll !== true && !d20TestOutcomeThatStands(outcome).succeeded
+    outcome.withoutRoll !== true &&
+    (outcome.failedSavingThrowSuccess?.kind === "succeed" ||
+      !d20TestOutcomeThatStands(outcome).succeeded)
   );
 }
 
