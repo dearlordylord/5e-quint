@@ -67,6 +67,23 @@ const untilEndTurnSave = (condition: "poisoned" | "charmed"): HitEffect => ({
     },
   },
 });
+/** The Death Dog's Bite, with this condition in its place. */
+const untilTimedSave = (condition: "poisoned" | "charmed"): HitEffect => ({
+  ...savingThrow,
+  onFail: {
+    kind: "apply_condition_until_timed_save",
+    condition,
+    repeatsSaveEvery: { unit: "hour", amount: PositiveInteger(24) },
+    whileAffected: { longRestKeepsHitPointMaximumReduced: true },
+    onSubsequentFailure: {
+      hitPointMaximumDecrease: {
+        kind: "fixed",
+        expr: { dice: 1, dieSize: 10 },
+        static: 5,
+      },
+    },
+  },
+});
 /** The Bearded Devil's Infernal Glaive. */
 const infernalWound: HitEffect = {
   ...savingThrow,
@@ -182,6 +199,22 @@ describe("Stat Block saving throw on a hit support", () => {
       ],
     ],
     [
+      "one the target repeats after the battle",
+      [damage, untilTimedSave("poisoned")],
+      [
+        {
+          ...RIDER,
+          onFailure: {
+            kind: "timedCondition",
+            timedCondition: {
+              condition: "poisoned",
+              expiresAt: "after_battle",
+            },
+          },
+        },
+      ],
+    ],
+    [
       "one against a wound",
       [damage, infernalWound],
       [
@@ -238,6 +271,10 @@ describe("Stat Block saving throw on a hit support", () => {
     [
       "against another condition that it repeats each turn",
       [damage, untilEndTurnSave("charmed")],
+    ],
+    [
+      "against another condition that outlasts the battle",
+      [damage, untilTimedSave("charmed")],
     ],
     [
       "against another lasting condition",

@@ -5,6 +5,7 @@ module statBlockTimedConditionOnHitTests {
   pure val INFERNAL_STING = { expiry: SourceNextTurnStart, preventsHitPointRegain: true }
   pure val COUATL_BITE = { expiry: SourceNextTurnEnd, preventsHitPointRegain: false }
   pure val VULTURE_GOUGE = { expiry: TargetNextTurnEnd, preventsHitPointRegain: false }
+  pure val OTYUGH_BITE = { expiry: AfterBattle, preventsHitPointRegain: false }
 
   pure def hitWith(rider: TimedConditionRider): TimedCondition =
     timedConditionAfterAttack(NoTimedCondition, rider, AttackHit, false)
@@ -65,6 +66,18 @@ module statBlockTimedConditionOnHitTests {
     all {
       assert(not(targetHasTimedCondition(timedConditionAfterBoundary(held, TurnEnd(Attacker))))),
       assert(targetHasTimedCondition(timedConditionAfterBoundary(hitAgain, TurnEnd(Attacker)))),
+    }
+  }
+
+  run noTurnEndsAConditionSavedAgainstAfterTheBattle = {
+    val round = [TurnEnd(Attacker), TurnStart(HitTarget), TurnEnd(HitTarget), TurnStart(Attacker)]
+    val held = afterBoundaries(hitWith(OTYUGH_BITE), round.concat(round))
+    all {
+      assert(targetHasTimedCondition(held)),
+      assert(targetHasTimedCondition(timedConditionAfterBoundary(held, TurnEnd(Attacker)))),
+      // Another hit gives the same condition, not a second one.
+      assert(timedConditionAfterAttack(hitWith(OTYUGH_BITE), OTYUGH_BITE, AttackHit, false)
+        == hitWith(OTYUGH_BITE)),
     }
   }
 

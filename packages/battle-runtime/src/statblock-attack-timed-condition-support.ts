@@ -1,13 +1,16 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT
 // RAW: .references/srd-5.2.1/monsters-A-Z.md, Bone Devil, "Infernal Sting":
 // "the target has the Poisoned condition until the start of the devil's next
-// turn. While Poisoned, the target can't regain Hit Points."
+// turn. While Poisoned, the target can't regain Hit Points." Otyugh, "Bite":
+// "the target has the Poisoned condition. Whenever the Poisoned target finishes
+// a Long Rest, it is subjected to the following effect."
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import {
   STAT_BLOCK_ATTACK_TIMED_CONDITIONS,
   type StatBlockAttackTimedConditionEffect,
   type StatBlockAttackTimedConditionRider,
   type StatBlockAttackTimedConditions,
+  type StatBlockAttackTurnConditionEffect,
   type SupportedAttackActionOption,
   type SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
@@ -19,6 +22,17 @@ type CreatureAttackHitEffects = Pick<CreatureAttackRollMechanics, "onHit">;
 export function statBlockAttackHitEffectIsTimedCondition(
   effect: CreatureAttackHitEffect,
 ): effect is StatBlockAttackTimedConditionEffect {
+  return (
+    statBlockAttackEffectIsTurnCondition(effect) ||
+    (effect.kind === "apply_condition_until_long_rest_save" &&
+      effect.condition === "poisoned")
+  );
+}
+
+/** A condition until a turn, which a failed saving throw can give too. */
+export function statBlockAttackEffectIsTurnCondition(
+  effect: CreatureAttackHitEffect,
+): effect is StatBlockAttackTurnConditionEffect {
   return (
     effect.kind === "apply_condition" &&
     "expiresAt" in effect &&
@@ -32,7 +46,7 @@ export function statBlockAttackHitEffectIsTimedCondition(
 const MOST_TIMED_CONDITIONS = 2;
 
 /**
- * The conditions a hit gives until a turn: its last effects, after base damage
+ * The conditions a hit gives for a time: its last effects, after base damage
  * alone. An empty list is a hit without one; `null` is one the battle can't
  * place.
  */
@@ -60,6 +74,9 @@ export function supportedStatBlockAttackTimedConditionRiders(
 export function statBlockAttackTimedConditionRider(
   effect: StatBlockAttackTimedConditionEffect,
 ): StatBlockAttackTimedConditionRider {
+  if (effect.kind === "apply_condition_until_long_rest_save") {
+    return { condition: effect.condition, expiresAt: "after_battle" };
+  }
   return {
     condition: effect.condition,
     expiresAt: effect.expiresAt.kind,
@@ -70,7 +87,7 @@ export function statBlockAttackTimedConditionRider(
   };
 }
 
-/** The conditions the attack's hit gives until a turn, if it gives any. */
+/** The conditions the attack's hit gives for a time, if it gives any. */
 export function attackTimedConditions(
   attack: SupportedAttackActionOption,
 ): StatBlockAttackTimedConditions | undefined {

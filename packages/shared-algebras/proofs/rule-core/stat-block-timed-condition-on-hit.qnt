@@ -7,20 +7,27 @@
 //   target can't regain Hit Points."
 // - monsters-A-Z.md, Couatl, Bite: "until the end of the couatl's next turn."
 // - animals.md, Giant Vulture, Gouge: "until the end of its next turn."
+// - monsters-A-Z.md, Otyugh, Bite: "the target has the Poisoned condition.
+//   Whenever the Poisoned target finishes a Long Rest, it is subjected to the
+//   following effect." Death Dog, Bite: "it repeats the save every 24 hours
+//   that elapse".
 // - rules-glossary.md, Condition: "A condition doesn't stack with itself; a
 //   recipient either has a condition or doesn't."
 // - ASSUMPTIONS.md A112: a later hit of the same attack, and how long the
 //   creature can't regain Hit Points.
+// - ASSUMPTIONS.md A131: a condition whose saves come after the battle.
 module statBlockTimedConditionOnHit {
   type AttackOutcome = AttackMissed | AttackHit
 
   type Creature = Attacker | HitTarget
 
-  /// Whose next turn ends the condition, and at which end of it.
+  /// Whose next turn ends the condition, and at which end of it. No turn ends
+  /// one whose saves come only after the battle.
   type Expiry =
     | SourceNextTurnStart
     | SourceNextTurnEnd
     | TargetNextTurnEnd
+    | AfterBattle
 
   type TurnBoundary =
     | TurnStart(Creature)
@@ -36,11 +43,12 @@ module statBlockTimedConditionOnHit {
     | NoTimedCondition
     | HeldUntil({ rider: TimedConditionRider, turnStarted: bool })
 
-  pure def turnOwner(expiry: Expiry): Creature =
+  pure def endsOnTurnOf(expiry: Expiry, creature: Creature): bool =
     match expiry {
-      | SourceNextTurnStart => Attacker
-      | SourceNextTurnEnd => Attacker
-      | TargetNextTurnEnd => HitTarget
+      | SourceNextTurnStart => creature == Attacker
+      | SourceNextTurnEnd => creature == Attacker
+      | TargetNextTurnEnd => creature == HitTarget
+      | AfterBattle => false
     }
 
   pure def endsAtTurnStart(expiry: Expiry): bool =
@@ -48,6 +56,7 @@ module statBlockTimedConditionOnHit {
       | SourceNextTurnStart => true
       | SourceNextTurnEnd => false
       | TargetNextTurnEnd => false
+      | AfterBattle => false
     }
 
   /// A hit gives the condition anew, in place of what an earlier hit gave. An
@@ -74,11 +83,11 @@ module statBlockTimedConditionOnHit {
       | HeldUntil(condition) =>
           match boundary {
             | TurnStart(creature) =>
-                if (creature != turnOwner(condition.rider.expiry)) held
+                if (not(endsOnTurnOf(condition.rider.expiry, creature))) held
                 else if (endsAtTurnStart(condition.rider.expiry)) NoTimedCondition
                 else HeldUntil({ rider: condition.rider, turnStarted: true })
             | TurnEnd(creature) =>
-                if (creature == turnOwner(condition.rider.expiry)
+                if (endsOnTurnOf(condition.rider.expiry, creature)
                   and condition.turnStarted) NoTimedCondition
                 else held
           }

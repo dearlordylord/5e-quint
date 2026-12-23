@@ -8,8 +8,8 @@ in  { challengeRating = 1
         { abilityScores = { str = 15, dex = 14, con = 14, int = 3, wis = 13, cha = 6 }
         , ac = { value = { kind = "literal", value = 12 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The death dog makes two Bite attacks.", reason = "unsupported_action_shape" }
-            , T.textOnly { procedureOrdinal = 2, name = "Bite", description = "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Piercing damage. If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 12. First Failure: The target has the Poisoned condition. While Poisoned, the target's Hit Point maximum doesn't return to normal when finishing a Long Rest, and it repeats the save every 24 hours that elapse, ending the effect on itself on a success. Subsequent Failures: The Poisoned target's Hit Point maximum decreases by 5 (1d10).", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +2 } }, rest = [] : List T.Dispatch } } }
+            , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Bite", attackAbility = "str", attackBonus = +4, reachFeet = 5, onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 4, flat = Some +2, static = 4 }, rest = [ T.targetSavingThrow { ability = "con", dc = 12, unaffectedCreatureTypes = None (List Text), elvesAreUnaffected = None Bool, onFail = T.conditionUntilTimedSave { condition = "poisoned", repeatsSaveEvery = { unit = "hour", amount = 24 }, hitPointMaximumDecrease = { dice = 1, dieSize = 10, static = 5 } }, onFailByFiveOrMore = None T.SavingThrowFailure } ] } } }
             ]
         , alignment = { order = "neutral", morality = "evil" }
         , communication = { kind = "none" }

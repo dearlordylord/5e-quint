@@ -193,7 +193,7 @@ function supportedStatBlockStraightMovementBonusDamage(
 
 /**
  * A supported hit effect that follows the damage: a size-gated condition, a
- * drain, a straight-movement rider, a grapple, a condition until a turn, a push
+ * drain, a straight-movement rider, a grapple, a condition for a time, a push
  * or pull, or Disadvantage on the next attack roll. The attack's damage walk
  * skips it, and attack admission accepts it.
  */

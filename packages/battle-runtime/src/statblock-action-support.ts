@@ -314,6 +314,7 @@ const attackHitEffectCategories: Partial<
   grapple_target: "attackHitGrappleRider",
   forced_movement: "attackHitForcedMovementRider",
   next_attack_roll_disadvantage: "attackHitNextAttackRollRider",
+  apply_condition_until_long_rest_save: "attackHitTimedConditionRider",
   target_saving_throw: "attackHitSavingThrowRider",
 };
 

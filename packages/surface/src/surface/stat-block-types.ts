@@ -194,6 +194,23 @@ type StatBlockReceiveWoundEffect = {
   };
 };
 
+/**
+ * A condition the target saves against each time a span of time has passed.
+ * While it lasts, each later failed save lowers the target's Hit Point maximum,
+ * and a Long Rest doesn't restore that maximum.
+ */
+type StatBlockConditionUntilTimedSaveEffect = {
+  readonly kind: "apply_condition_until_timed_save";
+  readonly condition: SurfaceCondition;
+  readonly repeatsSaveEvery: StatBlockConditionDuration;
+  readonly whileAffected: {
+    readonly longRestKeepsHitPointMaximumReduced: true;
+  };
+  readonly onSubsequentFailure: {
+    readonly hitPointMaximumDecrease: StatBlockProcedureRolledDamageAmount;
+  };
+};
+
 /** A condition for a time, and another that the target has while it lasts. */
 type StatBlockConditionForDurationEffect = {
   readonly kind: "apply_condition_for_duration";
@@ -348,9 +365,27 @@ type StatBlockProcedureEffect =
         | StatBlockTurnConditionEffect
         | StatBlockConditionUntilRepeatedSaveEffect
         | StatBlockConditionUntilEndTurnSaveEffect
-        | StatBlockReceiveWoundEffect;
+        | StatBlockReceiveWoundEffect
+        | StatBlockConditionUntilTimedSaveEffect;
       /** What a failure by 5 or more gives, in place of `onFail`. */
       readonly onFailByFiveOrMore?: StatBlockConditionForDurationEffect;
+    }
+  /**
+   * "The target has the Poisoned condition. Whenever the Poisoned target
+   * finishes a Long Rest, it is subjected to the following effect." The hit
+   * itself calls for no save; a success on the later one ends the condition.
+   */
+  | {
+      readonly kind: "apply_condition_until_long_rest_save";
+      readonly condition: SurfaceCondition;
+      readonly savesAt: { readonly kind: "target_finishes_long_rest" };
+      readonly ability: Ability;
+      readonly dc: PositiveInteger;
+      readonly onFail: {
+        readonly kind: "decrease_hit_point_maximum";
+        readonly hitPointMaximumDecrease: StatBlockProcedureRolledDamageAmount;
+        readonly lastsUntil: "condition_ends";
+      };
     };
 
 type StatBlockSaveSuccessOutcome =

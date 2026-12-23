@@ -122,6 +122,60 @@ describe("condition-until-a-turn RAW fidelity", () => {
   });
 });
 
+describe("condition-until-a-Long-Rest-save RAW fidelity", () => {
+  test("the Otyugh's Bite gives its condition and the later save", () => {
+    const raw = rawProcedureProjection(MONSTERS, "Otyugh", "Bite");
+
+    expect(effectsOf(raw)).toEqual([
+      expect.objectContaining({ kind: "damage", damageType: "piercing" }),
+      {
+        kind: "apply_condition_until_long_rest_save",
+        condition: "poisoned",
+        savesAt: "target_finishes_long_rest",
+        ability: "con",
+        dc: 15,
+        onFail: {
+          kind: "decrease_hit_point_maximum",
+          hitPointMaximumDecrease: {
+            kind: "dice_expression",
+            static: 5,
+            expr: { dice: 1, dieSize: 10 },
+          },
+          lastsUntil: "condition_ends",
+        },
+      },
+    ]);
+    expect(authoredProcedureProjection(MONSTERS, "Otyugh", "Bite")).toEqual(
+      raw,
+    );
+  });
+
+  test.each([
+    [
+      "a save at another time",
+      "Whenever the Poisoned target finishes a Long Rest",
+      "Whenever the Poisoned target finishes a Short Rest",
+    ],
+    [
+      "a Hit Point maximum that comes back another way",
+      "doesn't return to normal until the Poisoned condition ends",
+      "doesn't return to normal until the Charmed condition ends",
+    ],
+    [
+      "a success that leaves the condition",
+      "_Success:_ The Poisoned condition ends",
+      "_Success:_ Nothing happens",
+    ],
+  ])("%s keeps the Otyugh's Bite text-only", (_, printed, changed) => {
+    const source = MONSTERS.source.replaceAll(printed, changed);
+    expect(source).not.toBe(MONSTERS.source);
+
+    expect(
+      rawProcedureProjection(MONSTERS, "Otyugh", "Bite", source),
+    ).toMatchObject({ kind: "textOnly" });
+  });
+});
+
 describe("condition-until-a-turn authored attacks", () => {
   const devil = MONSTERS.records.find(({ name }) => name === "Bearded Devil");
   if (devil === undefined) throw new Error("requires the Bearded Devil");

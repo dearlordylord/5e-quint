@@ -46,7 +46,7 @@ export function statBlockProcedureEffectIsSupported(
 
 /**
  * An attack roll's hit effect the battle applies: its damage or a rider after
- * it. A drain, a straight-movement rider, a grapple, a condition until a turn,
+ * it. A drain, a straight-movement rider, a grapple, a condition for a time,
  * a push or pull and Disadvantage on the next attack roll are hit riders only:
  * no save or support runtime applies one.
  */
@@ -61,7 +61,7 @@ function statBlockAttackHitEffectIsSupported(
 
 /**
  * The hit's riders after its damage: a size-gated condition, a drain, a
- * straight-movement rider, a grapple, conditions until a turn, a push or pull,
+ * straight-movement rider, a grapple, conditions for a time, a push or pull,
  * Disadvantage on the next attack roll, or a saving throw.
  */
 function statBlockAttackHitRidersAreSupported(

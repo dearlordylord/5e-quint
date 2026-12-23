@@ -341,6 +341,9 @@ function traceCreatureAttackEffect(
   if (effect.kind === "apply_condition" && "expiresAt" in effect) {
     return traceTimedCondition(effect, nodes, ids);
   }
+  if (effect.kind === "apply_condition_until_long_rest_save") {
+    return traceConditionUntilLongRestSave(effect, nodes, ids);
+  }
   return traceDamageMovementOrScalingEffect(effect, nodes, edges, ids);
 }
 
@@ -448,6 +451,37 @@ function traceTimedCondition(
     label: `${effect.kind}\n${effect.condition}\nuntil ${effect.expiresAt.kind}${regain}`,
   });
   return { effectId, scalingEffect: null };
+}
+
+function traceConditionUntilLongRestSave(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "apply_condition_until_long_rest_save" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const { condition, savesAt, ability, dc, onFail } = effect;
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [
+      effect.kind,
+      `${condition} until a save at ${savesAt.kind} (${ability} DC ${dc})`,
+      `on failure ${hitPointMaximumDecreaseLabel(onFail.hitPointMaximumDecrease)} until ${onFail.lastsUntil}`,
+    ].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function hitPointMaximumDecreaseLabel({
+  expr,
+}: {
+  readonly expr: { readonly dice: number; readonly dieSize: number };
+}): string {
+  return `Hit Point maximum decreases by ${expr.dice}d${expr.dieSize}`;
 }
 
 function traceHitPointMaximumDecrease(
@@ -572,6 +606,12 @@ function savingThrowFailureLabel(
         whileAffected: { turnStartDamage },
       }) =>
         `${condition} until a save at ${repeatsSaveAt.kind}, at most ${durationLabel(duration)}, with no Hit Point regain and ${turnStartDamage.damageType} damage at each turn's start`,
+      apply_condition_until_timed_save: ({
+        condition,
+        repeatsSaveEvery,
+        onSubsequentFailure,
+      }) =>
+        `${condition} until a save every ${durationLabel(repeatsSaveEvery)}, with a Hit Point maximum no Long Rest restores; on each later failure ${hitPointMaximumDecreaseLabel(onSubsequentFailure.hitPointMaximumDecrease)}`,
       receive_wound: ({
         wound,
         duration,

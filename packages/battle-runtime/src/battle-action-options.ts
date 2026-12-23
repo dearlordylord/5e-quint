@@ -223,12 +223,25 @@ export type StatBlockAttackTimedCondition =
   (typeof STAT_BLOCK_ATTACK_TIMED_CONDITIONS)[number];
 
 /** A condition the hit gives until a turn starts or ends. */
-export type StatBlockAttackTimedConditionEffect = Extract<
+export type StatBlockAttackTurnConditionEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "apply_condition"; readonly expiresAt: unknown }
 > & {
   readonly condition: StatBlockAttackTimedCondition;
 };
+
+/** Poisoned until a save after one of the target's Long Rests (Otyugh). */
+export type StatBlockAttackConditionUntilLongRestSaveEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "apply_condition_until_long_rest_save" }
+> & {
+  readonly condition: "poisoned";
+};
+
+/** A condition the hit gives, and what ends it. */
+export type StatBlockAttackTimedConditionEffect =
+  | StatBlockAttackTurnConditionEffect
+  | StatBlockAttackConditionUntilLongRestSaveEffect;
 
 /** A grapple the hit starts (Constricting bites, claws and tentacles). */
 export type StatBlockAttackGrappleEffect = Extract<
@@ -256,7 +269,8 @@ export type StatBlockAttackSavingThrowEffect = Extract<
   { readonly kind: "target_saving_throw" }
 > & {
   readonly onFail:
-    | StatBlockAttackTimedConditionEffect
+    | StatBlockAttackTurnConditionEffect
+    | StatBlockAttackConditionUntilTimedSaveEffect
     | StatBlockAttackConditionUntilRepeatedSaveEffect
     | StatBlockAttackConditionUntilEndTurnSaveEffect
     | StatBlockAttackWoundEffect;
@@ -278,6 +292,13 @@ export type StatBlockAttackConditionUntilRepeatedSaveEffect = Extract<
 export type StatBlockAttackConditionUntilEndTurnSaveEffect = Extract<
   StatBlockAttackSavingThrowEffectAtom["onFail"],
   { readonly kind: "apply_condition_until_end_turn_save" }
+> & {
+  readonly condition: "poisoned";
+};
+/** Poisoned until a save the target repeats every 24 hours (Death Dog). */
+export type StatBlockAttackConditionUntilTimedSaveEffect = Extract<
+  StatBlockAttackSavingThrowEffectAtom["onFail"],
+  { readonly kind: "apply_condition_until_timed_save" }
 > & {
   readonly condition: "poisoned";
 };
@@ -460,17 +481,33 @@ export const STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS = [
   "source_next_turn_start",
   "source_next_turn_end",
   "target_next_turn_end",
-] as const satisfies readonly StatBlockAttackTimedConditionEffect["expiresAt"]["kind"][];
+] as const satisfies readonly StatBlockAttackTurnConditionEffect["expiresAt"]["kind"][];
 
 /**
  * "The target has the Poisoned condition until the start of the devil's next
  * turn. While Poisoned, the target can't regain Hit Points."
  */
-export type StatBlockAttackTimedConditionRider = {
+export type StatBlockAttackTurnConditionRider = {
   readonly condition: StatBlockAttackTimedCondition;
   readonly expiresAt: (typeof STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS)[number];
   readonly preventsHitPointRegain?: true;
 };
+
+/**
+ * "The target has the Poisoned condition. Whenever the Poisoned target
+ * finishes a Long Rest, it is subjected to the following effect." No turn ends
+ * it: the saves that do come after the battle, and so does what their failures
+ * do to the Hit Point maximum (ASSUMPTIONS A131).
+ */
+export type StatBlockAttackLastingConditionRider = {
+  readonly condition: StatBlockAttackConditionUntilLongRestSaveEffect["condition"];
+  readonly expiresAt: "after_battle";
+};
+
+/** A condition a hit gives, and when it ends. */
+export type StatBlockAttackTimedConditionRider =
+  | StatBlockAttackTurnConditionRider
+  | StatBlockAttackLastingConditionRider;
 
 /** Which way a hit moves its target, along a line through the attacker. */
 export const STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS = [

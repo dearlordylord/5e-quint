@@ -2,6 +2,15 @@
 
 ## 0.2.0 — unreleased
 
+- The Death Dog's and the Otyugh's Bites and Multiattacks run. The Bites give a
+  Poisoned condition that no turn ends: the target saves against it every 24
+  hours (Death Dog) or after each Long Rest (Otyugh), and those saves and the Hit
+  Point maximum their failures cost are for the table (ASSUMPTIONS A131). In a
+  battle the condition isn't an active effect, so its target's sheet keeps it
+  afterwards. Breaking: an authored attack's `onHit` can hold an
+  `apply_condition_until_long_rest_save`, and a `target_saving_throw`'s `onFail`
+  can be an `apply_condition_until_timed_save`; and the attack option's timed
+  condition riders can have an `expiresAt` of `after_battle`.
 - The Bearded Devil's Infernal Glaive and Multiattack run. A target that fails
   the Glaive's saving throw has an infernal wound: it loses 1d10 Hit Points,
   which isn't damage, at the start of each of its turns. The wound closes after 1

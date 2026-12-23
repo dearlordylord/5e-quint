@@ -102,6 +102,25 @@ const WOUNDING_SAVE = {
   },
 };
 
+const DAILY_SAVE = {
+  kind: "target_saving_throw",
+  ability: "con",
+  dc: 12,
+  onFail: {
+    kind: "apply_condition_until_timed_save",
+    condition: "poisoned",
+    repeatsSaveEvery: { unit: "hour", amount: 24 },
+    whileAffected: { longRestKeepsHitPointMaximumReduced: true },
+    onSubsequentFailure: {
+      hitPointMaximumDecrease: {
+        kind: "dice_expression",
+        static: 5,
+        expr: { dice: 1, dieSize: 10 },
+      },
+    },
+  },
+};
+
 describe("a hit's saving throw RAW fidelity", () => {
   test.each([
     ["Ghast", "Claw", "slashing", PARALYZING_SAVE],
@@ -115,6 +134,7 @@ describe("a hit's saving throw RAW fidelity", () => {
     ["Cockatrice", "Petrifying Bite", "piercing", PETRIFYING_SAVE],
     ["Pit Fiend", "Bite", "piercing", LASTING_POISON_SAVE],
     ["Bearded Devil", "Infernal Glaive", "slashing", WOUNDING_SAVE],
+    ["Death Dog", "Bite", "piercing", DAILY_SAVE],
   ] as const)(
     "%s's %s calls for the saving throw its hit prints after the damage",
     (statBlock, attack, damageType, savingThrow) => {
@@ -228,6 +248,27 @@ describe("a hit's saving throw RAW fidelity", () => {
       "succeeding on a DC 12 Dexterity (Sleight of Hand) check",
     ],
     [
+      "Death Dog",
+      "Bite",
+      "a Hit Point maximum that a Long Rest restores",
+      "maximum doesn't return to normal when finishing a Long Rest",
+      "maximum returns to normal when finishing a Long Rest",
+    ],
+    [
+      "Death Dog",
+      "Bite",
+      "a later failure of a target with another condition",
+      "The Poisoned target's Hit Point maximum decreases",
+      "The Charmed target's Hit Point maximum decreases",
+    ],
+    [
+      "Death Dog",
+      "Bite",
+      "a second consequence of a later failure",
+      "Hit Point maximum decreases by 5 (1d10).\n",
+      "Hit Point maximum decreases by 5 (1d10), and it falls asleep.\n",
+    ],
+    [
       "Pit Fiend",
       "Bite",
       "an effect without an end",
@@ -260,6 +301,14 @@ describe("a hit's saving throw RAW fidelity", () => {
       [
         { procedureName: "Beard", count: 1 },
         { procedureName: "Infernal Glaive", count: 1 },
+      ],
+    ],
+    ["Death Dog", [{ procedureName: "Bite", count: 2 }]],
+    [
+      "Otyugh",
+      [
+        { procedureName: "Bite", count: 1 },
+        { procedureName: "Tentacle", count: 2 },
       ],
     ],
   ])(

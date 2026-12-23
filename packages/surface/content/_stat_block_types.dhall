@@ -99,10 +99,21 @@ let WhileAffected : Type =
       , endsEarlyOn : Optional Text
       , preventsHitPointRegain : Optional Bool
       , turnStartDamage : Optional ExtraDamage
+      , longRestKeepsHitPointMaximumReduced : Optional Bool
+      }
+
+let defaultWhileAffected : WhileAffected =
+      { condition = None Text
+      , endsEarlyOn = None Text
+      , preventsHitPointRegain = None Bool
+      , turnStartDamage = None ExtraDamage
+      , longRestKeepsHitPointMaximumReduced = None Bool
       }
 
 let WoundStanch : Type =
       { cost : Text, actor : Text, ability : Text, skill : Text, dc : Natural }
+
+let HitPointMaximumDecrease : Type = { hitPointMaximumDecrease : Amount }
 
 let SavingThrowFailure : Type =
       { kind : Text
@@ -117,6 +128,10 @@ let SavingThrowFailure : Type =
       , turnStartHitPointLoss : Optional Amount
       , closesOnSpellHealing : Optional Bool
       , stanch : Optional WoundStanch
+      , repeatsSaveEvery : Optional ConditionDuration
+      , onSubsequentFailure : Optional HitPointMaximumDecrease
+      , hitPointMaximumDecrease : Optional Amount
+      , lastsUntil : Optional Text
       }
 
 let defaultSavingThrowFailure : SavingThrowFailure =
@@ -132,6 +147,10 @@ let defaultSavingThrowFailure : SavingThrowFailure =
       , turnStartHitPointLoss = None Amount
       , closesOnSpellHealing = None Bool
       , stanch = None WoundStanch
+      , repeatsSaveEvery = None ConditionDuration
+      , onSubsequentFailure = None HitPointMaximumDecrease
+      , hitPointMaximumDecrease = None Amount
+      , lastsUntil = None Text
       }
 
 let conditionUntil :
@@ -172,11 +191,25 @@ let conditionForDuration :
             , condition = Some input.condition
             , duration = Some input.duration
             , whileAffected = Some
-              { condition = Some input.conditionUntilDamage
-              , endsEarlyOn = Some "any_damage"
-              , preventsHitPointRegain = None Bool
-              , turnStartDamage = None ExtraDamage
+                (     defaultWhileAffected
+                  //  { condition = Some input.conditionUntilDamage
+                      , endsEarlyOn = Some "any_damage"
+                      }
+                )
+            }
+
+let PrintedDice : Type = { dice : Natural, dieSize : Natural, static : Natural }
+
+let printedDiceAmount : PrintedDice -> Amount =
+      λ(printed : PrintedDice) ->
+            defaultAmount
+        //  { kind = "fixed"
+            , expr = Some
+              { dice = printed.dice
+              , dieSize = printed.dieSize
+              , flat = None Integer
               }
+            , static = Some printed.static
             }
 
 let ConditionUntilEndTurnSaveInput : Type =
@@ -199,29 +232,21 @@ let conditionUntilEndTurnSave :
             , repeatsSaveAt = Some { kind = "target_each_turn_end" }
             , duration = Some input.duration
             , whileAffected = Some
-              { condition = None Text
-              , endsEarlyOn = None Text
-              , preventsHitPointRegain = Some True
-              , turnStartDamage = Some
-                { damageType = input.turnStartDamage.damageType
-                , amount =
-                        defaultAmount
-                    //  { kind = "fixed"
-                        , expr = Some
-                          { dice = input.turnStartDamage.dice
-                          , dieSize = input.turnStartDamage.dieSize
-                          , flat = None Integer
-                          }
-                        , static = Some input.turnStartDamage.static
+                (     defaultWhileAffected
+                  //  { preventsHitPointRegain = Some True
+                      , turnStartDamage = Some
+                        { damageType = input.turnStartDamage.damageType
+                        , amount =
+                            printedDiceAmount
+                              input.turnStartDamage.{ dice, dieSize, static }
                         }
-                }
-              }
+                      }
+                )
             }
 
 let InfernalWoundInput : Type =
       { duration : ConditionDuration
-      , turnStartHitPointLoss :
-          { dice : Natural, dieSize : Natural, static : Natural }
+      , turnStartHitPointLoss : PrintedDice
       , stanchDc : Natural
       }
 
@@ -233,16 +258,7 @@ let infernalWound : InfernalWoundInput -> SavingThrowFailure =
             , onePerCreature = Some True
             , duration = Some input.duration
             , turnStartHitPointLoss = Some
-                (     defaultAmount
-                  //  { kind = "fixed"
-                      , expr = Some
-                        { dice = input.turnStartHitPointLoss.dice
-                        , dieSize = input.turnStartHitPointLoss.dieSize
-                        , flat = None Integer
-                        }
-                      , static = Some input.turnStartHitPointLoss.static
-                      }
-                )
+                (printedDiceAmount input.turnStartHitPointLoss)
             , closesOnSpellHealing = Some True
             , stanch = Some
               { cost = "action"
@@ -250,6 +266,29 @@ let infernalWound : InfernalWoundInput -> SavingThrowFailure =
               , ability = "wis"
               , skill = "medicine"
               , dc = input.stanchDc
+              }
+            }
+
+let ConditionUntilTimedSaveInput : Type =
+      { condition : Text
+      , repeatsSaveEvery : ConditionDuration
+      , hitPointMaximumDecrease : PrintedDice
+      }
+
+let conditionUntilTimedSave :
+      ConditionUntilTimedSaveInput -> SavingThrowFailure =
+      λ(input : ConditionUntilTimedSaveInput) ->
+        defaultSavingThrowFailure
+        //  { kind = "apply_condition_until_timed_save"
+            , condition = Some input.condition
+            , repeatsSaveEvery = Some input.repeatsSaveEvery
+            , whileAffected = Some
+                (     defaultWhileAffected
+                  //  { longRestKeepsHitPointMaximumReduced = Some True }
+                )
+            , onSubsequentFailure = Some
+              { hitPointMaximumDecrease =
+                  printedDiceAmount input.hitPointMaximumDecrease
               }
             }
 
@@ -277,6 +316,7 @@ let Effect : Type =
       , elvesAreUnaffected : Optional Bool
       , onFail : Optional SavingThrowFailure
       , onFailByFiveOrMore : Optional SavingThrowFailure
+      , savesAt : Optional { kind : Text }
       , when : Optional { kind : Text, types : Optional (List Text) }
       }
 
@@ -304,6 +344,7 @@ let defaultEffect : Effect =
       , elvesAreUnaffected = None Bool
       , onFail = None SavingThrowFailure
       , onFailByFiveOrMore = None SavingThrowFailure
+      , savesAt = None { kind : Text }
       , when = None { kind : Text, types : Optional (List Text) }
       }
 
@@ -638,6 +679,31 @@ let targetSavingThrow : TargetSavingThrowInput -> Effect =
             , elvesAreUnaffected = input.elvesAreUnaffected
             , onFail = Some input.onFail
             , onFailByFiveOrMore = input.onFailByFiveOrMore
+            }
+
+let ConditionUntilLongRestSaveInput : Type =
+      { condition : Text
+      , ability : Text
+      , dc : Natural
+      , hitPointMaximumDecrease : PrintedDice
+      }
+
+let conditionUntilLongRestSave : ConditionUntilLongRestSaveInput -> Effect =
+      λ(input : ConditionUntilLongRestSaveInput) ->
+        defaultEffect
+        //  { kind = "apply_condition_until_long_rest_save"
+            , condition = Some input.condition
+            , savesAt = Some { kind = "target_finishes_long_rest" }
+            , ability = Some input.ability
+            , dc = Some input.dc
+            , onFail = Some
+                (     defaultSavingThrowFailure
+                  //  { kind = "decrease_hit_point_maximum"
+                      , hitPointMaximumDecrease = Some
+                          (printedDiceAmount input.hitPointMaximumDecrease)
+                      , lastsUntil = Some "condition_ends"
+                      }
+                )
             }
 
 let Range : Type = { normal : Natural, long : Natural }
@@ -1526,6 +1592,8 @@ in  { Effect
     , conditionForDuration
     , conditionUntilEndTurnSave
     , infernalWound
+    , conditionUntilTimedSave
+    , conditionUntilLongRestSave
     , DamageInput
     , cone
     , daily

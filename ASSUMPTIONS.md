@@ -1672,3 +1672,34 @@ rules don't say how a loss that isn't damage meets them.
 [The loss each turn](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
 [Stanching](packages/battle-runtime/src/battle-reducer/stanch-wound.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt).
+
+## A131: A hit's Poisoned whose saves come after the battle
+
+**Assumption:** An attack's hit can give a Poisoned condition that its target
+saves against only much later: every 24 hours (the Death Dog's Bite) or whenever
+it finishes a Long Rest (the Otyugh's Bite).
+
+- No turn in a battle ends that Poisoned. Whatever removes the condition does,
+  and the target takes it out of the battle otherwise.
+- The Death Dog's "Subsequent Failures" are failures of the save the target
+  repeats every 24 hours. Another bite in the battle calls for its own save, and
+  a target already Poisoned that fails it is no worse off: its Hit Point maximum
+  doesn't decrease.
+- The later saves are for the table, and so is what their failures do. The
+  engine doesn't ask for them at a Long Rest or as days pass. A Character Sheet
+  keeps the Poisoned condition but not where it came from, and a completed Long
+  Rest restores the sheet's whole Hit Point maximum, which the table corrects.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Death Dog,"
+prints "First Failure: The target has the Poisoned condition. While Poisoned,
+[...] it repeats the save every 24 hours that elapse, ending the effect on itself
+on a success. Subsequent Failures: The Poisoned target's Hit Point maximum
+decreases by 5 (1d10)." It doesn't say whether a failed save against a second
+bite is a subsequent failure. The entry speaks of failures right after the
+repeated save, A120 starts another Cockatrice bite at its own first failure, and
+`rules-glossary.md`, "Condition," says a condition "doesn't stack with itself".
+"Otyugh" prints a save only "[w]henever the Poisoned target finishes a Long
+Rest".
+
+[Giving the condition](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt).

@@ -425,11 +425,17 @@ const StatBlockAttackGrappleRiderSchema = Schema.Struct({
   escapeCheckRollMode: Schema.optionalKey(Schema.Literal("disadvantage")),
 });
 
-const StatBlockAttackTimedConditionRiderSchema = Schema.Struct({
-  condition: Schema.Literals(STAT_BLOCK_ATTACK_TIMED_CONDITIONS),
-  expiresAt: Schema.Literals(STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS),
-  preventsHitPointRegain: Schema.optionalKey(Schema.Literal(true)),
-});
+const StatBlockAttackTimedConditionRiderSchema = Schema.Union([
+  Schema.Struct({
+    condition: Schema.Literals(STAT_BLOCK_ATTACK_TIMED_CONDITIONS),
+    expiresAt: Schema.Literals(STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS),
+    preventsHitPointRegain: Schema.optionalKey(Schema.Literal(true)),
+  }),
+  Schema.Struct({
+    condition: Schema.Literal("poisoned"),
+    expiresAt: Schema.Literal("after_battle"),
+  }),
+]);
 
 export const StatBlockAttackForcedMovementRiderSchema = Schema.Struct({
   direction: Schema.Literals(STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS),

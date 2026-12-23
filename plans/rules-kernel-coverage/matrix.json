@@ -5979,13 +5979,17 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/stat-block-timed-condition-on-hit.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-lasting-condition-on-hit.test.ts"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt"
       ],
-      "reason": "The QNT owner covers that only a hit nothing keeps from the target gives the condition, that it ends at the start of the attacker's next turn, the end of it, or the end of the target's next turn and not of the turn the hit lands in, that a later hit starts the time again, and that the target can't regain Hit Points while a condition that says so lasts. statblock-attack-timed-condition-support reads the authored conditions, stat-block-timed-condition gives them to the target, and damage-apply applies them after the hit's damage, ends Concentration and prevents healing. The runtime contract covers these plus immunity, Protection from Evil and Good, damage Reactions, Multiattack, Opportunity Attacks, readied attacks and the snapshot; it does not claim model-based sequencing parity.",
+      "reason": "The QNT owner covers that only a hit nothing keeps from the target gives the condition, that it ends at the start of the attacker's next turn, the end of it, or the end of the target's next turn and not of the turn the hit lands in, that a later hit starts the time again, that no turn ends a condition saved against after the battle, and that the target can't regain Hit Points while a condition that says so lasts. statblock-attack-timed-condition-support reads the authored conditions, stat-block-timed-condition gives them to the target, and damage-apply applies them after the hit's damage, ends Concentration and prevents healing. The runtime contract covers these plus immunity, Protection from Evil and Good, damage Reactions, Multiattack, Opportunity Attacks, readied attacks and the snapshot; it does not claim model-based sequencing parity.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
@@ -5997,9 +6001,12 @@
         ".references/srd-5.2.1/monsters-A-Z.md#Bone Devil",
         ".references/srd-5.2.1/monsters-A-Z.md#Couatl",
         ".references/srd-5.2.1/animals.md#Giant Vulture",
-        "ASSUMPTIONS.md#A112"
+        ".references/srd-5.2.1/monsters-A-Z.md#Otyugh",
+        ".references/srd-5.2.1/monsters-A-Z.md#Death Dog",
+        "ASSUMPTIONS.md#A112",
+        "ASSUMPTIONS.md#A131"
       ],
-      "title": "A Stat Block attack whose hit gives a condition until a turn starts or ends gives it to a target nothing keeps it from, ends it at that turn, and while it lasts can keep the target from regaining Hit Points"
+      "title": "A Stat Block attack whose hit gives a condition until a turn starts or ends, or until a save after the battle, gives it to a target nothing keeps it from, ends it at that turn or at none, and while it lasts can keep the target from regaining Hit Points"
     },
     {
       "id": "BATTLE.STAT_BLOCK.ALTERNATIVE_DAMAGE",

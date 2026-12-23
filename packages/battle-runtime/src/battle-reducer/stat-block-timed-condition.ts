@@ -1,8 +1,9 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT
-// The conditions a stat block attack's hit gives its target: until a turn, or
-// for what a failed saving throw against the hit says.
+// The conditions a stat block attack's hit gives its target: until a turn, past
+// the battle, or for what a failed saving throw against the hit says.
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { Match } from "effect";
 import {
   battleCreatureWithActiveEffects,
@@ -20,8 +21,10 @@ import type {
   StatBlockAttackConditionUntilRepeatedSave,
   StatBlockAttackSavingThrowFailure,
   StatBlockAttackSavingThrowRider,
+  StatBlockAttackLastingConditionRider,
   StatBlockAttackTimedConditionRider,
   StatBlockAttackTimedConditions,
+  StatBlockAttackTurnConditionRider,
 } from "../battle-action-options.ts";
 import type {
   BattleCreatureState,
@@ -34,6 +37,7 @@ import type {
   CombatantId,
 } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
+import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
 import { conditionIsKeptFromCreature } from "./spell-condition-effects-helpers.ts";
 import {
   END_OF_NEXT_TURN_DURING_TURN,
@@ -74,26 +78,56 @@ export function battleWithStatBlockAttackTimedConditions(
           hit.targetId,
           riders.reduce(
             (creature, rider) =>
-              withHitCondition(
-                {
-                  procedureRef: hit.timedConditions.procedureRef,
-                  attackerId: hit.attackerId,
-                },
-                creature,
-                {
-                  conditions: [rider.condition],
-                  end: { kind: "expiry" },
-                  ...optionalProperty(
-                    "preventsHitPointRegain",
-                    rider.preventsHitPointRegain,
-                  ),
-                  expiresAt: timedConditionExpiration(hit, rider),
-                },
-              ),
+              isLastingConditionRider(rider)
+                ? withLastingCondition(creature, rider)
+                : withTurnCondition(hit, creature, rider),
             target,
           ),
         ),
       };
+}
+
+function isLastingConditionRider(
+  rider: StatBlockAttackTimedConditionRider,
+): rider is StatBlockAttackLastingConditionRider {
+  return rider.expiresAt === "after_battle";
+}
+
+/**
+ * The creature with a condition that nothing in the battle times: what removes
+ * the condition ends it, and another hit adds nothing (ASSUMPTIONS A131).
+ */
+function withLastingCondition(
+  creature: BattleCreatureState,
+  { condition }: StatBlockAttackLastingConditionRider,
+): BattleCreatureState {
+  return battleCreatureStateWithKnockOutPreservedConditions(
+    creature,
+    applyCondition(creature.standaloneConditions, condition),
+  );
+}
+
+function withTurnCondition(
+  hit: TimedConditionHit,
+  creature: BattleCreatureState,
+  rider: StatBlockAttackTurnConditionRider,
+): BattleCreatureState {
+  return withHitCondition(
+    {
+      procedureRef: hit.timedConditions.procedureRef,
+      attackerId: hit.attackerId,
+    },
+    creature,
+    {
+      conditions: [rider.condition],
+      end: { kind: "expiry" },
+      ...optionalProperty(
+        "preventsHitPointRegain",
+        rider.preventsHitPointRegain,
+      ),
+      expiresAt: timedConditionExpiration(hit, rider),
+    },
+  );
 }
 
 type SavingThrowFailureHit = Omit<TimedConditionHit, "timedConditions"> & {
@@ -304,7 +338,7 @@ function isSameHitCondition(
 
 function timedConditionExpiration(
   hit: TimedConditionHit,
-  rider: StatBlockAttackTimedConditionRider,
+  rider: StatBlockAttackTurnConditionRider,
 ): BattleActiveEffectExpiration {
   return Match.value(rider.expiresAt).pipe(
     Match.when("source_next_turn_start", () => ({

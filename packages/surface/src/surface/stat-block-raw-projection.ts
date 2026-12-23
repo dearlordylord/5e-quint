@@ -582,6 +582,17 @@ const AttackEffectProjectionSchema = Schema.Union([
           dc: PositiveIntegerSchema,
         }),
       }),
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition_until_timed_save"),
+        condition: ConditionSchema,
+        repeatsSaveEvery: ConditionDurationProjectionSchema,
+        whileAffected: Schema.Struct({
+          longRestKeepsHitPointMaximumReduced: Schema.Literal(true),
+        }),
+        onSubsequentFailure: Schema.Struct({
+          hitPointMaximumDecrease: DamageAmountProjectionSchema,
+        }),
+      }),
     ]),
     onFailByFiveOrMore: exactOptional(
       Schema.Struct({
@@ -594,6 +605,18 @@ const AttackEffectProjectionSchema = Schema.Union([
         }),
       }),
     ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("apply_condition_until_long_rest_save"),
+    condition: ConditionSchema,
+    savesAt: Schema.Literal("target_finishes_long_rest"),
+    ability: AbilitySchema,
+    dc: PositiveIntegerSchema,
+    onFail: Schema.Struct({
+      kind: Schema.Literal("decrease_hit_point_maximum"),
+      hitPointMaximumDecrease: DamageAmountProjectionSchema,
+      lastsUntil: Schema.Literal("condition_ends"),
+    }),
   }),
 ]);
 
@@ -4127,13 +4150,21 @@ const FIRST_AND_SECOND_FAILURE_TEXT = String.raw`First Failure: The target has t
 /** The Pit Fiend's Bite. */
 const FAILURE_UNTIL_END_TURN_SAVE_TEXT = String.raw`Failure: The target has the (?<savedCondition>[A-Z][a-z]+) condition\. While \k<savedCondition>, the target can't regain Hit Points and takes (?<turnStartDamage>\d+ \(\d+d\d+\) [A-Z][a-z]+ damage) at the start of each of its turns, and it repeats the save at the end of each of its turns, ending the effect on itself on a success\. After ${durationText("savedAmount", "savedUnit")}, it succeeds automatically`;
 
+/** The Death Dog's Bite. */
+const FAILURE_UNTIL_TIMED_SAVE_TEXT = String.raw`First Failure: The target has the (?<timedCondition>[A-Z][a-z]+) condition\. While \k<timedCondition>, the target's Hit Point maximum doesn't return to normal when finishing a Long Rest, and it repeats the save every ${durationText("timedAmount", "timedUnit")} that elapse, ending the effect on itself on a success\. Subsequent Failures: The \k<timedCondition> target's Hit Point maximum decreases by (?<staticDecrease>\d+) \((?<decreaseDice>\d+)d(?<decreaseDieSize>\d+)\)`;
+
 const TARGET_SAVING_THROW_TEXT = new RegExp(
-  String.raw`(?:(?:, and the target is|If the target is a (?:non-(?<spared>[A-Z][a-z]+) creature|creature that isn't an? (?<except>[A-Z][a-z]+)(?<orElf> or elf)?|creature), it is) subjected to the following effect|If the target is a creature, it must make the following saving throw)\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. (?:${FAILURE_UNTIL_TURN_TEXT}(?:${FAILURE_BY_FIVE_OR_MORE_TEXT})?|${FIRST_AND_SECOND_FAILURE_TEXT}|${FAILURE_UNTIL_END_TURN_SAVE_TEXT})$`,
+  String.raw`(?:(?:, and the target is|If the target is a (?:non-(?<spared>[A-Z][a-z]+) creature|creature that isn't an? (?<except>[A-Z][a-z]+)(?<orElf> or elf)?|creature), it is) subjected to the following effect|If the target is a creature, it must make the following saving throw)\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. (?:${FAILURE_UNTIL_TURN_TEXT}(?:${FAILURE_BY_FIVE_OR_MORE_TEXT})?|${FIRST_AND_SECOND_FAILURE_TEXT}|${FAILURE_UNTIL_END_TURN_SAVE_TEXT}|${FAILURE_UNTIL_TIMED_SAVE_TEXT})$`,
 );
 
 /** The Bearded Devil's Infernal Glaive. */
 const WOUND_SAVING_THROW_TEXT = new RegExp(
   String.raw`If the target is a creature and doesn't already have an infernal wound, it is subjected to the following effect\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. Failure: The target receives an infernal wound\. While wounded, the target loses (?<staticLoss>\d+) \((?<lossDice>\d+)d(?<lossDieSize>\d+)\) Hit Points at the start of each of its turns\. The wound closes after ${durationText("woundAmount", "woundUnit")}, after a spell restores Hit Points to the target, or after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC (?<stanchDc>\d+) Wisdom \(Medicine\) check$`,
+);
+
+/** The Otyugh's Bite, whose hit has no save of its own. */
+const LONG_REST_SAVE_TEXT = new RegExp(
+  String.raw`, and the target has the (?<condition>[A-Z][a-z]+) condition\. Whenever the \k<condition> target finishes a Long Rest, it is subjected to the following effect\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. Failure: The target's Hit Point maximum decreases by (?<staticDecrease>\d+) \((?<decreaseDice>\d+)d(?<decreaseDieSize>\d+)\) and doesn't return to normal until the \k<condition> condition ends on the target\. Success: The \k<condition> condition ends$`,
 );
 
 type TargetSavingThrowProjection = Extract<
@@ -4166,13 +4197,50 @@ const targetSavingThrowCondition =
       `${field}.condition`,
     );
 
+/** A printed "5 (1d10)" that isn't damage. */
+const printedDiceAmount = (
+  issueContext: ProjectionIssueContext,
+  printed: {
+    readonly static: string | undefined;
+    readonly dice: string | undefined;
+    readonly dieSize: string | undefined;
+  },
+  field: string,
+): DamageAmountProjection => ({
+  kind: "dice_expression",
+  static: positiveIntegerEvidence(
+    issueContext,
+    printed.static ?? "",
+    `${field}.static`,
+  ),
+  expr: parsedDice(
+    issueContext,
+    printed.dice ?? "",
+    printed.dieSize ?? "",
+    field,
+  ),
+});
+
+const hitPointMaximumDecreaseAmount = (
+  issueContext: ProjectionIssueContext,
+  groups: TargetSavingThrowGroups,
+  field: string,
+): DamageAmountProjection =>
+  printedDiceAmount(
+    issueContext,
+    {
+      static: groups.staticDecrease,
+      dice: groups.decreaseDice,
+      dieSize: groups.decreaseDieSize,
+    },
+    `${field}.hitPointMaximumDecrease`,
+  );
+
 const receivedWound = (
   issueContext: ProjectionIssueContext,
   groups: TargetSavingThrowGroups,
   field: string,
 ): TargetSavingThrowProjection["onFail"] => {
-  const { staticLoss = "", lossDice = "", lossDieSize = "" } = groups;
-  const lossField = `${field}.turnStartHitPointLoss`;
   return {
     kind: "receive_wound",
     wound: "infernal",
@@ -4183,15 +4251,15 @@ const receivedWound = (
       groups.woundAmount,
       groups.woundUnit,
     ),
-    turnStartHitPointLoss: {
-      kind: "dice_expression",
-      static: positiveIntegerEvidence(
-        issueContext,
-        staticLoss,
-        `${lossField}.static`,
-      ),
-      expr: parsedDice(issueContext, lossDice, lossDieSize, lossField),
-    },
+    turnStartHitPointLoss: printedDiceAmount(
+      issueContext,
+      {
+        static: groups.staticLoss,
+        dice: groups.lossDice,
+        dieSize: groups.lossDieSize,
+      },
+      `${field}.turnStartHitPointLoss`,
+    ),
     closesOnSpellHealing: true,
     stanch: {
       cost: "action",
@@ -4237,6 +4305,26 @@ const targetSavingThrowFailure = (
           damageType: turnStartDamage.damageType,
           amount: turnStartDamage.amount,
         },
+      },
+    };
+  }
+  if (groups.timedCondition !== undefined) {
+    return {
+      kind: "apply_condition_until_timed_save",
+      condition: condition(groups.timedCondition),
+      repeatsSaveEvery: conditionDuration(
+        issueContext,
+        `${field}.repeatsSaveEvery`,
+        groups.timedAmount,
+        groups.timedUnit,
+      ),
+      whileAffected: { longRestKeepsHitPointMaximumReduced: true },
+      onSubsequentFailure: {
+        hitPointMaximumDecrease: hitPointMaximumDecreaseAmount(
+          issueContext,
+          groups,
+          `${field}.onSubsequentFailure`,
+        ),
       },
     };
   }
@@ -4337,6 +4425,36 @@ const targetSavingThrowAttackEffect = (
   ];
 };
 
+/** A condition whose saves come only at the target's Long Rests. */
+const longRestSaveAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const groups = hit.match(LONG_REST_SAVE_TEXT)?.groups;
+  if (groups === undefined) return [];
+  const field = `procedures.${entryName}.longRestSave`;
+  const { condition, ability = "", dc = "" } = groups;
+  return [
+    {
+      kind: "apply_condition_until_long_rest_save",
+      condition: targetSavingThrowCondition(issueContext, field)(condition),
+      savesAt: "target_finishes_long_rest",
+      ability: parsedAbility(issueContext, ability, `${field}.ability`),
+      dc: positiveIntegerEvidence(issueContext, dc, `${field}.dc`),
+      onFail: {
+        kind: "decrease_hit_point_maximum",
+        hitPointMaximumDecrease: hitPointMaximumDecreaseAmount(
+          issueContext,
+          groups,
+          `${field}.onFail`,
+        ),
+        lastsUntil: "condition_ends",
+      },
+    },
+  ];
+};
+
 const attackConditionEffects = (
   issueContext: ProjectionIssueContext,
   hit: string,
@@ -4355,12 +4473,14 @@ const attackConditionEffects = (
   ...pushedTargetAttackEffect(issueContext, hit, entryName),
   ...nextAttackRollDisadvantageEffect(hit),
   ...targetSavingThrowAttackEffect(issueContext, hit, entryName),
+  ...longRestSaveAttackEffect(issueContext, hit, entryName),
 ];
 
 const attackHitResidual = (hit: string): string =>
   hit
     .replace(TARGET_SAVING_THROW_TEXT, "")
     .replace(WOUND_SAVING_THROW_TEXT, "")
+    .replace(LONG_REST_SAVE_TEXT, "")
     .replace(ALTERNATIVE_DAMAGE_TEXT, "")
     .replace(STRAIGHT_MOVEMENT_RIDER_TEXT, "")
     .replace(GRAPPLE_TARGET_TEXT, "")
@@ -5818,6 +5938,17 @@ const projectSavingThrowFailure = (
           ),
         },
       }),
+      apply_condition_until_timed_save: (failure) => ({
+        ...failure,
+        onSubsequentFailure: {
+          hitPointMaximumDecrease: projectRolledAmount(
+            issueContext,
+            failure.onSubsequentFailure.hitPointMaximumDecrease,
+            "static Hit Point maximum decrease",
+            `${field}.onSubsequentFailure`,
+          ),
+        },
+      }),
       receive_wound: (failure) => ({
         ...failure,
         turnStartHitPointLoss: projectRolledAmount(
@@ -5929,6 +6060,22 @@ const projectAttackEffect = (
         `${field}.onFail`,
       ),
     })),
+    Match.when(
+      { kind: "apply_condition_until_long_rest_save" },
+      ({ onFail, savesAt, ...save }) => ({
+        ...save,
+        savesAt: savesAt.kind,
+        onFail: {
+          ...onFail,
+          hitPointMaximumDecrease: projectRolledAmount(
+            issueContext,
+            onFail.hitPointMaximumDecrease,
+            "static Hit Point maximum decrease",
+            `${field}.onFail`,
+          ),
+        },
+      }),
+    ),
     Match.when(
       { kind: "apply_condition", expiresAt: Match.defined },
       (condition) => ({
@@ -6217,6 +6364,7 @@ const projectExecutableProcedure = (
           { kind: "forced_movement" },
           { kind: "next_attack_roll_disadvantage" },
           { kind: "target_saving_throw" },
+          { kind: "apply_condition_until_long_rest_save" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onFail", kind),
         ),
@@ -6235,6 +6383,7 @@ const projectExecutableProcedure = (
           { kind: "forced_movement" },
           { kind: "next_attack_roll_disadvantage" },
           { kind: "target_saving_throw" },
+          { kind: "apply_condition_until_long_rest_save" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onSuccess", kind),
         ),

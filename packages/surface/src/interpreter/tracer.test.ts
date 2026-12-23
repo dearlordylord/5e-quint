@@ -924,6 +924,42 @@ describe("Surface trace interpreter", () => {
                       },
                     },
                     {
+                      kind: "target_saving_throw",
+                      ability: "con",
+                      dc: 13,
+                      onFail: {
+                        kind: "apply_condition_until_timed_save",
+                        condition: "poisoned",
+                        repeatsSaveEvery: { amount: 24, unit: "hour" },
+                        whileAffected: {
+                          longRestKeepsHitPointMaximumReduced: true,
+                        },
+                        onSubsequentFailure: {
+                          hitPointMaximumDecrease: {
+                            kind: "fixed",
+                            expr: { dice: 1, dieSize: 10 },
+                            static: 5,
+                          },
+                        },
+                      },
+                    },
+                    {
+                      kind: "apply_condition_until_long_rest_save",
+                      condition: "poisoned",
+                      savesAt: { kind: "target_finishes_long_rest" },
+                      ability: "con",
+                      dc: 15,
+                      onFail: {
+                        kind: "decrease_hit_point_maximum",
+                        hitPointMaximumDecrease: {
+                          kind: "fixed",
+                          expr: { dice: 1, dieSize: 8 },
+                          static: 4,
+                        },
+                        lastsUntil: "condition_ends",
+                      },
+                    },
+                    {
                       kind: "conditional_bonus_damage",
                       when: {
                         kind: "target_creature_type",
@@ -1119,6 +1155,8 @@ describe("Surface trace interpreter", () => {
       "target_saving_throw\ncon DC 21\non failure poisoned until a save at target_each_turn_end, at most 1 minute, with no Hit Point regain and poison damage at each turn's start",
       "target_saving_throw\ncon DC 12\non failure one infernal wound for 1 minute, or until a spell restores Hit Points or an action stanches it (wis medicine DC 12), with 1d10 Hit Points lost at each turn's start",
       "target_saving_throw\ncon DC 12\non failure restrained until a save at target_next_turn_end, then petrified for 24 hour\non failure by 5 or more poisoned for 1 minute, with unconscious until any_damage",
+      "target_saving_throw\ncon DC 13\non failure poisoned until a save every 24 hour, with a Hit Point maximum no Long Rest restores; on each later failure Hit Point maximum decreases by 1d10",
+      "apply_condition_until_long_rest_save\npoisoned until a save at target_finishes_long_rest (con DC 15)\non failure Hit Point maximum decreases by 1d8 until condition_ends",
     ].map(requireNode);
     const fixedRadiantBonus = requireNode(
       "conditional_bonus_damage\ntarget type: undead/construct\n2 radiant",
@@ -1346,6 +1384,18 @@ describe("Surface trace interpreter", () => {
         atomKind: "target_saving_throw",
         label:
           "target_saving_throw\ncon DC 12\non failure restrained until a save at target_next_turn_end, then petrified for 24 hour\non failure by 5 or more poisoned for 1 minute, with unconscious until any_damage",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\ncon DC 13\non failure poisoned until a save every 24 hour, with a Hit Point maximum no Long Rest restores; on each later failure Hit Point maximum decreases by 1d10",
+      },
+      {
+        category: "effect",
+        atomKind: "apply_condition_until_long_rest_save",
+        label:
+          "apply_condition_until_long_rest_save\npoisoned until a save at target_finishes_long_rest (con DC 15)\non failure Hit Point maximum decreases by 1d8 until condition_ends",
       },
       {
         category: "effect",

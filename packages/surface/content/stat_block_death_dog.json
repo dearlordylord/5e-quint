@@ -24,21 +24,80 @@
     },
     "actions": [
       {
-        "description": "The death dog makes two Bite attacks.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinal": 2
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
       },
       {
-        "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Piercing damage. If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 12. First Failure: The target has the Poisoned condition. While Poisoned, the target's Hit Point maximum doesn't return to normal when finishing a Long Rest, and it repeats the save every 24 hours that elapse, ending the effect on itself on a success. Subsequent Failures: The Poisoned target's Hit Point maximum decreases by 5 (1d10).",
-        "kind": "textOnly",
-        "name": "Bite",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 4
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Bite",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 4,
+                  "flat": 2
+                },
+                "kind": "fixed",
+                "static": 4
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "ability": "con",
+              "dc": 12,
+              "kind": "target_saving_throw",
+              "onFail": {
+                "condition": "poisoned",
+                "kind": "apply_condition_until_timed_save",
+                "onSubsequentFailure": {
+                  "hitPointMaximumDecrease": {
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 10
+                    },
+                    "kind": "fixed",
+                    "static": 5
+                  }
+                },
+                "repeatsSaveEvery": {
+                  "amount": 24,
+                  "unit": "hour"
+                },
+                "whileAffected": {
+                  "longRestKeepsHitPointMaximumReduced": true
+                }
+              }
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

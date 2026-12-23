@@ -6030,6 +6030,62 @@ const statBlockReceiveWoundFields = <
 });
 
 /**
+ * "First Failure: The target has the Poisoned condition. While Poisoned, the
+ * target's Hit Point maximum doesn't return to normal when finishing a Long
+ * Rest, and it repeats the save every 24 hours that elapse, ending the effect
+ * on itself on a success. Subsequent Failures: The Poisoned target's Hit Point
+ * maximum decreases by 5 (1d10)."
+ */
+const statBlockConditionUntilTimedSaveFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("apply_condition_until_timed_save"),
+  condition: ConditionSchema,
+  repeatsSaveEvery: Schema.Struct({
+    unit: Schema.Literals(TIME_SPAN_UNITS),
+    amount: integer,
+  }),
+  whileAffected: Schema.Struct({
+    longRestKeepsHitPointMaximumReduced: Schema.Literal(true),
+  }),
+  onSubsequentFailure: Schema.Struct({
+    hitPointMaximumDecrease: rolledAmount,
+  }),
+});
+
+/**
+ * "The target has the Poisoned condition. Whenever the Poisoned target finishes
+ * a Long Rest, it is subjected to the following effect. Constitution Saving
+ * Throw: DC 15. Failure: The target's Hit Point maximum decreases by 5 (1d10)
+ * and doesn't return to normal until the Poisoned condition ends on the target.
+ * Success: The Poisoned condition ends."
+ */
+const statBlockConditionUntilLongRestSaveFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("apply_condition_until_long_rest_save"),
+  condition: ConditionSchema,
+  savesAt: Schema.Struct({
+    kind: Schema.Literal("target_finishes_long_rest"),
+  }),
+  ability: AbilitySchema,
+  dc: integer,
+  onFail: Schema.Struct({
+    kind: Schema.Literal("decrease_hit_point_maximum"),
+    hitPointMaximumDecrease: rolledAmount,
+    lastsUntil: Schema.Literal("condition_ends"),
+  }),
+});
+
+/**
  * "If the target is a creature that isn't an Undead or elf, it is subjected to
  * the following effect. Constitution Saving Throw: DC 10."
  */
@@ -6052,6 +6108,9 @@ const statBlockTargetSavingThrowFields = <
       statBlockConditionUntilEndTurnSaveFields(integer, rolledAmount),
     ),
     Schema.Struct(statBlockReceiveWoundFields(integer, rolledAmount)),
+    Schema.Struct(
+      statBlockConditionUntilTimedSaveFields(integer, rolledAmount),
+    ),
   ]),
   onFailByFiveOrMore: optionalExact(
     Schema.Struct(statBlockConditionForDurationFields(integer)),
@@ -6110,6 +6169,12 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
   Schema.Struct(statBlockForcedMovementFields(Schema.Finite)),
   Schema.Struct(
     statBlockTargetSavingThrowFields(
+      Schema.Finite,
+      StatBlockRolledDamageAmountSchema,
+    ),
+  ),
+  Schema.Struct(
+    statBlockConditionUntilLongRestSaveFields(
       Schema.Finite,
       StatBlockRolledDamageAmountSchema,
     ),
@@ -6461,6 +6526,12 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
   ),
   Schema.Struct(
     statBlockTargetSavingThrowFields(
+      StatBlockProcedurePositiveIntegerSchema,
+      StatBlockProcedureRolledDamageAmountSchema,
+    ),
+  ),
+  Schema.Struct(
+    statBlockConditionUntilLongRestSaveFields(
       StatBlockProcedurePositiveIntegerSchema,
       StatBlockProcedureRolledDamageAmountSchema,
     ),

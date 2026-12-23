@@ -11,7 +11,9 @@
 // condition, instead of the Restrained condition, for 24 hours." Pit Fiend,
 // "Bite": "While Poisoned, the target can't regain Hit Points and takes 21
 // (6d6) Poison damage at the start of each of its turns". Bearded Devil,
-// "Infernal Glaive": "Failure: The target receives an infernal wound."
+// "Infernal Glaive": "Failure: The target receives an infernal wound." Death
+// Dog, "Bite": "First Failure: The target has the Poisoned condition. While
+// Poisoned, [...] it repeats the save every 24 hours that elapse".
 import {
   elapsedTimeTicksFromTimeSpanDuration,
   type ElapsedTimeTicks,
@@ -34,7 +36,7 @@ import type {
 import { optionalProperty } from "./optional-property.ts";
 import { lastHitRiderAfterBaseDamage } from "./statblock-attack-last-hit-rider-support.ts";
 import {
-  statBlockAttackHitEffectIsTimedCondition,
+  statBlockAttackEffectIsTurnCondition,
   statBlockAttackTimedConditionRider,
 } from "./statblock-attack-timed-condition-support.ts";
 
@@ -60,10 +62,12 @@ function failureIsSupported(
 ): failure is StatBlockAttackSavingThrowEffect["onFail"] {
   return Match.value(failure).pipe(
     Match.discriminatorsExhaustive("kind")({
-      apply_condition: statBlockAttackHitEffectIsTimedCondition,
+      apply_condition: statBlockAttackEffectIsTurnCondition,
       apply_condition_until_repeated_save: ({ condition, onSecondFailure }) =>
         condition === "restrained" && onSecondFailure.condition === "petrified",
       apply_condition_until_end_turn_save: ({ condition }) =>
+        condition === "poisoned",
+      apply_condition_until_timed_save: ({ condition }) =>
         condition === "poisoned",
       receive_wound: () => true,
     }),
@@ -135,6 +139,10 @@ function savingThrowFailure(
       }),
       apply_condition_until_repeated_save: conditionUntilRepeatedSave,
       apply_condition_until_end_turn_save: conditionUntilEndTurnSave,
+      apply_condition_until_timed_save: ({ condition }) => ({
+        kind: "timedCondition" as const,
+        timedCondition: { condition, expiresAt: "after_battle" as const },
+      }),
       receive_wound: woundLeftByHit,
     }),
   );

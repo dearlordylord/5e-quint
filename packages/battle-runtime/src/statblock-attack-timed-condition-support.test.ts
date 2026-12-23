@@ -27,6 +27,23 @@ const blinded: TimedCondition = {
   condition: "blinded",
   expiresAt: { kind: "target_next_turn_end" },
 };
+/** The Otyugh's Bite, with this condition in its place. */
+const untilLongRestSave = (condition: "poisoned" | "charmed"): HitEffect => ({
+  kind: "apply_condition_until_long_rest_save",
+  condition,
+  savesAt: { kind: "target_finishes_long_rest" },
+  ability: "con",
+  dc: 15,
+  onFail: {
+    kind: "decrease_hit_point_maximum",
+    hitPointMaximumDecrease: {
+      kind: "fixed",
+      expr: { dice: 1, dieSize: 10 },
+      static: 5,
+    },
+    lastsUntil: "condition_ends",
+  },
+});
 
 const attackWith = (
   onHit: CreatureAttackRollMechanics["onHit"],
@@ -55,6 +72,17 @@ describe("Stat Block timed-condition-on-hit support", () => {
     ]);
   });
 
+  test("a condition saved against at a Long Rest outlasts the battle", () => {
+    const attack = attackWith([damage, untilLongRestSave("poisoned")]);
+
+    expect(statBlockAttackMechanicsSupport(attack)).toEqual({
+      kind: "supported",
+    });
+    expect(supportedStatBlockAttackTimedConditionRiders(attack)).toEqual([
+      { condition: "poisoned", expiresAt: "after_battle" },
+    ]);
+  });
+
   test("a hit without one has no riders", () => {
     expect(
       supportedStatBlockAttackTimedConditionRiders(attackWith([damage])),
@@ -76,6 +104,7 @@ describe("Stat Block timed-condition-on-hit support", () => {
   test("refuses a condition no attack gives until a turn, and one with no end", () => {
     for (const effect of [
       { ...poisoned, condition: "grappled" },
+      untilLongRestSave("charmed"),
       { kind: "apply_condition", condition: "poisoned" },
     ] as const satisfies readonly HitEffect[]) {
       expect(
