@@ -37,6 +37,7 @@ import {
   type BattleExecutableSpellInvocation,
 } from "../battle-state-execution.ts";
 import type { SpellTargetDamageRider } from "../battle-state-execution.ts";
+import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_TARGET_HOLE_ID,
@@ -47,6 +48,7 @@ import {
 } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenReplayedSaveFailedInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
@@ -463,6 +465,20 @@ function burstHitIsCritical(
   return hitTarget ? criticalAgainstTarget : attackRollIsCriticalHit(roll);
 }
 
+/**
+ * Whether a replay follows the Reactions to the attack's hit. One from the
+ * Reactions to the burst's save does too, and both follow the Reactions to the
+ * casting, so no earlier window opens again.
+ */
+function burstHitReactionsAreDone(
+  handledInterruptTrigger: BattleInterruptTrigger | undefined,
+): boolean {
+  return (
+    handledInterruptTrigger === "attackHit" ||
+    handledInterruptTrigger === "saveFailed"
+  );
+}
+
 function resolveAttackBurstSaveDamageSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -482,6 +498,10 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         readonly triggeringTargetId: CombatantId;
       };
 }): BattleResolutionResult {
+  // Each answer replays the whole spell from the state its question returned,
+  // so every question from the attack's damage roll on waits on the battle the
+  // spell began this resolution from. One asked with the damage applied would
+  // deal it again.
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!attackBurstFillShapeIsValid(input.fillSet)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -647,7 +667,10 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     }
   }
 
-  if (input.release.kind === "ordinaryCast") {
+  const hitReactionsAreDone = burstHitReactionsAreDone(
+    input.input.handledInterruptTrigger,
+  );
+  if (input.release.kind === "ordinaryCast" && !hitReactionsAreDone) {
     const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
       input.input.state,
       spellCastInterruptFrame({
@@ -730,8 +753,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     targetAdmission.cover,
   );
   const afterRoll = spellAttackRollAfterRollDecisions({
-    replayingAcceptedOpeningRoll:
-      input.input.handledInterruptTrigger === "attackHit",
+    replayingAcceptedOpeningRoll: hitReactionsAreDone,
     state: input.input.state,
     subject: input.input.subject,
     attackerId: input.actorId,
@@ -819,11 +841,6 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     },
   );
 
-  // The burst's save comes after the attack, so a replay from the Reactions to
-  // it follows the Reactions to the hit too.
-  const hitReactionsAreDone =
-    input.input.handledInterruptTrigger === "attackHit" ||
-    input.input.handledInterruptTrigger === "saveFailed";
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     duplicateHitInterceptionRollIsUnasked({
@@ -865,7 +882,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (duplicateInterceptionCheck.tag === "needsHoles") {
-    return needsHolesResult(attackRolledState, input.input.subject, [
+    return needsHolesResult(input.input.state, input.input.subject, [
       duplicateInterceptionCheck.hole,
     ]);
   }
@@ -895,7 +912,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   if (targetDamage.tag === "result") return targetDamage.result;
   const spellTargetDamageRiders = targetDamage.riders;
 
-  if (hitTarget && input.input.handledInterruptTrigger !== "attackHit") {
+  if (hitTarget && !hitReactionsAreDone) {
     const reactionWindow = maybeOpenInterruptWindow(
       attackResolvedState,
       {
@@ -966,7 +983,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     ),
   };
   if (hitTarget && input.fillSet.attackBurstDamageRoll === undefined) {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+    return needsHolesResult(input.input.state, input.input.subject, [
       attackBurstAttackDamageHole(attackDamageRollInput),
     ]);
   }
@@ -1045,7 +1062,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (attackSourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+    return needsHolesResult(input.input.state, input.input.subject, [
       ...attackSourcePenalty.holes,
     ]);
   }
@@ -1103,7 +1120,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     );
   if (isReadonlyArrayNonEmpty(missingAttackDamageDispositionHoles)) {
     return needsHolesResult(
-      postAttackHitUsesState,
+      input.input.state,
       input.input.subject,
       missingAttackDamageDispositionHoles,
     );
@@ -1127,7 +1144,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
       damageOccurrenceKey: attackDamageEventKey,
     });
   if (attackStagedConditionSaveCheck.tag === "needsHoles") {
-    return needsHolesResult(postAttackHitUsesState, input.input.subject, [
+    return needsHolesResult(input.input.state, input.input.subject, [
       ...attackStagedConditionSaveCheck.holes,
     ]);
   }
@@ -1208,7 +1225,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     { metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS },
   );
   if (input.fillSet.savingThrowOutcomes === undefined) {
-    return needsHolesResult(damagedByAttack, input.input.subject, [
+    return needsHolesResult(input.input.state, input.input.subject, [
       savingThrowHole,
     ]);
   }
@@ -1235,15 +1252,21 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     savingThrowValidation.success.outcomes,
   );
   if (failedTargets.length > 0) {
-    const saveFailedReactionWindow = maybeOpenInterruptWindow(
-      damagedByAttack,
+    // The replay resolves the attack again, so the window opens on the battle
+    // from before the attack's damage, without a creature it left unable to
+    // react.
+    const saveFailedReactionWindow = maybeOpenReplayedSaveFailedInterruptWindow(
       {
-        trigger: "saveFailed",
-        targetId: failedTargets[0]!,
-        sourceProcedureRef: input.invocation.sourceProcedureRef,
-        continuation: spellReplayContinuation(input.input),
+        replayState: input.input.state,
+        savedState: damagedByAttack,
+        frame: {
+          trigger: "saveFailed",
+          targetId: failedTargets[0]!,
+          sourceProcedureRef: input.invocation.sourceProcedureRef,
+          continuation: spellReplayContinuation(input.input),
+        },
+        handledInterruptTrigger: input.input.handledInterruptTrigger,
       },
-      input.input.handledInterruptTrigger,
     );
     if (saveFailedReactionWindow !== null) {
       return saveFailedReactionWindow;
@@ -1268,7 +1291,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
       );
     }
     /* v8 ignore stop -- @preserve */
-    return needsHolesResult(damagedByAttack, input.input.subject, [
+    return needsHolesResult(input.input.state, input.input.subject, [
       attackBurstBurstDamageHole({
         caster,
         invocation: input.invocation,
@@ -1364,7 +1387,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (burstSourcePenalty.tag === "needsHoles") {
-    return needsHolesResult(damagedByAttack, input.input.subject, [
+    return needsHolesResult(input.input.state, input.input.subject, [
       ...burstSourcePenalty.holes,
     ]);
   }
@@ -1432,7 +1455,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   );
   if (isReadonlyArrayNonEmpty(missingBurstDamageDispositionHoles)) {
     return needsHolesResult(
-      damagedByAttack,
+      input.input.state,
       input.input.subject,
       missingBurstDamageDispositionHoles,
     );
@@ -1476,7 +1499,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   );
   if (isReadonlyArrayNonEmpty(missingConcentrationSaves)) {
     return needsHolesResult(
-      damagedByAttack,
+      input.input.state,
       input.input.subject,
       missingConcentrationSaves,
     );
@@ -1558,7 +1581,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     );
   if (isReadonlyArrayNonEmpty(missingBurstStagedConditionSaveHoles)) {
     return needsHolesResult(
-      damagedByAttack,
+      input.input.state,
       input.input.subject,
       missingBurstStagedConditionSaveHoles,
     );
@@ -1652,7 +1675,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   if (attackRelated.tag !== "ok")
     return pendingDamageRelationshipResult(attackRelated, {
       errorState: input.input.state,
-      awaitState: postAttackHitUsesState,
+      awaitState: input.input.state,
       subject: input.input.subject,
     });
   const damagedByAttackWithConcentration =
@@ -1735,7 +1758,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   if (burstRelated.tag !== "ok")
     return pendingDamageRelationshipResult(burstRelated, {
       errorState: input.input.state,
-      awaitState: damagedByAttackWithConcentration,
+      awaitState: input.input.state,
       subject: input.input.subject,
     });
   const damagedByBurst = burstRelated.state;

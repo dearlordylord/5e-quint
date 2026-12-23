@@ -62,6 +62,7 @@ type SpellAttack = (typeof SPELL_ATTACKS)[number];
 const HIT = { total: 14, naturalD20: 10 } as const;
 const MISS = { total: 2, naturalD20: 1 } as const;
 const DUPLICATES_MISSED = [[1, 1, 2]] as const;
+const DUPLICATE_HIT = [[6, 6, 6]] as const;
 
 const cuttingWords = cuttingWordsAttackOnlyUnit();
 
@@ -425,4 +426,25 @@ describe("Ice Knife's burst against Mirror Image", () => {
       ).not.toHaveProperty("duplicateHitInterceptionRoll");
     },
   );
+
+  test("a Reaction to the save leaves the duplicate that the attack hit destroyed once", () => {
+    const cast = castAtDefender(
+      ICE_KNIFE,
+      withWatcherReady(battleWithDuplicates()),
+    );
+    const hitDuplicate = cast.answer(
+      damageRollFillWithGroups(duplicateRoll(cast), DUPLICATE_HIT),
+    );
+    const burstDamage = requireAsked(
+      failBurstSave(cast, hitDuplicate),
+      "rolledDice",
+    );
+    const after = cast.answer(damageRollFillWithGroups(burstDamage, [[1, 1]]));
+
+    expect(after.tag).toBe("settled");
+    expect(defender(after.resolution.session.state)).toEqual({
+      hp: UNHURT.hp - 2,
+      duplicates: [2],
+    });
+  });
 });

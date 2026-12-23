@@ -328,6 +328,12 @@
   (Sacred Flame) no longer opens the window for a casting: the spell was cast,
   and its Reactions offered, when it was Readied.
 
+- Ice Knife's attack deals its damage once when a Reaction window opens during
+  the cast. Each answer after the window applied that damage again, even when
+  the Reaction (Shield, or a spell readied for a failed save) was declined. A
+  Reaction to the burst's failed save no longer opens the windows for the hit
+  and the casting again.
+
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll
   hole, on the attack made as it is cast and on each later turn's attack,
