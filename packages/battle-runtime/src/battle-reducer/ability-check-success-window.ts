@@ -27,7 +27,8 @@ import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { maybeOpenSightReactionWindow } from "./interrupt-execution.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { abilityCheckReductionCandidates } from "./reaction-modifiers.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 
@@ -175,13 +176,18 @@ function abilityCheckReactionRange(
   state: BattleState,
   rollerId: CombatantId,
   check: StandingAbilityCheck,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ):
   | Exclude<AbilityCheckSuccessWindow, { readonly tag: "windowOpened" }>
   | {
       readonly tag: "placed";
       readonly facts: readonly BattleReactionReductionRangeFact[];
     } {
-  const candidates = abilityCheckReductionCandidates(state, rollerId);
+  const candidates = abilityCheckReductionCandidates(
+    state,
+    rollerId,
+    battleObserverSenses,
+  );
   if (candidates.length === 0) return { tag: "none" };
   const requests = candidates.filter(({ reactorId }) => reactorId !== rollerId);
   const [firstRequest, ...otherRequests] = requests;
@@ -224,7 +230,12 @@ function checkSuccessWindow(input: {
     return { tag: "none" };
   }
   const rollerId = battleSubjectActorId(subject);
-  const range = abilityCheckReactionRange(state, rollerId, check);
+  const range = abilityCheckReactionRange(
+    state,
+    rollerId,
+    check,
+    input.resolutionInput.battleObserverSenses,
+  );
   if (range.tag !== "placed") return range;
   const windowState: BattleState = {
     ...state,
@@ -233,7 +244,7 @@ function checkSuccessWindow(input: {
       acceptedAbilityCheckSuccessWindows: [check.fill.holeId, ...opened],
     },
   };
-  const result = maybeOpenInterruptWindow(
+  const result = maybeOpenSightReactionWindow(
     windowState,
     {
       trigger: "abilityCheckSucceeded",
@@ -258,6 +269,7 @@ function checkSuccessWindow(input: {
       ),
     },
     undefined,
+    input.resolutionInput.battleObserverSenses,
   );
   return result === null ? { tag: "none" } : { tag: "windowOpened", result };
 }

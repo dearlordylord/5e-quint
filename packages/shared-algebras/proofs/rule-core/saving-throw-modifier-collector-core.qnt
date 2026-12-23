@@ -15,12 +15,19 @@
 //   automatically succeeds on its saving throw against the spell". With
 //   playing-the-game.md "Exceptions Supersede General Rules", that success
 //   wins over a condition's automatic failure (ASSUMPTIONS.md A75).
+// - .references/srd-5.2.1/spells.md#Blight: "A Plant creature automatically
+//   fails the save." The spell names the creature type whose save fails; Careful
+//   Spell's success still wins over it, as over a condition's (A75).
 // - .references/srd-5.2.1/rules-glossary.md#Advantage and #Disadvantage, with
 //   playing-the-game.md "D20 Tests": one source of each cancels, however many
 //   there are. d20TestRollMode owns that combination.
 // - .references/srd-5.2.1/rules-glossary.md#Unarmed Strike: Grapple and
 //   Shove: "The target must succeed on a Strength or Dexterity saving throw
 //   (it chooses which)".
+// - .references/srd-5.2.1/monsters-A-Z.md#Archmage, Magic Resistance: "The
+//   archmage has Advantage on saving throws against spells and other magical
+//   effects." rules-glossary.md#Magical Effect says which effects are magical
+//   (ASSUMPTIONS.md A136).
 // - Feature, spell and procedure sources (Haste's "Advantage on Dexterity
 //   saving throws", Heightened Spell's Disadvantage, Slow's "-2 penalty to ...
 //   Dexterity saving throws", Warding Bond's "+1 bonus ... to saving throws",
@@ -91,6 +98,33 @@ module savingThrowModifierCollectorCore {
         mode: d20TestRollModeFromSources(savingThrowRollModeSources(c)),
         bonus: savingThrowBonus(c),
       })
+
+  // The requirement for a target whose Stat Block, or whose form's, has Magic
+  // Resistance: one more source of Advantage, on any ability, when the save is
+  // against a spell or another magical effect.
+  pure def magicResistantSavingThrowRequirement(
+    c: SavingThrowCircumstances,
+    againstMagicalEffect: bool,
+  ): SavingThrowRequirement =
+    if (againstMagicalEffect)
+      savingThrowRequirement({
+        ...c,
+        otherAdvantageSources: c.otherAdvantageSources + 1,
+      })
+    else
+      savingThrowRequirement(c)
+
+  // The requirement when the spell itself makes this target fail its save
+  // (Blight against a Plant): an automatic failure, unless the save's own
+  // procedure makes the target succeed.
+  pure def spellSavingThrowRequirement(
+    c: SavingThrowCircumstances,
+    spellFailsTargetSave: bool,
+  ): SavingThrowRequirement =
+    if (spellFailsTargetSave and not(c.succeedsAutomatically))
+      AutomaticallyFailedSave
+    else
+      savingThrowRequirement(c)
 
   // A Grapple or Shove target chooses between these two saves, each with what
   // reaches it.

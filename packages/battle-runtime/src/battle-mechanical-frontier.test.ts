@@ -261,6 +261,10 @@ const projectionHoles = [
     sourceProcedureRef: projectionProcedureRef,
     choices: [],
   }),
+  projectionHole("spellCurseChoice", {
+    sourceProcedureRef: projectionProcedureRef,
+    choices: [{ kind: "attacksAgainstCasterDisadvantage" }],
+  }),
   projectionHole("companionReappearanceInitiative", {
     ownerId: "projection-owner",
   }),
@@ -347,6 +351,12 @@ const projectionHoles = [
         targetAutomaticFailures: [],
       },
     ],
+  }),
+  projectionHole("directedMoveDirectionChoice", {
+    sourceCombatantId: "projection-actor",
+    sourceProcedureRef: projectionProcedureRef,
+    targetIds: ["projection-target"],
+    requiresTableSpatialFact: true,
   }),
   projectionHole("directionalPersistentAreaDirectionChoice", {
     sourceCombatantId: "projection-actor",
@@ -490,6 +500,13 @@ const projectionHoles = [
     targetBonuses: [],
     targetAutomaticFailures: [],
     targetIds: ["projection-target"],
+    failedSavingThrowSuccesses: [
+      {
+        effectKind: "failed_saving_throw_success",
+        label: "Succeed on the failed saving throw",
+        rollerId: "projection-target",
+      },
+    ],
   }),
   projectionHole("selfTransformationModeChoice", {
     sourceProcedureRef: projectionProcedureRef,

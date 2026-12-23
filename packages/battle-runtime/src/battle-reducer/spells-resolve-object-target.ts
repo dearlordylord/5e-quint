@@ -37,7 +37,7 @@ import {
   requiredSpellObjectTargetAttackRollMode,
   recordCurrentTurnAttackRoll,
 } from "./attack-roll.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { maybeOpenSpellCastInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
@@ -150,7 +150,7 @@ export function stateAfterResolvedHeldLightHurl(
 export function resolveDirectCastObjectTarget(
   input: DirectCastObjectTargetInput,
 ): BattleResolutionResult {
-  const spellCastReactionWindow = maybeOpenInterruptWindow(
+  const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
     input.input.state,
     spellCastInterruptFrame({
       casterId: input.actorId,
@@ -164,7 +164,7 @@ export function resolveDirectCastObjectTarget(
       ...spellCastMetamagicApplicationsInput(input.metamagicApplications ?? []),
       continuation: spellReplayContinuation(input.input),
     }),
-    input.input.handledInterruptTrigger,
+    input.input,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -276,9 +276,12 @@ function resolveObjectTargetSpellAttackCore(
     input.input.state,
     input.actorId,
     input.invocation,
-    input.fillSet.objectTarget.objectId,
-    sightFact,
+    {
+      fact: objectFact,
+      attackerCanSeeObject: sightFact.attackerCanSeeObject,
+    },
     input.fillSet.targetEnemyProximity,
+    input.input.battleObserverSenses,
   );
   const rollInput = prepareAttackRollInput({
     errorState: input.input.state,
@@ -395,7 +398,7 @@ function resolveObjectTargetSpellAttackCore(
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
     // An object is no creature.
-    meleeHitCreatureId: null,
+    meleeHit: null,
   });
   if (hitUses.tag === "result") return hitUses.result;
   const postAttackHitUsesState = hitUses.state;

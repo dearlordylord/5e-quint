@@ -137,6 +137,7 @@ export {
 
 export {
   projectAuthoredStatBlock,
+  statBlockUsesDependOnLair,
   type AuthoredStatBlockProjection,
 } from "./stat-block-authored-projection.ts";
 export {
@@ -235,6 +236,7 @@ export {
 export {
   battleHoleAcceptsFill,
   battleHoleFamilyKind,
+  climbingSkillCheck,
   temporaryAbilityCheckRollModeInfluenceSkillCheck,
   type BattleSkillCheck,
   type BattleHoleFamilyKind,
@@ -365,13 +367,17 @@ export {
   type BattleStatBlockCommunicationText,
 } from "./creature-perception-communication.ts";
 export {
+  resolveObserverLineOfSight,
   resolveObserverLocation,
   resolveObserverSight,
+  resolveObserverSightBy,
   type BattleObserverSense,
   type BattleObserverSenses,
+  type ObserverLineOfSightDecision,
   type ObserverLocationDecision,
   type ObserverSightDecision,
   type ObserverSightFacts,
+  type ObserverSightLineFacts,
   type ObserverSightMeans,
   type ObserverSightSpatialFacts,
 } from "./battle-reducer/observer-sight.ts";
@@ -559,6 +565,7 @@ export {
   type BattleMagicSuppressionTransitWitness,
   type BattlePossessionAttemptDisposition,
   type BattleInterruptDecision,
+  type BattleReactionCommand,
   type BattleInterruptDecisionFrontier,
   type BattleInterruptDecisionHole,
   type BattleInterruptCheckpoint,
@@ -592,6 +599,7 @@ export {
   type BattleConditionEndTurnSavingThrowOutcomeHole,
   type BattleSpellDamageRollHole,
   type BattleAllocatedSpellDamageRollHole,
+  type BattleFrightenedSourceApproachFact,
   type BattleDamageTypeChoiceHole,
   type BattleSpellHealingRollHole,
   type BattleSpellEffectEarlyEnd,
@@ -661,6 +669,7 @@ export {
   battleInitializationIssueMessage,
   removeBattleRuntimeCombatants,
   requiredInitiativeRollModeForCombatant,
+  initiativeItemBonusForCombatant,
   startBattleWithInitialInitiativeSetup,
   type InitialInitiativeSetup,
   type InitiativeSwapCandidateWitness,
@@ -700,7 +709,6 @@ export type {
 
 export type {
   BattleAmmunitionKind,
-  BattleAmmunitionStock,
   BattleD20TestDieMinimumDecision,
   BattleD20TestDieMinimumOption,
 } from "./battle-state-execution.ts";
@@ -826,6 +834,9 @@ export {
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
   type BattleFailedSavingThrowRerollDecision,
   type BattleFailedSavingThrowRerollOption,
+  FAILED_SAVING_THROW_SUCCESS_EFFECT_KIND,
+  type BattleFailedSavingThrowSuccessDecision,
+  type BattleFailedSavingThrowSuccessOption,
 } from "./battle-state-execution.ts";
 
 export {

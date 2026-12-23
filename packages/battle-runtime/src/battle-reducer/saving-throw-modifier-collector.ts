@@ -10,7 +10,8 @@
 // Dexterity saving throws"), "Advantage" and "Disadvantage" (one of each
 // cancels, however many there are), and "Paralyzed", "Petrified", "Stunned"
 // and "Unconscious" ("You automatically fail Strength and Dexterity saving
-// throws").
+// throws"). monsters-A-Z.md, "Magic Resistance" ("Advantage on saving throws
+// against spells and other magical effects").
 import { combatantConditions } from "./combatant-conditions.ts";
 import { Match } from "effect";
 import {
@@ -20,6 +21,7 @@ import {
   strengthAndDexteritySaveFailingConditions,
 } from "@dnd/shared-algebras/conditions-algebra";
 import type { Condition, ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { CreatureType } from "@dnd/shared/game-facts";
 import type { Ability } from "@dnd/surface/surface/types";
 import type { CombatantId } from "../identity.ts";
 import type {
@@ -32,6 +34,7 @@ import type {
   BattleSpellTargetListRelationshipFact,
   BattleState,
   BattleStrengthOrDexteritySavingThrowChoices,
+  SpellSavingThrowRollModeRule,
 } from "../battle-state-execution.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import { passiveSavingThrowRollModeDisposition } from "../unit-feature-execution-constants.ts";
@@ -43,6 +46,7 @@ import {
 } from "./creature-size-change-effects.ts";
 import { linkedDefenseResistanceDamageShareSavingThrowFlatBonusProjectionsForTarget } from "./linked-defense-damage-share.ts";
 import { boundSaveGatedTurnConstraintBundleEffect } from "./spell-modifier-binding.ts";
+import { abilityIsCursed } from "./spell-curse.ts";
 import { spellTargetHasNonSpatialPrerequisites } from "./spell-target-prerequisites.ts";
 import { spellTargetIsHostileToCaster } from "./roll-trigger-relationship-facts.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
@@ -51,17 +55,24 @@ import { mechanicalD20TestRollMode } from "../d20-test-circumstance.ts";
 import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
 import { emanationAuraSavingThrowTerms } from "./emanation-aura.ts";
 import { emanationAuraGrantsSavingThrowAdvantage } from "./emanation-aura-membership.ts";
+import { wornItemSavingThrowTerms } from "./worn-items.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
+import type { BattleActiveEffectSource } from "../active-effect/source.ts";
+import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
+import { combatantStatBlockSavingThrowRollModes } from "./druid-wild-shape.ts";
+import type { BattleMagicalEffectSource } from "./magic-suppression-magical-effect-interdiction.ts";
 
 /** Where a saving throw's Advantage or Disadvantage comes from. */
 export const SAVING_THROW_ROLL_MODE_SOURCES = [
   "dodgingTarget",
   "targetCondition",
   "passiveFeature",
+  "statBlockTrait",
   "activeEffect",
   "abilityD20TestEffect",
   "countedConditionEffect",
   "sizeChangeEffect",
+  "spellCurse",
   "conditionAvoidanceEffect",
   "spellSaveRule",
   "procedureRule",
@@ -78,6 +89,7 @@ export const SAVING_THROW_BONUS_SOURCES = [
   "turnConstraint",
   "cover",
   "emanationAura",
+  "wornItem",
 ] as const;
 export type SavingThrowBonusSource =
   (typeof SAVING_THROW_BONUS_SOURCES)[number];
@@ -97,6 +109,11 @@ export type SavingThrowContribution =
       readonly role: "automaticFailure";
       readonly source: "targetCondition";
       readonly condition: StrengthAndDexteritySaveFailingCondition;
+    }
+  | {
+      readonly role: "automaticFailure";
+      readonly source: "spellSaveRule";
+      readonly creatureType: CreatureType;
     };
 
 /** A spell whose own text gives some targets Advantage or Disadvantage. */
@@ -126,8 +143,30 @@ export type SavingThrowProcedureSources = {
   >[];
 };
 
+/**
+ * What a saving throw is made against, for the rules that name it. An active
+ * effect several kinds of procedure can leave is as magical as the procedure
+ * that left it, which the collector looks up.
+ */
+export type SavingThrowAgainst =
+  | BattleMagicalEffectSource
+  | { readonly kind: "nonmagicalEffect" }
+  | {
+      readonly kind: "activeEffect";
+      readonly effect: Pick<
+        BattleActiveEffectSource,
+        "sourceCombatantId" | "sourceProcedureRef"
+      >;
+    };
+
+/** A saving throw no rule labels magical: a weapon, a trait, damage taken. */
+export const AGAINST_NONMAGICAL_EFFECT = {
+  kind: "nonmagicalEffect",
+} as const satisfies SavingThrowAgainst;
+
 export type SavingThrowContext = {
   readonly ability: Ability;
+  readonly against: SavingThrowAgainst;
   /** The conditions this save avoids or ends, when it names any. */
   readonly avoidsConditions?: ReadonlyNonEmptyArray<Condition>;
   readonly spellSaveRollModeRule?: SpellSaveRollModeRuleContext;
@@ -230,6 +269,49 @@ function passiveFeatureContributions(
     : rollModeContributions("passiveFeature", execution.savingThrow.mode);
 }
 
+function savingThrowIsAgainstMagicalEffect(
+  state: BattleState,
+  against: SavingThrowAgainst,
+): boolean {
+  return Match.value(against).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      spell: () => true,
+      magicItem: () => true,
+      otherMagicalEffect: () => true,
+      nonmagicalEffect: () => false,
+      activeEffect: ({ effect }) => {
+        const source = state.combatants.get(effect.sourceCombatantId);
+        return (
+          source !== undefined &&
+          creatureRetainedSpellProcedureExecution(
+            source,
+            effect.sourceProcedureRef,
+          ) !== undefined
+        );
+      },
+    }),
+  );
+}
+
+// Magic Resistance, on the creature's own Stat Block or its Wild Shape form's.
+function statBlockTraitContributions(
+  state: BattleState,
+  target: BattleCreatureState,
+  against: SavingThrowAgainst,
+): readonly RollModeContribution[] {
+  return combatantStatBlockSavingThrowRollModes(state, target).flatMap(
+    ({ mode, predicate }) =>
+      Match.value(predicate).pipe(
+        Match.when("againstSpellOrOtherMagicalEffect", () =>
+          savingThrowIsAgainstMagicalEffect(state, against),
+        ),
+        Match.exhaustive,
+      )
+        ? rollModeContributions("statBlockTrait", mode)
+        : [],
+  );
+}
+
 type EffectRollModeSource = (
   effect: BattleActiveEffect,
   ability: Ability,
@@ -297,11 +379,21 @@ function sizeChangeContributions(
       );
 }
 
+// A curse on the ability gives Disadvantage on its saves (Bestow Curse).
+function spellCurseContributions(
+  target: BattleCreatureState,
+  ability: Ability,
+): readonly RollModeContribution[] {
+  return abilityIsCursed(target, ability)
+    ? rollModeContributions("spellCurse", "disadvantage")
+    : [];
+}
+
 function spellSaveRuleContributions(
   state: BattleState,
   target: BattleCreatureState,
   rule: SpellSaveRollModeRuleContext | undefined,
-): readonly RollModeContribution[] {
+): readonly SavingThrowContribution[] {
   const saveRollModeRule = rule?.invocation.saveRollModeRule;
   if (
     rule === undefined ||
@@ -333,8 +425,22 @@ function spellSaveRuleContributions(
       target.combatantId,
       invocation,
     )
-    ? rollModeContributions("spellSaveRule", saveRollModeRule.mode)
+    ? spellSaveRuleModeContributions(saveRollModeRule)
     : [];
+}
+
+function spellSaveRuleModeContributions(
+  saveRollModeRule: SpellSavingThrowRollModeRule,
+): readonly SavingThrowContribution[] {
+  return saveRollModeRule.mode === "automaticFailure"
+    ? [
+        {
+          role: "automaticFailure",
+          source: "spellSaveRule",
+          creatureType: saveRollModeRule.creatureType,
+        },
+      ]
+    : rollModeContributions("spellSaveRule", saveRollModeRule.mode);
 }
 
 function procedureRollModeContributions(
@@ -426,10 +532,12 @@ function targetCarriedContributions(
     ...targetConditionContributions(state, target, ability),
     ...automaticFailureContributions(state, target, ability),
     ...passiveFeatureContributions(state, target, ability, avoidsConditions),
+    ...statBlockTraitContributions(state, target, context.against),
     ...target.activeEffects.flatMap((effect) =>
       activeEffectRollModeContributions(effect, ability, avoidsConditions),
     ),
     ...sizeChangeContributions(target, ability),
+    ...spellCurseContributions(target, ability),
     ...procedureRollModeContributions(target, context.procedureSources),
     ...targetBonusContributions(target, context),
   ];
@@ -444,6 +552,19 @@ function emanationAuraContributions(
   return emanationAuraSavingThrowTerms(state, target).map((term) => ({
     role: "bonus",
     source: "emanationAura",
+    bonus: { kind: "rollModifier", targetId: target.combatantId, ...term },
+  }));
+}
+
+// The bonus of a magic item the target wears (Ring of Protection), which
+// reaches every saving throw.
+function wornItemContributions(
+  state: BattleState,
+  target: BattleCreatureState,
+): readonly SavingThrowContribution[] {
+  return wornItemSavingThrowTerms(state, target).map((term) => ({
+    role: "bonus",
+    source: "wornItem",
     bonus: { kind: "rollModifier", targetId: target.combatantId, ...term },
   }));
 }
@@ -478,6 +599,7 @@ export function savingThrowContributions(
     ...spellSaveRuleContributions(state, target, context.spellSaveRollModeRule),
     ...turnConstraintBonusContributions(state, target, context.ability),
     ...emanationAuraContributions(state, target),
+    ...wornItemContributions(state, target),
     ...emanationAuraRollModeContributions(state, target),
   ];
 }
@@ -542,16 +664,32 @@ export function savingThrowTargetModifiers(
       savingThrowBonusesFromContributions(entries),
     ),
     targetAutomaticFailures: contributions.flatMap(
-      ({ targetId, contributions: entries }) => {
-        const [first, ...rest] = entries.flatMap((entry) =>
-          entry.role === "automaticFailure" ? [entry.condition] : [],
-        );
-        return first === undefined
-          ? []
-          : [{ targetId, conditions: [first, ...rest] }];
-      },
+      ({ targetId, contributions: entries }) =>
+        automaticFailureProjections(targetId, entries),
     ),
   };
+}
+
+// One entry per target that fails without rolling: its failing conditions,
+// or else the creature type the spell's own rule names.
+function automaticFailureProjections(
+  targetId: CombatantId,
+  entries: readonly SavingThrowContribution[],
+): readonly BattleSavingThrowAutomaticFailureProjection[] {
+  const failures = entries.flatMap((entry) =>
+    entry.role === "automaticFailure" ? [entry] : [],
+  );
+  const [first, ...rest] = failures.flatMap((entry) =>
+    entry.source === "targetCondition" ? [entry.condition] : [],
+  );
+  if (first !== undefined) {
+    return [{ targetId, conditions: [first, ...rest] }];
+  }
+  return failures.flatMap((entry) =>
+    entry.source === "spellSaveRule"
+      ? [{ targetId, creatureType: entry.creatureType }]
+      : [],
+  );
 }
 
 /**
@@ -588,7 +726,10 @@ export function strengthOrDexteritySavingThrowChoices(
   targetId: CombatantId,
   avoidsConditions?: ReadonlyNonEmptyArray<Condition>,
 ): BattleStrengthOrDexteritySavingThrowChoices {
-  const context = avoidsConditions === undefined ? {} : { avoidsConditions };
+  const context = {
+    against: AGAINST_NONMAGICAL_EFFECT,
+    ...(avoidsConditions === undefined ? {} : { avoidsConditions }),
+  };
   return [
     {
       ability: "str",

@@ -8,7 +8,15 @@ import {
 } from "../saving-throw-metamagic-holes.ts";
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-directed-movement
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DIRECTED_MOVEMENT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-condition-save
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-drop-held-and-dash-away
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-demiplane-transport
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DEMIPLANE_TRANSPORT
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-domination
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DOMINATION
 import {
   AbilitySchema,
   CreatureTypeSchema,
@@ -23,9 +31,9 @@ import {
 // applied.
 //
 // RAW anchors:
-//   - SRD 5.2.1 Spells: Animal Friendship, Blindness/Deafness, Charm Person,
-//     Color Spray, Entangle, and Hold Person each use a Saving Throw to gate a
-//     condition.
+//   - SRD 5.2.1 Spells: Animal Friendship, Banishment, Blindness/Deafness,
+//     Charm Person, Color Spray, Compulsion, Dominate Beast, Entangle, Fear,
+//     and Hold Person use Saving Throws to gate conditions.
 //   - UBIQUITOUS_LANGUAGE.md: Saving Throw, Condition, Magic Action, and Spell
 //     Invocation.
 
@@ -68,6 +76,8 @@ import {
   LeveledSpellAccessSchema,
   SaveGatedConditionSpellTargetingSchema,
   SpellConditionCountedRepeatSaveSchema,
+  SpellConditionDamageRepeatSaveSchema,
+  SpellConditionDirectedMoveSaveSchema,
   SpellConditionEscapeSchema,
   SpellConditionRepeatSaveSchema,
   SpellSavingThrowRollModeRuleSchema,
@@ -91,6 +101,11 @@ const SpellTurnStartDamageExecutionSchema = Schema.Struct({
   damageType: DamageTypeSchema,
 });
 
+const SpellDemiplaneTransportExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("harmlessDemiplane"),
+  typesGoneAfterFullDuration: Schema.NonEmptyArray(CreatureTypeSchema),
+});
+
 const SpellFailedSaveConditionNoRepeatFields = {
   expiresAt: SpellFailedSaveConditionExpirationExecutionSchema,
   escape: Schema.NullOr(SpellConditionEscapeSchema),
@@ -104,6 +119,8 @@ const SpellFailedSaveConditionRepeatFields = {
   turnStartDamage: Schema.Null,
   repeatSave: Schema.Union([
     SpellConditionRepeatSaveSchema,
+    SpellConditionDamageRepeatSaveSchema,
+    SpellConditionDirectedMoveSaveSchema,
     SpellConditionCountedRepeatSaveSchema,
   ]),
 };
@@ -113,6 +130,7 @@ export const SpellFailedSaveConditionEffectExecutionSchema = Schema.Union([
     kind: Schema.Literal("fixed"),
     condition: BattleConditionSchema,
     ...SpellFailedSaveConditionNoRepeatFields,
+    transport: Schema.optionalKey(SpellDemiplaneTransportExecutionSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("fixed"),
@@ -136,6 +154,15 @@ import {
   spellSavingThrowOutcomeHole,
   spellTargetListHole,
 } from "../spells-holes-fills.ts";
+
+const SpellFailedSaveDropAndDashAwayEffectExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("dropHeldAndDashAway"),
+  condition: BattleConditionSchema,
+  expiresAt: SpellFailedSaveConditionExpirationExecutionSchema,
+  escape: Schema.Null,
+  turnStartDamage: Schema.Null,
+  repeatSave: SpellConditionRepeatSaveSchema,
+});
 
 type SaveGatedConditionSpellInvocation = Extract<
   SupportedSpellInvocation,
@@ -294,7 +321,10 @@ const SaveGatedConditionInvocationSchema = spellProcedureExecutionSchema(
     dc: DcSourceSchema,
     targeting: SaveGatedConditionSpellTargetingSchema,
     targetCreatureTypes: Schema.NullOr(Schema.Array(CreatureTypeSchema)),
-    effect: SpellFailedSaveConditionEffectExecutionSchema,
+    effect: Schema.Union([
+      SpellFailedSaveConditionEffectExecutionSchema,
+      SpellFailedSaveDropAndDashAwayEffectExecutionSchema,
+    ]),
     saveRollModeRule: Schema.NullOr(SpellSavingThrowRollModeRuleSchema),
     rangeFeet: MovementFeet,
   }),

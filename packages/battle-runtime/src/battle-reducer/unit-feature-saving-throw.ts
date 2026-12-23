@@ -5,7 +5,10 @@ import type {
   BattleState,
   BattleUnitFeatureSavingThrowOutcomeHole,
 } from "../battle-state-execution.ts";
-import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import {
+  savingThrowTargetModifiers,
+  type SavingThrowAgainst,
+} from "./saving-throw-modifier-collector.ts";
 import type { CombatantId } from "../identity.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 import { extendSavingThrowOngoingFeatures } from "./attack-roll.ts";
@@ -30,6 +33,7 @@ export function unitFeatureSingleTargetSavingThrowProjection(input: {
   readonly dc: BattleUnitFeatureSavingThrowOutcomeHole["dc"];
   /** The conditions a success avoids, for what helps against them. */
   readonly avoidsConditions?: ReadonlyNonEmptyArray<Condition>;
+  readonly against: SavingThrowAgainst;
 }): UnitFeatureSavingThrowProjection {
   return {
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
@@ -51,6 +55,7 @@ export function unitFeatureSingleTargetSavingThrowProjection(input: {
       input.state,
       {
         ability: input.ability,
+        against: input.against,
         ...optionalProperty("avoidsConditions", input.avoidsConditions),
       },
       [input.targetId],

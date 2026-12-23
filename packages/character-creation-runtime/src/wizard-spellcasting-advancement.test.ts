@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.wizard-spellcasting-advancement
+import { fixedProgressionForClassPath } from "./support-gates.ts";
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
 import { Array as EffectArray, Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -240,6 +241,7 @@ describe("Wizard source-owned advancement", () => {
         classUnit,
         spellcastingFacts: classUnit.spellcasting,
         levelGain: base,
+        gainedProgression: exhausted.progression,
       }),
     ).toMatchObject({
       _tag: "Failure",
@@ -330,6 +332,10 @@ test("Wizard advancement projects only its owned spellcasting source in a multi-
       classUnit,
       spellcastingFacts: classUnit.spellcasting,
       levelGain: { ...base, gainedChoices: gains },
+      gainedProgression: fixedProgressionForClassPath([
+        classUnitId,
+        classUnitId,
+      ]),
     }),
   );
   expect(

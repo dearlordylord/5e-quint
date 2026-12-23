@@ -1,3 +1,4 @@
+import type { WeaponMagicBonus } from "../character-weapon-execution-schema.ts";
 import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
 import type { SpellInvocationCastingFacts } from "./spell-invocation-casting-facts.ts";
@@ -14,6 +15,7 @@ import type {
   MovementFeet,
   Integer,
   PositiveInteger,
+  ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type {
   Ability,
@@ -40,6 +42,8 @@ import type {
   SpellCreatedHeldObjectActiveEffect,
   SpellCreatureSizeChangeActiveEffect,
   ControlledVerticalSuspensionActiveEffect,
+  SpellCurse,
+  SpellCurseExpiration,
   SpellMarkedDamageRider,
   SpellObjectContactDamageActiveEffect,
   SpellTurnEndDamage,
@@ -66,6 +70,7 @@ import type {
   SpellAttackDamageTargeting,
   SpellAttackMissDamage,
   SpellComponent,
+  SaveGatedConditionSpellEffect,
   SpellFailedSaveConditionEffect,
   SpellFailedSavePostDamageRider,
   SpellHostedWeaponAttackBonusDamageApplicability,
@@ -73,7 +78,11 @@ import type {
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
   SpellSavingThrowRollModeRule,
+  SpellRevival,
+  SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
+  SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
+  UnhinderedMovementEffectTemplates,
 } from "./spell-execution-vocabulary.ts";
 import type { SpellRuleExecutionFacts } from "./spell-rule-facts.ts";
 import type { BattleSpellEffectLevel } from "./spell-effect-level.ts";
@@ -90,12 +99,14 @@ import type {
   SpellEffectSpellAccess,
   SpellTargeting,
 } from "./spell-invocation-vocabulary.ts";
+import type { RolledTurnBehaviorTable } from "./rolled-turn-behavior.ts";
 import type { WeaponAttackOverrideSpellProcedureExecution } from "./weapon-attack-override.ts";
 import { Schema } from "effect";
 import {
   GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS,
   GRANTED_AREA_SAVE_DAMAGE_CONE_LENGTH_FEET,
   GRANTED_AREA_SAVE_DAMAGE_DIE_SIZE,
+  REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS,
   SAVE_GATED_CONDITION_WITH_REPEAT_EXECUTION_FACTS,
   SAVE_GATED_TURN_CONSTRAINT_ARMOR_CLASS_DELTA,
   SAVE_GATED_TURN_CONSTRAINT_DEX_SAVE_DELTA,
@@ -303,6 +314,35 @@ export type ChosenDamageResistanceSpellProcedureExecution =
     };
   };
 
+/**
+ * One choice of a spell that deals damage back to the creature that hits its
+ * caster: the damage type it deals and the one its caster has Resistance to.
+ */
+export type MeleeHitRetaliatoryDamageMode = {
+  readonly damageType: DamageType;
+  readonly resistedDamageType: DamageType;
+};
+
+export type MeleeHitRetaliatoryDamageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly attackerWithinFeet: MovementFeet;
+    readonly damageExpr: DiceExpr;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "duration" }
+    >;
+    readonly light: {
+      readonly brightRadiusFeet: MovementFeet;
+      readonly dimAdditionalFeet: MovementFeet;
+    };
+    readonly modes: readonly MeleeHitRetaliatoryDamageMode[];
+    readonly procedure: "meleeHitRetaliatoryDamage";
+    readonly resource: LeveledSpellInvocationResource;
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
 export type SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly ability: "con";
@@ -363,6 +403,19 @@ export type ConditionImmunityAndTurnStartTemporaryHitPointsSpellProcedureExecuti
     };
   };
 
+export type UnhinderedMovementSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "unhinderedMovement";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly activeEffects: UnhinderedMovementEffectTemplates;
+    readonly rangeFeet: MovementFeet;
+    readonly targeting: SpellTargetListTargeting & {
+      readonly requiredTargetDisposition: "willing";
+    };
+  };
+
 export type SpellDamageZeroHitPointProtectionProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -372,6 +425,34 @@ export type SpellDamageZeroHitPointProtectionProcedureExecution =
     readonly activeEffect: SpellActiveEffectTemplate<"spellDamageZeroHitPointProtection">;
     readonly rangeFeet: MovementFeet;
     readonly targeting: SpellTargetListTargeting;
+  };
+
+export type SaveGatedCurseSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "saveGatedCurse";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly ability: Ability;
+    readonly dc: DcSource;
+    readonly targeting: { readonly kind: "singleCombatant" };
+    readonly rangeFeet: MovementFeet;
+    /** The curses the caster chooses from when the target fails its save. */
+    readonly curses: ReadonlyNonEmptyArray<SpellCurse>;
+    readonly expiresAt: SpellCurseExpiration;
+    /** The spell, since castings of one spell don't combine. */
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
+export type SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "savingThrowAdvantageAndMaximizedHealing";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly activeEffects: SavingThrowAdvantageAndMaximizedHealingEffectTemplates;
+    readonly rangeFeet: MovementFeet;
+    readonly targeting: SpellAnyNumberOfTargetsTargeting;
   };
 
 export type ConditionRemovalProtectionSpellProcedureExecution =
@@ -584,6 +665,40 @@ export type GrantedAreaSaveDamageActionSpellProcedureExecution =
       readonly minTargets: typeof GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.targeting.minTargets;
       readonly maxTargets: typeof GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.targeting.maxTargets;
     };
+  };
+
+/**
+ * An Action spell that sets an area up at casting, strikes a smaller area
+ * under it, and grants its caster the area save-damage Magic Action to strike
+ * again while it lasts (Call Lightning).
+ */
+export type RepeatableAreaSaveDamageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction";
+    readonly ability: typeof REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS.strike.ability;
+    /** The effect's facts; the casting's turn and area are bound when it is cast. */
+    readonly activeEffect: Omit<
+      SpellActiveEffectTemplate<"grantedAreaSaveDamageAction">,
+      "damageType" | "castOn" | "hostAreaId"
+    >;
+    readonly dc: DcSource;
+    /** The area the spell sets up at casting (the storm cloud). */
+    readonly targeting: {
+      readonly kind: "pointOriginCylinder";
+      readonly radiusFeet: MovementFeet;
+      readonly heightFeet: MovementFeet;
+    };
+    /** The radius of the Sphere each strike affects, around a point under the area. */
+    readonly strikeRadiusFeet: MovementFeet &
+      typeof REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS.strike.radiusFeet;
+    readonly damageType: DamageType;
+    readonly damageDice: PositiveInteger;
+    readonly damageDieSize: DamageDieSize &
+      typeof REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS.damage.dieSize;
+    readonly procedure: "repeatableAreaSaveDamage";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
   };
 
 export type GrantedAlternateActionCostSpellProcedureExecution =
@@ -803,14 +918,41 @@ export type SaveGatedAreaControlSpellProcedureExecution =
     };
   };
 
+/**
+ * What a stationary damage area does to a creature that saves against it. The
+ * save halves the damage of Insect Plague's swarm, which obscures its Sphere;
+ * Black Tentacles' square of ground damages and restrains a creature that
+ * fails, and does nothing to one that succeeds.
+ */
+type StationaryPersistentAreaHazardFacts =
+  | {
+      readonly hazard: { readonly kind: "damageHalvedOnSave" };
+      readonly ability: "con";
+      readonly targeting: {
+        readonly kind: "pointOriginSphere";
+        readonly radiusFeet: MovementFeet;
+      };
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "piercing">;
+      };
+    }
+  | {
+      readonly hazard: { readonly kind: "damageAndRestrained" };
+      readonly ability: "str";
+      readonly targeting: {
+        readonly kind: "pointOriginGroundSquare";
+        readonly sideFeet: MovementFeet;
+      };
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "bludgeoning">;
+      };
+    };
+
 export type StationaryPersistentAreaSaveDamageSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
-    readonly ability: "con";
     readonly access: LeveledSpellAccess;
-    readonly damage: {
-      readonly expr: DiceExpr;
-      readonly damageType: Extract<DamageType, "piercing">;
-    };
     readonly dc: DcSource;
     readonly durationTicks: ElapsedTimeTicks;
     readonly procedure: "persistentAreaSaveDamage";
@@ -819,11 +961,7 @@ export type StationaryPersistentAreaSaveDamageSpellProcedureExecution =
     readonly spellCombiningKey: SpellCombiningKey;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
-    readonly targeting: {
-      readonly kind: "pointOriginSphere";
-      readonly radiusFeet: MovementFeet;
-    };
-  };
+  } & StationaryPersistentAreaHazardFacts;
 
 // A self-origin Emanation that moves with its caster (Spirit Guardians): the
 // caster designates creatures it leaves unaffected and picks one of the damage
@@ -972,6 +1110,16 @@ export type MakeStableSpellProcedureExecution = SpellRuleExecutionFactsOwner & {
   readonly rangeFeet: MovementFeet;
   readonly resource: CantripSpellInvocationResource;
 };
+
+export type ReviveDeadCreatureSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly procedure: "reviveDeadCreature";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly revival: SpellRevival;
+  };
 
 export type MarkedDamageRiderCastSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -1207,7 +1355,7 @@ export type SaveGatedConditionSpellProcedureExecution =
     readonly ability: Ability;
     readonly access: LeveledSpellAccess;
     readonly dc: DcSource;
-    readonly effect: SpellFailedSaveConditionEffect;
+    readonly effect: SaveGatedConditionSpellEffect;
     readonly procedure: "saveGatedCondition";
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
@@ -1263,6 +1411,7 @@ export type SaveGatedDamageClassCantripSpellProcedureExecution =
     readonly failedSavePostDamageRiders: readonly SpellFailedSavePostDamageRider[];
     readonly postSaveAreaEffect?: SpellPostSaveAreaEffect;
     readonly procedure: "saveGatedDamage";
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly rangeFeet: MovementFeet;
     readonly resource: CantripSpellInvocationResource;
     readonly saveRollModeRule: SpellSavingThrowRollModeRule | null;
@@ -1290,6 +1439,7 @@ export type SaveGatedDamagePreparedSpellProcedureExecution =
     readonly failedSavePostDamageRiders: readonly SpellFailedSavePostDamageRider[];
     readonly postSaveAreaEffect?: SpellPostSaveAreaEffect;
     readonly procedure: "saveGatedDamage";
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly saveRollModeRule: SpellSavingThrowRollModeRule | null;
@@ -1408,21 +1558,51 @@ export type StagedSaveConditionSpellProcedureExecution =
     readonly escapeAction: StagedSaveConditionEscapeAction;
   };
 
+/**
+ * An area that knocks creatures Prone and breaks their Concentration, on
+ * Difficult Terrain: they save when they enter it and when they start a turn
+ * there.
+ */
+export type ProneAndConcentrationLossAreaHazard = {
+  readonly hazard: { readonly kind: "proneAndConcentrationLoss" };
+  readonly ability: "dex";
+  readonly targeting: {
+    readonly kind: "pointOriginCylinder";
+    readonly radiusFeet: MovementFeet;
+    readonly heightFeet: MovementFeet;
+  };
+};
+
+/**
+ * An area that poisons a creature that starts its turn there, until that turn
+ * ends, and keeps it from actions and Bonus Actions meanwhile. A strong wind
+ * ends it.
+ */
+export type PoisonedWithoutActionsAreaHazard = {
+  readonly hazard: {
+    readonly kind: "poisonedWithoutActions";
+    readonly environmentalEnd: "strongWind";
+  };
+  readonly ability: "con";
+  readonly targeting: {
+    readonly kind: "pointOriginSphere";
+    readonly radiusFeet: MovementFeet;
+  };
+};
+
+export type PersistentAreaSaveCompositeHazard =
+  | ProneAndConcentrationLossAreaHazard
+  | PoisonedWithoutActionsAreaHazard;
+
 export type PersistentAreaSaveCompositeSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
-    readonly ability: "dex";
     readonly access: LeveledSpellAccess;
     readonly dc: DcSource;
     readonly durationTicks: ElapsedTimeTicks;
     readonly procedure: "persistentAreaSaveComposite";
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
-    readonly targeting: {
-      readonly kind: "pointOriginCylinder";
-      readonly radiusFeet: MovementFeet;
-      readonly heightFeet: MovementFeet;
-    };
-  };
+  } & PersistentAreaSaveCompositeHazard;
 
 export type SaveGatedTurnConstraintBundleSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -1440,6 +1620,23 @@ export type SaveGatedTurnConstraintBundleSpellProcedureExecution =
       readonly kind: "pointOriginCube";
       readonly sideFeet: MovementFeet;
     };
+  };
+
+export type SaveGatedRolledTurnBehaviorSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly ability: "wis";
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly dc: DcSource;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "saveGatedRolledTurnBehavior";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: Extract<
+      SpellTargeting,
+      { readonly kind: "pointOriginSphere" }
+    >;
+    readonly turnBehavior: RolledTurnBehaviorTable;
   };
 
 export type SpellAttackDamageClassCantripSpellProcedureExecution =
@@ -1565,6 +1762,8 @@ export type SpellHostedWeaponAttackSpellProcedureExecution =
     readonly attackBonus: AttackBonus;
     readonly bonusDamage: SpellHostedWeaponAttackBonusDamageApplicability;
     readonly componentWeaponObjectId: BattleObjectId;
+    /** Which stock of the weapon's ammunition is fired: omission, nonmagical. */
+    readonly ammunitionMagicBonus?: WeaponMagicBonus;
     readonly damageTypeChoices: readonly DamageType[];
     readonly procedure: "spellHostedWeaponAttack";
     readonly resource: CantripSpellInvocationResource;
@@ -1838,6 +2037,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly perceptionGatedAttackRollDefense: PerceptionGatedAttackRollDefenseSpellProcedureExecution;
   readonly chainedSpellAttackDamage: ChainedSpellAttackDamageSpellProcedureExecution;
   readonly chosenDamageResistance: ChosenDamageResistanceSpellProcedureExecution;
+  readonly meleeHitRetaliatoryDamage: MeleeHitRetaliatoryDamageSpellProcedureExecution;
   readonly spellEmanationAura: SpellEmanationAuraSpellProcedureExecution;
   readonly persistentAreaSaveDamage:
     | StationaryPersistentAreaSaveDamageSpellProcedureExecution
@@ -1849,6 +2049,9 @@ export interface SpellProcedureExecutionByProcedure {
   readonly conditionImmunityAndTurnStartTemporaryHitPoints: ConditionImmunityAndTurnStartTemporaryHitPointsSpellProcedureExecution;
   readonly conditionRemovalProtection: ConditionRemovalProtectionSpellProcedureExecution;
   readonly spellDamageZeroHitPointProtection: SpellDamageZeroHitPointProtectionProcedureExecution;
+  readonly unhinderedMovement: UnhinderedMovementSpellProcedureExecution;
+  readonly saveGatedCurse: SaveGatedCurseSpellProcedureExecution;
+  readonly savingThrowAdvantageAndMaximizedHealing: SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution;
   readonly spellCastInterruptionReaction: SpellCastInterruptionReactionSpellProcedureExecution;
   readonly creatureSizeDecrease: CreatureSizeDecreaseSpellProcedureExecution;
   readonly creatureSizeIncrease: CreatureSizeIncreaseSpellProcedureExecution;
@@ -1862,6 +2065,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly directConditionRemoval: DirectConditionRemovalSpellProcedureExecution;
   readonly directHitPointRestoration: DirectHitPointRestorationSpellProcedureExecution;
   readonly grantedAreaSaveDamageAction: GrantedAreaSaveDamageActionSpellProcedureExecution;
+  readonly repeatableAreaSaveDamage: RepeatableAreaSaveDamageSpellProcedureExecution;
   readonly grantedAlternateActionCost: GrantedAlternateActionCostSpellProcedureExecution;
   readonly fallingCreatureMitigationReaction: FallingCreatureMitigationReactionSpellProcedureExecution;
   readonly persistentAreaTrait: PersistentAreaTraitSpellProcedureExecution;
@@ -1877,6 +2081,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly magicalDarknessPointOrigin: MagicalDarknessPointOriginSpellProcedureExecution;
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
   readonly makeStable: MakeStableSpellProcedureExecution;
+  readonly reviveDeadCreature: ReviveDeadCreatureSpellProcedureExecution;
   readonly markedDamageRider:
     | MarkedDamageRiderCastSpellProcedureExecution
     | MarkedDamageRiderTransferSpellProcedureExecution;
@@ -1909,6 +2114,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly stagedSaveCondition: StagedSaveConditionSpellProcedureExecution;
   readonly persistentAreaSaveComposite: PersistentAreaSaveCompositeSpellProcedureExecution;
   readonly saveGatedTurnConstraintBundle: SaveGatedTurnConstraintBundleSpellProcedureExecution;
+  readonly saveGatedRolledTurnBehavior: SaveGatedRolledTurnBehaviorSpellProcedureExecution;
   readonly spellAttackDamage:
     | SpellAttackDamageClassCantripSpellProcedureExecution
     | SpellAttackDamagePreparedSpellProcedureExecution;

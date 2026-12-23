@@ -61,6 +61,14 @@ export function tracePhases(
   });
 }
 
+function repeatSaveOnlyWhenLabel({
+  onlyWhen,
+}: {
+  readonly onlyWhen?: string;
+}): string {
+  return onlyWhen === undefined ? "" : `\nonly when: ${onlyWhen}`;
+}
+
 export function tracePhase(
   phase: ActivationPhase,
   phaseNumber: number,
@@ -137,6 +145,7 @@ export function tracePhase(
         phase.autoSuccessIfTarget !== undefined
           ? `\nauto-success if target ${describeTargetAutoSuccess(phase.autoSuccessIfTarget)}`
           : "";
+      const targetAutoFailLabel = describeTargetAutoFail(phase);
       const gateLabel =
         phase.saveAppliesIf !== undefined
           ? `\nsave only if ${phase.saveAppliesIf}`
@@ -146,7 +155,7 @@ export function tracePhase(
         id: resId,
         category: "resolution",
         atomKind: "save_gate",
-        label: `save_gate [phase ${phaseNumber}]\n${phase.ability.toUpperCase()} save\nDC: ${describeDc(phase.dc)}${autoLabel}${targetAutoLabel}${gateLabel}`,
+        label: `save_gate [phase ${phaseNumber}]\n${phase.ability.toUpperCase()} save\nDC: ${describeDc(phase.dc)}${autoLabel}${targetAutoLabel}${targetAutoFailLabel}${gateLabel}`,
       });
       edges.push({ from: ctx.procId, to: resId, relation: "grants" });
       edges.push({ from: resId, to: attId, relation: "attaches_to" });
@@ -196,7 +205,7 @@ export function tracePhase(
           id: repId,
           category: "resolution",
           atomKind: "repeat_save",
-          label: `repeat_save\ncadence: ${repeatSave.cadence}${rollMode}\non success: ${repeatSave.onSuccess}`,
+          label: `repeat_save\ncadence: ${repeatSave.cadence}${repeatSaveOnlyWhenLabel(repeatSave)}${rollMode}\non success: ${repeatSave.onSuccess}`,
         });
         edges.push({ from: resId, to: repId, relation: "repeats_as" });
         edges.push({ from: repId, to: attId, relation: "attaches_to" });
@@ -340,6 +349,14 @@ export function tracePhase(
     throw new Error(`unhandled phase: ${String(_exhaustive)}`);
   }
   /* v8 ignore stop -- @preserve */
+}
+
+function describeTargetAutoFail(
+  phase: Extract<ActivationPhase, { readonly kind: "save_gate" }>,
+): string {
+  return "autoFailIfTarget" in phase && phase.autoFailIfTarget !== undefined
+    ? `\nauto-fail if target is ${phase.autoFailIfTarget.creatureType}`
+    : "";
 }
 
 function describeTargetAutoSuccess(

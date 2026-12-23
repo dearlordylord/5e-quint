@@ -10,6 +10,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-missed-spell-attack-reroll
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR BATTLE.FEATURE.METAMAGIC_CAREFUL_SAVE_PROTECTION BATTLE.FEATURE.METAMAGIC_HEIGHTENED_SAVE_DISADVANTAGE BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION BATTLE.FEATURE.METAMAGIC_TWINNED_EFFECTIVE_LEVEL_EXTRA_TARGET BATTLE.FEATURE.METAMAGIC_DISTANT_CAST_RANGE_INCREASE BATTLE.FEATURE.METAMAGIC_EXTENDED_CAST_DURATION_CONCENTRATION BATTLE.FEATURE.METAMAGIC_SUBTLE_COMPONENT_SUPPRESSION BATTLE.FEATURE.METAMAGIC_SEEKING_SPELL_ATTACK_REROLL BATTLE.FEATURE.METAMAGIC_EMPOWERED_DAMAGE_DICE_REROLL BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL
 
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import * as Match from "effect/Match";
 import * as Result from "effect/Result";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
@@ -572,7 +573,7 @@ function empoweredSpellMaximumSelectedDice(
   return Math.max(
     1,
     actor?.origin.kind === "character"
-      ? abilityScoreToMod(actor.origin.d20Statistics.abilityScores.cha)
+      ? abilityScoreToMod(characterAbilityScores(actor.origin).cha)
       : 0,
   );
 }

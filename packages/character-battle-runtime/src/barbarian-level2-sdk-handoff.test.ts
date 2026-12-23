@@ -24,7 +24,10 @@ import { setCharacterSheetEquipmentLoadout } from "@dnd/character-sheet-runtime"
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { expect, test } from "vitest";
-import { savingThrowTargetModifiers } from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
 import {
   attackRollFill,
   attackTargetFill,
@@ -157,7 +160,7 @@ function openingAttack(session: ReturnType<typeof barbarianBattle>) {
 function dexteritySaveModes(session: ReturnType<typeof barbarianBattle>) {
   return savingThrowTargetModifiers(
     session.state,
-    { ability: "dex" },
+    { ability: "dex", against: AGAINST_NONMAGICAL_EFFECT },
     "everyCombatant",
   ).targetRollModes;
 }

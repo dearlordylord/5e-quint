@@ -6,10 +6,14 @@ import type {
   CreatureTraitEffect,
   CreatureStatBlock,
 } from "@dnd/surface/surface/types";
-import type { StandaloneStatBlock } from "@dnd/surface/surface/stat-block-types";
+import type {
+  StandaloneStatBlock,
+  StatBlockUses,
+} from "@dnd/surface/surface/stat-block-types";
 import { Match } from "effect";
 import type {
   StatBlockTraitAttackRollMode,
+  StatBlockTraitSavingThrowRollMode,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
 import { creatureAttackRollMechanicsAreSupported } from "./statblock-attack-execution-mechanics.ts";
@@ -60,8 +64,16 @@ export type StatBlockTraitSupport =
       readonly kind: "textOnly";
     }
   | {
-      readonly kind: "supported";
+      readonly kind: "attackRollMode";
       readonly attackRollMode: StatBlockTraitAttackRollMode;
+    }
+  | {
+      readonly kind: "savingThrowRollMode";
+      readonly savingThrowRollMode: StatBlockTraitSavingThrowRollMode;
+    }
+  | {
+      readonly kind: "failedSavingThrowSuccess";
+      readonly uses: StatBlockUses;
     }
   | {
       readonly kind: "unsupported";
@@ -76,12 +88,23 @@ export function statBlockTraitSupport(
     Match.discriminatorsExhaustive("kind")({
       attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target:
         () => ({
-          kind: "supported" as const,
+          kind: "attackRollMode" as const,
           attackRollMode: {
             mode: "advantage" as const,
             predicate: "nonIncapacitatedAllyWithin5FeetOfTarget" as const,
           },
         }),
+      saving_throw_advantage_against_spell_or_other_magical_effect: () => ({
+        kind: "savingThrowRollMode" as const,
+        savingThrowRollMode: {
+          mode: "advantage" as const,
+          predicate: "againstSpellOrOtherMagicalEffect" as const,
+        },
+      }),
+      choose_success_on_failed_saving_throw: ({ uses }) => ({
+        kind: "failedSavingThrowSuccess" as const,
+        uses,
+      }),
       caster_shared_resistance: (effect) => ({
         kind: "unsupported" as const,
         effect,
@@ -99,8 +122,30 @@ export function supportedStatBlockTraitAttackRollModes(
 ): ReadonlyNonEmptyArray<StatBlockTraitAttackRollMode> | undefined {
   const modes = (traits ?? []).flatMap((trait) => {
     const support = statBlockTraitSupport(trait);
-    return support.kind === "supported" ? [support.attackRollMode] : [];
+    return support.kind === "attackRollMode" ? [support.attackRollMode] : [];
   });
   const [firstMode, ...restModes] = modes;
   return firstMode === undefined ? undefined : [firstMode, ...restModes];
+}
+
+export function statBlockTraitSavingThrowRollModes(
+  traits: StandaloneStatBlock["traits"],
+): readonly StatBlockTraitSavingThrowRollMode[] {
+  return (traits ?? []).flatMap((trait) => {
+    const support = statBlockTraitSupport(trait);
+    return support.kind === "savingThrowRollMode"
+      ? [support.savingThrowRollMode]
+      : [];
+  });
+}
+
+/** How often its traits let a creature succeed on a saving throw it failed. */
+export function statBlockFailedSavingThrowSuccessUses(
+  traits: StandaloneStatBlock["traits"],
+): StatBlockUses | undefined {
+  for (const trait of traits ?? []) {
+    const support = statBlockTraitSupport(trait);
+    if (support.kind === "failedSavingThrowSuccess") return support.uses;
+  }
+  return undefined;
 }

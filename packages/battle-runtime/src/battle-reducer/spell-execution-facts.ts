@@ -128,6 +128,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     resolution: ACTION_COST_OVERRIDE_RESOLUTION,
   },
   chosenDamageResistance: { executionClass: "actionCast" },
+  meleeHitRetaliatoryDamage: { executionClass: "actionCast" },
   spellEmanationAura: { executionClass: "actionCast" },
   persistentAreaSaveDamage: { executionClass: "actionCast" },
   compelledNextTurnBehavior: {
@@ -139,6 +140,9 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
   },
   conditionRemovalProtection: { executionClass: "actionCast" },
   spellDamageZeroHitPointProtection: { executionClass: "actionCast" },
+  unhinderedMovement: { executionClass: "actionCast" },
+  saveGatedCurse: { executionClass: "actionCast" },
+  savingThrowAdvantageAndMaximizedHealing: { executionClass: "actionCast" },
   spellCastInterruptionReaction: {
     executionClass: "triggeredReactionOrActionCast",
   },
@@ -163,6 +167,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,
   },
   grantedAreaSaveDamageAction: { executionClass: "bonusActionCast" },
+  repeatableAreaSaveDamage: { executionClass: "actionCast" },
   grantedAlternateActionCost: { executionClass: "bonusActionDash" },
   fallingCreatureMitigationReaction: {
     executionClass: "triggeredReactionOrActionCast",
@@ -195,6 +200,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
   weaponAttackDamageEnhancement: { executionClass: "bonusActionCast" },
   magicalDarknessPointOrigin: { executionClass: "actionCast" },
   makeStable: { executionClass: "actionCast" },
+  reviveDeadCreature: { executionClass: "actionCast" },
   markedDamageRider: { executionClass: "bonusActionCast" },
   duplicateHitInterception: { executionClass: "actionCast" },
   objectContactDamage: { executionClass: "actionCast" },
@@ -236,6 +242,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
   selfTransformationMode: { executionClass: "actionCast" },
   triggeredArmorDefense: { executionClass: "triggeredReactionOrActionCast" },
   saveGatedTurnConstraintBundle: { executionClass: "actionCast" },
+  saveGatedRolledTurnBehavior: { executionClass: "actionCast" },
   persistentAreaSaveComposite: { executionClass: "actionCast" },
   stagedSaveCondition: {
     executionClass: "actionCast",

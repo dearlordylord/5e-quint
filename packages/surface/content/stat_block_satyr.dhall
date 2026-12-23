@@ -40,10 +40,13 @@ in  { challengeRating = 0.5
         ]
       , speeds = [ { feet = { kind = "literal", value = 40 }, kind = "walk" } ]
       , traits =
-        [ { description =
-              "The satyr has Advantage on saving throws against spells and other magical effects."
-          , name = "Magic Resistance"
-          }
+        [ T.trait
+                { name = "Magic Resistance"
+                , description =
+                    "The satyr has Advantage on saving throws against spells and other magical effects."
+                , effectKind = Some
+                    "saving_throw_advantage_against_spell_or_other_magical_effect"
+                }
         ]
       }
     }

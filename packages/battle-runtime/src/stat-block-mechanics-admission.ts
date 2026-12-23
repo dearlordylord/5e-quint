@@ -323,7 +323,18 @@ function inspectTraits(
   for (const [index, trait] of traits.entries()) {
     const traitPath = path(occurrenceAt("trait", index));
     const support = statBlockTraitSupport(trait);
-    if (support.kind !== "supported") {
+    if (
+      support.kind === "failedSavingThrowSuccess" &&
+      support.uses.kind === "lair_bonus"
+    ) {
+      addIssue(
+        issues,
+        "ambiguous_mechanics",
+        traitPath,
+        "The Stat Block trait's uses depend on whether the creature is in its lair.",
+      );
+    }
+    if (support.kind === "textOnly" || support.kind === "unsupported") {
       addIssue(
         issues,
         "unsupported_mechanics",

@@ -4,9 +4,11 @@ import type {
   BattleCunningStrikeOptionChoice,
   BattleD20RollModifierDiceRoll,
   BattleD20TestDieRerollDecision,
+  BattleD20TestOutcome,
   BattleD20TestOutcomeRerollDecision,
   BattleD20TestRollRerollDecision,
   BattleFill,
+  BattleMovementFillValueCommon,
   BattleOpportunityAttackThreat,
   BattleRolledDiceFill,
   BattleRolledOutcomeAddedDieDecision,
@@ -19,15 +21,14 @@ import { d20TestRollsEqual } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { opportunityAttackThreatEqual } from "./opportunity-attack-equality.ts";
 
 /**
- * The fill kinds a continuation can compare with a resubmitted answer
- * ({@link battleContinuationFillEquals}): a replay keeps one of each answer it
- * already recorded, and a completed start-turn prefix may hold only these.
- * Every kind a replayed procedure takes before a Reaction window belongs here,
- * since a host sends only its new answers after the window.
+ * The fill kinds with an equality of their own
+ * ({@link battleContinuationFillEquals}), such as a list whose order doesn't
+ * matter. A completed start-turn prefix may hold only these.
  */
 export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "targetChoice",
   "targetSpatialFacts",
+  "frightenedSourceSight",
   "attackRoll",
   "rolledDice",
   "heroicInspirationDamageDieDecision",
@@ -40,7 +41,7 @@ export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "endTurnOccurrenceOrder",
   "selfRestorationChoice",
   "startTurnOccurrenceOrder",
-  "consumableHealingRecipient",
+  "consumableRecipient",
   "cantripDamageTemporaryHitPointsRecipient",
   "temporaryHitPointChoice",
   "turnStartHeroicInspirationChoice",
@@ -90,6 +91,16 @@ export function battleContinuationFillEquals(
             canonicalStructuralKey(leftFact) ===
             canonicalStructuralKey(rightFact),
         ),
+      frightenedSourceSight: (left) =>
+        b.kind === "frightenedSourceSight" &&
+        left.holeId === b.holeId &&
+        sameMultisetBy(
+          left.value.sourceFacts,
+          b.value.sourceFacts,
+          (leftFact, rightFact) =>
+            canonicalStructuralKey(leftFact) ===
+            canonicalStructuralKey(rightFact),
+        ),
       attackRoll: (left) =>
         b.kind === "attackRoll" &&
         left.holeId === b.holeId &&
@@ -124,19 +135,7 @@ export function battleContinuationFillEquals(
       concentrationSavingThrow: (left) =>
         b.kind === "concentrationSavingThrow" &&
         left.holeId === b.holeId &&
-        left.value.succeeded === b.value.succeeded &&
-        d20TestRollsEqual(left.value.d20TestRoll, b.value.d20TestRoll) &&
-        left.value.withoutRoll === b.value.withoutRoll &&
-        rerollDecisionListsEqual(
-          left.value.d20TestRerolls,
-          b.value.d20TestRerolls,
-          d20TestOutcomeRerollDecisionsEqual,
-        ) &&
-        rerollDecisionListsEqual(
-          left.value.d20TestAddedDice,
-          b.value.d20TestAddedDice,
-          d20TestAddedDieDecisionsEqual,
-        ),
+        savingThrowRollsAndDecisionsEqual(left.value, b.value),
       savingThrowOutcome: (left) =>
         b.kind === "savingThrowOutcome" &&
         left.holeId === b.holeId &&
@@ -169,8 +168,8 @@ export function battleContinuationFillEquals(
         b.kind === "startTurnOccurrenceOrder" &&
         left.holeId === b.holeId &&
         arrayValuesEqual(left.value.occurrenceIds, b.value.occurrenceIds),
-      consumableHealingRecipient: (left) =>
-        b.kind === "consumableHealingRecipient" &&
+      consumableRecipient: (left) =>
+        b.kind === "consumableRecipient" &&
         left.holeId === b.holeId &&
         canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
       cantripDamageTemporaryHitPointsRecipient: (left) =>
@@ -322,6 +321,12 @@ export function battleResubmittedFillKeepsAcceptedFill(
   accepted: BattleFill,
   resubmitted: BattleFill,
 ): boolean {
+  if (
+    accepted.kind === "frightenedSourceSight" &&
+    resubmitted.kind === "frightenedSourceSight"
+  ) {
+    return battleContinuationFillEquals(accepted, resubmitted);
+  }
   const atAcceptedDecisions = isBattleRerollDecisionFill(resubmitted)
     ? resubmittedFillAtAcceptedDecisions(accepted, resubmitted)
     : resubmitted;
@@ -384,18 +389,11 @@ function resubmittedFillAtAcceptedDecisions(
           : { ...fill, value };
       },
       concentrationSavingThrow: (fill) => {
-        const value = valueAtAcceptedAddedDice(
-          valueAtAcceptedRerolls(
-            fill.value,
-            accepted.kind === "concentrationSavingThrow"
-              ? accepted.value.d20TestRerolls
-              : undefined,
-            d20TestOutcomeRerollDecisionsEqual,
-          ),
+        const value = savingThrowOutcomeAtAcceptedDecisions(
+          fill.value,
           accepted.kind === "concentrationSavingThrow"
-            ? accepted.value.d20TestAddedDice
+            ? accepted.value
             : undefined,
-          d20TestAddedDieDecisionsEqual,
         );
         return value === null ? null : { ...fill, value };
       },
@@ -405,14 +403,9 @@ function resubmittedFillAtAcceptedDecisions(
             ? accepted.value.outcomes
             : undefined;
         const outcomes = fill.value.outcomes.map((outcome, index) =>
-          valueAtAcceptedAddedDice(
-            valueAtAcceptedRerolls(
-              outcome,
-              acceptedOutcomes?.[index]?.d20TestRerolls,
-              d20TestOutcomeRerollDecisionsEqual,
-            ),
-            acceptedOutcomes?.[index]?.d20TestAddedDice,
-            d20TestAddedDieDecisionsEqual,
+          savingThrowOutcomeAtAcceptedDecisions(
+            outcome,
+            acceptedOutcomes?.[index],
           ),
         );
         return outcomes.includes(null)
@@ -434,6 +427,29 @@ function resubmittedFillAtAcceptedDecisions(
           d20TestAddedDieDecisionsEqual,
         ),
     }),
+  );
+}
+
+/**
+ * A saving throw's outcome with only the accepted after-roll decisions, when
+ * the resubmitted ones extend them. An accepted choice to succeed stays as it
+ * is; without one, the resubmission may add it.
+ */
+function savingThrowOutcomeAtAcceptedDecisions(
+  outcome: BattleD20TestOutcome,
+  accepted: BattleD20TestOutcome | undefined,
+): object | null {
+  const { failedSavingThrowSuccess, ...undecided } = outcome;
+  return valueAtAcceptedAddedDice(
+    valueAtAcceptedRerolls(
+      accepted?.failedSavingThrowSuccess === undefined
+        ? undecided
+        : { ...undecided, failedSavingThrowSuccess },
+      accepted?.d20TestRerolls,
+      d20TestOutcomeRerollDecisionsEqual,
+    ),
+    accepted?.d20TestAddedDice,
+    d20TestAddedDieDecisionsEqual,
   );
 }
 
@@ -640,10 +656,21 @@ function savingThrowOutcomesEqual(
   return (
     b !== undefined &&
     a.targetId === b.targetId &&
+    a.failedByFiveOrMore === b.failedByFiveOrMore &&
+    savingThrowRollsAndDecisionsEqual(a, b)
+  );
+}
+
+/** Whether two answers give a saving throw the same roll, ruling and after-roll decisions. */
+function savingThrowRollsAndDecisionsEqual(
+  a: BattleD20TestOutcome,
+  b: BattleD20TestOutcome,
+): boolean {
+  return (
     a.succeeded === b.succeeded &&
     d20TestRollsEqual(a.d20TestRoll, b.d20TestRoll) &&
     a.withoutRoll === b.withoutRoll &&
-    a.failedByFiveOrMore === b.failedByFiveOrMore &&
+    a.failedSavingThrowSuccess?.kind === b.failedSavingThrowSuccess?.kind &&
     rerollDecisionListsEqual(
       a.d20TestRerolls,
       b.d20TestRerolls,
@@ -685,10 +712,27 @@ function movementFillValuesEqual(
     a.speedKind === b.speedKind &&
     movementPathsEqual(a.path, b.path) &&
     acrobaticMovementFactsEqual(a.acrobaticMovement, b.acrobaticMovement) &&
+    frightenedSourceApproachesEqual(
+      a.frightenedSourceApproaches,
+      b.frightenedSourceApproaches,
+    ) &&
     opportunityAttackThreatListsEqual(
       a.provokedOpportunityAttacks,
       b.provokedOpportunityAttacks,
     )
+  );
+}
+
+function frightenedSourceApproachesEqual(
+  a: BattleMovementFillValueCommon["frightenedSourceApproaches"] = [],
+  b: BattleMovementFillValueCommon["frightenedSourceApproaches"] = [],
+): boolean {
+  return sameMultisetBy(
+    a,
+    b,
+    (left, right) =>
+      left.sourceId === right.sourceId &&
+      left.movesCloser === right.movesCloser,
   );
 }
 

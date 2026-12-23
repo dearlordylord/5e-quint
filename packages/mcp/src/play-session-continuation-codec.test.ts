@@ -1,3 +1,10 @@
+import { isConditionActiveEffectEndingBy } from "../../battle-runtime/src/active-effect/condition-ledger.ts";
+import { POINT_IN_PLAIN_VIEW } from "../../battle-runtime/src/call-lightning.test-support.ts";
+import { battleAreaId } from "../../battle-runtime/src/identity.ts";
+import { abilityCheckFill } from "../../battle-runtime/src/unit-profile-admission-creature-fixture.test-support.ts";
+import { singleTargetSavingThrowOutcomeFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
+import { retainPlaySessionContinuation } from "./play-session-continuation.ts";
+import { encodeContinuationGraph } from "./continuation-graph.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { describe, expect, test } from "vitest";
 import assert from "node:assert/strict";
@@ -167,7 +174,10 @@ function submitContinuationFill(
     operation: { kind: "ordinarySubject", subject, fills },
     statBlockCatalog: root.battleStatBlockExecutionCatalog,
   });
-  assert(result.tag === "settled" || result.tag === "needsHoles", result.tag);
+  assert(
+    result.tag === "settled" || result.tag === "needsHoles",
+    result.tag === "invalid" ? result.resolution.message : result.tag,
+  );
   value(root.sessionStore.storeBattleTransactionResult(session, result));
   return result.tag;
 }
@@ -239,6 +249,123 @@ function reopenPendingBattle(root: McpPlaySessionRoot) {
 }
 
 describe("canonical Play Session continuation codec", () => {
+  test("round-trips accepted Frightened source facts and resumes the pending attack", () => {
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    startContinuationBattle(
+      root,
+      characterSeed({
+        initiative: 20,
+        attack: null,
+        classLevels: [{ className: "wizard", level: classLevel(5) }],
+        spellcasting: wizardSpellcasting({
+          cantrips: [],
+          preparedSpells: [spellRecord("fear")],
+          spellSlots: [{ spellLevel: 3, count: 1 }],
+        }),
+      }),
+    );
+    const session = root.sessionStore.battleSession;
+    assert(session !== null);
+    const cast = spellAct({ session, spellId: "fear", slotLevel: 3 });
+    const castResult = submitContinuationFill(root, cast.subject, [
+      {
+        kind: "savingThrowOutcome",
+        holeId: findHole(cast.initialHoles, "savingThrowOutcome").holeId,
+        value: {
+          area: { originAnchorId: fighterId, affectedTargetIds: [goblinId] },
+          outcomes: [
+            { targetId: goblinId, succeeded: false, withoutRoll: true },
+          ],
+        },
+      },
+    ]);
+    if (castResult === "needsHoles") {
+      const held = readPendingBattle(root);
+      expect(
+        fillReopenedBattleHole(root, held, {
+          kind: "heldObjectFacts",
+          holeId: findHole(held.holes, "heldObjectFacts").holeId,
+          value: { objectIds: [] },
+        }).tag,
+      ).toBe("resolved");
+    }
+    expect(
+      submitContinuationFill(
+        root,
+        {
+          tag: "runtimeCommand",
+          actorId: fighterId,
+          command: "endTurn",
+        },
+        [],
+      ),
+    ).toBe("settled");
+    const targetSession = root.sessionStore.battleSession;
+    assert(targetSession !== null);
+    const flee = discoverBattleActs(targetSession).find(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "executeCompelledFlee",
+    );
+    assert(flee !== undefined);
+    expect(submitContinuationFill(root, flee.subject, [])).toBe("settled");
+    const attackSession = root.sessionStore.battleSession;
+    assert(attackSession !== null);
+    const attack = discoverBattleActs(attackSession).find(
+      ({ subject }) => subject.tag === "action" && subject.action === "attack",
+    );
+    assert(attack !== undefined);
+    expect(submitContinuationFill(root, attack.subject, [])).toBe("needsHoles");
+    const targets = readPendingBattle(root);
+    expect(
+      fillReopenedBattleHole(
+        root,
+        targets,
+        attackTargetFill(
+          findHole(targets.holes, "targetChoice"),
+          goblinId,
+          fighterId,
+        ),
+      ).tag,
+    ).toBe("needsHoles");
+    const sightFrontier = readPendingBattle(root);
+    const sight = findHole(sightFrontier.holes, "frightenedSourceSight");
+    const sourceFacts = [
+      {
+        sourceId: fighterId,
+        spatial: {
+          distanceFeet: movementFeet(5),
+          cover: "none",
+          hasSightLine: true,
+          illumination: "brightLight",
+        },
+      },
+    ] as const;
+    expect(
+      fillReopenedBattleHole(root, sightFrontier, {
+        kind: "frightenedSourceSight",
+        holeId: sight.holeId,
+        value: { sourceFacts },
+      }).tag,
+    ).toBe("needsHoles");
+    const { restored, frontier } = reopenPendingBattle(root);
+    const roll = findHole(frontier.holes, "attackRoll");
+    expect(roll.rollMode).toBe("disadvantage");
+    expect(
+      fillReopenedBattleHole(
+        restored,
+        frontier,
+        attackRollFill(roll, {
+          total: 1,
+          naturalD20: 1,
+          rollMode: "disadvantage",
+          rolledD20s: { first: 1, second: 7 },
+        }),
+      ).tag,
+    ).toBe("resolved");
+    expect(restored.sessionStore.getPendingBattleSelection()).toBeNull();
+  });
+
   test("round-trips the active Death Ward occurrence and its spent slot", () => {
     const root = createMcpPlaySessionRoot(undefined, undefined, seed);
     const prepared = wizardSpellcasting({
@@ -1754,4 +1881,189 @@ describe("canonical Play Session continuation codec", () => {
       expect(run(true)).toEqual(run(false));
     },
   );
+});
+
+test("strict Play Session graph retains the actual area owner of a restraint and resumes its escape", () => {
+  const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+  startContinuationBattle(
+    root,
+    characterSeed({
+      initiative: 20,
+      attack: null,
+      classLevels: [{ className: "wizard", level: classLevel(7) }],
+      spellcasting: wizardSpellcasting({
+        cantrips: [],
+        preparedSpells: [spellRecord("black_tentacles")],
+        spellSlots: [{ spellLevel: 4, count: 1 }],
+      }),
+    }),
+  );
+  const initial = root.sessionStore.battleSession;
+  assert(initial !== null);
+  const initialHp = Number(initial.state.combatants.get(goblinId)?.hp);
+  expect(initialHp).toBeGreaterThan(3);
+  const cast = spellAct({
+    session: initial,
+    spellId: "black_tentacles",
+    slotLevel: 4,
+  });
+  const areaId = battleAreaId("strict-continuation-tentacles");
+  expect(
+    submitContinuationFill(root, cast.subject, [
+      {
+        kind: "spellAreaChoice",
+        holeId: findHole(cast.initialHoles, "spellAreaChoice").holeId,
+        value: {
+          kind: "unanchoredPointOriginGroundSquareArea",
+          areaId,
+          casterSightFacts: POINT_IN_PLAIN_VIEW,
+        },
+      },
+    ]),
+  ).toBe("settled");
+  const castState = root.sessionStore.battleSession?.state;
+  assert(castState !== undefined);
+  const area = castState.combatants
+    .get(fighterId)
+    ?.activeEffects.find(
+      (effect) => effect.kind === "persistentAreaSaveDamage",
+    );
+  assert(area?.kind === "persistentAreaSaveDamage");
+  const saveSubject = {
+    tag: "runtimeCommand",
+    actorId: goblinId,
+    command: "persistentAreaSaveDamageSave",
+    areaMembershipTrigger: {
+      kind: "appearsInArea",
+      areaId,
+      effectRef: area.effectRef,
+    },
+  } as const;
+  expect(submitContinuationFill(root, saveSubject, [])).toBe("needsHoles");
+  const saveFrontier = readPendingBattle(root);
+  expect(
+    fillReopenedBattleHole(
+      root,
+      saveFrontier,
+      singleTargetSavingThrowOutcomeFill(
+        findHole(saveFrontier.holes, "savingThrowOutcome"),
+        goblinId,
+        false,
+      ),
+    ).tag,
+  ).toBe("needsHoles");
+  const damageFrontier = readPendingBattle(root);
+  expect(
+    fillReopenedBattleHole(
+      root,
+      damageFrontier,
+      damageRollFillWithGroups(findHole(damageFrontier.holes, "rolledDice"), [
+        [1, 1, 1],
+      ]),
+    ).tag,
+  ).toBe("resolved");
+  const target =
+    root.sessionStore.battleSession?.state.combatants.get(goblinId);
+  assert(target !== undefined);
+  const hold = target.activeEffects.find((effect) =>
+    isConditionActiveEffectEndingBy(effect, "escape"),
+  );
+  assert(hold !== undefined && isConditionActiveEffectEndingBy(hold, "escape"));
+  expect(hold.end.sourceAreaEffectRef).toBe(area.effectRef);
+  expect(Number(target.hp)).toBe(initialHp - 3);
+
+  const stored = value(retainPlaySessionContinuation(root));
+  const battle = stored.battle;
+  assert(battle.tag === "activeBattle" && battle.selectionId === null);
+  const throughJson = (continuation: typeof stored) =>
+    decodePlaySessionContinuation(
+      root,
+      seed,
+      value(
+        parseContinuationGraph(
+          JSON.parse(
+            JSON.stringify(value(encodeContinuationGraph(root, continuation))),
+          ),
+        ),
+      ),
+    );
+  const restored = value(throughJson(stored));
+  const restoredHold = restored.sessionStore.battleSession?.state.combatants
+    .get(goblinId)
+    ?.activeEffects.find((effect) => effect.effectRef === hold.effectRef);
+  expect(restoredHold).toEqual(hold);
+  const unchanged = value(encodePlaySessionContinuation(root));
+  for (const end of [
+    { ...hold.end, unknownAreaOwner: true },
+    { ...hold.end, sourceAreaEffectRef: hold.effectRef },
+  ]) {
+    expect(
+      throughJson({
+        ...stored,
+        battle: {
+          ...battle,
+          battle: {
+            ...battle.battle,
+            sessions: battle.battle.sessions.map((checkpoint) => ({
+              ...checkpoint,
+              state: {
+                ...checkpoint.state,
+                combatants: new Map(checkpoint.state.combatants).set(goblinId, {
+                  ...target,
+                  activeEffects: target.activeEffects.map((effect) =>
+                    effect.effectRef === hold.effectRef
+                      ? { ...hold, end }
+                      : effect,
+                  ),
+                }),
+              },
+            })),
+          },
+        },
+      }),
+    ).toMatchObject({ _tag: "Failure" });
+    expect(value(encodePlaySessionContinuation(root))).toEqual(unchanged);
+  }
+  expect(
+    submitContinuationFill(
+      restored,
+      { tag: "runtimeCommand", actorId: fighterId, command: "endTurn" },
+      [],
+    ),
+  ).toBe("settled");
+  const restoredSession = restored.sessionStore.battleSession;
+  assert(restoredSession !== null);
+  const escape = discoverBattleActs(restoredSession).find(
+    ({ subject }) =>
+      subject.tag === "action" && subject.action === "escapeSpellRestraint",
+  );
+  assert(escape !== undefined);
+  expect(submitContinuationFill(restored, escape.subject, [])).toBe(
+    "needsHoles",
+  );
+  const pending = reopenPendingBattle(restored);
+  expect(
+    fillReopenedBattleHole(
+      pending.restored,
+      pending.frontier,
+      abilityCheckFill(findHole(pending.frontier.holes, "abilityCheck"), 30),
+    ).tag,
+  ).toBe("resolved");
+  const escaped =
+    pending.restored.sessionStore.battleSession?.state.combatants.get(goblinId);
+  assert(escaped !== undefined);
+  expect(
+    escaped.activeEffects.some((effect) =>
+      isConditionActiveEffectEndingBy(effect, "escape"),
+    ),
+  ).toBe(false);
+  expect(Number(escaped.hp)).toBe(initialHp - 3);
+  const caster =
+    pending.restored.sessionStore.battleSession?.state.combatants.get(
+      fighterId,
+    );
+  assert(caster?.origin.kind === "character");
+  expect(caster.origin.spellcasting?.spellSlots).toEqual([
+    { spellLevel: 4, count: 1, expended: 1 },
+  ]);
 });

@@ -9,7 +9,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 
 import adamantineArmorInput from "../../content/magic_item_adamantine_armor.json";
 import bagOfHoldingInput from "../../content/magic_item_bag_of_holding.json";
-import cloakOfProtectionInput from "../../content/cloak_of_protection.json";
+import cloakOfProtectionInput from "../../content/magic_item_cloak_of_protection.json";
 import ammunitionTemplateInput from "../../content/magic_item_ammunition_1_2_or_3.json";
 import magicMouthInput from "../../content/magic_mouth.json";
 import sentinelShieldInput from "../../content/magic_item_sentinel_shield.json";

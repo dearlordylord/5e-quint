@@ -16,7 +16,7 @@ import {
   type StatBlockAttackDamageSelection as StatBlockAttackDamageSelectionType,
 } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
 import {
-  combatantConditionsApartFromAuras,
+  combatantOwnConditions,
   isConditionActiveEffect,
 } from "../../../packages/battle-runtime/src/active-effect/condition-ledger.ts";
 import type { ConditionState } from "../../../packages/shared-algebras/src/conditions-algebra.ts";
@@ -26,7 +26,11 @@ import {
   type BattleHole,
   type BattleInvalidReasonCode,
 } from "../../../packages/battle-runtime/src/battle-state-execution.ts";
-import { BattleSubjectSchema } from "../../../packages/battle-runtime/src/battle-subjects.ts";
+import {
+  BattleSubjectSchema,
+  StatBlockChosenAttackTypeSchema,
+} from "../../../packages/battle-runtime/src/battle-subjects.ts";
+import type { StatBlockChosenAttackType } from "../../../packages/battle-runtime/src/battle-action-options.ts";
 import {
   CONDITIONS,
   Hp,
@@ -191,9 +195,11 @@ const PLAYER_HOLE_ADMISSION = {
   conditionChoice: true,
   temporaryAbilityCheckRollModeActiveEffectCount: true,
   compelledBehaviorOptionChoice: true,
+  spellCurseChoice: true,
   selfTransformationModeChoice: true,
   movableLightPlacement: true,
   directionalPersistentAreaDirectionChoice: true,
+  directedMoveDirectionChoice: true,
   movableZoneRamMovement: true,
   movableZoneRepositionMovement: true,
   unitFeatureDecision: true,
@@ -213,12 +219,13 @@ const PLAYER_HOLE_ADMISSION = {
   attackDamageDisposition: true,
   ongoingSpellTargetChoice: true,
   wildShapeEquipmentDisposition: true,
+  frightenedSourceSight: true,
   areaWindStrength: true,
   persistentAreaSourceTurnTranslation: true,
   endTurnOccurrenceOrder: true,
   selfRestorationChoice: true,
   startTurnOccurrenceOrder: true,
-  consumableHealingRecipient: true,
+  consumableRecipient: true,
   cantripDamageTemporaryHitPointsRecipient: true,
   temporaryHitPointChoice: true,
   turnStartHeroicInspirationChoice: true,
@@ -286,6 +293,7 @@ type PlayerSubjectProjectionCommon = {
   readonly attackAbility?: string;
   readonly attackDamageType?: string;
   readonly statBlockDamageSelection?: StatBlockAttackDamageSelectionType;
+  readonly statBlockAttackType?: StatBlockChosenAttackType;
   readonly speedKind?: string;
   readonly standardAction?: string;
 };
@@ -875,7 +883,7 @@ function combatantConditionsFromEvidence(
     !activeEffects.every(activeEffectEvidenceNamesKnownConditions)
   )
     return null;
-  const conditions = combatantConditionsApartFromAuras({
+  const conditions = combatantOwnConditions({
     standaloneConditions,
     activeEffects,
   });
@@ -1194,6 +1202,13 @@ export function projectPlayerSubject(
   ) {
     return undefined;
   }
+  const { statBlockAttackType } = value;
+  if (
+    statBlockAttackType !== undefined &&
+    !Schema.is(StatBlockChosenAttackTypeSchema)(statBlockAttackType)
+  ) {
+    return undefined;
+  }
   const common: PlayerSubjectProjectionCommon = {
     actorId: value.actorId,
     ...(typeof value.procedureRef === "string"
@@ -1208,6 +1223,7 @@ export function projectPlayerSubject(
     ...(statBlockDamageSelection !== undefined
       ? { statBlockDamageSelection: statBlockDamageSelection.success }
       : {}),
+    ...(statBlockAttackType !== undefined ? { statBlockAttackType } : {}),
     ...(typeof value.speedKind === "string"
       ? { speedKind: value.speedKind }
       : {}),

@@ -14,6 +14,7 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   directTargetCover,
   type DirectTargetCover,
@@ -42,6 +43,7 @@ import {
   type BattleSpellObjectTargetSpatialFactRequest,
   type BattleTargetChoiceHole,
   type BattleTargetSpatialFact,
+  type BattleSpellCurseChoiceHole,
   type TargetListSpellInvocation,
 } from "../battle-state-execution.ts";
 import {
@@ -171,7 +173,7 @@ export function spellTargetHole(
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
 ): BattleTargetChoiceHole {
-  const choices = [...state.combatants.keys()].filter(
+  const choices = combatantIdsOnBattlefield(state).filter(
     (id) =>
       spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation) &&
       spatialMeleeSpellAttackProxyRepeatTargetingAllows(invocation, id),
@@ -352,7 +354,7 @@ export function spellAttackSequencePartTargetHole(
           },
         }
       : {}),
-    choices: [...state.combatants.keys()].filter((id) =>
+    choices: combatantIdsOnBattlefield(state).filter((id) =>
       spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
     ),
   };
@@ -530,7 +532,7 @@ export function spellObjectContactTargetsHole(input: {
           : input.invocation.rangeFeet,
       requiresObjectWithinRange: input.requiresObjectWithinRange,
     },
-    choices: [...input.state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(input.state).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state: input.state,
@@ -642,7 +644,7 @@ export function spellTargetAllocationHole(
       rangeFeet: invocation.rangeFeet,
       visibility: "requiresSight",
     },
-    choices: [...state.combatants.keys()].filter((id) =>
+    choices: combatantIdsOnBattlefield(state).filter((id) =>
       spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
     ),
   };
@@ -660,7 +662,7 @@ export function spellTargetListHole(
   invocation: BattleExecutableSpellInvocation<MechanicalTargetListSpellInvocation>,
 ): BattleSpellTargetListHole {
   const holeKey = `battle:spell:target-list:${invocation.procedure}`;
-  const choices = [...state.combatants.keys()].filter((id) =>
+  const choices = combatantIdsOnBattlefield(state).filter((id) =>
     spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
   );
   return {
@@ -727,6 +729,9 @@ function ordinarySpellTargetSpatialFactRequest(
             : spellAttackHasSiphoningRepeat(invocation)
               ? { requiresExactDistance: true as const }
               : {}),
+          ...(invocation.procedure === "reviveDeadCreature"
+            ? { requiresSpiritDecision: true as const }
+            : {}),
         },
       };
 }
@@ -803,6 +808,32 @@ export function compelledBehaviorOptionChoiceHoleId(
   );
 }
 
+export function spellCurseChoiceHole(
+  invocation: BattleExecutableSpellInvocation<
+    Extract<RuntimeSpellProcedure, { readonly procedure: "saveGatedCurse" }>
+  >,
+): BattleSpellCurseChoiceHole {
+  return {
+    kind: "spellCurseChoice",
+    holeId: spellCurseChoiceHoleId(invocation),
+    holeInstanceKey: holeInstanceKey(
+      `battle:spell:curse-choice:${invocation.procedure}`,
+    ),
+    label: "Curse",
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    choices: invocation.curses,
+  };
+}
+
+export function spellCurseChoiceHoleId(
+  invocation: Extract<
+    RuntimeSpellProcedure,
+    { readonly procedure: "saveGatedCurse" }
+  >,
+): BattleHoleId {
+  return holeId(`battle:spell:curse-choice:${invocation.procedure}`);
+}
+
 export function selfTransformationModeChoiceHole(
   invocation: BattleExecutableSpellInvocation<
     Extract<
@@ -849,7 +880,8 @@ export function spellAreaChoiceHole(
           | "persistentAreaSaveComposite"
           | "persistentAreaSaveDamage"
           | "persistentAreaSaveDamage"
-          | "persistentAreaSaveConditionEscape";
+          | "persistentAreaSaveConditionEscape"
+          | "repeatableAreaSaveDamage";
       }
     >
   >,
@@ -880,7 +912,8 @@ export function spellAreaChoiceHoleId(
         | "persistentAreaSaveComposite"
         | "persistentAreaSaveDamage"
         | "persistentAreaSaveDamage"
-        | "persistentAreaSaveConditionEscape";
+        | "persistentAreaSaveConditionEscape"
+        | "repeatableAreaSaveDamage";
     }
   >,
 ): BattleHoleId {
@@ -1123,7 +1156,7 @@ type SpellObjectTargetTableFact = Extract<
   { readonly kind: "spellObjectTarget" }
 >;
 
-type AdmittedSpellObjectTargetFact = Omit<
+export type AdmittedSpellObjectTargetFact = Omit<
   SpellObjectTargetTableFact,
   "cover"
 > & {

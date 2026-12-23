@@ -492,8 +492,12 @@ const CreationFinalizationIllegalCauseFactSchema = Schema.Union([
     tag: Schema.Literal("invalidSpeciesLineageSelection"),
     traitUnitId: UnitIdSchema,
   }),
-  Schema.Struct({ tag: Schema.Literal("multipleSpellcastingSlotPools") }),
   Schema.Struct({ tag: Schema.Literal("multiplePactMagicSlotPools") }),
+  Schema.Struct({
+    tag: Schema.Literal("multiclassPrerequisitesNotMet"),
+    gainedClassUnitId: UnitIdSchema,
+    unmetClassUnitIds: Schema.NonEmptyArray(UnitIdSchema),
+  }),
 ]);
 type CreationFinalizationIllegalCauseFact = Schema.Schema.Type<
   typeof CreationFinalizationIllegalCauseFactSchema
@@ -1412,6 +1416,7 @@ function equipmentFact(
   const {
     owned,
     loadout,
+    attunements,
     startingEquipmentCurrencyRemainderCp,
     ...unprojected
   } = equipment;
@@ -1456,12 +1461,24 @@ function equipmentFact(
       Match.exhaustive,
     ),
   );
+  return {
+    startingEquipmentCurrencyRemainderCp,
+    owned: projectedOwned,
+    loadout: loadoutFact(loadout),
+    ...(attunements === undefined ? {} : { attunements }),
+  };
+}
+
+function loadoutFact(
+  loadout: CharacterBuild["equipment"]["loadout"],
+): CharacterBuildFact["equipment"]["loadout"] {
   const {
     armor,
     shield,
     weapon,
     offHandWeapon,
     heldItem,
+    wornItems,
     ...unprojectedLoadout
   } = loadout;
   noUnprojectedFields(unprojectedLoadout);
@@ -1475,17 +1492,14 @@ function equipmentFact(
           return { itemId };
         })();
   return {
-    startingEquipmentCurrencyRemainderCp,
-    owned: projectedOwned,
-    loadout: {
-      ...(heldItem === undefined ? {} : { heldItem }),
-      ...(armor === undefined ? {} : { armor }),
-      ...(shield === undefined ? {} : { shield }),
-      ...(projectedWeapon === undefined ? {} : { weapon: projectedWeapon }),
-      ...(projectedOffHandWeapon === undefined
-        ? {}
-        : { offHandWeapon: projectedOffHandWeapon }),
-    },
+    ...(heldItem === undefined ? {} : { heldItem }),
+    ...(armor === undefined ? {} : { armor }),
+    ...(shield === undefined ? {} : { shield }),
+    ...(projectedWeapon === undefined ? {} : { weapon: projectedWeapon }),
+    ...(projectedOffHandWeapon === undefined
+      ? {}
+      : { offHandWeapon: projectedOffHandWeapon }),
+    ...(wornItems === undefined ? {} : { wornItems }),
   };
 }
 
@@ -1616,14 +1630,17 @@ function creationFinalizationIllegalCauseFact(
         return { tag, traitUnitId };
       },
     ),
-    byTag("multipleSpellcastingSlotPools", ({ tag, ...unprojected }) => {
-      noUnprojectedFields(unprojected);
-      return { tag };
-    }),
     byTag("multiplePactMagicSlotPools", ({ tag, ...unprojected }) => {
       noUnprojectedFields(unprojected);
       return { tag };
     }),
+    byTag(
+      "multiclassPrerequisitesNotMet",
+      ({ tag, gainedClassUnitId, unmetClassUnitIds, ...unprojected }) => {
+        noUnprojectedFields(unprojected);
+        return { tag, gainedClassUnitId, unmetClassUnitIds };
+      },
+    ),
     Match.exhaustive,
   );
 }

@@ -325,9 +325,9 @@ module battleRuntimeSaveGatedDamageResolution {
 
   type IceKnifeShieldOfferBoundary = | IceKnifeShieldOfferPending | IceKnifeShieldOfferConsidered
 
-  pure def resolveIceKnifeWithMirrorImageDuplicateRoll(state: BattleState, attackTotal: int, naturalD20: int, attackDamageRoll: int, goblinSavingThrowSucceeded: bool, fighterIncludedInBurst: bool, fighterSavingThrowSucceeded: bool, burstDamageRoll: int, goblinConcentrationSaveSucceeded: bool, fighterConcentrationSaveSucceeded: bool, mirrorImageDuplicateHighestRoll: int, attackerPerceivesTargetWithBlindsightOrTruesight: bool): BattleState = resolveIceKnifeWithMirrorImageDuplicateRollAtShieldOfferBoundary(state, attackTotal, naturalD20, attackDamageRoll, goblinSavingThrowSucceeded, fighterIncludedInBurst, fighterSavingThrowSucceeded, burstDamageRoll, goblinConcentrationSaveSucceeded, fighterConcentrationSaveSucceeded, mirrorImageDuplicateHighestRoll, attackerPerceivesTargetWithBlindsightOrTruesight, IceKnifeShieldOfferPending)
+  pure def resolveIceKnifeWithMirrorImageDuplicateRoll(state: BattleState, attackTotal: int, naturalD20: int, attackDamageRoll: int, goblinSavingThrowSucceeded: bool, fighterIncludedInBurst: bool, fighterSavingThrowSucceeded: bool, burstDamageRoll: int, goblinConcentrationSaveSucceeded: bool, fighterConcentrationSaveSucceeded: bool, mirrorImageDuplicateHighestRoll: int, attackerHasBlindsightOrTruesight: bool): BattleState = resolveIceKnifeWithMirrorImageDuplicateRollAtShieldOfferBoundary(state, attackTotal, naturalD20, attackDamageRoll, goblinSavingThrowSucceeded, fighterIncludedInBurst, fighterSavingThrowSucceeded, burstDamageRoll, goblinConcentrationSaveSucceeded, fighterConcentrationSaveSucceeded, mirrorImageDuplicateHighestRoll, attackerHasBlindsightOrTruesight, IceKnifeShieldOfferPending)
 
-  pure def resolveIceKnifeWithMirrorImageDuplicateRollAtShieldOfferBoundary(state: BattleState, attackTotal: int, naturalD20: int, attackDamageRoll: int, goblinSavingThrowSucceeded: bool, fighterIncludedInBurst: bool, fighterSavingThrowSucceeded: bool, burstDamageRoll: int, goblinConcentrationSaveSucceeded: bool, fighterConcentrationSaveSucceeded: bool, mirrorImageDuplicateHighestRoll: int, attackerPerceivesTargetWithBlindsightOrTruesight: bool, shieldOfferBoundary: IceKnifeShieldOfferBoundary): BattleState =
+  pure def resolveIceKnifeWithMirrorImageDuplicateRollAtShieldOfferBoundary(state: BattleState, attackTotal: int, naturalD20: int, attackDamageRoll: int, goblinSavingThrowSucceeded: bool, fighterIncludedInBurst: bool, fighterSavingThrowSucceeded: bool, burstDamageRoll: int, goblinConcentrationSaveSucceeded: bool, fighterConcentrationSaveSucceeded: bool, mirrorImageDuplicateHighestRoll: int, attackerHasBlindsightOrTruesight: bool, shieldOfferBoundary: IceKnifeShieldOfferBoundary): BattleState =
     if (not(state.actionAvailable) or currentActor(state) != Fighter or state.fighter.unconscious or state.fighter.incapacitated or fighterHasRage(state) or not(canExpendSpellSlotThisTurn(state)))
       state
     else {
@@ -336,7 +336,7 @@ module battleRuntimeSaveGatedDamageResolution {
       val mirrorImageRedirects = hit and mirrorImageRedirectsAttackRollHit(
         rolled.fighter.activeEffects,
         rolled.goblin.activeEffects,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
         mirrorImageDuplicateHighestRoll,
       )
       if (
@@ -353,7 +353,7 @@ module battleRuntimeSaveGatedDamageResolution {
             combatantAfterMirrorImageAttackRollHit(
               rolled.fighter.activeEffects,
               rolled.goblin,
-              attackerPerceivesTargetWithBlindsightOrTruesight,
+              attackerHasBlindsightOrTruesight,
               mirrorImageDuplicateHighestRoll,
             )
           else

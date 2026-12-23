@@ -4,6 +4,7 @@ import {
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import { withDamageCurse } from "./bestow-curse.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV69B hellish_rebuke
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.reaction-hellish-rebuke spell.invocation-damage-save-or-attack
@@ -140,21 +141,10 @@ type AttackAct = AvailableBattleAct & {
 };
 
 /**
- * A Fire Elemental Affinity caster's Hellish Rebuke Reaction, up to its damage
- * roll, with the one modifier it offers.
+ * A Hellish Rebuke Reaction, up to its damage roll. The creature it hits fails
+ * the save.
  */
-function hellishRebukeAffinityDamageRoll() {
-  const affinity = elementalAffinityUnitRef("fire");
-  const state = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId), {
-    casterFeatures: {
-      classLevels: [
-        { className: "wizard", level: 3 },
-        { className: "sorcerer", level: 6 },
-      ],
-      characterUnitRefs: [affinity],
-      d20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    },
-  });
+function hellishRebukeDamageRoll(state: BattleRuntimeSession) {
   const awaitingReaction = resolveUnarmedStrikeAgainstCaster({
     state,
     includeHellishRebukeTriggerFact: true,
@@ -169,13 +159,6 @@ function hellishRebukeAffinityDamageRoll() {
   );
   const save = requireHole(choice.initialHoles, "savingThrowOutcome");
   const damage = requireHole(choice.initialHoles, "rolledDice");
-  const [option, ...others] =
-    "spellDamageRollAbilityModifiers" in damage
-      ? (damage.spellDamageRollAbilityModifiers ?? [])
-      : [];
-  if (option === undefined) throw new Error("Expected the Fire modifier.");
-  expect(others).toEqual([]);
-  expect(option).toMatchObject({ groupIndex: 0, abilityModifier: 3 });
   const resolve = (
     damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   ) =>
@@ -206,6 +189,34 @@ function hellishRebukeAffinityDamageRoll() {
         },
       ),
     });
+  return { damage, resolve };
+}
+
+/**
+ * A Fire Elemental Affinity caster's Hellish Rebuke Reaction, up to its damage
+ * roll, with the one modifier it offers.
+ */
+function hellishRebukeAffinityDamageRoll() {
+  const affinity = elementalAffinityUnitRef("fire");
+  const { damage, resolve } = hellishRebukeDamageRoll(
+    battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId), {
+      casterFeatures: {
+        classLevels: [
+          { className: "wizard", level: 3 },
+          { className: "sorcerer", level: 6 },
+        ],
+        characterUnitRefs: [affinity],
+        d20Statistics: testCharacterD20Statistics({ cha: 16 }),
+      },
+    }),
+  );
+  const [option, ...others] =
+    "spellDamageRollAbilityModifiers" in damage
+      ? (damage.spellDamageRollAbilityModifiers ?? [])
+      : [];
+  if (option === undefined) throw new Error("Expected the Fire modifier.");
+  expect(others).toEqual([]);
+  expect(option).toMatchObject({ groupIndex: 0, abilityModifier: 3 });
   return { option, damage, resolve };
 }
 
@@ -412,6 +423,45 @@ describe("Hellish Rebuke Reaction spell", () => {
       tag: "invalid",
       message:
         "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
+  });
+
+  test("adds the caster's Bestow Curse damage to its damage roll", () => {
+    const battle = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId));
+    const { damage, resolve } = hellishRebukeDamageRoll(
+      battleRuntimeSessionForTest({
+        ...battle,
+        state: withDamageCurse(battle.state, {
+          casterId: spellCasterId,
+          targetId: damagerId,
+          sourceProcedureRef: hellishRebukeProcedureRef(
+            battle.state,
+            spellCasterId,
+          ),
+        }),
+      }),
+    );
+    expect(damage).toMatchObject({
+      spellTargetDamageRiders: [
+        {
+          kind: "spellCurseDamageRider",
+          targetCombatantId: damagerId,
+          damage: { expr: { dice: 1, dieSize: 8 }, damageType: "necrotic" },
+        },
+      ],
+    });
+    const resolved = resolve(
+      damageRollFillWithGroups(damage, [[1, 1, 1], [4]]),
+    );
+    if (resolved.tag !== "resolved") {
+      throw new Error("Expected Hellish Rebuke Reaction to resolve.");
+    }
+    // 3d10 rolled as 1s, plus the curse's 4.
+    expect(Number(requireCombatant(resolved.state, damagerId).hp)).toBe(5);
+    expect(
+      resolve(damageRollFillWithGroups(damage, [[1, 1, 1]])),
+    ).toMatchObject({
+      tag: "invalid",
     });
   });
 

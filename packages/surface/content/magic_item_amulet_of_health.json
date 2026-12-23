@@ -5,6 +5,9 @@
   "id": "magic_item_amulet_of_health",
   "kind": "magic_item",
   "mechanics": {
+    "condition": {
+      "kind": "wearing_item"
+    },
     "family": "passive",
     "grants": [
       {

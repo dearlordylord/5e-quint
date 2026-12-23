@@ -97,6 +97,13 @@ describe("battle presentation joins", () => {
         kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target" as const,
       },
     };
+    const supportedSavingThrowTrait = {
+      name: "Synthetic Warded Trait",
+      description: "The creature shrugs off magic.",
+      effect: {
+        kind: "saving_throw_advantage_against_spell_or_other_magical_effect" as const,
+      },
+    };
     const textOnlyAction = {
       kind: "textOnly" as const,
       procedureOrdinal: authoredProcedureOrdinal(3),
@@ -114,7 +121,12 @@ describe("battle presentation joins", () => {
       },
       statBlock: {
         ...source.statBlock,
-        traits: [textOnlyTrait, unsupportedTrait, supportedTrait],
+        traits: [
+          textOnlyTrait,
+          unsupportedTrait,
+          supportedTrait,
+          supportedSavingThrowTrait,
+        ],
         actions: [...(source.statBlock.actions ?? []), textOnlyAction],
       },
     };
@@ -124,6 +136,7 @@ describe("battle presentation joins", () => {
       textOnlyTrait,
       unsupportedTrait,
       supportedTrait,
+      supportedSavingThrowTrait,
     ]);
 
     const session = startBattleSessionRight({

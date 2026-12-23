@@ -1,5 +1,8 @@
 import { difficultyClass } from "@dnd/shared/types";
-import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./saving-throw-modifier-collector.ts";
 import type { CharacterWeaponAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleUnitFeatureSavingThrowOutcomeHole,
@@ -57,7 +60,11 @@ export function weaponMasteryToppleSavingThrowHole({
     targetIds: [target.combatantId],
     ...savingThrowTargetModifiers(
       state,
-      { ability: "con", avoidsConditions: ["prone"] },
+      {
+        ability: "con",
+        against: AGAINST_NONMAGICAL_EFFECT,
+        avoidsConditions: ["prone"],
+      },
       "everyCombatant",
     ),
   };

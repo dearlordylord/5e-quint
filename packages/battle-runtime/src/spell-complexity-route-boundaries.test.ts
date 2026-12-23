@@ -137,6 +137,7 @@ function isSavingThrowInvocation(
     case "saveGatedConditionWithRepeat":
     case "saveGatedAreaControl":
     case "saveGatedTurnConstraintBundle":
+    case "saveGatedRolledTurnBehavior":
     case "compelledNextTurnBehavior":
     case "persistentAreaSaveCondition":
     case "directionalPersistentArea":
@@ -169,6 +170,7 @@ function isSaveMetamagicInvocation(
     case "saveGatedConditionWithRepeat":
     case "saveGatedAreaControl":
     case "saveGatedTurnConstraintBundle":
+    case "saveGatedRolledTurnBehavior":
     case "compelledNextTurnBehavior":
     case "persistentAreaSaveCondition":
     case "directionalPersistentArea":

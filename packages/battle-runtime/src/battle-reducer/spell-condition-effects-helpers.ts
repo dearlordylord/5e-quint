@@ -14,6 +14,10 @@ import {
   isConditionActiveEffectEndingBy,
   isConditionActiveEffect,
 } from "../active-effect/condition-ledger.ts";
+import {
+  combatantIsAwayFromBattlefield,
+  combatantsOnBattlefield,
+} from "./away-from-battlefield.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import type {
   ConditionActiveEffect,
@@ -34,6 +38,7 @@ import type { Condition } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { emanationAuraConditionImmunities } from "./emanation-aura-membership.ts";
 import { conditionApplicationPreventedByOngoingFeatureImmunity } from "./ongoing-feature-augment.ts";
+import { wornItemConditionImmunitiesInEffect } from "./worn-items.ts";
 import { Match } from "effect";
 import {
   creatureTypeProtectionGrantsExistingEffectSaveAdvantage,
@@ -287,13 +292,14 @@ export function combatantActiveConditionImmunities(
 }
 
 /**
- * Whether a feature's or a condition's Immunity keeps the condition from the
- * creature: an active Ongoing Feature augment, an Emanation aura the creature
- * benefits from, or Petrified, which gives Immunity to Poisoned. Immunity means the condition "doesn't affect you in any way", so it is
- * never stored; one the creature already had is suppressed by the condition
- * ledger instead.
+ * Whether a feature's, a worn magic item's or a condition's Immunity keeps the
+ * condition from the creature: an active Ongoing Feature augment, an Emanation
+ * aura the creature benefits from, an item it wears, or Petrified, which gives
+ * Immunity to Poisoned. Immunity means the condition "doesn't affect you in any
+ * way", so it is never stored; one the creature already had is suppressed by the
+ * condition ledger instead.
  */
-export function conditionApplicationPreventedByFeatureImmunity(
+export function conditionApplicationPreventedByFeatureOrItemImmunity(
   state: BattleState,
   target: BattleCreatureState,
   condition: Condition,
@@ -308,6 +314,9 @@ export function conditionApplicationPreventedByFeatureImmunity(
     ) ||
     emanationAuraConditionImmunities(state, target.combatantId).includes(
       condition,
+    ) ||
+    wornItemConditionImmunitiesInEffect(state, target).some(
+      (immunity) => immunity === condition,
     )
   );
 }
@@ -343,7 +352,11 @@ export function conditionApplicationPreventedByConditionImmunity(
   condition: Condition,
 ): boolean {
   return (
-    conditionApplicationPreventedByFeatureImmunity(state, target, condition) ||
+    conditionApplicationPreventedByFeatureOrItemImmunity(
+      state,
+      target,
+      condition,
+    ) ||
     combatantActiveConditionImmunities(target).includes(condition) ||
     (target.origin.kind === "statBlock" &&
       target.origin.mechanics.immunities.conditions.includes(condition))
@@ -439,6 +452,7 @@ export function protectionRelevantEffectSavingThrowOutcomeHole(
       state,
       {
         ability: save.ability,
+        against: { kind: "activeEffect", effect },
         procedureSources: {
           rollModes: targetHasProtectionRelevantEffectSaveAdvantage(
             state,
@@ -633,6 +647,10 @@ function isConcentrationSpellEffectDirectlyApplyingCondition(
 /** A condition effect that the creature, or another, can escape. */
 export type EscapableConditionEffect = ConditionActiveEffectEndingBy<"escape">;
 
+/**
+ * The spell restraints a creature on the battlefield can be freed from: nobody
+ * reaches one that a spell took off it.
+ */
 export function spellRestraintEffects(
   state: BattleState,
   combatantId: CombatantId,
@@ -640,6 +658,7 @@ export function spellRestraintEffects(
   const combatant = state.combatants.get(combatantId);
   if (
     combatant === undefined ||
+    combatantIsAwayFromBattlefield(combatant) ||
     !hasCondition(combatantConditions(state, combatant), "restrained")
   ) {
     return [];
@@ -705,17 +724,17 @@ export function conditionShakeTargetChoices(
   actorId: CombatantId,
   shakerReach: ConditionEffectShakerReach,
 ): readonly CombatantId[] {
-  return [...state.combatants]
+  return combatantsOnBattlefield(state)
     .filter(
-      ([id, combatant]) =>
-        id !== actorId &&
+      (combatant) =>
+        combatant.combatantId !== actorId &&
         combatant.activeEffects.some(
           (effect) =>
             isShakeEndedConditionEffect(effect) &&
             effect.end.shakerReach === shakerReach,
         ),
     )
-    .map(([id]) => id);
+    .map(({ combatantId }) => combatantId);
 }
 
 /**

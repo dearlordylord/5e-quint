@@ -318,10 +318,21 @@
     "traits": [
       {
         "description": "If the mummy fails a saving throw, it can choose to succeed instead.",
+        "effect": {
+          "kind": "choose_success_on_failed_saving_throw",
+          "uses": {
+            "additionalUsesInLair": 1,
+            "kind": "lair_bonus",
+            "usesOutsideLair": 3
+          }
+        },
         "name": "Legendary Resistance (3/Day, or 4/Day in Lair)"
       },
       {
         "description": "The mummy has Advantage on saving throws against spells and other magical effects.",
+        "effect": {
+          "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+        },
         "name": "Magic Resistance"
       },
       {

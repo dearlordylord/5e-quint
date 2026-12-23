@@ -383,6 +383,9 @@ export type AttackActionAttackCapEffect = Schema.Schema.Type<
 export type SomaticSpellFailureChanceEffect = Schema.Schema.Type<
   typeof SurfaceSchema.SomaticSpellFailureChanceEffectSchema
 >;
+export type RollTurnBehaviorEffect = Schema.Schema.Type<
+  typeof SurfaceSchema.RollTurnBehaviorEffectSchema
+>;
 export type AudibleEffect = Schema.Schema.Type<
   typeof SurfaceSchema.AudibleEffectSchema
 >;

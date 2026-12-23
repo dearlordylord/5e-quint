@@ -40,6 +40,7 @@ import {
 import { activeMarkedDamageRiders } from "./damage-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 
 /** The extra damage the hit gets, or the damage types the caster must pick first. */
 export type SpellEmanationTargetDamageDecision =
@@ -186,9 +187,9 @@ export function isSpellEmanationTargetDamageTypeHoleId(
 
 /**
  * The attacker's spells' extra damage on its hit on the target: the marks it
- * put on the target (Hunter's Mark) and its Emanations the target is in, once
- * the attacker picks each Emanation's damage type; or the picks it must make
- * first. A miss gets none.
+ * put on the target (Hunter's Mark), its Emanations the target is in, once the
+ * attacker picks each Emanation's damage type, and its curses on the target
+ * (Bestow Curse); or the picks it must make first. A miss gets none.
  */
 export type SpellTargetDamageDecision =
   | {
@@ -211,6 +212,7 @@ export function spellTargetDamageDecision(
         input.targetId,
       ),
       ...emanation.riders,
+      ...spellCurseDamageRiders(input.state, input.attackerId, input.targetId),
     ],
   };
 }
@@ -231,7 +233,9 @@ export type SpellHitTargetDamage =
 
 /**
  * spellTargetDamageDecision for a spell attack: the picks it asks become a
- * result for the spell's subject.
+ * result for the spell's subject. A miss that damages the creature anyway
+ * (Acid Arrow, Potent Cantrip) is still the spell's damage, so its curse
+ * applies; a miss without damage asks for no damage roll.
  */
 export function spellHitTargetDamageRiders(input: {
   readonly resolution: {
@@ -245,6 +249,16 @@ export function spellHitTargetDamageRiders(input: {
   readonly hit: boolean;
   readonly attackKey: string;
 }): SpellHitTargetDamage {
+  if (!input.hit) {
+    return {
+      tag: "riders",
+      riders: spellCurseDamageRiders(
+        input.state,
+        input.attackerId,
+        input.targetId,
+      ),
+    };
+  }
   const decision = spellTargetDamageDecision({
     ...input,
     fills: input.resolution.fills,

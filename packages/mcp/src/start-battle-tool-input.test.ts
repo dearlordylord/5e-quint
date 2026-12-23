@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -113,6 +115,52 @@ describe("start battle tool input", () => {
         },
       ],
     });
+  });
+
+  test("takes a character's magic ammunition by its template variant only", () => {
+    const magicArrows = {
+      ammunition: "arrow",
+      remaining: 3,
+      magicVariantId: "magic_item_ammunition_plus_1",
+    };
+    const rosterWith = (combatant: Record<string, unknown>) =>
+      decodeStartBattleArgs({
+        battleId: "battle-with-magic-arrows",
+        initiativeMode: "direct",
+        companionAdmissions: [],
+        initialCombatants: [
+          {
+            combatantId: "archer",
+            initiative: 16,
+            ammunitionStocks: [
+              { ammunition: "arrow", remaining: 7 },
+              magicArrows,
+            ],
+            ...combatant,
+          },
+        ],
+      });
+
+    const character = rosterWith({
+      kind: "characterSession",
+      characterId: "archer-character",
+    });
+    assert(Result.isSuccess(character));
+    expect(character.success.initialCombatants[0]?.ammunitionStocks).toEqual([
+      { ammunition: "arrow", remaining: 7 },
+      magicArrows,
+    ]);
+
+    // A Stat Block creature fires nonmagical ammunition only.
+    expect(
+      Result.isFailure(
+        rosterWith({
+          kind: "statBlock",
+          statBlockId: "stat_block_skeleton",
+          admissionSource: { kind: "encounterParticipant" },
+        }),
+      ),
+    ).toBe(true);
   });
 
   test.each([

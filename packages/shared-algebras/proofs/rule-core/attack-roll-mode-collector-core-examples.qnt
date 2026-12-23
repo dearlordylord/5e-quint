@@ -23,6 +23,7 @@ module attackRollModeCollectorCoreExamples {
     target: noTargetAttackRollConditions,
     targetUnconscious: false,
     targetDistanceFeet: 5,
+    attackerFrightenedSourceWithinLineOfSight: false,
     attackerGrappledByOtherThanTarget: false,
     attackerObserver: observer,
     targetObserver: observer,
@@ -67,6 +68,15 @@ module attackRollModeCollectorCoreExamples {
     distanceFeet: 5,
     canSeeAttacker: true,
     incapacitated: false,
+  }
+
+  run frightenedAttackerHasDisadvantageAgainstEveryTarget = {
+    val frightened = { ...plainCircumstances, attackerFrightenedSourceWithinLineOfSight: true }
+    all {
+      assert(collectedAttackRollMode(frightened) == DisadvantageD20TestRoll),
+      assert(collectedAttackRollMode(againstObject(frightened)) == DisadvantageD20TestRoll),
+      assert(collectedAttackRollMode({ ...frightened, attackerHelpedAgainstTarget: true }) == NormalD20TestRoll),
+    }
   }
 
   run heavyWeaponUsesItsClassificationAndReachesEveryTarget = {
