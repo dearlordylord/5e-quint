@@ -1,7 +1,12 @@
-import { Option, Result } from "effect";
+import { Match, Option, Result } from "effect";
 import { UnitId as UnitIdSchema } from "@dnd/shared/game-facts";
 import type {
+  ArmorRecord,
+  ArmorTemplateRecord,
+  MagicEquipmentVariant,
   MasteryRecord,
+  ShieldRecord,
+  ShieldTemplateRecord,
   SpellcastingClassRecord,
   Provenance,
   SrdProvenance,
@@ -9,6 +14,7 @@ import type {
   StartingEquipmentChoice,
   UnitRecord,
   WeaponRecord,
+  WeaponTemplateRecord,
 } from "./types.ts";
 import {
   unitMechanicsPath,
@@ -115,6 +121,169 @@ export function resolveWeaponMasteryReference(
         ...weaponMasteryReferenceIssueFields(weapon),
         actualKind: referenced.kind,
       });
+}
+
+/** A record that turns a base item into a magic one: "Weapon, +1", say. */
+export type MagicTemplateRecord =
+  | WeaponTemplateRecord
+  | ArmorTemplateRecord
+  | ShieldTemplateRecord;
+
+/** A base item a magic template can apply to. */
+export type MagicTemplateBaseItemRecord =
+  | WeaponRecord
+  | ArmorRecord
+  | ShieldRecord;
+
+/** A magic template's variant, such as "Weapon, +1", applied to a base item. */
+export type MagicTemplateVariantResolution = {
+  readonly template: MagicTemplateRecord;
+  readonly variant: MagicEquipmentVariant;
+};
+
+/** Why a variant id names no single magic template that applies. */
+export type MagicVariantIssue =
+  | {
+      readonly tag: "missing";
+      readonly variantId: string;
+    }
+  | {
+      readonly tag: "ambiguous";
+      readonly variantId: string;
+      readonly matchCount: number;
+    }
+  | {
+      readonly tag: "notApplicable";
+      readonly variantId: string;
+      readonly templateUnitId: UnitId;
+    };
+
+export type MagicTemplateVariantIssue = MagicVariantIssue & {
+  readonly itemUnitId: UnitId;
+};
+
+/**
+ * Find the template variant a variant id names, and check that its template
+ * applies to the item. SRD 5.2.1 magic-items.md gives each template's reach:
+ * "Weapon, +1, +2, or +3" is "Weapon (Any Simple or Martial)", "Mithral
+ * Armor" is "Armor (Any Medium or Heavy, Except Hide Armor)", "Shield, +1,
+ * +2, or +3" is "Armor (Shield)". A template for ammunition applies to no
+ * weapon; `resolveAmmunitionMagicTemplateVariant` finds its variants.
+ */
+export function resolveMagicTemplateVariant(input: {
+  readonly item: MagicTemplateBaseItemRecord;
+  readonly variantId: string;
+  readonly unitCatalog: UnitCatalog;
+}): Result.Result<MagicTemplateVariantResolution, MagicTemplateVariantIssue> {
+  return Result.mapError(
+    resolveMagicVariant(input, (template) =>
+      magicTemplateApplies(template, input.item),
+    ),
+    (issue) => ({ ...issue, itemUnitId: input.item.id }),
+  );
+}
+
+/**
+ * Find the ammunition template variant a variant id names. SRD 5.2.1
+ * magic-items.md: "Ammunition, +1, +2, or +3" is "Weapon (Any Ammunition)", so
+ * its template applies to every kind of ammunition and to no weapon.
+ */
+export function resolveAmmunitionMagicTemplateVariant(input: {
+  readonly variantId: string;
+  readonly unitCatalog: UnitCatalog;
+}): Result.Result<MagicTemplateVariantResolution, MagicVariantIssue> {
+  return resolveMagicVariant(
+    input,
+    (template) =>
+      template.kind === "weapon_template" &&
+      template.weaponApplicability.kind === "ammunition",
+  );
+}
+
+function resolveMagicVariant(
+  input: { readonly variantId: string; readonly unitCatalog: UnitCatalog },
+  applies: (template: MagicTemplateRecord) => boolean,
+): Result.Result<MagicTemplateVariantResolution, MagicVariantIssue> {
+  const { variantId } = input;
+  const matches = input.unitCatalog
+    .listUnits()
+    .flatMap((unit): MagicTemplateVariantResolution[] =>
+      unit.kind === "weapon_template" ||
+      unit.kind === "armor_template" ||
+      unit.kind === "shield_template"
+        ? unit.variants
+            .filter((variant) => variant.id === variantId)
+            .map((variant) => ({ template: unit, variant }))
+        : [],
+    );
+  const match = matches[0];
+  if (match === undefined) return Result.fail({ tag: "missing", variantId });
+  if (matches.length > 1)
+    return Result.fail({
+      tag: "ambiguous",
+      variantId,
+      matchCount: matches.length,
+    });
+  return applies(match.template)
+    ? Result.succeed(match)
+    : Result.fail({
+        tag: "notApplicable",
+        variantId,
+        templateUnitId: match.template.id,
+      });
+}
+
+export function magicTemplateVariantIssueMessage(
+  issue: MagicTemplateVariantIssue,
+): string {
+  return issue.tag === "notApplicable"
+    ? `Magic variant ${issue.variantId} of ${issue.templateUnitId} doesn't apply to ${issue.itemUnitId}.`
+    : `Magic variant ${issue.variantId} on ${issue.itemUnitId} names no single magic template in the Unit catalog.`;
+}
+
+export function ammunitionMagicVariantIssueMessage(
+  issue: MagicVariantIssue,
+): string {
+  return issue.tag === "notApplicable"
+    ? `Magic variant ${issue.variantId} of ${issue.templateUnitId} doesn't apply to ammunition.`
+    : `Magic variant ${issue.variantId} on ammunition names no single magic template in the Unit catalog.`;
+}
+
+function magicTemplateApplies(
+  template: MagicTemplateRecord,
+  item: MagicTemplateBaseItemRecord,
+): boolean {
+  return Match.value(template).pipe(
+    Match.when(
+      { kind: "weapon_template" },
+      ({ weaponApplicability }) =>
+        item.kind === "weapon" &&
+        weaponTemplateApplies(weaponApplicability, item),
+    ),
+    Match.when(
+      { kind: "armor_template" },
+      ({ armorApplicability: { categories, excludedArmorIds } }) =>
+        item.kind === "armor" &&
+        categories.includes(item.category) &&
+        excludedArmorIds?.includes(item.id) !== true,
+    ),
+    Match.when({ kind: "shield_template" }, () => item.kind === "shield"),
+    Match.exhaustive,
+  );
+}
+
+function weaponTemplateApplies(
+  applicability: WeaponTemplateRecord["weaponApplicability"],
+  weapon: WeaponRecord,
+): boolean {
+  return Match.value(applicability).pipe(
+    Match.when({ kind: "any_weapon" }, ({ categories }) =>
+      categories.includes(weapon.category),
+    ),
+    Match.when({ kind: "any_melee_weapon" }, () => weapon.usage === "melee"),
+    Match.when({ kind: "ammunition" }, () => false),
+    Match.exhaustive,
+  );
 }
 
 export function inspectWeaponMasteryReferenceGraph(input: {

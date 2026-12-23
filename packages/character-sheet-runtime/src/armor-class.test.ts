@@ -1,10 +1,23 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.armor-class-base-formula
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-class-bonus-template
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-burden-relief-template
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.critical-hit-suppression-template
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV91B barbarian_unarmored_defense monk_unarmored_defense
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L13UG-A15 sorcerer_draconic_resilience
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { baseArmorClassValue } from "@dnd/shared-algebras/armor-class-algebra";
+import {
+  characterEquipmentItemId,
+  characterEquipmentItemUnitId,
+  characterEquipmentMagicVariantId,
+} from "@dnd/character-creation-runtime";
+import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import { Option } from "effect";
 import { describe, expect, test } from "vitest";
+import armorTemplateInput from "../../surface/content/magic_item_armor_1_2_or_3.json";
+import sentinelShieldInput from "../../surface/content/magic_item_sentinel_shield.json";
 import {
   Result,
   abilityScoreAssignment,
@@ -19,7 +32,70 @@ import {
   requireSuccess,
   unitLibrary,
 } from "./test-support.test-support.ts";
-import { characterSheetSelectedArmorStrengthRequirement } from "./armor-class.ts";
+import { characterSheetSelectedEquipmentFacts } from "./armor-class.ts";
+
+/** An item's base Unit id, then the magic variant it carries, if any. */
+type MagicItem = readonly [unitId: string, variantId?: string];
+type MagicLoadout = {
+  readonly armor?: MagicItem;
+  readonly shield?: MagicItem;
+};
+
+function equipmentItem<const Slot extends "armor" | "shield">(
+  slot: Slot,
+  [baseUnitId, variantId]: MagicItem,
+) {
+  return characterEquipmentItemId({
+    slot,
+    unitId: expectSuccess(
+      characterEquipmentItemUnitId(authoredUnitId(baseUnitId)),
+    ),
+    ...(variantId === undefined
+      ? {}
+      : {
+          magicVariantId: expectSuccess(
+            characterEquipmentMagicVariantId(variantId),
+          ),
+        }),
+  });
+}
+
+function magicLoadoutInput(
+  { armor, shield }: MagicLoadout,
+  startingClass = "class_fighter",
+) {
+  const build = armorClassBuild({ startingClass });
+  return {
+    build: {
+      ...build,
+      equipment: {
+        ...build.equipment,
+        loadout: {
+          ...build.equipment.loadout,
+          ...(armor === undefined
+            ? {}
+            : { armor: equipmentItem("armor", armor) }),
+          ...(shield === undefined
+            ? {}
+            : { shield: equipmentItem("shield", shield) }),
+        },
+      },
+    },
+    unitLibrary,
+  };
+}
+
+function unitLibraryWith(units: readonly UnitRecord[]): UnitCatalog {
+  return {
+    ...unitLibrary,
+    getUnit: (id) =>
+      Option.orElse(
+        Option.fromNullishOr(units.find((unit) => unit.id === id)),
+        () => unitLibrary.getUnit(id),
+      ),
+    listUnits: () => [...unitLibrary.listUnits(), ...units],
+  };
+}
 
 describe("Character Sheet runtime / armor class", () => {
   test("derives default unarmored Armor Class from Dexterity", () => {
@@ -316,43 +392,183 @@ describe("Character Sheet runtime / armor class", () => {
     );
   });
 
-  test("reads the worn armor's Strength requirement", () => {
-    expect(
-      characterSheetSelectedArmorStrengthRequirement({
+  test("reads the worn armor's burdens and the held Shield", () => {
+    const facts = (equipment: {
+      readonly armor?: string;
+      readonly shield?: boolean;
+    }) =>
+      characterSheetSelectedEquipmentFacts({
         build: armorClassBuild({
           startingClass: "class_fighter",
-          armor: "armor_chain_mail",
+          ...equipment,
         }),
         unitLibrary,
+      });
+    expect(facts({ armor: "armor_chain_mail" })).toEqual(
+      Result.succeed({
+        armor: { strengthRequirement: 13, stealthDisadvantage: true },
       }),
-    ).toEqual(Result.succeed(13));
-    expect(
-      characterSheetSelectedArmorStrengthRequirement({
-        build: armorClassBuild({
-          startingClass: "class_fighter",
-          armor: "armor_leather",
-        }),
-        unitLibrary,
-      }),
-    ).toEqual(Result.succeed(undefined));
-    expect(
-      characterSheetSelectedArmorStrengthRequirement({
-        build: armorClassBuild({ startingClass: "class_fighter" }),
-        unitLibrary,
-      }),
-    ).toEqual(Result.succeed(undefined));
-    expect(
-      characterSheetSelectedArmorStrengthRequirement({
-        build: armorClassBuild({
-          startingClass: "class_fighter",
-          armor: "synthetic_missing_armor",
-        }),
-        unitLibrary,
-      }),
-    ).toMatchObject({
+    );
+    expect(facts({ armor: "armor_leather", shield: true })).toEqual(
+      Result.succeed({ armor: {}, shield: {} }),
+    );
+    expect(facts({})).toEqual(Result.succeed({}));
+    expect(facts({ armor: "synthetic_missing_armor" })).toMatchObject({
       _tag: "Failure",
       failure: { message: expect.stringContaining("Unknown Unit") },
     });
+  });
+
+  test("Armor, +N and Shield, +N add to Armor Class on top of the base items", () => {
+    const armorClassOf = (loadout: MagicLoadout) =>
+      requireSuccess(characterSheetArmorClass(magicLoadoutInput(loadout)));
+    const chainMail = "armor_chain_mail";
+    const shield = "equipment_shield";
+    expect(armorClassOf({ armor: [chainMail] })).toBe(16);
+    expect(
+      armorClassOf({ armor: [chainMail, "magic_item_armor_plus_1"] }),
+    ).toBe(17);
+    expect(
+      armorClassOf({ armor: [chainMail, "magic_item_armor_plus_3"] }),
+    ).toBe(19);
+    // Dexterity 14 unarmored, the Shield's normal +2, then its magic +2.
+    expect(armorClassOf({ shield: [shield, "magic_item_shield_plus_2"] })).toBe(
+      16,
+    );
+    expect(
+      armorClassOf({
+        armor: [chainMail, "magic_item_armor_plus_1"],
+        shield: [shield, "magic_item_shield_plus_1"],
+      }),
+    ).toBe(20);
+    expect(
+      armorClassOf({ armor: [chainMail, "magic_item_mithral_armor"] }),
+    ).toBe(16);
+  });
+
+  test("a +N Shield adds nothing for a character without Shield training", () => {
+    const wizardWith = (loadout: MagicLoadout) =>
+      requireSuccess(
+        characterSheetArmorClass(magicLoadoutInput(loadout, "class_wizard")),
+      );
+    expect(
+      wizardWith({ shield: ["equipment_shield", "magic_item_shield_plus_3"] }),
+    ).toBe(wizardWith({}));
+  });
+
+  test("magic armor's facts keep the base armor's burdens beside its magic", () => {
+    const facts = (loadout: MagicLoadout) =>
+      characterSheetSelectedEquipmentFacts(magicLoadoutInput(loadout));
+    const burdens = { strengthRequirement: 13, stealthDisadvantage: true };
+    const chainMail = "armor_chain_mail";
+    expect(facts({ armor: [chainMail, "magic_item_mithral_armor"] })).toEqual(
+      Result.succeed({
+        armor: {
+          ...burdens,
+          magic: {
+            kind: "burdenReliefTemplate",
+            templateUnitId: "magic_item_mithral_armor",
+            variantId: "magic_item_mithral_armor",
+          },
+        },
+      }),
+    );
+    expect(
+      facts({ armor: [chainMail, "magic_item_adamantine_armor"] }),
+    ).toEqual(
+      Result.succeed({
+        armor: {
+          ...burdens,
+          magic: {
+            kind: "criticalHitSuppressionTemplate",
+            templateUnitId: "magic_item_adamantine_armor",
+            variantId: "magic_item_adamantine_armor",
+          },
+        },
+      }),
+    );
+    expect(
+      facts({
+        armor: [chainMail, "magic_item_armor_plus_2"],
+        shield: ["equipment_shield", "magic_item_shield_plus_3"],
+      }),
+    ).toEqual(
+      Result.succeed({
+        armor: {
+          ...burdens,
+          magic: {
+            kind: "bonusTemplate",
+            templateUnitId: "magic_item_armor_1_2_or_3",
+            variantId: "magic_item_armor_plus_2",
+            bonus: 2,
+          },
+        },
+        shield: {
+          magic: {
+            kind: "bonusTemplate",
+            templateUnitId: "magic_item_shield_1_2_or_3",
+            variantId: "magic_item_shield_plus_3",
+            bonus: 3,
+          },
+        },
+      }),
+    );
+  });
+
+  // A sheet built outside the loadout operation can hold any variant.
+  test("refuses a variant that is unknown, doesn't apply or can't run", () => {
+    const failureOf = (loadout: MagicLoadout, extraUnits?: UnitRecord[]) => {
+      const { build } = magicLoadoutInput(loadout);
+      const result = characterSheetArmorClassState({
+        build,
+        unitLibrary: unitLibraryWith(extraUnits ?? []),
+      });
+      if (Result.isSuccess(result)) throw new Error("Expected a refusal.");
+      return result.failure.message;
+    };
+    expect(
+      failureOf({ armor: ["armor_chain_mail", "magic_item_armor_plus_9"] }),
+    ).toBe(
+      "Magic variant magic_item_armor_plus_9 on armor_chain_mail names no single magic template in the Unit catalog.",
+    );
+    expect(
+      failureOf({ armor: ["armor_hide_armor", "magic_item_mithral_armor"] }),
+    ).toBe(
+      "Magic variant magic_item_mithral_armor of magic_item_mithral_armor doesn't apply to armor_hide_armor.",
+    );
+    const sentinelShield = decodeUnitRecordSync(sentinelShieldInput);
+    expect(
+      failureOf(
+        { shield: ["equipment_shield", "magic_item_sentinel_shield"] },
+        [sentinelShield],
+      ),
+    ).toBe(
+      "The mechanics of magic_item_sentinel_shield variant magic_item_sentinel_shield aren't supported on a Shield.",
+    );
+    // +1 armor that asks for Attunement: nothing tracks Attunement yet.
+    const attunedVariant = "synthetic_attuned_armor";
+    const [plusOne] = armorTemplateInput.variants;
+    const attunedArmor = decodeUnitRecordSync({
+      ...armorTemplateInput,
+      id: attunedVariant,
+      variants: [
+        {
+          ...plusOne,
+          id: attunedVariant,
+          magic: {
+            ...plusOne?.magic,
+            attunement: { requiresAttunement: true },
+          },
+        },
+      ],
+    });
+    expect(
+      failureOf({ armor: ["armor_chain_mail", attunedVariant] }, [
+        attunedArmor,
+      ]),
+    ).toBe(
+      "The mechanics of synthetic_attuned_armor variant synthetic_attuned_armor aren't supported on a suit of armor.",
+    );
   });
 
   test("retains main-hand and off-hand weapon use in Armor Class state", () => {
