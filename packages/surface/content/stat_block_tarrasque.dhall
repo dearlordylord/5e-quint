@@ -247,18 +247,17 @@ in  { challengeRating = 30
     , { feet = { kind = "literal", value = 60 }, kind = "climb" }
     ]
   , traits =
-    [ T.trait
+    [ T.succeedOnFailedSave
           { name = "Legendary Resistance (6/Day)"
           , description =
               "If the tarrasque fails a saving throw, it can choose to succeed instead."
-          , effectKind = None Text
+          , uses = T.fixedUses { uses = 6 }
           }
     , T.trait
           { name = "Magic Resistance"
           , description =
               "The tarrasque has Advantage on saving throws against spells and other magical effects."
-          , effectKind = Some
-              "saving_throw_advantage_against_spell_or_other_magical_effect"
+          , effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect"
           }
     , T.trait
           { name = "Reflective Carapace"

@@ -345,7 +345,7 @@
     "levelThreeSpellPressureRows": 128,
     "levelThreeInstalledSpellPressureRows": 125,
     "levelFourSpellPressureRows": 90,
-    "levelFourInstalledSpellPressureRows": 73,
+    "levelFourInstalledSpellPressureRows": 74,
     "levelFiveSpellPressureRows": 95,
     "levelFiveInstalledSpellPressureRows": 95,
     "levelSixSpellPressureRows": 63,
@@ -421,8 +421,8 @@
       "numerator": 86,
       "percent": "95.6%",
       "rowsByStatus": {
-        "accepted": 47,
-        "accepted-no-battle-effect": 39,
+        "accepted": 48,
+        "accepted-no-battle-effect": 38,
         "partial-battle-runtime": 4
       }
     },
@@ -550,12 +550,12 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 751,
+      "catalog-installed-owner-evidence-present": 752,
       "non-runtime": 240,
       "class-progression-follow-up-required": 79,
       "catalog-installed-owner-evidence-required": 4,
       "catalog-only/dead-for-now": 281,
-      "missing-authored-runtime-closed": 11,
+      "missing-authored-runtime-closed": 10,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
     },
@@ -572,12 +572,12 @@
       "catalog-only/dead-for-now": 65
     },
     "levelFourSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 47,
+      "catalog-installed-owner-evidence-present": 48,
       "catalog-only/dead-for-now": 32,
-      "missing-authored-runtime-closed": 11
+      "missing-authored-runtime-closed": 10
     },
     "levelFourInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 47,
+      "catalog-installed-owner-evidence-present": 48,
       "catalog-only/dead-for-now": 26
     },
     "levelFiveSpellPressureRowsByDisposition": {
@@ -64991,25 +64991,38 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "black_tentacles",
+        "sourceRecordPath": "packages/surface/content/black_tentacles.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "black_tentacles"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "missing-authored-runtime-closed",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "table-spatial-derivation",
-        "owner": "future active area-control hazard Spell Effect plus table/spatial ground-area membership owner",
-        "reason": "A future owner must carry the Concentration-owned tentacle area, Difficult Terrain projection, once-per-turn entry/end-turn save ledger, Strength save damage, spell-owned Restrained condition, and action-cost Strength (Athletics) escape check. Table/spatial ownership must supply the 20-foot-square placement, ground validity, area entry, turn-end membership, and movement facts without duplicating map geometry or condition state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared table/spatial area geometry owner",
+        "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the square lies on ground within range."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit black_tentacles is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-BLACK-TENTACLES at packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_blight",
