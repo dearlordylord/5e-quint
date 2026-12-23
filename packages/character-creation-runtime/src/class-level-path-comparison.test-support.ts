@@ -291,7 +291,7 @@ export function createClassLevelPathBuild(
 }
 
 /** The level gain that applies one compared level's decisions to `build`. */
-export function classLevelPathGain(
+function classLevelPathGain(
   scenario: ClassLevelPathScenario,
   unitLibrary: UnitCatalog,
   build: CharacterBuild,
@@ -348,7 +348,7 @@ export function advanceClassLevelPathBuild(
   });
 }
 
-export function retainedAndRestored(
+function retainedAndRestored(
   build: CharacterBuild,
   unitLibrary: UnitCatalog,
 ): CharacterBuild {
@@ -365,7 +365,7 @@ export function retainedAndRestored(
 }
 
 /** Assert `facts` against the class table row; catches two equally wrong paths. */
-export function expectClassTableRow(
+function expectClassTableRow(
   facts: ClassLevelSheetFacts,
   scenario: ClassLevelPathScenario,
   level: ComparedClassLevel,
