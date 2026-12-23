@@ -1072,7 +1072,10 @@ describe("Fear drops only explicitly held counted thrown Gear", () => {
     const before = attackActionOptionsForActor(session.state, allyId).filter(
       (a) => a.kind === "statBlockAttack" && a.meleeOrRanged,
     );
-    expect(before).toHaveLength(2);
+    expect(before).toHaveLength(4);
+    expect(new Set(before.map((option) => option.attack.attackType))).toEqual(
+      new Set(["melee", "ranged"]),
+    );
     const result = resolved(
       castResult(session, failures, fill(Number(pool.remaining))),
     );
@@ -1101,7 +1104,7 @@ describe("Fear drops only explicitly held counted thrown Gear", () => {
       attackActionOptionsForActor(result.state, allyId).filter(
         (a) => a.kind === "statBlockAttack" && a.meleeOrRanged,
       ),
-    ).toHaveLength(2);
+    ).toHaveLength(4);
   });
   test("an unrelated dropped object cannot spend a Gear pool", () => {
     const { session, failures, fill } = setup();
@@ -1131,7 +1134,7 @@ describe("Fear drops only explicitly held counted thrown Gear", () => {
       attackActionOptionsForActor(result.state, allyId).filter(
         (a) => a.kind === "statBlockAttack" && a.meleeOrRanged,
       ),
-    ).toHaveLength(2);
+    ).toHaveLength(4);
   });
   test("overdraft and missing explicit Gear witness are rejected without changing stock", () => {
     const { session, failures, hole, pool, fill } = setup();
@@ -1149,6 +1152,6 @@ describe("Fear drops only explicitly held counted thrown Gear", () => {
       attackActionOptionsForActor(session.state, allyId).filter(
         (a) => a.kind === "statBlockAttack" && a.meleeOrRanged,
       ),
-    ).toHaveLength(2);
+    ).toHaveLength(4);
   });
 });
