@@ -60,6 +60,7 @@ import {
   replaceCharacterSheetSpellSlotSourceState,
   replaceOrdinarySpellSlotExpenditure,
   type CharacterPactSlotExpenditure,
+  type CharacterSheetPactSlotState,
   type CharacterSheet,
   type CharacterSheetBookOfShadowsPresence,
   type CharacterSheetPositiveHpUnconscious,
@@ -2263,7 +2264,7 @@ function characterSheetPactSlotExpenditureFromBattle(input: {
 
 function battlePactSlotContinuesSheetPactSlots(
   battleSlot: CharacterBattleSpellSlotState,
-  pactSlots: NonNullable<ReturnType<typeof characterSheetPactSlots>>,
+  pactSlots: CharacterSheetPactSlotState,
 ): boolean {
   return (
     battleSlot.spellLevel === pactSlots.slotLevel &&

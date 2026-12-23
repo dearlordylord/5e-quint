@@ -307,23 +307,47 @@ test.each([
   },
 );
 
-test("both pools share the limit of one Spell Slot to cast a spell each turn", () => {
+test("a cast from one pool uses up the turn's Spell Slot for both pools", () => {
   const session = startBattleSessionRight(
-    warlockWizard({ warlock: ["charm_person"], wizard: ["burning_hands"] }),
+    warlockWizard({ wizard: ["burning_hands", "expeditious_retreat"] }),
+  );
+  const { procedureRef } = castFrom(
+    session,
+    "expeditious_retreat",
+    "pactMagic",
   );
   const { state } = requireResolved(
-    resolveReadySpellForTest({
+    resolveBattleSubject({
       state: session.state,
-      actorId: fighterId,
-      procedureRef: castFrom(session, "burning_hands", "pactMagic")
-        .procedureRef,
-      trigger: "attackHit",
+      subject: {
+        tag: "bonusActionDashSpell",
+        actorId: fighterId,
+        procedureRef,
+        speedKind: "walk",
+        mode: { tag: "cast" },
+      },
+      fills: [],
     }),
   );
+  const slotPoolsOffered = (offeredIn: BattleState) =>
+    slotCastsOf(
+      battleRuntimeSessionForTest({
+        state: offeredIn,
+        context: session.context,
+      }),
+      "burning_hands",
+    ).map((invocation) =>
+      invocation.tag === "spellSlot" ? invocation.slotPool : undefined,
+    );
 
-  expect(state.currentTurnResources.spellSlotUsesThisTurn).toMatchObject([
-    { kind: "committed", combatantId: fighterId },
-  ]);
+  // The Bonus Action cast leaves the Action and both Spell Slots, so only the
+  // turn's limit refuses Burning Hands, until the caster's next turn.
+  expect(slotPoolsOffered(state)).toEqual([]);
+  const goblinTurn = requireResolved(endTurn({ state, actorId: fighterId }));
+  const nextTurn = requireResolved(
+    endTurn({ state: goblinTurn.state, actorId: goblinId }),
+  );
+  expect(slotPoolsOffered(nextTurn.state)).toEqual(["spellcasting"]);
 });
 
 test("a feature use can be restored with a slot from either pool", () => {
