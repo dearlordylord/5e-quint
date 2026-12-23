@@ -490,6 +490,13 @@ const projectionHoles = [
     targetBonuses: [],
     targetAutomaticFailures: [],
     targetIds: ["projection-target"],
+    failedSavingThrowSuccesses: [
+      {
+        effectKind: "failed_saving_throw_success",
+        label: "Succeed on the failed saving throw",
+        rollerId: "projection-target",
+      },
+    ],
   }),
   projectionHole("selfTransformationModeChoice", {
     sourceProcedureRef: projectionProcedureRef,

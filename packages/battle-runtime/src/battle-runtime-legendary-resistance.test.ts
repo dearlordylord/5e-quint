@@ -16,6 +16,7 @@ import {
   FAILED_SAVING_THROW_SUCCESS_UNAVAILABLE_MESSAGE,
 } from "./battle-reducer/failed-saving-throw-success.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { spendStatBlockFailedSavingThrowSuccess } from "./stat-block-execution-state.ts";
 import {
   FAILED_SAVING_THROW_SUCCESS_EFFECT_KIND,
   type BattleFailedSavingThrowSuccessDecision,
@@ -473,6 +474,19 @@ describe("uses that depend on the lair", () => {
       expect(usesLeft(Result.getOrThrow(start(lich, inLair)).state)).toBe(uses);
     },
   );
+
+  test("are spent apart from the creature's other uses", () => {
+    const before = execution(Result.getOrThrow(start(lich, false)).state);
+    const after = spendStatBlockFailedSavingThrowSuccess(before);
+    expect(before.resourcePools.length).toBeGreaterThan(1);
+    expect(after.resourcePools).toEqual(
+      before.resourcePools.map((pool) =>
+        pool.kind === "failedSavingThrowSuccess"
+          ? { ...pool, usesRemaining: 3 }
+          : pool,
+      ),
+    );
+  });
 
   test.each([
     { inLair: false, uses: 3 },

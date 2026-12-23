@@ -8201,10 +8201,9 @@ function statBlockExecutionSnapshotGraphIsValid(
       binding.procedure.kind === "attack" &&
       binding.procedure.section === "legendaryActions",
   );
-  const legendaryPools = snapshot.resourcePools.filter(
+  const legendaryPool = snapshot.resourcePools.find(
     (pool) => pool.kind === "legendaryActions",
   );
-  const legendaryPool = legendaryPools[0];
   return (
     statBlockExecutionSnapshotRefsAreValid({
       snapshot,
@@ -8225,13 +8224,10 @@ function statBlockExecutionSnapshotGraphIsValid(
         limitedUseActionAttackRefs,
       }),
     ) &&
-    legendaryProcedurePoolCardinalityIsValid(
+    creaturePoolCardinalitiesAreValid(
+      snapshot.resourcePools,
       legendaryBindings.length,
-      legendaryPools.length,
-    ) &&
-    snapshot.resourcePools.filter(
-      (pool) => pool.kind === "failedSavingThrowSuccess",
-    ).length <= 1
+    )
   );
 }
 
@@ -8443,13 +8439,17 @@ function bonusActionOptionBindingIsNonempty(
   );
 }
 
-function legendaryProcedurePoolCardinalityIsValid(
+/** A creature has one pool for all its Legendary Actions, and at most one for its choices to succeed on a failed saving throw. */
+function creaturePoolCardinalitiesAreValid(
+  pools: readonly StatBlockResourcePoolInvariantInput[],
   legendaryBindingCount: number,
-  legendaryPoolCount: number,
 ): boolean {
-  return legendaryBindingCount === 0
-    ? legendaryPoolCount === 0
-    : legendaryPoolCount === 1;
+  const count = (kind: StatBlockResourcePoolInvariantInput["kind"]) =>
+    pools.filter((pool) => pool.kind === kind).length;
+  return (
+    count("legendaryActions") === (legendaryBindingCount === 0 ? 0 : 1) &&
+    count("failedSavingThrowSuccess") <= 1
+  );
 }
 
 function runtimeProcedureOrdinalKey(

@@ -116,6 +116,10 @@ const semanticFamiliesByPressureOwner = new Map([
     "stat-block.attack-procedure",
   ],
   [
+    "battle-runtime Stat Block trait failed-saving-throw success",
+    "stat-block.trait.failed-saving-throw-success",
+  ],
+  [
     "battle-runtime delegated Bonus Action procedure",
     "stat-block.bonus-action-lifecycle",
   ],
@@ -192,6 +196,15 @@ const semanticFamilyDefinitions = [
     rawRequirementIds: ["RAW-STAT-BLOCK-LIMITED-USAGE-001"],
     profileId: "stat-block.resource-lifecycle",
     obligationId: "BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE",
+  },
+  // The trait is a choice on the creature's own saving throws, which every
+  // saving throw asks for, so no Stat Block profile owns it.
+  {
+    id: "stat-block.trait.failed-saving-throw-success",
+    title: "Stat Block trait choice to succeed on a failed saving throw",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.FAILED_SAVING_THROW_SUCCESS",
   },
 ];
 
@@ -806,7 +819,17 @@ function validateCoverageJoin(
         );
       }
     }
-    if (family.profileId === undefined) continue;
+    if (family.profileId === undefined) {
+      if (
+        family.obligationId !== undefined &&
+        obligations.get(family.obligationId)?.status !== "covered"
+      ) {
+        fail(
+          `${family.id} references uncovered obligation ${family.obligationId}.`,
+        );
+      }
+      continue;
+    }
     const profile = profiles.get(family.profileId);
     if (profile === undefined) {
       fail(`${family.id} references missing profile ${family.profileId}.`);

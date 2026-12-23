@@ -185,7 +185,7 @@ export function projectAuthoredStatBlock(
     admitted.flatMap((projection) =>
       projection.kind === "executable" ? [projection.runtime] : [],
     ),
-    scalarProjection.success,
+    scalarProjection.success.uses,
   );
   return Result.succeed({
     runtime,
@@ -193,11 +193,15 @@ export function projectAuthoredStatBlock(
   });
 }
 
+type AuthoredStatBlockCreatureUses = {
+  readonly legendaryActionUses: PositiveInteger | undefined;
+  readonly failedSavingThrowSuccessUses: PositiveInteger | undefined;
+};
+
 type AuthoredStatBlockScalarProjection = {
   readonly size: Size;
   readonly speeds: ReadonlyNonEmptyArray<BattleStatBlockRuntimeSpeed>;
-  readonly legendaryActionUses: PositiveInteger | undefined;
-  readonly failedSavingThrowSuccessUses: PositiveInteger | undefined;
+  readonly uses: AuthoredStatBlockCreatureUses;
 };
 
 function authoredStatBlockScalarProjection(
@@ -221,6 +225,20 @@ function authoredStatBlockScalarProjection(
   ) {
     return Result.fail(failure("unsupportedQualifiedConditionImmunity"));
   }
+  return Result.map(settledCreatureUses(source), (uses) => ({
+    size,
+    speeds: mapReadonlyNonEmptyArray(concreteSpeeds, runtimeSpeed),
+    uses,
+  }));
+}
+
+/** The uses that belong to the whole creature, once they don't depend on its lair. */
+function settledCreatureUses(
+  source: StandaloneStatBlock,
+): Result.Result<
+  AuthoredStatBlockCreatureUses,
+  BattleStatBlockProjectionFailure
+> {
   const legendaryActionUses = settledUses(source.legendaryActions?.uses);
   const failedSavingThrowSuccessUses = settledUses(
     statBlockFailedSavingThrowSuccessUses(source.traits),
@@ -232,8 +250,6 @@ function authoredStatBlockScalarProjection(
     return Result.fail(failure("unresolvedLairPresence"));
   }
   return Result.succeed({
-    size,
-    speeds: mapReadonlyNonEmptyArray(concreteSpeeds, runtimeSpeed),
     legendaryActionUses: legendaryActionUses.success,
     failedSavingThrowSuccessUses: failedSavingThrowSuccessUses.success,
   });
@@ -249,10 +265,7 @@ function runtimeProjection(
   {
     legendaryActionUses,
     failedSavingThrowSuccessUses,
-  }: Pick<
-    AuthoredStatBlockScalarProjection,
-    "legendaryActionUses" | "failedSavingThrowSuccessUses"
-  >,
+  }: AuthoredStatBlockCreatureUses,
 ): BattleStatBlockExecutionSource {
   return {
     id: record.id,

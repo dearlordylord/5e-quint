@@ -2,6 +2,21 @@
 
 ## 0.2.0 — unreleased
 
+- Legendary Resistance runs in battles for the 32 SRD Stat Blocks that have
+  it. A saving throw the creature fails, with or without a roll, is asked
+  again with `failedSavingThrowSuccesses` while it has a use left; answer with
+  the same outcome and `failedSavingThrowSuccess: { kind: "succeed" }` or
+  `{ kind: "decline" }`. The choice comes after rerolls and added dice
+  (ASSUMPTIONS A140). A Concentration saving throw offers it too. A Grapple's
+  or a Shove's save and Sanctuary's save still take the table's final result.
+- A battle can start with a creature whose uses depend on its lair. Its input
+  takes `inLair` (MCP's `start_battle` too), which sets its Legendary Actions
+  and Legendary Resistance. Without it, initialization fails with
+  `unresolvedLairPresence`, which replaces
+  `unsupportedLairConditionalLegendaryActionUses`. MCP's `list_stat_blocks`
+  says which Stat Blocks need it in `usesDependOnLair`.
+- The Stat Block trait carries the new effect kind
+  `choose_success_on_failed_saving_throw`, with its `uses`.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in

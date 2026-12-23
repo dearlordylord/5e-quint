@@ -1482,3 +1482,30 @@ name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
+
+## A140: A creature chooses to succeed on a failed saving throw after every other decision on it
+
+**Assumption:** Legendary Resistance's choice comes once a saving throw's
+rerolls and added dice are decided, on the outcome they leave. Every failed
+saving throw offers it, one that fails without a roll too, such as a Stunned
+creature's Dexterity save. The uses are full when the battle starts. The table
+says once, when the creature joins the battle, whether it is in its lair; the
+answer sets the uses of Legendary Resistance and of Legendary Actions for the
+whole battle.
+
+A Grapple's or a Shove's save, and the save Sanctuary asks an attacker for,
+reach the runtime as the table's final result, as they do for rerolls and
+added dice. The runtime doesn't offer the choice there and spends no use.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, such as
+"Lich": "Legendary Resistance (4/Day, or 5/Day in Lair). If the lich fails a
+saving throw, it can choose to succeed instead." The text doesn't say when the
+creature chooses. A save that a reroll or an added die could still turn hasn't
+failed yet, so the choice follows A68's sequence. "Automatically fail" (such
+as `.references/srd-5.2.1/rules-glossary.md`, "Stunned") is still a failed
+saving throw. The rules don't say what happens to uses already spent or left
+when a creature enters or leaves its lair during a fight, or how many it spent
+earlier the same day.
+
+[Choice](packages/battle-runtime/src/battle-reducer/failed-saving-throw-success.ts) ·
+[Lair](packages/battle-runtime/src/stat-block-authored-projection.ts).

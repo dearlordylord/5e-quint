@@ -125,21 +125,7 @@ export function battleContinuationFillEquals(
       concentrationSavingThrow: (left) =>
         b.kind === "concentrationSavingThrow" &&
         left.holeId === b.holeId &&
-        left.value.succeeded === b.value.succeeded &&
-        d20TestRollsEqual(left.value.d20TestRoll, b.value.d20TestRoll) &&
-        left.value.withoutRoll === b.value.withoutRoll &&
-        left.value.failedSavingThrowSuccess?.kind ===
-          b.value.failedSavingThrowSuccess?.kind &&
-        rerollDecisionListsEqual(
-          left.value.d20TestRerolls,
-          b.value.d20TestRerolls,
-          d20TestOutcomeRerollDecisionsEqual,
-        ) &&
-        rerollDecisionListsEqual(
-          left.value.d20TestAddedDice,
-          b.value.d20TestAddedDice,
-          d20TestAddedDieDecisionsEqual,
-        ),
+        savingThrowRollsAndDecisionsEqual(left.value, b.value),
       savingThrowOutcome: (left) =>
         b.kind === "savingThrowOutcome" &&
         left.holeId === b.holeId &&
@@ -654,6 +640,16 @@ function savingThrowOutcomesEqual(
   return (
     b !== undefined &&
     a.targetId === b.targetId &&
+    savingThrowRollsAndDecisionsEqual(a, b)
+  );
+}
+
+/** Whether two answers give a saving throw the same roll, ruling and after-roll decisions. */
+function savingThrowRollsAndDecisionsEqual(
+  a: BattleD20TestOutcome,
+  b: BattleD20TestOutcome,
+): boolean {
+  return (
     a.succeeded === b.succeeded &&
     d20TestRollsEqual(a.d20TestRoll, b.d20TestRoll) &&
     a.withoutRoll === b.withoutRoll &&

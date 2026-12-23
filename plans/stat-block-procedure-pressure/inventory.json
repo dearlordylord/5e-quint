@@ -3976,8 +3976,8 @@
     "procedureReference": 85
   },
   "dispositionCounts": {
-    "executable": 1465,
-    "textOnly": 842,
+    "executable": 1497,
+    "textOnly": 810,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
@@ -11799,8 +11799,12 @@
     {
       "rowId": "stat-block-96:{\"kind\":\"trait\",\"traitOrdinal\":3}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 96,
         "statBlockId": "stat_block_aboleth",
@@ -13033,8 +13037,12 @@
     {
       "rowId": "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":3}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"kind\":\"fixed\",\"uses\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 107,
         "statBlockId": "stat_block_balor",
@@ -14684,8 +14692,12 @@
     {
       "rowId": "stat-block-117:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 117,
         "statBlockId": "stat_block_adult_black_dragon",
@@ -15267,8 +15279,12 @@
     {
       "rowId": "stat-block-118:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 118,
         "statBlockId": "stat_block_ancient_black_dragon",
@@ -16507,8 +16523,12 @@
     {
       "rowId": "stat-block-123:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 123,
         "statBlockId": "stat_block_adult_blue_dragon",
@@ -17103,8 +17123,12 @@
     {
       "rowId": "stat-block-124:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 124,
         "statBlockId": "stat_block_ancient_blue_dragon",
@@ -18154,8 +18178,12 @@
     {
       "rowId": "stat-block-128:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 128,
         "statBlockId": "stat_block_adult_brass_dragon",
@@ -18812,8 +18840,12 @@
     {
       "rowId": "stat-block-129:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 129,
         "statBlockId": "stat_block_ancient_brass_dragon",
@@ -19898,8 +19930,12 @@
     {
       "rowId": "stat-block-132:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 132,
         "statBlockId": "stat_block_adult_bronze_dragon",
@@ -20568,8 +20604,12 @@
     {
       "rowId": "stat-block-133:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 133,
         "statBlockId": "stat_block_ancient_bronze_dragon",
@@ -23953,8 +23993,12 @@
     {
       "rowId": "stat-block-148:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 148,
         "statBlockId": "stat_block_adult_copper_dragon",
@@ -24577,8 +24621,12 @@
     {
       "rowId": "stat-block-149:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 149,
         "statBlockId": "stat_block_ancient_copper_dragon",
@@ -34732,8 +34780,12 @@
     {
       "rowId": "stat-block-189:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 189,
         "statBlockId": "stat_block_adult_gold_dragon",
@@ -35340,8 +35392,12 @@
     {
       "rowId": "stat-block-190:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 190,
         "statBlockId": "stat_block_ancient_gold_dragon",
@@ -36618,8 +36674,12 @@
     {
       "rowId": "stat-block-195:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 195,
         "statBlockId": "stat_block_adult_green_dragon",
@@ -37142,8 +37202,12 @@
     {
       "rowId": "stat-block-196:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 196,
         "statBlockId": "stat_block_ancient_green_dragon",
@@ -41727,8 +41791,12 @@
     {
       "rowId": "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 222,
         "statBlockId": "stat_block_kraken",
@@ -42545,8 +42613,12 @@
     {
       "rowId": "stat-block-225:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 225,
         "statBlockId": "stat_block_lich",
@@ -47397,8 +47469,12 @@
     {
       "rowId": "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 241,
         "statBlockId": "stat_block_mummy_lord",
@@ -50492,8 +50568,12 @@
     {
       "rowId": "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":3}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"kind\":\"fixed\",\"uses\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 255,
         "statBlockId": "stat_block_pit_fiend",
@@ -53478,8 +53558,12 @@
     {
       "rowId": "stat-block-265:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 265,
         "statBlockId": "stat_block_adult_red_dragon",
@@ -54009,8 +54093,12 @@
     {
       "rowId": "stat-block-266:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 266,
         "statBlockId": "stat_block_ancient_red_dragon",
@@ -56789,8 +56877,12 @@
     {
       "rowId": "stat-block-281:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 281,
         "statBlockId": "stat_block_adult_silver_dragon",
@@ -57407,8 +57499,12 @@
     {
       "rowId": "stat-block-282:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 282,
         "statBlockId": "stat_block_ancient_silver_dragon",
@@ -58318,8 +58414,12 @@
     {
       "rowId": "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":3}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"kind\":\"fixed\",\"uses\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 286,
         "statBlockId": "stat_block_solar",
@@ -59189,8 +59289,12 @@
     {
       "rowId": "stat-block-289:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 289,
         "statBlockId": "stat_block_sphinx_of_lore",
@@ -59963,8 +60067,12 @@
     {
       "rowId": "stat-block-290:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 290,
         "statBlockId": "stat_block_sphinx_of_valor",
@@ -62460,8 +62568,12 @@
     {
       "rowId": "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"kind\":\"fixed\",\"uses\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 299,
         "statBlockId": "stat_block_tarrasque",
@@ -63577,8 +63689,12 @@
     {
       "rowId": "stat-block-305:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"kind\":\"fixed\",\"uses\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 305,
         "statBlockId": "stat_block_unicorn",
@@ -64373,8 +64489,12 @@
     {
       "rowId": "stat-block-308:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 308,
         "statBlockId": "stat_block_vampire",
@@ -66901,8 +67021,12 @@
     {
       "rowId": "stat-block-320:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 320,
         "statBlockId": "stat_block_adult_white_dragon",
@@ -67233,8 +67357,12 @@
     {
       "rowId": "stat-block-321:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
       "witness": {
         "recordOrdinal": 321,
         "statBlockId": "stat_block_ancient_white_dragon",
@@ -80496,6 +80624,142 @@
       ]
     },
     {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime Stat Block trait failed-saving-throw success\",\"runtimeShape\":\"failedSavingThrowSuccess\"},\"kind\":\"trait\",\"structuralShape\":\"{\\\"effect\\\":{\\\"kind\\\":\\\"choose_success_on_failed_saving_throw\\\",\\\"uses\\\":{\\\"additionalUsesInLair\\\":\\\"number\\\",\\\"kind\\\":\\\"lair_bonus\\\",\\\"usesOutsideLair\\\":\\\"number\\\"}}}\"}",
+      "kind": "trait",
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"additionalUsesInLair\":\"number\",\"kind\":\"lair_bonus\",\"usesOutsideLair\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
+      "occurrenceCount": 27,
+      "statBlockCount": 27,
+      "memberRowIds": [
+        "stat-block-96:{\"kind\":\"trait\",\"traitOrdinal\":3}",
+        "stat-block-117:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-118:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-123:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-124:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-128:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-129:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-132:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-133:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-148:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-149:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-189:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-190:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-195:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-196:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-225:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-265:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-266:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-281:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-282:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-289:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-290:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-308:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-320:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-321:{\"kind\":\"trait\",\"traitOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 96,
+          "statBlockId": "stat_block_aboleth",
+          "statBlockName": "Aboleth",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 5,
+            "lastLine": 104
+          },
+          "location": { "kind": "trait", "traitOrdinal": 3 }
+        },
+        {
+          "recordOrdinal": 117,
+          "statBlockId": "stat_block_adult_black_dragon",
+          "statBlockName": "Adult Black Dragon",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 1657,
+            "lastLine": 1752
+          },
+          "location": { "kind": "trait", "traitOrdinal": 2 }
+        },
+        {
+          "recordOrdinal": 118,
+          "statBlockId": "stat_block_ancient_black_dragon",
+          "statBlockName": "Ancient Black Dragon",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 1754,
+            "lastLine": 1849
+          },
+          "location": { "kind": "trait", "traitOrdinal": 2 }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime Stat Block trait failed-saving-throw success\",\"runtimeShape\":\"failedSavingThrowSuccess\"},\"kind\":\"trait\",\"structuralShape\":\"{\\\"effect\\\":{\\\"kind\\\":\\\"choose_success_on_failed_saving_throw\\\",\\\"uses\\\":{\\\"kind\\\":\\\"fixed\\\",\\\"uses\\\":\\\"number\\\"}}}\"}",
+      "kind": "trait",
+      "structuralShape": "{\"effect\":{\"kind\":\"choose_success_on_failed_saving_throw\",\"uses\":{\"kind\":\"fixed\",\"uses\":\"number\"}}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait failed-saving-throw success",
+        "runtimeShape": "failedSavingThrowSuccess"
+      },
+      "occurrenceCount": 5,
+      "statBlockCount": 5,
+      "memberRowIds": [
+        "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":3}",
+        "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":3}",
+        "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":3}",
+        "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-305:{\"kind\":\"trait\",\"traitOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 107,
+          "statBlockId": "stat_block_balor",
+          "statBlockName": "Balor",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 850,
+            "lastLine": 940
+          },
+          "location": { "kind": "trait", "traitOrdinal": 3 }
+        },
+        {
+          "recordOrdinal": 255,
+          "statBlockId": "stat_block_pit_fiend",
+          "statBlockName": "Pit Fiend",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 13126,
+            "lastLine": 13214
+          },
+          "location": { "kind": "trait", "traitOrdinal": 3 }
+        },
+        {
+          "recordOrdinal": 286,
+          "statBlockId": "stat_block_solar",
+          "statBlockName": "Solar",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 15711,
+            "lastLine": 15814
+          },
+          "location": { "kind": "trait", "traitOrdinal": 3 }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"kind\":\"textOnly\",\"reason\":\"unsupported_action_shape\"},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"textOnly\\\",\\\"procedureOrdinal\\\":\\\"number\\\",\\\"reason\\\":\\\"unsupported_action_shape\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
       "kind": "procedure",
       "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
@@ -81275,8 +81539,8 @@
       "kind": "trait",
       "structuralShape": "{}",
       "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
-      "occurrenceCount": 319,
-      "statBlockCount": 189,
+      "occurrenceCount": 287,
+      "statBlockCount": 179,
       "memberRowIds": [
         "stat-block-4:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-10:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -81333,7 +81597,6 @@
         "stat-block-87:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-96:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-96:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-96:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-96:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-96:{\"kind\":\"trait\",\"traitOrdinal\":5}",
         "stat-block-97:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -81343,7 +81606,6 @@
         "stat-block-106:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-110:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-110:{\"kind\":\"trait\",\"traitOrdinal\":2}",
@@ -81353,24 +81615,16 @@
         "stat-block-115:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-116:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-117:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-117:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-118:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-118:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-119:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-119:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-119:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-123:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-124:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-125:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-125:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-128:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-129:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-130:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-131:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-132:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-132:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-133:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-133:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-134:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-135:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-138:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -81383,8 +81637,6 @@
         "stat-block-141:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-142:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-145:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-148:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-149:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-150:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-151:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-156:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -81430,17 +81682,13 @@
         "stat-block-187:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-188:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-189:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-189:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-190:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-190:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-192:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-192:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-193:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-194:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-195:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-195:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-196:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-196:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-197:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-197:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-197:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -81468,10 +81716,8 @@
         "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-221:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-224:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-225:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-225:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-227:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-228:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -81486,7 +81732,6 @@
         "stat-block-236:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-237:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-238:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-242:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -81504,7 +81749,6 @@
         "stat-block-252:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":2}",
@@ -81514,8 +81758,6 @@
         "stat-block-261:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-265:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-266:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-267:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-269:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-270:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -81533,25 +81775,19 @@
         "stat-block-278:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-278:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-278:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-281:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-282:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-287:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-287:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-288:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-289:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-289:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-290:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-290:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-291:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-296:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-296:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-297:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-298:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":4}",
@@ -81560,7 +81796,6 @@
         "stat-block-303:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-304:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-304:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-305:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-305:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-306:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-307:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -81569,7 +81804,6 @@
         "stat-block-307:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-307:{\"kind\":\"trait\",\"traitOrdinal\":5}",
         "stat-block-307:{\"kind\":\"trait\",\"traitOrdinal\":6}",
-        "stat-block-308:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-308:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-308:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-308:{\"kind\":\"trait\",\"traitOrdinal\":4}",
@@ -81584,9 +81818,7 @@
         "stat-block-318:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-319:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-320:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-320:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-321:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-321:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-322:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-323:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-323:{\"kind\":\"trait\",\"traitOrdinal\":2}",
