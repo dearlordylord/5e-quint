@@ -1790,11 +1790,24 @@ Salamander's Flame Spear, the Solar's Flying Sword), and an attack with no
 weapon (the Mage's Arcane Burst), never runs out. Picking a thrown weapon up
 again during the battle isn't modelled.
 
-**Rules basis / gap:** `.references/srd-5.2.1/monsters.md`, "Gear," lists the
-equipment a monster has, with quantities, and `.references/srd-5.2.1/equipment.md`,
-"Thrown," has you throw the weapon itself. The rules don't say outright that a
-monster's Gear limits its attacks, but the Salamander's and Solar's "magically
-returns" would mean nothing if it didn't.
+**Rules basis / gap:** `.references/srd-5.2.1/monsters.md:169–175`, "Gear,"
+describes the monster's equipment, and
+`.references/srd-5.2.1/equipment.md:84`, "Thrown," has you throw the weapon
+itself. The rules don't say outright that a monster's Gear limits its attacks.
+
+**Counterfactual check against an explicit exception:**
+`.references/srd-5.2.1/magic-items.md:1896`, "Dwarven Thrower," says:
+"Immediately after hitting or missing, the weapon flies back to your hand."
+If ordinary thrown weapons already returned automatically, this clause would
+not change that behavior. Its explicit return after either outcome, together
+with Thrown's instruction to throw the weapon itself, supports treating an
+ordinary thrown weapon as no longer available in the thrower's hand after a
+hit or miss. The Salamander's and Solar's explicit return clauses support the
+same distinction. This is corroborating reasoning from a specific exception,
+not a formal proof: a redundant clause can also be explanatory. It does not
+establish destruction of the weapon, prohibit retrieving it, or specify a
+recovery procedure. Counting the available Gear and leaving in-battle pickup
+unmodelled are the separate model choices stated above.
 
 [Counting](packages/battle-runtime/src/stat-block-execution-state.ts) ·
 [Thrown Gear](packages/battle-runtime/src/procedure-admission/stat-block-procedure-execution-decision.ts) ·
