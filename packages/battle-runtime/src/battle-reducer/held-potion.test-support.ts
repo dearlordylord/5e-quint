@@ -61,6 +61,7 @@ export function potionBattleFixture(
   heldConsumable = heldPotion("potion_of_healing"),
   holder: Omit<Partial<CharacterSeedInput>, "combatantId"> = {},
   recipient: Omit<Partial<CharacterSeedInput>, "combatantId"> = {},
+  others: Parameters<typeof startBattleSessionRight>[0]["combatants"] = [],
 ) {
   const actorId = combatantId("potion-holder");
   const recipientId = combatantId("potion-recipient");
@@ -93,6 +94,7 @@ export function potionBattleFixture(
         maxHp: 20,
         ...recipient,
       }),
+      ...others,
     ],
   });
   const [subject] = discoverBattleActs(session).flatMap(({ subject }) =>

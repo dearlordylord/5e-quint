@@ -30,6 +30,7 @@ import {
 } from "@dnd/shared/types";
 import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -49,6 +50,8 @@ import {
   supportedBattleUnitRef,
   unitLibrary,
   ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE,
+  statBlockCatalog,
+  statBlockCreatureInit,
 } from "../battle-runtime.test-support.ts";
 import type {
   BattleFill,
@@ -78,11 +81,18 @@ const POISON = "magic_item_potion_of_poison";
 const ELIXIR = "magic_item_elixir_of_health";
 const VITALITY = "magic_item_potion_of_vitality";
 
-function potionBattle(id: string, holder: Holder = {}, recipient: Holder = {}) {
-  const fixture = potionBattleFixture(heldPotion(id), holder, {
-    currentHp: 20,
-    ...recipient,
-  });
+function potionBattle(
+  id: string,
+  holder: Holder = {},
+  recipient: Holder = {},
+  others: Parameters<typeof potionBattleFixture>[3] = [],
+) {
+  const fixture = potionBattleFixture(
+    heldPotion(id),
+    holder,
+    { currentHp: 20, ...recipient },
+    others,
+  );
   return { ...fixture, state: fixture.session.state };
 }
 type PotionBattle = ReturnType<typeof potionBattle>;
@@ -385,6 +395,27 @@ describe("a Potion of Poison", () => {
       expect(isPoisoned(saved, id)).toBe(false);
     },
   );
+
+  // monsters-A-Z.md, "Satyr": "Magic Resistance"; a magic item's save is one
+  // against a magical effect (ASSUMPTIONS.md A136).
+  test("asks a creature with Magic Resistance to save with Advantage", () => {
+    const satyr = statBlockCreatureInit({
+      statBlock: assertStatBlockForTest(
+        statBlockCatalog,
+        statBlockId("stat_block_satyr"),
+      ),
+      initiative: 5,
+    });
+    const battle = potionBattle(POISON, {}, {}, [satyr]);
+    const { asked } = use(
+      { ...battle, recipientId: satyr.combatantId },
+      "administer",
+      poisonAnswers([1, 2, 3, 4], true),
+    );
+    expect(asked.find(isPoisonSave)?.targetRollModes).toEqual([
+      { targetId: satyr.combatantId, rollMode: "advantage" },
+    ]);
+  });
 
   test("refuses answers that belong to no question", () => {
     const battle = potionBattle(POISON, { currentHp: 20 });
