@@ -16,6 +16,7 @@ import test from "node:test";
 import { executeQualityMilestone } from "./workspace-quality-harness.mjs";
 import qualityPlan from "./quality-milestone-plan.cjs";
 import {
+  verificationIndex,
   verificationInputs,
   receiptCoversSourceCheck,
   readReceipt,
@@ -194,6 +195,35 @@ test("an index-only change invalidates source evidence for Git-aware checks", (t
   assert.equal(added.status, 0);
   assert.notEqual(verificationInputs(root), before);
   assert.equal(readFileSync(join(root, "source.txt"), "utf8"), "before");
+});
+
+test("verification captures a Git index larger than the subprocess default buffer", (t) => {
+  const root = fixture(t);
+  const blob = spawnSync("git", ["hash-object", "-w", "--stdin"], {
+    cwd: root,
+    input: "",
+    encoding: "utf8",
+  });
+  assert.equal(blob.status, 0);
+  const paths = Array.from(
+    { length: 5000 },
+    (_, index) =>
+      `entry-${String(index).padStart(5, "0")}-${"x".repeat(180)}.ts`,
+  );
+  const indexed = spawnSync("git", ["update-index", "--index-info"], {
+    cwd: root,
+    input: paths
+      .map((path) => `100644 ${blob.stdout.trim()}\t${path}\n`)
+      .join(""),
+    encoding: "utf8",
+  });
+  assert.equal(indexed.status, 0);
+  const captured = verificationIndex(root);
+  assert(Buffer.byteLength(captured) > 1024 * 1024);
+  const entries = captured.split("\0").filter(Boolean);
+  assert.equal(entries.length, paths.length);
+  assert(entries[0].endsWith(`\t${paths[0]}`));
+  assert(entries.at(-1).endsWith(`\t${paths.at(-1)}`));
 });
 
 test("a killed Git subprocess retains SIGKILL, PID and emergency exit semantics", (t) => {

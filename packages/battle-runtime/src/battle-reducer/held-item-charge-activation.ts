@@ -91,6 +91,7 @@ function heldChargeActivationAvailability(
   const item = effectiveHeldOwnedItem(state, actor);
   const pool = actor.origin.heldItemChargePool;
   if (item === undefined || pool?.disposition.kind !== "live") return undefined;
+  if ("unattuned" in pool) return undefined;
   return { actor, item, pool, remaining: pool.disposition.remaining };
 }
 

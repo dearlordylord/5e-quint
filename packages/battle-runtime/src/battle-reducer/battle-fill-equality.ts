@@ -7,6 +7,7 @@ import type {
   BattleD20TestOutcomeRerollDecision,
   BattleD20TestRollRerollDecision,
   BattleFill,
+  BattleMovementFillValueCommon,
   BattleOpportunityAttackThreat,
   BattleRolledDiceFill,
   BattleRolledOutcomeAddedDieDecision,
@@ -39,7 +40,7 @@ export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "endTurnOccurrenceOrder",
   "selfRestorationChoice",
   "startTurnOccurrenceOrder",
-  "consumableHealingRecipient",
+  "consumableRecipient",
   "cantripDamageTemporaryHitPointsRecipient",
   "temporaryHitPointChoice",
   "turnStartHeroicInspirationChoice",
@@ -178,8 +179,8 @@ export function battleContinuationFillEquals(
         b.kind === "startTurnOccurrenceOrder" &&
         left.holeId === b.holeId &&
         arrayValuesEqual(left.value.occurrenceIds, b.value.occurrenceIds),
-      consumableHealingRecipient: (left) =>
-        b.kind === "consumableHealingRecipient" &&
+      consumableRecipient: (left) =>
+        b.kind === "consumableRecipient" &&
         left.holeId === b.holeId &&
         canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
       cantripDamageTemporaryHitPointsRecipient: (left) =>
@@ -699,10 +700,27 @@ function movementFillValuesEqual(
     a.speedKind === b.speedKind &&
     movementPathsEqual(a.path, b.path) &&
     acrobaticMovementFactsEqual(a.acrobaticMovement, b.acrobaticMovement) &&
+    frightenedSourceApproachesEqual(
+      a.frightenedSourceApproaches,
+      b.frightenedSourceApproaches,
+    ) &&
     opportunityAttackThreatListsEqual(
       a.provokedOpportunityAttacks,
       b.provokedOpportunityAttacks,
     )
+  );
+}
+
+function frightenedSourceApproachesEqual(
+  a: BattleMovementFillValueCommon["frightenedSourceApproaches"] = [],
+  b: BattleMovementFillValueCommon["frightenedSourceApproaches"] = [],
+): boolean {
+  return sameMultisetBy(
+    a,
+    b,
+    (left, right) =>
+      left.sourceId === right.sourceId &&
+      left.movesCloser === right.movesCloser,
   );
 }
 

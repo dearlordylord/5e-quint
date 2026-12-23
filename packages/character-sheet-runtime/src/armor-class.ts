@@ -1,13 +1,20 @@
 // KERNEL-COVERAGE: runtime-owner SHEET.ARMOR_CLASS.BASE_FORMULA_CHOICE
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.armor-class-base-formula
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
 import {
+  characterBuildAbilityScoresInEffect,
   characterBuildArmorTraining,
   characterBuildFeatureUnitIds,
+  characterBuildWornItemIssueMessage,
+  characterBuildWornItems,
   characterCreationIssueMessage,
   characterEquipmentItemSourceFromId,
+  loadoutItemIsAttuned,
+  unattunedTemplateMagic,
   type CharacterBuildProjection,
   type CharacterEquipmentItemId,
   type UnitCatalog,
@@ -26,8 +33,10 @@ import {
 } from "@dnd/shared-algebras/armor-class-algebra";
 import type {
   ArmorMagic,
-  ArmorClassBonusTemplateMagic,
+  HeldArmorMagic,
+  UnattunedTemplateMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
+import { wornItemArmorClassBonuses } from "@dnd/shared-algebras/worn-item-algebra";
 import { abilityScoreToMod } from "@dnd/shared-algebras/ability-score-algebra";
 import type {
   ClassFeatureComponentMechanics,
@@ -101,17 +110,29 @@ export function characterSheetArmorClassState(
   }
   const { armor, shield } = equipment.success;
 
+  const wornItems = characterBuildWornItems({
+    equipment: build.equipment,
+    unitLibrary,
+  });
+  if (Result.isFailure(wornItems))
+    return characterSheetIssue(
+      wornItems.failure.map(characterBuildWornItemIssueMessage).join(" "),
+    );
+
   const base = selectedArmorClassBase(input, armor?.facts, shield?.facts);
   /* v8 ignore next -- @preserve -- Base selection rejection is malformed stored choice or build/catalog input. */
   if (Result.isFailure(base)) return Result.fail(base.failure);
 
   return Result.succeed({
     ...defaultState,
-    abilityModifiers: characterSheetAbilityModifiers(build),
+    abilityModifiers: characterSheetAbilityModifiers(
+      characterBuildAbilityScoresInEffect(build, unitLibrary),
+    ),
     base: base.success,
     bonuses: [
       ...selectedArmorMagicBonuses(armor),
       ...selectedShieldBonuses(shield),
+      ...wornItems.success.flatMap(wornItemArmorClassBonuses),
     ],
     armorTraining: new Set(armorTraining.success),
     ...loadoutHandUses({
@@ -132,7 +153,7 @@ type SelectedShield = {
   readonly unitId: UnitRecord["id"];
   readonly facts: CharacterSheetShieldDefinitionFacts;
   /** Undefined for a nonmagical Shield. */
-  readonly magic: ArmorClassBonusTemplateMagic | undefined;
+  readonly magic: HeldArmorMagic | undefined;
 };
 
 type SelectedLoadoutEquipment = {
@@ -151,16 +172,32 @@ function selectedLoadoutEquipment({
   return Result.gen(function* () {
     return {
       armor:
-        armor == null ? undefined : yield* selectedArmor(armor, unitLibrary),
+        armor == null
+          ? undefined
+          : yield* selectedArmor(armor, {
+              unitLibrary,
+              attuned: loadoutItemIsAttuned(build.equipment, "armor"),
+            }),
       shield:
-        shield == null ? undefined : yield* selectedShield(shield, unitLibrary),
+        shield == null
+          ? undefined
+          : yield* selectedShield(shield, {
+              unitLibrary,
+              attuned: loadoutItemIsAttuned(build.equipment, "shield"),
+            }),
     };
   });
 }
 
+type SelectedItemContext = {
+  readonly unitLibrary: UnitCatalog;
+  /** Whether the character is attuned to the selected item. */
+  readonly attuned: boolean;
+};
+
 function selectedArmor(
   itemId: CharacterEquipmentItemId,
-  unitLibrary: UnitCatalog,
+  { unitLibrary, attuned }: SelectedItemContext,
 ): Result.Result<SelectedArmor, CharacterSheetIssue> {
   return Result.gen(function* () {
     const { unit, definition, magicVariantId } = yield* selectedEquipmentItem(
@@ -177,6 +214,7 @@ function selectedArmor(
         item: unit,
         variantId: magicVariantId,
         unitCatalog: unitLibrary,
+        attuned,
         admit: admitArmorMagicTemplateVariant,
       }),
     };
@@ -185,7 +223,7 @@ function selectedArmor(
 
 function selectedShield(
   itemId: CharacterEquipmentItemId,
-  unitLibrary: UnitCatalog,
+  { unitLibrary, attuned }: SelectedItemContext,
 ): Result.Result<SelectedShield, CharacterSheetIssue> {
   return Result.gen(function* () {
     const { unit, definition, magicVariantId } = yield* selectedEquipmentItem(
@@ -203,6 +241,7 @@ function selectedShield(
         item: unit,
         variantId: magicVariantId,
         unitCatalog: unitLibrary,
+        attuned,
         admit: admitShieldMagicTemplateVariant,
       }),
     };
@@ -228,28 +267,37 @@ function selectedEquipmentItem(
   });
 }
 
-/** The item's magic, or undefined for an item that names no magic variant. */
-function selectedItemMagic<Magic extends ArmorMagic>(input: {
+/**
+ * The item's magic, or undefined for an item that names no magic variant.
+ * Magic that waits for Attunement does nothing, so its mechanics aren't read.
+ */
+function selectedItemMagic<Magic extends ArmorMagic | HeldArmorMagic>(input: {
   readonly item: MagicTemplateBaseItemRecord;
   readonly variantId: string | undefined;
   readonly unitCatalog: UnitCatalog;
+  readonly attuned: boolean;
   readonly admit: (
     variant: MagicTemplateVariantResolution,
   ) => Result.Result<Magic, string>;
-}): Result.Result<Magic | undefined, CharacterSheetIssue> {
-  const { item, variantId, unitCatalog, admit } = input;
+}): Result.Result<
+  Magic | UnattunedTemplateMagic | undefined,
+  CharacterSheetIssue
+> {
+  const { item, variantId, unitCatalog, attuned, admit } = input;
   if (variantId === undefined) return Result.succeed(undefined);
   const resolved = resolveMagicTemplateVariant({
     item,
     variantId,
     unitCatalog,
   });
-  return orCharacterSheetIssue(
-    Result.isFailure(resolved)
-      ? Result.fail(magicTemplateVariantIssueMessage(resolved.failure))
-      : admit(resolved.success),
-    (message) => message,
-  );
+  if (Result.isFailure(resolved))
+    return characterSheetIssue(
+      magicTemplateVariantIssueMessage(resolved.failure),
+    );
+  const unattuned = unattunedTemplateMagic(resolved.success, attuned);
+  return unattuned === undefined
+    ? orCharacterSheetIssue(admit(resolved.success), (message) => message)
+    : Result.succeed(unattuned);
 }
 
 function selectedArmorClassBase(
@@ -296,7 +344,7 @@ function selectedShieldBonuses(
   const base = { kind: "shield", handUse, trainingRequired } as const;
   return [
     { ...base, bonus: armorClassDelta(bonus), sourceUnitId: shield.unitId },
-    ...(shield.magic === undefined
+    ...(shield.magic?.kind !== "bonusTemplate"
       ? []
       : [
           {
@@ -349,7 +397,7 @@ export type CharacterSheetSelectedEquipmentFacts = {
   };
   readonly shield?: {
     /** Omission means a nonmagical Shield. */
-    readonly magic?: ArmorClassBonusTemplateMagic;
+    readonly magic?: HeldArmorMagic;
   };
 };
 
@@ -577,6 +625,25 @@ function armorClassBaseCandidatesForClassFeatureComponent(
   });
 }
 
+/** Whether the predicate asks where one item is, worn, held or carried. */
+function isItemPredicate(predicate: EquipmentPredicate): predicate is Extract<
+  EquipmentPredicate,
+  {
+    readonly kind:
+      | "holding_item"
+      | "item_on_person"
+      | "peering_through_item"
+      | "wearing_item";
+  }
+> {
+  return (
+    predicate.kind === "holding_item" ||
+    predicate.kind === "item_on_person" ||
+    predicate.kind === "peering_through_item" ||
+    predicate.kind === "wearing_item"
+  );
+}
+
 function equipmentPredicateMatches(
   predicate: EquipmentPredicate | undefined,
   equipment: CharacterSheetArmorClassEquipmentState,
@@ -590,12 +657,8 @@ function equipmentPredicateMatches(
       equipmentPredicateMatches(part, equipment),
     );
   }
-  /* v8 ignore next -- @preserve -- Unsupported authored AC profile: holding-item predicates require item-specific state this base projector does not admit. */
-  if (predicate.kind === "holding_item") return false;
-  /* v8 ignore next -- @preserve -- Unsupported authored AC profile: peering predicates require item-specific state this base projector does not admit. */
-  if (predicate.kind === "peering_through_item") return false;
-  /* v8 ignore next -- @preserve -- Unsupported authored AC profile: wearing-item predicates require item-specific state this base projector does not admit. */
-  if (predicate.kind === "wearing_item") return false;
+  /* v8 ignore next -- @preserve -- Unsupported authored AC profile: these predicates require item-specific state this base projector does not admit. */
+  if (isItemPredicate(predicate)) return false;
   /* v8 ignore next -- @preserve -- Unsupported authored AC profile: Monk-weapon predicates require weapon qualification state this base projector does not admit. */
   if (predicate.kind === "unarmed_or_monk_weapons_only") return false;
   /* v8 ignore next -- @preserve -- Unsupported authored AC profile: wearing-armor predicates do not admit an unarmored base formula. */
@@ -663,16 +726,16 @@ function armorBaseSource(
 }
 
 function characterSheetAbilityModifiers(
-  build: Pick<CharacterBuildProjection, "abilityScores">,
+  abilityScores: CharacterBuildProjection["abilityScores"],
 ): ArmorClassState["abilityModifiers"] {
   return {
     ...zeroAbilityModifiers(),
-    str: abilityModifier(abilityScoreToMod(build.abilityScores.str)),
-    dex: abilityModifier(abilityScoreToMod(build.abilityScores.dex)),
-    con: abilityModifier(abilityScoreToMod(build.abilityScores.con)),
-    int: abilityModifier(abilityScoreToMod(build.abilityScores.int)),
-    wis: abilityModifier(abilityScoreToMod(build.abilityScores.wis)),
-    cha: abilityModifier(abilityScoreToMod(build.abilityScores.cha)),
+    str: abilityModifier(abilityScoreToMod(abilityScores.str)),
+    dex: abilityModifier(abilityScoreToMod(abilityScores.dex)),
+    con: abilityModifier(abilityScoreToMod(abilityScores.con)),
+    int: abilityModifier(abilityScoreToMod(abilityScores.int)),
+    wis: abilityModifier(abilityScoreToMod(abilityScores.wis)),
+    cha: abilityModifier(abilityScoreToMod(abilityScores.cha)),
   };
 }
 

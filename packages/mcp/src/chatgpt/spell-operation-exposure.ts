@@ -213,6 +213,10 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "saveGatedDamage.action",
     "saveGatedDamage.reaction",
   ),
+  saveGatedRolledTurnBehavior: refineOperations(
+    "spellOperations",
+    "saveGatedRolledTurnBehavior",
+  ),
   saveGatedTurnConstraintBundle: refineOperations(
     "spellOperations",
     "saveGatedTurnConstraintBundle",
@@ -350,6 +354,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   saveGatedConditionWithRepeat: tool("cast_spell"),
   "saveGatedDamage.action": tool("cast_spell"),
   "saveGatedDamage.reaction": tool("cast_spell"),
+  saveGatedRolledTurnBehavior: tool("cast_spell"),
   saveGatedTurnConstraintBundle: tool("cast_spell"),
   scalarBuff: tool("cast_spell"),
   seeInvisibleObserverSight: tool("cast_spell"),

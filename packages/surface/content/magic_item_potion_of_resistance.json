@@ -1,0 +1,58 @@
+{
+  "destruction": {
+    "kind": "permanent_on_empty"
+  },
+  "id": "magic_item_potion_of_resistance",
+  "kind": "magic_item",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "duration": {
+      "kind": "timed",
+      "value": {
+        "amount": 1,
+        "unit": "hour"
+      }
+    },
+    "effects": [
+      {
+        "damageType": {
+          "holeId": "magic_item_potion_of_resistance_damage_type",
+          "kind": "hole",
+          "label": "Damage Type (GM-determined at creation)",
+          "value": {
+            "kind": "choice",
+            "label": "Damage Type (GM-determined at creation)",
+            "options": [
+              "acid",
+              "cold",
+              "fire",
+              "force",
+              "lightning",
+              "necrotic",
+              "poison",
+              "psychic",
+              "radiant",
+              "thunder"
+            ]
+          }
+        },
+        "kind": "grant_resistance"
+      }
+    ],
+    "family": "consumable_effects",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
+    }
+  },
+  "name": "Potion of Resistance",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "magic-items.md#Potion of Resistance"
+  },
+  "rarity": "uncommon",
+  "requiresAttunement": false
+}

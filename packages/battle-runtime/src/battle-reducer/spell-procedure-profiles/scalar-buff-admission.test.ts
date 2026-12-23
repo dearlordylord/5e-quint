@@ -44,6 +44,75 @@ describe("Scalar-buff spell procedure admission", () => {
       });
     },
   );
+
+  test.each([
+    [
+      "a damage type the caster chooses",
+      {
+        kind: "grant_resistance",
+        damageType: {
+          kind: "hole",
+          holeId: "synthetic_resistance_type",
+          label: "damage type",
+          value: {
+            kind: "choice",
+            label: "damage type",
+            options: ["fire", "cold"],
+          },
+        },
+      },
+    ],
+    [
+      "a source filter",
+      {
+        kind: "grant_resistance",
+        damageType: "slashing",
+        sourceFilter: { kind: "attack", magicality: "nonmagical" },
+      },
+    ],
+  ] as const)(
+    "rejects a Resistance composite with %s at its effect path",
+    (_label, resistance) => {
+      const result = scalarBuffProfile.admitMechanics(
+        sourceWith("stoneskin", (mechanics) => {
+          if (mechanics.family !== "activation") {
+            throw new Error("Expected Stoneskin activation mechanics.");
+          }
+          const phase = mechanics.phases[0];
+          if (phase?.kind !== "direct") {
+            throw new Error("Expected Stoneskin direct phase.");
+          }
+          return {
+            ...mechanics,
+            phases: [
+              {
+                ...phase,
+                effects: [
+                  {
+                    kind: "composite",
+                    effects: [
+                      { kind: "grant_resistance", damageType: "piercing" },
+                      resistance,
+                    ],
+                  },
+                ],
+              },
+            ],
+          };
+        }),
+      );
+      expect(result).toEqual({
+        tag: "unsupported",
+        issues: [
+          expectedIssue(
+            "scalarBuff",
+            "effect",
+            spellActivationEffectPath(PositiveInteger(1), PositiveInteger(1)),
+          ),
+        ],
+      });
+    },
+  );
 });
 
 // Synthetic casting-time variants exercise the mechanics admission boundary.

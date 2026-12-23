@@ -14,6 +14,7 @@ import type {
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import type { SavingThrowAgainst } from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   afterFailedSave,
@@ -48,6 +49,8 @@ export type HitSavingThrow = {
   readonly saverId: CombatantId;
   readonly fills: TriggeredUseFills;
   readonly ability: BattleHitSavingThrowOutcomeHoleFacts["ability"];
+  /** Whether a magical effect asks for the saving throw, and which kind. */
+  readonly against: SavingThrowAgainst;
   /** The DC when the saving throw is made, or null when there is none. */
   readonly dc: (state: BattleState) => number | null;
   /** The saving throw's hole, with what its owner adds to it. */
@@ -195,6 +198,7 @@ function hitSavingThrowHole(
           actorId: save.sourceId,
           targetId: save.saverId,
           ability: save.ability,
+          against: save.against,
           dc: { kind: "fixed", dc },
         }),
       });

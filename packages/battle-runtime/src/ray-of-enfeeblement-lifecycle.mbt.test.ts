@@ -29,7 +29,10 @@ import {
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   attackRollFill,
   attackTargetFill,
@@ -486,7 +489,7 @@ function rayOfEnfeeblementProjection(
   );
   const strSavingThrowDisadvantage = savingThrowTargetModifiers(
     state.battle.state,
-    { ability: "str" },
+    { ability: "str", against: AGAINST_NONMAGICAL_EFFECT },
     "everyCombatant",
   ).targetRollModes.some(
     (projection) =>

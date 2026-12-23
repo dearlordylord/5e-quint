@@ -1156,7 +1156,7 @@ type SpellObjectTargetTableFact = Extract<
   { readonly kind: "spellObjectTarget" }
 >;
 
-type AdmittedSpellObjectTargetFact = Omit<
+export type AdmittedSpellObjectTargetFact = Omit<
   SpellObjectTargetTableFact,
   "cover"
 > & {

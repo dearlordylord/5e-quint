@@ -11,7 +11,10 @@ import { Match } from "effect";
 
 const byTag = Match.discriminator("tag");
 
-const DIRECT_CONDITION_MINIMUM_SLOT_LEVEL = 2;
+const DIRECT_CONDITION_MINIMUM_SLOT_LEVEL = {
+  targetAction: 2,
+  expiry: 4,
+} as const;
 const DIRECT_CONDITION_MAXIMUM_SLOT_LEVEL = 9;
 const DIRECT_CONDITION_DURATION_TICKS = 10;
 
@@ -21,7 +24,15 @@ export type DirectConditionTarget =
   | { readonly tag: "spellOnly"; readonly durationTicks: number }
   | { readonly tag: "spellAndNonSpell"; readonly durationTicks: number };
 
+/**
+ * Whether the spell also ends when its target attacks, deals damage or casts a
+ * spell, or only with its duration and Concentration.
+ */
+export type DirectConditionSpellEnd =
+  keyof typeof DIRECT_CONDITION_MINIMUM_SLOT_LEVEL;
+
 export type DirectConditionLifecycleState = {
+  readonly spellEnd: DirectConditionSpellEnd;
   readonly actionAvailable: boolean;
   readonly slotLedger: {
     readonly slotLevel: number;
@@ -31,10 +42,13 @@ export type DirectConditionLifecycleState = {
   readonly targetCondition: DirectConditionTarget;
 };
 
-function directConditionRequestedSlotLevelAccepted(slotLevel: number): boolean {
+function directConditionRequestedSlotLevelAccepted(
+  spellEnd: DirectConditionSpellEnd,
+  slotLevel: number,
+): boolean {
   return (
     Number.isInteger(slotLevel) &&
-    slotLevel >= DIRECT_CONDITION_MINIMUM_SLOT_LEVEL &&
+    slotLevel >= DIRECT_CONDITION_MINIMUM_SLOT_LEVEL[spellEnd] &&
     slotLevel <= DIRECT_CONDITION_MAXIMUM_SLOT_LEVEL
   );
 }
@@ -63,7 +77,7 @@ export function resolveDirectConditionCast(
 ): DirectConditionLifecycleState {
   if (
     !state.actionAvailable ||
-    !directConditionRequestedSlotLevelAccepted(slotLevel) ||
+    !directConditionRequestedSlotLevelAccepted(state.spellEnd, slotLevel) ||
     !validSlotLedger(state.slotLedger)
   ) {
     return state;
@@ -111,6 +125,7 @@ export function resolveDirectConditionEarlyEnd(
   _trigger: "attackRoll" | "damage" | "spellCast",
 ): DirectConditionLifecycleState {
   void _trigger;
+  if (state.spellEnd === "expiry") return state;
   return {
     ...state,
     targetCondition: directConditionWithoutSpellSource(state.targetCondition),

@@ -39,8 +39,8 @@ import {
   spellAttackRollHitIsCritical,
 } from "./attack-resolution.ts";
 import {
-  maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
+  maybeOpenSightReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import {
@@ -79,6 +79,7 @@ import {
 } from "./melee-hit-on-creature.ts";
 import {
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import {
@@ -135,6 +136,7 @@ import {
   spellTargetInterdictionRequests,
   validateSpellAttackSequencePartDamageFill,
 } from "./spells-holes-fills.ts";
+import { combatantSenses } from "./observer-senses.ts";
 import {
   duplicateHitInterceptionCheck,
   duplicateHitInterceptionRollIsUnasked,
@@ -597,7 +599,7 @@ function openSpellAttackSequencePartHitWindow(input: {
   if (spellAttackSequencePartHitWindowIsHandled(part)) return null;
 
   const continuation = spellReplayContinuation(part.input);
-  return maybeOpenInterruptWindow(
+  return maybeOpenSightReactionWindow(
     attackRolledState,
     {
       trigger: "attackHit",
@@ -641,6 +643,7 @@ function openSpellAttackSequencePartHitWindow(input: {
       ),
     },
     undefined,
+    part.input.battleObserverSenses,
   );
 }
 
@@ -793,12 +796,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         replacement: interdictionCheck,
       });
 
-    const fills = input.input.fills
-      .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-      .map(
-        (fill): BattleFill =>
-          fill === originalTargetFill ? replacementTargetFill : fill,
-      );
+    const fills = fillsWithMovedTarget({
+      fills: input.input.fills,
+      outcomeFill: interdictionCheck.outcomeFill,
+      originalFill: originalTargetFill,
+      movedFill: replacementTargetFill,
+    });
     const fillSet = spellFillSet(
       fills,
       input.invocation,
@@ -993,7 +996,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       state: attackRolledState,
       attacker: duplicateInterceptionAttacker,
       target: attackRolledState.combatants.get(target.combatantId) ?? target,
-      targetSpatialFacts: input.target.spatialFacts,
+      attackerSenses: combatantSenses(
+        attackRolledState,
+        input.actorId,
+        input.input.battleObserverSenses,
+      ),
       triggeringAttackRollHoleId: spellAttackSequencePartAttackRollHoleId(
         input.invocation,
         input.partIndex,
@@ -1144,7 +1151,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       damageRollResolution.additions,
     );
   const spellDamageByType = spellDamageByTypeForTarget(
-    target,
+    postAttackHitUsesState,
     damageRollResolution.invocation,
     input.partFill.damageRoll,
     damageScale,
@@ -1619,14 +1626,16 @@ function resolveSpellAttackSequenceObjectPart(input: {
       spellObjectTargetSightFailureMessage(sight.failure),
     );
   }
-  const sightFact = sight.success;
   const calculatedRollMode = requiredSpellObjectTargetAttackRollMode(
     input.state,
     input.actorId,
     input.invocation,
-    input.target.objectId,
-    sightFact,
+    {
+      fact: objectFact,
+      attackerCanSeeObject: sight.success.attackerCanSeeObject,
+    },
     input.target.enemyProximity,
+    input.input.battleObserverSenses,
     spellAttackSequencePartAttackRollHoleId(input.invocation, input.partIndex),
   );
   const rollInput = prepareAttackRollInput({

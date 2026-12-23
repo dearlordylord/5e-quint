@@ -11,7 +11,7 @@ import {
 } from "./away-from-battlefield.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
-import { resolveHeldHealingPotion } from "./held-healing-potion.ts";
+import { resolveHeldPotion } from "./held-potion.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
 import type { BattleObserverSenses } from "../battle-state-execution.ts";
 export { interruptedProcedureSubject } from "./subject-continuation-phase.ts";
@@ -140,7 +140,7 @@ import {
 } from "./active-spell-control-procedures.ts";
 import {
   resolveDisperseTranslatingPersistentAreaCommand,
-  resolveDispersePersistentAreaTraitCommand,
+  resolveDispersePersistentAreaCommand,
   resolveLinkedDefenseResistanceDamageShareSeparationCommand,
 } from "./spell-effect-cleanup-procedures.ts";
 import {
@@ -213,6 +213,12 @@ import {
   resolveCompelledBehaviorFollowUp,
 } from "./compelled-behavior-procedures.ts";
 import { compelledHaltSuppressionIssue } from "./compelled-behavior-halt.ts";
+import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
+import {
+  type DirectedMoveSubject,
+  isDirectedMoveSubject,
+  resolveDirectedMoveSubject,
+} from "./directed-move-procedures.ts";
 import {
   isMovementProcedureSubject,
   resolveMovementProcedure,
@@ -271,6 +277,7 @@ import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helper
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import { stateWithAcceptedThrowInHand } from "./thrown-weapon-release.ts";
 import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
+import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
 type ResolveBattleSubjectInternalOptions = {
   readonly executionRegistry: SpellProcedureExecutionRegistry;
@@ -450,6 +457,7 @@ function interruptLifecycleExecution(
           battleObserverSenses,
         ),
       }),
+    battleObserverSenses,
   );
 }
 
@@ -464,7 +472,7 @@ function interruptContinuationExecution(
       attackResolvers,
       battleObserverSenses,
     ),
-    attackResolvers,
+    { resolvers: attackResolvers, battleObserverSenses },
   );
 }
 
@@ -1041,6 +1049,35 @@ function awayFromBattlefieldAdmissionResult(
     : invalidResult(input.state, "invalidFill", fillIssue);
 }
 
+type MovementProcedureInput = Parameters<typeof resolveMovementProcedure>[0];
+type MovementSubject = DirectedMoveSubject | MovementProcedureInput["subject"];
+
+function isMovementSubject(subject: BattleSubject): subject is MovementSubject {
+  return isDirectedMoveSubject(subject) || isMovementProcedureSubject(subject);
+}
+
+function resolveMovementSubject(
+  input: Omit<MovementProcedureInput, "subject"> & {
+    readonly subject: MovementSubject;
+  },
+): BattleResolutionResult {
+  const { subject } = input;
+  return isDirectedMoveSubject(subject)
+    ? resolveDirectedMoveSubject({ ...input, subject })
+    : resolveMovementProcedure({ ...input, subject });
+}
+
+/** Why a directed move that is owed, or a Halt, keeps this subject back. */
+function compelledTurnSuppressionIssue({
+  state,
+  subject,
+}: AdmittedBattleResolutionInput): string | null {
+  return (
+    pendingDirectedMoveObligationIssue(state, subject) ??
+    compelledHaltSuppressionIssue(state, subject)
+  );
+}
+
 function battleSubjectObligationAdmissionResult(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
@@ -1079,12 +1116,9 @@ function battlefieldObligationAdmissionResult(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const compelledHaltIssue = compelledHaltSuppressionIssue(
-    input.state,
-    input.subject,
-  );
-  if (compelledHaltIssue !== null) {
-    return invalidResult(input.state, "staleSubject", compelledHaltIssue);
+  const compelledTurnIssue = compelledTurnSuppressionIssue(input);
+  if (compelledTurnIssue !== null) {
+    return invalidResult(input.state, "staleSubject", compelledTurnIssue);
   }
   if (statBlockMultiattackObligationBlocksSubject(input, options)) {
     return invalidResult(
@@ -1095,6 +1129,20 @@ function battlefieldObligationAdmissionResult(
   }
   if (committedBattleSubjectContinuationMatchesSubject(input, options)) {
     return null;
+  }
+  return uncommittedBattleSubjectAdmissionResult(input);
+}
+
+/** What rules out a subject that the turn hasn't already committed to. */
+function uncommittedBattleSubjectAdmissionResult(
+  input: AdmittedBattleResolutionInput,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const rolledTurnBehaviorIssue = rolledTurnBehaviorSuppressionIssue(
+    input.state,
+    input.subject,
+  );
+  if (rolledTurnBehaviorIssue !== null) {
+    return invalidResult(input.state, "staleSubject", rolledTurnBehaviorIssue);
   }
   if (
     battleSubjectInterdictedByMagicSuppressionEmanation(
@@ -1239,12 +1287,12 @@ function routeImmediateBattleSubject(
 ) {
   const subject = input.subject;
   if (subject.tag === "runtimeCommand") {
-    if (subject.command === "consumeHeldHealingPotion") {
+    if (subject.command === "consumeHeldPotion") {
       return {
         kind: "immediate",
         result: consumeOrCloseLegendaryActionWindow(
           subject,
-          resolveHeldHealingPotion({ ...input, subject }),
+          resolveHeldPotion({ ...input, subject }),
         ),
       } as const;
     }
@@ -1524,8 +1572,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
         ...replayObjectOutcomesOption,
       });
     }
-    if (isMovementProcedureSubject(subject)) {
-      return resolveMovementProcedure({
+    if (isMovementSubject(subject)) {
+      return resolveMovementSubject({
         ...input,
         subject,
         ...handledInterruptRouteOption,
@@ -1579,7 +1627,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
         });
       }
       if (subject.command === "endPersistentAreaTraitForEnvironment") {
-        return resolveDispersePersistentAreaTraitCommand({ ...input, subject });
+        return resolveDispersePersistentAreaCommand({ ...input, subject });
       }
       if (subject.command === "endPersistentAreaSaveDamageForEnvironment") {
         return resolveDisperseTranslatingPersistentAreaCommand({

@@ -31,6 +31,7 @@ import {
   type AttackRollModeContribution,
 } from "./battle-reducer/attack-roll-mode-collector.ts";
 import {
+  AGAINST_NONMAGICAL_EFFECT,
   savingThrowContributions,
   savingThrowRollModeFromContributions,
 } from "./battle-reducer/saving-throw-modifier-collector.ts";
@@ -191,6 +192,7 @@ function saveRollMode(state: BattleState, id: CombatantId) {
   return savingThrowRollModeFromContributions(
     savingThrowContributions(state, requireCombatant(state, id), {
       ability: "wis",
+      against: AGAINST_NONMAGICAL_EFFECT,
     }),
   );
 }

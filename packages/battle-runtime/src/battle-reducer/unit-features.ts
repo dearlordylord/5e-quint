@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
@@ -70,7 +71,6 @@ import {
   allocateBattleEffectOccurrencesForCreature,
 } from "../effect-execution-ref.ts";
 import {
-  combatantCanSee,
   currentActorId,
   normalizeBattleGrapples,
 } from "./creature-state-leaves.ts";
@@ -125,6 +125,7 @@ import {
   validateWildShapeEquipmentDispositionFill,
   wildShapeActiveEquipmentDispositions,
   wildShapeEquipmentObjectRefs,
+  wildShapeEquipmentThatCannotFall,
 } from "./wild-shape-equipment.ts";
 import { battleStateWithWildShapeGroundObjects } from "./battle-object-lifecycle.ts";
 import type {
@@ -199,6 +200,11 @@ import {
   wildShapeEquipmentDispositionHole,
 } from "./unit-feature-discovery.ts";
 import { resolveBonusActionHealingMovement } from "./bonus-action-healing-movement.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import {
+  creatureChoiceSightIssue,
+  targetSightIssueMessage,
+} from "./visible-creature-choice.ts";
 import type {
   AttackActionAreaSaveDamageReplacementProfile,
   MagicActionAreaSaveDamageHealingProfile,
@@ -960,6 +966,7 @@ function applyUnitFeatureAreaDamageEntries(input: {
   readonly damageOccurrenceId: BattleHoleId;
   readonly fills: readonly BattleFill[];
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): ReturnType<typeof settleAttributedCreatureDamage> {
   const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
   let consumed = 0;
@@ -979,6 +986,7 @@ function applyUnitFeatureAreaDamageEntries(input: {
       },
       input.damageOccurrenceId,
       featureFills.slice(consumed),
+      input.battleObserverSenses,
     );
     if (result.tag !== "settled") return result;
     consumed += result.consumed;
@@ -1033,6 +1041,7 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
     );
   }
   const applied = applyUnitFeatureAreaDamageEntries({
+    battleObserverSenses: input.input.battleObserverSenses,
     damageOccurrenceId: input.damageOccurrenceId,
     fills: input.input.fills,
     state: input.stateAfterSpend,
@@ -1119,6 +1128,7 @@ function resolveMagicActionSaveGatedConditionUnitFeature(
         unitFeature,
         input.subject.procedureRef,
         spellSaveDc,
+        input.battleObserverSenses,
       ),
       ...featureFailedSaveDamageRollOpenDecisionHoles(
         actor,
@@ -1134,6 +1144,7 @@ function resolveMagicActionSaveGatedConditionUnitFeature(
     sourceProcedureRef: input.subject.procedureRef,
     unitFeature,
     savingThrows: fills.value.savingThrows,
+    battleObserverSenses: input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (validation.tag === "invalid") {
@@ -1284,6 +1295,7 @@ function applyFeatureFailedSaveDamage(
   );
   if (entries.tag !== "ok") return entries;
   const applied = applyUnitFeatureAreaDamageEntries({
+    battleObserverSenses: input.input.battleObserverSenses,
     state: input.stateAfterSpend,
     entries: entries.entries,
     damageSourceId: input.actor.combatantId,
@@ -1428,10 +1440,15 @@ export function resolveDruidWildShapeUnitFeature(
     );
   }
   const equipmentCandidates = wildShapeEquipmentObjectRefs(input.state, actor);
+  const cannotFall = wildShapeEquipmentThatCannotFall(
+    actor,
+    equipmentCandidates,
+  );
   const expectedEquipmentDispositionHole = wildShapeEquipmentDispositionHole({
     actorId: actor.combatantId,
     formExecutionRef: formAdmission.execution.scopeRef,
     candidates: equipmentCandidates,
+    cannotFall,
   });
   const equipmentDisposition = (() => {
     if (input.fills.length === 0) {
@@ -1463,6 +1480,7 @@ export function resolveDruidWildShapeUnitFeature(
     }
     const validation = validateWildShapeEquipmentDispositionFill({
       candidates: equipmentCandidates,
+      cannotFall,
       value: fill.value,
     });
     if (validation.tag === "valid") {
@@ -1678,51 +1696,18 @@ export function resolveBardicInspirationGrantUnitFeature(
     );
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !hasBardicInspirationRangeFact(
-      targetFill.value.spatialFacts ?? [],
-      input.subject.actorId,
-      target.combatantId,
-      input.subject.procedureRef,
-      unitFeature,
-    )
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Bardic Inspiration target must be within 60 feet.",
-    );
+  const perceptionIssue = bardicInspirationPerceptionIssue({
+    state: input.state,
+    bardId: input.subject.actorId,
+    target,
+    facts: targetFill.value.spatialFacts ?? [],
+    sourceProcedureRef: input.subject.procedureRef,
+    unitFeature,
+    battleObserverSenses: input.battleObserverSenses,
+  });
+  if (perceptionIssue !== null) {
+    return invalidResult(input.state, "invalidFill", perceptionIssue);
   }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !(
-      (!hasCondition(combatantConditions(input.state, target), "blinded") &&
-        combatantCanSee(
-          input.state,
-          target.combatantId,
-          input.subject.actorId,
-        )) ||
-      (!hasCondition(combatantConditions(input.state, target), "deafened") &&
-        (targetFill.value.spatialFacts ?? []).some(
-          (fact) =>
-            fact.kind === "bardicInspirationTargetCanHear" &&
-            fact.bardId === input.subject.actorId &&
-            fact.targetId === target.combatantId &&
-            fact.sourceProcedureRef === input.subject.procedureRef,
-        ))
-    )
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Bardic Inspiration target must be able to see or hear the Bard.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
 
   const nextActor: BattleCreatureState = {
     ...actor,
@@ -1822,20 +1807,79 @@ function bardicInspirationGrantTargetFill(
   return { tag: "ok", value: target };
 }
 
-function hasBardicInspirationRangeFact(
-  facts: readonly BattleTargetSpatialFact[],
-  bardId: CombatantId,
-  targetId: CombatantId,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  unitFeature: MechanicalUnitFeature<"bardicInspirationGrant">,
-): boolean {
-  return facts.some(
+/** Why the target isn't a creature within range that can see or hear the Bard. */
+function bardicInspirationPerceptionIssue(input: {
+  readonly state: BattleState;
+  readonly bardId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly facts: readonly BattleTargetSpatialFact[];
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly unitFeature: MechanicalUnitFeature<"bardicInspirationGrant">;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): string | null {
+  const { state, bardId, target, sourceProcedureRef, unitFeature } = input;
+  const { rangeFeet } = unitFeature;
+  const inRange = input.facts.flatMap((fact) =>
+    fact.kind === "bardicInspirationTargetWithinRange" &&
+    fact.bardId === bardId &&
+    fact.targetId === target.combatantId &&
+    fact.sourceProcedureRef === sourceProcedureRef &&
+    fact.rangeFeet === rangeFeet
+      ? [fact]
+      : [],
+  );
+  if (inRange.length === 0) {
+    return `Bardic Inspiration target must be within ${rangeFeet} feet.`;
+  }
+  const sightIssues = inRange.flatMap(
     (fact) =>
-      fact.kind === "bardicInspirationTargetWithinRange" &&
-      fact.bardId === bardId &&
-      fact.targetId === targetId &&
-      fact.sourceProcedureRef === sourceProcedureRef &&
-      fact.rangeFeet === unitFeature.rangeFeet,
+      creatureChoiceSightIssue({
+        state,
+        observerId: target.combatantId,
+        targetId: bardId,
+        battleObserverSenses: input.battleObserverSenses,
+        sightFacts: fact.sightFacts,
+        withinFeet: rangeFeet,
+      }) ?? [],
+  );
+  if (sightIssues.includes("beyondRange")) {
+    return `The sightFacts put the Bardic Inspiration target beyond ${rangeFeet} feet.`;
+  }
+  if (
+    sightIssues.length === 0 ||
+    bardicInspirationTargetHears(input.facts, {
+      state,
+      bardId,
+      target,
+      sourceProcedureRef,
+    })
+  ) {
+    return null;
+  }
+  return sightIssues.includes("factsMissing")
+    ? "Whether the Bardic Inspiration target sees the Bard depends on a special sense: supply sightFacts with its range fact, or the fact that it can hear the Bard."
+    : "Bardic Inspiration target must be able to see or hear the Bard.";
+}
+
+function bardicInspirationTargetHears(
+  facts: readonly BattleTargetSpatialFact[],
+  input: {
+    readonly state: BattleState;
+    readonly bardId: CombatantId;
+    readonly target: BattleCreatureState;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  },
+): boolean {
+  const { state, bardId, target, sourceProcedureRef } = input;
+  return (
+    !hasCondition(combatantConditions(state, target), "deafened") &&
+    facts.some(
+      (fact) =>
+        fact.kind === "bardicInspirationTargetCanHear" &&
+        fact.bardId === bardId &&
+        fact.targetId === target.combatantId &&
+        fact.sourceProcedureRef === sourceProcedureRef,
+    )
   );
 }
 
@@ -2243,6 +2287,7 @@ function resolveAttackActionAreaSaveDamageAfterSpend(input: {
     );
   }
   const applied = applyUnitFeatureAreaDamageEntries({
+    battleObserverSenses: input.input.battleObserverSenses,
     damageOccurrenceId: input.damageOccurrenceId,
     fills: input.input.fills,
     state: input.stateAfterSpend,
@@ -2674,6 +2719,7 @@ function validateMagicActionSaveGatedCondition(input: {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly unitFeature: MagicActionSaveGatedConditionProfile;
   readonly savingThrows: MagicActionSaveGatedConditionSavingThrowFill;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }):
   | {
       readonly tag: "ok";
@@ -2686,6 +2732,7 @@ function validateMagicActionSaveGatedCondition(input: {
     input.unitFeature,
     input.sourceProcedureRef,
     input.spellSaveDc,
+    input.battleObserverSenses,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (input.savingThrows.holeId !== hole.holeId) {
@@ -2745,22 +2792,18 @@ function validateMagicActionSaveGatedCondition(input: {
       };
     }
     /* v8 ignore stop -- @preserve */
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (
-      !magicActionSaveGatedConditionHasTargetSpatialFact(
+    const evidenceIssue = magicActionSaveGatedConditionTargetEvidenceIssue({
+      state: input.state,
+      facts: magicActionSaveGatedConditionTargetFacts(
         input.savingThrows.spatialFacts ?? [],
         hole.targetSpatialFactRequest,
         outcome.targetId,
-      )
-    ) {
-      /* v8 ignore next -- @preserve -- Malformed Unit-feature fill set: this validation result rejects duplicate, mismatched, out-of-range, or mechanically contradictory feature fills. */
-      return {
-        tag: "invalid",
-        message:
-          "Magic Action condition target requires the table-supplied target evidence its hole asks for.",
-      };
+      ),
+      battleObserverSenses: input.battleObserverSenses,
+    });
+    if (evidenceIssue !== null) {
+      return { tag: "invalid", message: evidenceIssue };
     }
-    /* v8 ignore stop -- @preserve */
   }
   return { tag: "ok", outcomes };
 }
@@ -2780,7 +2823,7 @@ function magicActionSaveGatedConditionMaxTargets(
         Math.max(
           visible.count.minimum,
           scoreModifier(
-            actor.origin.d20Statistics.abilityScores[visible.count.ability],
+            characterAbilityScores(actor.origin)[visible.count.ability],
           ),
         ),
       chosenCreaturesOfTypeWithinRange: () => choiceCount,
@@ -2788,19 +2831,52 @@ function magicActionSaveGatedConditionMaxTargets(
   );
 }
 
-function magicActionSaveGatedConditionHasTargetSpatialFact(
+type UnitFeatureTargetFact = Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: BattleUnitFeatureTargetSpatialFactRequest["kind"] }
+>;
+
+/** The table's facts that answer the hole's request for this target. */
+function magicActionSaveGatedConditionTargetFacts(
   facts: readonly BattleTargetSpatialFact[],
   request: BattleUnitFeatureTargetSpatialFactRequest,
   targetId: CombatantId,
-): boolean {
-  return facts.some(
-    (fact) =>
+): readonly UnitFeatureTargetFact[] {
+  return facts.filter(
+    (fact): fact is UnitFeatureTargetFact =>
       fact.kind === request.kind &&
       fact.actorId === request.actorId &&
       fact.targetId === targetId &&
       fact.sourceProcedureRef === request.sourceProcedureRef &&
       fact.rangeFeet === request.rangeFeet,
   );
+}
+
+/** Why the table's facts don't let the feature target the creature. */
+function magicActionSaveGatedConditionTargetEvidenceIssue(input: {
+  readonly state: BattleState;
+  readonly facts: readonly UnitFeatureTargetFact[];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): string | null {
+  const { state, facts, battleObserverSenses } = input;
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (facts.length === 0) {
+    return "Magic Action condition target requires the table-supplied target evidence its hole asks for.";
+  }
+  /* v8 ignore stop -- @preserve */
+  for (const fact of facts) {
+    if (fact.kind !== "unitFeatureVisibleTargetWithinRange") continue;
+    const issue = creatureChoiceSightIssue({
+      state,
+      observerId: fact.actorId,
+      targetId: fact.targetId,
+      battleObserverSenses,
+      sightFacts: fact.sightFacts,
+      withinFeet: fact.rangeFeet,
+    });
+    if (issue !== null) return targetSightIssueMessage(issue);
+  }
+  return null;
 }
 
 /**
@@ -3821,8 +3897,7 @@ export function selfBonusActionHealingAmount(
     const { ability, minimum } = unitFeature.abilityHealing;
     return Math.max(
       minimum,
-      diceTotal +
-        scoreModifier(actor.origin.d20Statistics.abilityScores[ability]),
+      diceTotal + scoreModifier(characterAbilityScores(actor.origin)[ability]),
     );
   }
   return (

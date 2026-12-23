@@ -4,7 +4,10 @@ import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { characterBattleFeatureInitForTest } from "./battle-runtime.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { passiveSavingThrowRollModeRouteEvents } from "./index.ts";
 import { characterCreature } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
@@ -88,7 +91,7 @@ describe("Gnomish Cunning battle admission and Saving Throw Advantage", () => {
       expect(
         savingThrowTargetModifiers(
           state,
-          { ability: ability },
+          { ability: ability, against: AGAINST_NONMAGICAL_EFFECT },
           "everyCombatant",
         ).targetRollModes,
       ).toEqual([{ targetId: spellTargetId, rollMode: "advantage" }]);
@@ -104,7 +107,7 @@ describe("Gnomish Cunning battle admission and Saving Throw Advantage", () => {
       expect(
         savingThrowTargetModifiers(
           state,
-          { ability: ability },
+          { ability: ability, against: AGAINST_NONMAGICAL_EFFECT },
           "everyCombatant",
         ).targetRollModes,
       ).toEqual([]);
@@ -157,7 +160,7 @@ describe("Gnomish Cunning battle admission and Saving Throw Advantage", () => {
     expect(
       savingThrowTargetModifiers(
         incapacitatedState,
-        { ability: "dex" },
+        { ability: "dex", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId: spellTargetId, rollMode: "advantage" }]);
@@ -190,7 +193,7 @@ describe("Gnomish Cunning battle admission and Saving Throw Advantage", () => {
     expect(
       savingThrowTargetModifiers(
         incapacitatedState,
-        { ability: "wis" },
+        { ability: "wis", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId: spellTargetId, rollMode: "advantage" }]);
@@ -199,6 +202,7 @@ describe("Gnomish Cunning battle admission and Saving Throw Advantage", () => {
         state,
         {
           ability: "wis",
+          against: AGAINST_NONMAGICAL_EFFECT,
           procedureSources: {
             rollModes: [
               {

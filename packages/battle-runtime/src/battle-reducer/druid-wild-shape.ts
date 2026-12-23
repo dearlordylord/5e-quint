@@ -41,6 +41,7 @@ import {
   type StatBlockExecutionState,
   type StatBlockExecutionAdmission,
 } from "../stat-block-execution-state.ts";
+import type { BattleStatBlockCombatantMechanics } from "../stat-block-combatant-execution-state.ts";
 import type { BattleDruidWildShapeKnownFormRuntime } from "../druid-wild-shape-known-form-runtime.ts";
 import type {
   BattleActiveEffect,
@@ -67,6 +68,11 @@ import type {
   WildShapeFormLimbObjectHandlingWitness,
 } from "./wild-shape-equipment.ts";
 import { wildShapeEquipmentDispositionWearsKind } from "./wild-shape-equipment.ts";
+import { abilityScoreWithActiveFloors } from "./active-ability-score-floor.ts";
+import {
+  abilityScoreWithWornItemsInEffect,
+  wornItemArmorClassBonusesInEffect,
+} from "./worn-items.ts";
 import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 import { SKILL_ABILITIES } from "../skill-abilities.ts";
 import { activeOngoingFeatureSizeSetting } from "./creature-state-queries.ts";
@@ -191,11 +197,14 @@ export function combatantDruidWildShapeArmorClassState(
       formArmorClass: formArmorClassState,
       armorWorn,
     }),
-    bonuses: wildShapeEffectiveArmorClassBonuses({
-      characterArmorClass: combatant.armorClass,
-      armorWorn,
-      shieldWorn,
-    }),
+    bonuses: [
+      ...wildShapeEffectiveArmorClassBonuses({
+        characterArmorClass: combatant.armorClass,
+        armorWorn,
+        shieldWorn,
+      }),
+      ...wornItemArmorClassBonusesInEffect(state, combatant),
+    ],
     armorTraining: combatant.armorClass.armorTraining,
     leftHandUse: shieldWorn ? combatant.armorClass.leftHandUse : "free",
     rightHandUse: shieldWorn ? combatant.armorClass.rightHandUse : "free",
@@ -235,16 +244,54 @@ export function combatantD20ProficiencyBonus(
   );
 }
 
+/**
+ * The combatant's score in one ability: its Wild Shape form's Strength,
+ * Dexterity or Constitution, or its own, with the magic items it wears and the
+ * effects on it. SRD 5.2.1 classes.md "Wild Shape": "Worn equipment functions
+ * as normal".
+ */
 export function combatantD20AbilityScore(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   ability: Ability,
 ): number {
+  return abilityScoreWithActiveFloors(
+    combatant,
+    ability,
+    abilityScoreWithWornItemsInEffect(
+      state,
+      combatant,
+      ability,
+      currentFormAbilityScore(state, combatant, ability),
+    ),
+  );
+}
+
+/** The score of the combatant's form alone, with no item or effect on it. */
+function currentFormAbilityScore(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+  ability: Ability,
+): number {
   const activeForm = activeDruidWildShapeForm(state, combatant);
-  if (activeForm !== null && isWildShapeBeastAbilityScoreAbility(ability)) {
-    return activeForm.statBlock.abilityScores[ability];
-  }
-  return trueFormD20AbilityScore(combatant, ability);
+  return activeForm !== null && isWildShapeBeastAbilityScoreAbility(ability)
+    ? activeForm.statBlock.abilityScores[ability]
+    : trueFormD20AbilityScore(combatant, ability);
+}
+
+/**
+ * What an item or effect that sets an ability score adds to a modifier printed
+ * in a Stat Block, which was worked out from the score printed there.
+ */
+function printedModifierIncrease(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+  ability: Ability,
+): number {
+  return (
+    combatantD20AbilityModifier(state, combatant, ability) -
+    abilityScoreModifier(currentFormAbilityScore(state, combatant, ability))
+  );
 }
 
 export function combatantD20AbilityModifier(
@@ -270,17 +317,17 @@ export function combatantAbilityCheckModifier(
     input.skill === undefined || activeForm === null
       ? undefined
       : statBlockSkillModifier(activeForm, input.skill);
-  if (beastSkillModifier !== undefined) {
-    return Math.max(ownModifier, beastSkillModifier);
-  }
-  if (combatant.origin.kind === "statBlock" && input.skill !== undefined) {
-    return (
-      combatant.origin.mechanics.skillModifiers.find(
-        (modifier) => modifier.skill === input.skill,
-      )?.modifier ?? ownModifier
-    );
-  }
-  return ownModifier;
+  const printedModifier =
+    combatant.origin.kind === "statBlock" && input.skill !== undefined
+      ? combatant.origin.mechanics.skillModifiers.find(
+          (modifier) => modifier.skill === input.skill,
+        )?.modifier
+      : undefined;
+  return modifierWithPrintedModifiers(
+    ownModifier,
+    { beast: beastSkillModifier, statBlock: printedModifier },
+    printedModifierIncrease(state, combatant, input.ability),
+  );
 }
 
 export function combatantSkillModifier(
@@ -334,17 +381,46 @@ export function combatantSavingThrowModifier(
     activeForm === null
       ? undefined
       : statBlockSavingThrowModifier(activeForm, ability);
-  if (beastSavingThrowModifier !== undefined) {
-    return Math.max(ownModifier, beastSavingThrowModifier);
-  }
-  if (combatant.origin.kind === "statBlock") {
-    return (
-      combatant.origin.mechanics.savingThrowModifiers.find(
-        (modifier) => modifier.ability === ability,
-      )?.modifier ?? ownModifier
-    );
-  }
-  return ownModifier;
+  const printedModifier =
+    combatant.origin.kind === "statBlock"
+      ? combatant.origin.mechanics.savingThrowModifiers.find(
+          (modifier) => modifier.ability === ability,
+        )?.modifier
+      : undefined;
+  return modifierWithPrintedModifiers(
+    ownModifier,
+    { beast: beastSavingThrowModifier, statBlock: printedModifier },
+    printedModifierIncrease(state, combatant, ability),
+  );
+}
+
+// A Wild Shape form's printed modifier counts when it is higher than the
+// character's own ("use the creature's modifier if it is higher"); a Stat
+// Block's own printed modifier always counts.
+function modifierWithPrintedModifiers(
+  ownModifier: number,
+  printed: {
+    readonly beast: number | undefined;
+    readonly statBlock: number | undefined;
+  },
+  increase: number,
+): number {
+  if (printed.beast !== undefined)
+    return Math.max(ownModifier, printed.beast + increase);
+  return printed.statBlock === undefined
+    ? ownModifier
+    : printed.statBlock + increase;
+}
+
+/** The saving throw Advantage the traits of its own or its form's Stat Block give. */
+export function combatantStatBlockSavingThrowRollModes(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): BattleStatBlockCombatantMechanics["savingThrowRollModes"] {
+  return combatant.origin.kind === "statBlock"
+    ? combatant.origin.mechanics.savingThrowRollModes
+    : (activeDruidWildShapeForm(state, combatant)?.statBlock
+        .savingThrowRollModes ?? []);
 }
 
 export function removeEndedDruidWildShapeEffects(

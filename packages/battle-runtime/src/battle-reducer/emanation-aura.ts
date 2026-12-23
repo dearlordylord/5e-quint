@@ -24,6 +24,7 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import { combatantD20AbilityModifier } from "./druid-wild-shape.ts";
 import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
+import { wornItemSavingThrowTerms } from "./worn-items.ts";
 import {
   battleEmanationAura,
   emanationAuraIsActive,
@@ -139,7 +140,7 @@ export function emanationAuraMembersAfterReport(
 /**
  * The `d20RollModifiers` a saving throw hole carries for the roller, when it
  * shows each term itself: the roller's roll modifier effects and Exhaustion,
- * then an aura's bonus. An absent roller has none.
+ * then the bonuses of auras and worn items. An absent roller has none.
  */
 export function savingThrowD20RollModifierHoleField(
   state: BattleState,
@@ -153,6 +154,7 @@ export function savingThrowD20RollModifierHoleField(
       : [
           ...d20RollModifierTerms(roller, { kind: "saving_throw" }),
           ...emanationAuraSavingThrowTerms(state, roller),
+          ...wornItemSavingThrowTerms(state, roller),
         ];
   return first === undefined ? {} : { d20RollModifiers: [first, ...rest] };
 }

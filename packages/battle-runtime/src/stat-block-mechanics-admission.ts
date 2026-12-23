@@ -321,7 +321,7 @@ function inspectTraits(
   for (const [index, trait] of traits.entries()) {
     const traitPath = path(occurrenceAt("trait", index));
     const support = statBlockTraitSupport(trait);
-    if (support.kind !== "supported") {
+    if (support.kind === "textOnly" || support.kind === "unsupported") {
       addIssue(
         issues,
         "unsupported_mechanics",

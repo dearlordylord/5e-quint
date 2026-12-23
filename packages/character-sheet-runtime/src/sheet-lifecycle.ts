@@ -37,6 +37,7 @@ import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-c
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import { Match, Option, Result, Schema } from "effect";
 
+import { characterSheetWithoutAttunementsIfDead } from "./attunement.ts";
 import {
   characterBuildHasBookOfShadows,
   isNonSpellcastingBuild,
@@ -245,9 +246,9 @@ export function rebuildCharacterSheet<History extends SheetBuildHistory>(
       );
     }
     /* v8 ignore stop -- @preserve */
-    return Result.succeed({
-      ...commonState,
-      build: input.build,
+    return characterSheetWithoutAttunementsIfDead<History>({
+      sheet: { ...commonState, build: input.build },
+      unitLibrary: input.unitLibrary,
     });
   }
 
@@ -282,13 +283,17 @@ export function rebuildCharacterSheet<History extends SheetBuildHistory>(
   }
   /* v8 ignore stop -- @preserve */
 
-  return Result.succeed({
-    ...commonState,
-    build,
-    bookOfShadowsPresence: bookOfShadowsPresence.success,
-    spellSlotExpenditures: spellSlotState.success.ordinarySpellSlotExpenditures,
-    createdSpellSlots: spellSlotState.success.createdSpellSlots,
-    pactSlotExpenditure: pactSlotExpenditure.success,
+  return characterSheetWithoutAttunementsIfDead<History>({
+    sheet: {
+      ...commonState,
+      build,
+      bookOfShadowsPresence: bookOfShadowsPresence.success,
+      spellSlotExpenditures:
+        spellSlotState.success.ordinarySpellSlotExpenditures,
+      createdSpellSlots: spellSlotState.success.createdSpellSlots,
+      pactSlotExpenditure: pactSlotExpenditure.success,
+    },
+    unitLibrary: input.unitLibrary,
   });
 }
 
@@ -783,7 +788,13 @@ function parseFreshBuildClaims(
         sheetSchemaIssue({ message: characterDevelopmentIssueMessage(cause) }),
     );
     const equipment = yield* Result.mapError(
-      decodeRuntimeEquipment({ owned: claims.owned, loadout: claims.loadout }),
+      decodeRuntimeEquipment({
+        owned: claims.owned,
+        loadout: claims.loadout,
+        ...(claims.attunements === undefined
+          ? {}
+          : { attunements: claims.attunements }),
+      }),
       sheetSchemaIssue,
     );
     const expected = yield* Result.mapError(

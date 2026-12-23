@@ -5,18 +5,12 @@
 --    last for 1 hour. For the same duration, you are under the effect
 --    of the Bless spell (no Concentration required)."
 --
--- Encoded as a single-use activated magic item:
---   • activationCost = action (drink the potion)
---   • resource = use_count 1, resetCadence = never
---   • destruction = permanent_on_empty
---   • duration = timed 1 hour (the Bless-equivalent rider does not
---     require concentration because the duration is item-timed, not a
---     spell concentration lock)
+-- The Bless spell's own record says what its effect is; this one names it.
 --
--- "Under the effect of the Bless spell" contributes only Bless's
--- mechanical rider: +1d4 to attack rolls and saving throws.
+-- magic-items.md "Using a Potion": drinking it or administering it to another
+-- creature takes a Bonus Action, and it is used up.
 
-let potionOfHeroism =
+let potion =
       { kind = "magic_item"
       , id = "magic_item_potion_of_heroism"
       , name = "Potion of Heroism"
@@ -28,18 +22,18 @@ let potionOfHeroism =
           }
 
       , mechanics =
-          { family = "activation"
-          , activationCost = { kind = "standard_action", action = "magic" }
-          , resource =
-              { kind = "use_count"
-              , cap = { kind = "fixed", uses = 1 }
+          { family = "consumable_effects"
+          , activationCost = { kind = "bonus_action" }
+          , recipient =
+              { kind = "drink_or_administer"
+              , administerRangeFeet = 5
+              , requirement = "swallow"
               }
-          , resetCadence = { kind = "never" }
           , duration =
               { kind = "timed"
               , value = { unit = "hour", amount = 1 }
               }
-          , phases =
+          , effects =
               let Effect
                     : Type
                     = { kind : Text
@@ -52,16 +46,9 @@ let potionOfHeroism =
                                 , flat : Natural
                                 }
                             }
-                      , delta :
-                          Optional
-                            { kind : Text
-                            , dice : Natural
-                            , dieSize : Natural
-                            , sign : Text
-                            }
-                      , on : Optional (List Text)
+                      , spellId : Optional Text
                       }
-              let tempHp
+              let temporaryHitPoints
                     : Effect
                     = { kind = "grant_temp_hp"
                       , amount =
@@ -69,18 +56,11 @@ let potionOfHeroism =
                             { kind = "fixed"
                             , expr = { dice = 0, dieSize = 1, flat = 10 }
                             }
-                      , delta =
-                          None
-                            { kind : Text
-                            , dice : Natural
-                            , dieSize : Natural
-                            , sign : Text
-                            }
-                      , on = None (List Text)
+                      , spellId = None Text
                       }
-              let blessRider
+              let blessEffect
                     : Effect
-                    = { kind = "modify_roll_numeric"
+                    = { kind = "effect_of_spell"
                       , amount =
                           None
                             { kind : Text
@@ -90,22 +70,11 @@ let potionOfHeroism =
                                 , flat : Natural
                                 }
                             }
-                      , delta =
-                          Some
-                            { kind = "fixed_dice"
-                            , dice = 1
-                            , dieSize = 4
-                            , sign = "+"
-                            }
-                      , on = Some [ "attack_roll", "saving_throw" ]
+                      , spellId = Some "bless"
                       }
-              in  [ { kind = "direct"
-                    , attachment = { kind = "self" }
-                    , effects = [ tempHp, blessRider ]
-                    }
-                  ]
+              in  [ temporaryHitPoints, blessEffect ]
           }
       , destruction = { kind = "permanent_on_empty" }
       }
 
-in  potionOfHeroism
+in  potion

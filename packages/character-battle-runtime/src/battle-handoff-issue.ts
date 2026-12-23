@@ -30,6 +30,7 @@ export type CharacterSheetBattleHandoffValidationCheck =
   | "characterIdentityMismatch"
   | "heldItemOwnershipMismatch"
   | "heldItemLoadoutInvalid"
+  | "wornItemOwnershipMismatch"
   | "maximumHitPointMismatch"
   | "currentHitPointsExceedMaximum"
   | "mixedSpellAndPactSlotState"

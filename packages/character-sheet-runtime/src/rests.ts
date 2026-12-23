@@ -48,6 +48,7 @@ import {
   projectCharacterSheetClassFeature,
   type CharacterSheetSpeciesTraitFacts,
 } from "./character-feature-projection.ts";
+import { characterSheetAfterAttunementFocus } from "./attunement.ts";
 import { companionAfterLongRest } from "./companions.ts";
 import {
   isSpellSlotRecoveryRestUse,
@@ -214,8 +215,14 @@ function completeShortRestSelectionBenefits<History extends SheetBuildHistory>(
   });
   if (Result.isFailure(preparedSheet))
     return Result.fail(preparedSheet.failure);
+  const attunedSheet = characterSheetAfterAttunementFocus({
+    sheet: preparedSheet.success,
+    unitLibrary: input.unitLibrary,
+    focus: input.attunementFocus,
+  });
+  if (Result.isFailure(attunedSheet)) return Result.fail(attunedSheet.failure);
   return Result.succeed({
-    ...preparedSheet.success,
+    ...attunedSheet.success,
     ...(fiendishResilience.success === undefined
       ? {}
       : { fiendishResilience: fiendishResilience.success }),

@@ -15,6 +15,7 @@ import { optionalProperty } from "../optional-property.ts";
 import { battleAfterStatBlockAttackTimedConditions } from "./damage-apply.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 import { hitSavingThrowEntry } from "./hit-saving-throw.ts";
+import { AGAINST_NONMAGICAL_EFFECT } from "./saving-throw-modifier-collector.ts";
 import type { TriggeredUseBodyEntry } from "./triggered-use-stage.ts";
 
 /** How a hit's order names the saving throw its attack calls for. */
@@ -53,6 +54,7 @@ export function statBlockAttackHitSaveEntry(
       afterAttackDamage: true,
       fills: hit.fills,
       ability: rider.ability,
+      against: AGAINST_NONMAGICAL_EFFECT,
       dc: () => rider.dc,
       hole: (facts): BattleStatBlockAttackHitSavingThrowOutcomeHole => ({
         ...facts,

@@ -14,7 +14,6 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import * as Result from "effect/Result";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import type { CombatantId } from "../identity.ts";
@@ -34,6 +33,7 @@ import {
   applyAvailableSpellDamageReduction,
   damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
+  damageByTypeWithCurseDamage,
   isSpellDamageReductionRollFill,
   spellDamageReductionRollForTarget,
 } from "./damage-helpers.ts";
@@ -61,12 +61,13 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import {
-  laterSpellDamageRollAbilityModifierAmount,
-  laterSpellDamageRollAbilityModifierOptions,
-  stateWithLaterSpellDamageRollAbilityModifierUses,
-  validateLaterSpellDamageRollFill,
-} from "./spell-damage-roll-ability-modifier-uses.ts";
-import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
+  type LaterSpellDamageRoll,
+  laterSpellDamageRollHole,
+  laterSpellDamageRollIssue,
+  laterSpellRolledDamage,
+} from "./later-spell-damage.ts";
+import { spellCurseDamageTo } from "./spell-curse-damage.ts";
+import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 
 import {
@@ -261,9 +262,14 @@ function resolveGrantedAreaSaveDamageActionDamage(stage: {
     relationshipFacts,
   } = stage;
   const input = stage.input;
+  const damageRoll = grantedAreaSaveDamageActionDamageRoll(
+    effect,
+    savingThrowTargetIds,
+  );
   const damageHole = grantedAreaSaveDamageActionDamageRollHole(
     input.state,
     effect,
+    damageRoll,
   );
   const damageFill = rolledDiceFillFor(input.fills, damageHole.holeId);
   if (damageFill === undefined) {
@@ -283,10 +289,9 @@ function resolveGrantedAreaSaveDamageActionDamage(stage: {
     /* v8 ignore stop -- @preserve */
     return needsHolesResult(input.holdState, input.subject, [damageHole]);
   }
-  const damageValidation = validateLaterSpellDamageRollFill(
+  const damageValidation = laterSpellDamageRollIssue(
     input.state,
-    effect,
-    damageHole.grantedAreaSaveDamageAction,
+    damageRoll,
     damageFill,
   );
   if (damageValidation !== null) {
@@ -297,6 +302,7 @@ function resolveGrantedAreaSaveDamageActionDamage(stage: {
     input,
     effect,
     outcomes,
+    damageRoll,
     damageHole,
     damageFill,
   });
@@ -332,24 +338,22 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
   readonly input: GrantedAreaSaveDamageStrike;
   readonly effect: GrantedAreaSaveDamageActionEffect;
   readonly outcomes: GrantedAreaSaveDamageActionOutcomes;
+  readonly damageRoll: LaterSpellDamageRoll;
   readonly damageHole: BattleGrantedAreaSaveDamageActionDamageRollHole;
   readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
 }): GrantedAreaSaveDamageEntryPreparation {
-  const { input, effect, outcomes, damageHole, damageFill } = stage;
+  const { input, effect, outcomes, damageRoll, damageHole, damageFill } = stage;
 
   const spellDamageReductionRolls = input.fills.filter(
     (fill): fill is Extract<BattleFill, { readonly kind: "rolledDice" }> =>
       fill.kind === "rolledDice" && isSpellDamageReductionRollFill(fill),
   );
   const damageEntriesByTarget: GrantedAreaSaveDamageActionDamageEntry[] = [];
-  const rolledDamage =
-    rolledDiceTotal(damageFill.value) +
-    laterSpellDamageRollAbilityModifierAmount(
-      input.state,
-      effect,
-      effect.damageType,
-      damageFill,
-    );
+  const { rolledDamage, curseDamage } = laterSpellRolledDamage(
+    input.state,
+    damageRoll,
+    damageFill,
+  );
   for (const outcome of outcomes) {
     // Saving-throw fill validation proves every affected outcome target belongs
     // to this battle before damage entries are projected.
@@ -357,9 +361,13 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
     const unadjusted = outcome.succeeded
       ? Math.floor(rolledDamage / 2)
       : rolledDamage;
-    const damageByType = damageAmountByTypeEntriesToMap([
-      { damageType: effect.damageType, amount: unadjusted },
-    ]);
+    const damageByType = damageByTypeWithCurseDamage(
+      input.state,
+      damageAmountByTypeEntriesToMap([
+        { damageType: effect.damageType, amount: unadjusted },
+      ]),
+      spellCurseDamageTo(curseDamage, outcome.targetId),
+    );
     const spellDamageReductionRoll = spellDamageReductionRollForTarget(
       spellDamageReductionRolls,
       target,
@@ -740,20 +748,42 @@ function battleStateAfterGrantedAreaSaveDamageAction(
 }
 
 /**
- * The strike's damage roll hole. Each strike's roll (an exhalation, a bolt) is
- * a damage roll of the casting that granted it, so it offers the caster's modifiers until
+ * The strike's one damage roll, against every creature in the area. The
+ * damage is the spell's, so its caster is the one whose curses add to it, not
+ * the creature that exhales (ASSUMPTIONS.md A130).
+ */
+function grantedAreaSaveDamageActionDamageRoll(
+  effect: GrantedAreaSaveDamageActionEffect,
+  targetIds: readonly CombatantId[],
+): LaterSpellDamageRoll {
+  return {
+    source: effect,
+    damage: {
+      expr: grantedAreaSaveDamageActionDamageExpr(effect),
+      damageType: effect.damageType,
+    },
+    targetIds,
+  };
+}
+
+/**
+ * The strike's damage roll hole. Each strike's roll is a damage roll
+ * of the casting that granted it, so it offers the caster's modifiers until
  * one of the casting's rolls takes one (ASSUMPTIONS.md A95).
  */
 function grantedAreaSaveDamageActionDamageRollHole(
   state: BattleState,
   effect: GrantedAreaSaveDamageActionEffect,
+  damageRoll: LaterSpellDamageRoll,
 ): BattleGrantedAreaSaveDamageActionDamageRollHole {
   const expr = grantedAreaSaveDamageActionDamageExpr(effect);
   const key = grantedAreaSaveDamageActionHoleKey(
     spellActiveEffectExecutionRef(effect),
     `damage-result:${expr.dice}d${expr.dieSize}`,
   );
-  return withSpellDamageRollAbilityModifierOptions<BattleGrantedAreaSaveDamageActionDamageRollHole>(
+  return laterSpellDamageRollHole<BattleGrantedAreaSaveDamageActionDamageRollHole>(
+    state,
+    damageRoll,
     {
       kind: "rolledDice",
       holeId: holeId(key),
@@ -766,11 +796,6 @@ function grantedAreaSaveDamageActionDamageRollHole(
         expr,
       },
     },
-    laterSpellDamageRollAbilityModifierOptions(
-      state,
-      effect,
-      effect.damageType,
-    ),
   );
 }
 

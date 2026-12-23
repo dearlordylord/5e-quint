@@ -2,13 +2,18 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.critical-hit-suppression-template
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.initiative-perception-advantage-template
 import assert from "node:assert/strict";
-import { combatantId } from "@dnd/battle-runtime";
+import {
+  combatantId,
+  requiredInitiativeRollModeForCombatant,
+} from "@dnd/battle-runtime";
 import { setCharacterSheetEquipmentLoadout } from "@dnd/character-sheet-runtime";
 import { currentArmorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { unitId } from "@dnd/shared/game-facts";
 import { PositiveInteger } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
+import { characterBattleInitiativeRollMode } from "./index.ts";
 import {
   battleSessionFromSheets,
   characterSheet,
@@ -62,13 +67,14 @@ function fighterInBattle(magic: {
       unitLibrary,
     }),
   );
+  const wearingBuild = { ...build, equipment: { ...build.equipment, loadout } };
   const { state } = battleSessionFromSheets({
     battleIdText: "battle:magic-armor",
     characters: [
       characterSheet({
         characterIdText: "character:magic-armor-fighter",
         combatantId: fighterId,
-        build: { ...build, equipment: { ...build.equipment, loadout } },
+        build: wearingBuild,
         initiative: 20,
       }),
     ],
@@ -79,6 +85,15 @@ function fighterInBattle(magic: {
   return {
     armorClass: Number(currentArmorClass(combatant.armorClass)),
     loadout: combatant.origin.selectedLoadout,
+    initiativeRollModes: {
+      beforeBattle: requireSuccess(
+        characterBattleInitiativeRollMode({
+          build: wearingBuild,
+          unitLibrary,
+        }),
+      ),
+      inBattle: requiredInitiativeRollModeForCombatant(state, fighterId),
+    },
   };
 }
 
@@ -137,6 +152,26 @@ describe("magic armor and Shields from the published catalog", () => {
     expect(loadout?.armor).toMatchObject({
       ...chainMailBurdens,
       magic: { kind, templateUnitId: variantId, variantId },
+    });
+  });
+
+  test("a Sentinel Shield gives Advantage on Initiative before and in Battle", () => {
+    const { armorClass, loadout, initiativeRollModes } = fighterInBattle({
+      shield: "magic_item_sentinel_shield",
+    });
+    expect(armorClass).toBe(18);
+    expect(loadout?.shield?.magic).toEqual({
+      kind: "initiativePerceptionAdvantageTemplate",
+      templateUnitId: "magic_item_sentinel_shield",
+      variantId: "magic_item_sentinel_shield",
+    });
+    expect(initiativeRollModes).toEqual({
+      beforeBattle: "advantage",
+      inBattle: "advantage",
+    });
+    expect(fighterInBattle({}).initiativeRollModes).toEqual({
+      beforeBattle: "normal",
+      inBattle: undefined,
     });
   });
 });
