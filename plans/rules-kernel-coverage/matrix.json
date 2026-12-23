@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 236,
-    "covered": 220,
+    "total": 237,
+    "covered": 221,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 191,
+      "battle": 192,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 220,
+      "covered": 221,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -4593,6 +4593,36 @@
         ".references/srd-5.2.1/rules-glossary.md#Concentration"
       ],
       "title": "Battle Dragon's Breath target-granted Magic action resolves Cone save-for-half damage"
+    },
+    {
+      "id": "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-call-lightning-sdk.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-call-lightning-strikes"],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-granted-area-save-damage.qnt",
+        "packages/battle-runtime/battle-runtime-call-lightning.qnt"
+      ],
+      "reason": "The cast places the table's storm Cylinder, attaches the granted area save-damage effect (with the Cylinder's area id, the slot's dice and the caster's Spell Save DC) to its caster under Concentration, and resolves the first bolt as that effect's strike. Each later Magic action resolves another bolt from the same effect without a Spell Slot. The table reports the bolt's Sphere members and gives its facts about the cloud's point and each bolt's point as the caster views them; the battle refuses a point the caster doesn't see, by its own conditions and senses (A106). Each bolt's damage roll is a damage roll of the casting for a spell damage roll modifier (A95).",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeatable-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Call Lightning",
+        ".references/srd-5.2.1/rules-glossary.md#Cylinder [Area of Effect]",
+        ".references/srd-5.2.1/rules-glossary.md#Sphere [Area of Effect]",
+        ".references/srd-5.2.1/rules-glossary.md#Concentration",
+        ".references/srd-5.2.1/rules-glossary.md#Magic [Action]"
+      ],
+      "title": "Battle Call Lightning places its storm Cylinder, calls a Dexterity save-for-half Lightning bolt at casting and again with each later Magic action while Concentration lasts, without another Spell Slot, only at points its caster sees"
     },
     {
       "id": "BATTLE.COMPOSITION.REDUCER_SPINE_CONTRACT",
@@ -9243,6 +9273,7 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION",
+        "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
         "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP"
@@ -9250,7 +9281,7 @@
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleGrantedAreaSaveDamageActionDamageRollHole",
-      "reason": "Dragon's Breath exhale damage rolls determine slot-scaled retained-type breath damage after table-supplied Cone membership and Dexterity save outcomes; shared HP, by-type adjustment, and zero-Hit-Point disposition semantics are reused by the granted-action obligation.",
+      "reason": "Dragon's Breath exhale and Call Lightning bolt damage rolls determine slot-scaled retained-type damage after table-supplied area membership (Dragon's Breath's Cone or Call Lightning's 5-foot Sphere under the cloud) and Dexterity save outcomes; shared HP, by-type adjustment, and zero-Hit-Point disposition semantics are reused by the granted-action obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -9453,12 +9484,13 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION",
+        "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
         "BATTLE.TABLE.HOLE_FACT_BOUNDARIES"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole",
-      "reason": "Dragon's Breath exhale Saving Throw outcomes pair caller/table Cone membership facts with reducer-visible Dexterity save success or failure; table geometry stays boundary-owned while the granted-action obligation owns action spend and save-for-half damage resolution.",
+      "reason": "Dragon's Breath exhale and Call Lightning bolt Saving Throw outcomes pair caller/table area membership facts (Dragon's Breath's Cone or Call Lightning's 5-foot Sphere under the cloud) with reducer-visible Dexterity save success or failure; table geometry stays boundary-owned while the granted-action obligation owns action spend and save-for-half damage resolution.",
       "subject": "battle-hole-family"
     },
     {
@@ -12025,6 +12057,10 @@
       "profileId": "spell.invocation-dragons-breath-granted-action"
     },
     {
+      "obligationIds": ["BATTLE.SPELL.CALL_LIGHTNING_STRIKES"],
+      "profileId": "spell.invocation-call-lightning-strikes"
+    },
+    {
       "obligationIds": ["CREATION.CLASS_FEATURE_OPTION.PROJECTION"],
       "profileId": "character-creation.class-feature-option-projection"
     },
@@ -13193,6 +13229,18 @@
       ],
       "ownerPath": "packages/battle-runtime/battle-runtime-dragons-breath.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "Models Call Lightning's slot-scaled bolt dice, the storm its casting leaves, a caster who sees the cloud's point and each bolt's point, later bolts only while Concentration lasts and the caster has a Magic action, no Spell Slot for later bolts, and one spell damage roll modifier per casting added before a save halves it.",
+      "obligationIds": ["BATTLE.SPELL.CALL_LIGHTNING_STRIKES"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-call-lightning.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block examples for Call Lightning's bolt dice, Spell Slot spend, seen and unseen points, later-bolt availability and one modifier per casting.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-call-lightning-tests.qnt",
+      "role": "proof-only"
     },
     {
       "evidence": "packages/battle-runtime/battle-runtime-druid-wild-shape.qnt carries focused Druid Wild Shape form lifecycle, projection, Temporary Hit Points, spellcasting gate, and reversion semantics without run-block coupling.",
@@ -16064,6 +16112,7 @@
     {
       "evidence": "Identity-free granted area save-damage semantic core.",
       "obligationIds": [
+        "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
         "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION",
         "BATTLE.SPELL.DRAGONS_BREATH_INITIAL_EFFECT_STATE"
       ],
@@ -17196,6 +17245,11 @@
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-brutal-strike-bridge.qnt",
       "role": "bridge"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-call-lightning.qnt",
+      "role": "semantic-core"
     },
     {
       "classification": "qnt-owner-role",
@@ -23834,6 +23888,31 @@
       "blockedBy": [],
       "generatorSubset": [
         "import",
+        "record",
+        "record-update",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-call-lightning-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-granted-area-save-damage.qnt",
+        "packages/battle-runtime/battle-runtime-call-lightning.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
         "variant",
         "record",
         "pure-def",
@@ -26872,6 +26951,7 @@
     "spell.invocation-attack-roll-advantage-save",
     "spell.invocation-aura-of-life-emanation-aura",
     "spell.invocation-blur-attack-roll-defense",
+    "spell.invocation-call-lightning-strikes",
     "spell.invocation-chained-attack-damage",
     "spell.invocation-chosen-damage-resistance",
     "spell.invocation-cloudkill-area-hazard",

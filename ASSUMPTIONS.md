@@ -1376,9 +1376,50 @@ granted it. Hide lists Total Cover and "out of any enemy's line of sight" as
 separate requirements, so cover alone doesn't close the line. Visibility does
 not replace the independent range, path, cover or area-membership checks.
 
+**Assumption:** Whether a creature sees another is one shared decision. It reads
+the observer's conditions (Blinded), effects (See Invisibility), the target's
+Invisible condition and hiding (and what takes their benefit away, such as
+Faerie Fire), the observer's senses, and the table's spatial facts when it
+gives them: distance, cover, whether a sight line runs to the target, the light
+there and any magical Darkness or Heavily Obscured area. Blindsight sees
+within range short of Total Cover, Blinded or not. Truesight sees an Invisible
+target and through normal and magical Darkness within range, but only through
+working eyes, so a Blinded observer gains nothing from it. Darkvision raises
+the light one step within range. Tremorsense places a creature touching the
+same surface but never counts as seeing it. Hide grants Invisible; Truesight
+can see that Invisible creature when the supplied geometry permits sight. This
+is observer-specific: it does not globally end hiding or reveal it to others.
+With no spatial facts
+the decision rests on conditions and effects alone, as before; where only a
+special sense could decide, the answer is that the facts are missing, never a
+sighting; where no facts could make a sighting (Tremorsense alone), the
+answer is that the observer doesn't see. Whether a caster sees a point it
+picks (Call Lightning's storm cloud and each of its bolts) is the same
+decision, with a target that is never Invisible or hidden; there the table
+always gives the facts, since a point has no state of its own to fall back
+on, and a point the caster doesn't see is refused. The observer's senses are its Stat
+Block's or Wild Shape form's, plus its class features' and species traits';
+in Wild Shape its species traits' senses are set aside. A species lineage's
+senses (an Elf's chosen lineage) don't reach the decision, since a battle
+doesn't keep the lineage choice. Attack rolls keep their own contributions: Truesight within range
+takes away an Invisible creature's attack benefit against that observer, as
+See Invisibility and Blindsight already did.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
+"Blindsight", "Truesight", "Darkvision", "Tremorsense" ("isn't a form of
+sight" is the glossary's point: it pinpoints, it doesn't see), "Blinded",
+"Invisible" and "Heavily Obscured". `spells.md`, "Conjure Woodland Beings":
+"a creature you can see"; "Call Lightning": "a point within range that you
+can see" and "a point you can see under the cloud". The runtime owns no positions, so range, cover and
+light come from the table; the rules don't say how a table measures them.
+Hide grants the Invisible condition, and Truesight can see Invisible creatures;
+the condition has no exception for the source that granted it. Visibility
+does not replace the independent range, path, cover or area-membership checks.
+
 [Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/observer-sight.qnt) ·
 [Conjure Woodland Beings](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Points a caster picks](packages/battle-runtime/src/battle-reducer/caster-sight.ts) ·
 [Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
 
 ## A107: Castings of one damage-area spell that hold a creature at once act as one

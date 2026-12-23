@@ -31,6 +31,7 @@ import { directConditionProfile } from "./direct-condition.ts";
 import { directConditionRemovalProfile } from "./direct-condition-removal.ts";
 import { directHitPointRestorationProfile } from "./direct-hit-point-restoration.ts";
 import { grantedAreaSaveDamageActionProfile } from "./granted-area-save-damage.ts";
+import { repeatableAreaSaveDamageProfile } from "./repeatable-area-save-damage.ts";
 import { movableLightManifestationProfile } from "./movable-illumination-manifestation.ts";
 import { grantedAlternateActionCostProfile } from "./bonus-action-dash.ts";
 import { fallingCreatureMitigationReactionProfile } from "./falling-creature-mitigation-reaction.ts";
@@ -629,6 +630,14 @@ const grantedAreaSaveDamageActionRegistration: GrantedAreaSaveDamageActionRegist
     typeof grantedAreaSaveDamageActionProfile
   >(grantedAreaSaveDamageActionProfile);
 
+type RepeatableAreaSaveDamageRegistration = RegisteredProfileDeclaration<
+  typeof repeatableAreaSaveDamageProfile
+>;
+const repeatableAreaSaveDamageRegistration: RepeatableAreaSaveDamageRegistration =
+  registeredSpellProcedureDeclaration<typeof repeatableAreaSaveDamageProfile>(
+    repeatableAreaSaveDamageProfile,
+  );
+
 type TargetingSaveInterdictionRegistration = RegisteredProfileDeclaration<
   typeof targetingSaveInterdictionProfile
 >;
@@ -1007,6 +1016,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   selfTeleport: selfTeleportRegistration,
   selfTransformationMode: selfTransformationModeRegistration,
   grantedAreaSaveDamageAction: grantedAreaSaveDamageActionRegistration,
+  repeatableAreaSaveDamage: repeatableAreaSaveDamageRegistration,
   targetingSaveInterdiction: targetingSaveInterdictionRegistration,
   markedDamageRider: markedDamageRiderRegistration,
   weaponDamageRider: weaponDamageRiderRegistration,

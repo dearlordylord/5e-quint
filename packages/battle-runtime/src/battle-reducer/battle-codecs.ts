@@ -160,6 +160,7 @@ import {
   BattleInterruptAttackExecutionSelectionSchema,
   BattleInterruptSubjectSchema,
   battleInterruptAttackExecutionSelectionWithFields,
+  ObserverSightSpatialFactsSchema,
   ReadyTriggerDescription,
   ReadiedAttackWeaponChangeSchema,
   SpellInvocationRefSchema,
@@ -216,6 +217,7 @@ import {
   GRANTED_AREA_SAVE_DAMAGE_CONE_LENGTH_FEET,
   GRANTED_AREA_SAVE_DAMAGE_DIE_SIZE,
   GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS,
+  REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS,
   OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
   SAVE_GATED_TURN_CONSTRAINT_SOMATIC_FAILURE_PERCENT,
   SELF_TRANSFORMATION_MODE_KINDS,
@@ -356,9 +358,23 @@ const SaveGatedTurnConstraintSomaticFailurePercentSchema = Schema.Literal(
 const GrantedAreaSaveDamageConeLengthFeetSchema = Schema.Literal(
   GRANTED_AREA_SAVE_DAMAGE_CONE_LENGTH_FEET,
 ).pipe(Schema.brand("MovementFeet"));
-const GrantedAreaSaveDamageDieSizeSchema = Schema.Literal(
+const GrantedAreaSaveDamageDieSizeSchema = Schema.Literals([
   GRANTED_AREA_SAVE_DAMAGE_DIE_SIZE,
-);
+  REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS.damage.dieSize,
+]);
+const GrantedAreaSaveDamageActionAreaSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("attachedCreatureCone"),
+    lengthFeet: GrantedAreaSaveDamageConeLengthFeetSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("pointSphereUnderHostArea"),
+    radiusFeet: Schema.Literal(
+      REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS.strike.radiusFeet,
+    ).pipe(Schema.brand("MovementFeet")),
+    hostAreaId: BattleAreaId,
+  }),
+]);
 const PositiveIntegerSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
   Schema.brand("PositiveInteger"),
@@ -713,6 +729,13 @@ export const BattleSpellStagedConditionAreaMembershipChoiceSchema =
 export const BattleSpellAreaChoiceSchema = Schema.Union([
   BattleSpellAreaMembershipChoiceSchema,
   BattleSpellStagedConditionAreaMembershipChoiceSchema,
+  Schema.Struct({
+    ...BattleSpellAreaChoiceBaseSchema,
+    kind: Schema.Literal("visiblePointSphereArea"),
+    casterSightFacts: ObserverSightSpatialFactsSchema,
+    areaId: Schema.optionalKey(Schema.Never),
+    stagedConditionAutomaticSuccessFacts: Schema.optionalKey(Schema.Never),
+  }),
   Schema.Struct({
     ...BattleSpellAreaChoiceBaseSchema,
     kind: Schema.Literal("saveGatedTargetProjectionArea"),
@@ -4187,13 +4210,13 @@ const BattleHolePayloadMembers = [
       ...BattleHoleBaseFieldsSchema,
       kind: Schema.Literal("savingThrowOutcome"),
       areaInput: Schema.Struct({
-        kind: Schema.Literal("areaMembership"),
+        kind: Schema.Literals(["areaMembership", "visiblePointSphereArea"]),
         originAnchorId: CombatantId,
       }),
       grantedAreaSaveDamageAction: Schema.Struct({
         sourceCombatantId: CombatantId,
         sourceProcedureRef: BattleProcedureExecutionRef,
-        lengthFeet: GrantedAreaSaveDamageConeLengthFeetSchema,
+        area: GrantedAreaSaveDamageActionAreaSchema,
       }),
       ability: Schema.Literal(GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.ability),
       dc: DcSourceSchema,
@@ -5526,6 +5549,9 @@ type BattleFillEncoded =
         | {
             readonly kind: "unanchoredPointOriginCylinderArea";
             readonly areaId: string;
+            readonly casterSightFacts: Schema.Codec.Encoded<
+              typeof ObserverSightSpatialFactsSchema
+            >;
           }
         | {
             readonly kind: "unanchoredPointOriginSphereArea";
@@ -6925,6 +6951,7 @@ export const BattleFillSchema: Schema.Codec<
         Schema.Struct({
           kind: Schema.Literal("unanchoredPointOriginCylinderArea"),
           areaId: BattleAreaId,
+          casterSightFacts: ObserverSightSpatialFactsSchema,
         }),
         Schema.Struct({
           kind: Schema.Literal("unanchoredPointOriginSphereArea"),

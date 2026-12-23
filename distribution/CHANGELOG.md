@@ -18,6 +18,26 @@
   `observerUnconscious` and `targetEthereal`, with `observerSeesInvisible`
   renamed `observerSeesInvisibleAndEthereal`.
 
+- Breaking: Call Lightning is supported in battle. Its cast takes the table's
+  storm Cylinder (`unanchoredPointOriginCylinderArea`) and resolves the first
+  bolt; while the caster concentrates, each Magic action calls another bolt
+  through the `grantedAreaSaveDamageAction` command, with no Spell Slot. The
+  table reports who is within 5 feet of each bolt's point. The caster must see
+  the cloud's point and each bolt's point: `unanchoredPointOriginCylinderArea`
+  requires `casterSightFacts` (distance, cover, sight line and light at the
+  point), and a bolt's saving throw area is the new `visiblePointSphereArea`,
+  which requires them too. The battle reads the caster's conditions and senses
+  against them, so a Blinded caster without Blindsight can't cast it or call a
+  bolt (ASSUMPTIONS A106). Every bolt is a
+  damage roll of the casting, so Elemental Affinity's modifier joins one of
+  them. The `grantedAreaSaveDamageAction` effect gains an optional
+  `hostAreaId`; its saving throw hole's `lengthFeet` becomes `area`, either
+  `{ kind: "attachedCreatureCone", lengthFeet }` (Dragon's Breath) or
+  `{ kind: "pointSphereUnderHostArea", radiusFeet, hostAreaId }`. Saved
+  battles and Play Session continuations paused on that hole fail to load
+  and must be migrated by hand. Casting outdoors in
+  a storm (control of that storm, 1d10 more damage) is not run.
+
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in

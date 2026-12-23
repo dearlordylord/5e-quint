@@ -849,7 +849,8 @@ export function spellAreaChoiceHole(
           | "persistentAreaSaveComposite"
           | "persistentAreaSaveDamage"
           | "persistentAreaSaveDamage"
-          | "persistentAreaSaveConditionEscape";
+          | "persistentAreaSaveConditionEscape"
+          | "repeatableAreaSaveDamage";
       }
     >
   >,
@@ -880,7 +881,8 @@ export function spellAreaChoiceHoleId(
         | "persistentAreaSaveComposite"
         | "persistentAreaSaveDamage"
         | "persistentAreaSaveDamage"
-        | "persistentAreaSaveConditionEscape";
+        | "persistentAreaSaveConditionEscape"
+        | "repeatableAreaSaveDamage";
     }
   >,
 ): BattleHoleId {

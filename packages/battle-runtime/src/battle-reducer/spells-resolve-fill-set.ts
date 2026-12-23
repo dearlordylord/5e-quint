@@ -428,6 +428,35 @@ function partitionSpellTemporaryHitPointChoices(
   return { ordinaryFills, temporaryHitPointChoices };
 }
 
+// The procedures whose cast takes the table's area choice fill.
+function takesSpellAreaChoiceFill(invocation: RuntimeSpellProcedure) {
+  return (
+    invocation.procedure === "persistentAreaTrait" ||
+    invocation.procedure === "magicalDarknessPointOrigin" ||
+    invocation.procedure === "magicSuppressionEmanation" ||
+    invocation.procedure === "persistentAreaSaveDamage" ||
+    invocation.procedure === "areaMovementDistanceDamage" ||
+    invocation.procedure === "persistentAreaSaveComposite" ||
+    invocation.procedure === "persistentAreaSaveConditionEscape" ||
+    invocation.procedure === "repeatableAreaSaveDamage"
+  );
+}
+
+/**
+ * A repeatable area save-damage cast's first strike is its granted action's
+ * strike, which checks its own Saving Throw, damage and damage-reduction
+ * fills.
+ */
+function castLeavesFillToItsStrike(
+  invocation: RuntimeSpellProcedure,
+  fill: BattleFill,
+): boolean {
+  return (
+    invocation.procedure === "repeatableAreaSaveDamage" &&
+    (fill.kind === "savingThrowOutcome" || fill.kind === "rolledDice")
+  );
+}
+
 export function spellFillSet(
   fills: readonly BattleFill[],
   invocation: RuntimeSpellProcedure,
@@ -971,15 +1000,7 @@ export function spellFillSet(
 
     if (fill.kind === "spellAreaChoice") {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (
-        invocation.procedure !== "persistentAreaTrait" &&
-        invocation.procedure !== "magicalDarknessPointOrigin" &&
-        invocation.procedure !== "magicSuppressionEmanation" &&
-        invocation.procedure !== "persistentAreaSaveDamage" &&
-        invocation.procedure !== "areaMovementDistanceDamage" &&
-        invocation.procedure !== "persistentAreaSaveComposite" &&
-        invocation.procedure !== "persistentAreaSaveConditionEscape"
-      ) {
+      if (!takesSpellAreaChoiceFill(invocation)) {
         /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
         return {
           tag: "invalid",
@@ -1230,6 +1251,7 @@ export function spellFillSet(
       }
     }
 
+    if (castLeavesFillToItsStrike(invocation, fill)) continue;
     if (fill.kind === "savingThrowOutcome") {
       const effectiveSavingThrowOutcomeFill = {
         ...fill,

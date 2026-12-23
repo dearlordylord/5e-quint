@@ -152,6 +152,7 @@
 {"profileId":"character-creation.eldritch-invocation-choice","obligationIds":["CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE"]}
 {"profileId":"spell.invocation-dragons-breath-initial","obligationIds":["BATTLE.SPELL.DRAGONS_BREATH_INITIAL_EFFECT_STATE"]}
 {"profileId":"spell.invocation-dragons-breath-granted-action","obligationIds":["BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION"]}
+{"profileId":"spell.invocation-call-lightning-strikes","obligationIds":["BATTLE.SPELL.CALL_LIGHTNING_STRIKES"]}
 {"profileId":"character-creation.class-feature-option-projection","obligationIds":["CREATION.CLASS_FEATURE_OPTION.PROJECTION"]}
 {"profileId":"character-creation.skill-expertise-choice","obligationIds":["CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION"]}
 {"profileId":"character-creation.class-feature-resource-projection","obligationIds":["CREATION.CLASS_FEATURE_RESOURCE.PROJECTION"]}
