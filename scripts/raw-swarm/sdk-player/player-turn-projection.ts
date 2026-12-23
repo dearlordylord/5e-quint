@@ -218,6 +218,7 @@ const PLAYER_HOLE_ADMISSION = {
   attackDamageDisposition: true,
   ongoingSpellTargetChoice: true,
   wildShapeEquipmentDisposition: true,
+  frightenedSourceSight: true,
   areaWindStrength: true,
   persistentAreaSourceTurnTranslation: true,
   endTurnOccurrenceOrder: true,
