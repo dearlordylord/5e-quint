@@ -39082,6 +39082,250 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
           },
           {
+            "id": "magic_item_potion_of_healing_greater",
+            "name": "Potion of Healing (greater)",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_healing",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "amount": {
+                "kind": "fixed",
+                "expr": {
+                  "dice": 4,
+                  "dieSize": 4,
+                  "flat": 4
+                }
+              }
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potions of Healing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potions of Healing\n\n_Potion, Rarity Varies_\n\nYou regain Hit Points when you drink this potion. The number of Hit Points depends on the potion's rarity, as shown in the table below.\n\nWhatever its potency, the potion's red liquid glimmers when agitated.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>HP Regained</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Healing</td>\n      <td>2d4 + 2</td>\n      <td>Common</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (greater)</td>\n      <td>4d4 + 4</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (superior)</td>\n      <td>8d4 + 8</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (supreme)</td>\n      <td>10d4 + 20</td>\n      <td>Very Rare</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_healing_superior",
+            "name": "Potion of Healing (superior)",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_healing",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "amount": {
+                "kind": "fixed",
+                "expr": {
+                  "dice": 8,
+                  "dieSize": 4,
+                  "flat": 8
+                }
+              }
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potions of Healing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potions of Healing\n\n_Potion, Rarity Varies_\n\nYou regain Hit Points when you drink this potion. The number of Hit Points depends on the potion's rarity, as shown in the table below.\n\nWhatever its potency, the potion's red liquid glimmers when agitated.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>HP Regained</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Healing</td>\n      <td>2d4 + 2</td>\n      <td>Common</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (greater)</td>\n      <td>4d4 + 4</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (superior)</td>\n      <td>8d4 + 8</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (supreme)</td>\n      <td>10d4 + 20</td>\n      <td>Very Rare</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_healing_supreme",
+            "name": "Potion of Healing (supreme)",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_healing",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "amount": {
+                "kind": "fixed",
+                "expr": {
+                  "dice": 10,
+                  "dieSize": 4,
+                  "flat": 20
+                }
+              }
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potions of Healing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potions of Healing\n\n_Potion, Rarity Varies_\n\nYou regain Hit Points when you drink this potion. The number of Hit Points depends on the potion's rarity, as shown in the table below.\n\nWhatever its potency, the potion's red liquid glimmers when agitated.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>HP Regained</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Healing</td>\n      <td>2d4 + 2</td>\n      <td>Common</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (greater)</td>\n      <td>4d4 + 4</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (superior)</td>\n      <td>8d4 + 8</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (supreme)</td>\n      <td>10d4 + 20</td>\n      <td>Very Rare</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_elixir_of_health",
+            "name": "Elixir of Health",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_restoration",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "effects": [
+                {
+                  "kind": "cure_magical_contagions"
+                },
+                {
+                  "kind": "remove_condition",
+                  "condition": [
+                    "blinded",
+                    "deafened",
+                    "paralyzed",
+                    "poisoned"
+                  ]
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Elixir of Health"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Elixir of Health\n\n_Potion, Rare_\n\nWhen you drink this potion, you are cured of all magical contagions. In addition, the following conditions end on you: Blinded, Deafened, Paralyzed, and Poisoned.\n\nThe clear, red liquid has tiny bubbles of light in it."
+          },
+          {
+            "id": "magic_item_potion_of_vitality",
+            "name": "Potion of Vitality",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_restoration",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "effects": [
+                {
+                  "kind": "remove_exhaustion",
+                  "levels": "all"
+                },
+                {
+                  "kind": "remove_condition",
+                  "condition": [
+                    "poisoned"
+                  ]
+                },
+                {
+                  "kind": "maximize_hit_point_dice",
+                  "duration": {
+                    "kind": "timed",
+                    "value": {
+                      "unit": "hour",
+                      "amount": 24
+                    }
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Vitality"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Vitality\n\n_Potion, Very Rare_\n\nWhen you drink this potion, it removes any Exhaustion levels you have and ends the Poisoned condition on you. For the next 24 hours, you regain the maximum number of Hit Points for any Hit Point Die you spend.\n\nThis potion's crimson liquid regularly pulses with dull light, calling to mind a heartbeat."
+          },
+          {
+            "id": "magic_item_potion_of_poison",
+            "name": "Potion of Poison",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_poison",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "damage": {
+                "amount": {
+                  "kind": "fixed",
+                  "expr": {
+                    "dice": 4,
+                    "dieSize": 6
+                  }
+                },
+                "damageType": "poison"
+              },
+              "savingThrow": {
+                "ability": "con",
+                "dc": {
+                  "kind": "fixed",
+                  "dc": 13
+                },
+                "onFail": {
+                  "kind": "apply_condition",
+                  "condition": "poisoned",
+                  "duration": {
+                    "kind": "timed",
+                    "value": {
+                      "unit": "hour",
+                      "amount": 1
+                    }
+                  }
+                }
+              }
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Poison"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Poison\n\n_Potion, Uncommon_\n\nThis concoction looks, smells, and tastes like a _Potion of Healing_ or another beneficial potion. However, it is actually poison masked by illusion magic. _Identify_ reveals its true nature.\n\nIf you drink this potion, you take 4d6 Poison damage and must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 1 hour."
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",

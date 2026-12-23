@@ -229,6 +229,8 @@
 {"profileId":"unit-feature.spell-concentration-damage-protection","obligationIds":["BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"]}
 {"profileId":"magic-item.owned-consumable-healing","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"]}
 {"profileId":"magic-item.owned-consumable-effects","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"]}
+{"profileId":"magic-item.owned-consumable-restoration","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION"]}
+{"profileId":"magic-item.owned-consumable-poison","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_POISON"]}
 {"profileId":"unit-feature.spell-slot-healing-caster-recovery","obligationIds":["BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY","SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY"]}
 {"profileId":"unit-feature.ongoing-feature-condition-immunity","obligationIds":["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"]}
 {"profileId":"unit-feature.feature-failed-save-damage-roll","obligationIds":["BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL"]}

@@ -1605,3 +1605,33 @@ modifier".
 [Character attacks](packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts) ·
 [Saves and skills](packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt).
+
+## A138: A Potion of Poison is damage from whoever gives it, and what outlasts a battle is the table's
+
+**Assumption:** A creature that swallows a Potion of Poison takes all of its
+damage, whether its saving throw succeeds or fails: the save decides only the
+Poisoned condition. The damage comes first, so a creature it kills makes no
+save.
+
+- A creature that gives the potion to another one deals that damage and forces
+  that save. Damaging a creature it charmed can end the charm, for example. A
+  creature that drinks the potion by itself is damaged by no creature.
+- The engine offers no Reaction to this damage.
+- What the potion passes for before somebody swallows it is left to the table.
+
+Two effects of the other potions happen outside a battle, and the table applies
+them. An Elixir of Health cures "all magical contagions", which the engine
+doesn't record. For the 24 hours after a Potion of Vitality, the table enters
+the highest number for each Hit Point Die the creature spends on a Short Rest.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Potion of
+Poison": "you take 4d6 Poison damage and must succeed on a DC 13 Constitution
+saving throw or have the Poisoned condition for 1 hour." "Elixir of Health":
+"you are cured of all magical contagions." "Potion of Vitality": "For the next
+24 hours, you regain the maximum number of Hit Points for any Hit Point Die you
+spend." The rules don't say which creature deals the damage of a potion that
+one creature administers to another.
+
+[Poison](packages/battle-runtime/src/battle-reducer/held-potion-poison.ts) ·
+[Admission](packages/battle-runtime/src/procedure-admission/held-consumable.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt).

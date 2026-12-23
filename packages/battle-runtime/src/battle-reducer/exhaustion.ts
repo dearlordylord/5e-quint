@@ -7,8 +7,9 @@
 // by a number of feet equal to 5 times your Exhaustion level."
 //
 // Battle initialization supports levels 0 to 5. The runtime carries that
-// starting level through the encounter. In-battle changes, including the
-// levels gained and lost from suffocation, require a separate procedure.
+// starting level through the encounter, unless an item removes it. Other
+// in-battle changes, including the levels gained and lost from suffocation,
+// require a separate procedure.
 import { EXHAUSTION_LEVELS } from "@dnd/shared/types";
 
 type ExhaustionLevelValue = (typeof EXHAUSTION_LEVELS)[number];

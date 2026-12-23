@@ -1,5 +1,9 @@
+import { unitId } from "@dnd/shared/game-facts";
 import { DAMAGE_TYPES, type DamageType } from "@dnd/shared/types";
-import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import {
+  decodeUnitRecordSync,
+  isConsumableMagicItemMechanics,
+} from "@dnd/surface/surface/schema";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import {
   buildUnitCatalog,
@@ -21,8 +25,7 @@ function admitRecord(record: UnitRecord, damageType?: DamageType) {
   if (
     record.kind !== "magic_item" ||
     !("mechanics" in record) ||
-    (record.mechanics.family !== "consumable_healing" &&
-      record.mechanics.family !== "consumable_effects")
+    !isConsumableMagicItemMechanics(record.mechanics)
   )
     throw new Error(`Expected ${record.id} to be used up.`);
   return admitHeldConsumable(
@@ -56,6 +59,43 @@ describe("held consumable admission", () => {
         kind: "healing",
         amount: { dice: 2, dieSize: 4, flat: 2 },
       },
+    });
+  });
+
+  test.each([
+    ["greater", { dice: 4, dieSize: 4, flat: 4 }],
+    ["superior", { dice: 8, dieSize: 4, flat: 8 }],
+    ["supreme", { dice: 10, dieSize: 4, flat: 20 }],
+  ])("a Potion of Healing (%s) asks for more dice", (tier, amount) => {
+    expect(admit(`magic_item_potion_of_healing_${tier}`).outcome).toEqual({
+      kind: "healing",
+      amount,
+    });
+  });
+
+  test("an Elixir of Health ends four conditions", () => {
+    expect(admit("magic_item_elixir_of_health").outcome).toEqual({
+      kind: "restoration",
+      conditions: ["blinded", "deafened", "paralyzed", "poisoned"],
+      allExhaustion: false,
+    });
+  });
+
+  test("a Potion of Vitality ends Exhaustion and Poisoned", () => {
+    expect(admit("magic_item_potion_of_vitality").outcome).toEqual({
+      kind: "restoration",
+      conditions: ["poisoned"],
+      allExhaustion: true,
+    });
+  });
+
+  test("a Potion of Poison deals damage and asks for a save", () => {
+    expect(admit("magic_item_potion_of_poison").outcome).toEqual({
+      kind: "poison",
+      damage: { amount: { dice: 4, dieSize: 6 }, damageType: "poison" },
+      savingThrow: { ability: "con", dc: 13 },
+      condition: "poisoned",
+      durationTicks: 600,
     });
   });
 
@@ -181,25 +221,44 @@ describe("held consumable admission", () => {
   });
 
   test("a duration that is not a whole number of rounds is refused", () => {
-    const potion = catalog.requireUnit("magic_item_potion_of_invulnerability");
+    const halfAMinute = {
+      kind: "timed",
+      value: { amount: 0.5, unit: "minute" },
+    } as const;
+    const mechanicsOf = (id: string) => {
+      const potion = catalog.requireUnit(id);
+      if (
+        potion.kind !== "magic_item" ||
+        !("mechanics" in potion) ||
+        !isConsumableMagicItemMechanics(potion.mechanics)
+      )
+        throw new Error(`Expected ${id} to be used up.`);
+      return potion.mechanics;
+    };
+    const lasting = mechanicsOf("magic_item_potion_of_invulnerability");
+    const poison = mechanicsOf("magic_item_potion_of_poison");
     if (
-      potion.kind !== "magic_item" ||
-      !("mechanics" in potion) ||
-      potion.mechanics.family !== "consumable_effects"
+      lasting.family !== "consumable_effects" ||
+      poison.family !== "consumable_poison"
     )
-      throw new Error("Expected the potion's lasting effects.");
-    const { id: definitionId, mechanics } = potion;
-    const admitted = admitHeldConsumable(
+      throw new Error("Expected a potion that lasts and one that poisons.");
+    const { savingThrow } = poison;
+    for (const mechanics of [
+      { ...lasting, duration: halfAMinute },
       {
-        definitionId,
-        mechanics: {
-          ...mechanics,
-          duration: { kind: "timed", value: { amount: 0.5, unit: "minute" } },
+        ...poison,
+        savingThrow: {
+          ...savingThrow,
+          onFail: { ...savingThrow.onFail, duration: halfAMinute },
         },
       },
-      catalog,
-    );
-    expect(admitted).toEqual(Result.fail({ tag: "durationUnsupported" }));
+    ])
+      expect(
+        admitHeldConsumable(
+          { definitionId: unitId("synthetic_potion"), mechanics },
+          catalog,
+        ),
+      ).toEqual(Result.fail({ tag: "durationUnsupported" }));
   });
 
   test("each refusal says what is wrong", () => {

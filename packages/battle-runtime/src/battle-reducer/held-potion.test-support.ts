@@ -3,6 +3,7 @@ import {
   movementFeet,
   type DamageType,
 } from "@dnd/shared/types";
+import { isConsumableMagicItemMechanics } from "@dnd/surface/surface/schema";
 import {
   buildUnitCatalog,
   srdUnitCollection,
@@ -34,8 +35,7 @@ export function heldPotion(id: string, damageType?: DamageType) {
   if (
     definition.kind !== "magic_item" ||
     !("mechanics" in definition) ||
-    (definition.mechanics.family !== "consumable_healing" &&
-      definition.mechanics.family !== "consumable_effects")
+    !isConsumableMagicItemMechanics(definition.mechanics)
   )
     throw new Error(`Expected ${id} to be used up.`);
   const admitted = admitHeldConsumable(

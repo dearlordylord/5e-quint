@@ -5285,7 +5285,7 @@ type BattleCreatureStateCommon = {
   readonly armorClass: ArmorClassState;
   readonly size: Size;
   readonly zeroHpLifecycle: ZeroHpLifecycle;
-  /** The creature's Exhaustion level, which no battle procedure changes. */
+  /** The creature's Exhaustion level, which only an item removes in a battle. */
   readonly exhaustionLevel: BattleExhaustionLevel;
   readonly reactionAvailable: boolean;
   readonly movementSpentFeet: MovementFeet;

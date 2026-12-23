@@ -1573,6 +1573,9 @@ describe("Character Sheet battle handoff", () => {
         ...input(),
       }),
     );
+    const { exhaustionLevel } = sheet;
+    if (exhaustionLevel === 6)
+      throw new Error("Expected a creature that Exhaustion hasn't killed.");
     const settled = expectSuccess(
       settleHandoffBranchToCharacterSheet({
         sheet,
@@ -1586,6 +1589,7 @@ describe("Character Sheet battle handoff", () => {
           hp: Hp(8),
           maxHp: sheetMaximumHp(sheet),
           tempHp: Hp(3),
+          exhaustionLevel,
           positiveHpUnconscious: null,
         }),
       }),
@@ -17217,6 +17221,7 @@ function handoffBranchCombatant(
     standaloneConditions: EMPTY_CONDITION_STATE,
     activeEffects: [],
     hitPointMaximumReduction: Hp(0),
+    exhaustionLevel: 0,
     ...combatant,
     origin: {
       classLevels: [{ className: "fighter", level: classLevel(1) }],

@@ -1,0 +1,53 @@
+{
+  "destruction": {
+    "kind": "permanent_on_empty"
+  },
+  "id": "magic_item_potion_of_poison",
+  "kind": "magic_item",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "damage": {
+      "amount": {
+        "expr": {
+          "dice": 4,
+          "dieSize": 6
+        },
+        "kind": "fixed"
+      },
+      "damageType": "poison"
+    },
+    "family": "consumable_poison",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
+    },
+    "savingThrow": {
+      "ability": "con",
+      "dc": {
+        "dc": 13,
+        "kind": "fixed"
+      },
+      "onFail": {
+        "condition": "poisoned",
+        "duration": {
+          "kind": "timed",
+          "value": {
+            "amount": 1,
+            "unit": "hour"
+          }
+        },
+        "kind": "apply_condition"
+      }
+    }
+  },
+  "name": "Potion of Poison",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "magic-items.md#Potion of Poison"
+  },
+  "rarity": "uncommon",
+  "requiresAttunement": false
+}

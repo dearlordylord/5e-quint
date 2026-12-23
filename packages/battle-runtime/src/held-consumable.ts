@@ -1,12 +1,13 @@
 import { PositiveElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { UnitId } from "@dnd/shared/game-facts";
+import { CONDITIONS, UnitId } from "@dnd/shared/game-facts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import {
   AbilityScore,
+  DifficultyClass,
   MovementFeet,
   type HeldOwnedItem,
 } from "@dnd/shared/types";
-import { DamageTypeSchema } from "@dnd/surface/surface/schema";
+import { AbilitySchema, DamageTypeSchema } from "@dnd/surface/surface/schema";
 import { Result, Schema } from "effect";
 import { BattleRoundSchema } from "./active-effect/round-codec.ts";
 import { BattleD20RollModifierDeltaSchema } from "./battle-reducer/codec-building-blocks.ts";
@@ -56,19 +57,41 @@ const HeldConsumableTimedEffectSchema = Schema.Union([
 export type HeldConsumableTimedEffect =
   typeof HeldConsumableTimedEffectSchema.Type;
 
+const RolledAmountSchema = Schema.Struct({
+  dice: PositiveWholeNumberSchema,
+  dieSize: PositiveWholeNumberSchema,
+  flat: Schema.optionalKey(Schema.Int),
+});
+
 const HeldConsumableOutcomeSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("healing"),
-    amount: Schema.Struct({
-      dice: PositiveWholeNumberSchema,
-      dieSize: PositiveWholeNumberSchema,
-      flat: Schema.optionalKey(Schema.Int),
-    }),
+    amount: RolledAmountSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("timedEffects"),
     durationTicks: PositiveElapsedTimeTicksSchema,
     effects: Schema.NonEmptyArray(HeldConsumableTimedEffectSchema),
+  }),
+  Schema.Struct({
+    /** What the item ends on whoever takes it. */
+    kind: Schema.Literal("restoration"),
+    conditions: Schema.Array(Schema.Literals(CONDITIONS)),
+    allExhaustion: Schema.Boolean,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("poison"),
+    damage: Schema.Struct({
+      amount: RolledAmountSchema,
+      damageType: DamageTypeSchema,
+    }),
+    savingThrow: Schema.Struct({
+      ability: AbilitySchema,
+      dc: DifficultyClass,
+    }),
+    /** The condition a failed save gives, and for how long. */
+    condition: Schema.Literal("poisoned"),
+    durationTicks: PositiveElapsedTimeTicksSchema,
   }),
 ]);
 export type HeldConsumableOutcome = typeof HeldConsumableOutcomeSchema.Type;

@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 581,
-      "numerator": 471,
-      "percent": "81.1%"
+      "denominator": 587,
+      "numerator": 477,
+      "percent": "81.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 669,
-      "numerator": 558,
-      "percent": "83.4%"
+      "denominator": 675,
+      "numerator": 564,
+      "percent": "83.6%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 559
+      "value": 565
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 303,
+      "denominator": 309,
       "numerator": 262,
-      "percent": "86.5%"
+      "percent": "84.8%"
     },
     "profileClassificationCoverage": {
-      "denominator": 559,
-      "numerator": 559,
+      "denominator": 565,
+      "numerator": 565,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 218,
-      "numerator": 213,
+      "denominator": 220,
+      "numerator": 215,
       "percent": "97.7%"
     },
     "qntProofCoverage": {
-      "denominator": 218,
-      "numerator": 207,
+      "denominator": 220,
+      "numerator": 209,
       "percent": "95%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 264,
-      "numerator": 239,
-      "percent": "90.5%"
+      "denominator": 266,
+      "numerator": 241,
+      "percent": "90.6%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 264,
-      "numerator": 262,
+      "denominator": 266,
+      "numerator": 264,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 289,
-      "numerator": 242,
-      "percent": "83.7%"
+      "denominator": 295,
+      "numerator": 248,
+      "percent": "84.1%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 218,
-      "numerator": 213,
+      "denominator": 220,
+      "numerator": 215,
       "percent": "97.7%"
     },
     "runtimeParityCoverage": {
-      "denominator": 218,
-      "numerator": 213,
+      "denominator": 220,
+      "numerator": 215,
       "percent": "97.7%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 260,
+      "denominator": 266,
       "numerator": 213,
-      "percent": "81.9%"
+      "percent": "80.1%"
     },
     "supportedProfileCoverage": {
-      "denominator": 472,
-      "numerator": 303,
-      "percent": "64.2%"
+      "denominator": 478,
+      "numerator": 309,
+      "percent": "64.6%"
     }
   },
   "profiles": [
@@ -8925,9 +8925,10 @@
         "packages/battle-runtime/src/battle-reducer/held-potion.ts",
         "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
       ],
-      "sourceBoundary": "The Common Potion of Healing is a nonattuned owned consumable. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+      "sourceBoundary": "The common, greater, superior and supreme Potions of Healing are nonattuned owned consumables, each with its own dice and bonus. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
       "taskRefs": [
-        "GH599-OWNED-HEALING-POTION"
+        "GH599-OWNED-HEALING-POTION",
+        "GH648-HEALING-AND-POISON-POTIONS"
       ],
       "title": "Owned held healing potion is drunk or administered with a Bonus Action",
       "verificationOwners": [
@@ -8938,6 +8939,14 @@
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
         }
       ]
     },
@@ -8974,6 +8983,71 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.owned-consumable-restoration",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+      ],
+      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle ends the conditions its record names, with the effects that gave them, and every Exhaustion level if the record removes those, and Character Sheet settlement keeps both. Magical contagions, and the most Hit Points from each Hit Point Die spent in the 24 hours after a Potion of Vitality, are left to the table.",
+      "taskRefs": [
+        "GH648-HEALING-AND-POISON-POTIONS"
+      ],
+      "title": "Owned held potion ends conditions and Exhaustion on whoever swallows it",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.owned-consumable-poison",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+        "packages/battle-runtime/src/battle-reducer/held-potion-poison.ts"
+      ],
+      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. The table supplies the damage roll, then the save of a creature that is still alive. Damage comes in full whatever the save; the Poisoned condition lasts for the time the record gives. No Reaction to this damage is offered, and what the potion seems to be before it is swallowed is left to the table.",
+      "taskRefs": [
+        "GH648-HEALING-AND-POISON-POTIONS"
+      ],
+      "title": "Owned held poison damages and may Poison whoever swallows it",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
         }
       ]
     },
@@ -10062,13 +10136,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 264,
-        "numerator": 239,
-        "percent": "90.5%"
+        "denominator": 266,
+        "numerator": 241,
+        "percent": "90.6%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 264,
-        "numerator": 262,
+        "denominator": 266,
+        "numerator": 264,
         "percent": "99.2%"
       }
     },
@@ -14128,7 +14202,7 @@
             "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
             "runtime": "battle",
             "status": "covered",
-            "title": "Owned common healing potion consumption and Hit Point recovery"
+            "title": "Owned healing potion consumption and Hit Point recovery"
           }
         ],
         "profileId": "magic-item.owned-consumable-healing",
@@ -14154,6 +14228,42 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
           "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Owned potions that end conditions and Exhaustion"
+          }
+        ],
+        "profileId": "magic-item.owned-consumable-restoration",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_POISON",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Owned poison that is swallowed: its damage, and a Constitution save against the Poisoned condition"
+          }
+        ],
+        "profileId": "magic-item.owned-consumable-poison",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt",
           "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
         ]
       },
@@ -14681,9 +14791,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 289,
-          "numerator": 242,
-          "percent": "83.7%"
+          "denominator": 295,
+          "numerator": 248,
+          "percent": "84.1%"
         }
       },
       "units": [
@@ -18651,6 +18761,30 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions that end conditions and Exhaustion"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-restoration",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_elixir_of_health"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
@@ -18923,6 +19057,78 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned healing potion consumption and Hit Point recovery"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-healing",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_healing_greater"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned healing potion consumption and Hit Point recovery"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-healing",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_healing_superior"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned healing potion consumption and Hit Point recovery"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-healing",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_healing_supreme"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
@@ -18995,6 +19201,30 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_POISON",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned poison that is swallowed: its damage, and a Constitution save against the Poisoned condition"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-poison",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_poison"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
@@ -19011,6 +19241,30 @@
             }
           ],
           "unitId": "magic_item_potion_of_resistance"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions that end conditions and Exhaustion"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-restoration",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_vitality"
         },
         {
           "joinStatus": "covered",
@@ -20445,7 +20699,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned common healing potion consumption and Hit Point recovery"
+                  "title": "Owned healing potion consumption and Hit Point recovery"
                 }
               ],
               "profileId": "magic-item.owned-consumable-healing",
@@ -22831,7 +23085,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 50,
+    "rowCount": 56,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -23114,6 +23368,23 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_elixir_of_health.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-restoration"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_elixir_of_health"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_gauntlets_of_ogre_power.json",
         "support": {
           "profileIds": [
@@ -23285,6 +23556,57 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_greater.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-healing"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_healing_greater"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_superior.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-healing"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_healing_superior"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_supreme.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-healing"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_healing_supreme"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_potion_of_heroism.json",
         "support": {
           "profileIds": [
@@ -23336,6 +23658,23 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_poison.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-poison"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_poison"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_potion_of_resistance.json",
         "support": {
           "profileIds": [
@@ -23344,6 +23683,23 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_potion_of_resistance"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_vitality.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-restoration"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_vitality"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -29335,6 +29691,26 @@
         "magic-item.owned-consumable-effects"
       ],
       "taskId": "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Owned potion examples cover the dice and bonus of the four healing potions, the conditions and Exhaustion that the Elixir of Health and the Potion of Vitality end and what they leave, and a poison's damage on either save, its hour of Poisoned, Resistance and Immunity, a creature it kills, one at 0 Hit Points, and refused rolls.",
+      "profileIds": [
+        "magic-item.owned-consumable-healing",
+        "magic-item.owned-consumable-restoration",
+        "magic-item.owned-consumable-poison"
+      ],
+      "taskId": "GH648-HEALING-AND-POISON-POTIONS"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published record from a character's owned copy through Battle to the Character Sheet, and in Battle: every condition, an effect behind a condition, Exhaustion and Speed, both saves, the hour, wrong answers, Dwarven Resilience, the Periapt, a die that lowers damage, Concentration, Relentless Endurance, dropping to 0 Hit Points and dying, a charm that ends when its creator's side deals damage, a creature that poisons itself, and a raging giver.",
+      "profileIds": [
+        "magic-item.owned-consumable-healing",
+        "magic-item.owned-consumable-restoration",
+        "magic-item.owned-consumable-poison"
+      ],
+      "taskId": "GH648-HEALING-AND-POISON-POTIONS"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -64483,9 +64859,10 @@
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
           ],
-          "sourceBoundary": "The Common Potion of Healing is a nonattuned owned consumable. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+          "sourceBoundary": "The common, greater, superior and supreme Potions of Healing are nonattuned owned consumables, each with its own dice and bonus. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
           "taskRefs": [
-            "GH599-OWNED-HEALING-POTION"
+            "GH599-OWNED-HEALING-POTION",
+            "GH648-HEALING-AND-POISON-POTIONS"
           ],
           "title": "Owned held healing potion is drunk or administered with a Bonus Action",
           "verificationOwners": [
@@ -64496,6 +64873,14 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
             }
           ]
         }
@@ -66364,6 +66749,358 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_storm.json",
       "unitId": "magic_item_potion_of_giant_strength_storm"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-healing"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion restores 4d4 + 4 Hit Points to its recipient."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-healing",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "The common, greater, superior and supreme Potions of Healing are nonattuned owned consumables, each with its own dice and bonus. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+          "taskRefs": [
+            "GH599-OWNED-HEALING-POTION",
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held healing potion is drunk or administered with a Bonus Action",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_greater.json",
+      "unitId": "magic_item_potion_of_healing_greater"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-healing"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion restores 8d4 + 8 Hit Points to its recipient."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-healing",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "The common, greater, superior and supreme Potions of Healing are nonattuned owned consumables, each with its own dice and bonus. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+          "taskRefs": [
+            "GH599-OWNED-HEALING-POTION",
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held healing potion is drunk or administered with a Bonus Action",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_superior.json",
+      "unitId": "magic_item_potion_of_healing_superior"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-healing"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion restores 10d4 + 20 Hit Points to its recipient."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-healing",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "The common, greater, superior and supreme Potions of Healing are nonattuned owned consumables, each with its own dice and bonus. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+          "taskRefs": [
+            "GH599-OWNED-HEALING-POTION",
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held healing potion is drunk or administered with a Bonus Action",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_supreme.json",
+      "unitId": "magic_item_potion_of_healing_supreme"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-restoration"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion ends the Blinded, Deafened, Paralyzed and Poisoned conditions on its recipient. The table cures magical contagions."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-restoration",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle ends the conditions its record names, with the effects that gave them, and every Exhaustion level if the record removes those, and Character Sheet settlement keeps both. Magical contagions, and the most Hit Points from each Hit Point Die spent in the 24 hours after a Potion of Vitality, are left to the table.",
+          "taskRefs": [
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held potion ends conditions and Exhaustion on whoever swallows it",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_elixir_of_health.json",
+      "unitId": "magic_item_elixir_of_health"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-restoration"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion removes every Exhaustion level from its recipient and ends the Poisoned condition on it. For the next 24 hours the table enters the highest number for each Hit Point Die the recipient spends."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-restoration",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle ends the conditions its record names, with the effects that gave them, and every Exhaustion level if the record removes those, and Character Sheet settlement keeps both. Magical contagions, and the most Hit Points from each Hit Point Die spent in the 24 hours after a Potion of Vitality, are left to the table.",
+          "taskRefs": [
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held potion ends conditions and Exhaustion on whoever swallows it",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_vitality.json",
+      "unitId": "magic_item_potion_of_vitality"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-poison"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion deals 4d6 Poison damage to its recipient, who has the Poisoned condition for 1 hour unless it succeeds on a DC 13 Constitution saving throw. The table decides what the potion seems to be."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-poison",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-poison.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. The table supplies the damage roll, then the save of a creature that is still alive. Damage comes in full whatever the save; the Poisoned condition lasts for the time the record gives. No Reaction to this damage is offered, and what the potion seems to be before it is swallowed is left to the table.",
+          "taskRefs": [
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held poison damages and may Poison whoever swallows it",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_poison.json",
+      "unitId": "magic_item_potion_of_poison"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

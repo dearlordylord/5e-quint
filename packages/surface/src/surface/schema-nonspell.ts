@@ -6017,7 +6017,7 @@ export const CompositeMagicItemMechanicsSchema: CompositeMagicItemMechanicsCodec
 const ItemChargeCountSchema = PositiveIntegerSchema.check(
   Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
 );
-const ItemRolledHealingAmountSchema = Schema.Struct({
+const ItemRolledDiceAmountSchema = Schema.Struct({
   kind: Schema.Literal("fixed"),
   expr: Schema.Struct({
     dice: ItemChargeCountSchema,
@@ -6073,7 +6073,7 @@ const ItemChargeActivationSchema = Schema.Struct({
     effects: Schema.NonEmptyArray(
       Schema.Struct({
         ...HealHitPointsEffectSchema.fields,
-        amount: ItemRolledHealingAmountSchema,
+        amount: ItemRolledDiceAmountSchema,
         target: Schema.Literal("self"),
       }),
     ),
@@ -6124,10 +6124,18 @@ const potionUseFields = codecFields({
   }),
 });
 
+const ConsumableTimedDurationSchema = Schema.Struct({
+  kind: Schema.Literal("timed"),
+  value: Schema.Struct({
+    unit: TimeSpanDurationValueSchema.fields.unit,
+    amount: TimeSpanDurationValueSchema.fields.amount,
+  }),
+});
+
 export const ConsumableHealingMagicItemMechanicsSchema = Schema.Struct({
   family: Schema.Literal("consumable_healing"),
   ...potionUseFields,
-  amount: ItemRolledHealingAmountSchema,
+  amount: ItemRolledDiceAmountSchema,
 });
 
 /**
@@ -6139,11 +6147,7 @@ export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
   family: Schema.Literal("consumable_effects"),
   ...potionUseFields,
   duration: Schema.Struct({
-    kind: Schema.Literal("timed"),
-    value: Schema.Struct({
-      unit: TimeSpanDurationValueSchema.fields.unit,
-      amount: TimeSpanDurationValueSchema.fields.amount,
-    }),
+    ...ConsumableTimedDurationSchema.fields,
     earlyEnd: exactOptional(
       Schema.Tuple([
         Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
@@ -6216,18 +6220,93 @@ export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
   ),
 });
 
+/**
+ * A magic item consumed to put right what is wrong with whoever takes it.
+ */
+export const ConsumableRestorationMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("consumable_restoration"),
+  ...potionUseFields,
+  effects: Schema.NonEmptyArray(
+    Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal("remove_condition"),
+        condition: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("remove_exhaustion"),
+        levels: Schema.Literal("all"),
+      }),
+      Schema.Struct({ kind: Schema.Literal("cure_magical_contagions") }),
+      // Each Hit Point Die the creature spends in this time restores the most
+      // it can.
+      Schema.Struct({
+        kind: Schema.Literal("maximize_hit_point_dice"),
+        duration: ConsumableTimedDurationSchema,
+      }),
+    ]),
+  ),
+});
+
+/**
+ * A magic item that harms whoever takes it: damage that no saving throw
+ * lessens, and a condition for a set time on a failed one.
+ */
+export const ConsumablePoisonMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("consumable_poison"),
+  ...potionUseFields,
+  damage: Schema.Struct({
+    amount: ItemRolledDiceAmountSchema,
+    damageType: DamageTypeSchema,
+  }),
+  savingThrow: Schema.Struct({
+    ability: AbilitySchema,
+    dc: Schema.Struct({
+      kind: Schema.Literal("fixed"),
+      dc: ItemChargeCountSchema,
+    }),
+    onFail: Schema.Struct({
+      kind: Schema.Literal("apply_condition"),
+      condition: Schema.Literal("poisoned"),
+      duration: ConsumableTimedDurationSchema,
+    }),
+  }),
+});
+
 const magicItemMechanicsMembers = codecMembers(
   MagicItemComponentMechanicsSchema,
   CompositeMagicItemMechanicsSchema,
   SharedChargePoolMagicItemMechanicsSchema,
   ConsumableHealingMagicItemMechanicsSchema,
   ConsumableEffectsMagicItemMechanicsSchema,
+  ConsumableRestorationMagicItemMechanicsSchema,
+  ConsumablePoisonMagicItemMechanicsSchema,
 );
 type MagicItemMechanicsCodec = Schema.Union<typeof magicItemMechanicsMembers>;
 export type MagicItemMechanics = Schema.Schema.Type<MagicItemMechanicsCodec>;
 export const MagicItemMechanicsSchema: MagicItemMechanicsCodec = Schema.Union(
   magicItemMechanicsMembers,
 );
+
+const CONSUMABLE_MAGIC_ITEM_FAMILIES = [
+  "consumable_healing",
+  "consumable_effects",
+  "consumable_restoration",
+  "consumable_poison",
+] as const satisfies readonly MagicItemMechanics["family"][];
+
+/** The mechanics of a magic item that a creature swallows and uses up. */
+export type ConsumableMagicItemMechanics = Extract<
+  MagicItemMechanics,
+  { readonly family: (typeof CONSUMABLE_MAGIC_ITEM_FAMILIES)[number] }
+>;
+
+export function isConsumableMagicItemMechanics(
+  mechanics: MagicItemMechanics,
+): mechanics is ConsumableMagicItemMechanics {
+  return CONSUMABLE_MAGIC_ITEM_FAMILIES.some(
+    (family) => family === mechanics.family,
+  );
+}
 
 const magicItemAttunementRestrictionMembers = codecMembers(
   Schema.Struct({ kind: Schema.Literal("spellcaster") }),

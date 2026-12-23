@@ -78,6 +78,20 @@
   only if no other effect still gives the creature a Fly Speed.
 - A worn item that sets the Strength of a Wild Shape form also raises the saving
   throw and skill modifiers printed in the form's Stat Block.
+- The greater, superior and supreme Potions of Healing, the Elixir of Health,
+  the Potion of Vitality and the Potion of Poison are published and used the
+  same way. The healing potions ask for their own dice. The elixir ends
+  Blinded, Deafened, Paralyzed and Poisoned. Vitality ends Poisoned and removes
+  every Exhaustion level, on the Character Sheet too. The Potion of Poison asks
+  for 4d6 Poison damage, then for a DC 13 Constitution save against an hour of
+  Poisoned. A creature that gives it to another is the source of that damage
+  (ASSUMPTIONS A138). Magical contagions, and the most Hit Points from each Hit
+  Point Die for 24 hours after a Potion of Vitality, are left to the table.
+- `settleCharacterSheetFromBattle` brings the creature's Exhaustion level back
+  to the Character Sheet.
+- A condition that ends when its creature takes any damage, like the Frightened
+  condition from Abjure Foes, now also ends on damage that no creature dealt,
+  such as a fall.
 - Breaking: the held potion's names no longer say healing. The subject command
   is `consumeHeldPotion` (was `consumeHeldHealingPotion`), the hole and fill
   kind is `consumableRecipient` (was `consumableHealingRecipient`), and the
@@ -86,7 +100,9 @@
   potion's `outcome` instead of its Surface mechanics; `admitHeldConsumable`
   makes it from an owned copy. A character's `procedureBindings` have the new
   kind `heldConsumable`, the source of a potion's effects.
-- Surface: magic items have the new mechanics family `consumable_effects`.
+- Surface: magic items have the new mechanics families `consumable_effects`,
+  `consumable_restoration` and `consumable_poison`. A held potion's `outcome` in
+  a battle has the matching kinds `timedEffects`, `restoration` and `poison`.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
   an Attunement can lower the Hit Point maximum. A host that changes worn items
   or Attunements itself calls the new `characterSheetAfterEquipmentChange`,

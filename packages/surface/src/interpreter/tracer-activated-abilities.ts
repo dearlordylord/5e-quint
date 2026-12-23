@@ -4,6 +4,7 @@ import type {
   ActivationResource,
   ClassFeatureActivationCost,
   ClassFeatureMechanics,
+  ConsumableMagicItemMechanics,
   MagicItemMechanics,
   MagicItemSpawnedCreatureMechanics,
   ResetCadence,
@@ -32,11 +33,6 @@ import { traceSpawnedCreature } from "./tracer-creature-actions.ts";
 
 import { tracePhases } from "./tracer-activation.ts";
 import { traceDecisionCommit } from "./tracer-decision.ts";
-
-type ConsumableMagicItemMechanics = Extract<
-  MagicItemMechanics,
-  { family: "consumable_healing" | "consumable_effects" }
->;
 
 /** The procedure node of drinking the item or giving it to another creature. */
 function traceConsumableUse(
@@ -139,6 +135,94 @@ export function traceConsumableEffectsMagicItem(
     edges.push({ from: procId, to: effectId, relation: "applies" });
   }
   traceDuration(mechanics.duration, procId, nodes, edges, ids);
+  return procId;
+}
+
+type RestorationMechanics = Extract<
+  ConsumableMagicItemMechanics,
+  { family: "consumable_restoration" }
+>;
+
+function restorationEffectLabel(
+  effect: RestorationMechanics["effects"][number],
+): string {
+  return Match.value(effect).pipe(
+    Match.when(
+      { kind: "remove_condition" },
+      ({ kind, condition }) => `${kind}\n${condition.join(", ")}`,
+    ),
+    Match.when(
+      { kind: "remove_exhaustion" },
+      ({ kind, levels }) => `${kind}\n${levels} levels`,
+    ),
+    Match.when({ kind: "cure_magical_contagions" }, ({ kind }) => kind),
+    Match.when(
+      { kind: "maximize_hit_point_dice" },
+      ({ kind }) => `${kind}\nmost HP from each die spent`,
+    ),
+    Match.exhaustive,
+  );
+}
+
+export function traceConsumableRestorationMagicItem(
+  mechanics: RestorationMechanics,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId {
+  const procId = traceConsumableUse(mechanics, nodes, edges, ids);
+  for (const effect of mechanics.effects) {
+    const effectId = ids("eff");
+    nodes.push({
+      id: effectId,
+      category: "effect",
+      atomKind: effect.kind,
+      label: restorationEffectLabel(effect),
+    });
+    edges.push({ from: procId, to: effectId, relation: "applies" });
+    if (effect.kind === "maximize_hit_point_dice")
+      traceDuration(effect.duration, effectId, nodes, edges, ids);
+  }
+  return procId;
+}
+
+export function traceConsumablePoisonMagicItem(
+  mechanics: Extract<
+    ConsumableMagicItemMechanics,
+    { family: "consumable_poison" }
+  >,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId {
+  const { damage, savingThrow } = mechanics;
+  const procId = traceConsumableUse(mechanics, nodes, edges, ids);
+  const damageId = ids("eff");
+  nodes.push({
+    id: damageId,
+    category: "effect",
+    atomKind: "damage",
+    label: `damage\n${describeDiceAmount(damage.amount)} ${damage.damageType}`,
+  });
+  edges.push({ from: procId, to: damageId, relation: "applies" });
+  const saveId = ids("save");
+  nodes.push({
+    id: saveId,
+    category: "procedure",
+    atomKind: "save_gate",
+    label: `save_gate\n${savingThrow.ability.toUpperCase()} save DC ${savingThrow.dc.dc}`,
+  });
+  edges.push({ from: procId, to: saveId, relation: "applies" });
+  const conditionId = ids("eff");
+  const { onFail } = savingThrow;
+  nodes.push({
+    id: conditionId,
+    category: "effect",
+    atomKind: onFail.kind,
+    label: `${onFail.kind}\n${onFail.condition}`,
+  });
+  edges.push({ from: saveId, to: conditionId, relation: "branches_on_fail" });
+  traceDuration(onFail.duration, conditionId, nodes, edges, ids);
   return procId;
 }
 

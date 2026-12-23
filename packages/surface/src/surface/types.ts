@@ -80,6 +80,7 @@ export type {
   ClericClassFeatureRecord,
   CompositeClassFeatureMechanics,
   CompositeMagicItemMechanics,
+  ConsumableMagicItemMechanics,
   DruidClassFeatureMechanics,
   DruidClassFeatureRecord,
   FeatMechanics,
