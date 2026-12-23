@@ -2910,6 +2910,10 @@
           "ownerPath": "packages/battle-runtime/src/mirror-image-hit-interception.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-mirror-image-hit-interception.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/mirror-image-attack-routes.test.ts"
         }
       ],
       "profiles": ["spell.invocation-mirror-image-hit-interception"],
@@ -2923,6 +2927,7 @@
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/duplicate-hit-interception.ts",
         "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+        "packages/battle-runtime/src/battle-reducer/weapon-attack-duplicate-hit.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/duplicate-hit-interception.ts"
       ],

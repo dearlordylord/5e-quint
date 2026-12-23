@@ -2,28 +2,17 @@
 
 ## 0.2.0 — unreleased
 
-- Frightened applies in full. A creature Frightened by another in the battle has
-  Disadvantage on attack rolls and ability checks while that source is within its
-  line of sight, and can't move closer to it. The battle asks the table for what
-  each needs, and refuses an answer without it as `invalidFill`, so a host has to
-  answer three new requests:
-  - An attack's target request carries `frightenedSourceSightRequest` with the
-    `observerId` and `sourceIds`. Add a `frightenedSourceSight` fact with `sightFacts`
-    for each source to the target's `spatialFacts`. The fact can be left out when
-    another source is within line of sight, or when the source is the target and
-    the attack's own fact gives its distance. An `attackAttackerCannotSeeTarget`
-    fact without `targetSightFacts` doesn't say whether the line of sight is open,
-    so it needs the `frightenedSourceSight` fact too.
-  - Hide, Search, Escape Grapple and escaping a spell's Restraint first ask a
-    `targetSpatialFacts` request that carries the same `frightenedSourceSightRequest`,
-    then for the check.
-  - A `movement` request carries `frightenedSourceIds`. Add a `frightenedSourceApproaches`
-    entry, `{ sourceId, movesCloser }`, for each. A Forceful Blow move with
-    `additionalSpeedSegments` takes one entry for the whole route.
-
-  A Frightened reactor's Opportunity Attack asks for its target facts when they
-  were not in the choice. A battle without a Frightened creature needs no change,
-  and a Frightened condition with no source in the battle stays with the table.
+- Frightened attack rolls and supported ability checks use one dedicated
+  `frightenedSourceSight` question tied to the actual roller and exact roll.
+  Answer `value.sourceFacts` with each current source's `sourceId` and `spatial`
+  observations. The accepted answer survives continuations and JSON restoration;
+  contradictory replacements are refused. Attack target placement does not
+  silently answer this separate question. Spellcasting ability checks retain the
+  same qualification. A source outside the battle stays table-owned.
+- Frightened movement requests carry `frightenedSourceIds`. Answer one
+  `frightenedSourceApproaches` entry, `{ sourceId, movesCloser }`, per source for
+  the whole route, including additional Speed segments. Moving closer is refused;
+  a rule already sending the creature away exempts only that particular source.
 
 - An attack roll counts every means by which the attacker sees its target, its
   own senses included. The `attackTargetDistance` and `spellTarget` facts take
@@ -79,6 +68,11 @@
   `battleObserverSensesForContext`; pass them so that a character's class and
   species senses count. `opportunityAttackThreatEqual` now also compares cover
   and these facts.
+- Mirror Image's duplicates can take the hit of every weapon attack. An
+  Opportunity Attack or other Reaction attack, Cleave and Horde Breaker now ask
+  for the duplicates' roll when they hit, as the Attack action already did, and
+  each of a turn's attacks has its own roll. A weapon attack no longer asks for
+  the roll a second time after a Reaction to the hit, such as Shield.
 
 - Blur and Mirror Image read the attacker's own senses. Blur's Disadvantage
   goes when the attacker's Blindsight or Truesight reaches the caster at the
