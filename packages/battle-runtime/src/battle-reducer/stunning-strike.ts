@@ -5,6 +5,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.stunning-strike
 
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
+import { breakConcentrationIfCombatantIsIncapacitated } from "./damage-apply.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   attackOutcomeTriggerFires,
@@ -278,16 +279,19 @@ function applyStunningStrikeFailure(
       expiresAt: { kind: "startOfTurn", combatantId: hit.actorId },
     },
   });
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(
-      hit.targetId,
-      battleCreatureWithActiveEffects(allocation.owner, [
-        ...allocation.owner.activeEffects,
-        allocation.effect,
-      ]),
-    ),
-  };
+  return breakConcentrationIfCombatantIsIncapacitated(
+    {
+      ...state,
+      combatants: new Map(state.combatants).set(
+        hit.targetId,
+        battleCreatureWithActiveEffects(allocation.owner, [
+          ...allocation.owner.activeEffects,
+          allocation.effect,
+        ]),
+      ),
+    },
+    hit.targetId,
+  );
 }
 
 function applyStunningStrikeSuccess(

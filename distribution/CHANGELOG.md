@@ -128,6 +128,10 @@
   move the Dash's extra distance. A combatant's `movement.remainingFeet`, the
   remaining feet of each of its `speedKinds` and the movement hole's budget
   are 0 until the Speed is back; `dashMovementBonusFeet` doesn't change.
+- Stunning Strike and Turn Undead now end the Concentration of a creature that
+  fails its save: Stunned and Turn Undead's conditions make it Incapacitated.
+  When Stunning Strike is resolved before the attack's damage, that damage no
+  longer asks the Stunned creature for a Concentration saving throw.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
