@@ -50,7 +50,7 @@ function nextLevelClass(
   startingClass: ProgressionClass | undefined,
   higherLevels: ReadonlyArray<ClassLevel>
 ) {
-  const lastClass = higherLevels.at(-1)?.gainedClass ?? startingClass
+  const lastClass = higherLevels.length === 0 ? startingClass : higherLevels[higherLevels.length - 1].gainedClass
   return classes.find(({ classUnitId }) => classUnitId === lastClass?.classUnitId) ?? classes.at(0)
 }
 
@@ -129,7 +129,7 @@ export function ProgressionStep({
         <button
           className={SECONDARY_BUTTON_STYLES}
           disabled={higherLevels.length === 0}
-          onClick={() => setHigherLevels((levels) => levels.slice(0, -1))}
+          onClick={() => setHigherLevels((levels) => levels.slice(0, levels.length - 1))}
           type="button"
         >
           Remove the last level
