@@ -50,7 +50,7 @@ type TimedConditionHit = {
 /**
  * The battle once the target has the hit's conditions, each its own effect so
  * that one can end without the other. The target doesn't get one that
- * something keeps from it (ASSUMPTIONS A112).
+ * something keeps from it (ASSUMPTIONS A129).
  */
 export function battleWithStatBlockAttackTimedConditions(
   hit: TimedConditionHit,
@@ -107,7 +107,7 @@ type SavingThrowFailureHit = Omit<TimedConditionHit, "timedConditions"> & {
 /**
  * The battle once the target's failed saving throw against the hit has given
  * it what that failure gives, less what something keeps from it (ASSUMPTIONS
- * A112, A120).
+ * A129, A120).
  */
 export function battleWithStatBlockAttackSavingThrowFailure(
   hit: SavingThrowFailureHit,
