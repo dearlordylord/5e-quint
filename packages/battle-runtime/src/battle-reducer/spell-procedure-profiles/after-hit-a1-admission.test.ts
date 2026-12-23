@@ -358,7 +358,10 @@ describe("SR-04G-A1 static spell procedure admission", () => {
           kind: "character",
           battle: undefined,
           spellCastOptions: [
-            { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
+            {
+              spellLevel: spellSlotLevel(1),
+              payment: { tag: "slot", slotPool: "spellcasting" },
+            },
           ],
         },
       );
@@ -390,14 +393,17 @@ describe("SR-04G-A1 static spell procedure admission", () => {
         kind: "character",
         battle: undefined,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(2), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(2),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );
     expect(invocations).toEqual([
       expect.objectContaining({
         procedure: "afterHitSaveGatedCondition",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         effect: expect.objectContaining({
           condition: "restrained",
           escape: {
@@ -635,11 +641,11 @@ describe("SR-04G-A1 static spell procedure admission", () => {
           spellCastOptions: [
             {
               spellLevel: spellSlotLevel(1),
-              payment: { tag: "slot" },
+              payment: { tag: "slot", slotPool: "spellcasting" },
             },
             {
               spellLevel: spellSlotLevel(2),
-              payment: { tag: "slot" },
+              payment: { tag: "slot", slotPool: "spellcasting" },
             },
           ],
         },

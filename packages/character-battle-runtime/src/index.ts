@@ -40,6 +40,7 @@ import {
   type ResourceFeatureAdmission,
   type CharacterBattleClassLevels,
   type CharacterBattleRuntimeContext,
+  type CharacterBattleSpellSlotState,
   battleStateInitIssueMessage,
   BATTLE_WITHOUT_AURAS,
   combatantOwnConditions,
@@ -61,7 +62,6 @@ import {
   type CharacterPactSlotExpenditure,
   type CharacterSheet,
   type CharacterSheetBookOfShadowsPresence,
-  type CharacterSheetPactSlotState,
   type CharacterSheetPositiveHpUnconscious,
   type CharacterSheetPointPoolResourceUnitId,
   type CharacterSheetResourceExpenditure,
@@ -79,6 +79,7 @@ import {
   type Condition,
   type ResourceCount,
   type SpellSlotLevel,
+  type SpellSlotPool,
 } from "@dnd/shared/types";
 import {
   deathSaveStateFailures,
@@ -102,7 +103,6 @@ import {
 import {
   type BattleCreatureInitIssue,
   battleCreatureInitIssueMessage,
-  mixedSpellAndPactSlotStateMessage,
 } from "./battle-character-build-projection.ts";
 import {
   characterSheetBattleHandoffCombatantMissing,
@@ -121,7 +121,6 @@ import {
 import { settleCompanionFromBattle } from "./companion-handoff.ts";
 import {
   characterBattleInitProjectionFromInit,
-  hasMixedSpellAndPactSlotState,
   rejectBuildHitPointBattleInitRoute,
   rejectCharacterBattleInitProjectionRoute,
   unsupportedStableRecoveryBattleBoundary,
@@ -779,12 +778,6 @@ function validateBattleCombatantForCharacterSheet(input: {
       "Battle handoff current HP exceeds Character Sheet maximum HP.",
     );
   }
-  if (hasMixedSpellAndPactSlotState(input.sheet)) {
-    return characterBattleHandoffValidationIssue(
-      "mixedSpellAndPactSlotState",
-      mixedSpellAndPactSlotStateMessage,
-    );
-  }
   if (combatantHasActiveDruidWildShape(BATTLE_WITHOUT_AURAS, input.combatant)) {
     return characterBattleHandoffValidationIssue(
       "activeDruidWildShape",
@@ -834,7 +827,6 @@ function settleBattleCombatantIntoCharacterSheet<
     );
     return Result.fail(firstIssue);
   }
-  const pactSlots = characterSheetPactSlots(input.sheet);
   const resourceExpenditures = characterResourceExpendituresFromBattle(input);
   if (Result.isFailure(resourceExpenditures)) {
     return Result.fail(
@@ -849,9 +841,7 @@ function settleBattleCombatantIntoCharacterSheet<
     );
   }
   const pactSlotExpenditure =
-    pactSlots === undefined
-      ? Result.succeed(undefined)
-      : characterSheetPactSlotExpenditureFromBattle(input, pactSlots);
+    characterSheetPactSlotExpenditureFromBattle(input);
   if (Result.isFailure(pactSlotExpenditure)) {
     return Result.fail(
       characterSheetBattleHandoffIssueFromIssue(pactSlotExpenditure.failure),
@@ -929,25 +919,23 @@ function characterSheetSpellSlotSourceStateFromBattle(input: {
   if (battleSpellcasting === undefined) {
     return Result.succeed(undefined);
   }
+  const battleSpellSlots = battleSpellSlotsFromPool(
+    battleSpellcasting.spellSlots,
+    "spellcasting",
+  );
   const sheetSpellSlots = characterSheetSpellSlots(input.sheet);
   const sheetSlotState = characterSheetSpellSlotSourceState(input.sheet);
-  if (
-    characterSheetPactSlots(input.sheet) !== undefined &&
-    (sheetSpellSlots === undefined || sheetSpellSlots.length === 0)
-  ) {
-    return Result.succeed(undefined);
-  }
   if (sheetSpellSlots === undefined || sheetSlotState === undefined) {
-    return battleSpellcasting.spellSlots.length === 0
+    return battleSpellSlots.length === 0
       ? Result.succeed(undefined)
       : characterBattleHandoffValidationIssue(
           "spellSlotStateMissing",
-          "Battle handoff Spell Slot state requires Character Sheet Spell Slot or Pact Slot state.",
+          "Battle handoff Spell Slot state requires Character Sheet Spell Slot state.",
         );
   }
 
   const battleLevels = new Set<number>();
-  for (const battleSlot of battleSpellcasting.spellSlots) {
+  for (const battleSlot of battleSpellSlots) {
     if (battleLevels.has(battleSlot.spellLevel)) {
       return characterBattleHandoffValidationIssue(
         "duplicateBattleSpellSlotLevel",
@@ -967,7 +955,7 @@ function characterSheetSpellSlotSourceStateFromBattle(input: {
     sheetSlotState.ordinarySpellSlotExpenditures;
   let createdSpellSlots = sheetSlotState.createdSpellSlots;
   for (const sheetSlot of sheetSpellSlots) {
-    const battleSlot = battleSpellcasting.spellSlots.find(
+    const battleSlot = battleSpellSlots.find(
       (candidate) => candidate.spellLevel === sheetSlot.spellLevel,
     );
     if (battleSlot === undefined || battleSlot.count !== sheetSlot.count) {
@@ -998,7 +986,7 @@ function characterSheetSpellSlotSourceStateFromBattle(input: {
     createdSpellSlots = sourceSpend.success.createdSpellSlots;
   }
 
-  for (const battleSlot of battleSpellcasting.spellSlots) {
+  for (const battleSlot of battleSpellSlots) {
     if (
       !sheetSpellSlots.some(
         (sheetSlot) => sheetSlot.spellLevel === battleSlot.spellLevel,
@@ -2230,34 +2218,40 @@ function combatantHasActiveBattleLocalState(
   );
 }
 
-function characterSheetPactSlotExpenditureFromBattle(
-  input: {
-    readonly sheet: CharacterSheet<BattleSheetHistory>;
-    readonly combatant: CharacterBattleCreatureState;
-  },
-  pactSlots: CharacterSheetPactSlotState,
-): Result.Result<
-  CharacterPactSlotExpenditure,
+function battleSpellSlotsFromPool(
+  spellSlots: readonly CharacterBattleSpellSlotState[],
+  slotPool: SpellSlotPool,
+): readonly CharacterBattleSpellSlotState[] {
+  return spellSlots.filter((slot) => slot.slotPool === slotPool);
+}
+
+function characterSheetPactSlotExpenditureFromBattle(input: {
+  readonly sheet: CharacterSheet<BattleSheetHistory>;
+  readonly combatant: CharacterBattleCreatureState;
+}): Result.Result<
+  CharacterPactSlotExpenditure | undefined,
   CharacterSheetBattleHandoffIssue
 > {
+  const pactSlots = characterSheetPactSlots(input.sheet);
   const battleSpellcasting = input.combatant.origin.spellcasting;
   if (battleSpellcasting === undefined) {
-    return Result.succeed({ expended: pactSlots.expended });
-  }
-  if (battleSpellcasting.spellSlots.length !== 1) {
-    return characterBattleHandoffValidationIssue(
-      "pactSlotCapacityMismatch",
-      "Battle handoff Pact Slot state must match Character Sheet Pact Slot capacity.",
+    return Result.succeed(
+      pactSlots === undefined ? undefined : { expended: pactSlots.expended },
     );
   }
-  const battleSlot = battleSpellcasting.spellSlots[0];
+  const battlePactSlots = battleSpellSlotsFromPool(
+    battleSpellcasting.spellSlots,
+    "pactMagic",
+  );
+  if (pactSlots === undefined && battlePactSlots.length === 0) {
+    return Result.succeed(undefined);
+  }
+  const [battleSlot, ...otherBattleSlots] = battlePactSlots;
   if (
+    pactSlots === undefined ||
     battleSlot === undefined ||
-    battleSlot.spellLevel !== pactSlots.slotLevel ||
-    battleSlot.count !== pactSlots.count ||
-    !Number.isInteger(battleSlot.expended) ||
-    battleSlot.expended < pactSlots.expended ||
-    battleSlot.expended > pactSlots.count
+    otherBattleSlots.length > 0 ||
+    !battlePactSlotContinuesSheetPactSlots(battleSlot, pactSlots)
   ) {
     return characterBattleHandoffValidationIssue(
       "pactSlotCapacityMismatch",
@@ -2265,6 +2259,19 @@ function characterSheetPactSlotExpenditureFromBattle(
     );
   }
   return Result.succeed({ expended: battleSlot.expended });
+}
+
+function battlePactSlotContinuesSheetPactSlots(
+  battleSlot: CharacterBattleSpellSlotState,
+  pactSlots: NonNullable<ReturnType<typeof characterSheetPactSlots>>,
+): boolean {
+  return (
+    battleSlot.spellLevel === pactSlots.slotLevel &&
+    battleSlot.count === pactSlots.count &&
+    Number.isInteger(battleSlot.expended) &&
+    battleSlot.expended >= pactSlots.expended &&
+    battleSlot.expended <= pactSlots.count
+  );
 }
 
 function bookOfShadowsPresenceFromBattle(input: {

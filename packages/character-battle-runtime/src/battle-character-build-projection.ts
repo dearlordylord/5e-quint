@@ -2001,12 +2001,7 @@ export function characterSpellcasting(input: {
   }
 
   const spellSlots =
-    input.spellSlots ??
-    characterBuildSpellcastingSlotCapacity(build).map((slot) => ({
-      spellLevel: spellSlotLevel(slot.spellLevel),
-      count: resourceCount(slot.count),
-      expended: resourceCount(0),
-    }));
+    input.spellSlots ?? characterBuildUnexpendedSpellSlots(build);
 
   return Result.succeed({
     ...classSpellcastingInitFields(classSpellcastings.success),
@@ -2025,20 +2020,44 @@ export function characterSpellcasting(input: {
     invocationSpellAccesses:
       additionalSpellAccesses.success.invocationSpellAccesses,
     spellSlots: spellSlots.map((slot) => ({
+      slotPool: slot.slotPool,
       spellLevel: slot.spellLevel,
       count: slot.count,
     })),
     spellSlotExpenditures: spellSlots.map((slot) => ({
+      slotPool: slot.slotPool,
       spellLevel: slot.spellLevel,
       expended: slot.expended,
     })),
   });
 }
 
-export const mixedSpellAndPactSlotStateMessage =
-  "Battle handoff cannot project mixed Spell Slot and Pact Slot state without source-distinct battle slots.";
+/** The Spell Slots the build gives after a Long Rest, from each slot pool. */
+function characterBuildUnexpendedSpellSlots(
+  build: CharacterBuildProjection,
+): readonly CharacterBattleSpellSlotState[] {
+  const pactMagic = build.spellcasting?.slotPools.pactMagic;
+  return [
+    ...characterBuildSpellcastingSlotCapacity(build).map((slot) => ({
+      slotPool: "spellcasting" as const,
+      spellLevel: spellSlotLevel(slot.spellLevel),
+      count: resourceCount(slot.count),
+      expended: resourceCount(0),
+    })),
+    ...(pactMagic === undefined
+      ? []
+      : [
+          {
+            slotPool: "pactMagic" as const,
+            spellLevel: spellSlotLevel(pactMagic.slotLevel),
+            count: resourceCount(pactMagic.count),
+            expended: resourceCount(0),
+          },
+        ]),
+  ];
+}
 
-/** Each class that gives the build spells, unless its slots can't be told apart. */
+/** Each class that gives the build spells. */
 function characterBattleClassSpellcastings(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
@@ -2048,18 +2067,8 @@ function characterBattleClassSpellcastings(input: {
 > {
   const { build, unitLibrary } = input;
   if (build.spellcasting === undefined) return Result.succeed([]);
-  const { slotPools, sources } = build.spellcasting;
-  if (
-    slotPools.spellcasting !== undefined &&
-    slotPools.pactMagic !== undefined
-  ) {
-    return battleCreatureInitIssue(mixedSpellAndPactSlotStateMessage, {
-      kind: "characterBuildProjection",
-      phase: "spellcasting",
-    });
-  }
   return Result.all(
-    sources.map((source) =>
+    build.spellcasting.sources.map((source) =>
       characterBattleClassSpellcasting({ build, source, unitLibrary }),
     ),
   );

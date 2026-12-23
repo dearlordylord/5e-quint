@@ -70,7 +70,7 @@ const settlementScenarios = [
   "init",
   "settle-hit-points-conditions-slots-and-preserved-sheet-state",
   "settle-pure-pact-magic-slot-expenditure",
-  "mixed-spell-and-pact-slot-settlement-rejected",
+  "settle-mixed-spell-and-pact-slot-expenditure",
   "settle-feature-resource-expenditure",
   "ambiguous-created-spell-slot-source-rejected",
   "mismatched-character-identity-rejected",
@@ -122,7 +122,7 @@ const driverSchema = {
   init: {},
   doSettleHitPointsConditionsSlotsAndPreservedSheetState: {},
   doSettlePurePactMagicSlotExpenditure: {},
-  doRejectMixedSpellAndPactSlotSettlement: {},
+  doSettleMixedSpellAndPactSlotExpenditure: {},
   doSettleFeatureResourceExpenditure: {},
   doRejectAmbiguousCreatedSpellSlotSource: {},
   doRejectMismatchedCharacterIdentity: {},
@@ -187,8 +187,8 @@ function createSettlementDriver() {
       doSettlePurePactMagicSlotExpenditure: () => {
         projection = settlePurePactMagicSlotExpenditure();
       },
-      doRejectMixedSpellAndPactSlotSettlement: () => {
-        projection = rejectMixedSpellAndPactSlotSettlement();
+      doSettleMixedSpellAndPactSlotExpenditure: () => {
+        projection = settleMixedSpellAndPactSlotExpenditure();
       },
       doSettleFeatureResourceExpenditure: () => {
         projection = settleFeatureResourceExpenditure();
@@ -289,14 +289,37 @@ function settleHitPointsConditionsSlotsAndPreservedSheetState(): BattleSettlemen
 }
 
 function settlePurePactMagicSlotExpenditure(): BattleSettlementProjection {
-  const sheet = sheetFixture({
-    characterIdText: "character:battle-settlement-pact-magic",
+  return settleAllSlotsExpended({
+    slug: "pact-magic",
     build: warlockPactMagicBuild(),
+    outcome: "settle-pure-pact-magic-slot-expenditure",
+    replayIndex: 2,
+  });
+}
+
+function settleMixedSpellAndPactSlotExpenditure(): BattleSettlementProjection {
+  return settleAllSlotsExpended({
+    slug: "mixed-slots",
+    build: mixedSpellAndPactSlotBuild(),
+    outcome: "settle-mixed-spell-and-pact-slot-expenditure",
+    replayIndex: 3,
+  });
+}
+
+function settleAllSlotsExpended(input: {
+  readonly slug: string;
+  readonly build: FixtureBuild;
+  readonly outcome: SettlementScenario;
+  readonly replayIndex: number;
+}): BattleSettlementProjection {
+  const sheet = sheetFixture({
+    characterIdText: `character:battle-settlement-${input.slug}`,
+    build: input.build,
     currentHp: 8,
   });
   const battle = startCharacterBattle({
-    battleIdText: "battle:settlement-pact-magic",
-    combatantId: combatantId("combatant:battle-settlement-pact-magic"),
+    battleIdText: `battle:settlement-${input.slug}`,
+    combatantId: combatantId(`combatant:battle-settlement-${input.slug}`),
     sheet,
   });
   const combatant = battle.combatant;
@@ -308,11 +331,10 @@ function settlePurePactMagicSlotExpenditure(): BattleSettlementProjection {
       ...combatant.origin,
       spellcasting: {
         ...spellcasting,
-        spellSlots: spellcasting.spellSlots.map((slot) =>
-          slot.spellLevel === 1
-            ? { ...slot, expended: resourceCount(1) }
-            : slot,
-        ),
+        spellSlots: spellcasting.spellSlots.map((slot) => ({
+          ...slot,
+          expended: slot.count,
+        })),
       },
     },
   };
@@ -328,48 +350,12 @@ function settlePurePactMagicSlotExpenditure(): BattleSettlementProjection {
     }),
   );
   return projectFromSheet({
-    outcome: "settle-pure-pact-magic-slot-expenditure",
+    outcome: input.outcome,
     accepted: true,
     message: "none",
     sheet: settled,
     originalBuild: sheet.build,
-    replayIndex: 2,
-  });
-}
-
-function rejectMixedSpellAndPactSlotSettlement(): BattleSettlementProjection {
-  const characterIdText = "character:battle-settlement-mixed-slots";
-  const mixedSheet = sheetFixture({
-    characterIdText,
-    build: mixedSpellAndPactSlotBuild(),
-    currentHp: wizardBattleFixtureMaximumHp,
-    pactSlots: { expended: resourceCount(0) },
-  });
-  const battle = startCharacterBattle({
-    battleIdText: "battle:settlement-mixed-slots-source",
-    combatantId: combatantId("combatant:battle-settlement-mixed-slots"),
-    sheet: sheetFixture({
-      characterIdText,
-      build: wizardSpellcastingBuild(),
-      currentHp: wizardBattleFixtureMaximumHp,
-    }),
-  });
-  const result = settleCharacterSheetFromBattle({
-    battleSession: battle.session,
-    combatantId: battle.combatant.combatantId,
-    sheet: mixedSheet,
-    unitLibrary,
-  });
-  if (Result.isSuccess(result)) {
-    throw new Error(
-      "Expected mixed Spell Slot and Pact Slot handoff rejection.",
-    );
-  }
-  return projectFromParts({
-    outcome: "mixed-spell-and-pact-slot-settlement-rejected",
-    accepted: false,
-    message: result.failure.message,
-    replayIndex: 3,
+    replayIndex: input.replayIndex,
   });
 }
 
@@ -1135,18 +1121,6 @@ function mixedSpellAndPactSlotBuild(): FixtureBuild {
   }
   return {
     ...build,
-    // Keep this synthetic mixed-slot build at the same derived HP maximum as
-    // the wizard source sheet so this scenario isolates slot-source rejection.
-    abilityScores: requireSuccess(
-      abilityScoreAssignment({
-        str: 13,
-        dex: 14,
-        con: 8,
-        int: 16,
-        wis: 10,
-        cha: 16,
-      }),
-    ),
     spellcasting: {
       ...spellcasting,
       slotPools: {
@@ -1445,8 +1419,8 @@ const qntOutcomeByVariant = {
     "settle-hit-points-conditions-slots-and-preserved-sheet-state",
   CharacterBattleSettlementSettlePurePactMagicSlotExpenditure:
     "settle-pure-pact-magic-slot-expenditure",
-  CharacterBattleSettlementMixedSpellAndPactSlotSettlementRejected:
-    "mixed-spell-and-pact-slot-settlement-rejected",
+  CharacterBattleSettlementSettleMixedSpellAndPactSlotExpenditure:
+    "settle-mixed-spell-and-pact-slot-expenditure",
   CharacterBattleSettlementSettleFeatureResourceExpenditure:
     "settle-feature-resource-expenditure",
   CharacterBattleSettlementAmbiguousCreatedSpellSlotSourceRejected:

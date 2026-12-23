@@ -41,7 +41,7 @@ export function spellAdmissionContextFor(
     battle: spellAdmissionBattleProjection(state),
     spellCastOptions: actor.origin.spellcasting.spellSlots.map((slot) => ({
       spellLevel: slot.spellLevel,
-      payment: { tag: "slot" },
+      payment: { tag: "slot", slotPool: slot.slotPool },
     })),
   };
 }

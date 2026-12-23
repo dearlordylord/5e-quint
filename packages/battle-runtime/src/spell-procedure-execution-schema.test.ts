@@ -51,7 +51,7 @@ describe("spell procedure execution schema constraint", () => {
         castingSource: source.castingSource,
       },
       access: { tag: "prepared" },
-      resource: { tag: "spellSlot", slotLevel: 2 },
+      resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
       actionCost: "magicAction",
       amount: "42",
     };
@@ -85,7 +85,10 @@ describe("spell procedure execution schema constraint", () => {
           kind: "character",
           battle: undefined,
           spellCastOptions: [
-            { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
+            {
+              spellLevel: spellSlotLevel(1),
+              payment: { tag: "slot", slotPool: "spellcasting" },
+            },
           ],
         },
       );

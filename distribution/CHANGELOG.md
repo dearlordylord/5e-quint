@@ -490,8 +490,26 @@
   character with attuned items. The `save.dc` of a bound Turn Undead, Abjure
   Foes or Land's Aid is now `{ kind: "classSpellcastingSpellSaveDc", className }`.
   Saved battles and Play Session continuations that hold one must be migrated
-  by hand. Warlock beside another spellcasting class still can't enter battle,
-  since battles don't tell Pact Magic slots from other spell slots yet.
+  by hand.
+- A Warlock with another spellcasting class enters battle too, and settles back
+  to its sheet. Battles now tell Pact Magic slots from the Spellcasting
+  feature's: each entry of a battle character's `spellSlots`, and the
+  `resource` of a spell cast with a slot, has a `slotPool`, `spellcasting` or
+  `pactMagic`. Either class's spells can be cast from either pool, each slot
+  is spent where it came from, and a Readied spell or a Reaction keeps its
+  slot through interruptions and saved battles. The two pools share the limit
+  of one Spell Slot to cast a spell each turn. For a character with both, a
+  spell is offered once for each pool and the presentation's `invocation`
+  names the `slotPool`. In a battle character init, `slotPool` on `spellSlots`
+  and `spellSlotExpenditures` is optional and means `spellcasting` when
+  absent, and a level may occur once in each pool. The
+  `exchangeSpellSlotForFeatureUse` subject carries `spellSlotPool` beside
+  `spellSlotLevel`, and Wild Companion's `spellSlot` spend is now
+  `{ kind, slotPool, slotLevel }`. The handoff check
+  `mixedSpellAndPactSlotState` is gone. A Warlock put into battle from its
+  build alone now has its Pact Magic slots; before it had none. Saved battles
+  and Play Session continuations with a spellcasting character must be migrated
+  by hand.
 - Compulsion joins the SRD unit catalog and runs in battle, through
   `saveGatedCondition` on any number of creatures within 30 feet
   (`spellTargetList`). While the caster concentrates, its Bonus Action

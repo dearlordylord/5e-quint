@@ -202,6 +202,7 @@ describe("BattleSubject identity", () => {
           ),
           NonNegativeInteger(0),
         ),
+        spellSlotPool: "spellcasting",
         spellSlotLevel: 1,
       },
       releaseReadiedSpell: {

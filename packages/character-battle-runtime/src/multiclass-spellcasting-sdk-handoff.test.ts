@@ -139,7 +139,9 @@ test("a Fighter / Cleric casts its Cleric spells in battle and keeps the spent s
   expect(
     requireCharacterCombatant(resolved.session.state, casterId).origin
       .spellcasting?.spellSlots,
-  ).toEqual([{ spellLevel: 1, count: 2, expended: 1 }]);
+  ).toEqual([
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
+  ]);
   expect(
     requireResultSuccess(
       settleCharacterSheetFromBattle({

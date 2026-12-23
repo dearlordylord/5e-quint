@@ -261,7 +261,10 @@ describe("directionalPersistentArea static admission", () => {
         kind: "character",
         battle: undefined,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(2), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(2),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );
@@ -709,7 +712,7 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
     expect(spellHoleInvocation(state, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "directionalPersistentArea",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         ability: "str",
         targeting: {
           kind: "selfOriginLine",

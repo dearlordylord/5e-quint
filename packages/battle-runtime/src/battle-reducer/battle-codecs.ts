@@ -85,6 +85,7 @@ import {
   OwnedItemInstanceIdSchema,
   ResourceCount,
   SIZES,
+  SpellSlotPool,
 } from "@dnd/shared/types";
 import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 import { BattleCreatureDisplayNameSchema } from "../battle-creature-display-name.ts";
@@ -8956,6 +8957,7 @@ const CharacterBattleCreatureOriginSnapshotSchema = Schema.Struct({
     Schema.Struct({
       spellSlots: Schema.Array(
         Schema.Struct({
+          slotPool: SpellSlotPool,
           spellLevel: SpellSlotLevel,
           count: ResourceCount,
           expended: ResourceCount,
@@ -12487,6 +12489,7 @@ type EncodedCharacterBattleCreatureOriginSnapshot = {
   }[];
   readonly spellcasting: {
     readonly spellSlots: readonly {
+      readonly slotPool: typeof SpellSlotPool.Encoded;
       readonly spellLevel: typeof SpellSlotLevel.Encoded;
       readonly count: typeof ResourceCount.Encoded;
       readonly expended: typeof ResourceCount.Encoded;

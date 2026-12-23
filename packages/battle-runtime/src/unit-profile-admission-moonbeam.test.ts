@@ -219,7 +219,7 @@ describe("L12G deterministic Moonbeam admission", () => {
     expect(spellHoleInvocation(state, [area])).toEqual(
       expect.objectContaining({
         procedure: "persistentAreaSaveDamage",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         ability: "con",
         dc: { kind: "caster_spell_save_dc" },
         targeting: {

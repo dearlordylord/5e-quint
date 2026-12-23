@@ -9,6 +9,7 @@ import {
   proficiencyBonusForCharacterLevel,
   resourceCount,
   spellSlotLevel,
+  type SpellSlotPool,
   type ProficiencyBonus,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
@@ -544,11 +545,15 @@ export function characterBattleResourceInitFromAdmissionInput(
 }
 
 export type CharacterBattleSpellSlotInit = {
+  /** `spellcasting` when absent. */
+  readonly slotPool?: SpellSlotPool;
   readonly spellLevel: number;
   readonly count: number;
 };
 
 export type CharacterBattleSpellSlotExpenditureInit = {
+  /** `spellcasting` when absent. */
+  readonly slotPool?: SpellSlotPool;
   readonly spellLevel: number;
   readonly expended: number;
 };
@@ -727,6 +732,7 @@ export type CharacterBattleSpellcastingStateInit = Omit<
 };
 
 export type CharacterBattleSpellSlotState = {
+  readonly slotPool: SpellSlotPool;
   readonly spellLevel: SpellSlotLevel;
   readonly count: ResourceCount;
   readonly expended: ResourceCount;
@@ -1931,21 +1937,36 @@ function spellAccessPreparationHasWrongLevel(
   );
 }
 
+function spellSlotInitPool(slot: {
+  readonly slotPool?: SpellSlotPool;
+}): SpellSlotPool {
+  return slot.slotPool ?? "spellcasting";
+}
+
+/** Identifies a slot entry: a level occurs once in each pool. */
+function spellSlotInitKey(slot: {
+  readonly slotPool?: SpellSlotPool;
+  readonly spellLevel: number;
+}): string {
+  return `${spellSlotInitPool(slot)}:${slot.spellLevel}`;
+}
+
 function spellSlotInitIssues(
   input: CharacterBattleSpellcastingInit,
 ): readonly string[] {
   const issues: string[] = [];
-  const spellSlotLevels = new Set<number>();
+  const slotKeys = new Set<string>();
   for (const slot of input.spellSlots) {
     if (spellSlotHasInvalidCapacity(slot)) {
       issues.push(
         "Spell Slot level must be 1-9 and count must be a non-negative integer.",
       );
     }
-    if (spellSlotLevels.has(slot.spellLevel)) {
-      issues.push("Spell Slot levels must be unique.");
+    const slotKey = spellSlotInitKey(slot);
+    if (slotKeys.has(slotKey)) {
+      issues.push("Spell Slot levels must be unique within a slot pool.");
     }
-    spellSlotLevels.add(slot.spellLevel);
+    slotKeys.add(slotKey);
   }
   return issues;
 }
@@ -1971,19 +1992,17 @@ function spellSlotExpenditureInitIssues(
   if (spellSlotExpenditures.length !== input.spellSlots.length) {
     issues.push("Spell Slot expenditure state must match slot capacity.");
   }
-  const expenditureLevels = new Set<number>();
+  const expenditureKeys = new Set<string>();
   for (const expenditure of spellSlotExpenditures) {
+    const slotKey = spellSlotInitKey(expenditure);
     const capacity = input.spellSlots.find(
-      (slot) => slot.spellLevel === expenditure.spellLevel,
+      (slot) => spellSlotInitKey(slot) === slotKey,
     );
-    if (
-      capacity === undefined ||
-      expenditureLevels.has(expenditure.spellLevel)
-    ) {
+    if (capacity === undefined || expenditureKeys.has(slotKey)) {
       issues.push("Spell Slot expenditure state must match slot capacity.");
       continue;
     }
-    expenditureLevels.add(expenditure.spellLevel);
+    expenditureKeys.add(slotKey);
     if (spellSlotExpenditureHasInvalidCount(expenditure, capacity.count)) {
       issues.push(
         "Spell Slot expenditure must be an integer between zero and count.",
@@ -2484,7 +2503,7 @@ export function characterSpellcastingState(
   const spellSlotExpenditures =
     input.spellSlotExpenditures ??
     input.spellSlots.map((slot) => ({
-      spellLevel: slot.spellLevel,
+      ...slot,
       expended: resourceCount(0),
     }));
   const accessEntries = input.spellAccesses.flatMap((source) =>
@@ -2570,7 +2589,7 @@ export function characterSpellcastingState(
     invocationSpellAccesses: input.invocationSpellAccesses,
     spellSlots: input.spellSlots.map((slot) => {
       const expenditure = spellSlotExpenditures.find(
-        (candidate) => candidate.spellLevel === slot.spellLevel,
+        (candidate) => spellSlotInitKey(candidate) === spellSlotInitKey(slot),
       );
       /* v8 ignore start -- @preserve -- The preceding length, membership, and uniqueness checks establish an expenditure for every admitted slot. */
       if (expenditure === undefined) {
@@ -2580,6 +2599,7 @@ export function characterSpellcastingState(
       }
       /* v8 ignore stop -- @preserve */
       return {
+        slotPool: spellSlotInitPool(slot),
         spellLevel: spellSlotLevel(slot.spellLevel),
         count: resourceCount(slot.count),
         expended: resourceCount(expenditure.expended),

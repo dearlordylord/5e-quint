@@ -66,6 +66,7 @@ export const lightningBoltSelectedIdentityReplay = {
                 procedure: "saveGatedDamage",
                 resource: {
                   tag: "spellSlot",
+                  slotPool: "spellcasting",
                   slotLevel: 3,
                 },
                 ability: "dex",

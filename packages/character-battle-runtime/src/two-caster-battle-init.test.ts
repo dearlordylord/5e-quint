@@ -10,11 +10,19 @@ import {
   type BattleRuntimeResolutionResult,
   type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
+import {
+  CHARACTER_SHEET_SHORT_REST_TICKS,
+  characterSheetPactSlots,
+  completeShortRest,
+  finishShortRest,
+  startShortRest,
+} from "@dnd/character-sheet-runtime";
+import type { SpellSlotPool } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 
+import { battleRuntimeSessionForTest } from "../../battle-runtime/src/battle-runtime-session.test-support.ts";
 import { spellTargetListFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
 import { twoCasterBuild } from "../../character-creation-runtime/src/two-caster-build.test-support.ts";
-import { mixedSpellAndPactSlotStateMessage } from "./battle-character-build-projection.ts";
 import { battleCreatureInitFromCharacterBuild } from "./battle-creature-init.ts";
 import { settleCharacterSheetFromBattle } from "./index.ts";
 import { requireResultSuccess } from "./result.test-support.ts";
@@ -39,10 +47,21 @@ function resolvedSession(result: BattleRuntimeResolutionResult) {
 }
 
 /** Casts a spell at the target, who saves, so no effect stays on it. */
-function castWithSlot(session: BattleRuntimeSession, spellId: string) {
+function castWithSlot(
+  session: BattleRuntimeSession,
+  spellId: string,
+  from: { readonly slotPool?: SpellSlotPool; readonly className?: string } = {},
+) {
   const act = discoverBattleActs(session).find((candidate) => {
     const invocation = battleActSpellPresentation(candidate)?.invocation;
-    return invocation?.tag === "spellSlot" && invocation.spellId === spellId;
+    return (
+      invocation?.tag === "spellSlot" &&
+      invocation.spellId === spellId &&
+      (from.slotPool === undefined || invocation.slotPool === from.slotPool) &&
+      (from.className === undefined ||
+        (invocation.source.tag === "classSpellcasting" &&
+          invocation.source.className === from.className))
+    );
   });
   const procedureRef =
     act === undefined
@@ -125,7 +144,9 @@ test("a Cleric / Wizard casts each class's spells from the same slots and keeps 
   expect(
     requireCharacterCombatant(charmPerson.session.state, casterId).origin
       .spellcasting?.spellSlots,
-  ).toEqual([{ spellLevel: 1, count: 3, expended: 2 }]);
+  ).toEqual([
+    { slotPool: "spellcasting", spellLevel: 1, count: 3, expended: 2 },
+  ]);
   expect(
     requireResultSuccess(
       settleCharacterSheetFromBattle({
@@ -138,8 +159,95 @@ test("a Cleric / Wizard casts each class's spells from the same slots and keeps 
   ).toEqual([{ spellLevel: 1, expended: 2 }]);
 });
 
-test("a Warlock with another spellcasting class can't enter battle from its build yet", () => {
+const warlockWizard = characterSheet({
+  characterIdText: "character:warlock-wizard",
+  combatantId: casterId,
+  initiative: 20,
+  build: twoCasterBuild("warlock", "wizard"),
+});
+
+function warlockWizardBattle(
+  battleIdText: string,
+  sheet = warlockWizard.sheet,
+) {
+  return battleSessionFromSheets({
+    battleIdText,
+    characters: [
+      { ...warlockWizard, sheet },
+      characterSheet({
+        characterIdText: "character:target",
+        combatantId: targetId,
+        initiative: 10,
+        build: legalFighterBuild(4),
+      }),
+    ],
+    monsters: [],
+  });
+}
+
+const slotsInBattle = (session: BattleRuntimeSession) =>
+  requireCharacterCombatant(session.state, casterId).origin.spellcasting
+    ?.spellSlots;
+
+test("a Warlock / Wizard casts each class's spells from the other's slots and settles both pools", () => {
+  const session = warlockWizardBattle("battle:warlock-wizard");
+
+  // The Warlock's Bane from a Spell Slot, then the Wizard's Charm Person from
+  // the Pact Slot.
+  const bane = castWithSlot(session, "bane", { slotPool: "spellcasting" });
+  const charmPerson = castWithSlot(
+    run(
+      run(run(bane.session, "endConcentration", casterId), "endTurn", casterId),
+      "endTurn",
+      targetId,
+    ),
+    "charm_person",
+    { slotPool: "pactMagic", className: "wizard" },
+  );
+
+  expect(slotsInBattle(charmPerson.session)).toEqual([
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "pactMagic", spellLevel: 1, count: 1, expended: 1 },
+  ]);
+  const settled = requireResultSuccess(
+    settleCharacterSheetFromBattle({
+      battleSession: charmPerson.session,
+      combatantId: casterId,
+      sheet: warlockWizard.sheet,
+      unitLibrary,
+    }),
+  );
+  expect(settled.spellSlotExpenditures).toEqual([
+    { spellLevel: 1, expended: 1 },
+  ]);
+  expect(characterSheetPactSlots(settled)).toEqual({
+    slotLevel: 1,
+    count: 1,
+    expended: 1,
+  });
+
+  // A Short Rest returns the Pact Slot only, and the next battle starts so.
+  const rested = requireResultSuccess(
+    completeShortRest({
+      completion: requireResultSuccess(
+        finishShortRest({
+          rest: requireResultSuccess(startShortRest({ sheet: settled })),
+          restedTicks: CHARACTER_SHEET_SHORT_REST_TICKS,
+        }),
+      ),
+      unitLibrary,
+    }),
+  );
   expect(
+    slotsInBattle(warlockWizardBattle("battle:warlock-wizard-next", rested)),
+  ).toEqual([
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "pactMagic", spellLevel: 1, count: 1, expended: 0 },
+  ]);
+});
+
+test("a Warlock / Wizard enters battle straight from its build with both pools", () => {
+  const init = requireResultSuccess(
     battleCreatureInitFromCharacterBuild({
       combatantId: casterId,
       characterId: characterId("character:warlock-wizard"),
@@ -150,8 +258,53 @@ test("a Warlock with another spellcasting class can't enter battle from its buil
       resourceExpenditures: [],
       unitLibrary,
     }),
+  );
+
+  expect(
+    init.creatureInit.kind === "character" &&
+      init.creatureInit.spellcasting?.spellSlots,
+  ).toEqual([
+    { slotPool: "spellcasting", spellLevel: 1, count: 2 },
+    { slotPool: "pactMagic", spellLevel: 1, count: 1 },
+  ]);
+});
+
+test("a battle without the sheet's Pact Slots does not settle to it", () => {
+  const session = warlockWizardBattle("battle:warlock-wizard-drift");
+  const caster = requireCharacterCombatant(session.state, casterId);
+  const { spellcasting } = caster.origin;
+  if (spellcasting === undefined) throw new Error("Expected spellcasting.");
+  const withoutPactSlots = battleRuntimeSessionForTest({
+    context: session.context,
+    state: {
+      ...session.state,
+      combatants: new Map(session.state.combatants).set(casterId, {
+        ...caster,
+        origin: {
+          ...caster.origin,
+          spellcasting: {
+            ...spellcasting,
+            spellSlots: spellcasting.spellSlots.filter(
+              ({ slotPool }) => slotPool === "spellcasting",
+            ),
+          },
+        },
+      }),
+    },
+  });
+
+  expect(
+    settleCharacterSheetFromBattle({
+      battleSession: withoutPactSlots,
+      combatantId: casterId,
+      sheet: warlockWizard.sheet,
+      unitLibrary,
+    }),
   ).toMatchObject({
     _tag: "Failure",
-    failure: { message: mixedSpellAndPactSlotStateMessage },
+    failure: {
+      message:
+        "Battle handoff Pact Slot state must match Character Sheet Pact Slot capacity.",
+    },
   });
 });

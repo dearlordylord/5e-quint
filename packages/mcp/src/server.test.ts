@@ -10452,6 +10452,7 @@ describe("MCP server route", () => {
             },
             spellSlots: [
               {
+                slotPool: "spellcasting",
                 spellLevel: spellSlotLevel(1),
                 count: resourceCount(2),
                 expended: resourceCount(1),

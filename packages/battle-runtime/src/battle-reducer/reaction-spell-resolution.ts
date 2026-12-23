@@ -4,7 +4,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import type { SpellSlotLevel } from "@dnd/shared/types";
+import type { SpellSlotSelection } from "@dnd/shared-algebras/spell-slot-expenditure-algebra";
 import { snapshotBattle } from "./interrupt-execution.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { expendSpellSlot } from "./spell-effects.ts";
@@ -14,12 +14,12 @@ export function completeReactionSpellSlotCast(input: {
   readonly effectedState: BattleState;
   readonly errorState: BattleState;
   readonly casterId: CombatantId;
-  readonly slotLevel: SpellSlotLevel;
+  readonly slot: SpellSlotSelection;
 }): BattleResolutionResult {
   const slotted = expendSpellSlot(
     input.effectedState,
     input.casterId,
-    input.slotLevel,
+    input.slot,
   );
   const nextTurnResources = markSpellSlotExpendedThisTurn(
     slotted.currentTurnResources,

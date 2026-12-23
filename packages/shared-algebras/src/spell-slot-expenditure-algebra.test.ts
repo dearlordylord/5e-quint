@@ -1,6 +1,10 @@
 import { describe, expect, test } from "vitest";
 
-import { resourceCount, spellSlotLevel } from "@dnd/shared/types";
+import {
+  resourceCount,
+  spellSlotLevel,
+  type SpellSlotLevel,
+} from "@dnd/shared/types";
 
 import {
   applySpellSlotExpenditure,
@@ -13,10 +17,16 @@ import {
   spellSlotExpenditureResultState,
   spellSlotWasExpended,
   type SpellSlotExpenditureState,
+  type SpellSlotSelection,
 } from "./spell-slot-expenditure-algebra.ts";
 
 const level1 = spellSlotLevel(1);
 const level2 = spellSlotLevel(2);
+
+const spellcastingSlot = (slotLevel: SpellSlotLevel): SpellSlotSelection => ({
+  slotPool: "spellcasting",
+  slotLevel,
+});
 
 function slotState(input?: {
   readonly slotsRemaining?: number;
@@ -103,11 +113,13 @@ describe("spell slot expenditure algebra", () => {
   test("capacity projection spends the existing slot state without adding another ledger", () => {
     const slots = [
       {
+        slotPool: "spellcasting" as const,
         spellLevel: level1,
         count: resourceCount(2),
         expended: resourceCount(1),
       },
       {
+        slotPool: "spellcasting" as const,
         spellLevel: level2,
         count: resourceCount(1),
         expended: resourceCount(1),
@@ -115,46 +127,87 @@ describe("spell slot expenditure algebra", () => {
     ];
 
     expect(spellSlotCapacitySlotsRemaining(slots[0])).toEqual(resourceCount(1));
-    expect(expendSpellSlotInCapacities(slots, level1)).toEqual([
+    expect(
+      expendSpellSlotInCapacities(slots, spellcastingSlot(level1)),
+    ).toEqual([
       {
+        slotPool: "spellcasting" as const,
         spellLevel: level1,
         count: resourceCount(2),
         expended: resourceCount(2),
       },
       {
+        slotPool: "spellcasting" as const,
         spellLevel: level2,
         count: resourceCount(1),
         expended: resourceCount(1),
       },
     ]);
-    expect(expendSpellSlotInCapacities(slots, level2)).toEqual(slots);
+    expect(
+      expendSpellSlotInCapacities(slots, spellcastingSlot(level2)),
+    ).toEqual(slots);
   });
 
   test("capacity projection spends one matching slot level when duplicate capacities are supplied", () => {
     const slots = [
       {
+        slotPool: "spellcasting" as const,
         spellLevel: level1,
         count: resourceCount(2),
         expended: resourceCount(0),
       },
       {
+        slotPool: "spellcasting" as const,
         spellLevel: level1,
         count: resourceCount(2),
         expended: resourceCount(0),
       },
     ];
 
-    expect(expendSpellSlotInCapacities(slots, level1)).toEqual([
+    expect(
+      expendSpellSlotInCapacities(slots, spellcastingSlot(level1)),
+    ).toEqual([
       {
+        slotPool: "spellcasting" as const,
         spellLevel: level1,
         count: resourceCount(2),
         expended: resourceCount(1),
       },
       {
+        slotPool: "spellcasting" as const,
         spellLevel: level1,
         count: resourceCount(2),
         expended: resourceCount(0),
       },
+    ]);
+  });
+
+  test("capacity projection spends a slot only from the selected pool", () => {
+    const ordinary = {
+      slotPool: "spellcasting" as const,
+      spellLevel: level1,
+      count: resourceCount(2),
+      expended: resourceCount(0),
+    };
+    const pact = {
+      slotPool: "pactMagic" as const,
+      spellLevel: level1,
+      count: resourceCount(1),
+      expended: resourceCount(0),
+    };
+    const pactSlot = { slotPool: "pactMagic" as const, slotLevel: level1 };
+    const afterPact = expendSpellSlotInCapacities([ordinary, pact], pactSlot);
+
+    expect(afterPact).toEqual([
+      ordinary,
+      { ...pact, expended: resourceCount(1) },
+    ]);
+    expect(expendSpellSlotInCapacities(afterPact, pactSlot)).toEqual(afterPact);
+    expect(
+      expendSpellSlotInCapacities(afterPact, spellcastingSlot(level1)),
+    ).toEqual([
+      { ...ordinary, expended: resourceCount(1) },
+      { ...pact, expended: resourceCount(1) },
     ]);
   });
 });

@@ -4,7 +4,11 @@ import {
   ordinaryFamiliarLikeProtocol,
   ownerLongRestExpiringFamiliarLikeProtocol,
 } from "@dnd/shared-algebras/companion-protocol-algebra";
-import { Hp, type SpellSlotLevel } from "@dnd/shared/types";
+import { Hp } from "@dnd/shared/types";
+import {
+  canExpendSpellSlotCapacity,
+  type SpellSlotSelection,
+} from "@dnd/shared-algebras/spell-slot-expenditure-algebra";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import type { StatBlockRecord } from "@dnd/surface/surface/stat-block-types";
 import { Result } from "effect";
@@ -153,7 +157,7 @@ export type SpawnedCompanionCastInput = CompanionCastManifestation & {
 };
 
 export type WildCompanionSpend =
-  | { readonly kind: "spellSlot"; readonly spellLevel: SpellSlotLevel }
+  | ({ readonly kind: "spellSlot" } & SpellSlotSelection)
   | {
       readonly kind: "wildShapeUse";
       readonly resourcePoolRef: BattleResourcePoolExecutionRef;
@@ -1264,13 +1268,11 @@ function spendWildCompanionCost(input: {
   /* v8 ignore stop -- @preserve */
   const spend = input.spend;
   if (spend.kind === "spellSlot") {
-    const slot = actor.origin.spellcasting?.spellSlots.find(
-      (candidate) =>
-        candidate.spellLevel === spend.spellLevel &&
-        candidate.count > candidate.expended,
+    const slotAvailable = actor.origin.spellcasting?.spellSlots.some(
+      (capacity) => canExpendSpellSlotCapacity(capacity, spend),
     );
     /* v8 ignore start -- @preserve -- Stale subject: Wild Companion discovery offers the Spell Slot spend only while that exact slot remains available. */
-    if (slot === undefined) {
+    if (slotAvailable !== true) {
       return invalidSpawnedCompanionResult(
         input.state,
         "staleSubject",
@@ -1300,7 +1302,7 @@ function spendWildCompanionCost(input: {
       state: expendSpellSlot(
         stateWithMarkedSpellSlotUse,
         input.casterId,
-        spend.spellLevel,
+        spend,
       ),
     };
   }

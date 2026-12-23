@@ -5,6 +5,7 @@ import {
   type ResourceCount,
   type Round,
   type SpellSlotLevel,
+  type SpellSlotPool,
 } from "@dnd/shared/types";
 import type {
   ActivationResource,
@@ -97,6 +98,7 @@ export type CharacterBattleSpellSlotForFeatureUseExchange = {
   readonly madeInRound: Round | null;
 };
 export type CharacterBattleSpellSlotState = {
+  readonly slotPool: SpellSlotPool;
   readonly spellLevel: SpellSlotLevel;
   readonly count: ResourceCount;
   readonly expended: ResourceCount;

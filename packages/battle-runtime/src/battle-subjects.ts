@@ -31,6 +31,7 @@ import {
   RULED_COVER_TYPES,
   MovementFeet,
   SpellSlotLevel,
+  SpellSlotPool,
   spellSlotLevel,
 } from "@dnd/shared/types";
 import { AbilitySchema, DamageTypeSchema } from "@dnd/surface/surface/schema";
@@ -548,6 +549,9 @@ export const SpellInvocationRefSchema = Schema.Union([
     tag: Schema.Literal("spellSlot"),
     spellId: SpellId,
     source: SpellInvocationSourceRefSchema,
+    // Names the pool of a caster who has both Spellcasting and Pact Magic
+    // slots, since each can give a slot of the same level.
+    slotPool: Schema.optionalKey(SpellSlotPool),
     slotLevel: SpellSlotLevel,
     procedure: Schema.Literals(SPELL_SLOT_PROCEDURES),
   }),
@@ -620,11 +624,13 @@ export function scopedSpellSlotInvocationRef(
   rawSlotLevel: number,
   procedure: SpellSlotProcedure,
   source: SpellInvocationSourceRef,
+  slotPool?: SpellSlotPool,
 ): SpellInvocationRef {
   return {
     tag: "spellSlot",
     spellId: makeSpellId(rawSpellId),
     source,
+    ...(slotPool === undefined ? {} : { slotPool }),
     slotLevel: spellSlotLevel(rawSlotLevel),
     procedure,
   };
@@ -989,7 +995,8 @@ const BattleSpellSlotForFeatureUseExchangeSubjectSchema = Schema.Struct({
   command: Schema.Literal("exchangeSpellSlotForFeatureUse"),
   /** The use-count resource the exchange restores a use of. */
   resourcePoolRef: BattleResourcePoolExecutionRef,
-  /** The level of the Spell Slot the exchange expends. */
+  /** The Spell Slot the exchange expends. */
+  spellSlotPool: SpellSlotPool,
   spellSlotLevel: SpellSlotLevel,
 });
 
@@ -2666,6 +2673,7 @@ function battleSubjectKey(subject: BattleSubject): string {
                 command.actorId,
                 command.command,
                 command.resourcePoolRef,
+                command.spellSlotPool,
                 command.spellSlotLevel,
               ]),
           ),

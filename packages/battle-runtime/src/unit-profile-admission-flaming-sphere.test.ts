@@ -190,7 +190,7 @@ describe("L12G deterministic Flaming Sphere admission", () => {
     expect(spellHoleInvocation(session, [area])).toEqual(
       expect.objectContaining({
         procedure: "persistentAreaSaveDamage",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         ability: "dex",
         dc: { kind: "caster_spell_save_dc" },
         targeting: {
@@ -266,7 +266,12 @@ describe("L12G deterministic Flaming Sphere admission", () => {
     if (caster.origin.kind !== "character")
       throw new Error("Expected character caster.");
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      expect.objectContaining({ spellLevel: 2, count: 1, expended: 1 }),
+      expect.objectContaining({
+        slotPool: "spellcasting",
+        spellLevel: 2,
+        count: 1,
+        expended: 1,
+      }),
     ]);
     const characterContext = session.context.characters.get(spellCasterId);
     if (characterContext === undefined)

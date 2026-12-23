@@ -18,6 +18,10 @@
 // "Spellcasting": "Each spell you prepare is associated with one of your
 // classes, and you use the spellcasting ability of that class when you cast
 // the spell."
+// RAW: same section, "Pact Magic": "you can use the spell slots you gain from
+// Pact Magic to cast spells you have prepared from classes with the
+// Spellcasting feature, and you can use the spell slots you gain from the
+// Spellcasting feature to cast Warlock spells you have prepared."
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: qnt-owner battle.spell-access-source-scoped-casting
 
@@ -52,12 +56,15 @@ module battleRuntimeSpellAccessCasting {
     freeCastCaps: SpellAccessKey -> int,
     freeCastExpended: SpellAccessKey -> int,
     ordinarySlotUsesRemaining: int -> int,
+    // Pact Magic's slots, kept apart from the Spellcasting feature's.
+    pactSlotUsesRemaining: int -> int,
   }
 
   type SpellAccessPayment =
     | NoSlotPayment
     | FreeLongRestPayment
     | OrdinarySlotPayment({ slotLevel: int })
+    | PactSlotPayment({ slotLevel: int })
 
   type SpellAccessCastOutcome =
     | SpellAccessCastRejected
@@ -78,12 +85,16 @@ module battleRuntimeSpellAccessCasting {
       state.freeCastExpended.get(accessKey) >= 0,
       state.freeCastExpended.get(accessKey) <= state.freeCastCaps.get(accessKey),
     }),
-    state.ordinarySlotUsesRemaining.keys().forall(slotLevel => all {
+    legalSlotUses(state.ordinarySlotUsesRemaining),
+    legalSlotUses(state.pactSlotUsesRemaining),
+  }
+
+  pure def legalSlotUses(usesRemaining: int -> int): bool =
+    usesRemaining.keys().forall(slotLevel => all {
       slotLevel >= 1,
       slotLevel <= 9,
-      state.ordinarySlotUsesRemaining.get(slotLevel) >= 0,
-    }),
-  }
+      usesRemaining.get(slotLevel) >= 0,
+    })
 
   pure def spellAccessSourceIsClass(source: SpellAccessSource): bool = match source {
     | ClassSpellAccess(_) => true
@@ -137,14 +148,10 @@ module battleRuntimeSpellAccessCasting {
     state.freeCastExpended.get(access.identity) < state.freeCastCaps.get(access.identity),
   }
 
-  pure def ordinarySlotPaymentIsEligible(payment: SpellAccessPayment): bool =
-    match payment {
-      | OrdinarySlotPayment(data) => all {
-          data.slotLevel >= 1,
-          data.slotLevel <= 9,
-        }
-      | _ => true
-    }
+  pure def slotIsAvailable(usesRemaining: int -> int, slotLevel: int): bool = all {
+    usesRemaining.keys().contains(slotLevel),
+    usesRemaining.get(slotLevel) > 0,
+  }
 
   pure def spellAccessPaymentIsAvailable(
     access: SpellAccess,
@@ -154,23 +161,16 @@ module battleRuntimeSpellAccessCasting {
     legalSpellAccessResourceState(state),
     spellAccessSpellIsLegal(access.identity.spell),
     state.actionsRemaining > 0,
-    ordinarySlotPaymentIsEligible(payment),
     match payment {
       | NoSlotPayment => spellAccessIsCantrip(access)
       | FreeLongRestPayment => spellAccessFreeCastActionAvailable(access, state)
       | OrdinarySlotPayment(data) => all {
           slotFitsSpell(data.slotLevel, access.identity.spell),
-          state.ordinarySlotUsesRemaining.keys().contains(
-            match payment {
-              | OrdinarySlotPayment(data) => data.slotLevel
-              | _ => 0
-            }
-          ),
-          match payment {
-            | OrdinarySlotPayment(data) =>
-                state.ordinarySlotUsesRemaining.get(data.slotLevel) > 0
-            | _ => false
-          },
+          slotIsAvailable(state.ordinarySlotUsesRemaining, data.slotLevel),
+        }
+      | PactSlotPayment(data) => all {
+          slotFitsSpell(data.slotLevel, access.identity.spell),
+          slotIsAvailable(state.pactSlotUsesRemaining, data.slotLevel),
         }
     },
   }
@@ -189,20 +189,10 @@ module battleRuntimeSpellAccessCasting {
       }
     else state
 
-  pure def spendSpellAccessOrdinarySlot(
-    state: SpellAccessResourceState,
-    slotLevel: int
-  ): SpellAccessResourceState =
-    if (state.ordinarySlotUsesRemaining.keys().contains(slotLevel) and
-        state.ordinarySlotUsesRemaining.get(slotLevel) > 0)
-      {
-        ...state,
-        ordinarySlotUsesRemaining: state.ordinarySlotUsesRemaining.put(
-          slotLevel,
-          state.ordinarySlotUsesRemaining.get(slotLevel) - 1
-        ),
-      }
-    else state
+  pure def spendSlot(usesRemaining: int -> int, slotLevel: int): int -> int =
+    if (slotIsAvailable(usesRemaining, slotLevel))
+      usesRemaining.put(slotLevel, usesRemaining.get(slotLevel) - 1)
+    else usesRemaining
 
   pure def restoreSpellAccessFreeCastsAfterLongRest(
     state: SpellAccessResourceState
@@ -235,7 +225,24 @@ module battleRuntimeSpellAccessCasting {
             spellcastingAbility: spellAccessCastingAbility(access),
           })
         | OrdinarySlotPayment(data) => SpellAccessCastAccepted({
-            state: spendSpellAccessOrdinarySlot(actionSpent, data.slotLevel),
+            state: {
+              ...actionSpent,
+              ordinarySlotUsesRemaining: spendSlot(
+                state.ordinarySlotUsesRemaining,
+                data.slotLevel
+              ),
+            },
+            payment: payment,
+            spellcastingAbility: spellAccessCastingAbility(access),
+          })
+        | PactSlotPayment(data) => SpellAccessCastAccepted({
+            state: {
+              ...actionSpent,
+              pactSlotUsesRemaining: spendSlot(
+                state.pactSlotUsesRemaining,
+                data.slotLevel
+              ),
+            },
             payment: payment,
             spellcastingAbility: spellAccessCastingAbility(access),
           })

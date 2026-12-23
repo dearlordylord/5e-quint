@@ -1,17 +1,14 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
-import type { SpellRecord } from "@dnd/surface/surface/types";
 import { classLevel } from "@dnd/shared/types";
 import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { expect, test } from "vitest";
 
-import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
   battleId,
   characterBattleFeatureInitForTest,
   characterSeed,
-  discoverBattleActs,
   endTurn,
   fighterId,
   goblinId,
@@ -30,75 +27,18 @@ import {
   unitLibrary,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
-import type { CharacterBattleClassSpellcastingInit } from "./character-battle-resources.ts";
 import {
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
   type BattleState,
 } from "./index.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-
-type Seed = Parameters<typeof characterSeed>[0];
-type ClassName = CharacterBattleClassSpellcastingInit["className"];
-
-const casterClass = (
-  className: ClassName,
-  abilityModifier: number,
-  spells: {
-    readonly cantrips?: readonly SpellRecord[];
-    readonly preparedSpells?: readonly SpellRecord[];
-  } = {},
-): CharacterBattleClassSpellcastingInit => ({
-  className,
-  abilityModifier,
-  cantrips: spells.cantrips ?? [],
-  preparedSpells: spells.preparedSpells ?? [],
-});
-
-/** A caster with Proficiency Bonus 2, two level 1 slots, and these classes. */
-function twoClassCaster(
-  first: CharacterBattleClassSpellcastingInit,
-  second: CharacterBattleClassSpellcastingInit,
-  seed: Partial<Seed> = {},
-  spellcasting: Partial<NonNullable<Seed["spellcasting"]>> = {},
-) {
-  const { className, abilityModifier, cantrips, preparedSpells } = first;
-  return {
-    battleId: battleId("two-class-spellcasting"),
-    combatants: [
-      characterSeed({
-        initiative: 20,
-        attack: null,
-        classLevels: [
-          { className, level: classLevel(1) },
-          { className: second.className, level: classLevel(1) },
-        ],
-        spellcasting: {
-          ...wizardSpellcasting({ cantrips, preparedSpells }),
-          spellcastingSource: {
-            tag: "classSpellcasting",
-            className,
-            abilityModifier,
-            otherClasses: [second],
-          },
-          ...spellcasting,
-        },
-        ...seed,
-      }),
-      statBlockCreatureInit({ initiative: 10 }),
-    ],
-  } satisfies Parameters<typeof startBattle>[0];
-}
-
-type Session = ReturnType<typeof startBattleSessionRight>;
-
-/** Each act that casts the spell with a slot or as a cantrip. */
-function castsOf(session: Session, spellId: string) {
-  return discoverBattleActs(session).flatMap((act) => {
-    const presentation = battleActSpellPresentation(act);
-    return presentation?.invocation.spellId === spellId ? [presentation] : [];
-  });
-}
+import {
+  casterClass,
+  castsOf,
+  twoClassCaster,
+  type Session,
+} from "./two-class-spellcasting.test-support.ts";
 
 /** The save DCs among the spell's acts, each once. */
 function saveDcsOf(session: Session, spellId: string, state?: BattleState) {
@@ -211,7 +151,9 @@ test("a readied spell keeps its class through a saved battle until its release",
   expect(
     caster?.origin.kind === "character" &&
       caster.origin.spellcasting?.spellSlots,
-  ).toEqual([{ spellLevel: 1, count: 2, expended: 1 }]);
+  ).toEqual([
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
+  ]);
 });
 
 test("a spell a class feature prepares belongs to that feature's class", () => {

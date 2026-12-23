@@ -397,8 +397,8 @@ test.each([
       throw new Error("Expected a character.");
     }
     expect(attacker.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 0 },
-      { spellLevel: 2, count: 2, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 2, count: 2, expended: 1 },
     ]);
     expect(state.currentTurnResources.currentHasBonusAction).toBe(false);
     expect(attacker.activeEffects.map((effect) => effect.kind)).toEqual([

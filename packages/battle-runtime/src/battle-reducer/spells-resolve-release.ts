@@ -837,7 +837,7 @@ export function resolveReadySpellAct(
       ? expendSpellSlot(
           withConcentration,
           input.subject.actorId,
-          invocation.resource.slotLevel,
+          invocation.resource,
         )
       : withConcentration;
   const nextTurnResources =

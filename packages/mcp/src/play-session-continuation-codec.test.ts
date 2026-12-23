@@ -414,7 +414,7 @@ describe("canonical Play Session continuation codec", () => {
     assert(creature?.origin.kind === "character");
     expect(creature.activeEffects).toContainEqual(ward);
     expect(creature.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 4, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 4, count: 1, expended: 1 },
     ]);
   });
 

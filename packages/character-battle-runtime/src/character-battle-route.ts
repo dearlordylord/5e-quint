@@ -75,7 +75,7 @@ export const CHARACTER_BATTLE_INIT_PROJECTION_ROUTE_ACTIONS = [
   "doProjectSheetHitPointsArmorClassConditionsAndProfiles",
   "doProjectSheetSpellcastingAndMetamagic",
   "doProjectPurePactMagicSlot",
-  "doRejectMixedSpellAndPactSlotInit",
+  "doProjectMixedSpellAndPactSlots",
   "doRejectBuildMaximumAboveBuildMaximum",
   "doRejectStableRecoveryProgressDuringInit",
 ] as const;
@@ -102,7 +102,7 @@ export type CharacterSessionSheetDerivedBattleActsRouteAction =
 export const CHARACTER_BATTLE_SETTLEMENT_ROUTE_ACTIONS = [
   "doSettleHitPointsConditionsSlotsAndPreservedSheetState",
   "doSettlePurePactMagicSlotExpenditure",
-  "doRejectMixedSpellAndPactSlotSettlement",
+  "doSettleMixedSpellAndPactSlotExpenditure",
   "doSettleFeatureResourceExpenditure",
   "doRejectAmbiguousCreatedSpellSlotSource",
   "doRejectMismatchedCharacterIdentity",
@@ -285,8 +285,8 @@ export function characterBattleInitProjectionRouteStep(
     Match.when("doProjectPurePactMagicSlot", () =>
       purePactMagicSlotRoute(route),
     ),
-    Match.when("doRejectMixedSpellAndPactSlotInit", () =>
-      rejectMixedSpellAndPactSlotRoute(route),
+    Match.when("doProjectMixedSpellAndPactSlots", () =>
+      mixedSpellAndPactSlotRoute(route),
     ),
     Match.when("doRejectBuildMaximumAboveBuildMaximum", () =>
       rejectMaximumRoute(route),
@@ -428,8 +428,8 @@ export function characterBattleSettlementRouteStep(
     Match.when("doSettlePurePactMagicSlotExpenditure", () =>
       settlePurePactMagicSlotExpenditureRoute(route),
     ),
-    Match.when("doRejectMixedSpellAndPactSlotSettlement", () =>
-      rejectMixedSpellAndPactSlotSettlementRoute(route),
+    Match.when("doSettleMixedSpellAndPactSlotExpenditure", () =>
+      settleMixedSpellAndPactSlotExpenditureRoute(route),
     ),
     Match.when("doSettleFeatureResourceExpenditure", () =>
       settleFeatureResourceExpenditureRoute(route),
@@ -548,16 +548,23 @@ function purePactMagicSlotRoute(
   ];
 }
 
-function rejectMixedSpellAndPactSlotRoute(
+function mixedSpellAndPactSlotRoute(
   route: readonly CharacterBattleRouteEvent[],
 ): readonly CharacterBattleRouteEvent[] {
   return [
     ...route,
-    rejectCharacterBattleHandoffRoute({
+    projectCharacterSheetToBattleRoute({
       subject: "handoffResourceProjection",
-      fill: "resourceDelta",
-      holes: ["spellResourceProjection"],
       owner: "characterBattleResourceProjection",
+    }),
+    recordCharacterBattleHandoffFactsRoute({
+      subject: "handoffResourceProjection",
+      facts: ["sourceExactPactSlotDelta", "sourceExactSpellSlotDelta"],
+      owner: "characterBattleResourceProjection",
+    }),
+    enterBattleRuntimeRoute({
+      subject: "handoffResourceProjection",
+      owner: "characterBattleInitProjection",
     }),
   ];
 }
@@ -892,20 +899,20 @@ function settlePurePactMagicSlotExpenditureRoute(
   ];
 }
 
-function rejectMixedSpellAndPactSlotSettlementRoute(
+function settleMixedSpellAndPactSlotExpenditureRoute(
   route: readonly CharacterBattleRouteEvent[],
 ): readonly CharacterBattleRouteEvent[] {
   return [
     ...route,
-    rejectCharacterBattleHandoffRoute({
+    settleBattleToCharacterSheetRoute({
       subject: "handoffResourceProjection",
-      fill: "settlementRejection",
-      holes: ["settlementConflict", "spellResourceProjection"],
+      fill: "resourceDelta",
+      holes: [],
       owner: "characterBattleResourceProjection",
     }),
     recordCharacterBattleHandoffFactsRoute({
       subject: "handoffResourceProjection",
-      facts: ["settlementConflict"],
+      facts: ["sourceExactPactSlotDelta", "sourceExactSpellSlotDelta"],
       owner: "characterBattleResourceProjection",
     }),
   ];

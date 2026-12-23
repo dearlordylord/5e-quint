@@ -927,11 +927,11 @@ function resolveSpellCastInterruption(
         input.input.state,
       ),
     ),
-    Match.when({ tag: "spellSlot" }, ({ slotLevel }) => {
+    Match.when({ tag: "spellSlot" }, (slot) => {
       const slotted = expendSpellSlot(
         castingState,
         input.input.subject.reactorId,
-        slotLevel,
+        slot,
       );
       const nextTurnResources = markSpellSlotExpendedThisTurn(
         slotted.currentTurnResources,

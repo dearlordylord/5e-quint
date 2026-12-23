@@ -67,6 +67,7 @@ export const coneOfColdSelectedIdentityReplay = {
                 procedure: "saveGatedDamage",
                 resource: {
                   tag: "spellSlot",
+                  slotPool: "spellcasting",
                   slotLevel: 5,
                 },
                 ability: "con",
@@ -130,6 +131,7 @@ export const coneOfColdSelectedIdentityReplay = {
                 procedure: "saveGatedDamage",
                 resource: {
                   tag: "spellSlot",
+                  slotPool: "spellcasting",
                   slotLevel: 5,
                 },
                 ability: "dex",

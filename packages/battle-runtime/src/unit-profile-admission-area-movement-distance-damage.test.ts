@@ -209,8 +209,14 @@ describe("areaMovementDistanceDamage static admission", () => {
         kind: "character",
         battle: undefined,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
-          { spellLevel: spellSlotLevel(2), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(1),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
+          {
+            spellLevel: spellSlotLevel(2),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );

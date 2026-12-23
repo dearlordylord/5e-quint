@@ -825,7 +825,7 @@ describe("battle runtime: Mage Armor and Armor of Shadows", () => {
       throw new Error("Expected Warlock caster.");
     }
     expect(warlock.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 0 },
     ]);
     expect(warlock.activeEffects).toEqual([
       expect.objectContaining({
@@ -1143,7 +1143,7 @@ describe("battle runtime: Mage Armor and Armor of Shadows", () => {
       throw new Error("Expected Warlock caster.");
     }
     expect(warlock.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 0 },
     ]);
   });
 });

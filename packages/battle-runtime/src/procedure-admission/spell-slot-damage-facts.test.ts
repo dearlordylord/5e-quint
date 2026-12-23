@@ -35,8 +35,14 @@ describe("spell-slot damage admission facts", () => {
     expect(
       supportedSpellSlotDamageFacts({
         slots: [
-          { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
-          { spellLevel: spellSlotLevel(2), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(1),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
+          {
+            spellLevel: spellSlotLevel(2),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
           {
             spellLevel: spellSlotLevel(2),
             payment: {
@@ -44,7 +50,10 @@ describe("spell-slot damage admission facts", () => {
               resourcePoolRef: freeCastResourcePoolRef,
             },
           },
-          { spellLevel: spellSlotLevel(4), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(4),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
         amount,
         spellLevel: 2,
@@ -53,7 +62,7 @@ describe("spell-slot damage admission facts", () => {
       {
         slotLevel: spellSlotLevel(2),
         damageExpr: { dice: 1, dieSize: 8 },
-        payment: { tag: "slot" },
+        payment: { tag: "slot", slotPool: "spellcasting" },
       },
       {
         slotLevel: spellSlotLevel(2),
@@ -66,7 +75,7 @@ describe("spell-slot damage admission facts", () => {
       {
         slotLevel: spellSlotLevel(4),
         damageExpr: { dice: 3, dieSize: 8 },
-        payment: { tag: "slot" },
+        payment: { tag: "slot", slotPool: "spellcasting" },
       },
     ]);
   });
@@ -82,8 +91,14 @@ describe("spell-slot damage admission facts", () => {
     expect(
       supportedSpellSlotDamageFacts({
         slots: [
-          { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
-          { spellLevel: spellSlotLevel(3), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(1),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
+          {
+            spellLevel: spellSlotLevel(3),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
         amount: unsupportedAmount,
         spellLevel: 1,

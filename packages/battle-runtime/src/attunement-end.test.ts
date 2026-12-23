@@ -517,8 +517,8 @@ test("a paid burst resumes after terminal readied damage ends the caster's item 
   expect(final.origin.attunement).toEqual({ kind: "ended" });
   expect(final.origin.resources).toEqual(opening.origin.resources);
   expect(final.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 2 },
-    { spellLevel: 2, count: 1, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 2 },
+    { slotPool: "spellcasting", spellLevel: 2, count: 1, expended: 1 },
   ]);
   expect(result.session.state.combatants.get(foeId)?.hp).toBe(4);
   expect(result.session.state.interruptStack).toEqual([]);

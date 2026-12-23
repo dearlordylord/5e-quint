@@ -257,7 +257,12 @@ describe("objectLight static admission", () => {
           spellCastOptions:
             level === 0
               ? []
-              : [{ spellLevel: spellSlotLevel(2), payment: { tag: "slot" } }],
+              : [
+                  {
+                    spellLevel: spellSlotLevel(2),
+                    payment: { tag: "slot", slotPool: "spellcasting" },
+                  },
+                ],
         },
       );
       expect(invocations).toHaveLength(1);

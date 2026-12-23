@@ -263,7 +263,7 @@ function resolveMindSpikeFailedSaveConcentrationDuration(): MindSpikeSelectedIde
     expect.objectContaining({
       procedure: "saveGatedDamage",
       spell,
-      resource: { tag: "spellSlot", slotLevel: 2 },
+      resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
       ability: "wis",
       targeting: { kind: "singleCombatant" },
       damage: {

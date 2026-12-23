@@ -180,8 +180,14 @@ describe("controlledVerticalSuspension static mechanics admission", () => {
         ...context,
         castingSource: source.castingSource,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
-          { spellLevel: spellSlotLevel(2), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(1),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
+          {
+            spellLevel: spellSlotLevel(2),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );
@@ -233,7 +239,10 @@ describe("controlledVerticalSuspension static mechanics admission", () => {
       ...context,
       castingSource: original.castingSource,
       spellCastOptions: [
-        { spellLevel: spellSlotLevel(2), payment: { tag: "slot" } },
+        {
+          spellLevel: spellSlotLevel(2),
+          payment: { tag: "slot", slotPool: "spellcasting" },
+        },
       ],
     };
     const originalInvocation = originalResult.admitted.admit(

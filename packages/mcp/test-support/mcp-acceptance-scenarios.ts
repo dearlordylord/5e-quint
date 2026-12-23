@@ -1388,7 +1388,7 @@ export async function verifyWidthVertical(client: Client) {
   });
   assert.equal(get(afterRayDamage, "result.tag"), "resolved");
   assert.deepEqual(wizardSpellSlots(afterRayDamage), [
-    { count: 3, expended: 0, spellLevel: 1 },
+    { slotPool: "spellcasting", count: 3, expended: 0, spellLevel: 1 },
   ]);
   assert.equal(combatantHp(afterRayDamage, "skeleton-b"), 9);
 
@@ -1487,7 +1487,7 @@ export async function verifyWidthVertical(client: Client) {
   assert.equal(get(afterMagicMissile, "result.tag"), "resolved");
   assert.equal(combatantHp(afterMagicMissile, "skeleton-b"), 0);
   assert.deepEqual(wizardSpellSlots(afterMagicMissile), [
-    { count: 3, expended: 1, spellLevel: 1 },
+    { slotPool: "spellcasting", count: 3, expended: 1, spellLevel: 1 },
   ]);
 
   const ended = await callTool(client, "end_battle", {});
@@ -1612,8 +1612,8 @@ export async function verifyLevelThreeWizardVertical(client: Client) {
     "sphinx",
   ]);
   assert.deepEqual(wizardSpellSlotsFor(started, "wizard-level-3"), [
-    { count: 4, expended: 0, spellLevel: 1 },
-    { count: 2, expended: 0, spellLevel: 2 },
+    { slotPool: "spellcasting", count: 4, expended: 0, spellLevel: 1 },
+    { slotPool: "spellcasting", count: 2, expended: 0, spellLevel: 2 },
   ]);
 
   const wizardActs = await callTool(client, "discover_battle_acts", {});
@@ -1663,8 +1663,8 @@ export async function verifyLevelThreeWizardVertical(client: Client) {
   assert.equal(get(next, "result.tag"), "resolved");
   assert.equal(combatantHp(next, "sphinx"), 10);
   assert.deepEqual(wizardSpellSlotsFor(next, "wizard-level-3"), [
-    { count: 4, expended: 0, spellLevel: 1 },
-    { count: 2, expended: 1, spellLevel: 2 },
+    { slotPool: "spellcasting", count: 4, expended: 0, spellLevel: 1 },
+    { slotPool: "spellcasting", count: 2, expended: 1, spellLevel: 2 },
   ]);
 
   const ended = await callTool(client, "end_battle", {});
@@ -1776,8 +1776,8 @@ export async function verifyLevelFourWizardVertical(client: Client) {
     "sphinx",
   ]);
   assert.deepEqual(wizardSpellSlotsFor(started, "wizard-level-4"), [
-    { count: 4, expended: 0, spellLevel: 1 },
-    { count: 3, expended: 0, spellLevel: 2 },
+    { slotPool: "spellcasting", count: 4, expended: 0, spellLevel: 1 },
+    { slotPool: "spellcasting", count: 3, expended: 0, spellLevel: 2 },
   ]);
 
   const wizardActs = await callTool(client, "discover_battle_acts", {});
@@ -1922,7 +1922,7 @@ export async function verifyLevelFiveWizardFireballBattleHandoff(
   ]);
   assert.deepEqual(
     wizardSpellSlotsFor(started, levelFiveWizardFireballCombatantId),
-    levelFiveWizardUnexpendedSpellSlots,
+    inSpellcastingPool(levelFiveWizardUnexpendedSpellSlots),
   );
 
   const wizardActs = await callTool(client, "discover_battle_acts", {});
@@ -1955,7 +1955,7 @@ export async function verifyLevelFiveWizardFireballBattleHandoff(
   assert.equal(get(incompleteArea, "result.reason"), "invalidFill");
   assert.deepEqual(
     wizardSpellSlotsFor(incompleteArea, levelFiveWizardFireballCombatantId),
-    levelFiveWizardUnexpendedSpellSlots,
+    inSpellcastingPool(levelFiveWizardUnexpendedSpellSlots),
   );
   const retriedState = await callTool(client, "read_battle_state", {});
   const retriedHole = resultHole(retriedState, "savingThrowOutcome");
@@ -1987,7 +1987,7 @@ export async function verifyLevelFiveWizardFireballBattleHandoff(
   assert.equal(get(afterDamage, "result.tag"), "resolved");
   assert.deepEqual(
     wizardSpellSlotsFor(afterDamage, levelFiveWizardFireballCombatantId),
-    levelFiveWizardOneThirdLevelSlotExpended,
+    inSpellcastingPool(levelFiveWizardOneThirdLevelSlotExpended),
   );
 }
 
@@ -2191,7 +2191,7 @@ export async function verifyLevelFiveWizardVampiricTouchBattleHandoff(
   assertTouchEncounterHp(initial, maximumHp - 4, 68, 77);
   assert.deepEqual(
     wizardSpellSlots(initial),
-    levelFiveWizardOneThirdLevelSlotExpended,
+    inSpellcastingPool(levelFiveWizardOneThirdLevelSlotExpended),
   );
   const afterCast = await callTool(client, "discover_battle_acts", {});
   assert.equal(battleActByLabel(afterCast, "Dodge"), undefined);
@@ -2443,7 +2443,7 @@ export async function verifyWizardIceKnifeBattleHandoff(client: Client) {
   );
   assert.deepEqual(
     wizardSpellSlotsFor(afterBurstDamage, iceKnifeCasterCombatantId),
-    [{ count: 3, expended: 1, spellLevel: 1 }],
+    [{ slotPool: "spellcasting", count: 3, expended: 1, spellLevel: 1 }],
   );
 }
 
@@ -2760,7 +2760,7 @@ export async function verifyLevelNineRangerExpertiseBattleHandoff(
   );
   assert.deepEqual(
     wizardSpellSlotsFor(started, levelNineRangerExpertiseCombatantId),
-    levelNineRangerUnexpendedSpellSlots,
+    inSpellcastingPool(levelNineRangerUnexpendedSpellSlots),
   );
 
   const rangerActs = await callTool(client, "discover_battle_acts", {});
@@ -4894,6 +4894,11 @@ function resultHole(payload: JsonObject, kind: string) {
   const hole = holes.find((candidate) => candidate.kind === kind);
   assert.ok(hole, `Missing ${kind} result hole`);
   return hole;
+}
+
+/** The slots as a battle holds them: each names its slot pool. */
+function inSpellcastingPool(slots: readonly JsonObject[]) {
+  return slots.map((slot) => ({ slotPool: "spellcasting", ...slot }));
 }
 
 function wizardSpellSlots(payload: JsonObject) {

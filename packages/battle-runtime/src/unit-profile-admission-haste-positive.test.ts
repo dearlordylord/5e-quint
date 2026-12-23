@@ -238,8 +238,14 @@ describe("compositeTargetBuffWithAftermath static mechanics admission", () => {
         ...context,
         castingSource: source.castingSource,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(2), payment: { tag: "slot" } },
-          { spellLevel: spellSlotLevel(3), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(2),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
+          {
+            spellLevel: spellSlotLevel(3),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );
@@ -645,7 +651,7 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(caster.origin.kind).toBe("character");
     if (caster.origin.kind !== "character") return;
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 3, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 3, count: 1, expended: 1 },
     ]);
 
     const target = requireCombatant(resolved.state, spellTargetId);
@@ -1482,6 +1488,7 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     if (caster.origin.kind !== "character")
       throw new Error("Expected the Wizard who cast Haste twice.");
     expect(caster.origin.spellcasting?.spellSlots).toContainEqual({
+      slotPool: "spellcasting",
       spellLevel: 3,
       count: 2,
       expended: 2,

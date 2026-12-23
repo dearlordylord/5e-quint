@@ -92,6 +92,7 @@ function exchangeSubject(session: BattleRuntimeSession) {
     command: "exchangeSpellSlotForFeatureUse",
     resourcePoolRef,
     spellSlotLevel: spellSlotLevel(1),
+    spellSlotPool: "spellcasting",
   } as const satisfies BattleSubject;
 }
 
@@ -123,7 +124,7 @@ describe("Spell Slot for feature use exchange", () => {
     const origin = characterOrigin(session, after);
     expect(origin.resources[0]?.usesRemaining).toBe(1);
     expect(origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 1 },
     ]);
     expect(origin.spellSlotForFeatureUseExchanges).toEqual([
       expect.objectContaining({ madeInRound: 1 }),
@@ -289,7 +290,7 @@ describe("Spell Slot for feature use exchange", () => {
         statBlockFirst.state,
         fighter,
         ref.resourcePoolRef,
-        spellSlotLevel(1),
+        { slotPool: "spellcasting", slotLevel: spellSlotLevel(1) },
       ),
     ).toEqual(Result.fail("A creature makes this exchange on its own turn."));
     expect(
@@ -297,7 +298,7 @@ describe("Spell Slot for feature use exchange", () => {
         statBlockFirst.state,
         goblin,
         ref.resourcePoolRef,
-        spellSlotLevel(1),
+        { slotPool: "spellcasting", slotLevel: spellSlotLevel(1) },
       ),
     ).toEqual(Result.fail("Only a character has a Spell Slot exchange."));
   });

@@ -202,7 +202,7 @@ describe("L19E deterministic Cloudkill area-hazard admission", () => {
     expect(spellHoleInvocation(session, [area])).toEqual(
       expect.objectContaining({
         procedure: "persistentAreaSaveDamage",
-        resource: { tag: "spellSlot", slotLevel: 5 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 5 },
         ability: "con",
         targeting: { kind: "pointOriginSphere", radiusFeet: movementFeet(20) },
         durationTicks: elapsedTimeTicks(100),

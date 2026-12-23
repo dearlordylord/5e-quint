@@ -166,8 +166,14 @@ describe("self-transformation static mechanics admission", () => {
         ...context,
         castingSource: source.castingSource,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
-          { spellLevel: spellSlotLevel(2), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(1),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
+          {
+            spellLevel: spellSlotLevel(2),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );
@@ -238,7 +244,10 @@ describe("self-transformation static mechanics admission", () => {
       ...context,
       castingSource: original.castingSource,
       spellCastOptions: [
-        { spellLevel: spellSlotLevel(2), payment: { tag: "slot" as const } },
+        {
+          spellLevel: spellSlotLevel(2),
+          payment: { tag: "slot" as const, slotPool: "spellcasting" as const },
+        },
       ],
     };
     const originalInvocation = originalResult.admitted.admit(

@@ -30,6 +30,7 @@ import {
   MovementDeltaFeet,
   MovementFeet,
   SpellSlotLevel,
+  SpellSlotPool,
 } from "@dnd/shared/types";
 import {
   AbilitySchema,
@@ -604,6 +605,7 @@ export const SpellEffectSpellAccessSchema = Schema.Struct({
 
 export const SpellSlotInvocationResourceSchema = Schema.Struct({
   tag: Schema.Literal("spellSlot"),
+  slotPool: SpellSlotPool,
   slotLevel: SpellSlotLevel,
 });
 

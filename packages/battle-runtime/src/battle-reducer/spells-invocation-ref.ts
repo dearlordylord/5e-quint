@@ -16,7 +16,11 @@ import type {
   BattleCreatureState,
   SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
-import type { CantripSpellAccess } from "../procedure-execution/spell-invocation-vocabulary.ts";
+import type {
+  CantripSpellAccess,
+  SpellSlotInvocationResource,
+} from "../procedure-execution/spell-invocation-vocabulary.ts";
+import type { SpellSlotPool } from "@dnd/shared/types";
 import { isCantripSpellAccess } from "../procedure-execution/spell-invocation-vocabulary.ts";
 import { Match } from "effect";
 
@@ -50,6 +54,19 @@ function invocationSourceRef(
     (caster.origin.spellcasting?.classSpellcastings.length ?? 0) > 1
     ? { tag: "classSpellcasting", className: castingSource.className }
     : { tag: "classSpellcasting" };
+}
+
+/** The slot's pool, for a caster whose slots come from more than one. */
+function invocationSlotPool(
+  { slotPool }: SpellSlotInvocationResource,
+  caster: BattleCreatureState | undefined,
+): SpellSlotPool | undefined {
+  return caster?.origin.kind === "character" &&
+    caster.origin.spellcasting?.spellSlots.some(
+      (slot) => slot.slotPool !== slotPool,
+    ) === true
+    ? slotPool
+    : undefined;
 }
 
 export function supportedSpellInvocationRef(
@@ -87,6 +104,7 @@ export function supportedSpellInvocationRef(
             resource.slotLevel,
             value.procedure,
             invocationSourceRef(value, caster),
+            invocationSlotPool(resource, caster),
           ),
         ),
         Match.exhaustive,

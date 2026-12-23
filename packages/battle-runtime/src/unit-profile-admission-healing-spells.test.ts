@@ -134,7 +134,7 @@ describe("QMBT25 deterministic Spell Unit admission re-triage", () => {
     ).toEqual(
       expect.objectContaining({
         procedure: "directHitPointRestoration",
-        resource: { tag: "spellSlot", slotLevel: 1 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 1 },
         healing: {
           expr: { dice: 2, dieSize: 4, flat: 3 },
         },
@@ -289,7 +289,7 @@ describe("QMBT32 deterministic direct Hit Point restoration spell admission", ()
         procedure: "directHitPointRestoration",
         actionCost: "magicAction",
         targeting: { kind: "targetList", minTargets: 1, maxTargets: 1 },
-        resource: { tag: "spellSlot", slotLevel: 1 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 1 },
         healing: {
           expr: { dice: 2, dieSize: 8, flat: 3 },
         },
@@ -339,7 +339,7 @@ describe("QMBT32 deterministic direct Hit Point restoration spell admission", ()
         procedure: "directHitPointRestoration",
         actionCost: "bonusAction",
         targeting: { kind: "targetList", minTargets: 1, maxTargets: 6 },
-        resource: { tag: "spellSlot", slotLevel: 3 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 3 },
         healing: {
           expr: { dice: 2, dieSize: 4, flat: 3 },
         },
@@ -422,7 +422,7 @@ describe("QMBT32 deterministic direct Hit Point restoration spell admission", ()
           maxTargets: 6,
           area: { kind: "pointOriginSphere", radiusFeet: 30 },
         },
-        resource: { tag: "spellSlot", slotLevel: 5 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 5 },
         healing: {
           expr: { dice: 5, dieSize: 8, flat: 3 },
         },
@@ -519,7 +519,7 @@ describe("QMBT32 deterministic direct Hit Point restoration spell admission", ()
     ).toEqual(
       expect.objectContaining({
         procedure: "directHitPointRestoration",
-        resource: { tag: "spellSlot", slotLevel: 6 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 6 },
         healing: {
           expr: { dice: 6, dieSize: 8, flat: 3 },
         },
