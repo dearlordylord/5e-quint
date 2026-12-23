@@ -1870,7 +1870,7 @@ be, and the engine records only how far a creature moved, not along which line.
 [Settling](packages/battle-runtime/src/battle-reducer/stat-block-straight-movement-rider.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt).
 
-## A111: What a Stat Block attack's grapple holds
+## A128: What a Stat Block attack's grapple holds
 
 **Assumption:** An attack that grapples on a hit holds as many creatures as its
 text counts body parts: two for "from one of two claws" (the Giant Crab), and one
