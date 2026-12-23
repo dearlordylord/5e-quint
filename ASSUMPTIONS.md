@@ -1886,3 +1886,125 @@ be increased only by increasing the ability modifier".
 [Extra damage](packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts) ·
 [Later damage](packages/battle-runtime/src/battle-reducer/later-spell-damage.ts) ·
 [Curses](packages/battle-runtime/src/battle-reducer/spell-curse.ts).
+
+## A125: One magic item on two kinds of base item counts as two copies of it
+
+**Assumption:** A character attuned to a magic item can't also be attuned to
+the same item on another base item: a Defender Longsword and a Defender
+Greatsword are two copies of Defender. The variants of one magic item that the
+rules list separately (Weapon, +1 and Weapon, +2) are different items here,
+though none of those requires Attunement. When a character holds two copies
+and is attuned to one, the attuned copy is the one in the main hand, then the
+one in the off hand, then a spare.
+
+**Rules basis / gap:** `.references/srd-5.2.1/equipment.md`, "No More Than
+Three Items": "you can't attune to more than one copy of an item. For
+example, you can't attune to more than one _Ring of Protection_ at a time."
+The rules don't say whether a different base weapon makes a different item;
+the magic item is one entry in `magic-items.md`, so its copies share its name.
+Which of two equal copies is attuned has no rule: the character owns them as a
+quantity, and the attuned one is the one in use.
+
+[Attunement](packages/character-creation-runtime/src/character-build-attunement.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/attunement-core.qnt).
+
+## A117: A magic item that sets an ability score lends it, and Hit Points follow
+
+**Assumption:** An Amulet of Health, Gauntlets of Ogre Power or a Headband of
+Intellect lends its wearer a score of 19 for as long as they wear it:
+
+- What a level gain or a prerequisite asks for (multiclassing, a feat, the
+  Constitution modifier recorded for each rolled level) reads the character's
+  own score. Everything else reads the score the item sets.
+- The Hit Point maximum changes with Constitution for every level the character
+  has. Putting the amulet on raises the maximum and heals nothing. Taking it
+  off lowers the maximum and brings current Hit Points down to it; a drain on
+  the maximum stays, and a creature whose maximum reaches 0 that way dies.
+- In a Wild Shape form, an item that the form wears sets the form's Strength or
+  Constitution too. That reaches D20 Tests and the attacks made with worn
+  weapons, but not the attack and damage bonuses printed in the form's Stat
+  Block (A135). An item that merges with the form sets nothing, and the character
+  keeps the Hit Point maximum they had.
+
+The engine works out attack bonuses, spell save DCs, resource capacities and
+the Hit Point maximum when a battle begins. So it doesn't let such an item fall
+when its wearer assumes a form: it must merge or be worn. The spell save DC and
+spell attack bonus also stay as they were while a Headband of Intellect is
+merged.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Amulet of
+Health": "Your Constitution is 19 while you wear this amulet. It has no effect
+on you if your Constitution is 19 or higher without it." `rules-glossary.md`,
+"Hit Points": "You can't have more Hit Points than your Hit Point maximum".
+`playing-the-game.md`, "Hit Point Maximum of 0": "A creature dies if its Hit
+Point maximum reaches 0." `character-creation.md`, "Gaining a Level": "When
+your Constitution modifier increases by 1, your Hit Point maximum increases by
+1 for each level you have attained." The rules don't say what happens to current Hit
+Points when a maximum rises, or whether a prerequisite counts a borrowed score.
+`classes.md`, "Wild Shape": "Worn equipment functions as normal", and
+equipment "that merges with the form has no effect while you're in that form",
+but the character keeps their "Hit Points" and "Hit Point Dice"; the rules
+don't say how a merged amulet and the retained Hit Points fit together.
+
+[Worn items](packages/character-creation-runtime/src/character-build-worn-items.ts) ·
+[Hit Points](packages/character-sheet-runtime/src/attunement.ts) ·
+[Wild Shape equipment](packages/battle-runtime/src/battle-reducer/wild-shape-equipment.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/worn-item-core.qnt).
+
+## A123: A potion's spell effect combines like a casting, and the table mixes potions
+
+**Assumption:** A Potion of Heroism puts its drinker "under the effect of the
+Bless spell". That effect counts as one more casting of Bless: a creature that
+drank the potion and was also blessed adds one d4, not two, and the other
+effect goes on when one ends. The potion's effect has no caster and no
+Concentration, and lasts as long as the potion says.
+
+The engine doesn't mix potions. A creature that drinks a second potion while
+the first still works gets both effects as written; the table rolls on the
+Potion Miscibility table and applies its result. The GM settles the damage type
+of a Potion of Resistance when a character comes to own it, not when somebody
+drinks it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects": "the effects of the same spell cast multiple times don't combine."
+The rules don't say whether an item that gives a spell's effect without casting
+it counts. `magic-items.md`, "Potions": "When a character mixes two potions
+together, roll on the Potion Miscibility table." "Potion of Resistance": "The
+GM chooses the type or determines it randomly".
+
+[Admission](packages/battle-runtime/src/procedure-admission/held-consumable.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt).
+
+## A135: A raised Strength reaches a Stat Block's saves and skills, not its printed attacks
+
+**Assumption:** A Potion of Giant Strength raises the Strength score of any
+creature that swallows it, unless that score is as high already. Everything the
+engine works out from the score follows: checks, saving throws, the DC of a
+grapple or shove, and a character's Unarmed Strikes and weapon attacks.
+
+- An attack that uses another ability keeps it. A Finesse weapon, a Monk weapon
+  or a pact weapon that a character attacks with using another ability can use
+  Strength as well once that is at least as good. A Monk's Unarmed Strike and
+  its save DC use Strength once that is the better one.
+- A saving throw or skill modifier printed in a Stat Block, or in a Wild Shape
+  form's, goes up by as much as the Strength modifier does.
+- The attack and damage bonuses printed in a Stat Block stay as printed, and so
+  does a save DC printed there. A Stat Block doesn't say which ability an
+  attack uses (A113). A table that wants a stronger monster to hit harder adds
+  the difference itself.
+- Of several such scores, the highest counts, and a lower one takes over when
+  it ends.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Potion of Giant
+Strength": "your Strength score changes for 1 hour", with "no effect on you if
+your Strength is equal to or greater than that score." The rules don't say how
+to change the numbers printed in a Stat Block when a score changes.
+`equipment.md`, "Finesse": "use your choice of your Strength or Dexterity
+modifier for the attack and damage rolls." `classes.md`, Monk, "Dexterous
+Attacks": "You can use your Dexterity modifier instead of your Strength
+modifier".
+
+[Score](packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts) ·
+[Character attacks](packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts) ·
+[Saves and skills](packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt).

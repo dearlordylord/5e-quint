@@ -1,7 +1,7 @@
 import { frightenedRollHasDisadvantage } from "../frightened-source-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { combatantIdsOnBattlefield } from "../away-from-battlefield.ts";
-import { d20RollModifierHoleField } from "../d20-roll-modifier-terms.ts";
+import { abilityCheckD20RollModifierHoleField } from "../d20-roll-modifier-terms.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { maybeOpenSpellCastReactionWindow } from "../spell-cast-reaction-window.ts";
 import type { UnitMechanicsPath } from "@dnd/surface/surface/mechanics-graph-path";
@@ -1437,9 +1437,10 @@ function ongoingSpellEndAbilityCheckHole(
     dc,
     // A spellcasting ability check uses no skill, so only a roll modifier
     // for every ability check reaches it.
-    ...d20RollModifierHoleField(state.combatants.get(casterId), {
-      kind: "ability_check",
-    }),
+    ...abilityCheckD20RollModifierHoleField(
+      state,
+      state.combatants.get(casterId),
+    ),
     spellcastingAbilityCheck: {
       casterId,
       sourceProcedureRef: invocation.sourceProcedureRef,

@@ -1,8 +1,8 @@
 import {
-  heldConsumableHealingIssue,
-  initializeHeldConsumableHealing,
-} from "../held-consumable-healing.ts";
-import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+  heldConsumableIssue,
+  initializeHeldConsumable,
+} from "../held-consumable.ts";
+import { combatantOwnConditions } from "../active-effect/condition-ledger.ts";
 import {
   heldItemChargePoolInitIssue,
   initializeHeldItemChargePool,
@@ -112,8 +112,10 @@ import type { BattleDruidWildShapeKnownFormRuntime } from "../druid-wild-shape-k
 import {
   boundUnitFeatureProcedureFactsFromProfile,
   characterExecutionFromUnits,
+  characterExecutionWithHeldConsumable,
   type CharacterProcedureBinding,
 } from "../character-execution-admission.ts";
+import type { CharacterExecutionState } from "../character-execution-vocabulary.ts";
 import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import {
   type BattleCreatureKnockOutLifecycle,
@@ -331,23 +333,26 @@ function selectedGearObjectIds({
   );
 }
 
-function heldItemIdentityIssues(
+function ownedItemIdentityIssues(
   init: CharacterBattleCreatureInit,
   scopeRef: BattleCharacterExecutionScopeRef,
 ): BattleStateInitLeafIssue[] {
-  const item = init.selectedLoadout.heldItem;
-  if (item === undefined) return [];
-  const objectId = heldItemBattleObjectId(scopeRef, item.instanceId);
+  const { heldItem, wornItems = [] } = init.selectedLoadout;
+  const itemIds = [
+    ...(heldItem === undefined ? [] : [heldItem]),
+    ...wornItems,
+  ].map(({ instanceId }) => heldItemBattleObjectId(scopeRef, instanceId));
   const otherIds = [
     ...selectedGearObjectIds(init.selectedLoadout),
     ...(init.otherOwnedWeapons ?? []).map(({ itemId }) => itemId),
   ];
-  return otherIds.includes(objectId)
+  return new Set(itemIds).size < itemIds.length ||
+    itemIds.some((objectId) => otherIds.includes(objectId))
     ? [
         {
           tag: "battleStateInitIssue",
           message:
-            "A held item instance must have a distinct Battle object identity.",
+            "Each held or worn item instance must have a distinct Battle object identity.",
         },
       ]
     : [];
@@ -665,7 +670,7 @@ export function battleCreatureStateAdmissionFromInit(
     );
     const initInvariantIssues = [
       ...characterBattleInitInvariantIssues(input.combatantId, creatureInit),
-      ...heldItemIdentityIssues(
+      ...ownedItemIdentityIssues(
         creatureInit,
         battleCharacterExecutionScopeRef(
           battleId,
@@ -772,7 +777,10 @@ export function battleCreatureStateAdmissionFromInit(
       origin: {
         kind: "character",
         characterId: creatureInit.characterId,
-        execution: execution.success.execution,
+        execution: characterExecutionWithSelectedConsumable(
+          execution.success.execution,
+          creatureInit,
+        ),
         classLevels,
         knownLanguages: creatureInit.knownLanguages,
         d20Statistics: creatureInit.d20Statistics,
@@ -784,8 +792,8 @@ export function battleCreatureStateAdmissionFromInit(
           initializeAdmittedHeldItemChargePool(creatureInit.heldItemChargePool),
         ),
         ...optionalProperty(
-          "heldConsumableHealing",
-          initializeHeldConsumableHealing(creatureInit.heldConsumableHealing),
+          "heldConsumable",
+          initializeHeldConsumable(creatureInit.heldConsumable),
         ),
         unarmoredArmorClassBases:
           creatureInit.unarmoredArmorClassBases ??
@@ -1221,6 +1229,21 @@ function characterBattleLoadoutTwoHandedGripIssues(
   return [];
 }
 
+function characterExecutionWithSelectedConsumable(
+  execution: CharacterExecutionState,
+  {
+    heldConsumable,
+    selectedLoadout,
+  }: Pick<CharacterBattleCreatureInit, "heldConsumable" | "selectedLoadout">,
+): CharacterExecutionState {
+  return heldConsumable === undefined || selectedLoadout.heldItem === undefined
+    ? execution
+    : characterExecutionWithHeldConsumable(
+        execution,
+        selectedLoadout.heldItem.instanceId,
+      );
+}
+
 function characterBattleHeldItemHandIssues(
   creatureInit: CharacterBattleCreatureInit,
 ): BattleStateInitLeafIssue[] {
@@ -1231,10 +1254,10 @@ function characterBattleHeldItemHandIssues(
   );
   const itemIssue =
     poolIssue ??
-    heldConsumableHealingIssue(
+    heldConsumableIssue(
       heldItem,
       creatureInit.heldItemChargePool,
-      creatureInit.heldConsumableHealing,
+      creatureInit.heldConsumable,
       "initial",
     );
   if (itemIssue !== null)
@@ -1692,7 +1715,7 @@ export function combatantKnockedOutUnconscious(
   /* v8 ignore start -- @preserve -- Forged-state defense: the BattleCreatureState union couples Knocked Out metadata to branded 1 HP and KnockedOutConditionState, so parsed/constructed states cannot violate this relationship. */
   if (
     Number(combatant.hp) !== 1 ||
-    !hasCondition(combatantConditionsApartFromAuras(combatant), "unconscious")
+    !hasCondition(combatantOwnConditions(combatant), "unconscious")
   ) {
     return battleStateInitIssue(
       "BattleCreatureState invariant violated: Knocked Out Unconscious requires exactly 1 HP and the Unconscious condition.",

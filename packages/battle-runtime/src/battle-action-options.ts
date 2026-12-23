@@ -25,7 +25,7 @@ import { optionalProperty } from "./optional-property.ts";
 import type { AttackRollAbility } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type {
   CharacterWeaponAttackExecutionWeapon,
-  CharacterWeaponMagic,
+  WeaponBonusTemplateMagic,
   WeaponMagicBonus,
 } from "./character-weapon-execution-schema.ts";
 import type { AttackDamageAbilityModifierChoice } from "./battle-reducer/attack-damage-ability-modifier-choice.ts";
@@ -90,7 +90,7 @@ export type CharacterWeaponAttackActionOption = {
    * The magic of the piece of ammunition the attack fires. Omission means a
    * nonmagical piece, or a weapon that fires none.
    */
-  readonly ammunitionMagic?: CharacterWeaponMagic;
+  readonly ammunitionMagic?: WeaponBonusTemplateMagic;
   readonly ability: Ability;
   readonly abilityModifier: AbilityModifier;
   readonly attackBonus?: AttackBonus;

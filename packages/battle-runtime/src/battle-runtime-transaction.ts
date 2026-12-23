@@ -11,7 +11,7 @@ import type {
   BattleObjectCustody,
   CharacterBattleCreatureState,
 } from "./battle-state-execution.ts";
-import { heldConsumableHealingIssue } from "./held-consumable-healing.ts";
+import { heldConsumableIssue } from "./held-consumable.ts";
 import { heldItemChargePoolIssue } from "./held-item-charge-pool.ts";
 import {
   canonicalStructuralKey,
@@ -29,6 +29,7 @@ import {
   markedSecondaryWorkMatchesOwner,
 } from "./battle-reducer/marked-secondary-damage.ts";
 import { validateRetainedSpellScopedClassFeatures } from "./character-execution-admission.ts";
+import { characterHeldConsumableProcedureRef } from "./character-execution-queries.ts";
 import { damageRelationshipFillBelongsToEvent } from "./battle-reducer/damage-relationship-decisions.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
@@ -660,14 +661,22 @@ function retainedHeldItemIssue(
   const poolIssue = heldItemChargePoolIssue(held, pool);
   const itemIssue =
     poolIssue ??
-    heldConsumableHealingIssue(
-      held,
-      pool,
-      origin.heldConsumableHealing,
-      "retained",
-    );
+    heldConsumableIssue(held, pool, origin.heldConsumable, "retained");
   if (itemIssue !== null || held === undefined) return itemIssue;
-  return retainedHeldItemCustodyIssue(state, id, origin, held);
+  return (
+    retainedHeldConsumableProcedureIssue(origin, held) ??
+    retainedHeldItemCustodyIssue(state, id, origin, held)
+  );
+}
+
+function retainedHeldConsumableProcedureIssue(
+  { execution, heldConsumable }: CharacterBattleCreatureState["origin"],
+  { instanceId }: HeldOwnedItem,
+): string | null {
+  return heldConsumable === undefined ||
+    characterHeldConsumableProcedureRef(execution, instanceId) !== undefined
+    ? null
+    : "Saved Battle held consumable has no procedure of its own.";
 }
 
 function retainedHeldItemCustodyIssue(
@@ -681,7 +690,7 @@ function retainedHeldItemCustodyIssue(
     held.instanceId,
   );
   const custody = state.objectCustody.get(id)?.get(objectId);
-  const consumable = origin.heldConsumableHealing?.disposition;
+  const consumable = origin.heldConsumable?.disposition;
   if (consumable?.kind === "consumed")
     return retainedDestructionCustodyIssue(
       custody !== undefined,

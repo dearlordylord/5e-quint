@@ -1,9 +1,9 @@
 import type { DamageDiePosition } from "./battle-reducer/heroic-inspiration-damage-die.ts";
-import type { HeldConsumableHealing } from "./held-consumable-healing.ts";
+import type { HeldConsumable } from "./held-consumable.ts";
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
 import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
-import type { CharacterWeaponMagic } from "./character-weapon-execution-schema.ts";
+import type { WeaponBonusTemplateMagic } from "./character-weapon-execution-schema.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 import type { AttackPresentationJoinIssue } from "./attack-presentation-contract.ts";
@@ -163,6 +163,7 @@ import type {
   ArmorClassBaseSource,
   ArmorClassState,
 } from "@dnd/shared-algebras/armor-class-algebra";
+import type { WornItemBonus } from "@dnd/shared-algebras/worn-item-algebra";
 import type {
   ConditionState,
   StrengthAndDexteritySaveFailingCondition,
@@ -5443,7 +5444,7 @@ type BattleCreatureStateCommon = {
         readonly weaponProficiencies: readonly WeaponProficiency[];
         readonly selectedLoadout: CharacterBattleLoadoutRef;
         readonly heldItemChargePool?: HeldItemChargePool;
-        readonly heldConsumableHealing?: HeldConsumableHealing;
+        readonly heldConsumable?: HeldConsumable;
         readonly unarmoredArmorClassBases: CharacterBattleUnarmoredArmorClassBases;
         readonly invocationFeatures: readonly CharacterBattleInvocationFeature[];
         readonly speed: BattleWalkSpeed;
@@ -5484,7 +5485,7 @@ export type BattleAmmunitionKind =
 export type BattleAmmunitionStock = {
   readonly ammunition: BattleAmmunitionKind;
   /** Omission means nonmagical ammunition. */
-  readonly magic?: CharacterWeaponMagic;
+  readonly magic?: WeaponBonusTemplateMagic;
   readonly remaining: ResourceCount;
 };
 
@@ -8176,7 +8177,9 @@ export type BattleSavingThrowRollModeProjection = {
  * - a roll modifier effect that reaches the roll (Bless's d4, Bane's d4,
  *   Guidance's d4 on its skill, Pass without Trace's +10 on Stealth);
  * - the roller's Exhaustion, which reduces every D20 Test by 2 times its
- *   level.
+ *   level;
+ * - an Emanation aura the roller is in (Aura of Protection);
+ * - a magic item the roller wears (Ring of Protection).
  * The table rolls any dice and includes them in the total it supplies.
  */
 export type BattleD20RollModifierTerm =
@@ -8192,7 +8195,19 @@ export type BattleD20RollModifierTerm =
         readonly amount: ExhaustionD20TestPenalty;
       };
     }
-  | BattleD20RollModifierEmanationAuraTerm;
+  | BattleD20RollModifierEmanationAuraTerm
+  | BattleD20RollModifierWornItemTerm;
+
+/** A bonus from a magic item the roller wears, and the item's Unit. */
+export type BattleD20RollModifierWornItemTerm = {
+  readonly source: "wornItem";
+  readonly sourceUnitId: UnitId;
+  readonly delta: {
+    readonly kind: "fixedNumber";
+    readonly sign: "+";
+    readonly amount: WornItemBonus;
+  };
+};
 
 /**
  * The saving throw bonus an active Emanation aura gives a creature in it
@@ -8696,10 +8711,10 @@ export const BATTLE_TEMPORARY_HIT_POINT_CHOICES = [
 ] as const;
 export type BattleTemporaryHitPointChoice =
   (typeof BATTLE_TEMPORARY_HIT_POINT_CHOICES)[number];
-export type BattleConsumableHealingRecipientHole = {
+export type BattleConsumableRecipientHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
-  readonly kind: "consumableHealingRecipient";
+  readonly kind: "consumableRecipient";
   readonly label: string;
   readonly actorId: CombatantId;
   readonly choices: readonly CombatantId[];
@@ -9191,6 +9206,11 @@ export type BattleWildShapeEquipmentDispositionHole = {
   readonly actorId: CombatantId;
   readonly formExecutionRef: BattleStatBlockExecutionScopeRef;
   readonly candidates: readonly WildShapeEquipmentObjectRef[];
+  /**
+   * The candidates whose disposition can't be "falls": worn magic items that
+   * set an ability score. Omission means that any of them can fall.
+   */
+  readonly cannotFall?: readonly WildShapeEquipmentObjectRef[];
 };
 export type BattleReadyDeclarationHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -9309,7 +9329,7 @@ export type BattleHole =
   | BattleEndTurnOccurrenceOrderHole
   | BattleSelfRestorationChoiceHole
   | BattleStartTurnOccurrenceOrderHole
-  | BattleConsumableHealingRecipientHole
+  | BattleConsumableRecipientHole
   | BattleCantripDamageTemporaryHitPointsRecipientHole
   | BattleTemporaryHitPointChoiceHole
   | BattleTurnStartHeroicInspirationChoiceHole
@@ -9466,8 +9486,8 @@ export type BattleStartTurnOccurrenceOrderFill = {
     ];
   };
 };
-export type BattleConsumableHealingRecipientFill = {
-  readonly kind: "consumableHealingRecipient";
+export type BattleConsumableRecipientFill = {
+  readonly kind: "consumableRecipient";
   readonly holeId: BattleHoleId;
   readonly value: {
     readonly recipient:
@@ -9551,7 +9571,7 @@ export type BattleFill =
       readonly holeId: BattleHoleId;
       readonly value: FlySpeedGrantEndFallWitness;
     }
-  | BattleConsumableHealingRecipientFill
+  | BattleConsumableRecipientFill
   | BattleCantripDamageTemporaryHitPointsRecipientFill
   | BattleTemporaryHitPointChoiceFill
   | BattleTurnStartHeroicInspirationChoiceFill

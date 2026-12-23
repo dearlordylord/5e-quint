@@ -456,6 +456,15 @@ export function applyCreatureSpellAttackHitEffects(
   })();
   const riderApplication = invocation.postDamageRiders
     .filter(isSpellActiveEffectPostDamageRider)
+    .filter(
+      (rider) =>
+        rider.kind !== "condition" ||
+        !conditionApplicationPreventedByConditionImmunity(
+          state,
+          target,
+          rider.condition,
+        ),
+    )
     .reduce<
       typeof laterDamageApplication & {
         readonly revealEffectRef: BattleEffectExecutionRef | undefined;

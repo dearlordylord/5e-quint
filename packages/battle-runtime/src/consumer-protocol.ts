@@ -16,6 +16,7 @@ export {
   CombatantId,
   type InitiativeScore,
 } from "./identity.ts";
+export { combatantOwnConditions } from "./active-effect/condition-ledger.ts";
 export {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
@@ -166,7 +167,10 @@ export type {
   CharacterBattleLoadoutRef,
   CharacterBattleWeaponMasterySelection,
 } from "./character-creature-execution-facts.ts";
-export { weaponMasteryIsSelectedForWeapon } from "./character-creature-execution-facts.ts";
+export {
+  characterAbilityScores,
+  weaponMasteryIsSelectedForWeapon,
+} from "./character-creature-execution-facts.ts";
 export type {
   CharacterUnarmedStrikeActionOption,
   CharacterWeaponAttackActionOption,
@@ -182,7 +186,16 @@ export {
   type BattleUnitSupportProfileSourceFacts,
 } from "./unit-feature-support.ts";
 export { bindCharacterWeaponExecutionWeapon } from "./character-weapon-execution-admission.ts";
-export type { CharacterWeaponMagic } from "./character-weapon-execution-schema.ts";
+export type {
+  CharacterWeaponMagic,
+  WeaponBonusTemplateMagic,
+} from "./character-weapon-execution-schema.ts";
+export {
+  admitHeldConsumable,
+  heldConsumableAdmissionIssueMessage,
+  type HeldConsumableAdmissionIssue,
+  type HeldConsumableSource,
+} from "./procedure-admission/held-consumable.ts";
 export { projectDruidWildShapeAtClassLevels } from "./procedure-admission/druid-wild-shape.ts";
 export {
   admitResourceFeature,

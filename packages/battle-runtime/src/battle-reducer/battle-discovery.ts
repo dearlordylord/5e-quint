@@ -13,7 +13,7 @@ import {
   combatantIdsOnBattlefield,
   combatantIsAwayFromBattlefield,
 } from "./away-from-battlefield.ts";
-import { heldHealingPotionActs } from "./held-healing-potion.ts";
+import { heldPotionActs } from "./held-potion.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
 import { heldItemChargeActivationActs } from "./held-item-charge-activation.ts";
@@ -1025,7 +1025,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...monkFocusActs(state, actorId));
   acts.push(...statBlockBonusActionOptionActs(state, actorId));
   acts.push(...supportedUnitFeatureActs(state, actorId));
-  acts.push(...heldHealingPotionActs(state, actorId));
+  acts.push(...heldPotionActs(state, actorId));
   acts.push(...heldItemChargeActivationActs(state, actorId));
   const spellActs =
     executionRegistry !== null &&

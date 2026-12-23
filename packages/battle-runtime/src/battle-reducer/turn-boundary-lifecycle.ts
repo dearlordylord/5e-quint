@@ -20,7 +20,7 @@ import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
   battleCreatureWithActiveEffects,
-  combatantConditionsApartFromAuras,
+  combatantOwnConditions,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
 import { combatantAfterTransportsLastedFullDuration } from "./away-from-battlefield.ts";
@@ -5000,6 +5000,7 @@ function tickCombatantDurationEffects(input: {
       grantedFlightEndFallCleanupFramesForExpiredEffects(
         input.id,
         partition.expiringEffects,
+        partition.activeEffects,
       ),
     spellEndTargetStatePromotionIds:
       input.context !== undefined &&
@@ -5116,11 +5117,15 @@ function expireConcentrationDurationSourceWithFlySpeedGrantEndFallCleanupFrames(
       ) {
         spellEndTargetStatePromotionIds.push(id);
       }
-      grantedFlightEndFallCleanupFrames.push(
-        ...grantedFlightEndFallCleanupFramesForExpiredEffects(id, expiring),
-      );
       const activeEffects = combatant.activeEffects.filter(
         (effect) => !expiring.includes(effect),
+      );
+      grantedFlightEndFallCleanupFrames.push(
+        ...grantedFlightEndFallCleanupFramesForExpiredEffects(
+          id,
+          expiring,
+          activeEffects,
+        ),
       );
       const concentrationExpired =
         id === source.combatantId &&
@@ -5562,7 +5567,7 @@ function seededSelfRestorationChoice(
   const { actorId, round } = sourceTurn;
   // A condition an aura suppresses is still on the creature, so it can be
   // removed.
-  const stored = combatantConditionsApartFromAuras(actor);
+  const stored = combatantOwnConditions(actor);
   const conditions = SELF_RESTORATION_CONDITIONS.filter((condition) =>
     hasCondition(stored, condition),
   );
@@ -5921,7 +5926,7 @@ function resolveSeededSelfRestorationChoice(
     target === undefined
       ? []
       : SELF_RESTORATION_CONDITIONS.filter((condition) =>
-          hasCondition(combatantConditionsApartFromAuras(target), condition),
+          hasCondition(combatantOwnConditions(target), condition),
         );
   if (!isReadonlyArrayNonEmpty(current)) {
     return fills.length === 0

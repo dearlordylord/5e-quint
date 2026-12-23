@@ -43,4 +43,15 @@ module abilityCheckRollModeCollectorCoreExamples {
     }
     assert(abilityCheckRollMode(helpedHexedAndPoisoned) == NormalD20TestRoll)
   }
+
+  // The rules' own example: a level 1 character with Wisdom 15 and proficiency
+  // in Perception.
+  run passivePerceptionFollowsTheRollMode = all {
+    assert(passivePerception(14, plainCheck) == 14),
+    assert(passivePerception(14, { ...plainCheck, otherAdvantageSources: 1 }) == 19),
+    assert(passivePerception(14, { ...plainCheck, poisoned: true }) == 9),
+    assert(
+      passivePerception(14, { ...plainCheck, poisoned: true, otherAdvantageSources: 1 }) == 14
+    ),
+  }
 }

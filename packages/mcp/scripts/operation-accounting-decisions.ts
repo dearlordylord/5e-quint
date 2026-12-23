@@ -1135,12 +1135,12 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
-    "runtimeCommand.consumeHeldHealingPotion": account(
+    "runtimeCommand.consumeHeldPotion": account(
       "operation",
-      "runtimeCommand.consumeHeldHealingPotion",
+      "runtimeCommand.consumeHeldPotion",
       at(
-        "packages/battle-runtime/src/battle-reducer/held-healing-potion.ts",
-        "resolveHeldHealingPotion",
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "resolveHeldPotion",
       ),
       REASONS.admittedSubject,
     ),
@@ -2016,9 +2016,9 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
-    consumableHealingRecipient: account(
+    consumableRecipient: account(
       "continuation",
-      "consumableHealingRecipient",
+      "consumableRecipient",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -4074,6 +4074,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/effect-execution-ref.ts",
         "allocateBattleEffectOccurrenceForCreature",
+      ),
+      REASONS.binding,
+    ),
+    heldConsumable: account(
+      "internal",
+      "heldConsumable",
+      at(
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "resolveHeldPotion",
       ),
       REASONS.binding,
     ),

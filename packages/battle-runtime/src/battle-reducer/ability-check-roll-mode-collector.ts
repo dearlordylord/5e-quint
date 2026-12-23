@@ -12,6 +12,9 @@ import { frightenedRollHasDisadvantage } from "./frightened-source-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.initiative-perception-advantage-template
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.owned-consumable-effects
 //
 // The ability checks a battle asks for, and Initiative, ask this collector
 // which Advantage and Disadvantage reach them. Each source is written once
@@ -27,7 +30,10 @@ import { frightenedRollHasDisadvantage } from "./frightened-source-sight.ts";
 // "Initiative" ("they make a Dexterity check").
 import { combatantConditions } from "./combatant-conditions.ts";
 import { Match } from "effect";
-import { armorBurdensApply } from "@dnd/shared-algebras/armor-magic-algebra";
+import {
+  armorBurdensApply,
+  givesInitiativeAndPerceptionAdvantage,
+} from "@dnd/shared-algebras/armor-magic-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { Condition } from "@dnd/shared/types";
@@ -49,6 +55,7 @@ import {
 } from "./help-ability-check.ts";
 import {
   combatantArmorMagicInEffect,
+  combatantHeldArmorMagicInEffect,
   combatantWearingArmor,
 } from "./creature-state-leaves.ts";
 import { ongoingSpellEffectSuppressedByMagicSuppressionEmanation } from "./magic-suppression-ongoing-effect.ts";
@@ -65,6 +72,7 @@ export const ABILITY_CHECK_ROLL_MODE_SOURCES = [
   "rollerCondition",
   "frightenedSource",
   "wornArmor",
+  "heldShield",
   "sizeChangeEffect",
   "ongoingFeature",
   "activeEffect",
@@ -96,6 +104,7 @@ type AbilityCheckContextBase = {
 export type AbilityOnlyCheckContext = AbilityCheckContextBase & {
   readonly skill?: never;
   readonly targetId?: never;
+  readonly purpose?: never;
 };
 
 /** A check with a skill, which a Help benefit for that skill can reach. */
@@ -103,6 +112,8 @@ export type SkillAbilityCheckContext = AbilityCheckContextBase & {
   readonly skill: Skill;
   /** The creature the check looks for, when a source names one. */
   readonly targetId?: CombatantId;
+  /** What the check is made to do, when a source names that. */
+  readonly purpose?: "climb";
 };
 
 /** What the check is: its ability, and what it names beyond that. */
@@ -272,6 +283,23 @@ function temporaryRollModeContributions(
   );
 }
 
+// Advantage on Strength (Athletics) checks made to climb (Potion of Climbing).
+function climbingContributions(
+  roller: BattleCreatureState,
+  check: SkillAbilityCheckContext,
+): readonly AbilityCheckRollModeContribution[] {
+  return contributionsWhen(
+    check.purpose === "climb" &&
+      check.ability === "str" &&
+      check.skill === "athletics" &&
+      roller.activeEffects.some(
+        ({ kind }) => kind === "climbingCheckAdvantage",
+      ),
+    "activeEffect",
+    "advantage",
+  );
+}
+
 // A feature's Advantage on checks with one skill (Remarkable Athlete).
 function skillFeatureContributions(
   roller: BattleCreatureState,
@@ -315,6 +343,21 @@ function wornArmorContributions(
   );
 }
 
+// A magic Shield's Advantage on Initiative and Wisdom (Perception) checks
+// (Sentinel Shield).
+function heldArmorContributions(
+  state: BattleState,
+  roller: BattleCreatureState,
+): readonly AbilityCheckRollModeContribution[] {
+  return contributionsWhen(
+    givesInitiativeAndPerceptionAdvantage(
+      combatantHeldArmorMagicInEffect(state, roller),
+    ),
+    "heldShield",
+    "advantage",
+  );
+}
+
 function skillContributions(
   state: BattleState,
   roller: BattleCreatureState,
@@ -325,8 +368,12 @@ function skillContributions(
   const check: SkillAbilityCheckContext = context;
   return [
     ...wornArmorContributions(state, roller, check),
+    ...(check.ability === "wis" && check.skill === "perception"
+      ? heldArmorContributions(state, roller)
+      : []),
     ...markedTargetFindingContributions(roller, rollerId, check),
     ...temporaryRollModeContributions(roller, rollerId, check),
+    ...climbingContributions(roller, check),
     ...skillFeatureContributions(roller, check),
   ];
 }
@@ -475,6 +522,7 @@ export function initiativeRollMode(
       ability: "dex",
     }),
     ...initiativeFeatureContributions(combatant),
+    ...heldArmorContributions(state, combatant),
   ]);
 }
 

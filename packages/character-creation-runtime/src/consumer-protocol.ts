@@ -193,8 +193,30 @@ export type {
 } from "./character-development-types.ts";
 
 export {
+  ATTUNED_ITEM_LIMIT,
+  characterBuildAttunementIssueMessage,
+  characterBuildAttunementIssues,
+  characterBuildCastsSpells,
+  equipmentIsAttunedToItem,
+  equipmentWithAttunements,
+  equipmentWithoutAttunement,
+  loadoutItemIsAttuned,
+  spareWeaponIsAttuned,
+  unattunedTemplateMagic,
+  type CharacterBuildAttunementIssue,
+  type CharacterItemAttunement,
+} from "./character-build-attunement.ts";
+
+export {
+  characterBuildWornItemIssueMessage,
+  characterBuildAbilityScoresInEffect,
+  characterBuildWornItems,
+} from "./character-build-worn-items.ts";
+
+export {
   ownedItemChargePoolDefinition,
-  ownedConsumableHealingDefinition,
+  ownedItemChargePoolInHand,
+  ownedConsumableDefinition,
   ownedConsumableIsIntact,
   applyOwnedItemDawnRecharge,
   discoverOwnedItemDawnRecharge,

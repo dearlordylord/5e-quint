@@ -15,7 +15,7 @@ import { BattleSnapshotSchema } from "./battle-reducer/battle-codecs.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 import { skeletonCreatureInit } from "./battle-runtime.test-support.ts";
-import type { CharacterWeaponMagic } from "./character-weapon-execution-schema.ts";
+import type { WeaponBonusTemplateMagic } from "./character-weapon-execution-schema.ts";
 import { battleObjectId } from "./identity.ts";
 import {
   battleId,
@@ -62,8 +62,8 @@ type Stocks = NonNullable<
 >;
 
 function plusAmmunition(
-  bonus: CharacterWeaponMagic["bonus"],
-): CharacterWeaponMagic {
+  bonus: WeaponBonusTemplateMagic["bonus"],
+): WeaponBonusTemplateMagic {
   return {
     kind: "bonusTemplate",
     templateUnitId: unitId("magic_item_ammunition_1_2_or_3"),

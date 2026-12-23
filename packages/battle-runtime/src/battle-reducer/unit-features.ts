@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
@@ -125,6 +126,7 @@ import {
   validateWildShapeEquipmentDispositionFill,
   wildShapeActiveEquipmentDispositions,
   wildShapeEquipmentObjectRefs,
+  wildShapeEquipmentThatCannotFall,
 } from "./wild-shape-equipment.ts";
 import { battleStateWithWildShapeGroundObjects } from "./battle-object-lifecycle.ts";
 import type {
@@ -1428,10 +1430,15 @@ export function resolveDruidWildShapeUnitFeature(
     );
   }
   const equipmentCandidates = wildShapeEquipmentObjectRefs(input.state, actor);
+  const cannotFall = wildShapeEquipmentThatCannotFall(
+    actor,
+    equipmentCandidates,
+  );
   const expectedEquipmentDispositionHole = wildShapeEquipmentDispositionHole({
     actorId: actor.combatantId,
     formExecutionRef: formAdmission.execution.scopeRef,
     candidates: equipmentCandidates,
+    cannotFall,
   });
   const equipmentDisposition = (() => {
     if (input.fills.length === 0) {
@@ -1463,6 +1470,7 @@ export function resolveDruidWildShapeUnitFeature(
     }
     const validation = validateWildShapeEquipmentDispositionFill({
       candidates: equipmentCandidates,
+      cannotFall,
       value: fill.value,
     });
     if (validation.tag === "valid") {
@@ -2780,7 +2788,7 @@ function magicActionSaveGatedConditionMaxTargets(
         Math.max(
           visible.count.minimum,
           scoreModifier(
-            actor.origin.d20Statistics.abilityScores[visible.count.ability],
+            characterAbilityScores(actor.origin)[visible.count.ability],
           ),
         ),
       chosenCreaturesOfTypeWithinRange: () => choiceCount,
@@ -3821,8 +3829,7 @@ export function selfBonusActionHealingAmount(
     const { ability, minimum } = unitFeature.abilityHealing;
     return Math.max(
       minimum,
-      diceTotal +
-        scoreModifier(actor.origin.d20Statistics.abilityScores[ability]),
+      diceTotal + scoreModifier(characterAbilityScores(actor.origin)[ability]),
     );
   }
   return (

@@ -11,7 +11,7 @@ import {
 } from "./away-from-battlefield.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
-import { resolveHeldHealingPotion } from "./held-healing-potion.ts";
+import { resolveHeldPotion } from "./held-potion.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
 import type { BattleObserverSenses } from "../battle-state-execution.ts";
 export { interruptedProcedureSubject } from "./subject-continuation-phase.ts";
@@ -1239,12 +1239,12 @@ function routeImmediateBattleSubject(
 ) {
   const subject = input.subject;
   if (subject.tag === "runtimeCommand") {
-    if (subject.command === "consumeHeldHealingPotion") {
+    if (subject.command === "consumeHeldPotion") {
       return {
         kind: "immediate",
         result: consumeOrCloseLegendaryActionWindow(
           subject,
-          resolveHeldHealingPotion({ ...input, subject }),
+          resolveHeldPotion({ ...input, subject }),
         ),
       } as const;
     }

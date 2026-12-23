@@ -1,6 +1,7 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.legendary-action-lifecycle
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.LEGENDARY_ACTION_LIFECYCLE
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
@@ -73,6 +74,7 @@ import { combatantShapeShiftingSuppressed } from "./shape-shifting.ts";
 import {
   wildShapeCanUseWornLoadoutObject,
   wildShapeEquipmentObjectRefs,
+  wildShapeEquipmentThatCannotFall,
   type WildShapeLoadoutObjectRef,
 } from "./wild-shape-equipment.ts";
 import { attackActionOptionName } from "./statblock-attacks.ts";
@@ -667,6 +669,7 @@ function wildShapeInitialEquipmentDispositionHoles(
       actorId: actor.combatantId,
       formExecutionRef,
       candidates,
+      cannotFall: wildShapeEquipmentThatCannotFall(actor, candidates),
     }),
   ];
 }
@@ -675,6 +678,9 @@ export function wildShapeEquipmentDispositionHole(input: {
   readonly actorId: CombatantId;
   readonly formExecutionRef: BattleWildShapeEquipmentDispositionHole["formExecutionRef"];
   readonly candidates: BattleWildShapeEquipmentDispositionHole["candidates"];
+  readonly cannotFall: NonNullable<
+    BattleWildShapeEquipmentDispositionHole["cannotFall"]
+  >;
 }): BattleWildShapeEquipmentDispositionHole {
   const protocolId = wildShapeEquipmentDispositionProtocolId(input);
   return {
@@ -685,6 +691,7 @@ export function wildShapeEquipmentDispositionHole(input: {
     actorId: input.actorId,
     formExecutionRef: input.formExecutionRef,
     candidates: input.candidates,
+    ...(input.cannotFall.length === 0 ? {} : { cannotFall: input.cannotFall }),
   };
 }
 
@@ -959,7 +966,7 @@ function attackActionAreaSaveDamageReplacementDc(
   return difficultyClass(
     unitFeature.breath.save.dc.base +
       scoreModifier(
-        actor.origin.d20Statistics.abilityScores[
+        characterAbilityScores(actor.origin)[
           unitFeature.breath.save.dc.ability
         ],
       ) +

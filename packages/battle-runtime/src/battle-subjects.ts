@@ -209,7 +209,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "pickUpHeldWeapon",
   "pickUpWeaponToCarry",
   "changeWeaponAfterAttack",
-  "consumeHeldHealingPotion",
+  "consumeHeldPotion",
   "activateHeldItemCharge",
   "changeWeaponGrip",
   "exchangeSpellSlotForFeatureUse",
@@ -922,10 +922,10 @@ const BattlePickUpHeldWeaponSubjectSchema = Schema.Struct({
   objectId: BattleObjectId,
 });
 
-const BattleHeldHealingPotionSubjectSchema = Schema.Struct({
+const BattleHeldPotionSubjectSchema = Schema.Struct({
   tag: Schema.Literal("runtimeCommand"),
   actorId: CombatantId,
-  command: Schema.Literal("consumeHeldHealingPotion"),
+  command: Schema.Literal("consumeHeldPotion"),
   instanceId: OwnedItemInstanceIdSchema,
 });
 
@@ -1385,7 +1385,7 @@ export const BattleSubjectSchema = Schema.Union([
   BattlePickUpHeldWeaponSubjectSchema,
   BattlePickUpWeaponToCarrySubjectSchema,
   BattleChangeWeaponAfterAttackSubjectSchema,
-  BattleHeldHealingPotionSubjectSchema,
+  BattleHeldPotionSubjectSchema,
   BattleHeldItemChargeActivationSubjectSchema,
   BattleChangeWeaponGripSubjectSchema,
   BattleSpellSlotForFeatureUseExchangeSubjectSchema,
@@ -1784,7 +1784,7 @@ function battleRuntimeCommandProcedureRefs(
       pickUpHeldWeapon: noProcedureExecutionReferences,
       pickUpWeaponToCarry: noProcedureExecutionReferences,
       changeWeaponAfterAttack: noProcedureExecutionReferences,
-      consumeHeldHealingPotion: noProcedureExecutionReferences,
+      consumeHeldPotion: noProcedureExecutionReferences,
       activateHeldItemCharge: noProcedureExecutionReferences,
       changeWeaponGrip: noProcedureExecutionReferences,
       exchangeSpellSlotForFeatureUse: noProcedureExecutionReferences,
@@ -1888,7 +1888,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         pickUpHeldWeapon: (v) => v.actorId,
         pickUpWeaponToCarry: (v) => v.actorId,
         changeWeaponAfterAttack: (v) => v.actorId,
-        consumeHeldHealingPotion: (v) => v.actorId,
+        consumeHeldPotion: (v) => v.actorId,
         activateHeldItemCharge: (v) => v.actorId,
         changeWeaponGrip: (v) => v.actorId,
         exchangeSpellSlotForFeatureUse: (v) => v.actorId,
@@ -2099,7 +2099,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       pickUpHeldWeapon: noBoundExecutionReferences,
       pickUpWeaponToCarry: noBoundExecutionReferences,
       changeWeaponAfterAttack: noBoundExecutionReferences,
-      consumeHeldHealingPotion: noBoundExecutionReferences,
+      consumeHeldPotion: noBoundExecutionReferences,
       activateHeldItemCharge: noBoundExecutionReferences,
       changeWeaponGrip: noBoundExecutionReferences,
       exchangeSpellSlotForFeatureUse: noBoundExecutionReferences,
@@ -2628,7 +2628,7 @@ function battleSubjectKey(subject: BattleSubject): string {
               ]),
           ),
           Match.when(
-            { tag: "runtimeCommand", command: "consumeHeldHealingPotion" },
+            { tag: "runtimeCommand", command: "consumeHeldPotion" },
             (command) =>
               JSON.stringify([
                 command.tag,

@@ -121,7 +121,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   pickUpHeldWeapon: false,
   pickUpWeaponToCarry: false,
   changeWeaponAfterAttack: false,
-  consumeHeldHealingPotion: false,
+  consumeHeldPotion: false,
   activateHeldItemCharge: false,
   changeWeaponGrip: false,
   exchangeSpellSlotForFeatureUse: false,

@@ -321,6 +321,8 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   conditionImmunity: nonSpatialActiveEffectOccurrence,
   conditionSavingThrowRollMode: nonSpatialActiveEffectOccurrence,
   creatureTypeProtection: nonSpatialActiveEffectOccurrence,
+  abilityScoreFloor: nonSpatialActiveEffectOccurrence,
+  climbingCheckAdvantage: nonSpatialActiveEffectOccurrence,
   d20RollModifier: nonSpatialActiveEffectOccurrence,
   damageResistance: nonSpatialActiveEffectOccurrence,
   movableLightManifestation: nonSpatialActiveEffectOccurrence,

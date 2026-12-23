@@ -50,6 +50,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { ArmorClassSchema as BattleArmorClassSchema } from "@dnd/shared-algebras/armor-class-algebra";
 import { COVER_BONUS_BY_DEGREE } from "@dnd/shared-algebras/cover-algebra";
+import { WORN_ITEM_BONUSES } from "@dnd/shared-algebras/worn-item-algebra";
 import { STRENGTH_AND_DEXTERITY_SAVE_FAILING_CONDITIONS } from "@dnd/shared-algebras/conditions-algebra";
 import {
   AttackOnceOrDashDisengageHideUtilizeActionRestrictionSchema,
@@ -77,6 +78,7 @@ import {
   DeathSavingThrowCount,
   D20Roll,
   DieRollResultSchema,
+  OwnedItemInstanceIdSchema,
   ResourceCount,
   SIZES,
 } from "@dnd/shared/types";
@@ -138,7 +140,7 @@ import {
 import type { SupportedCreatureAttackRollMechanics } from "../battle-action-options.ts";
 import { carriedAmmunitionStockIssues } from "../ammunition-stock.ts";
 import {
-  CharacterWeaponMagicSchema,
+  WeaponBonusTemplateMagicSchema,
   WeaponMagicBonusSchema,
 } from "../character-weapon-execution-schema.ts";
 import type { BattlePendingProcedure } from "../battle-pending-procedure.ts";
@@ -1636,10 +1638,20 @@ const BattleD20RollModifierEmanationAuraTermFields = {
     ),
   }),
 };
+const BattleD20RollModifierWornItemTermFields = {
+  source: Schema.Literal("wornItem"),
+  sourceUnitId: UnitId,
+  delta: Schema.Struct({
+    kind: Schema.Literal("fixedNumber"),
+    sign: Schema.Literal("+"),
+    amount: Schema.Literals(WORN_ITEM_BONUSES),
+  }),
+};
 const BattleD20RollModifierTermSchema = Schema.Union([
   Schema.Struct(BattleD20RollModifierEffectTermFields),
   Schema.Struct(BattleD20RollModifierExhaustionTermFields),
   Schema.Struct(BattleD20RollModifierEmanationAuraTermFields),
+  Schema.Struct(BattleD20RollModifierWornItemTermFields),
 ]);
 const BattleD20RollModifierTermsField = {
   d20RollModifiers: Schema.optionalKey(
@@ -1662,6 +1674,11 @@ const BattleSavingThrowBonusProjectionSchema = Schema.Union([
     kind: Schema.Literal("rollModifier"),
     targetId: CombatantId,
     ...BattleD20RollModifierEmanationAuraTermFields,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("rollModifier"),
+    targetId: CombatantId,
+    ...BattleD20RollModifierWornItemTermFields,
   }),
   Schema.Struct({
     kind: Schema.Literal("effect"),
@@ -2901,7 +2918,7 @@ const SelfRestorationChoiceHoleSchema = Schema.Struct({
   conditions: Schema.NonEmptyArray(SelfRestorationConditionSchema),
 });
 
-const ConsumableHealingRecipientValueSchema = Schema.Struct({
+const ConsumableRecipientValueSchema = Schema.Struct({
   recipient: Schema.Union([
     Schema.Struct({ kind: Schema.Literal("drink") }),
     Schema.Struct({
@@ -2913,9 +2930,9 @@ const ConsumableHealingRecipientValueSchema = Schema.Struct({
   swallowed: Schema.Literal(true),
 });
 
-const ConsumableHealingRecipientHoleSchema = Schema.Struct({
+const ConsumableRecipientHoleSchema = Schema.Struct({
   ...BattleHoleBaseSchema,
-  kind: Schema.Literal("consumableHealingRecipient"),
+  kind: Schema.Literal("consumableRecipient"),
   actorId: CombatantId,
   choices: Schema.Array(CombatantId),
   administerRangeFeet: MovementFeet,
@@ -3095,7 +3112,7 @@ const AdditionalStructuralHolePayloadMembers = [
   ),
   pairedBattleHoleSchemaFromLabeled(EndTurnOccurrenceOrderHoleSchema),
   pairedBattleHoleSchemaFromLabeled(SelfRestorationChoiceHoleSchema),
-  pairedBattleHoleSchemaFromLabeled(ConsumableHealingRecipientHoleSchema),
+  pairedBattleHoleSchemaFromLabeled(ConsumableRecipientHoleSchema),
   pairedBattleHoleSchemaFromLabeled(
     CantripDamageTemporaryHitPointsRecipientHoleSchema,
   ),
@@ -3335,6 +3352,9 @@ const BattleHolePayloadMembers = [
     actorId: CombatantId,
     formExecutionRef: BattleStatBlockExecutionScopeRef,
     candidates: Schema.Array(WildShapeEquipmentObjectRefSchema),
+    cannotFall: Schema.optionalKey(
+      Schema.Array(WildShapeEquipmentObjectRefSchema),
+    ),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -5696,9 +5716,9 @@ type BattleFillEncoded =
       };
     }
   | {
-      readonly kind: "consumableHealingRecipient";
+      readonly kind: "consumableRecipient";
       readonly holeId: string;
-      readonly value: (typeof ConsumableHealingRecipientValueSchema)["Encoded"];
+      readonly value: (typeof ConsumableRecipientValueSchema)["Encoded"];
     }
   | {
       readonly kind: "cantripDamageTemporaryHitPointsRecipient";
@@ -7128,9 +7148,9 @@ export const BattleFillSchema: Schema.Codec<
       }),
     }),
     Schema.Struct({
-      kind: Schema.Literal("consumableHealingRecipient"),
+      kind: Schema.Literal("consumableRecipient"),
       holeId: BattleHoleIdSchema,
-      value: ConsumableHealingRecipientValueSchema,
+      value: ConsumableRecipientValueSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("cantripDamageTemporaryHitPointsRecipient"),
@@ -8743,11 +8763,23 @@ const CharacterEffectOccurrenceSourceProcedureBindingSnapshotMember: CharacterPr
   procedure: EffectOccurrenceSourceProcedureSchema,
 });
 
+const CharacterHeldConsumableProcedureSchema = Schema.Struct({
+  kind: Schema.Literal("heldConsumable"),
+  instanceId: OwnedItemInstanceIdSchema,
+});
+const CharacterHeldConsumableProcedureBindingSnapshotMember: CharacterProcedureBindingSnapshotMemberCodec<
+  typeof CharacterHeldConsumableProcedureSchema
+> = Schema.Struct({
+  procedureRef: BattleProcedureExecutionRef,
+  procedure: CharacterHeldConsumableProcedureSchema,
+});
+
 const CharacterProcedureBindingSnapshotMembers = [
   CharacterUnitProcedureBindingSnapshotMember,
   CharacterSpellInvocationProcedureBindingSnapshotMember,
   CharacterUnavailableSpellInvocationProcedureBindingSnapshotMember,
   CharacterEffectOccurrenceSourceProcedureBindingSnapshotMember,
+  CharacterHeldConsumableProcedureBindingSnapshotMember,
 ] as const;
 type CharacterProcedureBindingSnapshotCodec = Schema.Union<
   typeof CharacterProcedureBindingSnapshotMembers
@@ -8811,7 +8843,7 @@ const CharacterBattleCreatureOriginSnapshotSchema = Schema.Struct({
 const BattleAmmunitionStocksSchema = Schema.Array(
   Schema.Struct({
     ammunition: AmmunitionKindSchema,
-    magic: Schema.optionalKey(CharacterWeaponMagicSchema),
+    magic: Schema.optionalKey(WeaponBonusTemplateMagicSchema),
     remaining: ResourceCount,
   }),
 );
@@ -9787,7 +9819,7 @@ function savingThrowBonusReferences(
 }
 
 // An effect's or an aura's term names the procedure its creature owns; an
-// Exhaustion term names none.
+// Exhaustion or worn item term names none.
 function d20RollModifierTermReferences(
   terms:
     | readonly (
@@ -9796,12 +9828,12 @@ function d20RollModifierTermReferences(
             readonly sourceProcedureRef: BattleProcedureExecutionRef;
             readonly sourceCombatantId: CombatantId;
           }
-        | { readonly source: "exhaustion" }
+        | { readonly source: "exhaustion" | "wornItem" }
       )[]
     | undefined,
 ): readonly SerializedExecutionReferenceOwnership[] {
   return (terms ?? []).flatMap((term) =>
-    term.source !== "exhaustion"
+    "sourceProcedureRef" in term
       ? [
           serializedExecutionReference(
             term.sourceProcedureRef,
@@ -10528,7 +10560,7 @@ function serializedBattleHoleExecutionReferences(
         source(value.sourceProcedureRef, value.sourceTurn.actorId),
       ],
       startTurnOccurrenceOrder: () => [],
-      consumableHealingRecipient: noSerializedExecutionReferences,
+      consumableRecipient: noSerializedExecutionReferences,
       cantripDamageTemporaryHitPointsRecipient: (value) => [
         source(value.sourceProcedureRef, value.casterId),
       ],
@@ -10799,7 +10831,7 @@ function serializedRuntimeCommandReferencePolicy(
       pickUpHeldWeapon: actorOwned,
       pickUpWeaponToCarry: actorOwned,
       changeWeaponAfterAttack: actorOwned,
-      consumeHeldHealingPotion: actorOwned,
+      consumeHeldPotion: actorOwned,
       activateHeldItemCharge: actorOwned,
       changeWeaponGrip: actorOwned,
       exchangeSpellSlotForFeatureUse: actorOwned,
@@ -10880,6 +10912,7 @@ function characterProcedureBindingKind(
   | "spellInvocation"
   | "unavailableSpellInvocation"
   | "effectOccurrenceSource"
+  | "heldConsumable"
   | undefined {
   return characterProcedureBinding(combatants, combatantId, procedureRef)
     ?.procedure.kind;

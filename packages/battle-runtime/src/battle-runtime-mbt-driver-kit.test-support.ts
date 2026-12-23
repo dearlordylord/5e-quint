@@ -18889,7 +18889,7 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Generic battle runtime MBT leaves simultaneous Cloudkill start-turn ordering to its focused witness.",
           );
         }),
-        Match.when({ kind: "consumableHealingRecipient" }, () => {
+        Match.when({ kind: "consumableRecipient" }, () => {
           throw new Error(
             "Generic Battle runtime MBT leaves potion recipients to the focused Potion of Healing witness.",
           );

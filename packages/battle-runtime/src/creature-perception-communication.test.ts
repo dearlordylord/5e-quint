@@ -1,4 +1,4 @@
-import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -53,6 +53,7 @@ import {
   statBlockCreatureInit,
   statBlockRecord,
   targetFill,
+  testBattleCreatureStateWithConditions,
   unitLibrary,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -525,7 +526,7 @@ test("projects Stat Block senses and authored communication text", () => {
 
   expect(
     combatantPerceptionCommunicationProjection(
-      BATTLE_WITHOUT_AURAS,
+      session.state,
       combatant,
       session.context,
     ),
@@ -542,6 +543,31 @@ test("projects Stat Block senses and authored communication text", () => {
   });
 });
 
+// RAW: .references/srd-5.2.1/rules-glossary.md, "Passive Perception": "If the
+// creature has Disadvantage on them, decrease the score by 5."; "Poisoned
+// [Condition]": "You have Disadvantage on attack rolls and ability checks."
+test("a Poisoned Stat Block creature's printed Passive Perception drops by 5", () => {
+  const { state, context } = statBlockSession(statBlockRecord());
+  const combatant = requireCombatant(state, statBlockCombatantId);
+  const poisoned = testBattleCreatureStateWithConditions(
+    combatant,
+    applyCondition(combatant.standaloneConditions, "poisoned"),
+  );
+  const passivePerception = (creature: BattleCreatureState) =>
+    combatantPerceptionCommunicationProjection(
+      {
+        ...state,
+        combatants: new Map(state.combatants).set(
+          statBlockCombatantId,
+          creature,
+        ),
+      },
+      creature,
+      context,
+    ).passivePerception;
+  expect(passivePerception(poisoned)).toBe(passivePerception(combatant) - 5);
+});
+
 test("projects absent Stat Block languages distinctly from authored entries", () => {
   const base = statBlockRecord();
   const session = statBlockSession({
@@ -555,7 +581,7 @@ test("projects absent Stat Block languages distinctly from authored entries", ()
 
   expect(
     combatantPerceptionCommunicationProjection(
-      BATTLE_WITHOUT_AURAS,
+      session.state,
       combatant,
       session.context,
     ).communication,
@@ -565,7 +591,7 @@ test("projects absent Stat Block languages distinctly from authored entries", ()
   });
   expect(
     combatantPerceptionCommunicationProjection(
-      BATTLE_WITHOUT_AURAS,
+      session.state,
       combatant,
       emptyBattleRuntimeContext(),
     ).communication,
@@ -576,14 +602,14 @@ test("projects absent Stat Block languages distinctly from authored entries", ()
 });
 
 test("projects character languages and speech while not Incapacitated", () => {
-  const combatant = characterCombatant({
+  const state = characterBattle({
     knownLanguages: ["Common", "Druidic", "Goblin"],
   });
 
   expect(
     combatantPerceptionCommunicationProjection(
-      BATTLE_WITHOUT_AURAS,
-      combatant,
+      state,
+      requireCombatant(state, characterCombatantId),
       emptyBattleRuntimeContext(),
     ),
   ).toEqual({
@@ -601,15 +627,15 @@ test("projects character languages and speech while not Incapacitated", () => {
 });
 
 test("projects retained character speech as blocked by Incapacitated", () => {
-  const combatant = characterCombatant({
+  const state = characterBattle({
     knownLanguages: ["Common", "Druidic", "Goblin"],
     conditions: ["incapacitated"],
   });
 
   expect(
     combatantPerceptionCommunicationProjection(
-      BATTLE_WITHOUT_AURAS,
-      combatant,
+      state,
+      requireCombatant(state, characterCombatantId),
       emptyBattleRuntimeContext(),
     ).communication,
   ).toEqual({
@@ -672,7 +698,7 @@ test("projects Wild Shape form senses while retaining character communication", 
 
   expect(
     combatantPerceptionCommunicationProjection(
-      BATTLE_WITHOUT_AURAS,
+      assumed.state,
       combatant,
       assumed.context,
     ),
@@ -759,7 +785,7 @@ test("Wild Shape passive Perception retains a higher character check bonus", () 
 
   expect(
     combatantPerceptionCommunicationProjection(
-      BATTLE_WITHOUT_AURAS,
+      assumed.state,
       combatant,
       assumed.context,
     ).passivePerception,
@@ -790,7 +816,7 @@ test("projects no special senses when the active Wild Shape form has none", () =
 
   expect(
     combatantPerceptionCommunicationProjection(
-      BATTLE_WITHOUT_AURAS,
+      assumed.state,
       combatant,
       emptyBattleRuntimeContext(),
     ).specialSenses,
@@ -810,11 +836,11 @@ function statBlockSession(statBlock: StatBlockRecord): BattleRuntimeSession {
   });
 }
 
-function characterCombatant(input: {
+function characterBattle(input: {
   readonly knownLanguages: ["Common", ...("Druidic" | "Goblin")[]];
   readonly conditions?: readonly ["incapacitated"];
-}): BattleCreatureState {
-  const state = startBattleRight({
+}): BattleState {
+  return startBattleRight({
     battleId: battleId("battle:projection-character"),
     combatants: [
       characterSeed({
@@ -840,7 +866,6 @@ function characterCombatant(input: {
       }),
     ],
   });
-  return requireCombatant(state, characterCombatantId);
 }
 
 function wildShapeBattle(input: {

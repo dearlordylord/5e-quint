@@ -202,6 +202,131 @@
   `statBlockAttackType`, and its counted weapons are a `thrownWeapon` resource
   pool. A battle or Play Session saved before this version with a creature whose
   attacks changed here, such as the Ogre, can't be restored.
+- Characters can wear magic items. The Cloak of Protection, the Ring of
+  Protection and Bracers of Defense are published. A worn item is an owned
+  `itemInstance` with `remaining: 0`, and `loadout.wornItems` lists the
+  instance ids of the ones on the character; `setCharacterSheetEquipmentLoadout`
+  and MCP's `setEquipmentLoadout` take the whole list, or `null` for none.
+  While its attuned owner wears it, a Cloak or Ring adds 1 to Armor Class and
+  saving throws, and the Bracers add 2 to Armor Class without armor or a
+  Shield. Each saving throw's hole shows the bonus as a roll modifier term
+  with `source: "wornItem"`, Death Saving Throws included, for the table to
+  add. In Wild Shape a worn item falls, merges or stays on like other
+  equipment, and an item that fell is no longer worn after the battle. The
+  table decides how many rings or cloaks fit at once.
+- The Ring of Resistance, the Periapt of Proof against Poison and the Brooch of
+  Shielding are published and worn the same way. An owned Ring of Resistance
+  names the damage type the GM gave it in the new optional `damageType` of its
+  `itemInstance`; a build whose ring names none, or whose other items name one,
+  is refused (`ownedItemDamageTypeInvalid`). The Periapt stops Poison damage
+  and the Poisoned condition: its wearer doesn't gain the condition, and one
+  they already had doesn't affect them until the Periapt is off. The Brooch
+  halves Force damage and stops Magic Missile's. The Character Sheet's passive
+  defenses list what worn items give, with the new `damageImmunities`.
+- The Amulet of Health, Gauntlets of Ogre Power and the Headband of Intellect
+  are published and worn the same way. While its attuned owner wears one, their
+  Constitution, Strength or Intelligence is 19, unless it is that high without
+  the item. `build.abilityScores` stays the character's own scores, which level
+  gains and prerequisites read; the new `characterBuildAbilityScoresInEffect`
+  gives the ones to play with. The Hit Point maximum follows Constitution:
+  putting the amulet on heals nothing, and taking it off brings current Hit
+  Points down to the lower maximum (ASSUMPTIONS A117). In Wild Shape such an
+  item merges or is worn, and can't fall: the equipment hole lists it in the
+  new optional `cannotFall`.
+- The Stone of Good Luck and the Sentinel Shield are published. The stone is
+  listed in `loadout.wornItems` like a worn item, in a hand or a pocket alike:
+  while its attuned owner has it on their person, every ability check hole and saving throw lists its +1. A
+  held Sentinel Shield, trained or not, gives Advantage on Wisdom (Perception)
+  checks and on Initiative, in `characterBattleInitiativeRollMode` and in the
+  battle. For the stone, the new `characterBattleInitiativeItemBonus` gives what
+  to add to the Initiative roll before calling `characterBattleInitiativeScore`.
+- `passivePerception` in a battle follows what reaches a creature's Wisdom
+  (Perception) checks, for characters and Stat Blocks: fixed bonuses and
+  penalties (the stone's +1, Enthrall's -10), 5 more for Advantage and 5 less
+  for Disadvantage, Poisoned included.
+- Breaking: `combatantPerceptionCommunicationProjection` takes the whole
+  `BattleState` the combatant is in, not only what its conditions need.
+- Breaking: a loadout Shield's `magic`, in a battle and in
+  `characterSheetSelectedEquipmentFacts`, has the new kind
+  `initiativePerceptionAdvantageTemplate`, which carries no `bonus`.
+- Surface: equipment predicates have the new kind `item_on_person`.
+- The Potions of Heroism, Invisibility, Invulnerability and Resistance are
+  published. Like a Potion of Healing, each is an owned `itemInstance` with
+  `remaining: 1`, drunk or administered from the hand with a Bonus Action and
+  then used up. They ask for no roll: their effects last on the creature that
+  swallowed them, with nobody concentrating. Heroism gives 10 Temporary Hit
+  Points and the effect of Bless, which adds no second d4 to a casting of Bless
+  (ASSUMPTIONS A123). Invisibility ends early like the spell. An owned Potion of
+  Resistance names its damage type in `damageType`, like the Ring of Resistance.
+  The Potion Miscibility table is left to the table.
+- The Potions of Climbing, Flying and Giant Strength are published and used the
+  same way, each for 1 hour. Climbing gives a Climb Speed equal to the
+  creature's Speed, and Advantage on Strength (Athletics) checks to climb: the
+  new `climbingSkillCheck` makes such a check for a table that asks for one.
+  Flying gives a Fly Speed equal to its Speed, with hover, and asks the table
+  about a fall when it ends, like the Fly spell. Giant Strength is five Units,
+  one for each row of the SRD's table (`magic_item_potion_of_giant_strength_hill`,
+  `_frost_or_stone`, `_fire`, `_cloud` and `_storm`). It raises a lower Strength
+  score, and with it checks, saving throws, the DC of a grapple or shove, and a
+  character's Unarmed Strikes and weapon attacks. A Finesse weapon can then use
+  either ability. The attack and damage bonuses printed in a Stat Block stay as
+  printed (ASSUMPTIONS A135).
+- Breaking: an active effect `specialSpeedGrant` that gives a Fly Speed can now
+  have the speed `equalToSpeed`. The new active effect kinds are
+  `climbingCheckAdvantage` and `abilityScoreFloor`.
+- When an effect that gives a Fly Speed ends, the table is asked about a fall
+  only if no other effect still gives the creature a Fly Speed.
+- A worn item that sets the Strength of a Wild Shape form also raises the saving
+  throw and skill modifiers printed in the form's Stat Block.
+- Breaking: the held potion's names no longer say healing. The subject command
+  is `consumeHeldPotion` (was `consumeHeldHealingPotion`), the hole and fill
+  kind is `consumableRecipient` (was `consumableHealingRecipient`), and the
+  types are `BattleConsumableRecipientHole` and `BattleConsumableRecipientFill`.
+  The battle's `heldConsumable` (was `heldConsumableHealing`) holds the
+  potion's `outcome` instead of its Surface mechanics; `admitHeldConsumable`
+  makes it from an owned copy. A character's `procedureBindings` have the new
+  kind `heldConsumable`, the source of a potion's effects.
+- Surface: magic items have the new mechanics family `consumable_effects`.
+- Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
+  an Attunement can lower the Hit Point maximum. A host that changes worn items
+  or Attunements itself calls the new `characterSheetAfterEquipmentChange`,
+  which replaces `characterSheetWithoutAttunementsIfDead`. In a battle,
+  `origin.d20Statistics.abilityScores` are the character's own scores;
+  `characterAbilityScores(origin)` adds the worn items. `characterBuildHitPoints`
+  reads the build's `equipment` too.
+- `@dnd/battle-runtime` exports `combatantOwnConditions`, a creature's
+  conditions without the Immunity an aura or a worn item gives it. A sheet
+  settled from a battle keeps those.
+- Ray of Sickness and Cunning Strike's Poison no longer store the condition on
+  a creature whose aura, feature or worn item makes it immune.
+- Breaking: a battle's roll modifier terms and `targetBonuses` have the new
+  source `wornItem`, which names a `sourceUnitId` and no procedure. The
+  unpublished duplicate Unit `cloak_of_protection` is gone; use
+  `magic_item_cloak_of_protection`.
+- Characters can be attuned to magic items. `build.equipment.attunements` names
+  the attuned items: `{ kind: "itemInstance", instanceId }` for one with
+  charges, or `{ kind: "catalogItem", itemId }` for a magic weapon, armor or
+  Shield. A Short Rest attunes a character to one item, or ends an Attunement:
+  `completeShortRest` takes `attunementFocus: { kind: "attune", item }` or
+  `{ kind: "endAttunement", item }`. It refuses a fourth item, a second copy
+  of one (ASSUMPTIONS A125), an item that needs no Attunement and a class or
+  spellcaster prerequisite the character doesn't meet; a saved build with such
+  an Attunement is refused too. `endCharacterSheetAttunement` ends one the
+  table says is lost (the item too far away for a day, or attuned to another
+  creature). Death ends them all, and a destroyed item's Attunement ends with
+  it.
+- An item that requires Attunement its holder lacks now works as its
+  nonmagical self instead of being refused: a Defender Longsword fights as a
+  Longsword and a magic Shield gives its normal +2. The item keeps its magic
+  as a property (`magic: { kind: "unattunedTemplate", ... }`), so Magic Weapon
+  still refuses it. A held item with charges stays in hand and offers no
+  activation (`heldItemChargePool.unattuned`). Attuned, a variant that Battle
+  or the Character Sheet can't run, such as Defender's, is still refused.
+- Breaking: `CharacterWeaponMagic`, `ArmorMagic` and a loadout Shield's `magic`
+  have the new kind `unattunedTemplate`, which has no `bonus`. Raise Dead's and
+  Reincarnate's `deferredMechanics` name
+  `dead_glossary_exhaustion_return_cleanup`, since death itself now ends
+  Attunement.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
@@ -576,9 +701,8 @@
   `combatants` and `emanationAuraMembers`). Pass `BATTLE_WITHOUT_AURAS` for a
   creature outside a battle, as when its character takes conditions back to
   its sheet. The battle queries built on conditions take the battle state as
-  their first argument too, among them `combatantPerceptionCommunicationProjection`,
-  `combatantD20AbilityModifier`, `combatantCanTakeActions` and
-  `combatantHasActiveDruidWildShape`.
+  their first argument too, among them `combatantD20AbilityModifier`,
+  `combatantCanTakeActions` and `combatantHasActiveDruidWildShape`.
 
 - Breaking: Emanation aura Immunities. An Emanation aura member grant can be
   `condition_immunity` with a list of conditions, and a feature augment can add

@@ -25,6 +25,7 @@ import {
   type BattleOrdinaryHole,
   type BattleResolutionResult,
   type BattleRolledDiceFill,
+  type BattleState,
   type BattleSpellTargetAllocationSpatialFact,
   type BattleTargetSpatialFact,
   type BattleExecutableSpellInvocation,
@@ -390,6 +391,7 @@ export function resolvePreparedSlotSpellAct(input: {
       }
       /* v8 ignore stop -- @preserve */
       const damageByType = repeatedDamageAllocationSpellDamageByType(
+        input.input.state,
         target,
         input.invocation,
         damageRollResolution.ownRoll,
@@ -434,6 +436,7 @@ export function resolvePreparedSlotSpellAct(input: {
     }
     /* v8 ignore stop -- @preserve */
     const damageByType = repeatedDamageAllocationSpellDamageByType(
+      input.input.state,
       target,
       input.invocation,
       damageRollResolution.ownRoll,
@@ -843,6 +846,7 @@ function repeatedDamageAllocationSourceDamageRollHoleId(
 }
 
 function repeatedDamageAllocationSpellDamageByType(
+  state: BattleState,
   target: BattleCreatureState,
   invocation: Extract<
     BattleExecutableSpellInvocation,
@@ -853,7 +857,7 @@ function repeatedDamageAllocationSpellDamageByType(
   repeatedEffectCount: number,
   abilityModifierAdditions: readonly SpellDamageRollAbilityModifierAddition[],
 ): ReadonlyMap<DamageType, number> {
-  if (repeatedDamageAllocationNegatedForTarget(target)) {
+  if (repeatedDamageAllocationNegatedForTarget(state, target)) {
     return new Map();
   }
   const group = damageRoll.value[allocationIndex];

@@ -34,6 +34,7 @@ import type { CreatureType } from "@dnd/shared/game-facts";
 import type { CreatureTypeProtectionPolicy } from "@dnd/shared/creature-type-protection";
 import type {
   AbilityModifier,
+  AbilityScore,
   AttackBonus,
   Condition,
   DamageDieSize,
@@ -725,10 +726,12 @@ export type BattleActiveEffect = (
           }
         | {
             readonly speedKind: Extract<BattleSpecialSpeedKind, "fly">;
-            readonly speed: {
-              readonly kind: "fixed";
-              readonly speedFeet: MovementFeet;
-            };
+            readonly speed:
+              | { readonly kind: "equalToSpeed" }
+              | {
+                  readonly kind: "fixed";
+                  readonly speedFeet: MovementFeet;
+                };
             readonly hover: true;
           }
       ))
@@ -1139,6 +1142,24 @@ export type BattleActiveEffect = (
       readonly damageType: DamageType;
       readonly expiresAt: BattleActiveEffectExpiration;
     })
+  | (BattleActiveEffectSource & {
+      /** Advantage on Strength (Athletics) checks to climb, and no others. */
+      readonly kind: "climbingCheckAdvantage";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
+  | (BattleActiveEffectSource & {
+      /** Raises a lower ability score to this one, and changes no other. */
+      readonly kind: "abilityScoreFloor";
+      readonly ability: "str";
+      readonly score: AbilityScore;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
   | (BattleSpellEffectBase & {
       readonly kind: "saveGatedTargetProjection";
       readonly expiresAt: BattleActiveEffectExpiration;
@@ -1327,6 +1348,8 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "abilityCheckRollMode",
   "abilityD20TestRollModeEndTurnSave",
   "attackAndAbilityCheckRollModeEndTurnSave",
+  "abilityScoreFloor",
+  "climbingCheckAdvantage",
   "magicSuppressionEmanation",
   "bardicInspirationDie",
   "perceptionGatedAttackRollDefense",

@@ -3,6 +3,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.critical-hit-suppression-template
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof magic-item.initiative-perception-advantage-template
 module armorMagicTemplateCoreExamples {
   import armorMagicTemplateCore.* from "./armor-magic-template-core"
 
@@ -15,6 +16,12 @@ module armorMagicTemplateCoreExamples {
   pure val mithral: ArmorItem = { ...chainMail, magic: BurdenRelief }
   pure val adamantine: ArmorItem = { ...chainMail, magic: CriticalHitSuppression }
 
+  pure val plainShield: ShieldItem =
+    { magicBonus: 0, initiativePerceptionAdvantage: false }
+  pure val plusThreeShield: ShieldItem = { ...plainShield, magicBonus: 3 }
+  pure val sentinelShield: ShieldItem =
+    { ...plainShield, initiativePerceptionAdvantage: true }
+
   run onlyWornBonusArmorRaisesArmorClass = all {
     assert(armorMagicBonus(plusTwo, true) == 2),
     assert(armorMagicBonus(plusTwo, false) == 0),
@@ -23,10 +30,17 @@ module armorMagicTemplateCoreExamples {
   }
 
   run aMagicShieldAddsToItsNormalBonus = all {
-    assert(shieldBonus({ magicBonus: 0 }, true, true) == 2),
-    assert(shieldBonus({ magicBonus: 3 }, true, true) == 5),
-    assert(shieldBonus({ magicBonus: 3 }, false, true) == 0),
-    assert(shieldBonus({ magicBonus: 3 }, true, false) == 0),
+    assert(shieldBonus(plainShield, true, true) == 2),
+    assert(shieldBonus(plusThreeShield, true, true) == 5),
+    assert(shieldBonus(plusThreeShield, false, true) == 0),
+    assert(shieldBonus(plusThreeShield, true, false) == 0),
+  }
+
+  run theSentinelShieldHelpsWhileHeldAndIsAnOrdinaryShieldOtherwise = all {
+    assert(shieldGivesInitiativePerceptionAdvantage(sentinelShield, true)),
+    assert(not(shieldGivesInitiativePerceptionAdvantage(sentinelShield, false))),
+    assert(not(shieldGivesInitiativePerceptionAdvantage(plusThreeShield, true))),
+    assert(shieldBonus(sentinelShield, true, true) == 2),
   }
 
   run mithralLiftsBothBurdens = all {

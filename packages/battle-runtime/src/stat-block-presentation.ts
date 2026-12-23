@@ -509,14 +509,14 @@ export function attackActionOptionPresentationName(
   return statBlockAttackPresentationName(state, context, actorId, attack);
 }
 
-/** A magic weapon item is named with its bonus: "Longsword +1". */
+/** A magic weapon item is named with the bonus it gives: "Longsword +1". */
 function characterWeaponItemName(
   attack: CharacterWeaponAttackActionOption,
   source: WeaponRecord,
 ): string {
-  return attack.weapon.magic === undefined
-    ? source.name
-    : `${source.name} +${attack.weapon.magic.bonus}`;
+  return attack.weapon.magic?.kind === "bonusTemplate"
+    ? `${source.name} +${attack.weapon.magic.bonus}`
+    : source.name;
 }
 
 /** The attack Battle bound for this weapon, whichever owned weapon it is. */
