@@ -2858,15 +2858,24 @@ function applyMagicActionSaveGatedConditionFailures(
           condition,
         ),
     );
-    if (!isReadonlyArrayNonEmpty(conditions)) continue;
+    if (
+      !isReadonlyArrayNonEmpty(conditions) &&
+      effectFields.turnRestriction?.kind !== "moveAwayFromSource"
+    )
+      continue;
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
       effect: {
         kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: actorId,
-        ...effectFields,
-        conditions,
+        ...(isReadonlyArrayNonEmpty(conditions)
+          ? { ...effectFields, conditions }
+          : {
+              conditions: [] as const,
+              turnRestriction: { kind: "moveAwayFromSource" as const },
+              end: { kind: "anyDamageOrSourceIncapacitatedOrDead" as const },
+            }),
         turnStartDamage: null,
         speed: null,
         expiresAt: {

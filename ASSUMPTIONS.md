@@ -1142,7 +1142,9 @@ Cleric with the movement it has left. Grovel, Drop and Halt are followed as
 written. It moves away again on its next turn. An Undead with Immunity to
 Frightened that fails its save still has Incapacitated and still moves away,
 but it follows a Command order in full, since nothing it fears limits its route.
-One with Immunity to both conditions (Swarm of Crawling Claws) isn't turned.
+One with Immunity to both conditions (Swarm of Crawling Claws) still moves away
+for the same duration: the movement instruction is independent of those
+conditions. Immunity prevents each condition, not the failed save's movement.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2: Channel
 Divinity", Turn Undead: "Each Undead of your choice within 30 feet of you must

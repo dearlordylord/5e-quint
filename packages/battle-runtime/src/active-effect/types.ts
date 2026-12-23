@@ -624,6 +624,13 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
 export type ConditionActiveEffect = ConditionActiveEffectFields &
   (
     | {
+        /** Turn Undead's movement lasts even when both conditions are prevented. */
+        readonly conditions: readonly [];
+        readonly turnRestriction: { readonly kind: "moveAwayFromSource" };
+        readonly end: ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      }
+    | {
         readonly conditions: ReadonlyNonEmptyArray<Condition>;
         readonly end:
           | ConditionEffectExpiryEnd

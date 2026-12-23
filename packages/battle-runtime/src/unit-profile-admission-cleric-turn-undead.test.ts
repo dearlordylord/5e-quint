@@ -379,7 +379,7 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
   });
 
   // ASSUMPTIONS.md A96
-  test("doesn't turn an Undead immune to both conditions", () => {
+  test("turns an Undead immune to both conditions without giving either condition", () => {
     const session = turnUndeadBattle([
       statBlockCreature({
         combatantId: clawSwarmId,
@@ -387,12 +387,28 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
           statBlockCatalog,
           statBlockId("stat_block_swarm_of_crawling_claws"),
         ),
-        initiative: 3,
+        initiative: 15,
       }),
     ]);
     const resolved = turnUndead(session, [failed(clawSwarmId)]);
 
-    expect(requireCombatant(resolved, clawSwarmId).activeEffects).toEqual([]);
+    expect(requireCombatant(resolved, clawSwarmId).activeEffects).toEqual([
+      expect.objectContaining({
+        kind: "condition",
+        conditions: [],
+        turnRestriction: { kind: "moveAwayFromSource" },
+        expiresAt: expect.objectContaining({ kind: "duration" }),
+      }),
+    ]);
+    const swarmTurn = recordResolvedState(
+      endTurn({ state: resolved, actorId: spellCasterId }),
+    );
+    expect(requireFleeAct(swarmTurn).subject.actorId).toBe(clawSwarmId);
+    expect(turned(swarmTurn, clawSwarmId)).toBe(false);
+    const saved = turnUndead(session, [
+      { targetId: clawSwarmId, succeeded: true, withoutRoll: true },
+    ]);
+    expect(requireCombatant(saved, clawSwarmId).activeEffects).toEqual([]);
     expect(channelDivinityUsesRemaining(resolved, session)).toBe(1);
   });
 
