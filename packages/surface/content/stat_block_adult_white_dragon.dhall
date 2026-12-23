@@ -1,4 +1,6 @@
-{ challengeRating = 13
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 13
 , id = "stat_block_adult_white_dragon"
 , kind = "statBlock"
 , name = "Adult White Dragon"
@@ -221,14 +223,18 @@
     , { feet = { kind = "literal", value = 40 }, kind = "swim" }
     ]
   , traits =
-    [ { description =
-          "The dragon can move across and climb icy surfaces without needing to make an ability check. Additionally, Difficult Terrain composed of ice or snow doesn't cost it extra movement."
-      , name = "Ice Walk"
-      }
-    , { description =
-          "If the dragon fails a saving throw, it can choose to succeed instead."
-      , name = "Legendary Resistance (3/Day, or 4/Day in Lair)"
-      }
+    [ T.trait
+          { name = "Ice Walk"
+          , description =
+              "The dragon can move across and climb icy surfaces without needing to make an ability check. Additionally, Difficult Terrain composed of ice or snow doesn't cost it extra movement."
+          , effectKind = None Text
+          }
+    , T.succeedOnFailedSave
+          { name = "Legendary Resistance (3/Day, or 4/Day in Lair)"
+          , description =
+              "If the dragon fails a saving throw, it can choose to succeed instead."
+          , uses = T.lairBonusUses { usesOutsideLair = 3, additionalUsesInLair = 1 }
+          }
     ]
   }
 }

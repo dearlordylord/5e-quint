@@ -201,8 +201,24 @@ const communication = fc.oneof(
   }),
 );
 
+const traitUses = fc.oneof(
+  fc.constant({ kind: "fixed" as const, uses: 3 }),
+  fc.constant({
+    kind: "lair_bonus" as const,
+    usesOutsideLair: 3,
+    additionalUsesInLair: 1,
+  }),
+);
+
 const traits = fc.oneof(
   fc.constant([]),
+  traitUses.map((uses) => [
+    {
+      name: "Synthetic Trait",
+      description: "Synthetic comparison evidence.",
+      effect: { kind: "choose_success_on_failed_saving_throw" as const, uses },
+    },
+  ]),
   fc
     .constantFrom(
       "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target" as const,
@@ -515,6 +531,14 @@ function expectIndependentProjectionInvariants(
           kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
         },
         () => undefined,
+      ),
+      Match.when(
+        { kind: "choose_success_on_failed_saving_throw" },
+        ({ uses }) => {
+          expect(
+            uses.kind === "fixed" ? uses.uses : uses.usesOutsideLair,
+          ).toBeGreaterThan(0);
+        },
       ),
       Match.when({ kind: "caster_shared_resistance" }, ({ chosenFrom }) => {
         expect(chosenFrom).toBe("resistances_list");
