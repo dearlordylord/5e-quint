@@ -15,9 +15,8 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
-import { battleResolutionResultCommitsState } from "../battle-state-execution.ts";
-import { snapshotBattle } from "./battle-snapshot.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
+import { resultWithCommittedState } from "./committed-result-state.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
 
@@ -75,10 +74,7 @@ export function resultAfterEmanationAuraSuppressionLapses(
   before: BattleState,
   result: BattleResolutionResult,
 ): BattleResolutionResult {
-  if (result.tag === "invalid" || !battleResolutionResultCommitsState(result))
-    return result;
-  const state = battleAfterEmanationAuraSuppressionLapses(before, result.state);
-  return state === result.state
-    ? result
-    : { ...result, state, snapshot: snapshotBattle(state) };
+  return resultWithCommittedState(before, result, (state) =>
+    battleAfterEmanationAuraSuppressionLapses(before, state),
+  );
 }

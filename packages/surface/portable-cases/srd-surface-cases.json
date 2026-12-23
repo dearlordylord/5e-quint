@@ -16485,12 +16485,35 @@
                     "kind": "caster_spell_save_dc"
                   },
                   "onFail": {
-                    "kind": "apply_condition",
-                    "condition": "frightened"
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "force_drop_item"
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "frightened"
+                      },
+                      {
+                        "kind": "compelled_dash_away_each_turn",
+                        "whileCondition": "frightened",
+                        "action": "dash",
+                        "direction": "away_from_caster",
+                        "route": "safest_available",
+                        "unavailable": "nowhere_to_move"
+                      }
+                    ]
                   },
                   "onSuccess": {
                     "kind": "none"
-                  }
+                  },
+                  "repeatSaves": [
+                    {
+                      "cadence": "end_of_target_turn",
+                      "onlyWhen": "target_lacks_line_of_sight_to_caster",
+                      "onSuccess": "ends_on_target"
+                    }
+                  ]
                 }
               ]
             },
@@ -17063,7 +17086,7 @@
               "family": "activation",
               "phases": [
                 {
-                  "kind": "direct",
+                  "kind": "save_gate",
                   "attachment": {
                     "kind": "hole",
                     "holeId": "phantasmal_killer_target",
@@ -17075,9 +17098,62 @@
                     },
                     "label": "one creature you can see"
                   },
-                  "effects": [
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "damage",
+                        "damageType": "psychic",
+                        "amount": {
+                          "kind": "linear_per_level",
+                          "axis": "slot",
+                          "base": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "perLevel": {
+                            "dice": 1
+                          },
+                          "startingAtLevel": 4
+                        }
+                      },
+                      {
+                        "kind": "modify_roll_advantage",
+                        "mode": "disadvantage",
+                        "on": [
+                          "ability_check",
+                          "attack_roll"
+                        ]
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "half_damage"
+                  },
+                  "repeatSaves": [
                     {
-                      "kind": "none"
+                      "cadence": "end_of_target_turn",
+                      "onSuccess": "ends_on_target",
+                      "onFailAgain": {
+                        "kind": "damage",
+                        "damageType": "psychic",
+                        "amount": {
+                          "kind": "linear_per_level",
+                          "axis": "slot",
+                          "base": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "perLevel": {
+                            "dice": 1
+                          },
+                          "startingAtLevel": 4
+                        }
+                      }
                     }
                   ]
                 }
@@ -35122,6 +35198,78 @@
             "rulesExcerpt": "## Giant Insect\n#### Minor Illusion\n\n_Illusion Cantrip (Bard, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** S, M (a bit of fleece)\n**Duration:** 1 minute\n\nYou create a sound or an image of an object within range that lasts for the duration. See the descriptions below for the effects of each. The illusion ends if you cast this spell again.\n\nIf a creature takes a Study action to examine the sound or image, the creature can determine that it is an illusion with a successful Intelligence (Investigation) check against your spell save DC. If a creature discerns the illusion for what it is, the illusion becomes faint to the creature.\n\n_Sound._ If you create a sound, its volume can range from a whisper to a scream. It can be your voice, someone else's voice, a lion's roar, a beating of drums, or any other sound you choose. The sound continues unabated throughout the duration, or you can make discrete sounds at different times before the spell ends.\n\n_Image._ If you create an image of an object—such as a chair, muddy footprints, or a small chest—it must be no larger than a 5-foot Cube. The image can't create sound, light, smell, or any other sensory effect. Physical interaction with the image reveals it to be an illusion, since things can pass through it."
           },
           {
+            "id": "charm_monster",
+            "name": "Charm Monster",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "enchantment",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                },
+                "earlyEnd": [
+                  {
+                    "kind": "target_damaged_by_caster_or_ally"
+                  }
+                ]
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "charm_monster_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "choose_up_to",
+                        "count": {
+                          "kind": "linear",
+                          "base": 1,
+                          "perSlotAboveBase": 1,
+                          "baseLevel": 4
+                        }
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "apply_condition",
+                    "condition": "charmed"
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Charm Monster"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Charm Monster\n\n_Level 4 Enchantment (Bard, Druid, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** 1 hour\nOne creature you can see within range makes a Wisdom saving throw. It does so with Advantage if you or your allies are fighting it. On a failed save, the target has the Charmed condition until the spell ends or until you or your allies damage it. The Charmed creature is Friendly to you. When the spell ends, the target knows it was Charmed by you.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 4."
+          },
+          {
             "id": "charm_person",
             "name": "Charm Person",
             "kind": "spell",
@@ -35195,6 +35343,90 @@
               "section": "spells.md#Charm Person"
             },
             "rulesExcerpt": "## Spell Descriptions\n#### Charm Person\n\n_Level 1 Enchantment (Bard, Druid, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** 1 hour\n\nOne Humanoid you can see within range makes a Wisdom saving throw. It does so with Advantage if you or your allies are fighting it. On a failed save, the target has the Charmed condition until the spell ends or until you or your allies damage it. The Charmed creature is Friendly to you. When the spell ends, the target knows it was Charmed by you.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 1."
+          },
+          {
+            "id": "dominate_beast",
+            "name": "Dominate Beast",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "enchantment",
+              "range": {
+                "kind": "point",
+                "feet": 60
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1,
+                  "upcastTiers": [
+                    {
+                      "atSlot": 5,
+                      "amount": 10
+                    },
+                    {
+                      "atSlot": 6,
+                      "amount": 60
+                    },
+                    {
+                      "atSlot": 7,
+                      "amount": 480
+                    }
+                  ]
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "dominate_beast_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one",
+                        "typeFilter": [
+                          "beast"
+                        ]
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "apply_condition",
+                    "condition": "charmed"
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  },
+                  "repeatSaves": [
+                    {
+                      "cadence": "on_target_takes_damage",
+                      "onSuccess": "ends_on_target"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Dominate Beast"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Dominate Beast\n\n_Level 4 Enchantment (Druid, Ranger, Sorcerer)_\n\n**Casting Time:** Action\n**Range:** 60 feet\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nOne Beast you can see within range must succeed on a Wisdom saving throw or have the Charmed condition for the duration. The target has Advantage on the save if you or your allies are fighting it. Whenever the target takes damage, it repeats the save, ending the spell on itself on a success.\n\nYou have a telepathic link with the Charmed target while the two of you are on the same plane of existence. On your turn, you can use this link to issue commands to the target (no action required), such as \"Attack that creature,\" \"Move over there,\" or \"Fetch that object.\" The target does its best to obey on its turn. If it completes an order and doesn't receive further direction from you, it acts and moves as it likes, focusing on protecting itself.\n\nYou can command the target to take a Reaction but must take your own Reaction to do so.\n\n_Using a Higher-Level Spell Slot._ Your Concentration can last longer with a spell slot of level 5 (up to 10 minutes), 6 (up to 1 hour), or 7+ (up to 8 hours)."
           },
           {
             "id": "hellish_rebuke",
@@ -38389,6 +38621,134 @@
             "rulesExcerpt": "## Giant Insect\n#### Holy Aura\n\n_Level 8 Abjuration (Cleric)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V, S, M (a reliquary worth 1,000+ GP)\n**Duration:** Concentration, up to 1 minute\n\nFor the duration, you emit an aura in a 30-foot Emanation. While in the aura, creatures of your choice have Advantage on all saving throws, and other creatures have Disadvantage on attack rolls against them. In addition, when a Fiend or an Undead hits an affected creature with a melee attack roll, the attacker must succeed on a Constitution saving throw or have the Blinded condition until the end of its next turn."
           },
           {
+            "id": "call_lightning",
+            "name": "Call Lightning",
+            "kind": "spell",
+            "mechanics": {
+              "level": 3,
+              "school": "conjuration",
+              "range": {
+                "kind": "point",
+                "feet": 120
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 10
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "call_lightning_point",
+                "value": {
+                  "kind": "area",
+                  "shape": {
+                    "kind": "cylinder",
+                    "radiusFeet": 60,
+                    "heightFeet": 10
+                  },
+                  "origin": {
+                    "kind": "point_within_range"
+                  }
+                },
+                "label": "spell origin point"
+              },
+              "initialPhase": {
+                "kind": "save_gate",
+                "attachment": {
+                  "kind": "hole",
+                  "holeId": "call_lightning_point",
+                  "value": {
+                    "kind": "area",
+                    "shape": {
+                      "kind": "sphere",
+                      "radiusFeet": 5
+                    },
+                    "origin": {
+                      "kind": "point_within_range"
+                    }
+                  },
+                  "label": "spell origin point"
+                },
+                "ability": "dex",
+                "dc": {
+                  "kind": "caster_spell_save_dc"
+                },
+                "onFail": {
+                  "kind": "damage",
+                  "damageType": "lightning",
+                  "amount": {
+                    "kind": "linear_per_level",
+                    "axis": "slot",
+                    "base": {
+                      "dice": 3,
+                      "dieSize": 10
+                    },
+                    "perLevel": {
+                      "dice": 1
+                    },
+                    "startingAtLevel": 3
+                  }
+                },
+                "onSuccess": {
+                  "kind": "half_damage"
+                }
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "on_caster_spends_action",
+                    "cost": {
+                      "kind": "standard_action",
+                      "action": "magic"
+                    }
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "dex",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "damage",
+                      "damageType": "lightning",
+                      "amount": {
+                        "kind": "linear_per_level",
+                        "axis": "slot",
+                        "base": {
+                          "dice": 3,
+                          "dieSize": 10
+                        },
+                        "perLevel": {
+                          "dice": 1
+                        },
+                        "startingAtLevel": 3
+                      }
+                    },
+                    "onSuccess": {
+                      "kind": "half_damage"
+                    }
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Call Lightning"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Call Lightning\n\n_Level 3 Conjuration (Druid)_\n\n**Casting Time:** Action\n**Range:** 120 feet\n**Components:** V, S\n**Duration:** Concentration, up to 10 minutes\n\nA storm cloud appears at a point within range that you can see above yourself. It takes the shape of a Cylinder that is 10 feet tall with a 60-foot radius.\n\nWhen you cast the spell, choose a point you can see under the cloud. A lightning bolt shoots from the cloud to that point. Each creature within 5 feet of that point makes a Dexterity saving throw, taking 3d10 Lightning damage on a failed save or half as much damage on a successful one.\n\nUntil the spell ends, you can take a Magic action to call down lightning in that way again, targeting the same point or a different one.\n\nIf you're outdoors in a storm when you cast this spell, the spell gives you control over that storm instead of creating a new one. Under such conditions, the spell's damage increases by 1d10.\n\n_Using a Higher-Level Spell Slot._ The damage increases by 1d10 for each spell slot level above 3."
+          },
+          {
             "id": "blight",
             "name": "Blight",
             "kind": "spell",
@@ -38596,7 +38956,11 @@
                           "base": 1,
                           "perSlotAboveBase": 1,
                           "baseLevel": 4
-                        }
+                        },
+                        "targetKinds": [
+                          "creature"
+                        ],
+                        "disposition": "willing"
                       }
                     },
                     "label": "target"
@@ -38606,11 +38970,17 @@
                       "kind": "composite",
                       "effects": [
                         {
-                          "kind": "grant_condition_immunity",
+                          "kind": "ignore_difficult_terrain"
+                        },
+                        {
+                          "kind": "block_magical_speed_reduction"
+                        },
+                        {
+                          "kind": "block_magical_condition",
                           "condition": "paralyzed"
                         },
                         {
-                          "kind": "grant_condition_immunity",
+                          "kind": "block_magical_condition",
                           "condition": "restrained"
                         },
                         {
@@ -38619,6 +38989,10 @@
                           "feet": {
                             "kind": "walk_speed"
                           }
+                        },
+                        {
+                          "kind": "escape_nonmagical_restraints",
+                          "movementCostFeet": 5
                         }
                       ]
                     }
@@ -38715,6 +39089,92 @@
               "section": "spells.md#Polymorph"
             },
             "rulesExcerpt": "## Giant Insect\n#### Polymorph\n\n_Level 4 Transmutation (Bard, Druid, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** 60 feet\n**Components:** V, S, M (a caterpillar cocoon)\n**Duration:** Concentration, up to 1 hour\n\nYou attempt to transform a creature that you can see within range into a Beast. The target must succeed on a Wisdom saving throw or shape-shift into a Beast form for the duration. That form can be any Beast you choose that has a Challenge Rating equal to or less than the target's (or the target's level if it doesn't have a Challenge Rating). The target's game statistics are replaced by the stat block of the chosen Beast, but the target retains its alignment, personality, creature type, Hit Points, and Hit Point Dice. See the \"Animals\" section of \"Monsters\" for a sample of Beast stat blocks.\n\nThe target gains a number of Temporary Hit Points equal to the Hit Points of the Beast form. These Temporary Hit Points vanish if any remain when the spell ends. The spell ends early on the target if it has no Temporary Hit Points left.\n\nThe target is limited in the actions it can perform by the anatomy of its new form, and it can't speak or cast spells.\nThe target's gear melds into the new form. The creature can't use or otherwise benefit from any of that equipment."
+          },
+          {
+            "id": "banishment",
+            "name": "Banishment",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "abjuration",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a pentacle"
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "banishment_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "choose_up_to",
+                        "count": {
+                          "kind": "linear",
+                          "base": 1,
+                          "perSlotAboveBase": 1,
+                          "baseLevel": 4
+                        }
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "cha",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "transport_exile",
+                        "destination": "demiplane",
+                        "afterFullDuration": {
+                          "creatureTypes": [
+                            "aberration",
+                            "celestial",
+                            "elemental",
+                            "fey",
+                            "fiend"
+                          ],
+                          "destination": "plane_associated_with_creature_type"
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "incapacitated"
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Banishment"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Banishment\n\n_Level 4 Abjuration (Cleric, Paladin, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S, M (a pentacle)\n**Duration:** Concentration, up to 1 minute\n\nOne creature that you can see within range must succeed on a Charisma saving throw or be transported to a harmless demiplane for the duration. While there, the target has the Incapacitated condition. When the spell ends, the target reappears in the space it left or in the nearest unoccupied space if that space is occupied.\n\nIf the target is an Aberration, a Celestial, an Elemental, a Fey, or a Fiend, the target doesn't return if the spell lasts for 1 minute. The target is instead transported to a random location on a plane (GM's choice) associated with its creature type.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 4."
           }
         ],
         "statBlocks": [
@@ -60306,11 +60766,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 10 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -70484,11 +70975,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft. or range 20/60 ft. Hit: 11 (2d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -70814,11 +71336,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft. Hit: 4 (1d4 + 2) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -75216,11 +75769,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 3
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -75345,21 +75929,65 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The guard makes two attacks, using Javelin or Longsword in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 14 (3d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -78876,11 +79504,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft. Hit: 4 (1d4 + 2) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -79708,11 +80367,38 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Eldritch Burst",
-                  "description": "Melee or Ranged Attack Roll: +12, reach 5 ft. or range 120 ft. Hit: 31 (4d12 + 5) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 12
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 12,
+                            "flat": 5
+                          },
+                          "static": 31
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Eldritch Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -80035,21 +80721,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The mage makes three Arcane Burst attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Arcane Burst",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 120 ft. Hit: 16 (3d8 + 3) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 16
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Arcane Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -80347,21 +81070,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The archmage makes four Arcane Burst attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 4
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Arcane Burst",
-                  "description": "Melee or Ranged Attack Roll: +9, reach 5 ft. or range 150 ft. Hit: 27 (4d10 + 5) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10,
+                            "flat": 5
+                          },
+                          "static": 27
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Arcane Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -84565,11 +85325,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 11 (2d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -85574,11 +86365,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 20/60 ft. Hit: 5 (1d4 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -89850,11 +90672,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flame Spear",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft. or range 20/60 ft. Hit: 13 (2d8 + 4) Piercing damage plus 7 (2d6) Fire damage. Hit or Miss: The spear magically returns to the salamander's hand immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6
+                          },
+                          "static": 7
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand"
+                    },
+                    "name": "Flame Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -92751,11 +93616,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flying Sword",
-                  "description": "Melee or Ranged Attack Roll: +15, reach 10 ft. or range 120 ft. Hit: 22 (4d6 + 8) Slashing damage plus 36 (8d8) Radiant damage. Hit or Miss: The sword magically returns to the solar's hand or hovers within 5 feet of the solar immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 15
+                    },
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "radiant",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 8,
+                            "dieSize": 8
+                          },
+                          "static": 36
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand_or_hovering_within_5_feet"
+                    },
+                    "name": "Flying Sword"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -98106,11 +99014,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -98724,11 +99663,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Handaxe (Humanoid or Hybrid Form Only)",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft or range 20/60 ft. Hit: 14 (3d6 + 4) Slashing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Handaxe (Humanoid or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -98921,11 +99891,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Javelin (Humanoid or Hybrid Form Only)",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Javelin (Humanoid or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -145126,11 +146127,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 10 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -155304,11 +156336,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft. or range 20/60 ft. Hit: 11 (2d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -155634,11 +156697,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft. Hit: 4 (1d4 + 2) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -160036,11 +161130,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 3
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -160165,21 +161290,65 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The guard makes two attacks, using Javelin or Longsword in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 14 (3d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -163696,11 +164865,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft. Hit: 4 (1d4 + 2) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -164528,11 +165728,38 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Eldritch Burst",
-                  "description": "Melee or Ranged Attack Roll: +12, reach 5 ft. or range 120 ft. Hit: 31 (4d12 + 5) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 12
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 12,
+                            "flat": 5
+                          },
+                          "static": 31
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Eldritch Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -164855,21 +166082,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The mage makes three Arcane Burst attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Arcane Burst",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 120 ft. Hit: 16 (3d8 + 3) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 16
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Arcane Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -165167,21 +166431,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The archmage makes four Arcane Burst attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 4
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Arcane Burst",
-                  "description": "Melee or Ranged Attack Roll: +9, reach 5 ft. or range 150 ft. Hit: 27 (4d10 + 5) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10,
+                            "flat": 5
+                          },
+                          "static": 27
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Arcane Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -169385,11 +170686,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 11 (2d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -170394,11 +171726,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 20/60 ft. Hit: 5 (1d4 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -174670,11 +176033,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flame Spear",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft. or range 20/60 ft. Hit: 13 (2d8 + 4) Piercing damage plus 7 (2d6) Fire damage. Hit or Miss: The spear magically returns to the salamander's hand immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6
+                          },
+                          "static": 7
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand"
+                    },
+                    "name": "Flame Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -177571,11 +178977,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flying Sword",
-                  "description": "Melee or Ranged Attack Roll: +15, reach 10 ft. or range 120 ft. Hit: 22 (4d6 + 8) Slashing damage plus 36 (8d8) Radiant damage. Hit or Miss: The sword magically returns to the solar's hand or hovers within 5 feet of the solar immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 15
+                    },
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "radiant",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 8,
+                            "dieSize": 8
+                          },
+                          "static": 36
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand_or_hovering_within_5_feet"
+                    },
+                    "name": "Flying Sword"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -182926,11 +184375,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -183544,11 +185024,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Handaxe (Humanoid or Hybrid Form Only)",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft or range 20/60 ft. Hit: 14 (3d6 + 4) Slashing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Handaxe (Humanoid or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -183741,11 +185252,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Javelin (Humanoid or Hybrid Form Only)",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Javelin (Humanoid or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -209068,11 +210610,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 10 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -219246,11 +220819,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft. or range 20/60 ft. Hit: 11 (2d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -219576,11 +221180,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft. Hit: 4 (1d4 + 2) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -223978,11 +225613,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 3
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -224107,21 +225773,65 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The guard makes two attacks, using Javelin or Longsword in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 14 (3d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -227638,11 +229348,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft. Hit: 4 (1d4 + 2) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -228470,11 +230211,38 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Eldritch Burst",
-                  "description": "Melee or Ranged Attack Roll: +12, reach 5 ft. or range 120 ft. Hit: 31 (4d12 + 5) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 12
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 12,
+                            "flat": 5
+                          },
+                          "static": 31
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Eldritch Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -228797,21 +230565,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The mage makes three Arcane Burst attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Arcane Burst",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 120 ft. Hit: 16 (3d8 + 3) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 16
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Arcane Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -229109,21 +230914,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The archmage makes four Arcane Burst attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 4
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Arcane Burst",
-                  "description": "Melee or Ranged Attack Roll: +9, reach 5 ft. or range 150 ft. Hit: 27 (4d10 + 5) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10,
+                            "flat": 5
+                          },
+                          "static": 27
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Arcane Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -233327,11 +235169,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 11 (2d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -234336,11 +236209,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 20/60 ft. Hit: 5 (1d4 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -238612,11 +240516,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flame Spear",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft. or range 20/60 ft. Hit: 13 (2d8 + 4) Piercing damage plus 7 (2d6) Fire damage. Hit or Miss: The spear magically returns to the salamander's hand immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6
+                          },
+                          "static": 7
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand"
+                    },
+                    "name": "Flame Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -241513,11 +243460,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flying Sword",
-                  "description": "Melee or Ranged Attack Roll: +15, reach 10 ft. or range 120 ft. Hit: 22 (4d6 + 8) Slashing damage plus 36 (8d8) Radiant damage. Hit or Miss: The sword magically returns to the solar's hand or hovers within 5 feet of the solar immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 15
+                    },
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "radiant",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 8,
+                            "dieSize": 8
+                          },
+                          "static": 36
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand_or_hovering_within_5_feet"
+                    },
+                    "name": "Flying Sword"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -246868,11 +248858,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -247486,11 +249507,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Handaxe (Humanoid or Hybrid Form Only)",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft or range 20/60 ft. Hit: 14 (3d6 + 4) Slashing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Handaxe (Humanoid or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -247683,11 +249735,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Javelin (Humanoid or Hybrid Form Only)",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Javelin (Humanoid or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -273868,11 +275951,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 10 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -284046,11 +286160,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft. or range 20/60 ft. Hit: 11 (2d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -284376,11 +286521,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft. Hit: 4 (1d4 + 2) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -288778,11 +290954,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 3
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -288907,21 +291114,65 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The guard makes two attacks, using Javelin or Longsword in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 14 (3d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -292438,11 +294689,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +4, reach 5 ft. or range 20/60 ft. Hit: 4 (1d4 + 2) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -293270,11 +295552,38 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Eldritch Burst",
-                  "description": "Melee or Ranged Attack Roll: +12, reach 5 ft. or range 120 ft. Hit: 31 (4d12 + 5) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 12
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 12,
+                            "flat": 5
+                          },
+                          "static": 31
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Eldritch Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -293597,21 +295906,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The mage makes three Arcane Burst attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Arcane Burst",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 120 ft. Hit: 16 (3d8 + 3) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 16
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Arcane Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -293909,21 +296255,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The archmage makes four Arcane Burst attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 4
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Arcane Burst",
-                  "description": "Melee or Ranged Attack Roll: +9, reach 5 ft. or range 150 ft. Hit: 27 (4d10 + 5) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "int",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10,
+                            "flat": 5
+                          },
+                          "static": 27
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "name": "Arcane Burst"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -298127,11 +300510,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Javelin",
-                  "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 11 (2d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Javelin"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -299136,11 +301550,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Dagger",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 20/60 ft. Hit: 5 (1d4 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 5
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Dagger"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -303412,11 +305857,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flame Spear",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft. or range 20/60 ft. Hit: 13 (2d8 + 4) Piercing damage plus 7 (2d6) Fire damage. Hit or Miss: The spear magically returns to the salamander's hand immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6
+                          },
+                          "static": 7
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand"
+                    },
+                    "name": "Flame Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -306125,11 +308613,54 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Flying Sword",
-                  "description": "Melee or Ranged Attack Roll: +15, reach 10 ft. or range 120 ft. Hit: 22 (4d6 + 8) Slashing damage plus 36 (8d8) Radiant damage. Hit or Miss: The sword magically returns to the solar's hand or hovers within 5 feet of the solar immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 15
+                    },
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 6,
+                            "flat": 8
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "radiant",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 8,
+                            "dieSize": 8
+                          },
+                          "static": 36
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand_or_hovering_within_5_feet"
+                    },
+                    "name": "Flying Sword"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -311480,11 +314011,42 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Spear",
-                  "description": "Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 1
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -312098,11 +314660,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Handaxe (Humanoid or Hybrid Form Only)",
-                  "description": "Melee or Ranged Attack Roll: +7, reach 5 ft or range 20/60 ft. Hit: 14 (3d6 + 4) Slashing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Handaxe (Humanoid or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -312295,11 +314888,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Javelin (Humanoid or Hybrid Form Only)",
-                  "description": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 30,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 1
+                    },
+                    "name": "Javelin (Humanoid or Hybrid Form Only)"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

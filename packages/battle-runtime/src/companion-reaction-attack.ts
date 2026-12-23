@@ -27,6 +27,7 @@ import {
   statBlockAttackActionOptions,
   statBlockAttackProcedureSection,
 } from "./battle-reducer/statblock.ts";
+import { optionalProperty } from "./optional-property.ts";
 import { findPresentFamiliarById } from "./spawned-companion-state.ts";
 import type { CombatantId } from "./identity.ts";
 import { combatantHasPactOfTheChainSpawnedCompanion } from "./companion-reaction-feature-facts.ts";
@@ -128,6 +129,10 @@ function pactFamiliarAttackActionOptionForInput(
           {
             procedureRef: input.subject.procedureRef,
             statBlockDamageSelection: input.subject.statBlockDamageSelection,
+            ...optionalProperty(
+              "statBlockAttackType",
+              input.subject.statBlockAttackType,
+            ),
           },
           attack,
         ),

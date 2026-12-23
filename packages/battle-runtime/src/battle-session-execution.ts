@@ -772,6 +772,15 @@ export function endBattleRuntimeTurn(input: {
       ...optionalProperty("fills", input.fills),
     }),
     "ordinary",
+    {
+      session: input.session,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: input.actorId,
+        command: "endTurn",
+      },
+      fills: input.fills ?? [],
+    },
   );
 }
 

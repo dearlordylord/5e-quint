@@ -4,6 +4,10 @@
 import { decodeStatBlockRecordSync } from "@dnd/surface/surface/schema";
 import { expect, test } from "vitest";
 
+import {
+  withGrapple,
+  withUnhinderedMovement,
+} from "./freedom-of-movement.test-support.ts";
 import { discoverBattleActCandidates } from "./index.ts";
 
 import brownBearInput from "../../surface/content/stat_block_brown_bear.json";
@@ -214,4 +218,54 @@ test("Prone transitions preserve Multiattack dispatches before, between, and aft
   ).toBe("invalid");
   const after = resolveMiss(stood);
   expectFreeDrop(after, dropProneSubject(after));
+});
+
+test("a creature can escape a grapple with movement between a Multiattack's attacks", () => {
+  const initial = startBattleRight({
+    battleId: battleId("multiattack-escape-grapple-with-movement"),
+    combatants: [
+      statBlockCreatureInit({
+        initiative: 20,
+        statBlock: decodeStatBlockRecordSync(brownBearInput),
+      }),
+      characterSeed({ initiative: 10 }),
+    ],
+  });
+  const grappled = withGrapple(
+    withUnhinderedMovement(initial, goblinId),
+    fighterId,
+    goblinId,
+  );
+  const multiattack = discoverBattleActCandidates(grappled).find(
+    ({ subject }) =>
+      subject.tag === "action" && subject.action === "multiattack",
+  )?.subject;
+  if (multiattack === undefined)
+    throw new Error("Expected the Brown Bear's Multiattack.");
+  const between = resolveMiss(
+    requireResolved(
+      resolveBattleSubject({
+        state: grappled,
+        subject: multiattack,
+        fills: [],
+      }),
+    ).state,
+  );
+  const escape = discoverBattleActCandidates(between).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" &&
+      subject.command === "escapeGrappleWithMovement",
+  )?.subject;
+  if (escape === undefined)
+    throw new Error("Expected the escape between attacks.");
+  const escaped = requireResolved(
+    resolveBattleSubject({ state: between, subject: escape, fills: [] }),
+  ).state;
+  expect(escaped.grapples).toEqual([]);
+  expect(escaped.currentTurnResources).toEqual(between.currentTurnResources);
+  expect(
+    snapshotBattle(escaped).combatants.find(
+      ({ combatantId }) => combatantId === goblinId,
+    )?.movement,
+  ).toMatchObject({ speedFeet: 40, spentFeet: 5 });
 });

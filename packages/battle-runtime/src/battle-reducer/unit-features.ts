@@ -6,7 +6,10 @@ import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-augment.ts";
-import { battleAfterEndingConditionContributions } from "./spell-condition-effects-helpers.ts";
+import {
+  battleAfterEndingConditionContributions,
+  conditionApplicationPreventedByConditionImmunity,
+} from "./spell-condition-effects-helpers.ts";
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-activation-movement-rider
 import { resolveOngoingFeatureActivationMovement } from "./ongoing-feature-activation-movement.ts";
@@ -84,6 +87,7 @@ import {
 import {
   applyHpHealing,
   breakBattleConcentration,
+  breakConcentrationIfCombatantIsIncapacitated,
   resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
 import {
@@ -2800,8 +2804,8 @@ function magicActionSaveGatedConditionHasTargetSpatialFact(
 }
 
 /**
- * The conditions a failed save gives, what ends them early, and the turn
- * restriction they carry.
+ * The conditions a failed save gives a creature with no Immunity to them, what
+ * ends them early, and the turn restriction they carry.
  */
 function magicActionSaveGatedConditionEffectFields(
   onFail: MagicActionSaveGatedConditionProfile["condition"]["onFail"],
@@ -2831,6 +2835,30 @@ function magicActionSaveGatedConditionEffectFields(
   );
 }
 
+function applicableSaveGatedConditionFields(
+  state: BattleState,
+  target: BattleCreatureState,
+  effectFields: ReturnType<typeof magicActionSaveGatedConditionEffectFields>,
+) {
+  const conditions = effectFields.conditions.filter(
+    (condition) =>
+      !conditionApplicationPreventedByConditionImmunity(
+        state,
+        target,
+        condition,
+      ),
+  );
+  if (isReadonlyArrayNonEmpty(conditions))
+    return { ...effectFields, conditions };
+  // Turning still compels movement when condition immunity prevents Frightened.
+  if (effectFields.turnRestriction?.kind !== "moveAwayFromSource") return null;
+  return {
+    conditions: [] as const,
+    turnRestriction: { kind: "moveAwayFromSource" as const },
+    end: { kind: "anyDamageOrSourceIncapacitatedOrDead" as const },
+  };
+}
+
 function applyMagicActionSaveGatedConditionFailures(
   state: BattleState,
   actorId: CombatantId,
@@ -2846,13 +2874,19 @@ function applyMagicActionSaveGatedConditionFailures(
   for (const targetId of targetIds) {
     const target = combatants.get(targetId);
     if (target === undefined) continue;
+    const applicableFields = applicableSaveGatedConditionFields(
+      state,
+      target,
+      effectFields,
+    );
+    if (applicableFields === null) continue;
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
       effect: {
         kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: actorId,
-        ...effectFields,
+        ...applicableFields,
         turnStartDamage: null,
         speed: null,
         expiresAt: {
@@ -2883,11 +2917,11 @@ function applyMagicActionSaveGatedConditionFailures(
       );
     }
   }
-  return {
+  return targetIds.reduce(breakConcentrationIfCombatantIsIncapacitated, {
     ...state,
     currentTurnResources,
     combatants,
-  };
+  });
 }
 
 function magicActionAreaSaveDamageHealingFills(
