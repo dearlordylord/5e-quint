@@ -1,3 +1,4 @@
+import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { attackBurstProgressIssue } from "./attack-burst-progress.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
@@ -30,10 +31,7 @@ import { isReadonlyArrayNonEmpty } from "effect/Array";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION
 
 import { optionalProperty } from "../optional-property.ts";
-import {
-  attackRollHits,
-  attackRollResultIsValid,
-} from "@dnd/shared-algebras/attack-roll-algebra";
+import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
 import type { AttackRollResult } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   damageAmount as toDamageAmount,
@@ -805,7 +803,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attackRoll: attackRoll,
     requiredRollMode,
-    misses: (roll) => !attackRollHits(roll, targetArmorClass),
+    misses: (roll) => !spellAttackRollHits(target, roll, targetArmorClass),
   });
   if (afterRoll.tag === "decisionsRequired") {
     return needsHolesResult(input.input.state, input.input.subject, [
@@ -827,7 +825,11 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   const effectiveAttackRoll = afterRoll.roll;
-  const ordinaryHit = attackRollHits(effectiveAttackRoll, targetArmorClass);
+  const ordinaryHit = spellAttackRollHits(
+    target,
+    effectiveAttackRoll,
+    targetArmorClass,
+  );
   const missToHitReplacement = selectedAttackRollMissToHitReplacement({
     state: input.input.state,
     subject: input.input.subject,

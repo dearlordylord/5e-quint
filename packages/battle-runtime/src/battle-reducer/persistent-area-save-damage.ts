@@ -107,10 +107,8 @@ import {
   markStationaryPersistentAreaAreaHazardSavedThisTurn,
   applyAreaRestraintUntilEscape,
 } from "./spells-active-effects.ts";
-import {
-  applyPreparedSlotSpellDamage,
-  applySaveDamageResult,
-} from "./spells-damage-fills.ts";
+import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
+import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { sameSpellAreaOverlap } from "./same-spell-area-overlap.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
@@ -2099,10 +2097,13 @@ function persistentAreaAdjustedDamage(input: {
     ),
     fill: input.damageFill,
     afterSave: (rolledDamage) =>
-      applySaveDamageResult(
+      damageAfterHalfDamageSave({
+        state: input.state,
+        target: input.target,
+        ability: input.effect.save.ability,
+        savingThrowSucceeded: input.saveSucceeded,
         rolledDamage,
-        input.saveSucceeded ? "half" : "full",
-      ),
+      }),
   });
 }
 
@@ -2298,6 +2299,7 @@ function persistentAreaSavingThrowHoleFacts<
   | "targetRollModes"
   | "targetBonuses"
   | "targetAutomaticFailures"
+  | "targetAutomaticSuccesses"
 > & {
   readonly ability: Save["ability"];
   readonly dc: Save["dc"];

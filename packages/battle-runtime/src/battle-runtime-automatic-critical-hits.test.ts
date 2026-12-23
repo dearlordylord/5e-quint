@@ -1,10 +1,8 @@
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { movementFeet, type Condition } from "@dnd/shared/types";
+import type { Condition } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-hit-point-state.ts";
 import {
-  attackRollFill,
-  battleResolutionHolesForTest,
   fighterAttackSubject,
   fighterId,
   fighterTurnWithReadiedRay,
@@ -13,42 +11,31 @@ import {
   goblinId,
   goblinTurnBattle,
   requireHole,
-  targetFill,
   wizardId,
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
-import type { BattleFill, BattleState } from "./battle-state-execution.ts";
+import type { BattleState } from "./battle-state-execution.ts";
 import type { CombatantId } from "./identity.ts";
 import {
-  chromaticOrbUnitId,
+  rollAttack,
+  SPELL_ATTACK_ROUTE_SPELL_IDS,
+  spellAttack,
+  type AttackInput,
+} from "./spell-attack-routes.test-support.ts";
+import {
   fireBoltUnitId,
-  iceKnifeUnitId,
-  scorchingRayUnitId,
   shockingGraspUnitId,
-  spellCasterId,
   spellTargetId,
-  spiritualWeaponUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   damageRollFillWithGroups,
   requireCombatant,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
-import {
-  bonusSpellAct,
-  damageTypeChoiceFill,
-  spatialMeleeSpellAttackProxyPositionFill,
-  spatialMeleeSpellAttackProxyTargetFill,
-  spellAct,
-} from "./unit-profile-admission-spell-fill.test-support.ts";
-import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import { resolveBattleSubject } from "./unit-profile-admission.test-support.ts";
 
 // RAW: .references/srd-5.2.1/rules-glossary.md, Paralyzed and Unconscious,
 // "Automatic Critical Hits.": "Any attack roll that hits you is a Critical Hit
 // if the attacker is within 5 feet of you."
-
-type TargetChoiceFill = Extract<BattleFill, { readonly kind: "targetChoice" }>;
 
 const CONDITIONS = ["paralyzed", "unconscious", "stunned"] as const;
 type TestedCondition = (typeof CONDITIONS)[number];
@@ -89,20 +76,13 @@ describe("Automatic Critical Hits on Paralyzed and Unconscious creatures", () =>
     ).toMatchObject({ critical: true });
   });
 
-  describe.each([
-    fireBoltUnitId,
-    shockingGraspUnitId,
-    scorchingRayUnitId,
-    chromaticOrbUnitId,
-    iceKnifeUnitId,
-    spiritualWeaponUnitId,
-  ])("%s", (spellId) => {
+  describe.each(SPELL_ATTACK_ROUTE_SPELL_IDS)("%s", (spellId) => {
     test.each(DISTANCE_CASES)(
       "a hit on a target that is $condition with the caster $distanceFeet feet away: critical $critical",
       ({ condition, distanceFeet, critical }) => {
         expect(
           damageHoleAfterHit({
-            ...spellAttack(spellId, condition),
+            ...spellAttackOn(spellId, condition),
             targetId: spellTargetId,
             distanceFeet,
           }).hole,
@@ -114,7 +94,7 @@ describe("Automatic Critical Hits on Paralyzed and Unconscious creatures", () =>
   test("a melee spell attack without a stated distance is not an automatic Critical Hit", () => {
     expect(
       damageHoleAfterHit({
-        ...spellAttack(shockingGraspUnitId, "paralyzed"),
+        ...spellAttackOn(shockingGraspUnitId, "paralyzed"),
         targetId: spellTargetId,
         distanceFeet: null,
       }).hole,
@@ -122,7 +102,7 @@ describe("Automatic Critical Hits on Paralyzed and Unconscious creatures", () =>
   });
 
   test("a miss on an adjacent Paralyzed target stays a miss", () => {
-    const { state, subject } = spellAttack(fireBoltUnitId, "paralyzed");
+    const { state, subject } = spellAttackOn(fireBoltUnitId, "paralyzed");
     const { result } = rollAttack({
       state,
       subject,
@@ -191,37 +171,13 @@ function withCondition(
   };
 }
 
-function spellAttack(
-  spellId: string,
-  condition: TestedCondition,
-): { readonly state: BattleState; readonly subject: BattleSubject } {
-  const spell = spellRecord(spellId);
-  const isCantrip =
-    spellId === fireBoltUnitId || spellId === shockingGraspUnitId;
-  const isBonusActionSpell = spellId === spiritualWeaponUnitId;
-  const session = spellBattle({
-    cantrips: isCantrip ? [spell] : [],
-    preparedSpells: isCantrip ? [] : [spell],
-    spellSlots: [
-      { spellLevel: 1, count: 1 },
-      { spellLevel: 2, count: 1 },
-    ],
+function spellAttackOn(spellId: string, condition: TestedCondition) {
+  return spellAttack(spellId, {
     targetConditions: [condition],
     targetHp: 60,
     targetMaxHp: 60,
   });
-  const { subject } = isBonusActionSpell
-    ? bonusSpellAct({ session, spellId })
-    : spellAct({ session, spellId });
-  return { state: session.state, subject };
 }
-
-type AttackInput = {
-  readonly state: BattleState;
-  readonly subject: BattleSubject;
-  readonly targetId: CombatantId;
-  readonly distanceFeet: number | null;
-};
 
 function damageHoleAfterHit(input: AttackInput) {
   const { result, fills } = rollAttack({
@@ -229,84 +185,4 @@ function damageHoleAfterHit(input: AttackInput) {
     attackRoll: { total: 25, naturalD20: 15 },
   });
   return { hole: requireHole(result, "rolledDice"), fills };
-}
-
-/** The attack up to its roll, and what the roll leads to. */
-function rollAttack(
-  input: AttackInput & {
-    readonly attackRoll: {
-      readonly total: number;
-      readonly naturalD20: number;
-    };
-  },
-) {
-  const { state, subject } = input;
-  const fills: BattleFill[] = [];
-  for (;;) {
-    const pending = resolveBattleSubject({ state, subject, fills });
-    if (pending.tag !== "needsHoles")
-      throw new Error("Expected the attack to ask for its roll.");
-    const holes = battleResolutionHolesForTest(pending);
-    const roll = holes.find((hole) => hole.kind === "attackRoll");
-    if (roll !== undefined) {
-      fills.push(
-        attackRollFill(roll, {
-          ...input.attackRoll,
-          ...(roll.rollMode === undefined ? {} : { rollMode: roll.rollMode }),
-        }),
-      );
-      return { result: resolveBattleSubject({ state, subject, fills }), fills };
-    }
-    const answers = holes.flatMap((hole): readonly BattleFill[] => {
-      if (hole.kind === "spatialMeleeSpellAttackProxyPosition")
-        return [spatialMeleeSpellAttackProxyPositionFill({ hole })];
-      if (hole.kind === "damageTypeChoice")
-        return [damageTypeChoiceFill(hole, "fire")];
-      return hole.kind === "targetChoice"
-        ? [targetFillAtDistance(hole, input)]
-        : [];
-    });
-    if (answers.length === 0) throw new Error("Expected an attack roll hole.");
-    fills.push(...answers);
-  }
-}
-
-/** The target answer with the attacker's distance from the target stated. */
-function targetFillAtDistance(
-  hole: Parameters<typeof spatialMeleeSpellAttackProxyTargetFill>[0],
-  { targetId, distanceFeet, subject }: AttackInput,
-): TargetChoiceFill {
-  const stated =
-    distanceFeet === null ? {} : { distanceFeet: movementFeet(distanceFeet) };
-  if (subject.tag === "bonusActionSpell") {
-    // The force's reach says nothing of the caster, who makes the attack.
-    const fill = spatialMeleeSpellAttackProxyTargetFill(
-      hole,
-      spiritualWeaponUnitId,
-      spellCasterId,
-      targetId,
-    );
-    return {
-      ...fill,
-      spatialFacts: [
-        ...(fill.spatialFacts ?? []),
-        {
-          kind: "spellTarget",
-          casterId: spellCasterId,
-          targetId,
-          sourceProcedureRef: subject.procedureRef,
-          ...stated,
-        },
-      ],
-    };
-  }
-  const fill = targetFill(hole, targetId);
-  return {
-    ...fill,
-    spatialFacts: (fill.spatialFacts ?? []).map((fact) =>
-      fact.kind === "spellTarget" || fact.kind === "attackTargetDistance"
-        ? { ...fact, ...stated }
-        : fact,
-    ),
-  };
 }

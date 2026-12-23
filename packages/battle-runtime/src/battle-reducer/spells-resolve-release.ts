@@ -1,3 +1,4 @@
+import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { spellDamageApplication } from "./spells-damage-fills.ts";
 import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 import {
@@ -20,10 +21,7 @@ import {
   spendAction,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import {
-  attackRollHits,
-  attackRollResultIsValid,
-} from "@dnd/shared-algebras/attack-roll-algebra";
+import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
 import { Result, Match } from "effect";
 import {
   type ActionSpellBattleResolutionInput,
@@ -1237,7 +1235,8 @@ function prepareTargetedSpellAttackRoll(
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attackRoll,
     requiredRollMode,
-    misses: (roll) => !attackRollHits(roll, targetArmorClass),
+    misses: (roll) =>
+      !spellAttackRollHits(input.target, roll, targetArmorClass),
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
@@ -1262,7 +1261,11 @@ function prepareTargetedSpellAttackRoll(
     };
   }
   const effectiveAttackRoll = afterRoll.roll;
-  const ordinaryHit = attackRollHits(effectiveAttackRoll, targetArmorClass);
+  const ordinaryHit = spellAttackRollHits(
+    input.target,
+    effectiveAttackRoll,
+    targetArmorClass,
+  );
   const missToHitReplacement = selectedAttackRollMissToHitReplacement({
     state: input.input.state,
     subject: input.input.subject,

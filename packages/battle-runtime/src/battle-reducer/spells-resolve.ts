@@ -1,3 +1,4 @@
+import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import {
   paidAttackBurstCast,
   type AttackBurstProgress,
@@ -71,10 +72,7 @@ import {
   spendAction,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import {
-  attackRollHits,
-  attackRollResultIsValid,
-} from "@dnd/shared-algebras/attack-roll-algebra";
+import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
 import { damageAmount as toDamageAmount } from "@dnd/shared/types";
 import { Result, Match } from "effect";
 import {
@@ -621,6 +619,7 @@ function resolveInitialSpellAttackRoll(input: {
           optionsPerSpell,
           invocation: input.invocation,
           requiredRollMode,
+          target: input.target,
           targetArmorClass: input.targetArmorClass,
           ...input.seekingSpell,
         });
@@ -633,7 +632,8 @@ function resolveInitialSpellAttackRoll(input: {
     attackRoll: attackRoll,
     requiredRollMode,
     ...optionalProperty("missedSpellAttackReroll", missedSpellAttackReroll),
-    misses: (roll) => !attackRollHits(roll, input.targetArmorClass),
+    misses: (roll) =>
+      !spellAttackRollHits(input.target, roll, input.targetArmorClass),
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
@@ -1890,6 +1890,7 @@ function missedSpellAttackRerollSource(input: {
     ReturnType<typeof requiredSpellAttackRollMode>,
     { readonly tag: "invalid" }
   >;
+  readonly target: BattleCreatureState;
   readonly targetArmorClass: number;
   readonly castMetamagicApplications: readonly SpellMetamagicApplicationFact[];
   readonly paidSeekingReroll?: true;
@@ -1898,14 +1899,14 @@ function missedSpellAttackRerollSource(input: {
     offered: (roll) =>
       spellAttackSeekingRerollAvailable({
         ...input,
-        hit: attackRollHits(roll, input.targetArmorClass),
+        hit: spellAttackRollHits(input.target, roll, input.targetArmorClass),
       }),
     decisionIssue: (roll, decision) =>
       spellAttackRerollDecisionIssue({
         ...input,
         roll,
         decision,
-        hit: attackRollHits(roll, input.targetArmorClass),
+        hit: spellAttackRollHits(input.target, roll, input.targetArmorClass),
       }),
   };
 }
@@ -3077,7 +3078,11 @@ function resolveSpellActInternal(
         paidSeekingApplication,
       );
     const effectiveAttackRoll = initialAttackRoll.effectiveAttackRoll;
-    const ordinaryHit = attackRollHits(effectiveAttackRoll, targetArmorClass);
+    const ordinaryHit = spellAttackRollHits(
+      target,
+      effectiveAttackRoll,
+      targetArmorClass,
+    );
     const missToHitReplacement = selectedAttackRollMissToHitReplacement({
       state: spellAttackCastingState,
       subject: input.subject,

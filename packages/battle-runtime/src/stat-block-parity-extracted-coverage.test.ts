@@ -174,6 +174,25 @@ describe("extracted Stat Block parity branches", () => {
     },
     {
       effect: {
+        kind: "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated",
+      },
+      category: "traitDerivedSaveDamageReplacement",
+      owner: "battle-runtime Stat Block trait save damage replacement",
+    },
+    {
+      effect: { kind: "has_invisible_condition" },
+      category: "traitDerivedConstantCondition",
+      owner: "battle-runtime Stat Block trait constant condition",
+    },
+    {
+      effect: {
+        kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
+      },
+      category: "traitDerivedAutomaticMagicDefense",
+      owner: "battle-runtime Stat Block trait automatic magic defense",
+    },
+    {
+      effect: {
         kind: "emanation_attack_roll_and_saving_throw_advantage",
         radiusFeet: PositiveInteger(10),
       },

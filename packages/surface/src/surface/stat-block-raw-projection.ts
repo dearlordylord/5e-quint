@@ -3318,6 +3318,28 @@ const RAW_TRAIT_EFFECTS: ReadonlyArray<{
       kind: "one_reaction_on_every_turn",
     },
   },
+  {
+    pattern:
+      /^If the .+ is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the .+ instead takes no damage if it succeeds on the save and only half damage if it fails\. It can't use this trait if it has the Incapacitated condition\.$/,
+    effect: {
+      kind: "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated",
+    },
+  },
+  {
+    pattern: /^The .+ has the Invisible condition\.$/,
+    effect: {
+      kind: "has_invisible_condition",
+    },
+  },
+  {
+    // Whether a spell can observe the creature remotely, or detect its thoughts,
+    // creature type or alignment, is the table's to rule.
+    pattern:
+      /^The .+ automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it\. Without the .+'s permission, no spell can observe the .+ remotely or detect its thoughts, creature type, or alignment\.$/,
+    effect: {
+      kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
+    },
+  },
 ];
 
 const RAW_ROLL_ADVANTAGE_EMANATION_TRAIT =

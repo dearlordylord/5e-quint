@@ -17,6 +17,8 @@ import type {
   StatBlockTraitInLightRollMode,
   StatBlockTraitSavingThrowRollMode,
   StatBlockTraitStateAttackRollMode,
+  SaveDamageReplacement,
+  StatBlockTraitConstantCondition,
   StatBlockTraitUnprovokingMovement,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
@@ -92,6 +94,15 @@ export type StatBlockTraitSupport =
       readonly movement: StatBlockTraitUnprovokingMovement;
     }
   | { readonly kind: "reactionOnEveryTurn" }
+  | {
+      readonly kind: "saveDamageReplacement";
+      readonly replacement: SaveDamageReplacement;
+    }
+  | {
+      readonly kind: "constantCondition";
+      readonly condition: StatBlockTraitConstantCondition;
+    }
+  | { readonly kind: "automaticMagicDefense" }
   | {
       readonly kind: "failedSavingThrowSuccess";
       readonly uses: StatBlockUses;
@@ -208,6 +219,21 @@ export function statBlockTraitSupport(
       one_reaction_on_every_turn: () => ({
         kind: "reactionOnEveryTurn" as const,
       }),
+      dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated:
+        () => ({
+          kind: "saveDamageReplacement" as const,
+          replacement: {
+            ability: "dex" as const,
+            onSuccess: "none" as const,
+            onFail: "half" as const,
+          },
+        }),
+      has_invisible_condition: () => ({
+        kind: "constantCondition" as const,
+        condition: "invisible" as const,
+      }),
+      saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss:
+        () => ({ kind: "automaticMagicDefense" as const }),
       choose_success_on_failed_saving_throw: ({ uses }) => ({
         kind: "failedSavingThrowSuccess" as const,
         uses,
@@ -292,6 +318,34 @@ export function statBlockTraitGivesReactionOnEveryTurn(
 ): boolean {
   return (traits ?? []).some(
     (trait) => statBlockTraitSupport(trait).kind === "reactionOnEveryTurn",
+  );
+}
+
+export function statBlockTraitSaveDamageReplacements(
+  traits: StandaloneStatBlock["traits"],
+): readonly SaveDamageReplacement[] {
+  return (traits ?? []).flatMap((trait) => {
+    const support = statBlockTraitSupport(trait);
+    return support.kind === "saveDamageReplacement"
+      ? [support.replacement]
+      : [];
+  });
+}
+
+export function statBlockTraitConstantConditions(
+  traits: StandaloneStatBlock["traits"],
+): readonly StatBlockTraitConstantCondition[] {
+  return (traits ?? []).flatMap((trait) => {
+    const support = statBlockTraitSupport(trait);
+    return support.kind === "constantCondition" ? [support.condition] : [];
+  });
+}
+
+export function statBlockTraitGivesAutomaticMagicDefense(
+  traits: StandaloneStatBlock["traits"],
+): boolean {
+  return (traits ?? []).some(
+    (trait) => statBlockTraitSupport(trait).kind === "automaticMagicDefense",
   );
 }
 

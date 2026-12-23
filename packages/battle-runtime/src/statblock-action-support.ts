@@ -56,6 +56,9 @@ const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_CATEGORIES = [
   "traitDerivedEmanationAura",
   "traitDerivedFailedSavingThrowSuccess",
   "traitDerivedReactionOnEveryTurn",
+  "traitDerivedSaveDamageReplacement",
+  "traitDerivedConstantCondition",
+  "traitDerivedAutomaticMagicDefense",
   "tableOrProseOnlyTrait",
 ] as const;
 
@@ -159,6 +162,21 @@ const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_BOUNDARIES = {
     owner: "battle-runtime Stat Block trait Reaction on every turn",
     reason:
       "A trait's Reaction on every turn belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
+  },
+  traitDerivedSaveDamageReplacement: {
+    owner: "battle-runtime Stat Block trait save damage replacement",
+    reason:
+      "A trait's save damage replacement belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
+  },
+  traitDerivedConstantCondition: {
+    owner: "battle-runtime Stat Block trait constant condition",
+    reason:
+      "A trait's constant condition belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
+  },
+  traitDerivedAutomaticMagicDefense: {
+    owner: "battle-runtime Stat Block trait automatic magic defense",
+    reason:
+      "A trait's automatic defense against magic belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
   },
   traitDerivedFailedSavingThrowSuccess: {
     owner: "battle-runtime Stat Block trait failed-saving-throw success",
@@ -299,6 +317,11 @@ function addStatBlockTraitCategory(
         categories.add("traitDerivedUnprovokingMovement"),
       reactionOnEveryTurn: () =>
         categories.add("traitDerivedReactionOnEveryTurn"),
+      saveDamageReplacement: () =>
+        categories.add("traitDerivedSaveDamageReplacement"),
+      constantCondition: () => categories.add("traitDerivedConstantCondition"),
+      automaticMagicDefense: () =>
+        categories.add("traitDerivedAutomaticMagicDefense"),
       failedSavingThrowSuccess: () =>
         categories.add("traitDerivedFailedSavingThrowSuccess"),
       textOnly: () => categories.add("tableOrProseOnlyTrait"),

@@ -2268,3 +2268,38 @@ creature, or whether that light is sunlight.
 
 [Whether a creature is in a light](packages/battle-runtime/src/battle-reducer/light-exposure.ts) ·
 [Light report](packages/battle-runtime/src/battle-reducer/light-exposure-report.ts).
+
+## A153: Greater Magic Resistance decides saves against magic and the attack rolls of spells
+
+**Assumption:** A creature with Greater Magic Resistance (the Rakshasa)
+succeeds on every saving throw against a spell or other magical effect, as A136
+says which those are, and rolls nothing:
+
+- it succeeds even where a condition such as Paralyzed would fail the save;
+- it may still choose to fail, as any creature can;
+- a saving throw against a nonmagical effect, a Grapple or a Shove is rolled as
+  usual, and so is one to keep Concentration;
+- the save a creature makes to attack a target under Sanctuary reaches the
+  battle as the table's result, so the table applies the trait there.
+
+An attack roll of a spell misses it whatever is rolled, a natural 20 included.
+Those are the attack rolls a spell itself calls for. A weapon attack that a
+spell makes or adds to (True Strike, Divine Smite) is the weapon's, and hits as
+usual. An effect that turns a miss into a hit still can.
+
+What the trait says of spells that observe the creature or read its mind,
+creature type or alignment is left to the table.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Rakshasa",
+Greater Magic Resistance: "The rakshasa automatically succeeds on saving throws
+against spells and other magical effects, and the attack rolls of spells
+automatically miss it." The rules don't say which wins when one rule fails a
+save and another succeeds on it. `.references/srd-5.2.1/playing-the-game.md`,
+"Exceptions Supersede General Rules", favors the trait over a condition every
+creature can have. The same reason puts it over "Rolling 20 or 1", where a
+natural 20 "hits regardless of any modifiers or the target's AC". "Saving
+Throws" there: "If you don't want to resist the effect, you can choose to fail
+the save without rolling."
+
+[Saving throws](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts) ·
+[Attack rolls](packages/battle-runtime/src/battle-reducer/spell-attack-roll-hits.ts).

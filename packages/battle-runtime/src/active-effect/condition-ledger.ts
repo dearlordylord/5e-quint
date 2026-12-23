@@ -1,5 +1,7 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.CONSTANT_CONDITION
 // A creature's conditions, derived from what gives each one: its standalone
-// conditions, and the conditions its active effects give.
+// conditions, those its Stat Block's traits say it has, and the conditions its
+// active effects give.
 // RAW:
 // - .references/srd-5.2.1/rules-glossary.md, "Condition": "A condition is a
 //   temporary game state. The definition of a condition says how it affects
@@ -112,6 +114,16 @@ function statBlockConditionImmunities({
     : [];
 }
 
+// The conditions its Stat Block's traits say it has, which nothing in the battle
+// gave it: "The stalker has the Invisible condition."
+function statBlockConstantConditions({
+  origin,
+}: ConditionLedgerCreature): readonly Condition[] {
+  return origin?.kind === "statBlock"
+    ? origin.mechanics.constantConditions
+    : [];
+}
+
 /**
  * Whether this effect's Charmed also gives the creature the Incapacitated
  * condition and a Speed of 0: it does unless the creature is immune to
@@ -134,16 +146,17 @@ export function conditionEffectHasCharmedConsequences(
 }
 
 /**
- * A creature's conditions: its standalone conditions and the conditions its
- * active effects give, less those an effect, an aura or a worn magic item
- * makes it immune to while that lasts, and those its Stat Block makes it immune to. RAW: rules-glossary.md, "Immunity": "If
+ * A creature's conditions: its standalone conditions, those its Stat Block's
+ * traits say it has and those its active effects give, less those an effect,
+ * an aura or a worn magic item makes it immune to while that lasts, and those
+ * its Stat Block makes it immune to. RAW: rules-glossary.md, "Immunity": "If
  * you have Immunity to a damage type or a condition, it doesn't affect you in
  * any way." `grantedImmunities` are the conditions the auras the creature
  * benefits from (Aura of Courage, Aura of Devotion) and the magic items it
- * still wears (Periapt of Proof against Poison) make it immune to: facts of the
- * battle, not of the creature, so the caller reads them from it.
- * An effect that keeps movement free also stops magical Paralyzed and
- * Restrained while it lasts (Freedom of Movement).
+ * still wears (Periapt of Proof against Poison) make it immune to: facts of
+ * the battle, not of the creature, so the caller reads them from it. An effect
+ * that keeps movement free also stops magical Paralyzed and Restrained while
+ * it lasts (Freedom of Movement).
  */
 export function combatantConditionsUnderImmunities(
   creature: ConditionLedgerCreature,
@@ -159,7 +172,10 @@ export function combatantConditionsUnderImmunities(
   );
   const standalone = immunities.reduce(
     (conditions, immunity) => removeCondition(conditions, immunity),
-    creature.standaloneConditions,
+    statBlockConstantConditions(creature).reduce(
+      applyCondition,
+      creature.standaloneConditions,
+    ),
   );
   const movementIsFree = unhinderedMovementEffect(creature) !== undefined;
   const conditions = creature.activeEffects

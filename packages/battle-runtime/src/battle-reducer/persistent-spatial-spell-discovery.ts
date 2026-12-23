@@ -88,6 +88,7 @@ type SingleTargetSavingThrowProjections<Save extends HazardSavingThrow> = Pick<
   | "targetRollModes"
   | "targetBonuses"
   | "targetAutomaticFailures"
+  | "targetAutomaticSuccesses"
 > & {
   readonly ability: Save["ability"];
   readonly dc: Save["dc"];

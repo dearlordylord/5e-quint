@@ -2,6 +2,26 @@
 
 ## 0.2.0 — unreleased
 
+- Three more Stat Block traits run in battles. The Assassin's Evasion leaves it
+  no damage on a successful Dexterity saving throw for half damage and half on a
+  failed one, unless it is Incapacitated. The Invisible Stalker has the
+  Invisible condition for the whole battle. The Rakshasa, with Greater Magic
+  Resistance, succeeds on saving throws against spells and other magical effects
+  without rolling, and the attack rolls of spells miss it, a natural 20 too
+  (ASSUMPTIONS.md A153).
+- Fixed: a Monk's or Rogue's Evasion counts against every effect with a
+  Dexterity saving throw for half damage. It was left out for a Dragonborn's
+  Breath Weapon, Dragon's Breath, a Glyph of Warding's explosive rune and spells
+  whose area stays, such as Flaming Sphere.
+- Breaking: every saving throw hole can carry `targetAutomaticSuccesses`, the
+  targets that succeed without rolling, and a rolled outcome for one of them is
+  refused. The new traits have new effect kinds
+  (`dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated`,
+  `has_invisible_condition` and
+  `saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss`),
+  and a Stat Block's mechanics in a battle have the new required
+  `saveDamageReplacements`, `constantConditions` and `automaticMagicDefense`, so
+  Play Session continuations saved before this change no longer decode.
 - Stat Block traits on Opportunity Attacks and Reactions run in battles. A
   creature with Agile (Deer, and the familiar form Rat) provokes no Opportunity
   Attacks when it moves, and one with Flyby (Flying Snake, Gargoyle, Giant Owl,

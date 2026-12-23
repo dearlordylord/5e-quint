@@ -44,7 +44,10 @@ import {
   statBlockTraitAbilityCheckRollModes,
   statBlockTraitEmanationAuras,
   statBlockTraitSavingThrowRollModes,
+  statBlockTraitConstantConditions,
+  statBlockTraitGivesAutomaticMagicDefense,
   statBlockTraitGivesReactionOnEveryTurn,
+  statBlockTraitSaveDamageReplacements,
   statBlockTraitStateAttackRollModes,
   statBlockTraitUnprovokingMovements,
   statBlockFailedSavingThrowSuccessUses,
@@ -308,6 +311,11 @@ function runtimeStatBlockProjection(
     emanationAuras: statBlockTraitEmanationAuras(source.traits),
     unprovokingMovements: statBlockTraitUnprovokingMovements(source.traits),
     reactionOnEveryTurn: statBlockTraitGivesReactionOnEveryTurn(source.traits),
+    saveDamageReplacements: statBlockTraitSaveDamageReplacements(source.traits),
+    constantConditions: statBlockTraitConstantConditions(source.traits),
+    automaticMagicDefense: statBlockTraitGivesAutomaticMagicDefense(
+      source.traits,
+    ),
     ...(source.savingThrowModifiers === undefined
       ? {}
       : { savingThrowModifiers: source.savingThrowModifiers }),

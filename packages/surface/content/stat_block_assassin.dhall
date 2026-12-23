@@ -41,7 +41,7 @@ in { challengeRating = 8
         , { ability = "wis", modifier = 0 }
         , { ability = "cha", modifier = 0 }
         ]
-      , traits = [ T.trait { name = "Evasion", description = "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.", effectKind = None Text } ]
+      , traits = [ T.trait { name = "Evasion", description = "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.", effectKind = Some "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated" } ]
   , size = { kind = "alternatives", options = [ "medium", "small" ] }
       , skillModifiers =
         [ { modifier = 7, skill = "acrobatics" }

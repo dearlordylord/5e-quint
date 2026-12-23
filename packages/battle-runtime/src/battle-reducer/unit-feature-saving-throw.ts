@@ -21,6 +21,7 @@ type UnitFeatureSavingThrowProjection = Pick<
   | "targetRollModes"
   | "targetBonuses"
   | "targetAutomaticFailures"
+  | "targetAutomaticSuccesses"
 >;
 
 export function unitFeatureSingleTargetSavingThrowProjection(input: {

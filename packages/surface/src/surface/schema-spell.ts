@@ -7051,6 +7051,19 @@ export const CreatureTraitEffectSchema = Schema.Union([
     kind: Schema.Literal("one_reaction_on_every_turn"),
   }),
   Schema.Struct({
+    kind: Schema.Literal(
+      "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated",
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("has_invisible_condition"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal(
+      "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
+    ),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("emanation_attack_roll_and_saving_throw_advantage"),
     radiusFeet: BrandedPositiveIntegerSchema,
   }),

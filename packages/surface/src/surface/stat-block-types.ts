@@ -843,6 +843,15 @@ type CreatureTrait = {
         readonly kind: "one_reaction_on_every_turn";
       }
     | {
+        readonly kind: "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated";
+      }
+    | {
+        readonly kind: "has_invisible_condition";
+      }
+    | {
+        readonly kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss";
+      }
+    | {
         readonly kind: "emanation_attack_roll_and_saving_throw_advantage";
         readonly radiusFeet: PositiveInteger;
       }

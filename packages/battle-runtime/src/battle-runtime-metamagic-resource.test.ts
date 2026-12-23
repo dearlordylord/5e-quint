@@ -4650,7 +4650,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: CAREFUL_SPELL_PROTECTED_TARGET_MUST_SUCCEED_MESSAGE,
+      message: expect.stringContaining("automatically succeeds"),
     });
     const awaitingDamage = resolveBattleSubject({
       state,

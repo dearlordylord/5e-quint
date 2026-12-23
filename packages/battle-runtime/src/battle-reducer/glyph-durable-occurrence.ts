@@ -179,7 +179,7 @@ import {
   damageByTypeWithCurseDamage,
 } from "./damage-helpers.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
-import { applySaveDamageResult } from "./spells-damage-fills.ts";
+import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
 import { sameStringSet } from "./spells-execution-facts.ts";
 import {
   spellTargetHole,
@@ -3239,13 +3239,18 @@ function glyphExplosiveRuneDamageTargets(input: {
       ),
   }).flatMap(({ target, damage: savingThrowOutcome }) => {
     if (savingThrowOutcome === undefined) return [];
-    const saveDamageResult = savingThrowOutcome.succeeded ? "half" : "full";
     const damageByType = damageByTypeWithCurseDamage(
       input.state,
       addDamageAmountForType(
         new Map(),
         release.damageType,
-        applySaveDamageResult(input.damageRollTotal, saveDamageResult),
+        damageAfterHalfDamageSave({
+          state: input.state,
+          target,
+          ability: "dex",
+          savingThrowSucceeded: savingThrowOutcome.succeeded,
+          rolledDamage: input.damageRollTotal,
+        }),
       ),
       spellCurseDamageTo(input.curseDamage, target.combatantId),
     );

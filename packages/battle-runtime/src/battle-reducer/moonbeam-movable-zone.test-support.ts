@@ -9,10 +9,8 @@ import {
 } from "./shape-shifting.ts";
 import { expendActionSpellSlot } from "./action-spell-slot-expenditure.ts";
 import { applyDamageToPositiveHitPoints } from "./focused-spell-hazard-damage.ts";
-import {
-  movablePersistentAreaDamageAfterSave,
-  movablePersistentAreaMoveDistanceAccepted,
-} from "./directed-reposition-area.ts";
+import { applySaveDamageResult } from "./save-damage-result.ts";
+import { movablePersistentAreaMoveDistanceAccepted } from "./directed-reposition-area.ts";
 
 const byTag = Match.discriminator("tag");
 
@@ -145,7 +143,10 @@ export function resolveMovablePersistentAreaSave(
         ...state,
         targetVitals: applyDamageToPositiveHitPoints(
           state.targetVitals,
-          movablePersistentAreaDamageAfterSave(fills),
+          applySaveDamageResult(
+            fills.rolledDamage,
+            fills.savingThrowSucceeded ? "half" : "full",
+          ),
         ),
       };
       const shifted = applyMovablePersistentAreaShapeShiftRider(

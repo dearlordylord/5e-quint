@@ -1,3 +1,4 @@
+import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
@@ -20,10 +21,7 @@ import {
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 
 import { optionalProperty } from "../optional-property.ts";
-import {
-  attackRollHits,
-  attackRollResultIsValid,
-} from "@dnd/shared-algebras/attack-roll-algebra";
+import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import { damageAmount as toDamageAmount, Index } from "@dnd/shared/types";
 import type { DamageType } from "@dnd/surface/surface/types";
@@ -796,7 +794,7 @@ export function resolveChainedSpellAttackDamageAct(
       ),
       attackRoll: attackRoll.value,
       requiredRollMode,
-      misses: (roll) => !attackRollHits(roll, targetArmorClass),
+      misses: (roll) => !spellAttackRollHits(target, roll, targetArmorClass),
     });
     if (afterRoll.tag === "decisionsRequired") {
       return pendingStep(
@@ -822,7 +820,11 @@ export function resolveChainedSpellAttackDamageAct(
     /* v8 ignore stop -- @preserve */
     const effectiveAttackRoll = afterRoll.roll;
 
-    const ordinaryHit = attackRollHits(effectiveAttackRoll, targetArmorClass);
+    const ordinaryHit = spellAttackRollHits(
+      target,
+      effectiveAttackRoll,
+      targetArmorClass,
+    );
     const missToHitReplacement = selectedAttackRollMissToHitReplacement({
       state: replayState,
       subject: input.input.subject,

@@ -7,9 +7,9 @@
     "occurrenceCount": 2645
   },
   "stateCounts": {
-    "executable": 1581,
+    "executable": 1584,
     "missingOwner": 273,
-    "textOnly": 734,
+    "textOnly": 731,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
@@ -1506,7 +1506,7 @@
     },
     {
       "rowId": "stat-block-102:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.save-damage-replacement"
     },
     {
       "rowId": "stat-block-102:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -6094,7 +6094,7 @@
     },
     {
       "rowId": "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.constant-condition"
     },
     {
       "rowId": "stat-block-218:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -7958,7 +7958,7 @@
     },
     {
       "rowId": "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.automatic-magic-defense"
     },
     {
       "rowId": "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":2}",
@@ -12199,6 +12199,63 @@
       "memberRowIds": ["stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":3}"]
     },
     {
+      "id": "stat-block.trait.save-damage-replacement",
+      "title": "Stat Block trait that replaces what a half-damage saving throw leaves",
+      "state": "executable",
+      "formalEvidenceState": "covered",
+      "obligationId": "BATTLE.DAMAGE.SAVE_DAMAGE_REPLACEMENT",
+      "occurrenceCount": 1,
+      "dispositionCounts": {
+        "executable": 1,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "initializationOwned": 0,
+        "tableWorldContinuation": 0,
+        "malformed": 0
+      },
+      "statBlockCount": 1,
+      "memberRowIds": ["stat-block-102:{\"kind\":\"trait\",\"traitOrdinal\":1}"]
+    },
+    {
+      "id": "stat-block.trait.constant-condition",
+      "title": "Stat Block trait that says the creature has a condition",
+      "state": "executable",
+      "formalEvidenceState": "covered",
+      "obligationId": "BATTLE.STAT_BLOCK.CONSTANT_CONDITION",
+      "occurrenceCount": 1,
+      "dispositionCounts": {
+        "executable": 1,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "initializationOwned": 0,
+        "tableWorldContinuation": 0,
+        "malformed": 0
+      },
+      "statBlockCount": 1,
+      "memberRowIds": ["stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":2}"]
+    },
+    {
+      "id": "stat-block.trait.automatic-magic-defense",
+      "title": "Stat Block trait that decides magical saving throws and spell attack rolls without a roll",
+      "state": "executable",
+      "formalEvidenceState": "covered",
+      "obligationId": "BATTLE.STAT_BLOCK.AUTOMATIC_MAGIC_DEFENSE",
+      "occurrenceCount": 1,
+      "dispositionCounts": {
+        "executable": 1,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "initializationOwned": 0,
+        "tableWorldContinuation": 0,
+        "malformed": 0
+      },
+      "statBlockCount": 1,
+      "memberRowIds": ["stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":1}"]
+    },
+    {
       "id": "stat-block.trait.failed-saving-throw-success",
       "title": "Stat Block trait choice to succeed on a failed saving throw",
       "state": "executable",
@@ -13496,17 +13553,17 @@
       "id": "stat-block.text-only.trait",
       "title": "Text-only Stat Block trait presentation",
       "state": "textOnly",
-      "occurrenceCount": 230,
+      "occurrenceCount": 227,
       "dispositionCounts": {
         "executable": 0,
         "missingOwner": 0,
-        "textOnly": 230,
+        "textOnly": 227,
         "tableOwned": 0,
         "initializationOwned": 0,
         "tableWorldContinuation": 0,
         "malformed": 0
       },
-      "statBlockCount": 155,
+      "statBlockCount": 154,
       "memberRowIds": [
         "stat-block-4:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-13:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13558,7 +13615,6 @@
         "stat-block-96:{\"kind\":\"trait\",\"traitOrdinal\":5}",
         "stat-block-97:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-101:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-102:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-106:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-106:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13644,7 +13700,6 @@
         "stat-block-215:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-217:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13677,7 +13732,6 @@
         "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-260:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-267:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-269:{\"kind\":\"trait\",\"traitOrdinal\":1}",

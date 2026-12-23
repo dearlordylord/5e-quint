@@ -59,7 +59,7 @@ import type {
   DifficultyClass,
   ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import type { DiceExpr } from "@dnd/surface/surface/types";
+import type { Ability, DiceExpr } from "@dnd/surface/surface/types";
 import * as Result from "effect/Result";
 import * as Match from "effect/Match";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
@@ -162,6 +162,7 @@ import { resolveSelfHealingRoll } from "./self-healing-heroic-inspiration.ts";
 import type { UnitFeatureRolledDiceFill } from "./battle-runtime-protocol.ts";
 import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
+import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
 import {
   type FeatureFailedSaveDamage,
   type FeatureFailedSaveDamageRollFills,
@@ -835,6 +836,7 @@ function resolveMagicActionAreaSaveDamageHealingUnitFeature(
       resource.resourcePoolRef,
       resource.usesRemaining,
     ),
+    savingThrowAbility: unitFeature.damageHealing.save.ability,
     damageType: unitFeature.damageHealing.damage.damageType,
     damageTargetIds: validation.damageTargetIds,
     outcomesByTargetId: validation.outcomesByTargetId,
@@ -891,6 +893,7 @@ function resolveUnitFeatureAreaDamageEntries(input: {
     CombatantId,
     BattleSavingThrowOutcome
   >;
+  readonly savingThrowAbility: Ability;
   readonly damageRollTotal: number;
   readonly damageType: DamageType;
   readonly damageRollHoleId: BattleHoleId;
@@ -914,10 +917,14 @@ function resolveUnitFeatureAreaDamageEntries(input: {
     /* v8 ignore start -- @preserve -- Validation proves every affected target exists in the current battle. */
     if (target === undefined) continue;
     /* v8 ignore stop -- @preserve */
-    const damageRollTotal =
-      input.outcomesByTargetId.get(targetId)?.succeeded === true
-        ? Math.floor(input.damageRollTotal / 2)
-        : input.damageRollTotal;
+    const damageRollTotal = damageAfterHalfDamageSave({
+      state: input.state,
+      target,
+      ability: input.savingThrowAbility,
+      savingThrowSucceeded:
+        input.outcomesByTargetId.get(targetId)?.succeeded === true,
+      rolledDamage: input.damageRollTotal,
+    });
     const damageAmount = damageAmountByTypeAfterTargetAdjustments(
       input.state,
       target,
@@ -1014,6 +1021,7 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
     BattleSavingThrowOutcome
   >;
   readonly healingTargetId: CombatantId;
+  readonly savingThrowAbility: Ability;
   readonly damageType: DamageType;
   readonly damageRoll: MagicActionAreaSaveDamageHealingRollFill;
   readonly healingRoll: MagicActionAreaSaveDamageHealingRollFill;
@@ -1025,6 +1033,7 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
     state: input.input.state,
     damageTargetIds: input.damageTargetIds,
     outcomesByTargetId: input.outcomesByTargetId,
+    savingThrowAbility: input.savingThrowAbility,
     damageRollTotal: rolledDiceTotal(input.damageRoll.value),
     damageType: input.damageType,
     damageRollHoleId: input.damageRoll.holeId,
@@ -1343,6 +1352,7 @@ function featureFailedSaveDamageEntries(
     outcomesByTargetId: new Map(
       input.outcomes.map((outcome) => [outcome.targetId, outcome]),
     ),
+    savingThrowAbility: input.unitFeature.condition.save.ability,
     damageRollTotal: damage.total,
     damageType: damage.damageType,
     damageRollHoleId: damage.rollHoleId,
@@ -2245,6 +2255,7 @@ function resolveAttackActionAreaSaveDamageReplacementUnitFeature(
     stateAfterSpend,
     damageTargetIds: validation.damageTargetIds,
     outcomesByTargetId: validation.outcomesByTargetId,
+    savingThrowAbility: unitFeature.breath.save.ability,
     damageType: unitFeature.breath.damage.damageType.value,
     damageRoll,
     damageRepeatSaves: fills.value.damageRepeatSaves,
@@ -2262,6 +2273,7 @@ function resolveAttackActionAreaSaveDamageAfterSpend(input: {
     CombatantId,
     BattleSavingThrowOutcome
   >;
+  readonly savingThrowAbility: Ability;
   readonly damageType: DamageType;
   readonly damageRoll: AttackActionAreaSaveDamageReplacementRollFill;
   readonly damageRepeatSaves: readonly AttackActionAreaSaveDamageReplacementSavingThrowFill[];
@@ -2271,6 +2283,7 @@ function resolveAttackActionAreaSaveDamageAfterSpend(input: {
     state: input.input.state,
     damageTargetIds: input.damageTargetIds,
     outcomesByTargetId: input.outcomesByTargetId,
+    savingThrowAbility: input.savingThrowAbility,
     damageRollTotal: rolledDiceTotal(input.damageRoll.value),
     damageType: input.damageType,
     damageRollHoleId: input.damageRoll.holeId,

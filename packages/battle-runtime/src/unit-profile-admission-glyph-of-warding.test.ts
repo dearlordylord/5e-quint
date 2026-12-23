@@ -128,6 +128,8 @@ import type {
   BattleSpellDamageRollAbilityModifierOption,
 } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
 import { statBlockId } from "@dnd/shared/game-facts";
+import type { StatBlockRecord } from "@dnd/surface/surface/types";
+import { mediumAssassin } from "./assassin.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
   BattleHoleSchema,
@@ -7629,6 +7631,7 @@ function glyphReplayProcedure(
 
 describe("Glyph of Warding explosive rune: spell damage roll ability modifiers", () => {
   const RUNE_TARGET_HP = 60;
+  const ASSASSIN_HP = 97;
   type RuneCaster = Pick<
     Parameters<typeof spellBattle>[0],
     | "casterClassLevels"
@@ -7669,6 +7672,8 @@ describe("Glyph of Warding explosive rune: spell damage roll ability modifiers",
     readonly profile?: GlyphExplosiveRuneReleaseProfile;
     /** Who has the caster's Bestow Curse damage curse. */
     readonly cursedTargetIds?: readonly CombatantId[];
+    /** The Stat Block of the creature that fails its save. */
+    readonly targetStatBlock?: StatBlockRecord;
   }) {
     const glyphState = stateWithGlyphEffect(
       requireCompletedGlyphEffect({
@@ -7682,6 +7687,9 @@ describe("Glyph of Warding explosive rune: spell damage roll ability modifiers",
         extraTargetIds: [thunderwaveSecondTargetId],
         extraTargetHp: RUNE_TARGET_HP,
         extraTargetMaxHp: RUNE_TARGET_HP,
+        ...(input.targetStatBlock === undefined
+          ? {}
+          : { targetStatBlock: input.targetStatBlock }),
       }),
     );
     const [effect] = glyphEffects(glyphState);
@@ -7825,6 +7833,20 @@ describe("Glyph of Warding explosive rune: spell damage roll ability modifiers",
     expect(
       release(glyphDamageRollFill(hole, [[4, 4, 4, 4, 4], [7]])),
     ).toMatchObject({ tag: "invalidWitness" });
+  });
+
+  // RAW: monsters-A-Z.md, "Assassin", "Evasion": "only half damage if it
+  // fails".
+  test("halves the rune's damage for an Assassin that fails its save", () => {
+    const { release, rolledFours } = triggeredRune({
+      caster: evokerCaster(),
+      damageType: "fire",
+      targetStatBlock: mediumAssassin,
+    });
+    // 5d8 rolled as 4s is 20.
+    expect(hpAfter(release(rolledFours()), spellTargetId)).toBe(
+      ASSASSIN_HP - 10,
+    );
   });
 
   test("rejects the modifier named twice on the rune's roll", () => {

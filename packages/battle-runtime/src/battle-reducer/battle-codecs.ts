@@ -2485,6 +2485,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2506,6 +2509,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2524,6 +2530,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
     ),
   }),
   Schema.Struct({
@@ -2548,6 +2557,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2571,6 +2583,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2593,6 +2608,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
     ),
   }),
   Schema.Struct({
@@ -2621,6 +2639,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
     ),
   }),
   Schema.Struct({
@@ -2651,6 +2672,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2679,6 +2703,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2704,6 +2731,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2723,6 +2753,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2741,6 +2774,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
     ),
   }),
   Schema.Struct({
@@ -2764,6 +2800,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2783,6 +2822,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
     ),
   }),
   Schema.Struct({
@@ -2804,6 +2846,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
     ),
   }),
 ] as const;
@@ -3481,6 +3526,9 @@ const BattleHolePayloadMembers = [
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
@@ -4148,6 +4196,9 @@ const BattleHolePayloadMembers = [
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
@@ -4174,6 +4225,9 @@ const BattleHolePayloadMembers = [
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
       ),
     },
     SavingThrowAfterRollHoleOptionsFields,
@@ -4214,6 +4268,9 @@ const BattleHolePayloadMembers = [
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
@@ -4236,6 +4293,9 @@ const BattleHolePayloadMembers = [
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
       ),
     },
     SavingThrowAfterRollHoleOptionsFields,
@@ -4261,6 +4321,9 @@ const BattleHolePayloadMembers = [
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
@@ -4283,6 +4346,9 @@ const BattleHolePayloadMembers = [
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
       ),
     },
     SavingThrowAfterRollHoleOptionsFields,
@@ -4316,6 +4382,9 @@ const BattleHolePayloadMembers = [
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
       ),
     },
     SavingThrowAfterRollHoleOptionsFields,
@@ -4351,6 +4420,9 @@ const BattleHolePayloadMembers = [
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
       ),
     },
     SavingThrowAfterRollHoleOptionsFields,
@@ -4400,6 +4472,9 @@ const BattleHolePayloadMembers = [
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
@@ -4424,6 +4499,9 @@ const BattleHolePayloadMembers = [
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
       relationshipFactRequest: Schema.optionalKey(
         BattleSavingThrowRelationshipFactRequestSchema,
       ),
@@ -4446,6 +4524,9 @@ const BattleHolePayloadMembers = [
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
       ),
     },
     SavingThrowAfterRollHoleOptionsFields,
@@ -4480,6 +4561,9 @@ const BattleHolePayloadMembers = [
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
       relationshipFactRequest: Schema.optionalKey(
         BattleSavingThrowRelationshipFactRequestSchema,
       ),
@@ -4504,6 +4588,9 @@ const BattleHolePayloadMembers = [
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
       ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
       relationshipFactRequest: Schema.optionalKey(
         BattleSavingThrowRelationshipFactRequestSchema,
       ),
@@ -4523,6 +4610,9 @@ const BattleHolePayloadMembers = [
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
       targetAutomaticFailures: Schema.Array(
         BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
       ),
       relationshipFactRequest: Schema.optionalKey(
         BattleSavingThrowRelationshipFactRequestSchema,

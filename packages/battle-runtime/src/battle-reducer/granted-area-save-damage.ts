@@ -67,6 +67,7 @@ import {
   laterSpellRolledDamage,
 } from "./later-spell-damage.ts";
 import { spellCurseDamageTo } from "./spell-curse-damage.ts";
+import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 
@@ -358,9 +359,13 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
     // Saving-throw fill validation proves every affected outcome target belongs
     // to this battle before damage entries are projected.
     const target = input.state.combatants.get(outcome.targetId)!;
-    const unadjusted = outcome.succeeded
-      ? Math.floor(rolledDamage / 2)
-      : rolledDamage;
+    const unadjusted = damageAfterHalfDamageSave({
+      state: input.state,
+      target,
+      ability: effect.save.ability,
+      savingThrowSucceeded: outcome.succeeded,
+      rolledDamage,
+    });
     const damageByType = damageByTypeWithCurseDamage(
       input.state,
       damageAmountByTypeEntriesToMap([

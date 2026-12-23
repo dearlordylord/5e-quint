@@ -8,6 +8,7 @@ import type { AdmittedVersatileMeleeDamage } from "./weapon-melee-grip-damage.ts
 import type {
   AbilityModifier,
   AttackBonus,
+  Condition,
   DamageDieSize,
   ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
@@ -364,6 +365,23 @@ export type StatBlockTraitSavingThrowRollMode =
  * Flyby's "when it flies out of an enemy's reach".
  */
 export type StatBlockTraitUnprovokingMovement = "any" | "fly";
+
+/**
+ * What a creature takes instead when a saving throw with this ability would
+ * leave it half the damage, unless it is Incapacitated: Evasion, as a class
+ * feature or a Stat Block trait.
+ */
+export type SaveDamageReplacement = {
+  readonly ability: "dex";
+  readonly onSuccess: "none";
+  readonly onFail: "half";
+};
+
+/**
+ * A condition a Stat Block trait says the creature has, with nothing that
+ * ends it: "The stalker has the Invisible condition."
+ */
+export type StatBlockTraitConstantCondition = Extract<Condition, "invisible">;
 
 export const STAT_BLOCK_ATTACK_SECTIONS = [
   "actions",

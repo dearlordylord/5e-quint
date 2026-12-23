@@ -77,14 +77,8 @@ import { invalidResult } from "./result-helpers.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { combatantCanTakeActions } from "./creature-state-execution.ts";
-import {
-  ramMovablePersistentAreaDamageAfterSave,
-  ramMovablePersistentAreaMoveDistanceAccepted,
-} from "./collision-reposition-area-hazard.ts";
-import {
-  movablePersistentAreaDamageAfterSave,
-  movablePersistentAreaMoveDistanceAccepted,
-} from "./directed-reposition-area.ts";
+import { ramMovablePersistentAreaMoveDistanceAccepted } from "./collision-reposition-area-hazard.ts";
+import { movablePersistentAreaMoveDistanceAccepted } from "./directed-reposition-area.ts";
 import {
   resolveOriginAttachedPersistentAreaAreaSaveDamage,
   resolveTranslatingPersistentAreaAreaSaveDamage,
@@ -99,6 +93,7 @@ import {
 } from "./turn-boundary-lifecycle.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
+import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
 import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
 import {
   applyPersistentAreaSaveConditionProneToTarget,
@@ -1682,9 +1677,12 @@ function ramMovablePersistentAreaAdjustedDamage(input: {
     damageRoll: spatialAreaDamageRoll(input.effect, input.target.combatantId),
     fill: input.damageFill,
     afterSave: (rolledDamage) =>
-      ramMovablePersistentAreaDamageAfterSave({
-        rolledDamage,
+      damageAfterHalfDamageSave({
+        state: input.state,
+        target: input.target,
+        ability: input.effect.save.ability,
         savingThrowSucceeded: input.saveSucceeded,
+        rolledDamage,
       }),
   });
 }
@@ -2743,9 +2741,12 @@ function movablePersistentAreaAdjustedDamage(input: {
     damageRoll: spatialAreaDamageRoll(input.effect, input.target.combatantId),
     fill: input.damageFill,
     afterSave: (rolledDamage) =>
-      movablePersistentAreaDamageAfterSave({
-        rolledDamage,
+      damageAfterHalfDamageSave({
+        state: input.state,
+        target: input.target,
+        ability: input.effect.save.ability,
         savingThrowSucceeded: input.saveSucceeded,
+        rolledDamage,
       }),
   });
 }

@@ -234,6 +234,9 @@ const traits = fc.oneof(
       "movement_does_not_provoke_opportunity_attacks" as const,
       "flying_does_not_provoke_opportunity_attacks" as const,
       "one_reaction_on_every_turn" as const,
+      "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated" as const,
+      "has_invisible_condition" as const,
+      "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss" as const,
     )
     .map((kind) => [
       {
@@ -541,85 +544,31 @@ function expectIndependentProjectionInvariants(
   for (const trait of projection.traits) {
     if (trait.effect === undefined) continue;
     Match.value(trait.effect).pipe(
-      Match.when(
+      Match.whenOr(
         {
           kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
         },
-        () => undefined,
-      ),
-      Match.when(
         {
           kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
         },
-        () => undefined,
-      ),
-      Match.when(
+        { kind: "attack_roll_advantage_while_bloodied" },
+        { kind: "melee_attack_roll_advantage_while_bloodied" },
+        { kind: "attack_roll_and_saving_throw_advantage_while_bloodied" },
+        { kind: "attack_roll_advantage_against_creature_missing_hit_points" },
+        { kind: "attack_roll_against_self_disadvantage_unless_incapacitated" },
+        { kind: "attack_roll_and_ability_check_disadvantage_in_sunlight" },
+        { kind: "d20_test_disadvantage_in_sunlight" },
+        { kind: "attack_roll_disadvantage_in_bright_light" },
+        { kind: "movement_does_not_provoke_opportunity_attacks" },
+        { kind: "flying_does_not_provoke_opportunity_attacks" },
+        { kind: "one_reaction_on_every_turn" },
         {
-          kind: "attack_roll_advantage_while_bloodied",
+          kind: "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated",
         },
-        () => undefined,
-      ),
-      Match.when(
+        { kind: "has_invisible_condition" },
         {
-          kind: "melee_attack_roll_advantage_while_bloodied",
+          kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
         },
-        () => undefined,
-      ),
-      Match.when(
-        {
-          kind: "attack_roll_and_saving_throw_advantage_while_bloodied",
-        },
-        () => undefined,
-      ),
-      Match.when(
-        {
-          kind: "attack_roll_advantage_against_creature_missing_hit_points",
-        },
-        () => undefined,
-      ),
-      Match.when(
-        {
-          kind: "attack_roll_against_self_disadvantage_unless_incapacitated",
-        },
-        () => undefined,
-      ),
-      Match.when(
-        {
-          kind: "attack_roll_and_ability_check_disadvantage_in_sunlight",
-        },
-        () => undefined,
-      ),
-      Match.when(
-        {
-          kind: "d20_test_disadvantage_in_sunlight",
-        },
-        () => undefined,
-      ),
-      Match.when(
-        {
-          kind: "attack_roll_disadvantage_in_bright_light",
-        },
-        () => undefined,
-      ),
-      Match.when(
-        {
-          kind: "movement_does_not_provoke_opportunity_attacks",
-        },
-        () => undefined,
-      ),
-      Match.when(
-        {
-          kind: "flying_does_not_provoke_opportunity_attacks",
-        },
-        () => undefined,
-      ),
-      Match.when(
-        {
-          kind: "one_reaction_on_every_turn",
-        },
-        () => undefined,
-      ),
-      Match.when(
         { kind: "emanation_attack_roll_and_saving_throw_advantage" },
         () => undefined,
       ),

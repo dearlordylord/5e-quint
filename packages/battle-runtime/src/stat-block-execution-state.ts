@@ -50,6 +50,8 @@ import type {
   StatBlockTraitInLightRollMode,
   StatBlockTraitSavingThrowRollMode,
   StatBlockTraitStateAttackRollMode,
+  SaveDamageReplacement,
+  StatBlockTraitConstantCondition,
   StatBlockTraitUnprovokingMovement,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
@@ -482,6 +484,15 @@ export type BattleStatBlockRuntimeFacts = {
   readonly unprovokingMovements: readonly StatBlockTraitUnprovokingMovement[];
   /** Whether a trait lets it take one Reaction on every turn, not one a round. */
   readonly reactionOnEveryTurn: boolean;
+  /** What its traits have it take instead of half damage on a saving throw. */
+  readonly saveDamageReplacements: readonly SaveDamageReplacement[];
+  /** The conditions its traits say it has, whatever happens in the battle. */
+  readonly constantConditions: readonly StatBlockTraitConstantCondition[];
+  /**
+   * Whether a trait has it succeed on every saving throw against spells and
+   * other magical effects, and has spells' attack rolls miss it.
+   */
+  readonly automaticMagicDefense: boolean;
 };
 
 export type BattleStatBlockCombatantFacts = Omit<

@@ -20,9 +20,18 @@ const TRAIT_NAMES = [
   "Agile",
   "Flyby",
   "Reactive",
+  "Evasion",
+  "Invisibility",
+  "Greater Magic Resistance",
 ] as const;
 
 const EXPECTED_TRAITS = {
+  Assassin: {
+    name: "Evasion",
+    effect: {
+      kind: "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated",
+    },
+  },
   Berserker: {
     name: "Bloodied Frenzy",
     effect: { kind: "attack_roll_and_saving_throw_advantage_while_bloodied" },
@@ -74,6 +83,10 @@ const EXPECTED_TRAITS = {
       radiusFeet: 10,
     },
   },
+  "Invisible Stalker": {
+    name: "Invisibility",
+    effect: { kind: "has_invisible_condition" },
+  },
   "Kobold Warrior": {
     name: "Sunlight Sensitivity",
     effect: { kind: "attack_roll_and_ability_check_disadvantage_in_sunlight" },
@@ -89,6 +102,12 @@ const EXPECTED_TRAITS = {
   Pteranodon: {
     name: "Flyby",
     effect: { kind: "flying_does_not_provoke_opportunity_attacks" },
+  },
+  Rakshasa: {
+    name: "Greater Magic Resistance",
+    effect: {
+      kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
+    },
   },
   Rat: {
     name: "Agile",
@@ -140,6 +159,12 @@ function isCheckedTraitName(name: string | undefined): boolean {
   return TRAIT_NAMES.some((candidate) => candidate === name);
 }
 
+/** The lines of a RAW entry before its actions, which can share a trait's name. */
+function linesBeforeActions(entry: readonly string[]): readonly string[] {
+  const actions = entry.indexOf("#### Actions");
+  return actions === -1 ? entry : entry.slice(0, actions);
+}
+
 /** Each creature whose RAW entry has one of the traits, with its text. */
 function rawCheckedTraits(): ReadonlyMap<
   string,
@@ -152,7 +177,9 @@ function rawCheckedTraits(): ReadonlyMap<
       const discovery = discoverSrdStatBlocks([{ sourcePath, contents }]);
       expect(discovery.issues).toEqual([]);
       return discovery.occurrences.flatMap(({ name, anchor }) =>
-        lines.slice(anchor.lineStart - 1, anchor.lineEnd).flatMap((line) => {
+        linesBeforeActions(
+          lines.slice(anchor.lineStart - 1, anchor.lineEnd),
+        ).flatMap((line) => {
           const [, traitName, description] = line.match(TRAIT_LINE) ?? [];
           return traitName !== undefined &&
             description !== undefined &&

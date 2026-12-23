@@ -136,6 +136,18 @@ const semanticFamiliesByPressureOwner = new Map([
     "stat-block.trait.reaction-on-every-turn",
   ],
   [
+    "battle-runtime Stat Block trait save damage replacement",
+    "stat-block.trait.save-damage-replacement",
+  ],
+  [
+    "battle-runtime Stat Block trait constant condition",
+    "stat-block.trait.constant-condition",
+  ],
+  [
+    "battle-runtime Stat Block trait automatic magic defense",
+    "stat-block.trait.automatic-magic-defense",
+  ],
+  [
     "battle-runtime Stat Block trait failed-saving-throw success",
     "stat-block.trait.failed-saving-throw-success",
   ],
@@ -257,6 +269,29 @@ const semanticFamilyDefinitions = [
     state: "executable",
     formalEvidenceState: "covered",
     obligationId: "BATTLE.STAT_BLOCK.REACTION_ON_EVERY_TURN",
+  },
+  {
+    id: "stat-block.trait.save-damage-replacement",
+    title:
+      "Stat Block trait that replaces what a half-damage saving throw leaves",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.DAMAGE.SAVE_DAMAGE_REPLACEMENT",
+  },
+  {
+    id: "stat-block.trait.constant-condition",
+    title: "Stat Block trait that says the creature has a condition",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.CONSTANT_CONDITION",
+  },
+  {
+    id: "stat-block.trait.automatic-magic-defense",
+    title:
+      "Stat Block trait that decides magical saving throws and spell attack rolls without a roll",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.AUTOMATIC_MAGIC_DEFENSE",
   },
   // The trait is a choice on the creature's own saving throws, which every
   // saving throw asks for, so no Stat Block profile owns it.

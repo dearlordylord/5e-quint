@@ -26,7 +26,10 @@ import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 
-import { combatantConditions } from "./combatant-conditions.ts";
+import {
+  applySaveDamageResult,
+  halfDamageSaveResult,
+} from "./save-damage-result.ts";
 import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
 import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import {
@@ -50,7 +53,6 @@ import {
   type RolledDiceGroup,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import {
   type Condition,
   type DieRollResult,
@@ -146,10 +148,6 @@ import {
   EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
 } from "./spell-reroll-issues.ts";
 import { spellDamageRollOptionsUnsupportedIssue } from "./spell-damage-roll-ability-modifier.ts";
-import {
-  characterUnitProcedureBindings,
-  type UnitFeatureProcedureExecution,
-} from "../character-execution-queries.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import {
   MINOR_WONDER_ACTIVE_ONE_MINUTE_EFFECT_COUNT_HOLE_ID,
@@ -1441,10 +1439,6 @@ export function spellSavingThrowOutcomeHole(
       },
       "everyCombatant",
     ),
-    ...nonEmptyArrayProperty(
-      "targetAutomaticSuccesses",
-      automaticSuccessTargetIds,
-    ),
     ...cover.fact,
   };
 }
@@ -2619,63 +2613,14 @@ export function saveGateDamageResultForOutcome(
     return "none";
   }
   const target = state.combatants.get(targetId);
-  const baseResult: SaveDamageResult = savingThrowSucceeded
-    ? invocation.successDamage
-    : "full";
-  const replacement = saveDamageReplacementForInvocation(
-    state,
-    target,
-    invocation,
-  );
-  if (replacement === null) {
-    return baseResult;
-  }
-  return savingThrowSucceeded ? replacement.onSuccess : replacement.onFail;
-}
-
-export function saveDamageReplacementForInvocation(
-  state: BattleState,
-  target: BattleCreatureState | undefined,
-  invocation: Extract<
-    RuntimeSpellProcedure,
-    { readonly procedure: "saveGatedDamage" }
-  >,
-): Extract<
-  UnitFeatureProcedureExecution,
-  { readonly kind: "saveDamageReplacement" }
-> | null {
-  if (
-    target?.origin.kind !== "character" ||
-    invocation.successDamage !== "half" ||
-    isIncapacitated(combatantConditions(state, target))
-  ) {
-    return null;
-  }
-  for (const { procedure } of characterUnitProcedureBindings(
-    target.origin.execution,
-  )) {
-    if (procedure.kind !== "unitFeature") continue;
-    const execution = procedure.execution;
-    if (
-      execution.kind === "saveDamageReplacement" &&
-      execution.ability === invocation.ability &&
-      execution.requiredSuccessDamage === "half" &&
-      execution.suppressedByCondition === "incapacitated"
-    ) {
-      return execution;
-    }
-  }
-  return null;
-}
-
-export function applySaveDamageResult(
-  amount: number,
-  saveDamageResult: SaveDamageResult,
-): number {
-  return Match.value(saveDamageResult).pipe(
-    Match.when("none", () => 0),
-    Match.when("half", () => Math.floor(amount / 2)),
-    Match.when("full", () => amount),
-    Match.exhaustive,
-  );
+  return target !== undefined && invocation.successDamage === "half"
+    ? halfDamageSaveResult({
+        state,
+        target,
+        ability: invocation.ability,
+        savingThrowSucceeded,
+      })
+    : savingThrowSucceeded
+      ? invocation.successDamage
+      : "full";
 }

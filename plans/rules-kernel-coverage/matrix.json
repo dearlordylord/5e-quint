@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 259,
-    "covered": 243,
+    "total": 262,
+    "covered": 246,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 211,
+      "battle": 214,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 243,
+      "covered": 246,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -3236,6 +3236,31 @@
       "title": "Battle spell attack and Saving Throw damage branches for hit, miss, Critical Hit, full damage, half damage, and no damage outcomes"
     },
     {
+      "id": "BATTLE.DAMAGE.SAVE_DAMAGE_REPLACEMENT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-evasion.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-save-damage-core.qnt"
+      ],
+      "reason": "The QNT owner covers the damage each outcome leaves with and without the replacement, and that it applies to a Dexterity saving throw for half damage while the creature isn't Incapacitated. save-damage-result owns the runtime decision, for a character's Evasion and a Stat Block's, and every effect that halves its damage on a successful save asks it. The runtime contract covers an Assassin against a spell cast at it, on both outcomes and while Incapacitated, a Constitution saving throw, both of Flaming Sphere's saving throws, and a character's Evasion against Dragon's Breath; the Breath Weapon and explosive rune tests cover the Assassin too. It does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/save-damage-result.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Assassin",
+        ".references/srd-5.2.1/classes.md#Level 7: Evasion"
+      ],
+      "title": "A creature with Evasion takes no damage on a successful Dexterity saving throw for half damage and half on a failed one, unless it is Incapacitated"
+    },
+    {
       "id": "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -6067,6 +6092,58 @@
         ".references/srd-5.2.1/playing-the-game.md#Reactions"
       ],
       "title": "A creature whose Stat Block trait lets it take one Reaction on every turn regains a spent Reaction at the start of each turn, never more than one a turn"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.CONSTANT_CONDITION",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-stat-block-invisibility-and-magic-defense.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-invisibility-and-magic-defense-traits.qnt"
+      ],
+      "reason": "The QNT owner covers when the creature has the condition, from its trait or from anything else, and Immunity. condition-ledger derives it with the creature's other conditions, so nothing in the battle ends it. The runtime contract covers the Invisible Stalker before and after it attacks and on the next turn, the roll modes of its attacks and of attacks against it, and a creature without the trait; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/active-effect/condition-ledger.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Invisible Stalker",
+        ".references/srd-5.2.1/rules-glossary.md#Invisible [Condition]"
+      ],
+      "title": "A creature whose Stat Block trait says it has a condition has it for the whole battle, unless it is immune to it"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.AUTOMATIC_MAGIC_DEFENSE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-stat-block-invisibility-and-magic-defense.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-invisibility-and-magic-defense-traits.qnt"
+      ],
+      "reason": "The QNT owner covers which saving throws succeed without rolling, over a condition that would fail them, which answers such a save takes, and that an attack roll of a spell misses even on a natural 20. saving-throw-modifier-collector names the creature on each saving throw against a magical effect, and spell-attack-roll-hits judges every attack roll of a spell on a creature. The runtime contract covers a spell's save, a refused roll, a chosen failure, a Paralyzed creature, a repeated save, a nonmagical save, a Grapple and a Shove, a natural 20 along each route that resolves a spell's attack, and a weapon attack that hits; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-attack-roll-hits.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Rakshasa",
+        ".references/srd-5.2.1/playing-the-game.md#Saving Throws",
+        "ASSUMPTIONS.md#A153"
+      ],
+      "title": "A creature with Greater Magic Resistance succeeds without rolling on saving throws against magical effects, and the attack rolls of spells miss it"
     },
     {
       "bridgeOwners": [
@@ -14886,6 +14963,7 @@
     {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-save-damage-core.qnt is the covered obligation QNT owner carrying Dexterity Saving Throw advantage and save-damage replacement semantics without importing authored Unit catalog rows.",
       "obligationIds": [
+        "BATTLE.DAMAGE.SAVE_DAMAGE_REPLACEMENT",
         "BATTLE.DAMAGE.SPELL_SAVE_ATTACK_BRANCHES",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
       ],
@@ -15156,6 +15234,21 @@
       "evidence": "Focused run-block evidence for Agile and Flyby against flying and other movement, and for a spent Reaction with and without a Reaction on every turn.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns the condition a Stat Block trait says its creature has, and which saving throws and attack rolls Greater Magic Resistance decides without a roll.",
+      "obligationIds": [
+        "BATTLE.STAT_BLOCK.AUTOMATIC_MAGIC_DEFENSE",
+        "BATTLE.STAT_BLOCK.CONSTANT_CONDITION"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-invisibility-and-magic-defense-traits.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for a trait's condition with and without Immunity, automatic success against magical effects and the answers it takes, and a spell's attack roll missing on a natural 20.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-invisibility-and-magic-defense-traits-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -20887,6 +20980,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-invisibility-and-magic-defense-traits.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-legendary-action-lifecycle-examples.qnt",
       "role": "proof-only"
     },
@@ -24678,6 +24776,34 @@
         "import",
         "variant",
         "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "all-block",
+        "pattern-match",
+        "set",
+        "membership"
+      ],
+      "obligationId": "BATTLE.DAMAGE.SAVE_DAMAGE_REPLACEMENT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-save-damage-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-save-damage-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
         "record-update",
         "pure-def",
         "constant-def",
@@ -26179,6 +26305,48 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.CONSTANT_CONDITION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-invisibility-and-magic-defense-traits-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-invisibility-and-magic-defense-traits.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.AUTOMATIC_MAGIC_DEFENSE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-invisibility-and-magic-defense-traits-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-invisibility-and-magic-defense-traits.qnt"
       ],
       "status": "generation-subset-clean"
     },

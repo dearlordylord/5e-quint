@@ -1,6 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
-// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE BATTLE.STAT_BLOCK.AUTOMATIC_MAGIC_DEFENSE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SAVING_THROW.MODIFIER_COLLECTOR BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-saving-throw-roll-mode unit-feature.emanation-aura
 //
@@ -12,8 +12,10 @@
 // cancels, however many there are), and "Paralyzed", "Petrified", "Stunned"
 // and "Unconscious" ("You automatically fail Strength and Dexterity saving
 // throws"). monsters-A-Z.md, "Magic Resistance" ("Advantage on saving throws
-// against spells and other magical effects") and "Bloodied Frenzy" ("While
-// Bloodied, the berserker has Advantage on attack rolls and saving throws").
+// against spells and other magical effects"), "Greater Magic Resistance" ("The
+// rakshasa automatically succeeds on saving throws against spells and other
+// magical effects") and "Bloodied Frenzy" ("While Bloodied, the berserker has
+// Advantage on attack rolls and saving throws").
 import { combatantConditions } from "./combatant-conditions.ts";
 import { Match } from "effect";
 import {
@@ -39,6 +41,7 @@ import type {
   SpellSavingThrowRollModeRule,
 } from "../battle-state-execution.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
+import { nonEmptyArrayProperty } from "../optional-property.ts";
 import { passiveSavingThrowRollModeDisposition } from "../unit-feature-execution-constants.ts";
 import { characterUnitProcedureExecutionsOfKind } from "../character-execution-queries.ts";
 import { hasDodgeBenefit } from "./dodge-benefit.ts";
@@ -121,6 +124,10 @@ export type SavingThrowContribution =
       readonly role: "automaticFailure";
       readonly source: "spellSaveRule";
       readonly creatureType: CreatureType;
+    }
+  | {
+      readonly role: "automaticSuccess";
+      readonly source: "procedureRule" | "statBlockTrait";
     };
 
 /** A spell whose own text gives some targets Advantage or Disadvantage. */
@@ -184,6 +191,8 @@ export type SavingThrowTargetModifiers = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  /** The targets that succeed without rolling, where nothing else counts. */
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 };
 
 type RollModeContribution = Extract<
@@ -599,19 +608,40 @@ function emanationAuraRollModeContributions(
     : [];
 }
 
-/** Every source that reaches this target's saving throw, each named. */
+// What makes the target succeed on this save without rolling: the save's own
+// procedure (Careful Spell), or a trait of its Stat Block (Greater Magic
+// Resistance).
+function automaticSuccessContributions(
+  state: BattleState,
+  { combatantId, origin }: BattleCreatureState,
+  { against, procedureSources }: SavingThrowContext,
+): readonly SavingThrowContribution[] {
+  if (procedureSources?.automaticSuccessTargetIds.includes(combatantId)) {
+    return [{ role: "automaticSuccess", source: "procedureRule" }];
+  }
+  return origin.kind === "statBlock" &&
+    origin.mechanics.automaticMagicDefense &&
+    savingThrowIsAgainstMagicalEffect(state, against)
+    ? [{ role: "automaticSuccess", source: "statBlockTrait" }]
+    : [];
+}
+
+/**
+ * Every source that reaches this target's saving throw, each named. An
+ * automatic success stands alone: it leaves nothing to roll, and it holds even
+ * where a condition would fail the save (ASSUMPTIONS.md A153).
+ */
 export function savingThrowContributions(
   state: BattleState,
   target: BattleCreatureState,
   context: SavingThrowContext,
 ): readonly SavingThrowContribution[] {
-  if (
-    context.procedureSources?.automaticSuccessTargetIds.includes(
-      target.combatantId,
-    ) === true
-  ) {
-    return [];
-  }
+  const automaticSuccess = automaticSuccessContributions(
+    state,
+    target,
+    context,
+  );
+  if (automaticSuccess.length > 0) return automaticSuccess;
   return [
     ...dodgeContributions(state, target, context.ability),
     ...targetCarriedContributions(state, target, context),
@@ -659,7 +689,7 @@ function targetsFor(
 }
 
 /**
- * The roll mode, bonuses and automatic failure a saving throw hole
+ * The roll mode, bonuses and automatic failure or success a saving throw hole
  * carries for each target, from the collector's contributions.
  */
 export function savingThrowTargetModifiers(
@@ -685,6 +715,14 @@ export function savingThrowTargetModifiers(
     targetAutomaticFailures: contributions.flatMap(
       ({ targetId, contributions: entries }) =>
         automaticFailureProjections(targetId, entries),
+    ),
+    ...nonEmptyArrayProperty(
+      "targetAutomaticSuccesses",
+      contributions.flatMap(({ targetId, contributions: entries }) =>
+        entries.some(({ role }) => role === "automaticSuccess")
+          ? [targetId]
+          : [],
+      ),
     ),
   };
 }

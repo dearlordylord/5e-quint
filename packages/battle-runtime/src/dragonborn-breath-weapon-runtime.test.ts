@@ -3,6 +3,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.attack-action-area-save-damage-replacement
 
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
+import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { DieRollResult } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -52,6 +53,7 @@ import {
   startBattle,
 } from "./unit-profile-admission.test-support.ts";
 import { extraAttackBattleUnitRef } from "./unit-profile-admission-feature-fixture.test-support.ts";
+import { mediumAssassin } from "./assassin.test-support.ts";
 import { battleStateWithMagicResistanceForTest } from "./magic-resistance.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
@@ -104,6 +106,52 @@ describe("Dragonborn Breath Weapon runtime", () => {
         .targetRollModes,
     ).toEqual([{ targetId: goblinId, rollMode: "advantage" }]);
   });
+
+  // RAW: monsters-A-Z.md, "Assassin", "Evasion".
+  test.each([
+    { outcome: "succeeds", succeeded: true, damage: 0 },
+    { outcome: "fails", succeeded: false, damage: 5 },
+  ])(
+    "an Assassin that $outcome on its saving throw takes $damage of 10 damage",
+    ({ succeeded, damage }) => {
+      const { state } = breathWeaponBattle({
+        statBlockTarget: mediumAssassin,
+      });
+      const act = breathWeaponAct(state);
+      const saveFill = breathWeaponSavingThrowFill(
+        requireHole(act.initialHoles, "savingThrowOutcome"),
+        [{ targetId: goblinId, succeeded, withoutRoll: true }],
+        [goblinId],
+      );
+      const needsDamage = resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [saveFill],
+      });
+      if (needsDamage.tag !== "needsHoles") {
+        throw new Error("Expected the Breath Weapon's damage roll.");
+      }
+      const resolved = resolvedState(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            saveFill,
+            rolledDiceFill(
+              requireHole(
+                battleResolutionHolesForTest(needsDamage),
+                "rolledDice",
+              ),
+              [5, 5],
+            ),
+          ],
+        }),
+      );
+      expect(currentHp(state, goblinId) - currentHp(resolved, goblinId)).toBe(
+        damage,
+      );
+    },
+  );
 
   test("positive unit-feature damage requests a repeat save and applies its outcome", () => {
     const session = breathWeaponBattle({ includeDamageRepeatSave: true });
@@ -759,6 +807,7 @@ function breathWeaponBattle(
     readonly includeRage?: boolean;
     readonly includeDamageRepeatSave?: boolean;
     readonly includeStatBlockTarget?: boolean;
+    readonly statBlockTarget?: StatBlockRecord;
     readonly usesRemaining?: number;
   } = {},
 ): BattleRuntimeSession {
@@ -828,6 +877,14 @@ function breathWeaponBattle(
       ...(input.includeStatBlockTarget === true
         ? [statBlockCreatureInit({ initiative: 8 })]
         : []),
+      ...(input.statBlockTarget === undefined
+        ? []
+        : [
+            statBlockCreatureInit({
+              statBlock: input.statBlockTarget,
+              initiative: 8,
+            }),
+          ]),
     ],
   });
   if (Result.isFailure(result)) {

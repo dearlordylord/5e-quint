@@ -3976,8 +3976,8 @@
     "procedureReference": 89
   },
   "dispositionCounts": {
-    "executable": 1581,
-    "textOnly": 734,
+    "executable": 1584,
+    "textOnly": 731,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
@@ -12642,8 +12642,12 @@
     {
       "rowId": "stat-block-102:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait save damage replacement",
+        "runtimeShape": "saveDamageReplacement"
+      },
       "witness": {
         "recordOrdinal": 102,
         "statBlockId": "stat_block_assassin",
@@ -41297,8 +41301,12 @@
     {
       "rowId": "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":2}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"has_invisible_condition\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait constant condition",
+        "runtimeShape": "constantCondition"
+      },
       "witness": {
         "recordOrdinal": 218,
         "statBlockId": "stat_block_invisible_stalker",
@@ -52887,8 +52895,12 @@
     {
       "rowId": "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":1}",
       "kind": "trait",
-      "structuralShape": "{}",
-      "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
+      "structuralShape": "{\"effect\":{\"kind\":\"saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait automatic magic defense",
+        "runtimeShape": "automaticMagicDefense"
+      },
       "witness": {
         "recordOrdinal": 262,
         "statBlockId": "stat_block_rakshasa",
@@ -81278,6 +81290,64 @@
       ]
     },
     {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime Stat Block trait automatic magic defense\",\"runtimeShape\":\"automaticMagicDefense\"},\"kind\":\"trait\",\"structuralShape\":\"{\\\"effect\\\":{\\\"kind\\\":\\\"saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss\\\"}}\"}",
+      "kind": "trait",
+      "structuralShape": "{\"effect\":{\"kind\":\"saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait automatic magic defense",
+        "runtimeShape": "automaticMagicDefense"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 262,
+          "statBlockId": "stat_block_rakshasa",
+          "statBlockName": "Rakshasa",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 13729,
+            "lastLine": 13813
+          },
+          "location": { "kind": "trait", "traitOrdinal": 1 }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime Stat Block trait constant condition\",\"runtimeShape\":\"constantCondition\"},\"kind\":\"trait\",\"structuralShape\":\"{\\\"effect\\\":{\\\"kind\\\":\\\"has_invisible_condition\\\"}}\"}",
+      "kind": "trait",
+      "structuralShape": "{\"effect\":{\"kind\":\"has_invisible_condition\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait constant condition",
+        "runtimeShape": "constantCondition"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":2}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 218,
+          "statBlockId": "stat_block_invisible_stalker",
+          "statBlockName": "Invisible Stalker",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 10033,
+            "lastLine": 10113
+          },
+          "location": { "kind": "trait", "traitOrdinal": 2 }
+        }
+      ]
+    },
+    {
       "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime Stat Block trait Emanation aura\",\"runtimeShape\":\"emanationAura\"},\"kind\":\"trait\",\"structuralShape\":\"{\\\"effect\\\":{\\\"kind\\\":\\\"emanation_attack_roll_and_saving_throw_advantage\\\",\\\"radiusFeet\\\":\\\"number\\\"}}\"}",
       "kind": "trait",
       "structuralShape": "{\"effect\":{\"kind\":\"emanation_attack_roll_and_saving_throw_advantage\",\"radiusFeet\":\"number\"}}",
@@ -81468,6 +81538,35 @@
             "lastLine": 11165
           },
           "location": { "kind": "trait", "traitOrdinal": 3 }
+        }
+      ]
+    },
+    {
+      "structuralKey": "{\"disposition\":{\"kind\":\"executable\",\"owner\":\"battle-runtime Stat Block trait save damage replacement\",\"runtimeShape\":\"saveDamageReplacement\"},\"kind\":\"trait\",\"structuralShape\":\"{\\\"effect\\\":{\\\"kind\\\":\\\"dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated\\\"}}\"}",
+      "kind": "trait",
+      "structuralShape": "{\"effect\":{\"kind\":\"dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated\"}}",
+      "disposition": {
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block trait save damage replacement",
+        "runtimeShape": "saveDamageReplacement"
+      },
+      "occurrenceCount": 1,
+      "statBlockCount": 1,
+      "memberRowIds": [
+        "stat-block-102:{\"kind\":\"trait\",\"traitOrdinal\":1}"
+      ],
+      "exampleWitnesses": [
+        {
+          "recordOrdinal": 102,
+          "statBlockId": "stat_block_assassin",
+          "statBlockName": "Assassin",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 475,
+            "lastLine": 559
+          },
+          "location": { "kind": "trait", "traitOrdinal": 1 }
         }
       ]
     },
@@ -82675,8 +82774,8 @@
       "kind": "trait",
       "structuralShape": "{}",
       "disposition": { "kind": "textOnly", "reason": "untypedTrait" },
-      "occurrenceCount": 230,
-      "statBlockCount": 155,
+      "occurrenceCount": 227,
+      "statBlockCount": 154,
       "memberRowIds": [
         "stat-block-4:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-13:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -82728,7 +82827,6 @@
         "stat-block-96:{\"kind\":\"trait\",\"traitOrdinal\":5}",
         "stat-block-97:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-101:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-102:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-106:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-106:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -82814,7 +82912,6 @@
         "stat-block-215:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-217:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -82847,7 +82944,6 @@
         "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-260:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-267:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-269:{\"kind\":\"trait\",\"traitOrdinal\":1}",
