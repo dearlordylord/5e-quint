@@ -380,7 +380,9 @@ function lastChargeRollFollowsEverySpend(
 ): boolean {
   return (
     mechanics.family === "spellcasting_charge_pool" ||
-    mechanics.activations.every(({ phase }) => phase.effects.length === 1)
+    mechanics.activations.every(
+      ({ phase }) => phase.kind === "save_gate" || phase.effects.length === 1,
+    )
   );
 }
 

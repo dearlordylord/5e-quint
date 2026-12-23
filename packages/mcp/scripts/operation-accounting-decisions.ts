@@ -4131,6 +4131,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.binding,
     ),
+    heldChargedItem: account(
+      "internal",
+      "heldChargedItem",
+      at(
+        "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.ts",
+        "heldItemSavingThrowEffect",
+      ),
+      REASONS.binding,
+    ),
     heldConsumable: account(
       "internal",
       "heldConsumable",

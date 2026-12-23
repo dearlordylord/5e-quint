@@ -40188,6 +40188,89 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Staff of Healing\n\n_Staff, Rare (Requires Attunement by a Bard, Cleric, or Druid)_\n\nThis staff has 10 charges. While holding the staff, you can cast one of the spells on the following table from it, using your spellcasting ability modifier. The table indicates how many charges you must expend to cast the spell.\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>Charge Cost</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>*Cure Wounds*</td>\n      <td>1 charge per spell level (maximum 4 for a level 4 spell)</td>\n    </tr>\n    <tr>\n      <td>*Lesser Restoration*</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>*Mass Cure Wounds*</td>\n      <td>5</td>\n    </tr>\n  </tbody>\n</table>\n\n_Regaining Charges._ The staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff vanishes in a flash of light, lost forever."
           },
           {
+            "id": "magic_item_wand_of_paralysis",
+            "name": "Wand of Paralysis",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "shared_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "activations": [
+                {
+                  "activationId": "paralyzing_ray",
+                  "poolId": "charges",
+                  "chargeCost": 1,
+                  "activationCost": {
+                    "kind": "standard_action",
+                    "action": "magic"
+                  },
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "phase": {
+                    "kind": "save_gate",
+                    "target": {
+                      "kind": "one_visible_creature_within_range",
+                      "rangeFeet": 60
+                    },
+                    "ability": "con",
+                    "dc": {
+                      "kind": "fixed",
+                      "dc": 15
+                    },
+                    "onFail": {
+                      "kind": "apply_condition",
+                      "condition": "paralyzed",
+                      "duration": {
+                        "kind": "timed",
+                        "value": {
+                          "unit": "minute",
+                          "amount": 1
+                        }
+                      },
+                      "repeatSave": {
+                        "cadence": "end_of_target_turn",
+                        "onSuccess": "ends_on_target"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "attunementRestriction": {
+              "kind": "spellcaster"
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Paralysis"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Paralysis\n\n_Wand, Rare (Requires Attunement by a Spellcaster)_\n\nThis wand has 7 charges. While holding it, you can take a Magic action to expend 1 charge to cause a thin blue ray to streak from the tip toward a creature you can see within 60 feet of yourself. The target must succeed on a DC 15 Constitution saving throw or have the Paralyzed condition for 1 minute. At the end of each of the target's turns, it repeats the save, ending the effect on itself on a success.\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",

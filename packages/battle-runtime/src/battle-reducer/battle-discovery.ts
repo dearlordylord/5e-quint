@@ -1068,7 +1068,9 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...statBlockBonusActionOptionActs(state, actorId));
   acts.push(...supportedUnitFeatureActs(state, actorId, battleObserverSenses));
   acts.push(...heldPotionActs(state, actorId));
-  acts.push(...heldItemChargeActivationActs(state, actorId));
+  acts.push(
+    ...heldItemChargeActivationActs(state, actorId, battleObserverSenses),
+  );
   const spellActs =
     executionRegistry !== null &&
     combatantCanTakeActions(state, state.combatants.get(actorId))

@@ -631,7 +631,8 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
   BattleReplayAddressableEffect & {
     readonly kind: "condition";
     /**
-     * Present when a spell gives the conditions: they are a magical effect's.
+     * Present when a spell or a magic item gives the conditions: they are a
+     * magical effect's.
      * A feature's or a monster's nonmagical condition leaves it out.
      */
     readonly magical?: true;

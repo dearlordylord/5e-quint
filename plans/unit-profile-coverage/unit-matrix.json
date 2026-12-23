@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 591,
-      "numerator": 493,
-      "percent": "83.4%"
+      "numerator": 494,
+      "percent": "83.6%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 679,
-      "numerator": 580,
-      "percent": "85.4%"
+      "numerator": 581,
+      "percent": "85.6%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,61 +135,61 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 581
+      "value": 582
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 317,
+      "denominator": 318,
       "numerator": 262,
-      "percent": "82.6%"
+      "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 581,
-      "numerator": 581,
+      "denominator": 582,
+      "numerator": 582,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 233,
-      "numerator": 228,
+      "denominator": 234,
+      "numerator": 229,
       "percent": "97.9%"
     },
     "qntProofCoverage": {
-      "denominator": 233,
-      "numerator": 222,
+      "denominator": 234,
+      "numerator": 223,
       "percent": "95.3%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 279,
-      "numerator": 254,
-      "percent": "91%"
+      "denominator": 280,
+      "numerator": 255,
+      "percent": "91.1%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 279,
-      "numerator": 277,
+      "denominator": 280,
+      "numerator": 278,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 303,
-      "numerator": 256,
+      "denominator": 304,
+      "numerator": 257,
       "percent": "84.5%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 233,
-      "numerator": 228,
+      "denominator": 234,
+      "numerator": 229,
       "percent": "97.9%"
     },
     "runtimeParityCoverage": {
-      "denominator": 233,
-      "numerator": 228,
+      "denominator": 234,
+      "numerator": 229,
       "percent": "97.9%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 274,
+      "denominator": 275,
       "numerator": 213,
-      "percent": "77.7%"
+      "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 494,
-      "numerator": 317,
+      "denominator": 495,
+      "numerator": 318,
       "percent": "64.2%"
     }
   },
@@ -8797,6 +8797,37 @@
       ]
     },
     {
+      "id": "magic-item.held-charge-saving-throw",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.ts",
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "sourceBoundary": "Battle admits an owned held magic item with shared_charge_pool mechanics whose activation is a Magic action with a fixed charge cost and one save_gate phase. The holder's own senses and the table's sight and distance facts decide which creature it can target. The failed save applies the one condition the record names, for the time and with the repeated save it names. An item that requires Attunement its holder lacks offers no activation. The Character Sheet keeps the charges left and regains them at dawn.",
+      "taskRefs": [
+        "GH648-WAND-OF-PARALYSIS"
+      ],
+      "title": "Held magic item spends a charge to force a save against a condition",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
       "id": "magic-item.held-last-charge-destruction",
       "profileKind": "resource",
       "qntOwners": [
@@ -8807,10 +8838,11 @@
         "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
         "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
       ],
-      "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+      "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
       "taskRefs": [
         "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-        "GH648-SPELLCASTING-WANDS"
+        "GH648-SPELLCASTING-WANDS",
+        "GH648-WAND-OF-PARALYSIS"
       ],
       "title": "Held magic item makes a destruction roll when its last charge is spent",
       "verificationOwners": [
@@ -8825,6 +8857,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
         }
       ]
     },
@@ -10551,13 +10587,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 279,
-        "numerator": 254,
-        "percent": "91%"
+        "denominator": 280,
+        "numerator": 255,
+        "percent": "91.1%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 279,
-        "numerator": 277,
+        "denominator": 280,
+        "numerator": 278,
         "percent": "99.3%"
       }
     },
@@ -14534,6 +14570,23 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Held item charge forces a saving throw on one creature its holder sees"
+          }
+        ],
+        "profileId": "magic-item.held-charge-saving-throw",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
             "runtime": "battle",
             "status": "covered",
@@ -15416,8 +15469,8 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 303,
-          "numerator": 256,
+          "denominator": 304,
+          "numerator": 257,
           "percent": "84.5%"
         }
       },
@@ -20312,6 +20365,46 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Held item charge forces a saving throw on one creature its holder sees"
+                }
+              ],
+              "profileId": "magic-item.held-charge-saving-throw",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
+                }
+              ],
+              "profileId": "magic-item.held-last-charge-destruction",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_wand_of_paralysis"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
                   "runtime": "battle",
                   "status": "covered",
@@ -23982,7 +24075,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 64,
+    "rowCount": 65,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -24791,6 +24884,24 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_wand_of_magic_missiles"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_wand_of_paralysis.json",
+        "support": {
+          "profileIds": [
+            "magic-item.held-charge-saving-throw",
+            "magic-item.held-last-charge-destruction"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_wand_of_paralysis"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -31022,6 +31133,23 @@
         "magic-item.held-charge-spellcasting"
       ],
       "taskId": "GH648-FEAR-WAND-HEALING-STAFF"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Held item saving throw examples cover both saves, an immune creature, a target out of range, unseen, behind Total Cover, in an Antimagic Field or dead, an item that can't be used, the last charge's d20 with its bounds, a later failed save, the repeated save and the end of the minute.",
+      "profileIds": [
+        "magic-item.held-charge-saving-throw"
+      ],
+      "taskId": "GH648-WAND-OF-PARALYSIS"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover the published wand from a character's owned copy: both saves, the charge and the Magic action, who can be targeted by sight, range and Total Cover, Immunity, Magic Resistance on the first and the repeated save, Concentration, a second use on the same creature, the last charge's roll with both results, save and restore, a wand without its Attunement, and the charges and a destroyed wand on the Character Sheet.",
+      "profileIds": [
+        "magic-item.held-charge-saving-throw",
+        "magic-item.held-last-charge-destruction"
+      ],
+      "taskId": "GH648-WAND-OF-PARALYSIS"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -69495,10 +69623,11 @@
             "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
           ],
-          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
           "taskRefs": [
             "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
           ],
           "title": "Held magic item makes a destruction roll when its last charge is spent",
           "verificationOwners": [
@@ -69513,6 +69642,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
             }
           ]
         }
@@ -69590,10 +69723,11 @@
             "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
           ],
-          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
           "taskRefs": [
             "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
           ],
           "title": "Held magic item makes a destruction roll when its last charge is spent",
           "verificationOwners": [
@@ -69608,6 +69742,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
             }
           ]
         }
@@ -69685,10 +69823,11 @@
             "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
           ],
-          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
           "taskRefs": [
             "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
           ],
           "title": "Held magic item makes a destruction roll when its last charge is spent",
           "verificationOwners": [
@@ -69703,6 +69842,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
             }
           ]
         }
@@ -69780,10 +69923,11 @@
             "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
           ],
-          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
           "taskRefs": [
             "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
           ],
           "title": "Held magic item makes a destruction roll when its last charge is spent",
           "verificationOwners": [
@@ -69798,6 +69942,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
             }
           ]
         }
@@ -69876,10 +70024,11 @@
             "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
           ],
-          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
           "taskRefs": [
             "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
           ],
           "title": "Held magic item makes a destruction roll when its last charge is spent",
           "verificationOwners": [
@@ -69894,12 +70043,111 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
             }
           ]
         }
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_staff_of_healing.json",
       "unitId": "magic_item_staff_of_healing"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.held-charge-saving-throw",
+          "magic-item.held-last-charge-destruction"
+        ],
+        "supportedMechanics": [
+          "Held by its attuned owner, a spellcaster, the wand takes a Magic action and 1 of its 7 charges to make a creature its holder sees within 60 feet succeed on a DC 15 Constitution saving throw or have the Paralyzed condition for 1 minute. The creature repeats the save at the end of each of its turns.",
+          "Spending the last charge asks for a d20 with the save, and a 1 destroys the wand.",
+          "The Character Sheet regains 1d6 + 1 charges at dawn, up to 7."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.held-charge-saving-throw",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+          ],
+          "sourceBoundary": "Battle admits an owned held magic item with shared_charge_pool mechanics whose activation is a Magic action with a fixed charge cost and one save_gate phase. The holder's own senses and the table's sight and distance facts decide which creature it can target. The failed save applies the one condition the record names, for the time and with the repeated save it names. An item that requires Attunement its holder lacks offers no activation. The Character Sheet keeps the charges left and regains them at dawn.",
+          "taskRefs": [
+            "GH648-WAND-OF-PARALYSIS"
+          ],
+          "title": "Held magic item spends a charge to force a save against a condition",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-last-charge-destruction",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
+          ],
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "taskRefs": [
+            "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
+          ],
+          "title": "Held magic item makes a destruction roll when its last charge is spent",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_paralysis.json",
+      "unitId": "magic_item_wand_of_paralysis"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -72662,24 +72910,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_wand_of_magic_detection.json",
       "unitId": "magic_item_wand_of_magic_detection"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_paralysis.json",
-      "unitId": "magic_item_wand_of_paralysis"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

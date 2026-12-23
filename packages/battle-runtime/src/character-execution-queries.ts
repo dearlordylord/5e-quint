@@ -1,10 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { Match } from "effect";
 import type { ClassName } from "@dnd/shared/game-facts";
-import {
-  NonNegativeInteger,
-  type OwnedItemInstanceId,
-} from "@dnd/shared/types";
+import { NonNegativeInteger } from "@dnd/shared/types";
 import {
   BONUS_ACTION_DASH_TEMPORARY_HIT_POINTS_SUPPORT_PROFILE,
   MONK_FOCUS_BATTLE_OPTIONS_SUPPORT_PROFILE,
@@ -37,6 +34,7 @@ import { sameDomainValue } from "./domain-value-equality.ts";
 export type { BattleSpellProcedureExecution } from "./character-execution.ts";
 import type {
   CharacterExecutionState,
+  CharacterHeldItemProcedure,
   CharacterProcedureBinding,
   CharacterUnitProcedureExecution,
   UnitFeatureProcedureExecution,
@@ -154,15 +152,14 @@ function characterProcedureBindingIsSnapshotEligible(
   );
 }
 
-/** The procedure that owns the effects of the item in hand, once it is used up. */
-export function characterHeldConsumableProcedureRef(
+/** The procedure that owns the effects of the item in hand. */
+export function characterHeldItemProcedureRef(
   execution: CharacterExecutionState,
-  instanceId: OwnedItemInstanceId,
+  { kind, instanceId }: CharacterHeldItemProcedure,
 ): BattleProcedureExecutionRef | undefined {
   return execution.procedureBindings.find(
     ({ procedure }) =>
-      procedure.kind === "heldConsumable" &&
-      procedure.instanceId === instanceId,
+      procedure.kind === kind && procedure.instanceId === instanceId,
   )?.procedureRef;
 }
 
@@ -208,6 +205,10 @@ export function characterProcedureBindingSnapshots(
           procedure,
         })),
         Match.when({ kind: "heldConsumable" }, (procedure) => ({
+          procedureRef: binding.procedureRef,
+          procedure,
+        })),
+        Match.when({ kind: "heldChargedItem" }, (procedure) => ({
           procedureRef: binding.procedureRef,
           procedure,
         })),

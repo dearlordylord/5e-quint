@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 259,
-    "covered": 243,
+    "total": 260,
+    "covered": 244,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 211,
+      "battle": 212,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 243,
+      "covered": 244,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -7903,6 +7903,39 @@
       "title": "Ordinary held item charge expenditure and capped self-healing"
     },
     {
+      "id": "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["magic-item.held-charge-saving-throw"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt"
+      ],
+      "reason": "The holder of an admitted charged item chooses one living creature that it sees within the range the item prints and that isn't behind Total Cover. The use spends the charge and the Magic action whatever the save. A failed save gives the condition for the printed time unless the creature is immune, replaces the condition an earlier use of the same item gave, and ends the Concentration of a creature it Incapacitates. The creature repeats the save at the end of each of its turns against the same printed DC. The d20 for the last charge settles with the save, and a destroyed item leaves the condition in place. An item that needs Attunement its holder lacks forces no save.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.ts",
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Wand of Paralysis",
+        ".references/srd-5.2.1/rules-glossary.md#Magic [Action]",
+        ".references/srd-5.2.1/rules-glossary.md#Paralyzed [Condition]",
+        ".references/srd-5.2.1/playing-the-game.md#Cover"
+      ],
+      "title": "Held item charge forces a saving throw on one creature its holder sees"
+    },
+    {
       "id": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
       "kind": "state-transition",
       "parityWitnesses": [
@@ -7920,6 +7953,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
         }
       ],
       "profiles": ["magic-item.held-last-charge-destruction"],
@@ -7927,7 +7964,7 @@
         "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
         "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
       ],
-      "reason": "An admitted held copy asks for a d20 after a valid healing roll for an exact-balance spend. The unanswered roll preserves pre-payment state. A matching terminal roll pays and heals once. A result of one destroys the copy and two through twenty leave it held at zero. A spell that takes the last charge is cast first: the holder then makes the same roll as a step of its own, and its turn does not end before it.",
+      "reason": "An admitted held copy asks for a d20 after a valid healing roll for an exact-balance spend. The unanswered roll preserves pre-payment state. A matching terminal roll pays and heals once. A result of one destroys the copy and two through twenty leave it held at zero. A save that the last charge forces is answered before the same roll, and both settle together. A spell that takes the last charge is cast first: the holder then makes the same roll as a step of its own, and its turn does not end before it.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
@@ -7937,6 +7974,7 @@
       "surfaceEvidence": [
         ".references/srd-5.2.1/magic-items.md#Wand-of-Magic-Missiles",
         ".references/srd-5.2.1/magic-items.md#Wand of Fireballs",
+        ".references/srd-5.2.1/magic-items.md#Wand of Paralysis",
         ".references/srd-5.2.1/rules-glossary.md#Magic-[Action]",
         ".references/srd-5.2.1/playing-the-game.md#Healing"
       ],
@@ -10441,11 +10479,14 @@
     },
     {
       "classification": "semantic-frontier",
-      "coveredByObligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "coveredByObligationIds": [
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW"
+      ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleUnitFeatureSavingThrowOutcomeHole",
-      "reason": "Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; dice added to the save, a Bardic Inspiration die or a D20 Test feature die, use the separate D20 Test added-die path. Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; failed Ability Check resource boosts use the separate feature roll/resource path.",
+      "reason": "Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; dice added to the save, a Bardic Inspiration die or a D20 Test feature die, use the separate D20 Test added-die path. Feature Saving Throw outcomes drive feature-owned conditions or damage replacements. Supported feature Saving Throw profiles map to the feature procedure obligation; failed Ability Check resource boosts use the separate feature roll/resource path. A held item's charge asks for its creature and that creature's save through the same hole, and its own transition settles them.",
       "subject": "battle-hole-family"
     },
     {
@@ -12045,11 +12086,12 @@
       "coveredByObligationIds": [
         "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
         "BATTLE.ITEM.HELD_CHARGE_HEALING",
+        "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW",
         "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
       ],
       "followUpTaskIds": [],
       "id": "runtimeHeldItemChargeActivation",
-      "reason": "The admitted runtime command selects one owned held copy and an authored activation. The owning transition binds its rolled-dice frontier to that same occurrence and settles the charge, healing and Magic action together.",
+      "reason": "The admitted runtime command selects one owned held copy and an authored activation. The owning transition binds its rolled-dice frontier to that same occurrence and settles the charge, healing and Magic action together. An activation that forces a save binds its creature and save the same way, then the d20 of a last charge.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeHeldItemChargeActivation"
     },
@@ -13300,6 +13342,10 @@
     {
       "obligationIds": ["BATTLE.ITEM.HELD_CHARGE_HEALING"],
       "profileId": "magic-item.held-charge-healing"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.HELD_CHARGE_SAVING_THROW"],
+      "profileId": "magic-item.held-charge-saving-throw"
     },
     {
       "obligationIds": ["BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"],
@@ -17960,6 +18006,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns which creature a held item's save can target, what the use costs, the roll its last charge asks for, and how the condition starts and ends.",
+      "obligationIds": ["BATTLE.ITEM.HELD_CHARGE_SAVING_THROW"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Exercises both saves, each target and item that is refused, the last charge's roll, a later use on the same creature, the repeated save and the end of the condition.",
+      "obligationIds": ["BATTLE.ITEM.HELD_CHARGE_SAVING_THROW"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Owns which conditions and Exhaustion levels a potion ends on its recipient.",
       "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt",
@@ -20150,6 +20208,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/granted-choice-selection.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -27382,6 +27450,31 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "record",
+        "record-update",
+        "variant",
+        "pattern-match",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "all-block"
+      ],
+      "obligationId": "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt"
+      ],
+      "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "import",
         "record",
         "record-update",
@@ -29016,6 +29109,7 @@
     "magic-item.armor-class-bonus-template",
     "magic-item.critical-hit-suppression-template",
     "magic-item.held-charge-healing",
+    "magic-item.held-charge-saving-throw",
     "magic-item.held-charge-spellcasting",
     "magic-item.held-last-charge-destruction",
     "magic-item.initiative-perception-advantage-template",

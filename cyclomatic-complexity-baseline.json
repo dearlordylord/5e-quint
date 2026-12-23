@@ -475,7 +475,7 @@
       "module/binding:validateAttackActionAreaSaveDamageReplacementSavingThrows": 14,
       "module/binding:validateMagicActionAreaSaveDamageHealing": 10,
       "module/binding:validateMagicActionHealingPoolDistribution": 13,
-      "module/binding:validateMagicActionSaveGatedCondition": 10
+      "module/binding:validateMagicActionSaveGatedCondition": 9
     },
     "packages/battle-runtime/src/battle-reducer/weapon-spell-routes.ts": {
       "module/binding:weaponSpellProcedureRouteForResolution": 15

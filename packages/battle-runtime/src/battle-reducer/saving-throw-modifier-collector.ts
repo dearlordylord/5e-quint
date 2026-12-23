@@ -156,7 +156,7 @@ export type SavingThrowAgainst =
       readonly effect: Pick<
         BattleActiveEffectSource,
         "sourceCombatantId" | "sourceProcedureRef"
-      >;
+      > & { readonly magical?: true };
     };
 
 /** A saving throw no rule labels magical: a weapon, a trait, damage taken. */
@@ -280,6 +280,7 @@ function savingThrowIsAgainstMagicalEffect(
       otherMagicalEffect: () => true,
       nonmagicalEffect: () => false,
       activeEffect: ({ effect }) => {
+        if (effect.magical === true) return true;
         const source = state.combatants.get(effect.sourceCombatantId);
         return (
           source !== undefined &&

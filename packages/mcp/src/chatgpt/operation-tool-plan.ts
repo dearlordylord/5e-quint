@@ -262,6 +262,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
   },
   procedureBindings: {
     effectOccurrenceSource: internal(),
+    heldChargedItem: internal(),
     heldConsumable: internal(),
     spellInvocation: refine("spellOperations"),
     unavailableSpellInvocation: unavailable(),

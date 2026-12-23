@@ -36,6 +36,17 @@ export function unitFeatureSingleTargetSavingThrowProjection(input: {
   /** The conditions this save avoids, when they change how it is rolled. */
   readonly avoidsConditions?: ReadonlyNonEmptyArray<Condition>;
 }): UnitFeatureSavingThrowProjection {
+  const { targetId, ...save } = input;
+  return unitFeatureSavingThrowProjection({ ...save, targetIds: [targetId] });
+}
+
+/** The save of each creature the actor can force to make it. */
+export function unitFeatureSavingThrowProjection(
+  input: Omit<
+    Parameters<typeof unitFeatureSingleTargetSavingThrowProjection>[0],
+    "targetId"
+  > & { readonly targetIds: readonly CombatantId[] },
+): UnitFeatureSavingThrowProjection {
   return {
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       input.state,
@@ -51,7 +62,7 @@ export function unitFeatureSingleTargetSavingThrowProjection(input: {
       : {}),
     ability: input.ability,
     dc: input.dc,
-    targetIds: [input.targetId],
+    targetIds: input.targetIds,
     ...savingThrowTargetModifiers(
       input.state,
       {
@@ -59,7 +70,7 @@ export function unitFeatureSingleTargetSavingThrowProjection(input: {
         against: input.against,
         ...optionalProperty("avoidsConditions", input.avoidsConditions),
       },
-      [input.targetId],
+      input.targetIds,
     ),
   };
 }

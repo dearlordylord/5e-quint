@@ -1,3 +1,4 @@
+import { CHARACTER_HELD_ITEM_PROCEDURE_KINDS } from "../character-execution-vocabulary.ts";
 import {
   RolledTurnBehaviorRollSchema,
   RolledTurnBehaviorSchema,
@@ -8957,15 +8958,15 @@ const CharacterEffectOccurrenceSourceProcedureBindingSnapshotMember: CharacterPr
   procedure: EffectOccurrenceSourceProcedureSchema,
 });
 
-const CharacterHeldConsumableProcedureSchema = Schema.Struct({
-  kind: Schema.Literal("heldConsumable"),
+const CharacterHeldItemProcedureSchema = Schema.Struct({
+  kind: Schema.Literals(CHARACTER_HELD_ITEM_PROCEDURE_KINDS),
   instanceId: OwnedItemInstanceIdSchema,
 });
-const CharacterHeldConsumableProcedureBindingSnapshotMember: CharacterProcedureBindingSnapshotMemberCodec<
-  typeof CharacterHeldConsumableProcedureSchema
+const CharacterHeldItemProcedureBindingSnapshotMember: CharacterProcedureBindingSnapshotMemberCodec<
+  typeof CharacterHeldItemProcedureSchema
 > = Schema.Struct({
   procedureRef: BattleProcedureExecutionRef,
-  procedure: CharacterHeldConsumableProcedureSchema,
+  procedure: CharacterHeldItemProcedureSchema,
 });
 
 const CharacterProcedureBindingSnapshotMembers = [
@@ -8973,7 +8974,7 @@ const CharacterProcedureBindingSnapshotMembers = [
   CharacterSpellInvocationProcedureBindingSnapshotMember,
   CharacterUnavailableSpellInvocationProcedureBindingSnapshotMember,
   CharacterEffectOccurrenceSourceProcedureBindingSnapshotMember,
-  CharacterHeldConsumableProcedureBindingSnapshotMember,
+  CharacterHeldItemProcedureBindingSnapshotMember,
 ] as const;
 type CharacterProcedureBindingSnapshotCodec = Schema.Union<
   typeof CharacterProcedureBindingSnapshotMembers
@@ -11137,6 +11138,7 @@ function characterProcedureBindingKind(
   | "unavailableSpellInvocation"
   | "effectOccurrenceSource"
   | "heldConsumable"
+  | "heldChargedItem"
   | undefined {
   return characterProcedureBinding(combatants, combatantId, procedureRef)
     ?.procedure.kind;

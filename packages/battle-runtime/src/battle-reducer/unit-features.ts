@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
+import { featureTargetEvidenceIssue } from "./feature-target-evidence.ts";
 import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
@@ -145,7 +146,6 @@ import type {
   BattleUnitFeatureSphereFactsHole,
   BattleUnitFeatureRollHole,
   BattleUnitFeatureSavingThrowOutcomeHole,
-  BattleUnitFeatureTargetSpatialFactRequest,
   CharacterBattleCreatureState,
   UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
@@ -201,10 +201,7 @@ import {
 } from "./unit-feature-discovery.ts";
 import { resolveBonusActionHealingMovement } from "./bonus-action-healing-movement.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
-import {
-  creatureChoiceSightIssue,
-  targetSightIssueMessage,
-} from "./visible-creature-choice.ts";
+import { creatureChoiceSightIssue } from "./visible-creature-choice.ts";
 import type {
   AttackActionAreaSaveDamageReplacementProfile,
   MagicActionAreaSaveDamageHealingProfile,
@@ -2792,13 +2789,11 @@ function validateMagicActionSaveGatedCondition(input: {
       };
     }
     /* v8 ignore stop -- @preserve */
-    const evidenceIssue = magicActionSaveGatedConditionTargetEvidenceIssue({
+    const evidenceIssue = featureTargetEvidenceIssue({
       state: input.state,
-      facts: magicActionSaveGatedConditionTargetFacts(
-        input.savingThrows.spatialFacts ?? [],
-        hole.targetSpatialFactRequest,
-        outcome.targetId,
-      ),
+      spatialFacts: input.savingThrows.spatialFacts,
+      request: hole.targetSpatialFactRequest,
+      targetId: outcome.targetId,
       battleObserverSenses: input.battleObserverSenses,
     });
     if (evidenceIssue !== null) {
@@ -2829,54 +2824,6 @@ function magicActionSaveGatedConditionMaxTargets(
       chosenCreaturesOfTypeWithinRange: () => choiceCount,
     }),
   );
-}
-
-type UnitFeatureTargetFact = Extract<
-  BattleTargetSpatialFact,
-  { readonly kind: BattleUnitFeatureTargetSpatialFactRequest["kind"] }
->;
-
-/** The table's facts that answer the hole's request for this target. */
-function magicActionSaveGatedConditionTargetFacts(
-  facts: readonly BattleTargetSpatialFact[],
-  request: BattleUnitFeatureTargetSpatialFactRequest,
-  targetId: CombatantId,
-): readonly UnitFeatureTargetFact[] {
-  return facts.filter(
-    (fact): fact is UnitFeatureTargetFact =>
-      fact.kind === request.kind &&
-      fact.actorId === request.actorId &&
-      fact.targetId === targetId &&
-      fact.sourceProcedureRef === request.sourceProcedureRef &&
-      fact.rangeFeet === request.rangeFeet,
-  );
-}
-
-/** Why the table's facts don't let the feature target the creature. */
-function magicActionSaveGatedConditionTargetEvidenceIssue(input: {
-  readonly state: BattleState;
-  readonly facts: readonly UnitFeatureTargetFact[];
-  readonly battleObserverSenses: BattleObserverSenses | undefined;
-}): string | null {
-  const { state, facts, battleObserverSenses } = input;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (facts.length === 0) {
-    return "Magic Action condition target requires the table-supplied target evidence its hole asks for.";
-  }
-  /* v8 ignore stop -- @preserve */
-  for (const fact of facts) {
-    if (fact.kind !== "unitFeatureVisibleTargetWithinRange") continue;
-    const issue = creatureChoiceSightIssue({
-      state,
-      observerId: fact.actorId,
-      targetId: fact.targetId,
-      battleObserverSenses,
-      sightFacts: fact.sightFacts,
-      withinFeet: fact.rangeFeet,
-    });
-    if (issue !== null) return targetSightIssueMessage(issue);
-  }
-  return null;
 }
 
 /**

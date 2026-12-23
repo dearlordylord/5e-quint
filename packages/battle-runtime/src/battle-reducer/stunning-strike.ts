@@ -431,6 +431,7 @@ function stunningStrikeExecution(
       unavailableSpellInvocation: () => undefined,
       effectOccurrenceSource: () => undefined,
       heldConsumable: () => undefined,
+      heldChargedItem: () => undefined,
     }),
   );
 }
