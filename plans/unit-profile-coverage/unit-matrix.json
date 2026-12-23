@@ -13855,7 +13855,7 @@
             "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
             "runtime": "battle",
             "status": "covered",
-            "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
+            "title": "A drain reduces the creature's Hit Point maximum by the damage it took, or by its damage of one type, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
           }
         ],
         "profileId": "spell.invocation-failed-save-hit-point-maximum-decrease",
@@ -17024,7 +17024,7 @@
                   "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
+                  "title": "A drain reduces the creature's Hit Point maximum by the damage it took, or by its damage of one type, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
                 }
               ],
               "profileId": "spell.invocation-failed-save-hit-point-maximum-decrease",
