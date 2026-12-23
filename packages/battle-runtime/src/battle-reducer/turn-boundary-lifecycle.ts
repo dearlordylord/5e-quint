@@ -22,6 +22,7 @@ import {
   combatantConditionsApartFromAuras,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
+import { combatantAfterTransportsLastedFullDuration } from "./away-from-battlefield.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
@@ -181,6 +182,7 @@ import {
 import {
   endTurnAdvance,
   participantIsDead,
+  participantTakesNoTurns,
   type LivingTurnAdvance,
   type ParticipantTurn,
 } from "./turn-order-advance.ts";
@@ -1457,12 +1459,13 @@ function prepareStartingTurn(state: BattleState): BattleState {
 }
 
 /**
- * A dead participant's turn, passed without being taken (ASSUMPTIONS.md A73):
+ * The turn of a participant that takes none, being dead (ASSUMPTIONS.md A73)
+ * or on another plane for good, passed without being taken:
  * only what its turn's start and end end without asking anything, so an effect
  * that lasts until the start or end of its turn still ends then. Nothing is
  * rolled, saved or chosen for it.
  */
-function passDeadParticipantTurn(
+function passParticipantTurn(
   state: BattleState,
   turn: ParticipantTurn,
 ): BattleState {
@@ -1496,7 +1499,7 @@ function advanceInitiative(
 ): BattleState {
   const endingActorId = currentActorId(outgoing);
   const afterPassedTurns = nextTurn.passedTurns.reduce(
-    passDeadParticipantTurn,
+    passParticipantTurn,
     battleStateWithRecordedDeaths(outgoing),
   );
   return {
@@ -1509,26 +1512,29 @@ function advanceInitiative(
   };
 }
 
-/** Pass a terminal actor after its current resolution has completed. */
-export function advanceAfterCurrentActorDeath(state: BattleState): BattleState {
+/**
+ * Pass an actor that takes no more turns, being dead or on another plane for
+ * good, after its current resolution has completed.
+ */
+export function advancePastActorWithoutTurns(state: BattleState): BattleState {
   const actorId = currentActorId(state);
-  if (!participantIsDead(state, actorId)) return state;
+  if (!participantTakesNoTurns(state, actorId)) return state;
   const nextTurn = endTurnAdvance(state);
   if (nextTurn.tag === "noLivingParticipant") return state;
 
   const turn = { actorId, round: state.initiative.round };
-  const afterDeadTurn =
+  const afterPassedTurn =
     state.currentTurnStart === "started"
       ? expireParticipantEndOfTurn(state, turn)
-      : passDeadParticipantTurn(state, turn);
+      : passParticipantTurn(state, turn);
   const pendingCohort = pendingRoundDurationCohort(state);
   const wraps = nextTurn.initiative.round !== state.initiative.round;
   const afterPreviousRoundTick = wraps
     ? applyRoundDurationTickAfterStartTurnOccurrences(
-        afterDeadTurn,
+        afterPassedTurn,
         pendingCohort,
       )
-    : afterDeadTurn;
+    : afterPassedTurn;
   return {
     ...advanceInitiative(afterPreviousRoundTick, nextTurn),
     currentTurnResources: resetBattleTurnResources(
@@ -4866,8 +4872,11 @@ function tickCombatantDurationEffects(input: {
           timing: input.context.spellEndTargetStatePromotionTiming,
         });
   return {
-    combatant: applyHitPointMaximumIncreaseExpiration(
-      nextCombatantWithEndState,
+    combatant: combatantAfterTransportsLastedFullDuration(
+      applyHitPointMaximumIncreaseExpiration(
+        nextCombatantWithEndState,
+        partition.expiringEffects,
+      ),
       partition.expiringEffects,
     ),
     expiredConcentrationSources: partition.expiredConcentrationSources,
@@ -7812,7 +7821,7 @@ function pendingStartTurnMatches(
   return (
     input.state.currentTurnStart !== "started" &&
     input.subject.actorId === actorId &&
-    !participantIsDead(input.state, actorId)
+    !participantTakesNoTurns(input.state, actorId)
   );
 }
 

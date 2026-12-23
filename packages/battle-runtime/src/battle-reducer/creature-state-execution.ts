@@ -9,6 +9,7 @@ import {
   hasCondition,
   type ConditionState,
 } from "@dnd/shared-algebras/conditions-algebra";
+import { awayFromBattlefieldPlace } from "./away-from-battlefield.ts";
 import { type Condition } from "@dnd/shared/types";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
@@ -418,6 +419,7 @@ export function combatantSnapshot(
   combatant: BattleCreatureState,
 ): BattleCreatureSnapshot {
   const sourceGrapple = grappledBy(state, combatant.combatantId) ?? null;
+  const awayPlace = awayFromBattlefieldPlace(combatant);
   const common: Omit<BattleCreatureSnapshot, "origin"> = {
     combatantId: combatant.combatantId,
     initiative: combatant.initiative,
@@ -443,6 +445,7 @@ export function combatantSnapshot(
       sourceGrapple !== null,
       combatant.hidden !== null && !combatantInvisibleBenefitDenied(combatant),
     ),
+    ...(awayPlace === null ? {} : { awayFromBattlefield: awayPlace }),
     concentrating: combatant.concentration !== null,
     dodging: combatant.dodging,
     reactionAvailable: combatant.reactionAvailable,

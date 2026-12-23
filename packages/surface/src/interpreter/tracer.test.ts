@@ -442,6 +442,14 @@ describe("Surface trace interpreter", () => {
         unavailable: "nowhere_to_move",
       },
       {
+        kind: "transport_exile",
+        destination: "demiplane",
+        afterFullDuration: {
+          creatureTypes: ["fiend"],
+          destination: "plane_associated_with_creature_type",
+        },
+      },
+      {
         kind: "delayed_save",
         ability: "wis",
         dc: { kind: "innate_dc", base: 8, ability: "wis" },

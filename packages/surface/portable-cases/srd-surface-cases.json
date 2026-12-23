@@ -39005,6 +39005,92 @@
               "section": "spells.md#Polymorph"
             },
             "rulesExcerpt": "## Giant Insect\n#### Polymorph\n\n_Level 4 Transmutation (Bard, Druid, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** 60 feet\n**Components:** V, S, M (a caterpillar cocoon)\n**Duration:** Concentration, up to 1 hour\n\nYou attempt to transform a creature that you can see within range into a Beast. The target must succeed on a Wisdom saving throw or shape-shift into a Beast form for the duration. That form can be any Beast you choose that has a Challenge Rating equal to or less than the target's (or the target's level if it doesn't have a Challenge Rating). The target's game statistics are replaced by the stat block of the chosen Beast, but the target retains its alignment, personality, creature type, Hit Points, and Hit Point Dice. See the \"Animals\" section of \"Monsters\" for a sample of Beast stat blocks.\n\nThe target gains a number of Temporary Hit Points equal to the Hit Points of the Beast form. These Temporary Hit Points vanish if any remain when the spell ends. The spell ends early on the target if it has no Temporary Hit Points left.\n\nThe target is limited in the actions it can perform by the anatomy of its new form, and it can't speak or cast spells.\nThe target's gear melds into the new form. The creature can't use or otherwise benefit from any of that equipment."
+          },
+          {
+            "id": "banishment",
+            "name": "Banishment",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "abjuration",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a pentacle"
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "banishment_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "choose_up_to",
+                        "count": {
+                          "kind": "linear",
+                          "base": 1,
+                          "perSlotAboveBase": 1,
+                          "baseLevel": 4
+                        }
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "cha",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "transport_exile",
+                        "destination": "demiplane",
+                        "afterFullDuration": {
+                          "creatureTypes": [
+                            "aberration",
+                            "celestial",
+                            "elemental",
+                            "fey",
+                            "fiend"
+                          ],
+                          "destination": "plane_associated_with_creature_type"
+                        }
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "incapacitated"
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Banishment"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Banishment\n\n_Level 4 Abjuration (Cleric, Paladin, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S, M (a pentacle)\n**Duration:** Concentration, up to 1 minute\n\nOne creature that you can see within range must succeed on a Charisma saving throw or be transported to a harmless demiplane for the duration. While there, the target has the Incapacitated condition. When the spell ends, the target reappears in the space it left or in the nearest unoccupied space if that space is occupied.\n\nIf the target is an Aberration, a Celestial, an Elemental, a Fey, or a Fiend, the target doesn't return if the spell lasts for 1 minute. The target is instead transported to a random location on a plane (GM's choice) associated with its creature type.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 4."
           }
         ],
         "statBlocks": [

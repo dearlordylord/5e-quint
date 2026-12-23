@@ -19,6 +19,7 @@ import type {
   BattleSpellActiveEffectTemplate,
   MarkedDamageRiderFindingAdvantage,
   SpellConditionEscape,
+  SpellDemiplaneTransport,
   SpellTurnStartDamage,
   UnhinderedMovementEffect,
 } from "../active-effect/types.ts";
@@ -253,10 +254,16 @@ export type SpellFailedSaveConditionEndTurnSaveLifecycle = {
     | SpellConditionCountedRepeatSave;
 };
 
+/** Only a fixed condition comes with a transport (Banishment's Incapacitated). */
+export type SpellFailedSaveFixedConditionNoRepeatLifecycle =
+  SpellFailedSaveConditionNoRepeatLifecycle & {
+    readonly transport?: SpellDemiplaneTransport;
+  };
+
 export type SpellFailedSaveFixedConditionEffect =
   SpellFailedSaveConditionEffectBase &
     (
-      | SpellFailedSaveConditionNoRepeatLifecycle
+      | SpellFailedSaveFixedConditionNoRepeatLifecycle
       | SpellFailedSaveConditionEndTurnSaveLifecycle
     ) & {
       readonly kind: "fixed";

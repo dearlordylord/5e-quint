@@ -13,6 +13,7 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { Hp, movementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import type { BattleSubject } from "../battle-subjects.ts";
@@ -287,7 +288,7 @@ function recipientHole(
     sourceProcedureRef: grant.procedureRef,
     grantedTemporaryHitPoints: grant.temporaryHitPoints,
     recipientRangeFeet: movementFeet(grant.recipientRangeFeet),
-    otherCreatureChoices: [...cast.state.combatants.values()]
+    otherCreatureChoices: combatantsOnBattlefield(cast.state)
       .filter(
         (combatant) =>
           combatant.combatantId !== cast.casterId &&

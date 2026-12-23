@@ -3,6 +3,7 @@ import type {
   BattleHelpAttackEnemyDecisionHole,
   BattleState,
 } from "../battle-state-execution.ts";
+import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   HELP_ATTACK_ALLY_HOLE_ID,
@@ -63,16 +64,17 @@ export function helpAttackTargetChoices(
 
 /**
  * The creatures a helper can pick in either of Help's options: every other
- * combatant whose zero-HP state isn't terminal.
+ * combatant on the battlefield whose zero-HP state isn't terminal.
  */
 export function helpParticipantChoices(
   state: BattleState,
   helperId: CombatantId,
 ): readonly CombatantId[] {
-  return [...state.combatants]
+  return combatantsOnBattlefield(state)
     .filter(
-      ([combatantId, combatant]) =>
-        combatantId !== helperId && !zeroHpLifecycleIsTerminal(combatant),
+      (combatant) =>
+        combatant.combatantId !== helperId &&
+        !zeroHpLifecycleIsTerminal(combatant),
     )
-    .map(([combatantId]) => combatantId);
+    .map(({ combatantId }) => combatantId);
 }

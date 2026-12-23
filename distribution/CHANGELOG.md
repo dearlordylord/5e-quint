@@ -95,6 +95,21 @@
 - A spell's failed save no longer gives a condition to a creature whose Stat
   Block, or an effect on it, makes it immune to that condition (Hold Person on
   a creature immune to Paralyzed, for example).
+- Banishment runs in battle, through `saveGatedCondition`. A creature that
+  fails its Charisma save is taken off the battlefield, Incapacitated, for as
+  long as the spell lasts: its condition effect carries the new `transport`, and
+  the battle snapshot marks the creature with `awayFromBattlefield`
+  (`"harmlessDemiplane"`). While it is away, target holes leave it out, fills
+  that name it and acts of its own are refused, its grapples end, it is in no
+  aura, and its light is gone. Its turns still come (ASSUMPTIONS A119). It is
+  back when the spell ends. An Aberration, a Celestial, an Elemental, a Fey, or
+  a Fiend stays away when the spell lasts its full minute: it is then marked
+  `"anotherPlane"`, and End Turn passes its turns until the table removes it.
+  The Surface's `transport_exile` effect has the new `afterFullDuration`.
+
+- A creature's Stat Block condition immunities now keep every condition an
+  active effect gives from affecting it. Until now only its immunity to Prone,
+  and to Charmed's consequences, did.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to

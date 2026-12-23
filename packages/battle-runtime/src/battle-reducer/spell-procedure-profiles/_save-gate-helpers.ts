@@ -1,4 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
+import type { SpellDemiplaneTransport } from "../../active-effect/types.ts";
+import { optionalProperty } from "../../optional-property.ts";
 import { battleSpellExecutionSourceFromAdmission } from "../../battle-state-execution.ts";
 import { damageTakenReactionTrigger } from "../../damage-taken-reaction-trigger-admission.ts";
 import type { SpellDamageCastingFacts } from "../../procedure-execution/spell-invocation-casting-facts.ts";
@@ -157,6 +159,7 @@ type SaveGatedConditionEffectFacts =
       >["turnStartDamage"];
       readonly expiration: SaveGatedConditionEffectExpirationFact;
       readonly repeatSave: SaveGatedConditionEffectRepeatFact;
+      readonly transport?: SpellDemiplaneTransport;
     }
   | {
       readonly kind: "choice";
@@ -311,6 +314,7 @@ function saveGatedConditionEffectFromFacts(
           escape: effect.escape,
           turnStartDamage: effect.turnStartDamage,
           repeatSave: null,
+          ...optionalProperty("transport", effect.transport),
         }
       : {
           kind: "choice",
@@ -1134,6 +1138,10 @@ const SAVE_GATED_CONDITION_ROOT_CONDITIONS = [
 const DASH_AWAY_BASE_SPELL_LEVEL = 3;
 const DASH_AWAY_CONE_LENGTH_FEET = movementFeet(30);
 const DASH_AWAY_FAILED_SAVE_CONDITION = "frightened" as const;
+const DEMIPLANE_TRANSPORT_BASE_SPELL_LEVEL = 4;
+const DEMIPLANE_TRANSPORT_RANGE_FEET = 30;
+const DEMIPLANE_TRANSPORT_FAILED_SAVE_CONDITION =
+  "incapacitated" as const satisfies Condition;
 const HUMANOID_PARALYSIS_BASE_SPELL_LEVEL = 2;
 const HUMANOID_PARALYSIS_RANGE_FEET = 60;
 const PARALYSIS_FAILED_SAVE_CONDITION =
@@ -1523,11 +1531,10 @@ export function saveGatedConditionInvocationsFromFacts(
 function isSaveGatedConditionRootShape(
   phase: SaveGatePhase,
 ): phase is SaveGatedConditionRootPhase {
-  const effects =
-    phase.onFail.kind === "composite" ? phase.onFail.effects : [phase.onFail];
-  return effects.some(
+  return saveGateFailedEffects(phase).some(
     (effect) =>
       effect.kind === "compelled_dash_away_each_turn" ||
+      isDemiplaneTransportEffect(effect) ||
       (effect.kind === "apply_condition" &&
         (isSaveGatedConditionRoot(effect.condition) ||
           isSensoryConditionChoiceRoot(effect.condition))),
@@ -1586,6 +1593,7 @@ const SAVE_GATED_CONDITION_VARIANTS = [
   "blinded",
   "restrained",
   "dashAway",
+  "demiplaneTransport",
 ] as const;
 type SaveGatedConditionVariant = (typeof SAVE_GATED_CONDITION_VARIANTS)[number];
 
@@ -1820,7 +1828,7 @@ function saveGatedConditionFactsFromParsed(
     ability: phase.ability,
     dc: phase.dc,
     ...attachment,
-    effect: saveGatedConditionEffectFacts(variant),
+    effect: saveGatedConditionEffectFacts(variant, phase),
     saveRollModeRule:
       variant === "charm"
         ? attachment.targetCreatureTypes?.[0] === "beast"
@@ -1832,6 +1840,7 @@ function saveGatedConditionFactsFromParsed(
 
 function saveGatedConditionEffectFacts(
   variant: SaveGatedConditionVariant,
+  phase: SaveGatePhase,
 ): SaveGatedConditionEffectFacts {
   return Match.value(variant).pipe(
     Match.when(
@@ -1900,6 +1909,18 @@ function saveGatedConditionEffectFacts(
       (): SaveGatedConditionEffectFacts => ({
         kind: "dropHeldAndDashAway" as const,
         condition: DASH_AWAY_FAILED_SAVE_CONDITION,
+      }),
+    ),
+    Match.when(
+      "demiplaneTransport",
+      (): SaveGatedConditionEffectFacts => ({
+        kind: "fixed" as const,
+        condition: DEMIPLANE_TRANSPORT_FAILED_SAVE_CONDITION,
+        expiration: "spellDuration" as const,
+        escape: null,
+        turnStartDamage: null,
+        repeatSave: null,
+        ...optionalProperty("transport", demiplaneTransport(phase)),
       }),
     ),
     Match.exhaustive,
@@ -2046,6 +2067,9 @@ function saveGatedConditionVariant(
   if (saveGateFailedEffects(phase).some(isCompelledDashAwayEffect)) {
     return "dashAway";
   }
+  if (saveGateFailedEffects(phase).some(isDemiplaneTransportEffect)) {
+    return "demiplaneTransport";
+  }
   const failedCondition = saveGatedConditionFailedCondition(phase);
   return Match.value(phase.onFail).pipe(
     Match.when({ kind: "apply_condition" }, (effect) =>
@@ -2066,6 +2090,33 @@ function saveGateFailedEffects(phase: SaveGatePhase): readonly EffectAtom[] {
 
 function isCompelledDashAwayEffect(effect: EffectAtom): boolean {
   return effect.kind === "compelled_dash_away_each_turn";
+}
+
+type DemiplaneTransportEffect = Extract<
+  EffectAtom,
+  { readonly kind: "transport_exile" }
+>;
+
+function isDemiplaneTransportEffect(
+  effect: EffectAtom,
+): effect is DemiplaneTransportEffect {
+  return (
+    effect.kind === "transport_exile" && effect.destination === "demiplane"
+  );
+}
+
+function demiplaneTransport(
+  phase: SaveGatePhase,
+): SpellDemiplaneTransport | undefined {
+  const afterFullDuration = saveGateFailedEffects(phase).find(
+    isDemiplaneTransportEffect,
+  )?.afterFullDuration;
+  return afterFullDuration === undefined
+    ? undefined
+    : {
+        kind: "harmlessDemiplane",
+        typesGoneAfterFullDuration: afterFullDuration.creatureTypes,
+      };
 }
 
 function saveGatedConditionVariantFromCondition(
@@ -2144,9 +2195,7 @@ function saveGatedConditionFailedCondition(
       { readonly kind: "apply_condition" }
     >["condition"]
   | undefined {
-  const effects =
-    phase.onFail.kind === "composite" ? phase.onFail.effects : [phase.onFail];
-  for (const effect of effects) {
+  for (const effect of saveGateFailedEffects(phase)) {
     if (effect.kind === "apply_condition") {
       return effect.condition;
     }
@@ -2253,6 +2302,17 @@ function saveGatedConditionVariantFacts(
       }),
     ),
     Match.when("charm", () => charmVariantFacts(targetTypeFilter?.[0])),
+    Match.when(
+      "demiplaneTransport",
+      (): SaveGatedConditionVariantFacts => ({
+        level: DEMIPLANE_TRANSPORT_BASE_SPELL_LEVEL,
+        rangeFeet: DEMIPLANE_TRANSPORT_RANGE_FEET,
+        ability: "cha",
+        duration: { kind: "concentration", amount: 1 },
+        target: { kind: "target", creatureType: null },
+        repeatCount: 0,
+      }),
+    ),
     Match.exhaustive,
   );
 }
@@ -2368,6 +2428,9 @@ function saveGatedConditionFailureEffectFailures(
 ): readonly SaveGatedConditionFailure[] {
   const effects = saveGateFailedEffects(phase);
   if (variant === "dashAway") return dashAwayFailureEffectFailures(effects);
+  if (variant === "demiplaneTransport") {
+    return demiplaneTransportFailureEffectFailures(effects);
+  }
   if (effects.length !== 1 || effects[0]?.kind !== "apply_condition") {
     return effects.map((_, index) => ({
       failedFact: "failedSaveEffect" as const,
@@ -2429,9 +2492,51 @@ function dashAwayFailureEffectFailures(
   );
 }
 
+const DEMIPLANE_TRANSPORT_FAILED_SAVE_EFFECT_MATCHERS: readonly ((
+  effect: EffectAtom,
+) => boolean)[] = [
+  (effect) =>
+    isDemiplaneTransportEffect(effect) &&
+    effect.afterFullDuration !== undefined,
+  (effect) =>
+    effect.kind === "apply_condition" &&
+    effect.condition === DEMIPLANE_TRANSPORT_FAILED_SAVE_CONDITION,
+];
+
+/** The failed save sends the creature to the demiplane, Incapacitated there. */
+function demiplaneTransportFailureEffectFailures(
+  effects: readonly EffectAtom[],
+): readonly SaveGatedConditionFailure[] {
+  const checked = Math.max(
+    effects.length,
+    DEMIPLANE_TRANSPORT_FAILED_SAVE_EFFECT_MATCHERS.length,
+  );
+  return Array.from({ length: checked }, (_, index) => index).flatMap(
+    (index) => {
+      const effect = effects[index];
+      return effect !== undefined &&
+        DEMIPLANE_TRANSPORT_FAILED_SAVE_EFFECT_MATCHERS[index]?.(effect) ===
+          true
+        ? []
+        : [
+            {
+              failedFact: "failedSaveEffect" as const,
+              mechanicsPath: spellActivationEffectPath(
+                PositiveInteger(1),
+                PositiveInteger(index + 1),
+              ),
+            },
+          ];
+    },
+  );
+}
+
 function saveGatedConditionMatchesVariant(
   condition: ApplyCondition,
-  variant: Exclude<SaveGatedConditionVariant, "dashAway">,
+  variant: Exclude<
+    SaveGatedConditionVariant,
+    "dashAway" | "demiplaneTransport"
+  >,
 ): boolean {
   if (variant === "sensory") return isSensoryConditionChoiceRoot(condition);
   const expectedCondition = Match.value(variant).pipe(

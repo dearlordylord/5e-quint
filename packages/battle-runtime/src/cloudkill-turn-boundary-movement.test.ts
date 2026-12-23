@@ -66,6 +66,7 @@ import {
   damageRollFillWithGroups,
   interruptDecisionFill,
   requireHole,
+  requireCombatant,
   requireResultHole,
   zeroAbilityWeaponAttack,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -2905,6 +2906,45 @@ describe("Cloudkill source-turn movement", () => {
     expect(sourceTurn.state.initiative.stillToAct[0]?.creature).toBe(
       spellCasterId,
     );
+  });
+
+  test("refuses a creature that isn't on the battlefield among those the cloud reaches", () => {
+    const targetTurn = endTurn({
+      state: castCloudkill().state,
+      actorId: spellCasterId,
+    });
+    if (targetTurn.tag !== "resolved") {
+      throw new Error("Expected the target turn to start.");
+    }
+    const target = requireCombatant(targetTurn.state, spellTargetId);
+    const state = {
+      ...targetTurn.state,
+      combatants: new Map(targetTurn.state.combatants).set(spellTargetId, {
+        ...target,
+        onAnotherPlane: true as const,
+      }),
+    };
+    const movementHole = requireResultHole(
+      endTurn({ state, actorId: spellTargetId }),
+      "persistentAreaSourceTurnTranslation",
+    );
+
+    expect(
+      endTurn({
+        state,
+        actorId: spellTargetId,
+        fills: [
+          persistentAreaSourceTurnTranslationFill(movementHole, [
+            spellTargetId,
+          ]),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "A creature that isn't on the battlefield can't be targeted or affected.",
+    });
   });
 
   test("keeps turn advancement suspended while movement-affected creatures resolve their saves", () => {
