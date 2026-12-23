@@ -8,7 +8,8 @@
 //   this condition ends, you remain Prone."
 // - "Immunity": a creature immune to a condition isn't affected by it.
 // This module is a value leaf: it reads a creature's stored facts, and the
-// condition immunities its caller reads from the battle's auras.
+// condition immunities its caller reads from the battle: its auras' and those
+// of the magic items the creature wears.
 import {
   applyCondition,
   removeCondition,
@@ -22,6 +23,10 @@ import type {
   ConditionActiveEffectEndingBy,
   ConditionEffectEnd,
 } from "./types.ts";
+import {
+  unhinderedMovementBlocksCondition,
+  unhinderedMovementEffect,
+} from "./unhindered-movement.ts";
 
 /** Whether this active effect gives its creature conditions. */
 export function isConditionActiveEffect(
@@ -85,18 +90,26 @@ function conditionImmunities(
   );
 }
 
-// The conditions an effect on the creature, or an aura it benefits from, makes
-// it immune to.
-function effectAndAuraConditionImmunities(
+// The conditions an effect on the creature, or what its caller grants, makes it
+// immune to.
+function effectAndGrantedConditionImmunities(
   creature: ConditionLedgerCreature,
-  auraImmunities: readonly Condition[],
+  grantedImmunities: readonly Condition[],
 ): readonly Condition[] {
   return [
     ...conditionImmunities(creature.activeEffects).map(
       ({ condition }) => condition,
     ),
-    ...auraImmunities,
+    ...grantedImmunities,
   ];
+}
+
+function statBlockConditionImmunities({
+  origin,
+}: ConditionLedgerCreature): readonly (Condition | "exhaustion")[] {
+  return origin?.kind === "statBlock"
+    ? origin.mechanics.immunities.conditions
+    : [];
 }
 
 /**
@@ -106,66 +119,85 @@ function effectAndAuraConditionImmunities(
  */
 export function conditionEffectHasCharmedConsequences(
   creature: ConditionLedgerCreature,
-  auraImmunities: readonly Condition[],
+  grantedImmunities: readonly Condition[],
   effect: BattleActiveEffect,
 ): boolean {
   return (
     isConditionActiveEffect(effect) &&
     effect.speed?.kind === "zeroWhileCharmed" &&
     givesCondition(effect, "charmed") &&
-    !effectAndAuraConditionImmunities(creature, auraImmunities).includes(
+    !effectAndGrantedConditionImmunities(creature, grantedImmunities).includes(
       "charmed",
     ) &&
-    !(
-      creature.origin?.kind === "statBlock" &&
-      creature.origin.mechanics.immunities.conditions.includes("charmed")
-    )
+    !statBlockConditionImmunities(creature).includes("charmed")
   );
 }
 
 /**
  * A creature's conditions: its standalone conditions and the conditions its
- * active effects give, less those an effect or an aura makes it immune to
- * while that effect or aura lasts. RAW: rules-glossary.md, "Immunity": "If
+ * active effects give, less those an effect, an aura or a worn magic item
+ * makes it immune to while that lasts, and those its Stat Block makes it immune to. RAW: rules-glossary.md, "Immunity": "If
  * you have Immunity to a damage type or a condition, it doesn't affect you in
- * any way." `auraImmunities` are the conditions the auras the creature
- * benefits from make it immune to (Aura of Courage, Aura of Devotion): facts
- * of the battle, not of the creature, so the caller reads them from it.
+ * any way." `grantedImmunities` are the conditions the auras the creature
+ * benefits from (Aura of Courage, Aura of Devotion) and the magic items it
+ * still wears (Periapt of Proof against Poison) make it immune to: facts of the
+ * battle, not of the creature, so the caller reads them from it.
+ * An effect that keeps movement free also stops magical Paralyzed and
+ * Restrained while it lasts (Freedom of Movement).
  */
-export function combatantConditionsUnderAuras(
+export function combatantConditionsUnderImmunities(
   creature: ConditionLedgerCreature,
-  auraImmunities: readonly Condition[],
+  grantedImmunities: readonly Condition[],
 ): ConditionState {
-  const immunities = effectAndAuraConditionImmunities(creature, auraImmunities);
-  const immuneToProne =
-    immunities.includes("prone") ||
-    (creature.origin?.kind === "statBlock" &&
-      creature.origin.mechanics.immunities.conditions.includes("prone"));
+  const immunities = effectAndGrantedConditionImmunities(
+    creature,
+    grantedImmunities,
+  );
+  const statBlockImmunities = statBlockConditionImmunities(creature);
+  const immuneToProne = [...immunities, ...statBlockImmunities].includes(
+    "prone",
+  );
   const standalone = immunities.reduce(
     (conditions, immunity) => removeCondition(conditions, immunity),
     creature.standaloneConditions,
   );
+  const movementIsFree = unhinderedMovementEffect(creature) !== undefined;
   const conditions = creature.activeEffects
     .filter(isConditionActiveEffect)
-    .flatMap((effect): readonly Condition[] =>
-      conditionEffectHasCharmedConsequences(creature, auraImmunities, effect)
+    .flatMap((effect): readonly Condition[] => {
+      const given: readonly Condition[] = conditionEffectHasCharmedConsequences(
+        creature,
+        grantedImmunities,
+        effect,
+      )
         ? [...effect.conditions, "incapacitated"]
-        : effect.conditions,
+        : effect.conditions;
+      return movementIsFree
+        ? given.filter(
+            (condition) =>
+              !unhinderedMovementBlocksCondition(effect, condition),
+          )
+        : given;
+    })
+    .filter(
+      (condition) =>
+        !immunities.includes(condition) &&
+        !statBlockImmunities.includes(condition),
     )
-    .filter((condition) => !immunities.includes(condition))
     .reduce(applyCondition, standalone);
   return immuneToProne ? { ...conditions, prone: false } : conditions;
 }
 
 /**
- * A creature's conditions apart from what the auras it benefits from make it
- * immune to. Whether an aura is active reads its origin's conditions this way
- * (ASSUMPTIONS A98).
+ * A creature's conditions apart from what the auras it benefits from and the
+ * magic items it wears make it immune to. Whether an aura is active reads its
+ * origin's conditions this way (ASSUMPTIONS A98), and a character takes these
+ * back to its sheet.
  */
-export function combatantConditionsApartFromAuras(
+export function combatantOwnConditions(
   creature: ConditionLedgerCreature,
 ): ConditionState {
-  return combatantConditionsUnderAuras(creature, []);
+  return combatantConditionsUnderImmunities(creature, []);
 }
 
 /**

@@ -203,15 +203,18 @@ const communication = fc.oneof(
 
 const traits = fc.oneof(
   fc.constant([]),
-  fc.constant([
-    {
-      name: "Synthetic Trait",
-      description: "Synthetic comparison evidence.",
-      effect: {
-        kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target" as const,
+  fc
+    .constantFrom(
+      "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target" as const,
+      "saving_throw_advantage_against_spell_or_other_magical_effect" as const,
+    )
+    .map((kind) => [
+      {
+        name: "Synthetic Trait",
+        description: "Synthetic comparison evidence.",
+        effect: { kind },
       },
-    },
-  ]),
+    ]),
 );
 
 const sizeAndSwarm = fc.oneof(
@@ -382,6 +385,19 @@ function expectIndependentProjectionInvariants(
         expectIndependentAttackEvidence(attack.attackAbilityEvidence);
         attack.onHit.forEach(expectIndependentAttackEffect);
       }),
+      Match.when(
+        { kind: "attack_roll", attackType: "melee_or_ranged" },
+        (attack) => {
+          expect(attack.reachFeet).toBeGreaterThan(0);
+          expect(attack.rangeFeet.normal).toBeLessThanOrEqual(
+            attack.rangeFeet.long,
+          );
+          expect("ammunition" in attack).toBe(false);
+          expect(attack.onHit.length).toBeGreaterThan(0);
+          expectIndependentAttackEvidence(attack.attackAbilityEvidence);
+          attack.onHit.forEach(expectIndependentAttackEffect);
+        },
+      ),
       Match.when({ kind: "textOnly" }, () => undefined),
       Match.when({ kind: "save" }, (save) => {
         expect(save.dc).toBeGreaterThan(0);
@@ -491,6 +507,12 @@ function expectIndependentProjectionInvariants(
       Match.when(
         {
           kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
+        },
+        () => undefined,
+      ),
+      Match.when(
+        {
+          kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
         },
         () => undefined,
       ),

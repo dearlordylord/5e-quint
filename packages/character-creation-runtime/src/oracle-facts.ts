@@ -1416,6 +1416,7 @@ function equipmentFact(
   const {
     owned,
     loadout,
+    attunements,
     startingEquipmentCurrencyRemainderCp,
     ...unprojected
   } = equipment;
@@ -1460,12 +1461,24 @@ function equipmentFact(
       Match.exhaustive,
     ),
   );
+  return {
+    startingEquipmentCurrencyRemainderCp,
+    owned: projectedOwned,
+    loadout: loadoutFact(loadout),
+    ...(attunements === undefined ? {} : { attunements }),
+  };
+}
+
+function loadoutFact(
+  loadout: CharacterBuild["equipment"]["loadout"],
+): CharacterBuildFact["equipment"]["loadout"] {
   const {
     armor,
     shield,
     weapon,
     offHandWeapon,
     heldItem,
+    wornItems,
     ...unprojectedLoadout
   } = loadout;
   noUnprojectedFields(unprojectedLoadout);
@@ -1479,17 +1492,14 @@ function equipmentFact(
           return { itemId };
         })();
   return {
-    startingEquipmentCurrencyRemainderCp,
-    owned: projectedOwned,
-    loadout: {
-      ...(heldItem === undefined ? {} : { heldItem }),
-      ...(armor === undefined ? {} : { armor }),
-      ...(shield === undefined ? {} : { shield }),
-      ...(projectedWeapon === undefined ? {} : { weapon: projectedWeapon }),
-      ...(projectedOffHandWeapon === undefined
-        ? {}
-        : { offHandWeapon: projectedOffHandWeapon }),
-    },
+    ...(heldItem === undefined ? {} : { heldItem }),
+    ...(armor === undefined ? {} : { armor }),
+    ...(shield === undefined ? {} : { shield }),
+    ...(projectedWeapon === undefined ? {} : { weapon: projectedWeapon }),
+    ...(projectedOffHandWeapon === undefined
+      ? {}
+      : { offHandWeapon: projectedOffHandWeapon }),
+    ...(wornItems === undefined ? {} : { wornItems }),
   };
 }
 

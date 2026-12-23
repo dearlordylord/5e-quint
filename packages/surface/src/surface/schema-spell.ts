@@ -1,5 +1,9 @@
 import { AttackHitTriggerSchema } from "./schema-attack-outcome.ts";
-import { multiattackDispatchProcedureOrdinals } from "./stat-block-types.ts";
+import {
+  multiattackDispatchProcedureOrdinals,
+  statBlockGearEntry,
+  STAT_BLOCK_THROWN_WEAPON_RETURNS,
+} from "./stat-block-types.ts";
 import { Effect, Schema, Tuple } from "effect";
 import {
   AbilityScore,
@@ -689,6 +693,11 @@ export const DamageTypeRefBaseSchema = Schema.Union([
   }),
 ]);
 
+/** A damage type someone chooses from a list the record gives. */
+export const DamageTypeChoiceHoleSchema = makeHoleSchema(
+  CastTimeChoiceDamageTypeSchema,
+);
+
 export const DamageTypeRefSchema = Schema.Union([
   DamageTypeRefBaseSchema,
   makeHoleSchema(DamageTypeRefBaseSchema),
@@ -762,6 +771,29 @@ export const ForcedReactionMovementSchema = Schema.Struct({
   unavailable: Schema.Literal("no_movement"),
   distance: Schema.Literal("as_far_as_possible"),
   direction: Schema.Literal("away_from_caster"),
+  route: Schema.Literal("safest_available"),
+});
+
+/**
+ * While it has the condition, the target takes the Dash action and moves away
+ * from the caster on each of its turns, unless there is nowhere to move.
+ */
+export const CompelledDashAwayEachTurnSchema = Schema.Struct({
+  kind: Schema.Literal("compelled_dash_away_each_turn"),
+  whileCondition: Schema.Literal("frightened"),
+  action: Schema.Literal("dash"),
+  direction: Schema.Literal("away_from_caster"),
+  route: Schema.Literal("safest_available"),
+  unavailable: Schema.Literal("nowhere_to_move"),
+});
+
+export const CasterDirectedMovementSchema = Schema.Struct({
+  kind: Schema.Literal("caster_directed_movement"),
+  whileCondition: Schema.Literal("charmed"),
+  designationCost: Schema.Literal("bonus_action"),
+  direction: Schema.Literal("horizontal"),
+  timing: Schema.Literal("target_next_turn"),
+  distance: Schema.Literal("as_far_as_possible"),
   route: Schema.Literal("safest_available"),
 });
 
@@ -851,6 +883,46 @@ export const AttackActionAttackCapEffectSchema = Schema.Struct({
 export const SomaticSpellFailureChanceEffectSchema = Schema.Struct({
   kind: Schema.Literal("somatic_spell_failure_chance"),
   percent: Schema.Literal(25),
+});
+
+// RAW: spells.md, "Confusion": "must roll 1d10 at the start of each of its
+// turns to determine its behavior for that turn". Each row starts at its
+// lowest roll and runs up to the next row's.
+export const RollTurnBehaviorEffectSchema = Schema.Struct({
+  kind: Schema.Literal("roll_turn_behavior"),
+  timing: Schema.Literal("start_of_target_turn"),
+  roll: Schema.Struct({
+    dice: Schema.Literal(1),
+    dieSize: Schema.Literal(10),
+  }),
+  behaviors: Schema.Tuple([
+    Schema.Struct({
+      fromRoll: Schema.Literal(1),
+      behavior: Schema.Literal("move_in_rolled_direction"),
+      directionRoll: Schema.Struct({
+        dice: Schema.Literal(1),
+        dieSize: Schema.Literal(4),
+      }),
+      directions: Schema.Tuple([
+        Schema.Literal("north"),
+        Schema.Literal("east"),
+        Schema.Literal("south"),
+        Schema.Literal("west"),
+      ]),
+    }),
+    Schema.Struct({
+      fromRoll: Schema.Literal(2),
+      behavior: Schema.Literal("no_movement_or_action"),
+    }),
+    Schema.Struct({
+      fromRoll: Schema.Literal(7),
+      behavior: Schema.Literal("one_melee_attack_against_random_creature"),
+    }),
+    Schema.Struct({
+      fromRoll: Schema.Literal(9),
+      behavior: Schema.Literal("target_chooses"),
+    }),
+  ]),
 });
 
 type DamageTypeRef = Schema.Schema.Type<typeof DamageTypeRefSchema>;
@@ -992,6 +1064,12 @@ type CommandTargetNextTurnOptions = Schema.Schema.Type<
 type ForcedReactionMovement = Schema.Schema.Type<
   typeof ForcedReactionMovementSchema
 >;
+type CompelledDashAwayEachTurn = Schema.Schema.Type<
+  typeof CompelledDashAwayEachTurnSchema
+>;
+type CasterDirectedMovement = Schema.Schema.Type<
+  typeof CasterDirectedMovementSchema
+>;
 type JumpMovementReplacement = Schema.Schema.Type<
   typeof JumpMovementReplacementSchema
 >;
@@ -1013,6 +1091,9 @@ type AttackActionAttackCapEffect = Schema.Schema.Type<
 >;
 type SomaticSpellFailureChanceEffect = Schema.Schema.Type<
   typeof SomaticSpellFailureChanceEffectSchema
+>;
+type RollTurnBehaviorEffect = Schema.Schema.Type<
+  typeof RollTurnBehaviorEffectSchema
 >;
 type AudibleEffect = Schema.Schema.Type<typeof AudibleEffectSchema>;
 type AreaPushUnsecuredObjects = Schema.Schema.Type<
@@ -1263,6 +1344,8 @@ type EffectAtom =
       readonly options: CommandTargetNextTurnOptions;
     }
   | ForcedReactionMovement
+  | CompelledDashAwayEachTurn
+  | CasterDirectedMovement
   | JumpMovementReplacement
   | FeatherFallMitigation
   | AudibleEffect
@@ -1313,6 +1396,7 @@ type EffectAtom =
   | { readonly kind: "scale_attack_count"; readonly additional: number }
   | AttackActionAttackCapEffect
   | SomaticSpellFailureChanceEffect
+  | RollTurnBehaviorEffect
   | {
       readonly kind: "modify_roll_numeric";
       readonly on: ReadonlyNonEmptyArray<RollKind>;
@@ -1612,6 +1696,18 @@ type EffectAtom =
       readonly damageType: Schema.Schema.Type<typeof DamageTypeSchema>;
     }
   | { readonly kind: "block_max_hp_reduction" }
+  | { readonly kind: "ignore_difficult_terrain" }
+  // "Spells and other magical effects" is the source these two block;
+  // nonmagical Speed reductions and conditions stay.
+  | { readonly kind: "block_magical_speed_reduction" }
+  | {
+      readonly kind: "block_magical_condition";
+      readonly condition: Condition;
+    }
+  | {
+      readonly kind: "escape_nonmagical_restraints";
+      readonly movementCostFeet: number;
+    }
   | {
       readonly kind: "set_ability_score";
       readonly ability: Ability;
@@ -1692,7 +1788,19 @@ type EffectAtom =
       readonly maxFeet: number;
       readonly destination: "unoccupied_visible_space";
     }
-  | { readonly kind: "transport_exile"; readonly destination: ExileDestination }
+  | {
+      readonly kind: "transport_exile";
+      readonly destination: ExileDestination;
+      /**
+       * Creatures of these types don't come back when the spell lasts its full
+       * duration: they go to a plane associated with their creature type
+       * (Banishment). Every other target reappears when the spell ends.
+       */
+      readonly afterFullDuration?: {
+        readonly creatureTypes: ReadonlyNonEmptyArray<CreatureType>;
+        readonly destination: "plane_associated_with_creature_type";
+      };
+    }
   | SpellGrantedWeaponAttack
   | SpellWeaponAttackOverride
   | {
@@ -3780,6 +3888,8 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           options: CommandTargetNextTurnOptionsSchema,
         }),
         ForcedReactionMovementSchema,
+        CompelledDashAwayEachTurnSchema,
+        CasterDirectedMovementSchema,
         JumpMovementReplacementSchema,
         FeatherFallMitigationSchema,
         AudibleEffectSchema,
@@ -3833,6 +3943,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         }),
         AttackActionAttackCapEffectSchema,
         SomaticSpellFailureChanceEffectSchema,
+        RollTurnBehaviorEffectSchema,
         Schema.Struct({
           kind: Schema.Literal("modify_roll_numeric"),
           on: nonEmpty(RollKindSchema),
@@ -4451,6 +4562,18 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           damageType: DamageTypeSchema,
         }),
         Schema.Struct({ kind: Schema.Literal("block_max_hp_reduction") }),
+        Schema.Struct({ kind: Schema.Literal("ignore_difficult_terrain") }),
+        Schema.Struct({
+          kind: Schema.Literal("block_magical_speed_reduction"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("block_magical_condition"),
+          condition: ConditionSchema,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("escape_nonmagical_restraints"),
+          movementCostFeet: PositiveIntegerSchema,
+        }),
         Schema.Struct({
           kind: Schema.Literal("set_ability_score"),
           ability: AbilitySchema,
@@ -4551,6 +4674,14 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
             "plane_of_origin",
             "different_plane",
           ]),
+          afterFullDuration: optionalExact(
+            Schema.Struct({
+              creatureTypes: Schema.NonEmptyArray(CreatureTypeSchema),
+              destination: Schema.Literal(
+                "plane_associated_with_creature_type",
+              ),
+            }),
+          ),
         }),
         Schema.Struct({
           kind: Schema.Literal("make_weapon_attack"),
@@ -4918,7 +5049,15 @@ export const SaveSuccessOutcomeSchema: Schema.Codec<
 ).pipe(Schema.annotate({ identifier: "SaveSuccessOutcome" }));
 
 export const RepeatSaveSpecSchema = Schema.Struct({
-  cadence: Schema.Literals(["end_of_target_turn", "on_target_takes_damage"]),
+  cadence: Schema.Literals([
+    "end_of_target_turn",
+    "on_target_takes_damage",
+    "after_caster_directed_movement",
+  ]),
+  /** The save is only made when this holds at the cadence. */
+  onlyWhen: optionalExact(
+    Schema.Literal("target_lacks_line_of_sight_to_caster"),
+  ),
   rollMode: optionalExact(Schema.Literal("advantage")),
   onSuccess: Schema.Literal("ends_on_target"),
   onFailAgain: optionalExact(EffectAtomSchema),
@@ -5892,6 +6031,10 @@ export const CreatureAttackRollMechanicsSchema = Schema.Union([
     attackType: Schema.Literal("ranged"),
     ammunition: optionalExact(AmmunitionKindSchema),
   }),
+  Schema.Struct({
+    ...CreatureAttackRollMechanicsCommonFields,
+    attackType: Schema.Literal("melee_or_ranged"),
+  }),
 ]);
 
 export const CreatureNamedAttackRollSchema =
@@ -6250,6 +6393,17 @@ export const StatBlockProcedureAreaShapeSchema = Schema.Union([
   }),
 ]);
 
+const StatBlockThrownWeaponSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("gear"),
+    gearOrdinal: StatBlockProcedurePositiveIntegerSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("returns"),
+    to: Schema.Literals(STAT_BLOCK_THROWN_WEAPON_RETURNS),
+  }),
+]);
+
 const AuthoredAttackRollProcedureSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("attack_roll"),
@@ -6273,6 +6427,21 @@ const AuthoredAttackRollProcedureSchema = Schema.Union([
     multiattackCount: optionalExact(StatBlockProcedurePositiveValueSchema),
     attackType: Schema.Literal("ranged"),
     ammunition: optionalExact(AmmunitionKindSchema),
+    name: surfaceIdentity(NonEmptyTrimmedStringSchema, "name"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attack_roll"),
+    attackAbility: AbilitySchema,
+    attackBonus: StatBlockProcedureSignedValueSchema,
+    reachFeet: StatBlockProcedurePositiveIntegerSchema,
+    rangeFeet: Schema.Struct({
+      normal: StatBlockProcedurePositiveIntegerSchema,
+      long: StatBlockProcedurePositiveIntegerSchema,
+    }),
+    onHit: nonEmpty(AuthoredProcedureEffectAtomSchema),
+    multiattackCount: optionalExact(StatBlockProcedurePositiveValueSchema),
+    attackType: Schema.Literal("melee_or_ranged"),
+    thrownWeapon: optionalExact(StatBlockThrownWeaponSchema),
     name: surfaceIdentity(NonEmptyTrimmedStringSchema, "name"),
   }),
 ]);
@@ -6833,6 +7002,11 @@ export const CreatureTraitEffectSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal(
       "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal(
+      "saving_throw_advantage_against_spell_or_other_magical_effect",
     ),
   }),
   Schema.Struct({
@@ -7866,6 +8040,19 @@ const hasKnownResourceRefs = (block: StandaloneStatBlockBase): boolean => {
   });
 };
 
+const hasKnownThrownGear = (block: StandaloneStatBlockBase): boolean =>
+  allProcedureEntries(block).every(
+    (entry) =>
+      entry.kind !== "executable" ||
+      entry.procedure.kind !== "attack_roll" ||
+      entry.procedure.attackType !== "melee_or_ranged" ||
+      entry.procedure.thrownWeapon?.kind !== "gear" ||
+      statBlockGearEntry(
+        block.gear,
+        entry.procedure.thrownWeapon.gearOrdinal,
+      ) !== undefined,
+  );
+
 export const StandaloneStatBlockSchema: Schema.Codec<
   StandaloneStatBlock,
   StandaloneStatBlockEncoded,
@@ -7876,6 +8063,10 @@ export const StandaloneStatBlockSchema: Schema.Codec<
     Schema.makeFilter(hasKnownResourceRefs, {
       message:
         "Every authored Stat Block procedure resource reference must resolve to a declared resource.",
+    }),
+    Schema.makeFilter(hasKnownThrownGear, {
+      message:
+        "Every weapon a Stat Block attack throws from its Gear must name one of its Gear entries.",
     }),
   ),
 );

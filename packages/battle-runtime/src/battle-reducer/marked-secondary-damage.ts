@@ -59,10 +59,19 @@ import {
 } from "./damage-relationship-decisions.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
-  combatantCanSee,
   currentActorId,
   zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
+import type {
+  BattleObserverSenses,
+  ObserverSightSpatialFacts,
+} from "./observer-sight.ts";
+import {
+  creatureChoiceSight,
+  creatureChoiceSightIssue,
+  targetSightIssueMessage,
+  targetSightRequest,
+} from "./visible-creature-choice.ts";
 
 type MarkedSecondaryDamageOffer = {
   readonly owner: BattleCreatureState;
@@ -229,14 +238,21 @@ function selectMarkedSecondaryDamage(input: {
   readonly offer: MarkedSecondaryDamageOffer;
   readonly occurrence: BattleHoleId;
   readonly fills: readonly BattleFill[];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): MarkedSecondaryDamageSelection {
   const { offer, occurrence, stateAfterPrimary: state, fills } = input;
+  const { battleObserverSenses } = input;
   const choices = [...state.combatants.values()]
     .filter(
       (candidate) =>
         candidate.combatantId !== offer.originalTargetId &&
         !zeroHpLifecycleIsTerminal(candidate) &&
-        combatantCanSee(state, offer.owner.combatantId, candidate.combatantId),
+        creatureChoiceSight({
+          state,
+          observerId: offer.owner.combatantId,
+          targetId: candidate.combatantId,
+          battleObserverSenses,
+        }).tag !== "cannotSee",
     )
     .map((candidate) => candidate.combatantId);
   if (choices.length === 0)
@@ -277,6 +293,7 @@ function selectMarkedSecondaryDamage(input: {
     choices,
     answer,
     fills: remaining,
+    battleObserverSenses,
   });
 }
 
@@ -298,8 +315,10 @@ function selectMarkedSecondaryTarget(input: {
   readonly choices: readonly CombatantId[];
   readonly answer: AcceptedMarkedDamageFills[0];
   readonly fills: readonly BattleFill[];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): MarkedSecondaryDamageSelection {
   const { state, offer, occurrence, choices, answer, fills } = input;
+  const { battleObserverSenses } = input;
   const [selected, ...remaining] = fills;
   const targetHole = {
     ...secondaryHoleKey(offer, occurrence, "target"),
@@ -308,6 +327,13 @@ function selectMarkedSecondaryTarget(input: {
     procedureRef: offer.featureRef,
     choices,
     requiresTableSpatialFact: true,
+    targetSightRequest: targetSightRequest({
+      kind: "actorSeesTarget",
+      state,
+      actorId: offer.owner.combatantId,
+      targetIds: choices,
+      battleObserverSenses,
+    }),
     visibleSecondaryDamageTargetRequest: {
       observerId: offer.owner.combatantId,
       originalTargetId: offer.originalTargetId,
@@ -326,32 +352,69 @@ function selectMarkedSecondaryTarget(input: {
       message:
         "Choose a different visible creature for this damage occurrence.",
     };
-  const reactionSpellTargetFacts = markedSecondaryTargetReactionFacts(
+  const placed = markedSecondaryTargetPlacement({
+    state,
     offer,
     selected,
-  );
+    battleObserverSenses,
+  });
+  if (placed.tag === "invalid") return placed;
+  return selectMarkedSecondaryRoll({
+    offer,
+    occurrence,
+    target: placed.target,
+    answer,
+    selected,
+    reactionSpellTargetFacts: placed.reactionSpellTargetFacts,
+    fills: remaining,
+  });
+}
+
+/** The chosen creature, when the table places it within range and the Hunter sees it. */
+function markedSecondaryTargetPlacement(input: {
+  readonly state: BattleState;
+  readonly offer: MarkedSecondaryDamageOffer;
+  readonly selected: AcceptedMarkedDamageFills[1];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}):
+  | {
+      readonly tag: "placed";
+      readonly target: BattleCreatureState;
+      readonly reactionSpellTargetFacts: BattleAfterDamageEvent["reactionSpellTargetFacts"];
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const { state, offer, selected, battleObserverSenses } = input;
+  const facts = markedSecondaryTargetFacts(offer, selected);
   const target = state.combatants.get(selected.value);
-  if (target === undefined || reactionSpellTargetFacts === undefined)
+  if (target === undefined || facts === undefined)
     return {
       tag: "invalid",
       message:
         "Secondary damage requires the Hunter’s sight and the distance from the marked creature to the chosen creature.",
     };
-  return selectMarkedSecondaryRoll({
-    offer,
-    occurrence,
-    target,
-    answer,
-    selected,
-    reactionSpellTargetFacts,
-    fills: remaining,
+  const { sightFacts, reactionSpellTargetFacts } = facts;
+  const sightIssue = creatureChoiceSightIssue({
+    state,
+    observerId: offer.owner.combatantId,
+    targetId: selected.value,
+    battleObserverSenses,
+    sightFacts,
   });
+  return sightIssue === null
+    ? { tag: "placed", target, reactionSpellTargetFacts }
+    : { tag: "invalid", message: targetSightIssueMessage(sightIssue) };
 }
 
-function markedSecondaryTargetReactionFacts(
+/** The target's sight facts and Reaction facts, when it is placed within range. */
+function markedSecondaryTargetFacts(
   offer: MarkedSecondaryDamageOffer,
   selected: AcceptedMarkedDamageFills[1],
-): BattleAfterDamageEvent["reactionSpellTargetFacts"] | undefined {
+):
+  | {
+      readonly sightFacts: ObserverSightSpatialFacts | undefined;
+      readonly reactionSpellTargetFacts: BattleAfterDamageEvent["reactionSpellTargetFacts"];
+    }
+  | undefined {
   const secondaryFacts = selected.spatialFacts ?? [];
   const [fact, duplicate] = secondaryFacts.filter(
     (candidate) => candidate.kind === "visibleSecondaryDamageTarget",
@@ -368,7 +431,7 @@ function markedSecondaryTargetReactionFacts(
     !markedSecondarySpatialFactMatches(fact, offer, selected.value)
   )
     return undefined;
-  return reactionSpellTargetFacts;
+  return { sightFacts: fact.sightFacts, reactionSpellTargetFacts };
 }
 
 function markedSecondarySpatialFactMatches(
@@ -495,6 +558,7 @@ export function settleAttributedCreatureDamage(
     | BattleHoleId
     | { readonly kind: "attackDamage"; readonly damageRollId: BattleHoleId },
   fills: readonly BattleFill[],
+  battleObserverSenses: BattleObserverSenses | undefined,
   timing: "immediate" | "afterPrimaryReaction" = "immediate",
 ): AttributedDamageResult {
   const offer = markedSecondaryDamageOffer(primary);
@@ -528,6 +592,7 @@ export function settleAttributedCreatureDamage(
     timing,
     spatialFacts: primary.spatialFacts ?? [],
     consumedRelationships,
+    battleObserverSenses,
   });
 }
 
@@ -539,6 +604,7 @@ function settleMarkedDamageConsequence(input: {
   readonly timing: "immediate" | "afterPrimaryReaction";
   readonly spatialFacts: NonNullable<PrimaryDamage["spatialFacts"]>;
   readonly consumedRelationships: readonly BattleFill[];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): AttributedDamageResult {
   const {
     state,
@@ -555,6 +621,7 @@ function settleMarkedDamageConsequence(input: {
     offer,
     occurrence: occurrence,
     fills: markedFills,
+    battleObserverSenses: input.battleObserverSenses,
   });
   if (selection.tag === "pass")
     return {
@@ -625,6 +692,7 @@ export function withMarkedAttackDamage<
   Input extends {
     readonly state: BattleState;
     readonly fills: readonly BattleFill[];
+    readonly battleObserverSenses?: BattleObserverSenses | undefined;
   },
 >(
   input: Input,
@@ -652,10 +720,12 @@ export function withMarkedAttackDamage<
   const result = resolve(primary, (damage, rollId) => {
     reachedDamage = true;
     relationshipEvents.add(rollId);
-    const settled = settleAttributedAttackDamage(damage, rollId, [
-      ...featureFills,
-      ...relatedFills,
-    ]);
+    const settled = settleAttributedAttackDamage(
+      damage,
+      rollId,
+      [...featureFills, ...relatedFills],
+      input.battleObserverSenses,
+    );
     if (settled.tag === "settled")
       for (const fill of settled.consumedRelationships ?? [])
         consumedRelationships.add(fill);
@@ -688,6 +758,7 @@ export function settleAttributedAttackDamage(
   input: AttackDamageApplication,
   damageRollId: BattleHoleId,
   fills: readonly BattleFill[],
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): AttributedDamageResult {
   const damage = attackHitPointDamageApplication(input);
   if (damage === undefined)
@@ -699,6 +770,7 @@ export function settleAttributedAttackDamage(
     damage,
     { kind: "attackDamage", damageRollId },
     fills,
+    battleObserverSenses,
     "afterPrimaryReaction",
   );
   if (applied.tag !== "settled") return applied;

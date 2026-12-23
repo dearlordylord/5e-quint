@@ -1,3 +1,4 @@
+import { statBlockThrownWeaponProperty } from "@dnd/surface/surface/stat-block-types";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { Match } from "effect";
 
@@ -35,7 +36,9 @@ export function statBlockSummary(record: StatBlockRecord) {
     hitPoints: literalNumber(statBlock.hp),
     initiativeModifier: statBlock.initiative.modifier,
     attacks: orderedProcedures.flatMap(({ entry }) =>
-      isAttackProcedure(entry) ? [attackSummary(entry.procedure)] : [],
+      isAttackProcedure(entry)
+        ? [attackSummary(statBlock.gear, entry.procedure)]
+        : [],
     ),
     orderedProcedures: orderedProcedures.map(({ section, entry }) =>
       procedureSummary(section, entry),
@@ -119,7 +122,10 @@ function procedureSummary(
   };
 }
 
-function attackSummary(attack: StatBlockAttack) {
+function attackSummary(
+  gear: StatBlockRecord["statBlock"]["gear"],
+  attack: StatBlockAttack,
+) {
   const summary = {
     attackName: attack.name,
     attackType: attack.attackType,
@@ -136,6 +142,17 @@ function attackSummary(attack: StatBlockAttack) {
         ...summary,
         normalRangeFeet: rangedAttack.rangeFeet.normal,
         longRangeFeet: rangedAttack.rangeFeet.long,
+      }),
+      melee_or_ranged: (eitherAttack) => ({
+        ...summary,
+        reachFeet: eitherAttack.reachFeet,
+        normalRangeFeet: eitherAttack.rangeFeet.normal,
+        longRangeFeet: eitherAttack.rangeFeet.long,
+        ...statBlockThrownWeaponProperty(
+          gear,
+          eitherAttack.thrownWeapon,
+          ({ kind, item, quantity }) => ({ kind, item, quantity }),
+        ),
       }),
     }),
   );

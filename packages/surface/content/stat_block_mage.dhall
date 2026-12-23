@@ -11,19 +11,8 @@ in  { challengeRating = 6
         { str = 9, dex = 14, con = 11, int = 17, wis = 12, cha = 11 }
       , ac.value = { kind = "literal", value = 15 }
       , actions =
-        [ T.textOnly
-            { procedureOrdinal = 1
-            , name = "Multiattack"
-            , description = "The mage makes three Arcane Burst attacks."
-            , reason = "unsupported_action_shape"
-            }
-        , T.textOnly
-            { procedureOrdinal = 2
-            , name = "Arcane Burst"
-            , description =
-                "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 120 ft. Hit: 16 (3d8 + 3) Force damage."
-            , reason = "unsupported_action_shape"
-            }
+        [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +3 } }, rest = [] : List T.Dispatch } } }
+        , T.executable { procedureOrdinal = 2, procedure = T.meleeOrRangedAttack { name = "Arcane Burst", attackAbility = "int", attackBonus = +6, reachFeet = 5, rangeFeet = { normal = 120, long = 120 }, thrownWeapon = None T.ThrownWeapon, onHit = { first = T.damage { damageType = "force", dice = 3, dieSize = 8, flat = Some +3, static = 16 }, rest = [] : List T.Effect } } }
         , T.executable
             { procedureOrdinal = 3
             , procedure =

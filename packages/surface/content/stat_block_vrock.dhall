@@ -1,4 +1,6 @@
-{ challengeRating = 6
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 6
 , id = "stat_block_vrock"
 , kind = "statBlock"
 , name = "Vrock"
@@ -201,14 +203,19 @@
     , { feet = { kind = "literal", value = 60 }, kind = "fly" }
     ]
   , traits =
-    [ { description =
-          "If the vrock dies outside the Abyss, its body dissolves into ichor, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Abyss."
-      , name = "Demonic Restoration"
-      }
-    , { description =
-          "The vrock has Advantage on saving throws against spells and other magical effects."
-      , name = "Magic Resistance"
-      }
+    [ T.trait
+          { name = "Demonic Restoration"
+          , description =
+              "If the vrock dies outside the Abyss, its body dissolves into ichor, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Abyss."
+          , effectKind = None Text
+          }
+    , T.trait
+          { name = "Magic Resistance"
+          , description =
+              "The vrock has Advantage on saving throws against spells and other magical effects."
+          , effectKind = Some
+              "saving_throw_advantage_against_spell_or_other_magical_effect"
+          }
     ]
   }
 }

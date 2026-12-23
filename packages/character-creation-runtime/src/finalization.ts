@@ -134,6 +134,7 @@ import {
   type CharacterCreationClassFeatureFacts,
   type CharacterCreationSpeciesTraitFacts,
 } from "./character-feature-projection.ts";
+import { characterBuildAbilityScoresInEffect } from "./character-build-worn-items.ts";
 import { characterBuildClassFeatureOwnerLevel } from "./class-feature-facts.ts";
 import {
   decodeAbilityScoreIncreaseOptionId,
@@ -2899,7 +2900,7 @@ function rolledHitDieResultIssues(
 export function characterBuildHitPoints(
   build: Pick<
     CharacterBuild,
-    "progression" | "species" | "abilityScores" | "features"
+    "progression" | "species" | "abilityScores" | "equipment" | "features"
   >,
   unitLibrary: UnitCatalog,
 ): Result.Result<CharacterBuildHitPoints, ProjectionIssues> {
@@ -2934,19 +2935,20 @@ export function characterBuildHitPoints(
     return Result.fail(hitPointMaximumGrantBonus.failure);
   }
 
-  const constitutionModifier = abilityModifier(build.abilityScores.con);
   const levelIssues = nonEmptyReadonlyArray(
     characterBuildHitPointLevelIssues(
       build.progression,
       classFactsByUnitId.success,
-      constitutionModifier,
+      abilityModifier(build.abilityScores.con),
     ),
   );
   if (levelIssues !== undefined) return Result.fail(levelIssues);
 
   const maximum = normalHitPointMaximum({
     startingHitPointDie: startingClassFacts.hitPointDie,
-    constitutionModifier,
+    constitutionModifier: abilityModifier(
+      characterBuildAbilityScoresInEffect(build, unitLibrary).con,
+    ),
     higherLevelHitPointGains: build.progression.advancements.flatMap(
       (advancement) => {
         const facts = classFactsByUnitId.success.get(advancement.classUnitId);

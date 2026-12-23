@@ -65,7 +65,7 @@ const MULTICLASS_SPELLCASTER_TABLE: readonly (readonly number[])[] = [
   [4, 3, 3, 3, 3, 2, 2, 1, 1],
 ];
 
-/** Paladin and Ranger levels round up class by class (ASSUMPTIONS.md A114). */
+/** Paladin and Ranger levels round up class by class (ASSUMPTIONS.md A140). */
 export function multiclassSpellcasterLevel(
   classLevels: readonly MulticlassClassLevel[],
 ): number {

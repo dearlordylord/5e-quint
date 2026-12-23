@@ -34,7 +34,6 @@ import {
   mechanicsSourceFromSpell,
   headers,
   spellAdmissionActor,
-  greaterInvisibilityCollisionSpell,
   renamedSpell,
   greaterRestorationCollisionSpell,
 } from "./activation-spell-procedure-admission.test-support.js";
@@ -205,9 +204,9 @@ describe("Spell procedure closure and evidence admission", () => {
     });
     expect(directResult.tag).toBe("supported");
     if (directResult.tag !== "supported") return;
-    expectTypeOf(
-      directResult.admitted.facts.duration.upTo.unit,
-    ).toEqualTypeOf<"hour">();
+    expectTypeOf(directResult.admitted.facts.duration.upTo.unit).toEqualTypeOf<
+      "hour" | "minute"
+    >();
     expectTypeOf(
       directResult.admitted.facts.duration.upTo.amount,
     ).toEqualTypeOf<PositiveInteger & 1>();
@@ -278,11 +277,6 @@ describe("Spell procedure closure and evidence admission", () => {
   test("does not claim sibling procedure shapes", () => {
     expect(
       directConditionProfile.admitMechanics(mechanicsSource("cure_wounds")),
-    ).toEqual({ tag: "notRepresented" });
-    expect(
-      directConditionProfile.admitMechanics(
-        mechanicsSourceFromSpell(greaterInvisibilityCollisionSpell()),
-      ),
     ).toEqual({ tag: "notRepresented" });
     expect(
       directConditionProfile.admitMechanics(mechanicsSource("spider_climb")),

@@ -9,7 +9,7 @@ in  { challengeRating = 3
         , ac = { value = { kind = "literal", value = 15 } }
         , actions =
             [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The bugbear makes two Javelin or Morningstar attacks.", reason = "unsupported_action_shape" }
-            , T.textOnly { procedureOrdinal = 2, name = "Javelin", description = "Melee or Ranged Attack Roll: +5, reach 10 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage.", reason = "unsupported_action_shape" }
+            , T.executable { procedureOrdinal = 2, procedure = T.meleeOrRangedAttack { name = "Javelin", attackAbility = "str", attackBonus = +5, reachFeet = 10, rangeFeet = { normal = 30, long = 120 }, thrownWeapon = Some (T.thrownFromGear { gearOrdinal = 2 }), onHit = { first = T.damage { damageType = "piercing", dice = 3, dieSize = 6, flat = Some +3, static = 13 }, rest = [] : List T.Effect } } }
             , T.textOnly { procedureOrdinal = 3, name = "Morningstar", description = "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. Hit: 12 (2d8 + 3) Piercing damage.", reason = "unsupported_action_shape" }
             ]
         , bonusActions =

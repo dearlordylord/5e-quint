@@ -5,13 +5,18 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.initiative-perception-advantage-template
 
 import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import type { ArmorMagic } from "@dnd/shared-algebras/armor-magic-algebra";
+import type {
+  ArmorMagic,
+  HeldArmorMagic,
+} from "@dnd/shared-algebras/armor-magic-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 export { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
@@ -21,10 +26,7 @@ import {
   characterEffectiveLoadoutFromOrigin,
   effectiveHeldOwnedItem,
 } from "./character-effective-loadout.ts";
-import type {
-  BattleEquipmentQuery,
-  BattleObjectCustodyQuery,
-} from "./object-custody-queries.ts";
+import type { BattleEquipmentQuery } from "./object-custody-queries.ts";
 import {
   type WildShapeArmorClassWornKind,
   wildShapeEquipmentDispositionWearsKind,
@@ -68,10 +70,13 @@ export function combatantCanSee(
   viewerId: CombatantId,
   seenId: CombatantId,
 ): boolean {
+  const viewer = state.combatants.get(viewerId);
+  const seen = state.combatants.get(seenId);
+  if ([viewer, seen].some(combatantIsAwayFromBattlefield)) return false;
   const facts = gatherObserverSightFacts({
     state,
-    observer: state.combatants.get(viewerId),
-    target: state.combatants.get(seenId),
+    observer: viewer,
+    target: seen,
     senses: [],
     spatial: undefined,
   });
@@ -198,6 +203,17 @@ export function combatantWieldingShield(
   );
 }
 
+/** The magic of the Shield the combatant holds now. */
+export function combatantHeldArmorMagicInEffect(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): HeldArmorMagic | undefined {
+  return combatant.origin.kind === "character" &&
+    combatantWieldingShield(state, combatant)
+    ? combatant.origin.selectedLoadout.shield?.magic
+    : undefined;
+}
+
 export function grappledBy(
   state: BattleState,
   targetId: CombatantId,
@@ -208,7 +224,7 @@ export function grappledBy(
 type BattleHandOccupancy = HandUse | "ownedItem";
 
 export function combatantHandUses(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   grapples: readonly BattleGrappleLink[],
 ): Readonly<Record<BattleHand, BattleHandOccupancy>> {
@@ -397,6 +413,10 @@ export function endGrapplesAfterStraightAwayPush(
     : { ...state, grapples };
 }
 
+/**
+ * Drops the grapples that no longer hold: one whose ending cause has come, or
+ * whose grappler or target left the battle or the battlefield.
+ */
 export function normalizeBattleGrapples(state: BattleState): BattleState {
   const grapples = state.grapples.filter((grapple) => {
     const grappler = state.combatants.get(grapple.grapplerId);
@@ -404,6 +424,8 @@ export function normalizeBattleGrapples(state: BattleState): BattleState {
     return (
       grappler !== undefined &&
       target !== undefined &&
+      !combatantIsAwayFromBattlefield(grappler) &&
+      !combatantIsAwayFromBattlefield(target) &&
       grappleEndingCause(state, grappler, target) === null
     );
   });
@@ -441,7 +463,8 @@ export function combatantCanTakeActions(
   return (
     combatant != null &&
     !isIncapacitated(combatantConditions(state, combatant)) &&
-    !zeroHpLifecycleIsTerminal(combatant)
+    !zeroHpLifecycleIsTerminal(combatant) &&
+    !combatantIsAwayFromBattlefield(combatant)
   );
 }
 
@@ -453,7 +476,9 @@ export function combatantCanTakeReactions(
     combatantCanTakeActions(state, combatant) &&
     combatant.reactionAvailable &&
     !combatant.activeEffects.some(
-      (effect) => effect.kind === "saveGatedTurnConstraintBundle",
+      (effect) =>
+        effect.kind === "saveGatedTurnConstraintBundle" ||
+        effect.kind === "rolledTurnBehavior",
     )
   );
 }

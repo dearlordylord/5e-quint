@@ -62,8 +62,8 @@ export function boundPersistentAreaSaveConditionEscapeEffect(
 
 export type BoundPersistentAreaSaveCompositeEffect =
   EffectOf<"persistentAreaSaveComposite"> & {
-    readonly radiusFeet: PersistentAreaSaveCompositeSpellProcedureExecution["targeting"]["radiusFeet"];
-    readonly heightFeet: PersistentAreaSaveCompositeSpellProcedureExecution["targeting"]["heightFeet"];
+    readonly hazard: PersistentAreaSaveCompositeSpellProcedureExecution["hazard"];
+    readonly targeting: PersistentAreaSaveCompositeSpellProcedureExecution["targeting"];
     readonly save: {
       readonly ability: PersistentAreaSaveCompositeSpellProcedureExecution["ability"];
       readonly dc: PersistentAreaSaveCompositeSpellProcedureExecution["dc"];
@@ -78,8 +78,8 @@ export function boundPersistentAreaSaveCompositeEffect(
   return facts?.procedure === "persistentAreaSaveComposite"
     ? {
         ...effect,
-        radiusFeet: facts.targeting.radiusFeet,
-        heightFeet: facts.targeting.heightFeet,
+        hazard: facts.hazard,
+        targeting: facts.targeting,
         save: { ability: facts.ability, dc: facts.dc },
       }
     : undefined;

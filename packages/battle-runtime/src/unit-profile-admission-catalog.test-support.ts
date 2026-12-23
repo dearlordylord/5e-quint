@@ -302,6 +302,11 @@ export const aidUnitId = "aid";
 export const alterSelfUnitId = "alter_self";
 
 export const charmPersonUnitId = "charm_person";
+export const dominateBeastUnitId = "dominate_beast";
+
+export const charmMonsterUnitId = "charm_monster";
+
+export const phantasmalKillerUnitId = "phantasmal_killer";
 
 export const chillTouchUnitId = "chill_touch";
 

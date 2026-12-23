@@ -3,11 +3,16 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import {
   battleCreatureWithActiveEffects,
   givesCondition,
 } from "../active-effect/condition-ledger.ts";
-import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./saving-throw-modifier-collector.ts";
+import { frightenedSourceIdsField } from "./frightened-approach.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -57,6 +62,7 @@ import {
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
 import { scoreModifier } from "./domain-helpers.ts";
+import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import {
   CUNNING_STRIKE_MOVEMENT_HOLE_ID,
@@ -739,7 +745,9 @@ function resolveCunningStrikePostDamageMovement(
   if (fills.movement === undefined) {
     return {
       tag: "needsHoles",
-      holes: [cunningStrikeMovementHole(context.attackerId, movementBudget)],
+      holes: [
+        cunningStrikeMovementHole(state, context.attackerId, movementBudget),
+      ],
     };
   }
   const speedKindBudget = movementBudget.speedKinds.find(
@@ -885,6 +893,7 @@ function cunningStrikeSavingThrowHole(
       state,
       {
         ability: save.ability,
+        against: AGAINST_NONMAGICAL_EFFECT,
         ...(save.condition === undefined
           ? {}
           : { avoidsConditions: [save.condition] }),
@@ -909,6 +918,7 @@ function cunningStrikeToolPossessionHole(
 }
 
 function cunningStrikeMovementHole(
+  state: BattleState,
   actorId: CombatantId,
   movementBudget: CunningStrikeMovementBudget,
 ): BattleMovementHole {
@@ -920,6 +930,7 @@ function cunningStrikeMovementHole(
     actorId,
     movementBudgetFeet: movementBudget.movementBudgetFeet,
     speedKinds: movementBudget.speedKinds,
+    ...frightenedSourceIdsField(state, actorId),
   };
 }
 
@@ -961,7 +972,16 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
   effect: CunningStrikeEquipmentGatedConditionSaveEffect,
 ): BattleState {
   const target = state.combatants.get(context.targetId);
-  if (target === undefined) return state;
+  if (
+    target === undefined ||
+    conditionApplicationPreventedByConditionImmunity(
+      state,
+      target,
+      effect.onFail.condition,
+    )
+  ) {
+    return state;
+  }
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
@@ -1038,7 +1058,7 @@ function requireCunningStrikeSaveDc(
     throw new Error("Cunning Strike save DC requires a character actor.");
   }
   const abilityModifier = scoreModifier(
-    actor.origin.d20Statistics.abilityScores[
+    characterAbilityScores(actor.origin)[
       context.support.cunningStrike.effectSaveDc.ability
     ],
   );

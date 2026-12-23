@@ -11,6 +11,7 @@ let ring =
 
       , mechanics =
           { family = "passive"
+          , condition = { kind = "wearing_item" }
           , grants =
               [ { kind = "grant_resistance"
                 , damageType =

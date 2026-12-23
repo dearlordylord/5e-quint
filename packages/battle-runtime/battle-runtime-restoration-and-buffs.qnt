@@ -7,6 +7,7 @@ module battleRuntimeRestorationAndBuffs {
   import battleRuntimeSpellRestorationBridge.* from "./battle-runtime-spell-restoration-bridge"
   import battleRuntimeSpellScalarBuffBridge.* from "./battle-runtime-spell-scalar-buff-bridge"
   import battleRuntimeModel.* from "./battle-runtime-model"
+  import battleRuntimeDamageTypeAdjustment.damageTypeFromRuleDamageType from "./battle-runtime-damage-type-adjustment"
   import battleRuntimeTurnOrder.* from "./battle-runtime-turn-order"
   import battleRuntimeSpellCastResources.* from "./battle-runtime-spell-cast-resources"
   import battleRuntimeHitPoints.* from "./battle-runtime-hit-points"
@@ -33,6 +34,7 @@ module battleRuntimeRestorationAndBuffs {
       | FlyScalarBuff => BattleRuntimeFlyScalarBuff
       | BarkskinScalarBuff => BattleRuntimeBarkskinScalarBuff
       | AidScalarBuff => BattleRuntimeAidScalarBuff
+      | StoneskinScalarBuff => BattleRuntimeStoneskinScalarBuff
     }
 
   pure def battleRuntimeDirectRestorationProfile(
@@ -103,7 +105,7 @@ module battleRuntimeRestorationAndBuffs {
     targets: Set[Actor],
     knownWillingTargets: Set[Actor],
   ): bool =
-    if (invocation == BarkskinScalarBuff or invocation == SpiderClimbScalarBuff or invocation == FlyScalarBuff)
+    if (Set(BarkskinScalarBuff, SpiderClimbScalarBuff, FlyScalarBuff, StoneskinScalarBuff).contains(invocation))
       targets.forall(target => knownWillingTargets.contains(target))
     else
       true
@@ -114,6 +116,7 @@ module battleRuntimeRestorationAndBuffs {
   pure def aidDurationTicks: int = 8 * 60 * 10
   pure def barkskinDurationTicks: int = 1 * 60 * 10
   pure def flyDurationTicks: int = 10 * 10
+  pure def stoneskinDurationTicks: int = 1 * 60 * 10
 
   type FlySpeedGrantEndFallWitness =
     | FlyEndTargetNotAloft
@@ -142,6 +145,7 @@ module battleRuntimeRestorationAndBuffs {
       | BattleRuntimeHeroismFrightenedImmunityEffect => HeroismFrightenedImmunity
       | BattleRuntimeHeroismTurnStartTemporaryHitPointsEffect(data) => HeroismTurnStartTemporaryHitPoints(data)
       | BattleRuntimeAidHitPointMaximumIncreaseEffect(data) => AidHitPointMaximumIncrease({ amount: data.amount, durationTicks: aidDurationTicks })
+      | BattleRuntimeStoneskinDamageResistanceEffect(data) => StoneskinDamageResistance({ damageType: damageTypeFromRuleDamageType(data.damageType), durationTicks: stoneskinDurationTicks })
     }
 
   pure def activeEffectsWithoutFlySpeedHoverGrant(effects: Set[ActiveEffect]): Set[ActiveEffect] =

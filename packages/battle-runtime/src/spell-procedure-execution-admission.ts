@@ -156,6 +156,13 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      unhinderedMovement: (value) => ({
+        activeEffects: value.activeEffects,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       conditionRemovalProtection: (value) => ({
         procedure: value.procedure,
         protection: value.protection,
@@ -284,6 +291,19 @@ export function spellProcedureExecution(
         damageTypeChoices: value.damageTypeChoices,
         procedure: value.procedure,
         rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      repeatableAreaSaveDamage: (value) => ({
+        ability: value.ability,
+        activeEffect: value.activeEffect,
+        dc: value.dc,
+        damageDice: value.damageDice,
+        damageDieSize: value.damageDieSize,
+        damageType: value.damageType,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        strikeRadiusFeet: value.strikeRadiusFeet,
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
@@ -502,6 +522,12 @@ export function spellProcedureExecution(
         rangeFeet: value.rangeFeet,
         ...projectCastingFacts(value),
       }),
+      reviveDeadCreature: (value) => ({
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        revival: value.revival,
+        ...projectCastingFacts(value),
+      }),
       markedDamageRider: (value) =>
         Match.value(value).pipe(
           Match.when({ action: "cast" }, (cast) => {
@@ -640,6 +666,17 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      saveGatedCurse: (value) => ({
+        ability: value.ability,
+        curses: value.curses,
+        dc: value.dc,
+        expiresAt: value.expiresAt,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       saveGatedConditionImmunity: (value) => ({
         ability: value.ability,
         activeEffects: value.activeEffects,
@@ -653,6 +690,7 @@ export function spellProcedureExecution(
       saveGatedDamage: (value) =>
         Match.value(value).pipe(
           Match.when({ access: isCantripSpellAccess }, (value) => ({
+            spellCombiningKey: value.spell.spellCombiningKey,
             ability: value.ability,
             additionalDamageComponents: value.additionalDamageComponents,
             castingTime: value.castingTime,
@@ -673,6 +711,7 @@ export function spellProcedureExecution(
             ...projectCastingFacts(value),
           })),
           Match.when({ access: isLeveledSpellAccess }, (value) => ({
+            spellCombiningKey: value.spell.spellCombiningKey,
             ability: value.ability,
             additionalDamageComponents: value.additionalDamageComponents,
             castingTime: value.castingTime,
@@ -725,6 +764,16 @@ export function spellProcedureExecution(
         spellCombiningKey: value.spell.spellCombiningKey,
         ...projectCastingFacts(value),
       }),
+      saveGatedRolledTurnBehavior: (value) => ({
+        ability: value.ability,
+        dc: value.dc,
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        turnBehavior: value.turnBehavior,
+        ...projectCastingFacts(value),
+      }),
       saveGatedTurnConstraintBundle: (value) => ({
         ability: value.ability,
         constraints: value.constraints,
@@ -736,15 +785,37 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
-      persistentAreaSaveComposite: (value) => ({
-        ability: value.ability,
-        dc: value.dc,
-        durationTicks: value.durationTicks,
-        procedure: value.procedure,
-        rangeFeet: value.rangeFeet,
-        targeting: value.targeting,
-        ...projectCastingFacts(value),
-      }),
+      persistentAreaSaveComposite: (value) => {
+        const shared = {
+          dc: value.dc,
+          durationTicks: value.durationTicks,
+          procedure: value.procedure,
+          rangeFeet: value.rangeFeet,
+          ...projectCastingFacts(value),
+        };
+        // One arm per hazard keeps its ability and targeting types with it.
+        return Match.value(value).pipe(
+          Match.when(
+            { hazard: { kind: "proneAndConcentrationLoss" } },
+            ({ ability, hazard, targeting }) => ({
+              ...shared,
+              ability,
+              hazard,
+              targeting,
+            }),
+          ),
+          Match.when(
+            { hazard: { kind: "poisonedWithoutActions" } },
+            ({ ability, hazard, targeting }) => ({
+              ...shared,
+              ability,
+              hazard,
+              targeting,
+            }),
+          ),
+          Match.exhaustive,
+        );
+      },
       stagedSaveCondition: (value) => ({
         ability: value.ability,
         automaticSuccessPredicates: value.automaticSuccessPredicates,

@@ -126,6 +126,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     companionReappearanceInitiative: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     companionReappearancePlacement: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     compelledBehaviorOptionChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    spellCurseChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     concentrationSavingThrow: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     conditionChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     controlledVerticalSuspensionAltitudeChange:
@@ -136,8 +137,10 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     damageRelationshipDecisions: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     damageTypeChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     deathSavingThrow: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    directedMoveDirectionChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     directionalPersistentAreaDirectionChoice:
       CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    frightenedSourceSight: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     grappleOutcome: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     heldObjectFacts: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     helpAbilityCheckDecision: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
@@ -181,7 +184,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     teleportDestination: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     temporaryAbilityCheckRollModeActiveEffectCount:
       CHATGPT_ORDINARY_BATTLE_CONTINUATION,
-    consumableHealingRecipient: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    consumableRecipient: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     cantripDamageTemporaryHitPointsRecipient:
       CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     temporaryHitPointChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
@@ -259,6 +262,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
   },
   procedureBindings: {
     effectOccurrenceSource: internal(),
+    heldConsumable: internal(),
     spellInvocation: refine("spellOperations"),
     unavailableSpellInvocation: unavailable(),
     unitFeature: refine("unitFeatureProcedures"),

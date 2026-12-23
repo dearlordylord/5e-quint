@@ -12,6 +12,7 @@
 // ordered with the hit's other things (ASSUMPTIONS.md A88). The hit triggered
 // it, so it happens wherever it is ordered, even after damage that ended the
 // spell; only the attacker must still be in the battle (A102).
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
@@ -198,6 +199,7 @@ function withFailedSaveCondition(
     owner: attacker,
     effect: {
       kind: "condition",
+      magical: true,
       sourceProcedureRef: save.aura.auraRef,
       sourceCombatantId: save.aura.originId,
       conditions: [save.grant.failedSaveCondition],
@@ -243,6 +245,7 @@ function meleeHitSavingThrowHole(
           actorId: save.aura.originId,
           targetId: save.attackerId,
           ability: save.grant.ability,
+          against: SPELL_MAGICAL_EFFECT_SOURCE,
           dc: { kind: "fixed", dc },
         }),
       };

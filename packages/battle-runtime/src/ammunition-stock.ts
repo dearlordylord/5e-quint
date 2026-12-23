@@ -8,7 +8,7 @@ import type {
 } from "./battle-state-execution.ts";
 import type {
   CharacterWeaponAttackExecutionWeapon,
-  CharacterWeaponMagic,
+  WeaponBonusTemplateMagic,
 } from "./character-weapon-execution-schema.ts";
 
 export type AmmunitionStockIssue = {
@@ -65,7 +65,7 @@ export function carriedAmmunitionStockIssues(
 /** Whether a weapon attack's fired magic ammunition fits its weapon. */
 export function ammunitionMagicBelongsToWeapon(input: {
   readonly weapon: Pick<CharacterWeaponAttackExecutionWeapon, "properties">;
-  readonly ammunitionMagic?: CharacterWeaponMagic;
+  readonly ammunitionMagic?: WeaponBonusTemplateMagic;
 }): boolean {
   return (
     input.ammunitionMagic === undefined ||

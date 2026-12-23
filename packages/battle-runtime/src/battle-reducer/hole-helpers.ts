@@ -7,6 +7,10 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
+import {
+  combatantIdsOnBattlefield,
+  combatantsOnBattlefield,
+} from "./away-from-battlefield.ts";
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
 import type { SpellBonusActionStandardAction } from "../active-effect/types.ts";
 import {
@@ -14,10 +18,11 @@ import {
   type SkillAbilityCheckContext,
 } from "./ability-check-roll-mode-collector.ts";
 import {
-  d20RollModifierHoleField,
+  abilityCheckD20RollModifierHoleField,
   d20RollModifierTermFixedNumber,
   d20RollModifierEffectTerms,
 } from "./d20-roll-modifier-terms.ts";
+import { wornItemAbilityCheckTerms } from "./worn-items.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
@@ -129,6 +134,8 @@ import { activeSpellWeaponDamageRiders } from "./damage-helpers.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { abilityCheckD20TestDieMinimumOption } from "./d20-test-die-minimum.ts";
 import {
+  CLIMBING_ABILITY_CHECK_HOLE_ID,
+  CLIMBING_ABILITY_CHECK_HOLE_INSTANCE,
   MINOR_WONDER_BOOMING_VOICE_INFLUENCE_ABILITY_CHECK_HOLE_ID,
   MINOR_WONDER_BOOMING_VOICE_INFLUENCE_ABILITY_CHECK_HOLE_INSTANCE,
   TEMPORARY_ABILITY_CHECK_ROLL_MODE_SKILL,
@@ -139,6 +146,7 @@ import {
 } from "./creature-state-execution.ts";
 import { conditionShakeTargetChoices } from "./spell-condition-effects-helpers.ts";
 import { strengthOrDexteritySavingThrowChoices } from "./saving-throw-modifier-collector.ts";
+import { rolledTurnBehaviorAllowsOnlyOneMeleeAttack } from "./rolled-turn-behavior.ts";
 
 export type BattleHoleFamilyKind = BattleHole["kind"];
 
@@ -204,7 +212,10 @@ function skillCheck(
     readonly requiresTableSpatialFact?: true;
   },
 ): BattleSkillCheck {
-  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, check);
+  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, {
+    ...check,
+    frightenedRollHoleId: hole.holeId,
+  });
   return {
     hole: {
       holeInstanceKey: hole.holeInstanceKey,
@@ -215,10 +226,11 @@ function skillCheck(
       skill: check.skill,
       dc: hole.dc,
       ...optionalProperty("rollMode", rollMode),
-      ...d20RollModifierHoleField(state.combatants.get(actorId), {
-        kind: "ability_check",
-        skill: check.skill,
-      }),
+      ...abilityCheckD20RollModifierHoleField(
+        state,
+        state.combatants.get(actorId),
+        check.skill,
+      ),
       ...optionalProperty(
         "requiresTableSpatialFact",
         hole.requiresTableSpatialFact,
@@ -331,6 +343,30 @@ export function temporaryAbilityCheckRollModeInfluenceSkillCheck(
   );
 }
 
+/**
+ * A Strength (Athletics) check to climb, when the table asks for one: SRD
+ * 5.2.1 playing-the-game.md, "Climbing". A Potion of Climbing gives this check
+ * Advantage and no other Athletics check. The host resolves it, then continues
+ * from `stateAfterCheck`.
+ */
+export function climbingSkillCheck(
+  state: BattleState,
+  actorId: CombatantId,
+  dc: DifficultyClass,
+): BattleSkillCheck {
+  return skillCheck(
+    state,
+    actorId,
+    { ability: "str", skill: "athletics", purpose: "climb" },
+    {
+      holeInstanceKey: CLIMBING_ABILITY_CHECK_HOLE_INSTANCE,
+      holeId: CLIMBING_ABILITY_CHECK_HOLE_ID,
+      label: `Climbing Strength (Athletics) check (DC ${dc})`,
+      dc,
+    },
+  );
+}
+
 export function passivePerceptionModifierDelta(
   state: BattleState,
   actorId: CombatantId,
@@ -340,9 +376,9 @@ export function passivePerceptionModifierDelta(
   });
 }
 
-// Passive Perception counts only an effect term's fixed number: there is no
-// roll to add a die to, and Exhaustion reduces the roll, not the score
-// (ASSUMPTIONS A80).
+// Passive Perception counts only the fixed numbers of effects and worn items:
+// there is no roll to add a die to, and Exhaustion reduces the roll, not the
+// score (ASSUMPTIONS A80).
 function activeFixedAbilityCheckModifierDelta(
   state: BattleState,
   actorId: CombatantId,
@@ -353,10 +389,13 @@ function activeFixedAbilityCheckModifierDelta(
   const actor = state.combatants.get(actorId);
   return actor === undefined
     ? 0
-    : d20RollModifierEffectTerms(actor, {
-        kind: "ability_check",
-        skill: context.skill,
-      }).reduce(
+    : [
+        ...d20RollModifierEffectTerms(actor, {
+          kind: "ability_check",
+          skill: context.skill,
+        }),
+        ...wornItemAbilityCheckTerms(state, actor),
+      ].reduce(
         (total, term) => total + (d20RollModifierTermFixedNumber(term) ?? 0),
         0,
       );
@@ -438,6 +477,7 @@ export function ordinaryObjectAttackOptionIsSupported(
   actorId: CombatantId,
   attack: BoundSupportedAttackActionOption,
 ): boolean {
+  if (rolledTurnBehaviorAllowsOnlyOneMeleeAttack(state, actorId)) return false;
   return Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, (option) => {
       const actor = state.combatants.get(actorId);
@@ -671,6 +711,7 @@ export function escapeGrappleCheck(
     ability,
     skill,
     endingCondition: "grappled",
+    frightenedRollHoleId: ESCAPE_GRAPPLE_OUTCOME_HOLE_ID,
   });
   return {
     hole: {
@@ -683,10 +724,11 @@ export function escapeGrappleCheck(
       dc: link.escapeDc,
       mode: "escapeCheck",
       ...optionalProperty("rollMode", rollMode),
-      ...d20RollModifierHoleField(state.combatants.get(actorId), {
-        kind: "ability_check",
+      ...abilityCheckD20RollModifierHoleField(
+        state,
+        state.combatants.get(actorId),
         skill,
-      }),
+      ),
     },
     stateAfterCheck,
   };
@@ -701,16 +743,14 @@ export function attackTargetChoices(
   state: BattleState,
   actorId: CombatantId,
 ): readonly CombatantId[] {
-  return [...state.combatants.keys()].filter(
-    (id) => id !== actorId && state.combatants.has(id),
-  );
+  return combatantIdsOnBattlefield(state).filter((id) => id !== actorId);
 }
 
 export function hiddenSearchTargetChoices(
   state: BattleState,
   actorId: CombatantId,
 ): readonly CombatantId[] {
-  return [...state.combatants.values()]
+  return combatantsOnBattlefield(state)
     .filter(
       (combatant) =>
         combatant.combatantId !== actorId && combatant.hidden !== null,
@@ -1046,7 +1086,7 @@ export function grappleTargetChoices(
   ) {
     return [];
   }
-  return [...state.combatants.keys()].filter((targetId) => {
+  return combatantIdsOnBattlefield(state).filter((targetId) => {
     const link = grappleLinkForTarget(state, actorId, targetId, [
       {
         kind: "grappleTargetWithinReach",
@@ -1069,7 +1109,7 @@ export function shoveTargetChoices(
   ) {
     return [];
   }
-  return [...state.combatants.keys()].filter((targetId) => {
+  return combatantIdsOnBattlefield(state).filter((targetId) => {
     const shove = shoveForTarget(state, actorId, targetId, [
       {
         kind: "shoveTargetWithinReach",

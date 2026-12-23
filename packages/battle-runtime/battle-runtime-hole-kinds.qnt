@@ -23,6 +23,7 @@ module battleRuntimeHoleKinds {
     | DeathSavingThrowHoleKind
     | EndTurnOccurrenceOrderHoleKind
     | GrappleOutcomeHoleKind
+    | DirectedMoveDirectionChoiceHoleKind
     | DirectionalPersistentAreaDirectionChoiceHoleKind
     | HitPointHealingDistributionHoleKind
     | InterruptDecisionHoleKind
@@ -39,6 +40,7 @@ module battleRuntimeHoleKinds {
     | SelfTransformationModeChoiceHoleKind
     | ShoveOutcomeHoleKind
     | SkillChoiceHoleKind
+    | SpellCurseChoiceHoleKind
     | TurnConstraintSomaticSpellFailureOutcomeHoleKind
     | SpellTargetAllocationHoleKind
     | SpellTargetListHoleKind

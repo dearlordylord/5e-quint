@@ -1,3 +1,7 @@
+import {
+  paidAttackBurstCast,
+  type AttackBurstProgress,
+} from "./attack-burst-progress.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
@@ -126,7 +130,11 @@ import {
   type MeleeHitOnCreature,
 } from "./melee-hit-on-creature.ts";
 import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import {
+  maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
+  maybeOpenSightReactionWindow,
+} from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
@@ -184,7 +192,12 @@ import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
+import { combatantSenses } from "./observer-senses.ts";
+import {
+  duplicateHitInterceptionCheck,
+  duplicateHitInterceptionRollIsUnasked,
+  isDuplicateHitInterceptionDuplicateRollFill,
+} from "./duplicate-hit-interception.ts";
 import {
   type RegisteredSpellProcedure,
   type RegisteredSpellProcedureExecution,
@@ -350,6 +363,7 @@ import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spe
 import {
   battleStateAfterTargetActionEarlyEndForActor,
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import {
@@ -451,7 +465,11 @@ type ResolveSpellActInternalOptions =
     };
 
 type SpellDamageAttackOutcome =
-  | { readonly tag: "spellAttackMissWithDamage" }
+  | {
+      readonly tag: "spellAttackMissWithDamage";
+      /** The extra damage a miss gets: the caster's curses on the target. */
+      readonly targetDamageRiders: readonly SpellTargetDamageRider[];
+    }
   | {
       readonly tag: "spellAttackHit";
       readonly critical: boolean;
@@ -698,10 +716,17 @@ function admitSpellInvocationForResolution(input: {
     | BonusActionSpellBattleResolutionInput["subject"];
   readonly invocation: BattleSpellProcedureExecution | undefined;
   readonly paidSiphoningCast?: BattleSiphoningSpellCastCommitCheckpoint;
+  readonly paidAttackBurst?: AttackBurstProgress;
 }): SpellInvocationResolutionAdmission {
   if (input.invocation === undefined) {
     return { tag: "unavailable" };
   }
+  if (input.paidAttackBurst !== undefined)
+    return {
+      tag: "ok",
+      invocation: input.invocation,
+      applications: input.paidAttackBurst.paidMetamagicApplications,
+    };
   if (input.paidSiphoningCast !== undefined) {
     const applications =
       input.paidSiphoningCast.paidMetamagicApplications.filter(
@@ -1070,6 +1095,17 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      reviveDeadCreature: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       heldLightHurl: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -1172,6 +1208,28 @@ function commonSpellProcedureResolveDispatchInput(
           ),
         }),
       conditionRemovalProtection: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
+      unhinderedMovement: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
+      saveGatedCurse: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
           actorId,
@@ -1407,6 +1465,17 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      saveGatedRolledTurnBehavior: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       saveGatedTurnConstraintBundle: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -1477,6 +1546,17 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
           metamagicApplications: resolutionOptions.metamagicApplications,
+        }),
+      repeatableAreaSaveDamage: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
         }),
       persistentAreaSaveDamage: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
@@ -2022,6 +2102,7 @@ export function resolveSpellAttackDamageAct(
         application,
         { kind: "attackDamage", damageRollId },
         [...answers, ...relationships],
+        cast.battleObserverSenses,
         "afterPrimaryReaction",
       );
       if (resolved.tag === "settled") {
@@ -2089,6 +2170,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "seeInvisibleObserverSight",
   "duplicateHitInterception",
   "conditionImmunityAndTurnStartTemporaryHitPoints",
+  "unhinderedMovement",
   "afterHitDamage",
   "afterHitSaveGatedCondition",
   "afterHitTimedDamageAndSave",
@@ -2097,7 +2179,9 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "saveGatedConditionImmunity",
   "saveGatedAttackRollAdvantage",
   "saveGatedConditionWithRepeat",
+  "saveGatedRolledTurnBehavior",
   "compelledNextTurnBehavior",
+  "saveGatedCurse",
   "persistentAreaTrait",
   "magicalDarknessPointOrigin",
   "magicSuppressionEmanation",
@@ -2112,6 +2196,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "spellCreatedHeldObjectReEvoke",
   "targetingSaveInterdiction",
   "grantedAreaSaveDamageAction",
+  "repeatableAreaSaveDamage",
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",
   "directCondition",
@@ -2289,8 +2374,10 @@ function resolveSpellActInternal(
     }),
   );
   const boundInvocation = creatureSpellProcedure(actor, subject.procedureRef);
+  const paidAttackBurst = paidAttackBurstCast(input.state, input.subject);
   const invocationCandidate =
     selectedProcedureInvocation ??
+    paidAttackBurstInvocation(paidAttackBurst, boundInvocation) ??
     (options.kind === "spatialMeleeSpellAttackProxy" &&
     boundInvocation !== undefined &&
     invocationRefHasAntimagicSuppressedRepeatResolverGuard(
@@ -2308,6 +2395,7 @@ function resolveSpellActInternal(
     subject,
     invocation: invocationCandidate,
     ...optionalProperty("paidSiphoningCast", paidSiphoningCast),
+    ...optionalProperty("paidAttackBurst", paidAttackBurst),
   });
   if (invocationAdmission.tag === "unavailable") {
     return invalidResult(
@@ -2343,7 +2431,9 @@ function resolveSpellActInternal(
   const siphoningInitialCast = isSiphoningInitialCast(invocation);
   const siphoningCastCommitAlreadyApplied = paidSiphoningCast !== undefined;
   const spellAttackCommitAlreadyApplied =
-    spatialProxyCommitAlreadyApplied || siphoningCastCommitAlreadyApplied;
+    spatialProxyCommitAlreadyApplied ||
+    siphoningCastCommitAlreadyApplied ||
+    paidAttackBurst !== undefined;
   if (
     !spellAttackCommitAlreadyApplied &&
     !spellHasAvailableSpend(actor, invocation)
@@ -2456,13 +2546,15 @@ function resolveSpellActInternal(
     );
   }
 
-  const castingState =
-    spellInvocationIsSpellcasting(invocation) &&
-    invocation.spellRuleFacts.components.verbal
-      ? revealHidden(input.state, subject.actorId)
-      : input.state;
-  const turnConstraintSomaticSpellFailure =
-    resolveSaveGatedTurnConstraintSomaticSpellFailure({
+  const castingState = spellCastingState(
+    input.state,
+    subject.actorId,
+    invocation,
+    paidAttackBurst,
+  );
+  const turnConstraintSomaticSpellFailure = admittedSomaticSpellFailure(
+    paidAttackBurst,
+    {
       state: input.state,
       castingState,
       subject,
@@ -2471,7 +2563,8 @@ function resolveSpellActInternal(
       fills: input.fills,
       ...optionalProperty("actionCostOverride", options.actionCostOverride),
       metamagicApplications: invocationAdmission.applications,
-    });
+    },
+  );
   if (turnConstraintSomaticSpellFailure.tag !== "continue") {
     return turnConstraintSomaticSpellFailure;
   }
@@ -2884,15 +2977,12 @@ function resolveSpellActInternal(
       return resolveSpellActInternal(
         {
           ...input,
-          fills: [
-            ...input.fills
-              .filter(
-                (fill) => fill.kind !== "targetingSaveInterdictionOutcome",
-              )
-              .map((fill) =>
-                fill === originalTargetFill ? replacementTargetFill : fill,
-              ),
-          ],
+          fills: fillsWithMovedTarget({
+            fills: input.fills,
+            outcomeFill: interdictionCheck.outcomeFill,
+            originalFill: originalTargetFill,
+            movedFill: replacementTargetFill,
+          }),
         },
         executionRegistry,
         options,
@@ -2909,7 +2999,7 @@ function resolveSpellActInternal(
   const spellCastReactionWindow =
     !siphoningCastCommitAlreadyApplied &&
     spellInvocationIsSpellcasting(invocationForResolution)
-      ? maybeOpenInterruptWindow(
+      ? maybeOpenSpellCastInterruptWindow(
           spellAttackCastingState,
           spellCastInterruptFrame({
             casterId: subject.actorId,
@@ -2936,7 +3026,7 @@ function resolveSpellActInternal(
             ),
             continuation: spellReplayContinuation(input),
           }),
-          input.handledInterruptTrigger,
+          input,
         )
       : null;
   if (spellCastReactionWindow !== null) {
@@ -3113,7 +3203,13 @@ function resolveSpellActInternal(
     if (siphoningCastCommit.tag === "invalid") return siphoningCastCommit;
     const attackRolledStateBeforeHitContinuations = siphoningCastCommit.state;
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (!hit && fillSet.duplicateHitInterceptionRoll !== undefined) {
+    if (
+      duplicateHitInterceptionRollIsUnasked({
+        hit,
+        hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
+        roll: fillSet.duplicateHitInterceptionRoll,
+      })
+    ) {
       /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
       return invalidResult(
         input.state,
@@ -3158,7 +3254,11 @@ function resolveSpellActInternal(
           attackRolledStateBeforeHitContinuations.combatants.get(
             target.combatantId,
           ) ?? target,
-        targetSpatialFacts: fillSet.targetSpatialFacts,
+        attackerSenses: combatantSenses(
+          attackRolledStateBeforeHitContinuations,
+          subject.actorId,
+          input.battleObserverSenses,
+        ),
         triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
         fill: fillSet.duplicateHitInterceptionRoll,
       });
@@ -3255,7 +3355,7 @@ function resolveSpellActInternal(
             ),
           )
         : spellDamageTypes(invocationForResolution);
-      const reactionWindow = maybeOpenInterruptWindow(
+      const reactionWindow = maybeOpenSightReactionWindow(
         attackRolledStateBeforeHitContinuations,
         {
           trigger: "attackHit",
@@ -3263,7 +3363,8 @@ function resolveSpellActInternal(
           attackRollDependentFillHoleIds: input.fills
             .filter(
               (fill) =>
-                fill.kind === "rolledDice" ||
+                (fill.kind === "rolledDice" &&
+                  !isDuplicateHitInterceptionDuplicateRollFill(fill)) ||
                 fill.kind === "concentrationSavingThrow",
             )
             .map((fill) => fill.holeId),
@@ -3294,6 +3395,7 @@ function resolveSpellActInternal(
           ),
         },
         input.handledInterruptTrigger,
+        input.battleObserverSenses,
       );
       if (reactionWindow !== null) {
         return reactionWindow;
@@ -3416,7 +3518,10 @@ function resolveSpellActInternal(
             critical,
             targetDamageRiders: spellTargetDamageRiders,
           }
-        : { tag: "spellAttackMissWithDamage" as const },
+        : {
+            tag: "spellAttackMissWithDamage" as const,
+            targetDamageRiders: spellTargetDamageRiders,
+          },
     };
   })();
   if (spellDamageContext.tag !== "damageContext") {
@@ -3432,7 +3537,7 @@ function resolveSpellActInternal(
     attackOutcome.tag === "spellAttackHit" ? attackOutcome : null;
   const spellAttackHit = spellAttackHitOutcome !== null;
   const critical = spellAttackHitOutcome?.critical ?? false;
-  const hitTargetDamageRiders = spellAttackHitOutcome?.targetDamageRiders ?? [];
+  const hitTargetDamageRiders = attackOutcome.targetDamageRiders;
 
   const damageInvocation = transmutedSpellDamageInvocation(
     invocationForResolution,
@@ -3576,7 +3681,7 @@ function resolveSpellActInternal(
     abilityModifierAdditions.additions,
   );
   const spellDamageByType = spellDamageByTypeForTarget(
-    target,
+    spellDamageBaseState,
     modifiedDamageInvocation,
     effectiveDamageRoll,
     spellDamageResult,
@@ -4159,6 +4264,7 @@ function spendSpellActResolutionResources(
       damageReduction: spendSpellCast,
       rollModifier: spendSpellCast,
       makeStable: spendSpellCast,
+      reviveDeadCreature: spendSpellCast,
       heldLight: spendSpellCast,
       heldLightHurl: spendSpellCast,
       objectLight: spendSpellCast,
@@ -4172,6 +4278,7 @@ function spendSpellActResolutionResources(
       creatureTypeProtection: spendSpellCast,
       conditionRemovalProtection: spendSpellCast,
       spellDamageZeroHitPointProtection: spendSpellCast,
+      unhinderedMovement: spendSpellCast,
       savingThrowAdvantageAndMaximizedHealing: spendSpellCast,
       chosenDamageResistance: spendSpellCast,
       meleeHitRetaliatoryDamage: spendSpellCast,
@@ -4191,6 +4298,7 @@ function spendSpellActResolutionResources(
       selfTeleport: spendSpellCast,
       selfTransformationMode: spendSpellCast,
       grantedAreaSaveDamageAction: spendSpellCast,
+      repeatableAreaSaveDamage: spendSpellCast,
       targetingSaveInterdiction: spendSpellCast,
       markedDamageRider: spendSpellCast,
       weaponDamageRider: spendSpellCast,
@@ -4209,6 +4317,7 @@ function spendSpellActResolutionResources(
       saveGatedConditionWithRepeat: spendSpellCast,
       saveGatedAreaControl: spendSpellCast,
       saveGatedTurnConstraintBundle: spendSpellCast,
+      saveGatedRolledTurnBehavior: spendSpellCast,
       persistentAreaSaveCondition: spendSpellCast,
       directionalPersistentArea: spendSpellCast,
       persistentAreaSaveDamage: spendSpellCast,
@@ -4219,6 +4328,7 @@ function spendSpellActResolutionResources(
       magicalDarknessPointOrigin: spendSpellCast,
       magicSuppressionEmanation: spendSpellCast,
       compelledNextTurnBehavior: spendSpellCast,
+      saveGatedCurse: spendSpellCast,
       spellCastInterruptionReaction: spendSpellCast,
       triggeredArmorDefense: spendSpellCast,
       spellAttackDamage: (invocation) =>
@@ -4830,3 +4940,34 @@ export function resolveBonusActionDashSpellAct(
 }
 
 export { resolveSpellRelease } from "./spells-resolve-release.ts";
+
+function paidAttackBurstInvocation(
+  progress: AttackBurstProgress | undefined,
+  invocation: ReturnType<typeof creatureSpellProcedure>,
+) {
+  return progress === undefined ? undefined : invocation;
+}
+
+function spellCastingState(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+  progress: AttackBurstProgress | undefined,
+): BattleState {
+  if (progress !== undefined) return state;
+  return spellInvocationIsSpellcasting(invocation) &&
+    invocation.spellRuleFacts.components.verbal
+    ? revealHidden(state, actorId)
+    : state;
+}
+
+function admittedSomaticSpellFailure(
+  progress: AttackBurstProgress | undefined,
+  input: Parameters<
+    typeof resolveSaveGatedTurnConstraintSomaticSpellFailure
+  >[0],
+) {
+  return progress === undefined
+    ? resolveSaveGatedTurnConstraintSomaticSpellFailure(input)
+    : { tag: "continue" as const };
+}

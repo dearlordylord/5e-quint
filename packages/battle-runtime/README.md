@@ -29,3 +29,17 @@ Composition owns spell components, equipment access, focus/pouch substitution,
 hand legality, and consumed-component inventory. Battle owns admitted effects
 and slot expenditure. Unsupported content must fail admission precisely before execution. Battle termination is a
 Table Decision, including when no Acts are offered.
+
+### Commanding a dominated creature's Reaction
+
+The table decides whether a Reaction follows the controller's command or the
+creature acts on its own, and confirms that the telepathic link reaches it on
+the same plane. An interrupt decision hole lists `reactionCommands` with the
+responder, controller, and active source identifiers. For a commanded Reaction,
+copy its `controllerId` and `sourceProcedureRef` into the resolve decision's
+`reactionCommand`. Battle validates that active relationship and the
+controller's ability to take a Reaction, then spends both Reactions when the
+choice is accepted. Completing the active procedure does not charge them again.
+Omit `reactionCommand` for an autonomous Reaction; this spends only the creature's
+Reaction. Declining a response spends neither. Commands, tactics, and plane
+geometry remain table observations rather than inferred engine behavior.

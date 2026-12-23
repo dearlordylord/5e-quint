@@ -204,6 +204,7 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       compelledBehaviorOptionChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      spellCurseChoice: (value) => projectHoleWithoutPresentationLabel(value),
       concentrationSavingThrow: (value) => projectMechanicalD20Hole(value),
       conditionChoice: (value) => projectHoleWithoutPresentationLabel(value),
       controlledVerticalSuspensionAltitudeChange: (value) =>
@@ -218,13 +219,17 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
       deathSavingThrow: (value) => projectMechanicalD20Hole(value),
       directionalPersistentAreaDirectionChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      directedMoveDirectionChoice: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       grappleOutcome: (value) => projectHoleWithoutPresentationLabel(value),
       heldObjectFacts: (value) => projectHoleWithoutPresentationLabel(value),
+      frightenedSourceSight: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       objectInteractionRuling: (value) =>
         projectHoleWithoutPresentationLabel(value),
       compelledDropPosition: (value) =>
         projectHoleWithoutPresentationLabel(value),
-      consumableHealingRecipient: (value) =>
+      consumableRecipient: (value) =>
         projectHoleWithoutPresentationLabel(value),
       cantripDamageTemporaryHitPointsRecipient: (value) =>
         projectHoleWithoutPresentationLabel(value),

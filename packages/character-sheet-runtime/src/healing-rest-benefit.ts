@@ -10,6 +10,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.ranger-tireless
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.rest-triggered-heroic-inspiration
 import {
+  characterBuildAbilityScoresInEffect,
   characterBuildFeatureUnitIds,
   characterBuildHitPoints,
   characterCreationIssueMessage,
@@ -885,7 +886,8 @@ function spendHitDice<History extends SheetBuildHistory>(input: {
   const spentThisRest = new Map<UnitRecord["id"], ResourceCount>();
   let healingTotal = 0;
   const constitutionModifier = abilityScoreToMod(
-    input.sheet.build.abilityScores.con,
+    characterBuildAbilityScoresInEffect(input.sheet.build, input.unitLibrary)
+      .con,
   );
   for (const spend of input.spendHitDice) {
     const pool = hitDiceByClass.get(spend.classUnitId);

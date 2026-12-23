@@ -21,6 +21,9 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { PositiveInteger } from "@dnd/shared/types";
+import { decodeCreatureImmunityDeclarationSync } from "@dnd/surface/surface/schema";
+import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
 import * as Result from "effect/Result";
 import { describe, expect, test } from "vitest";
@@ -77,6 +80,7 @@ import {
   discoverBattleActs,
   endTurn,
   snapshotBattle,
+  type BattleFill,
   type BattleState,
   type CombatantId,
 } from "./index.ts";
@@ -99,6 +103,30 @@ import {
   requireOrdinaryFrontier,
   resolveBattleSubject,
 } from "./battle-runtime.test-support.ts";
+
+function humanoidImmuneTo(
+  condition: "paralyzed" | "poisoned",
+): StatBlockRecord {
+  const humanoid = statBlockWithCreatureType("humanoid");
+  return {
+    ...humanoid,
+    statBlock: {
+      ...humanoid.statBlock,
+      hp: { kind: "literal", value: PositiveInteger(50) },
+      immunities: decodeCreatureImmunityDeclarationSync({
+        conditions: [condition],
+      }),
+    },
+  };
+}
+
+function failedSaveFill(
+  hole: Parameters<typeof savingThrowOutcomeFill>[0],
+): BattleFill {
+  return savingThrowOutcomeFill(hole, [
+    { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+  ]);
+}
 
 describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
   test("hold_person is admitted with Humanoid filtering, Paralyzed lifecycle, and Concentration cleanup", () => {
@@ -1112,6 +1140,83 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
       ),
     ).toBe(false);
     expect(contagionEffect(successState)).toBeUndefined();
+  });
+
+  test("hold_person doesn't paralyze a creature whose Stat Block is immune", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(holdPersonUnitId)],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+      targetStatBlock: humanoidImmuneTo("paralyzed"),
+    });
+    const act = spellAct({
+      session,
+      spellId: holdPersonUnitId,
+      slotLevel: 2,
+    });
+    const targetFill = spellTargetListFill(
+      requireHole(act.initialHoles, "spellTargetList"),
+      spellCasterId,
+      holdPersonUnitId,
+      [spellTargetId],
+    );
+    const cast = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [targetFill, ...fills],
+      });
+    const resolved = cast(
+      failedSaveFill(requireResultHole(cast(), "savingThrowOutcome")),
+    );
+
+    if (resolved.tag !== "resolved") {
+      throw new Error("Expected Hold Person to resolve.");
+    }
+    expect(
+      requireCombatant(resolved.state, spellTargetId).activeEffects,
+    ).toEqual([]);
+  });
+
+  test("contagion damages but doesn't poison a creature whose Stat Block is immune", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(contagionUnitId)],
+      spellSlots: [{ spellLevel: 5, count: 1 }],
+      casterClassLevels: [{ className: "cleric", level: 9 }],
+      targetStatBlock: humanoidImmuneTo("poisoned"),
+    });
+    const act = spellAct({ session, spellId: contagionUnitId, slotLevel: 5 });
+    const choices = [
+      spellTargetFill(
+        requireHole(act.initialHoles, "targetChoice"),
+        contagionUnitId,
+        spellCasterId,
+        spellTargetId,
+      ),
+      abilityChoiceFill(requireHole(act.initialHoles, "abilityChoice"), "wis"),
+    ];
+    const cast = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [...choices, ...fills],
+      });
+    const save = failedSaveFill(
+      requireResultHole(cast(), "savingThrowOutcome"),
+    );
+    const resolved = cast(
+      save,
+      damageRollFillWithGroups(requireResultHole(cast(save), "rolledDice"), [
+        [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      ]),
+    );
+
+    if (resolved.tag !== "resolved") {
+      throw new Error("Expected Contagion to resolve.");
+    }
+    expect(requireCombatant(resolved.state, spellTargetId)).toMatchObject({
+      hp: 39,
+      activeEffects: [],
+    });
   });
 
   test("contagion requests its failed-save ability choice before the Saving Throw", () => {

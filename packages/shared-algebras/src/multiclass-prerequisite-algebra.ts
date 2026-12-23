@@ -20,6 +20,12 @@ import {
 } from "./multiclass-prerequisite-rule.ts";
 
 export { CLASS_NAMES, type ClassName } from "@dnd/shared/game-facts";
+export {
+  MULTICLASS_THRESHOLD,
+  multiclassPrerequisiteFromPrimaryAbilities,
+  type MulticlassPrerequisite,
+  type NonEmptyMulticlassPrerequisites,
+} from "./multiclass-prerequisite-rule.ts";
 
 export type MulticlassAbilityScores = ParsedAbilityScoreAssignment;
 

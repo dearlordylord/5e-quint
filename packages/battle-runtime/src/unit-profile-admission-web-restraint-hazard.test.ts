@@ -1,3 +1,4 @@
+import { withUnhinderedMovement } from "./freedom-of-movement.test-support.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -35,6 +36,8 @@ import {
   webRestrainedNoLongerInAreaAct,
   persistentAreaSaveConditionEscapeSaveAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { at, LIT } from "./creature-sight-cases.test-support.ts";
+import { fear, frightenedOf } from "./frightened.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import { type CombatantId } from "./identity.ts";
 import {
@@ -325,6 +328,18 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
     );
   });
 
+  test("Freedom of Movement stops the web restraining a creature", () => {
+    const freed = withUnhinderedMovement(
+      failedWebEntrySession().state,
+      spellTargetId,
+    );
+    expect(
+      withDerivedConditions(requireCombatant(freed, spellTargetId)),
+    ).toMatchObject({
+      conditions: expect.objectContaining({ restrained: false }),
+    });
+  });
+
   test("entry save failure restrains and records first-entry resolution for the turn", () => {
     const failed = failedWebEntrySession();
 
@@ -591,6 +606,37 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
       throw new Error("Expected Web escape action.");
     }
     expect(escapeAct.routeEvents).toBeUndefined();
+    const afraid = frightenedOf(
+      restrainedSession,
+      spellTargetId,
+      spellCasterId,
+    );
+    const sightAsked = requireResultHole(
+      resolveBattleSubject({
+        state: afraid.state,
+        subject: escapeAct.subject,
+        fills: [],
+      }),
+      "frightenedSourceSight",
+    );
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state: afraid.state,
+          subject: escapeAct.subject,
+          fills: [
+            {
+              kind: "frightenedSourceSight",
+              holeId: sightAsked.holeId,
+              value: {
+                sourceFacts: [fear(spellTargetId, spellCasterId, at(30, LIT))],
+              },
+            },
+          ],
+        }),
+        "abilityCheck",
+      ).rollMode,
+    ).toBe("disadvantage");
     const escaped = resolveBattleSubject({
       state: restrained.state,
       subject: escapeAct.subject,

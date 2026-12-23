@@ -36,6 +36,11 @@ export const WEAPON_MAGIC_BONUSES = [1, 2, 3] as const;
 export const WeaponMagicBonusSchema = Schema.Literals(WEAPON_MAGIC_BONUSES);
 export type WeaponMagicBonus = typeof WeaponMagicBonusSchema.Type;
 
+const MagicTemplateVariantRefFields = {
+  templateUnitId: UnitId,
+  variantId: Schema.NonEmptyString,
+} as const;
+
 /**
  * The magic a weapon item or a piece of ammunition carries: a +1, +2 or +3
  * template variant (SRD 5.2.1 magic-items.md "Weapon, +1, +2, or +3" and
@@ -43,12 +48,27 @@ export type WeaponMagicBonus = typeof WeaponMagicBonusSchema.Type;
  * `weaponMagicBonusInEffect` and `ammunitionMagicBonusInEffect` decide what it
  * adds to a roll.
  */
-export const CharacterWeaponMagicSchema = Schema.Struct({
+export const WeaponBonusTemplateMagicSchema = Schema.Struct({
   kind: Schema.Literal("bonusTemplate"),
-  templateUnitId: UnitId,
-  variantId: Schema.NonEmptyString,
+  ...MagicTemplateVariantRefFields,
   bonus: WeaponMagicBonusSchema,
 });
+export type WeaponBonusTemplateMagic =
+  typeof WeaponBonusTemplateMagicSchema.Type;
+
+/**
+ * The magic a weapon item carries. A template variant whose wielder lacks the
+ * Attunement it requires is still a magic weapon, and does nothing more than
+ * its base weapon (SRD 5.2.1 equipment.md "Attunement": "you gain only its
+ * nonmagical benefits").
+ */
+export const CharacterWeaponMagicSchema = Schema.Union([
+  WeaponBonusTemplateMagicSchema,
+  Schema.Struct({
+    kind: Schema.Literal("unattunedTemplate"),
+    ...MagicTemplateVariantRefFields,
+  }),
+]);
 export type CharacterWeaponMagic = typeof CharacterWeaponMagicSchema.Type;
 
 const CharacterWeaponItemFields = {

@@ -2,7 +2,10 @@ import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
-import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
+import {
+  statBlockId,
+  unitId as parseSharedUnitId,
+} from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   battleActSpellPresentation,
@@ -14,6 +17,7 @@ import { describe, expect, test } from "vitest";
 
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { damageAmount, type ClassLevel } from "@dnd/shared/types";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
 import type { CharacterBattleClassLevelInits } from "./character-class-level.ts";
 
@@ -44,11 +48,13 @@ import {
   paladinChannelDivinityUnitId,
   spellCasterId,
   spellTargetId,
+  statBlockCatalog,
   unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   characterCreature,
   requireHole,
+  statBlockCreature,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   battleId,
@@ -72,6 +78,7 @@ const abjureFoesUnit = unitLibrary.requireUnit(paladinAbjureFoesUnitId);
 const channelDivinityUnit = unitLibrary.requireUnit(
   paladinChannelDivinityUnitId,
 );
+const ghostId = combatantId("abjure-foes-ghost");
 const secondTargetId = combatantId("abjure-foes-second-target");
 
 describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
@@ -102,6 +109,54 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
     expect(
       resolved.currentTurnResources.movementActionBonusActionExclusion,
     ).toEqual({ kind: "restricted", choice: "action" });
+  });
+
+  // RAW rules-glossary.md, "Immunity": a condition you have Immunity to
+  // "doesn't affect you in any way."
+  test("doesn't restrict a Stat Block immune to Frightened", () => {
+    const session = abjureFoesBattle({
+      extraCombatants: [
+        statBlockCreature({
+          combatantId: ghostId,
+          statBlock: assertStatBlockForTest(
+            statBlockCatalog,
+            statBlockId("stat_block_ghost"),
+          ),
+          initiative: 8,
+        }),
+      ],
+    });
+    const act = abjureFoesAct(session);
+    const resolved = recordResolvedState(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          abjureFoesSavingThrowFill(
+            requireCharacterUnitProcedureRefForTest(
+              session,
+              spellCasterId,
+              paladinAbjureFoesUnitId,
+            ),
+            requireHole(act.initialHoles, "savingThrowOutcome"),
+            [
+              {
+                targetId: ghostId,
+                succeeded: false,
+                withoutRoll: true as const,
+              },
+            ],
+          ),
+        ],
+      }),
+    );
+
+    expect(requireCombatant(resolved, ghostId).activeEffects).toEqual([]);
+    expect(
+      channelDivinityUsesRemaining(
+        battleRuntimeSessionForTest({ ...session, state: resolved }),
+      ),
+    ).toBe(1);
   });
 
   test("replaces an existing condition effect from the same procedure", () => {
@@ -463,6 +518,7 @@ function abjureFoesBattle(
     readonly channelDivinityUsesRemaining?: number;
     readonly includeRage?: boolean;
     readonly paladinLevel?: ClassLevel;
+    readonly extraCombatants?: readonly ReturnType<typeof statBlockCreature>[];
   } = {},
 ): BattleRuntimeSession {
   const paladinLevel = input.paladinLevel ?? classLevel(9);
@@ -526,6 +582,7 @@ function abjureFoesBattle(
         currentHp: 20,
         maxHp: 20,
       }),
+      ...(input.extraCombatants ?? []),
     ],
   });
   if (Result.isFailure(result)) {

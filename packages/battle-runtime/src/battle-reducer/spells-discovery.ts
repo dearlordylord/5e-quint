@@ -109,6 +109,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       makeStable: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      reviveDeadCreature: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       heldLight: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       heldLightHurl: (value) =>
@@ -133,7 +135,11 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       conditionRemovalProtection: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      saveGatedCurse: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       spellDamageZeroHitPointProtection: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      unhinderedMovement: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       savingThrowAdvantageAndMaximizedHealing: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
@@ -175,6 +181,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       grantedAreaSaveDamageAction: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      repeatableAreaSaveDamage: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       targetingSaveInterdiction: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       markedDamageRider: (value) =>
@@ -208,6 +216,8 @@ function discoverRegisteredSpellProcedureCastAct(
       saveGatedConditionWithRepeat: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       saveGatedAreaControl: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      saveGatedRolledTurnBehavior: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       saveGatedTurnConstraintBundle: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),

@@ -102,6 +102,7 @@ function projectionBuild(
   | "background"
   | "species"
   | "abilityScores"
+  | "equipment"
   | "features"
   | "proficiencyChoices"
 > {
@@ -110,6 +111,11 @@ function projectionBuild(
     background: authoredUnitId("background_soldier"),
     species: authoredUnitId("species_orc"),
     abilityScores: baseScores,
+    equipment: {
+      startingEquipmentCurrencyRemainderCp: copperPieceAmount(0),
+      owned: [],
+      loadout: {},
+    },
     features: [],
     proficiencyChoices: [],
   };

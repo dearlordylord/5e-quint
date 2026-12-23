@@ -28,6 +28,7 @@ import { LINKED_DEFENSE_DAMAGE_SHARE_ARMOR_CLASS_BONUS } from "./domain-constant
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { combatantDruidWildShapeArmorClassState } from "./druid-wild-shape.ts";
 import { boundSaveGatedTurnConstraintBundleEffect } from "./spell-modifier-binding.ts";
+import { wornItemArmorClassBonusesInEffect } from "./worn-items.ts";
 
 /**
  * The base AC calculations a creature can have, each named for what it is
@@ -49,6 +50,7 @@ export const ARMOR_CLASS_MODIFIER_SOURCES = [
   "wornArmorBonus",
   "unarmoredFeature",
   "featureBonus",
+  "wornItem",
   "spellBonus",
   "linkedDefense",
   "turnConstraintPenalty",
@@ -288,6 +290,7 @@ function baseSource(
 function creatureBonusSource(
   bonus: ArmorClassBonusSource,
 ): ArmorClassModifierSource {
+  if ("wornItemInstanceId" in bonus) return "wornItem";
   return Match.value(bonus).pipe(
     Match.when({ kind: "shield" }, () => "wieldedShield" as const),
     Match.when({ kind: "wearing_armor" }, () => "wornArmorBonus" as const),
@@ -364,8 +367,8 @@ function activeEffectContributions(
 
 /**
  * A character's own AC state with the armor and Shield it actually has on:
- * grounded or unheld armor and a Shield stop counting, and the unarmored base
- * for its loadout takes over.
+ * grounded or unheld armor and a Shield stop counting, as does a worn item on
+ * the ground, and the unarmored base for its loadout takes over.
  */
 function groundEffectiveCharacterArmorClass(
   state: BattleState,
@@ -393,11 +396,14 @@ function groundEffectiveCharacterArmorClass(
       : usesShield
         ? combatant.origin.unarmoredArmorClassBases.shielded
         : combatant.origin.unarmoredArmorClassBases.unshielded,
-    bonuses: combatant.armorClass.bonuses.filter((bonus) => {
-      if (bonus.kind === "shield") return shieldAvailable;
-      if (bonus.kind === "wearing_armor") return armorAvailable;
-      return true;
-    }),
+    bonuses: [
+      ...combatant.armorClass.bonuses.filter((bonus) => {
+        if (bonus.kind === "shield") return shieldAvailable;
+        if (bonus.kind === "wearing_armor") return armorAvailable;
+        return !("wornItemInstanceId" in bonus);
+      }),
+      ...wornItemArmorClassBonusesInEffect(state, combatant),
+    ],
     leftHandUse: handUseWithUnheldLoadout(
       combatant.armorClass.leftHandUse,
       unheld,

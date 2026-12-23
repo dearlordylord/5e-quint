@@ -23,6 +23,7 @@ module battleRuntimeFillKinds {
     | DeathSavingThrowFillKind
     | EndTurnOccurrenceOrderFillKind
     | GrappleOutcomeFillKind
+    | DirectedMoveDirectionChoiceFillKind
     | DirectionalPersistentAreaDirectionChoiceFillKind
     | HitPointHealingDistributionFillKind
     | InterruptDecisionFillKind
@@ -39,6 +40,7 @@ module battleRuntimeFillKinds {
     | SelfTransformationModeChoiceFillKind
     | ShoveOutcomeFillKind
     | SkillChoiceFillKind
+    | SpellCurseChoiceFillKind
     | TurnConstraintSomaticSpellFailureOutcomeFillKind
     | SpellTargetAllocationFillKind
     | SpellTargetListFillKind

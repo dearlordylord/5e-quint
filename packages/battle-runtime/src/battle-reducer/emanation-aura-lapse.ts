@@ -9,15 +9,14 @@
 // die."; "Grappled [Condition]": the grapple ends if the grappler "has the
 // Incapacitated condition".
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+import { combatantOwnConditions } from "../active-effect/condition-ledger.ts";
 import type {
   BattleCreatureState,
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
-import { battleResolutionResultCommitsState } from "../battle-state-execution.ts";
-import { snapshotBattle } from "./battle-snapshot.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
+import { resultWithCommittedState } from "./committed-result-state.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
 
@@ -35,7 +34,7 @@ function auraSuppressionOfIncapacitatedLapsed(
   const prior = before.combatants.get(creature.combatantId);
   return (
     prior !== undefined &&
-    isIncapacitated(combatantConditionsApartFromAuras(prior)) &&
+    isIncapacitated(combatantOwnConditions(prior)) &&
     !isIncapacitated(combatantConditions(before, prior)) &&
     isIncapacitated(combatantConditions(after, creature))
   );
@@ -75,10 +74,7 @@ export function resultAfterEmanationAuraSuppressionLapses(
   before: BattleState,
   result: BattleResolutionResult,
 ): BattleResolutionResult {
-  if (result.tag === "invalid" || !battleResolutionResultCommitsState(result))
-    return result;
-  const state = battleAfterEmanationAuraSuppressionLapses(before, result.state);
-  return state === result.state
-    ? result
-    : { ...result, state, snapshot: snapshotBattle(state) };
+  return resultWithCommittedState(before, result, (state) =>
+    battleAfterEmanationAuraSuppressionLapses(before, state),
+  );
 }

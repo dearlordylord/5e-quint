@@ -1,0 +1,248 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-demiplane-transport
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DEMIPLANE_TRANSPORT
+//
+// A creature a spell took off the battlefield: held in a harmless demiplane
+// until the spell ends, or on another plane for good. Its turns still come,
+// but nothing on the battlefield reaches it, and it reaches nothing there
+// (ASSUMPTIONS.md A119).
+// RAW: .references/srd-5.2.1/spells.md, "Banishment" ("One creature that you
+// can see within range must succeed on a Charisma saving throw or be
+// transported to a harmless demiplane for the duration. While there, the
+// target has the Incapacitated condition. When the spell ends, the target
+// reappears in the space it left ... If the target is an Aberration, a
+// Celestial, an Elemental, a Fey, or a Fiend, the target doesn't return if the
+// spell lasts for 1 minute.").
+import { Match } from "effect";
+import type {
+  BattleActiveEffect,
+  BattleCreatureAwayPlace,
+  BattleCreatureState,
+  BattleFill,
+  BattleState,
+} from "../battle-state-execution.ts";
+import type {
+  BattleRuntimeCommand,
+  BattleSubject,
+} from "../battle-subjects.ts";
+import type { CombatantId } from "../identity.ts";
+import { battleCreatureType } from "./domain-helpers.ts";
+
+type CombatantsBattle = Pick<BattleState, "combatants">;
+
+/** Where the creature is while it isn't on the battlefield, or null on it. */
+export function awayFromBattlefieldPlace(
+  combatant: BattleCreatureState,
+): BattleCreatureAwayPlace | null {
+  if (combatant.onAnotherPlane === true) return "anotherPlane";
+  const transport = combatant.activeEffects
+    .map(effectTransport)
+    .find((candidate) => candidate !== undefined);
+  return transport?.kind ?? null;
+}
+
+function effectTransport(effect: BattleActiveEffect) {
+  return effect.kind === "condition" ? effect.transport : undefined;
+}
+
+export function combatantIsAwayFromBattlefield(
+  combatant: BattleCreatureState | undefined,
+): boolean {
+  return (
+    combatant !== undefined && awayFromBattlefieldPlace(combatant) !== null
+  );
+}
+
+/** The creature, or undefined when it isn't on the battlefield. */
+export function combatantOnBattlefield(
+  state: CombatantsBattle,
+  combatantId: CombatantId,
+): BattleCreatureState | undefined {
+  const combatant = state.combatants.get(combatantId);
+  return combatantIsAwayFromBattlefield(combatant) ? undefined : combatant;
+}
+
+/** The battle's creatures that are on the battlefield, in the battle's order. */
+export function combatantsOnBattlefield(
+  state: CombatantsBattle,
+): readonly BattleCreatureState[] {
+  return [...state.combatants.values()].filter(
+    (combatant) => !combatantIsAwayFromBattlefield(combatant),
+  );
+}
+
+export function combatantIdsOnBattlefield(
+  state: CombatantsBattle,
+): readonly CombatantId[] {
+  return combatantsOnBattlefield(state).map(({ combatantId }) => combatantId);
+}
+
+/**
+ * The creature once these of its effects have lasted their full duration: one
+ * that a transport doesn't return is on another plane from now on.
+ */
+export function combatantAfterTransportsLastedFullDuration(
+  combatant: BattleCreatureState,
+  expiringEffects: readonly BattleActiveEffect[],
+): BattleCreatureState {
+  const creatureType = battleCreatureType(combatant);
+  return expiringEffects.some((effect) =>
+    effectTransport(effect)?.typesGoneAfterFullDuration.includes(creatureType),
+  )
+    ? { ...combatant, onAnotherPlane: true }
+    : combatant;
+}
+
+/**
+ * The runtime commands a creature that isn't on the battlefield can still be
+ * the subject of: its turn's start and end, ending what it keeps up itself,
+ * and what the table reports about areas, links and falls.
+ */
+const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
+  startTurn: true,
+  endTurn: true,
+  endConcentration: true,
+  endOngoingFeature: true,
+  reportReadyTrigger: true,
+  reportEmanationAuraMembers: true,
+  endPersistentAreaSaveDamageForEnvironment: true,
+  endPersistentAreaSaveConditionEscapeForDeparture: true,
+  endPersistentAreaSaveConditionEscapeForAreaRemoval: true,
+  endPersistentAreaTraitForEnvironment: true,
+  linkedDefenseResistanceDamageShareSeparation: true,
+  resolveFallDamageLanding: true,
+  resolveMeleeHitRetaliatoryDamage: true,
+  resolveGrantedFlightEnd: true,
+  startSpellCasting: false,
+  continueSpellCasting: false,
+  move: false,
+  designateDirectedMove: false,
+  executeDirectedMove: false,
+  standFromProne: false,
+  dropProne: false,
+  interactWithObject: false,
+  pickUpHeldWeapon: false,
+  pickUpWeaponToCarry: false,
+  changeWeaponAfterAttack: false,
+  consumeHeldPotion: false,
+  activateHeldItemCharge: false,
+  changeWeaponGrip: false,
+  exchangeSpellSlotForFeatureUse: false,
+  releaseReadiedSpell: false,
+  releaseReadiedMovement: false,
+  releaseReadiedAction: false,
+  releaseReadiedAttack: false,
+  castTriggeredReactionSpell: false,
+  releaseGrapple: false,
+  escapeGrappleWithMovement: false,
+  opportunityAttack: false,
+  retaliationAttack: false,
+  persistentAreaSaveConditionSave: false,
+  persistentAreaSaveConditionEscapeSave: false,
+  persistentAreaSaveCompositeSave: false,
+  persistentAreaSaveDamageSave: false,
+  directionalPersistentAreaSave: false,
+  directionalPersistentAreaDirectionChange: false,
+  movableZoneSave: false,
+  persistentAreaSaveDamageExit: false,
+  movableZoneReposition: false,
+  movableZoneRam: false,
+  releaseSpellCreatedHeldObject: false,
+  protectionRelevantEffectSave: false,
+  creatureTypeProtectionConditionAttempt: false,
+  creatureTypeProtectionPossessionAttempt: false,
+  fixedCostMovementReplacement: false,
+  grantedAreaSaveDamageAction: false,
+  replaceSelfTransformationMode: false,
+  executeCompelledGrovel: false,
+  executeCompelledDrop: false,
+  executeCompelledApproach: false,
+  executeCompelledFlee: false,
+  controlledVerticalSuspensionAltitudeControl: false,
+  creatureFalls: false,
+} as const satisfies Record<BattleRuntimeCommand, boolean>;
+
+function subjectAvailableAwayFromBattlefield(subject: BattleSubject): boolean {
+  return (
+    subject.tag === "runtimeCommand" &&
+    AVAILABLE_AWAY_FROM_BATTLEFIELD[subject.command]
+  );
+}
+
+/** Why the subject's creature can't do this while off the battlefield, or null. */
+export function awayFromBattlefieldSubjectIssue(
+  state: CombatantsBattle,
+  subject: BattleSubject,
+): string | null {
+  return combatantIsAwayFromBattlefield(
+    state.combatants.get(subject.actorId),
+  ) && !subjectAvailableAwayFromBattlefield(subject)
+    ? "A creature that isn't on the battlefield can't act on it."
+    : null;
+}
+
+type SavingThrowOutcomeFill = Extract<
+  BattleFill,
+  { readonly kind: "savingThrowOutcome" }
+>;
+
+// The creatures that make this save, and those in its area. A creature still
+// makes its own saves at the start and end of its turns.
+function savingThrowFillCreatureIds(
+  { value }: SavingThrowOutcomeFill,
+  ownTurnActorId: CombatantId | null,
+): readonly CombatantId[] {
+  return [
+    ...("area" in value ? value.area.affectedTargetIds : []),
+    ...value.outcomes
+      .map(({ targetId }) => targetId)
+      .filter((targetId) => targetId !== ownTurnActorId),
+  ];
+}
+
+// The creatures a fill picks to be targeted or affected.
+function fillCreatureIds(
+  fill: BattleFill,
+  ownTurnActorId: CombatantId | null,
+): readonly CombatantId[] {
+  return Match.value(fill).pipe(
+    Match.discriminators("kind")({
+      targetChoice: ({ value }) => [value],
+      spellTargetList: ({ value }) => value.targetIds,
+      objectContactTargets: ({ value }) => value.targetIds,
+      spellTargetAllocation: ({ value }) =>
+        value.allocations.map(({ targetId }) => targetId),
+      hitPointHealingDistribution: ({ value }) =>
+        value.allocations.map(({ targetId }) => targetId),
+      ongoingSpellTargetChoice: ({ value }) =>
+        value.kind === "combatant" ? [value.combatantId] : [],
+      targetingSaveInterdictionOutcome: ({ value }) =>
+        !value.saveSucceeded && value.outcome.kind === "newTarget"
+          ? [value.outcome.targetId]
+          : [],
+      persistentAreaSourceTurnTranslation: ({ value }) =>
+        value.affectedCombatantIdsInResolutionOrder,
+      savingThrowOutcome: (save) =>
+        savingThrowFillCreatureIds(save, ownTurnActorId),
+    }),
+    Match.orElse(() => []),
+  );
+}
+
+/** Why the fills reach a creature that isn't on the battlefield, or null. */
+export function awayFromBattlefieldFillIssue(input: {
+  readonly state: CombatantsBattle;
+  readonly subject: BattleSubject;
+  readonly fills: readonly BattleFill[];
+}): string | null {
+  const { state, subject, fills } = input;
+  const ownTurnActorId =
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "startTurn" || subject.command === "endTurn")
+      ? subject.actorId
+      : null;
+  return fills
+    .flatMap((fill) => fillCreatureIds(fill, ownTurnActorId))
+    .some((id) => combatantIsAwayFromBattlefield(state.combatants.get(id)))
+    ? "A creature that isn't on the battlefield can't be targeted or affected."
+    : null;
+}

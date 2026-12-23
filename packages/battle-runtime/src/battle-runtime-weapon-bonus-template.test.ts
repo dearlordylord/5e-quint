@@ -8,7 +8,10 @@ import { describe, expect, test } from "vitest";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import type { BattleRuntimeSession } from "./index.ts";
-import type { CharacterWeaponMagic } from "./character-weapon-execution-schema.ts";
+import type {
+  CharacterWeaponMagic,
+  WeaponBonusTemplateMagic,
+} from "./character-weapon-execution-schema.ts";
 import { battleObjectId } from "./identity.ts";
 import {
   magicWeaponUnitId,
@@ -44,8 +47,8 @@ import {
 } from "./unit-profile-admission.test-support.ts";
 
 function plusWeapon(
-  bonus: CharacterWeaponMagic["bonus"],
-): CharacterWeaponMagic {
+  bonus: WeaponBonusTemplateMagic["bonus"],
+): WeaponBonusTemplateMagic {
   return {
     kind: "bonusTemplate",
     templateUnitId: unitId("magic_item_weapon_1_2_or_3"),
@@ -54,9 +57,19 @@ function plusWeapon(
   };
 }
 
-function magicLongswordAttack(bonus: CharacterWeaponMagic["bonus"]) {
+const unattunedWeapon: CharacterWeaponMagic = {
+  kind: "unattunedTemplate",
+  templateUnitId: unitId("magic_item_defender"),
+  variantId: "magic_item_defender",
+};
+
+function longswordAttack(magic: CharacterWeaponMagic) {
   const attack = zeroAbilityWeaponAttack("weapon_longsword");
-  return { ...attack, weapon: { ...attack.weapon, magic: plusWeapon(bonus) } };
+  return { ...attack, weapon: { ...attack.weapon, magic } };
+}
+
+function magicLongswordAttack(bonus: WeaponBonusTemplateMagic["bonus"]) {
+  return longswordAttack(plusWeapon(bonus));
 }
 
 describe("Weapon, +1, +2, or +3 in Battle", () => {
@@ -124,11 +137,32 @@ describe("Weapon, +1, +2, or +3 in Battle", () => {
     });
   });
 
-  test("Magic Weapon refuses a weapon that is already a magic weapon", () => {
+  test("a magic weapon its wielder isn't attuned to attacks as the base weapon", () => {
+    const session = spellBattle({ attack: longswordAttack(unattunedWeapon) });
+    const plain = spellBattle({
+      attack: zeroAbilityWeaponAttack("weapon_longsword"),
+    });
+    expect(attackActionOptionsForActor(session.state, spellCasterId)).toEqual(
+      attackActionOptionsForActor(plain.state, spellCasterId).map((attack) =>
+        attack.kind === "weapon"
+          ? { ...attack, weapon: { ...attack.weapon, magic: unattunedWeapon } }
+          : attack,
+      ),
+    );
+    // Named as the plain weapon, since it gives no bonus.
+    expect(weaponAttackSubject(session, "Longsword")).toMatchObject({
+      tag: "action",
+    });
+  });
+
+  test.each([
+    ["+1", plusWeapon(1)],
+    ["unattuned", unattunedWeapon],
+  ])("Magic Weapon refuses a weapon that is already magic: %s", (_, magic) => {
     const session = spellBattle({
       preparedSpells: [spellRecord(magicWeaponUnitId)],
       spellSlots: [{ spellLevel: 2, count: 1 }],
-      attack: magicLongswordAttack(1),
+      attack: longswordAttack(magic),
     });
     const act = bonusSpellAct({
       session,

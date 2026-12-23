@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 1
 , id = "stat_block_pirate"
 , kind = "statBlock"
@@ -9,30 +11,9 @@
     { cha = 14, con = 12, dex = 16, int = 8, str = 10, wis = 12 }
   , ac.value = { kind = "literal", value = 14 }
   , actions =
-    [ { description =
-          "The pirate makes two Dagger attacks. It can replace one attack with a use of Enthralling Panache."
-      , kind = "textOnly"
-      , name = "Multiattack"
-      , procedureOrdinal = 1
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description =
-          "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 20/60 ft. Hit: 5 (1d4 + 3) Piercing damage."
-      , kind = "textOnly"
-      , name = "Dagger"
-      , procedureOrdinal = 2
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description =
-          "Wisdom Saving Throw: DC 12, one creature the pirate can see within 30 feet. Failure: The target has the Charmed condition until the start of the pirate's next turn."
-      , kind = "textOnly"
-      , name = "Enthralling Panache"
-      , procedureOrdinal = 3
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
+    [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The pirate makes two Dagger attacks. It can replace one attack with a use of Enthralling Panache.", reason = "unsupported_action_shape" }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeOrRangedAttack { name = "Dagger", attackAbility = "dex", attackBonus = +5, reachFeet = 5, rangeFeet = { normal = 20, long = 60 }, thrownWeapon = Some (T.thrownFromGear { gearOrdinal = 1 }), onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 4, flat = Some +3, static = 5 }, rest = [] : List T.Effect } } }
+    , T.textOnly { procedureOrdinal = 3, name = "Enthralling Panache", description = "Wisdom Saving Throw: DC 12, one creature the pirate can see within 30 feet. Failure: The target has the Charmed condition until the start of the pirate's next turn.", reason = "unsupported_action_shape" }
     ]
   , alignment = { morality = "neutral", order = "neutral" }
   , communication =

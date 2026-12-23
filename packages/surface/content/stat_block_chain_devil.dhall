@@ -17,7 +17,7 @@ in  { challengeRating = 8
             ]
         , traits =
             [ T.trait { name = "Diabolical Restoration", description = "If the devil dies outside the Nine Hells, its body disappears in sulfurous smoke, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Nine Hells.", effectKind = (None Text) }
-            , T.trait { name = "Magic Resistance", description = "The devil has Advantage on saving throws against spells and other magical effects.", effectKind = (None Text) }
+            , T.trait { name = "Magic Resistance", description = "The devil has Advantage on saving throws against spells and other magical effects.", effectKind = (Some "saving_throw_advantage_against_spell_or_other_magical_effect") }
             ]
         , alignment = { order = "lawful", morality = "evil" }
         , communication =

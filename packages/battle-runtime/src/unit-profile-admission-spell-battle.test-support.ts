@@ -165,6 +165,10 @@ export function spellBattle(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["characterUnitRefs"];
+  readonly casterInvocationFeatures?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["invocationFeatures"];
   readonly casterWeaponMasteries?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
@@ -235,6 +239,10 @@ export function spellBattle(input: {
         ),
         ...optionalProperty("ammunitionStocks", input.casterAmmunitionStocks),
         ...optionalProperty("characterUnitRefs", input.casterUnitRefs),
+        ...optionalProperty(
+          "invocationFeatures",
+          input.casterInvocationFeatures,
+        ),
         ...optionalProperty("weaponMasteries", input.casterWeaponMasteries),
         ...optionalProperty("unitFeatures", input.casterUnitFeatures),
         ...optionalProperty("resources", input.casterResources),

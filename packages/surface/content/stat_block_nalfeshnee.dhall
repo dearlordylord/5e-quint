@@ -93,7 +93,7 @@ in  { challengeRating = 13
             { name = "Magic Resistance"
             , description =
                 "The nalfeshnee has Advantage on saving throws against spells and other magical effects."
-            , effectKind = None Text
+            , effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect"
             }
         ]
       , alignment = { order = "chaotic", morality = "evil" }

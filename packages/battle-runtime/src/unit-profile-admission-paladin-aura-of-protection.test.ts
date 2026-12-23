@@ -36,7 +36,10 @@ import {
   wizardVsSkeletonBattle,
 } from "./battle-runtime.test-support.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
-import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowContributions,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { discoverBattleActs } from "./battle-act-composition.ts";
 import { combatantId } from "./identity.ts";
 import { unitLibrary } from "./unit-profile-admission-catalog.test-support.ts";
@@ -152,6 +155,7 @@ function removed(state: BattleState, id: typeof paladinId): BattleState {
 function auraBonuses(state: BattleState, creatureId: typeof paladinId) {
   return savingThrowContributions(state, requireCombatant(state, creatureId), {
     ability: "wis",
+    against: AGAINST_NONMAGICAL_EFFECT,
   }).flatMap((entry) =>
     entry.role === "bonus" && entry.source === "emanationAura"
       ? [

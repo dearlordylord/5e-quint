@@ -68,17 +68,24 @@ in
       }
     ]
   , traits =
-    [ { description = "The planetar knows if it hears a lie."
-      , name = "Divine Awareness"
-      }
-    , { description =
-          "If the planetar dies outside Mount Celestia, its body disappears, and it gains a new body instantly, reviving with all its Hit Points somewhere in Mount Celestia."
-      , name = "Exalted Restoration"
-      }
-    , { description =
-          "The planetar has Advantage on saving throws against spells and other magical effects."
-      , name = "Magic Resistance"
-      }
+    [ T.trait
+          { name = "Divine Awareness"
+          , description = "The planetar knows if it hears a lie."
+          , effectKind = None Text
+          }
+    , T.trait
+          { name = "Exalted Restoration"
+          , description =
+              "If the planetar dies outside Mount Celestia, its body disappears, and it gains a new body instantly, reviving with all its Hit Points somewhere in Mount Celestia."
+          , effectKind = None Text
+          }
+    , T.trait
+          { name = "Magic Resistance"
+          , description =
+              "The planetar has Advantage on saving throws against spells and other magical effects."
+          , effectKind = Some
+              "saving_throw_advantage_against_spell_or_other_magical_effect"
+          }
     ]
   }
 }
