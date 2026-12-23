@@ -138,7 +138,6 @@ import {
   type SelfTransformationModeEffectPayload,
   type SpellActiveEffectPostDamageRider,
   type SpellConditionCountedRepeatSave,
-  type SpellConditionRepeatSave,
   type SpellFailedSaveConditionChoiceEffect,
   type SaveGatedConditionSpellEffect,
   type SpellFailedSaveConditionEffect,

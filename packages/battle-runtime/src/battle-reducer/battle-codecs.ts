@@ -1,4 +1,3 @@
-import { ObserverSightSpatialFactsSchema } from "../battle-subjects.ts";
 import {
   BATTLE_EXHAUSTION_LEVELS,
   EXHAUSTION_D20_TEST_PENALTIES,

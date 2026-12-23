@@ -1,3 +1,4 @@
+import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-hit-point-state.ts";
 import {
   initiativeScore,
   startBattleSessionRight,
@@ -140,6 +141,8 @@ describe("Frightened source line of sight", () => {
           holeId("other-roll"),
         ),
       ).toBe(false);
+      if (result.state.subjectResolutionPhase.kind !== "subjectContinuation")
+        throw new Error("Expected accepted subject continuation");
       expect(
         acceptedSubjectReplayEvidence(result.state.subjectResolutionPhase),
       ).toMatchObject({ acceptedFrightenedSourceSight: [result.witness] });
@@ -152,20 +155,20 @@ describe("Frightened source line of sight", () => {
     state = {
       ...state,
       combatants: new Map(state.combatants)
-        .set(fighterId, {
-          ...fighter,
-          standaloneConditions: applyCondition(
-            fighter.standaloneConditions,
-            "blinded",
+        .set(
+          fighterId,
+          battleCreatureStateWithKnockOutPreservedConditions(
+            fighter,
+            applyCondition(fighter.standaloneConditions, "blinded"),
           ),
-        })
-        .set(goblinId, {
-          ...goblin,
-          standaloneConditions: applyCondition(
-            goblin.standaloneConditions,
-            "invisible",
+        )
+        .set(
+          goblinId,
+          battleCreatureStateWithKnockOutPreservedConditions(
+            goblin,
+            applyCondition(goblin.standaloneConditions, "invisible"),
           ),
-        }),
+        ),
     };
     const { result } = qualify(state, true);
     expect(result).toMatchObject({

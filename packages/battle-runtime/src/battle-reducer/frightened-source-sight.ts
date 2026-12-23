@@ -149,8 +149,10 @@ export function frightenedRollHasDisadvantage(
     state.subjectResolutionPhase.kind !== "subjectContinuation"
   )
     return false;
-  const witness =
-    state.subjectResolutionPhase.acceptedFrightenedSourceSight?.findLast(
+  const witness = state.subjectResolutionPhase.acceptedFrightenedSourceSight
+    ?.slice()
+    .reverse()
+    .find(
       (w) =>
         w.rollerId === rollerId &&
         w.rollHoleId === rollHoleId &&
