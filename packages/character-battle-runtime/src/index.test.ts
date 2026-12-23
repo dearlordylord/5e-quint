@@ -1481,13 +1481,6 @@ describe("Character Sheet battle handoff", () => {
 
   test.each([
     {
-      name: "non-spellcasting exhaustion",
-      input: () => ({
-        build: defenseBuild({ wearingArmor: false }),
-        exhaustionLevel: 2 as const,
-      }),
-    },
-    {
       name: "Circle of the Land selection and Wild Shape forms",
       input: () => {
         const build = druidWildShapeBuildAtLevel(3);
@@ -4511,6 +4504,39 @@ describe("Character Sheet battle handoff", () => {
       ),
     ).toBe(expectedMaximumHp);
     expect(characterSheetCurrentHp(handoff.success)).toBe(6);
+  });
+
+  test("keeps the Exhaustion level the battle left the character with", () => {
+    const sheet = {
+      ...expectSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:sheet-less-exhaustion"),
+          build,
+          currentHp: Hp(7),
+          tempHp: Hp(0),
+          unitLibrary,
+        }),
+      ),
+      exhaustionLevel: 3 as const,
+    };
+
+    const handoff = settleHandoffBranchToCharacterSheet({
+      sheet,
+      unitLibrary,
+      combatant: handoffBranchCombatant({
+        origin: {
+          kind: "character",
+          characterId: characterId("character:sheet-less-exhaustion"),
+        },
+        hp: Hp(1),
+        maxHp: sheetMaximumHp(sheet),
+        tempHp: Hp(0),
+        exhaustionLevel: 2,
+        positiveHpUnconscious: null,
+      }),
+    });
+
+    expect(expectSuccess(handoff).exhaustionLevel).toBe(2);
   });
 
   test("adds the battle's Hit Point maximum drain to the sheet's reduction", () => {
@@ -17217,6 +17243,7 @@ function handoffBranchCombatant(
     standaloneConditions: EMPTY_CONDITION_STATE,
     activeEffects: [],
     hitPointMaximumReduction: Hp(0),
+    exhaustionLevel: 0,
     ...combatant,
     origin: {
       classLevels: [{ className: "fighter", level: classLevel(1) }],

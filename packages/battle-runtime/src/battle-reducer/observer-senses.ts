@@ -1,7 +1,7 @@
 import type { BattleCreatureState } from "../battle-state-execution.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { activeDruidWildShapeForm } from "./druid-wild-shape.ts";
-import type { BattleObserverSense } from "./observer-sight.ts";
+import type { BattleStatBlockRuntimeSense } from "../stat-block-execution-state.ts";
 
 /**
  * The special senses the battle state itself records for a combatant: a Stat
@@ -11,7 +11,7 @@ import type { BattleObserverSense } from "./observer-sight.ts";
 export function combatantStateSenses(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
-): readonly BattleObserverSense[] {
+): readonly BattleStatBlockRuntimeSense[] {
   if (combatant.origin.kind === "statBlock") {
     return combatant.origin.mechanics.specialSenses;
   }

@@ -1,3 +1,4 @@
+import { reactionCommandsForResponder } from "./reaction-command.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { initiativeOrder } from "@dnd/shared-algebras/initiative-algebra";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
@@ -205,7 +206,7 @@ export function interruptDecisionFrontier(
     : {
         kind: "interruptDecision",
         trigger: frame.trigger,
-        decisionHole: interruptDecisionHole(frame),
+        decisionHole: interruptDecisionHole(frame, state),
         choices: frame.choices,
         stackDepth: battleReplayStackDepth(state.interruptStack.length),
       };
@@ -242,7 +243,17 @@ export function currentInterruptCheckpoint(
 
 export function interruptDecisionHole(
   frame: BattleInterruptCheckpoint,
+  state?: BattleState,
 ): BattleInterruptDecisionHole {
+  const reactionCommands =
+    state === undefined
+      ? []
+      : unofferedEligibleResponders(frame).flatMap((responderId) =>
+          reactionCommandsForResponder(state, responderId).map((command) => ({
+            ...command,
+            responderId,
+          })),
+        );
   return {
     holeInstanceKey: INTERRUPT_DECISION_HOLE_INSTANCE,
     holeId: INTERRUPT_DECISION_HOLE_ID,
@@ -250,6 +261,7 @@ export function interruptDecisionHole(
     label: `${interruptTriggerLabel(frame.trigger)} interrupt decision`,
     trigger: frame.trigger,
     eligibleResponders: unofferedEligibleResponders(frame),
+    ...(reactionCommands.length === 0 ? {} : { reactionCommands }),
   };
 }
 

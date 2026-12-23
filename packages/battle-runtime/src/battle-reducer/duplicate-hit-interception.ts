@@ -85,6 +85,21 @@ export function isDuplicateHitInterceptionDuplicateRollFill(
   );
 }
 
+/**
+ * Whether a spell attack that misses has a roll for the duplicates that it
+ * never asked for. The roll comes before the Reactions to the hit, so a replay
+ * from their window keeps it when one of them turned the hit into a miss.
+ */
+export function duplicateHitInterceptionRollIsUnasked(attack: {
+  readonly hit: boolean;
+  readonly hitReactionsAreDone: boolean;
+  readonly roll: BattleRolledDiceFill | undefined;
+}): boolean {
+  return (
+    !attack.hit && !attack.hitReactionsAreDone && attack.roll !== undefined
+  );
+}
+
 export function duplicateHitInterceptionAttackerUnaffectedByFacts(
   fills: Pick<
     DuplicateHitInterceptionFills,

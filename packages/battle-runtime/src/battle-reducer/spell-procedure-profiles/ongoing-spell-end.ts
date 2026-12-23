@@ -1,4 +1,6 @@
+import { frightenedRollHasDisadvantage } from "../frightened-source-sight.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
+import { combatantIdsOnBattlefield } from "../away-from-battlefield.ts";
 import { d20RollModifierHoleField } from "../d20-roll-modifier-terms.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { maybeOpenSpellCastReactionWindow } from "../spell-cast-reaction-window.ts";
@@ -1422,6 +1424,15 @@ function ongoingSpellEndAbilityCheckHole(
       `battle:spell:ongoing-end:check:${ongoingSpellEffectRefKey(effect)}`,
     ),
     kind: "spellcastingAbilityCheck",
+    ...(frightenedRollHasDisadvantage(
+      state,
+      casterId,
+      holeId(
+        `battle:spell:ongoing-end:check:${ongoingSpellEffectRefKey(effect)}`,
+      ),
+    )
+      ? { rollMode: "disadvantage" as const }
+      : {}),
     label: `Spellcasting ability check (DC ${dc})`,
     dc,
     // A spellcasting ability check uses no skill, so only a roll modifier
@@ -1441,12 +1452,12 @@ function ongoingSpellEndAbilityCheckHole(
 function ongoingSpellTargetChoices(
   state: BattleState,
 ): readonly BattleOngoingSpellTarget[] {
-  const choices: BattleOngoingSpellTarget[] = [...state.combatants.keys()].map(
-    (combatantId) => ({
-      kind: "combatant" as const,
-      combatantId,
-    }),
-  );
+  const choices: BattleOngoingSpellTarget[] = combatantIdsOnBattlefield(
+    state,
+  ).map((combatantId) => ({
+    kind: "combatant" as const,
+    combatantId,
+  }));
   for (const emitter of state.lightEmitters) {
     if (!isTrackedOngoingSpellLightEmitter(emitter)) {
       continue;

@@ -74,7 +74,7 @@ export function resultAfterEmanationAuraSuppressionLapses(
   before: BattleState,
   result: BattleResolutionResult,
 ): BattleResolutionResult {
-  return resultWithCommittedState(result, (state) =>
+  return resultWithCommittedState(before, result, (state) =>
     battleAfterEmanationAuraSuppressionLapses(before, state),
   );
 }

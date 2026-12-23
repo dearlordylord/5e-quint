@@ -2,6 +2,8 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 import { Match } from "effect";
+import { attackExecutionAmmunitionMagicBonus } from "./battle-action-options.ts";
+import { optionalProperty } from "./optional-property.ts";
 import type { SupportedSpellInvocation } from "./battle-state-execution.ts";
 import type { SpellProcedureExecution } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
@@ -97,6 +99,23 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      savingThrowAdvantageAndMaximizedHealing: (value) => ({
+        activeEffects: value.activeEffects,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      meleeHitRetaliatoryDamage: (value) => ({
+        attackerWithinFeet: value.attackerWithinFeet,
+        damageExpr: value.damageExpr,
+        expiresAt: value.expiresAt,
+        light: value.light,
+        modes: value.modes,
+        procedure: value.procedure,
+        spellCombiningKey: value.spellCombiningKey,
+        ...projectCastingFacts(value),
+      }),
       chosenDamageResistance: (value) => ({
         damageTypeChoices: value.damageTypeChoices,
         expiresAt: value.expiresAt,
@@ -132,6 +151,13 @@ export function spellProcedureExecution(
       }),
       spellDamageZeroHitPointProtection: (value) => ({
         activeEffect: value.activeEffect,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      unhinderedMovement: (value) => ({
+        activeEffects: value.activeEffects,
         procedure: value.procedure,
         rangeFeet: value.rangeFeet,
         targeting: value.targeting,
@@ -265,6 +291,19 @@ export function spellProcedureExecution(
         damageTypeChoices: value.damageTypeChoices,
         procedure: value.procedure,
         rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      repeatableAreaSaveDamage: (value) => ({
+        ability: value.ability,
+        activeEffect: value.activeEffect,
+        dc: value.dc,
+        damageDice: value.damageDice,
+        damageDieSize: value.damageDieSize,
+        damageType: value.damageType,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        strikeRadiusFeet: value.strikeRadiusFeet,
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
@@ -483,6 +522,12 @@ export function spellProcedureExecution(
         rangeFeet: value.rangeFeet,
         ...projectCastingFacts(value),
       }),
+      reviveDeadCreature: (value) => ({
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        revival: value.revival,
+        ...projectCastingFacts(value),
+      }),
       markedDamageRider: (value) =>
         Match.value(value).pipe(
           Match.when({ action: "cast" }, (cast) => {
@@ -621,6 +666,17 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      saveGatedCurse: (value) => ({
+        ability: value.ability,
+        curses: value.curses,
+        dc: value.dc,
+        expiresAt: value.expiresAt,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       saveGatedConditionImmunity: (value) => ({
         ability: value.ability,
         activeEffects: value.activeEffects,
@@ -634,6 +690,7 @@ export function spellProcedureExecution(
       saveGatedDamage: (value) =>
         Match.value(value).pipe(
           Match.when({ access: isCantripSpellAccess }, (value) => ({
+            spellCombiningKey: value.spell.spellCombiningKey,
             ability: value.ability,
             additionalDamageComponents: value.additionalDamageComponents,
             castingTime: value.castingTime,
@@ -654,6 +711,7 @@ export function spellProcedureExecution(
             ...projectCastingFacts(value),
           })),
           Match.when({ access: isLeveledSpellAccess }, (value) => ({
+            spellCombiningKey: value.spell.spellCombiningKey,
             ability: value.ability,
             additionalDamageComponents: value.additionalDamageComponents,
             castingTime: value.castingTime,
@@ -824,6 +882,10 @@ export function spellProcedureExecution(
         attackBonus: value.attackBonus,
         bonusDamage: value.bonusDamage,
         componentWeaponObjectId: value.componentWeapon.objectId,
+        ...optionalProperty(
+          "ammunitionMagicBonus",
+          attackExecutionAmmunitionMagicBonus(value.componentWeapon.attack),
+        ),
         damageTypeChoices: value.damageTypeChoices,
         procedure: value.procedure,
         spellcastingAbilityModifier: value.spellcastingAbilityModifier,
