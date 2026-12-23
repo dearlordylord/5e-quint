@@ -93,13 +93,14 @@ function wandBattle(
   wand: Holding,
   {
     enemy = nonCaster(),
+    enemyHp,
     ...holderSheet
   }: Partial<
     Pick<
       Parameters<typeof characterSheet>[0],
       "currentHp" | "druidWildShapeKnownFormStatBlockIds"
     >
-  > & { readonly enemy?: FixtureBuild } = {},
+  > & { readonly enemy?: FixtureBuild; readonly enemyHp?: number } = {},
 ) {
   const opening = characterSheet({
     characterIdText: "character:wand-holder",
@@ -117,6 +118,7 @@ function wandBattle(
         combatantId: enemyId,
         build: enemy,
         initiative: 10,
+        ...(enemyHp === undefined ? {} : { currentHp: enemyHp }),
       }),
     ],
     monsters: [],
@@ -198,21 +200,30 @@ const dartsFrom =
     );
 const darts = (count: number) => dartsFrom(holderId, enemyId, count);
 
-/** One creature fails its save against an area centred on it. */
+/** These creatures fail their saves against an area centred on the first. */
 const failedSaveOf =
-  (targetId: CombatantId) => (holes: readonly BattleHole[]) => {
+  (first: CombatantId, ...others: readonly CombatantId[]) =>
+  (holes: readonly BattleHole[]) => {
     const { holeId } = requireHoleFromList(holes, "savingThrowOutcome");
+    const [firstOutcome, ...otherOutcomes] = [first, ...others].map(
+      (targetId) => ({
+        targetId,
+        succeeded: false,
+        withoutRoll: true as const,
+      }),
+    );
+    if (firstOutcome === undefined) throw new Error("Expected an outcome.");
     return {
       kind: "savingThrowOutcome" as const,
       holeId,
       value: {
         area: {
           kind: "pointOriginSphereSaveDamageArea" as const,
-          originAnchor: { kind: "combatant" as const, combatantId: targetId },
-          affectedTargetIds: [targetId],
+          originAnchor: { kind: "combatant" as const, combatantId: first },
+          affectedTargetIds: [first, ...others],
           objectIgnitionFacts: [],
         },
-        outcomes: [{ targetId, succeeded: false, withoutRoll: true as const }],
+        outcomes: [firstOutcome, ...otherOutcomes],
       },
     };
   };
@@ -682,6 +693,31 @@ describe("a wand's last charge", () => {
       expect(canEndTurn(rollForWand(enemyTurn, face))).toBe(true);
     },
   );
+
+  test("the roll is still made when the spell killed everyone", () => {
+    const battle = wandBattle(wizard("fireball"), fireballs(1), {
+      currentHp: 1,
+      enemy: wizard(),
+      enemyHp: 1,
+    });
+    const over = settle(battle.session, itemCastAt(battle.session, 3).subject, [
+      failedSaveOf(holderId, enemyId),
+      roll(Array<number>(8).fill(6)),
+    ]);
+    const [owed, ...otherActs] = discoverBattleActs(over);
+    expect(otherActs).toEqual([]);
+    if (owed === undefined) throw new Error("Expected the wand's roll.");
+    const rolled = resolveBattleRuntimeSubject({
+      session: over,
+      subject: owed.subject,
+      fills: [roll([1])(owed.initialHoles)],
+    });
+    expect(rolled.tag).toBe("resolved");
+    expect(chargePool(rolled.session)?.kind).toBe("destroyed");
+    expect(
+      requireSuccess(settleSheet(battle, rolled.session)).build.equipment.owned,
+    ).toHaveLength(battle.sheet.build.equipment.owned.length - 1);
+  });
 
   test("a wand dropped before its roll leaves the ground when it is destroyed", () => {
     const battle = wandBattle(

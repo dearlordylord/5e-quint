@@ -1218,6 +1218,53 @@ describe("Opaque Oracle document JSON Schemas", () => {
     }
   });
 
+  it.each([
+    { command: "rollHeldItemDestruction", instanceId: "wand", admitted: true },
+    { command: "dropProne", admitted: false },
+  ])(
+    "admits $command offered for a creature whose turn it isn't: $admitted",
+    ({ admitted, ...command }) => {
+      const { checkpoint } = enteredBattle;
+      const [current] = checkpoint.stillToAct;
+      const otherId = "oracle:not-the-current-actor";
+      const document = decodeOracleTraceDocument({
+        ...builtTrace,
+        creation: {
+          ...builtTrace.creation,
+          outcome: {
+            ...builtTrace.creation.outcome,
+            sheet: {
+              ...builtTrace.creation.outcome.sheet,
+              battle: {
+                ...enteredBattle,
+                checkpoint: {
+                  ...checkpoint,
+                  stillToAct: [
+                    current,
+                    {
+                      ...current,
+                      creature: { ...current.creature, combatantId: otherId },
+                    },
+                  ],
+                },
+                frontier: {
+                  kind: "acts",
+                  acts: [
+                    { tag: "runtimeCommand", actorId: otherId, ...command },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      });
+      if (Result.isFailure(document)) throw new Error("Expected a Document.");
+      expect(Result.isSuccess(admitOracleTraceDocument(document.success))).toBe(
+        admitted,
+      );
+    },
+  );
+
   it("canonicalizes direct Document admission at the same boundary as decoding", () => {
     const reversed = {
       ...minimalCase,
