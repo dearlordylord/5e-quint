@@ -2674,7 +2674,10 @@ const GenericSavingThrowHoleBaseMembers = [
     label: Schema.String,
     abilityD20TestRollModeEndTurnSave: Schema.Struct({
       ...BattleProcedureSourceSchema,
-      affectedAbility: AbilitySchema,
+      affectedAbility: Schema.Union([
+        AbilitySchema,
+        Schema.Literal("attackRollsAndAbilityChecks"),
+      ]),
       save: SpellConditionRepeatSaveSchema,
     }),
     ability: AbilitySchema,
@@ -4081,7 +4084,10 @@ const BattleHolePayloadMembers = [
       kind: Schema.Literal("savingThrowOutcome"),
       abilityD20TestRollModeEndTurnSave: Schema.Struct({
         ...BattleProcedureSourceSchema,
-        affectedAbility: AbilitySchema,
+        affectedAbility: Schema.Union([
+          AbilitySchema,
+          Schema.Literal("attackRollsAndAbilityChecks"),
+        ]),
         save: SpellConditionRepeatSaveSchema,
       }),
       ability: AbilitySchema,
@@ -9663,6 +9669,14 @@ function serializedBattleHoleExecutionReferences(
     activeEffectKinds: [activeEffectKind],
     location,
   });
+  const turnEndDamageEffect: SerializedEffectOccurrenceExpectation = {
+    kind: "activeEffect",
+    activeEffectKinds: [
+      "spellTurnEndDamage",
+      "attackAndAbilityCheckRollModeEndTurnSave",
+    ],
+    location: { kind: "identityOnly" },
+  };
   const damageOccurrenceReferences = (
     occurrence: Schema.Schema.Type<typeof BattleDamageOccurrenceSourceSchema>,
     ownerId: CombatantId,
@@ -9671,11 +9685,7 @@ function serializedBattleHoleExecutionReferences(
       Match.discriminatorsExhaustive("kind")({
         untrackedDamage: () => [],
         spellTurnEndDamage: ({ effectRef }) => [
-          boundOccurrence(
-            effectRef,
-            activeEffect("spellTurnEndDamage"),
-            ownerId,
-          ),
+          boundOccurrence(effectRef, turnEndDamageEffect, ownerId),
         ],
       }),
     );
@@ -10024,10 +10034,7 @@ function serializedBattleHoleExecutionReferences(
         ),
       ),
       Match.when({ spellTurnEndDamage: Match.any }, (hole) =>
-        activeOccurrenceSource(
-          hole.spellTurnEndDamage,
-          activeEffect("spellTurnEndDamage"),
-        ),
+        activeOccurrenceSource(hole.spellTurnEndDamage, turnEndDamageEffect),
       ),
       Match.when({ meleeHitRetaliatoryDamage: Match.any }, (hole) =>
         procedureSource(hole.meleeHitRetaliatoryDamage),

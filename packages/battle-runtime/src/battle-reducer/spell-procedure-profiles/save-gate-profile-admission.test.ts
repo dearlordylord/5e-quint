@@ -163,6 +163,7 @@ describe("save-gate static profile admission", () => {
   test.each([
     ["animal_friendship", "charmed", ["beast"]],
     ["charm_person", "charmed", ["humanoid"]],
+    ["charm_monster", "charmed", null],
     ["hold_person", "paralyzed", ["humanoid"]],
     ["hold_monster", "paralyzed", null],
     ["blindness_deafness", "choice", null],

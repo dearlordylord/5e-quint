@@ -61,6 +61,22 @@
   `ignore_difficult_terrain`, `block_magical_speed_reduction`,
   `block_magical_condition` and `escape_nonmagical_restraints`. The readings
   are in ASSUMPTIONS A127.
+- Phantasmal Killer runs in battle, through `saveGatedDamage`. A failed Wisdom
+  save deals the Psychic damage and leaves the new active effect
+  `attackAndAbilityCheckRollModeEndTurnSave`: Disadvantage on attack rolls and
+  ability checks while the caster concentrates, up to 1 minute. At the end of
+  each of its turns the creature saves again (the `savingThrowOutcome` hole's
+  `abilityD20TestRollModeEndTurnSave`, whose `affectedAbility` is now an
+  ability or `"attackRollsAndAbilityChecks"`). A success ends the spell; a
+  failure asks for a new `rolledDice` roll of the casting's dice
+  (`spellTurnEndDamage`) and deals it in full (ASSUMPTIONS A114). A successful
+  save against the cast deals half the damage and the caster doesn't
+  concentrate. Stored in a Glyph of Warding, it lasts its full duration.
+
+- Charm Monster joins the SRD unit catalog and runs in battle, through
+  `saveGatedCondition` as Charm Person does: any creature within 30 feet, one
+  more for each slot level above 4, Charmed for 1 hour or until the caster or
+  its allies damage it.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to

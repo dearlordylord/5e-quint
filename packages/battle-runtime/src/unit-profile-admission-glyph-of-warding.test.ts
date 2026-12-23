@@ -152,6 +152,7 @@ import {
   invisibilityUnitId,
   levitateUnitId,
   mindSpikeUnitId,
+  phantasmalKillerUnitId,
   moonbeamUnitId,
   orcRelentlessEnduranceUnitId,
   protectionFromEvilAndGoodUnitId,
@@ -1932,6 +1933,90 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     );
   });
 
+  test("stored Phantasmal Killer lasts its full duration whatever its creator concentrates on", () => {
+    const storedInvocation = storedSpellInvocation(phantasmalKillerUnitId, 4);
+    const state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        sourceSpellLevel: testBattleSpellEffectLevel(4),
+        release: { kind: "spellGlyph", storedInvocation },
+      }),
+      glyphBattle({
+        preparedSpells: [spellRecord(phantasmalKillerUnitId)],
+        spellSlots: [{ spellLevel: 4, count: 2 }],
+        targetHp: 100,
+        targetMaxHp: 100,
+      }),
+    );
+    const sourceProcedureRef = storedSpellProcedureRefInState(
+      state,
+      storedInvocation,
+    );
+    const release = (
+      fills: Parameters<typeof storedSingleCreatureReleaseWitness>[1],
+    ) =>
+      releaseGlyphStoredSpell({
+        executionRegistry,
+        state,
+        profile: requireGlyphStoredSpellProfile(),
+        witness: storedSingleCreatureReleaseWitness(
+          glyphEffectRef(state),
+          fills,
+          spellTargetId,
+          storedSingleCreatureSpellTargetFacts(
+            spellTargetId,
+            sourceProcedureRef,
+          ),
+        ),
+      });
+    const needsSave = release([]);
+    if (needsSave.tag !== "needsHoles") throw new Error("Expected a save.");
+    const save = savingThrowOutcomeFill(
+      requireReleaseHole(requireFrontierHoles(needsSave), "savingThrowOutcome"),
+      [{ targetId: spellTargetId, succeeded: false, withoutRoll: true }],
+    );
+    const needsDamage = release([save]);
+    if (needsDamage.tag !== "needsHoles") throw new Error("Expected damage.");
+    const released = release([
+      save,
+      glyphDamageRollFill(
+        requireReleaseHole(requireFrontierHoles(needsDamage), "rolledDice"),
+        [[5, 5, 5, 5]],
+      ),
+    ]);
+    if (released.tag !== "released") throw new Error("Expected a release.");
+
+    const caster = requireCombatant(released.state, spellCasterId);
+    expect(caster.concentration).toBeNull();
+    const expectedEffects = [
+      expect.objectContaining({
+        kind: "attackAndAbilityCheckRollModeEndTurnSave",
+        sourceProcedureRef,
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+      }),
+    ];
+    expect(
+      requireCombatant(released.state, spellTargetId).activeEffects,
+    ).toEqual(expectedEffects);
+
+    // The creator casts the same spell and loses Concentration on that casting.
+    const concentrating = {
+      ...released.state,
+      combatants: new Map(released.state.combatants).set(spellCasterId, {
+        ...caster,
+        concentration: {
+          sourceProcedureRef,
+          effectKind: "spellEffect" as const,
+        },
+      }),
+    };
+    expect(
+      requireCombatant(
+        breakBattleConcentration(concentrating, spellCasterId),
+        spellTargetId,
+      ).activeEffects,
+    ).toEqual(expectedEffects);
+  });
   test("rejects stored Concentration save-gated damage with area targeting outside the full-duration subset", () => {
     const singleCreatureInvocation = storedSpellInvocation(mindSpikeUnitId, 2);
     if (

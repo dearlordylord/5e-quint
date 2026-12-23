@@ -697,6 +697,27 @@ export type BattleActiveEffect = (
         { readonly kind: "concentration" }
       > & { readonly durationTicks: ElapsedTimeTicks };
     })
+  | (BattleSpellEffectBase & {
+      /**
+       * Attack rolls and ability checks in the mode, whatever their ability,
+       * with a save at the end of each of the creature's turns: a failure
+       * deals the damage again and a success ends the spell on it
+       * (Phantasmal Killer).
+       */
+      readonly kind: "attackAndAbilityCheckRollModeEndTurnSave";
+      readonly mode: AttackRollMode;
+      readonly save: SpellConditionRepeatSave;
+      readonly damage: SpellTurnEndDamage;
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
+      /** The caster's Concentration, or its full duration from a glyph. */
+      readonly expiresAt:
+        | (Extract<
+            BattleActiveEffectExpiration,
+            { readonly kind: "concentration" }
+          > & { readonly durationTicks: ElapsedTimeTicks })
+        | Extract<BattleActiveEffectExpiration, { readonly kind: "duration" }>;
+    })
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
         readonly kind: "possession";
@@ -1209,6 +1230,7 @@ export type BattleActiveEffect = (
 export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "abilityCheckRollMode",
   "abilityD20TestRollModeEndTurnSave",
+  "attackAndAbilityCheckRollModeEndTurnSave",
   "magicSuppressionEmanation",
   "bardicInspirationDie",
   "perceptionGatedAttackRollDefense",

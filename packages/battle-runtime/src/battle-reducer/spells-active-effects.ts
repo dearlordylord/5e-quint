@@ -1673,6 +1673,71 @@ export function applySelfTransformationModeEffect(input: {
   };
 }
 
+type FailedSaveActiveEffectRider = Extract<
+  SpellFailedSavePostDamageRider,
+  {
+    readonly kind:
+      | "nextAttackRollByTarget"
+      | "attackAndAbilityCheckRollModeEndTurnSave";
+  }
+>;
+
+function isFailedSaveActiveEffectRider(
+  rider: SpellFailedSavePostDamageRider,
+): rider is FailedSaveActiveEffectRider {
+  return (
+    rider.kind === "nextAttackRollByTarget" ||
+    rider.kind === "attackAndAbilityCheckRollModeEndTurnSave"
+  );
+}
+
+function failedSaveActiveEffectTemplate(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "saveGatedDamage" }
+  >;
+  readonly rider: FailedSaveActiveEffectRider;
+}) {
+  const { state, actorId, targetId, invocation } = input;
+  const source = {
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    sourceCombatantId: actorId,
+  };
+  return Match.value(input.rider).pipe(
+    Match.when({ kind: "nextAttackRollByTarget" }, ({ mode, expiresAt }) => ({
+      kind: "nextAttackRollBySelf" as const,
+      ...source,
+      mode,
+      expiresAt: activeEffectExpirationForPostDamageRider(
+        state,
+        actorId,
+        targetId,
+        expiresAt,
+      ),
+    })),
+    Match.when(
+      { kind: "attackAndAbilityCheckRollModeEndTurnSave" },
+      ({ kind, mode, durationTicks }) => ({
+        kind,
+        ...source,
+        mode,
+        save: { ability: invocation.ability, dc: invocation.dc },
+        damage: invocation.damage,
+        castOn: currentTurnAnchor(state),
+        expiresAt: {
+          kind: "concentration" as const,
+          combatantId: actorId,
+          durationTicks,
+        },
+      }),
+    ),
+    Match.exhaustive,
+  );
+}
+
 export function applyFailedSaveSpellActiveEffects(
   state: BattleState,
   actorId: CombatantId,
@@ -1685,11 +1750,13 @@ export function applyFailedSaveSpellActiveEffects(
   const activeEffectRiders = invocation.failedSavePostDamageRiders.filter(
     (
       rider,
-    ): rider is Extract<
-      SpellFailedSavePostDamageRider,
-      { readonly kind: "nextAttackRollByTarget" | "targetTurnEndDamage" }
-    > =>
-      rider.kind === "nextAttackRollByTarget" ||
+    ): rider is
+      | FailedSaveActiveEffectRider
+      | Extract<
+          SpellFailedSavePostDamageRider,
+          { readonly kind: "targetTurnEndDamage" }
+        > =>
+      isFailedSaveActiveEffectRider(rider) ||
       rider.kind === "targetTurnEndDamage",
   );
   if (activeEffectRiders.length === 0) {
@@ -1725,25 +1792,20 @@ export function applyFailedSaveSpellActiveEffects(
       }
       const allocation = allocateBattleEffectOccurrenceForCreature({
         owner: allocatedTarget,
-        effect: {
-          kind: "nextAttackRollBySelf",
-          sourceProcedureRef: invocation.sourceProcedureRef,
-          sourceCombatantId: actorId,
-          mode: rider.mode,
-          expiresAt: activeEffectExpirationForPostDamageRider(
-            state,
-            actorId,
-            target.combatantId,
-            rider.expiresAt,
-          ),
-        },
+        effect: failedSaveActiveEffectTemplate({
+          state,
+          actorId,
+          targetId,
+          invocation,
+          rider,
+        }),
       });
       allocatedTarget = allocation.owner;
       activeEffects = [
         ...activeEffects.filter(
           (effect) =>
             !(
-              effect.kind === "nextAttackRollBySelf" &&
+              effect.kind === allocation.effect.kind &&
               sourceRefsMatch(effect, sourceProcedureRef, sourceCombatantId)
             ),
         ),

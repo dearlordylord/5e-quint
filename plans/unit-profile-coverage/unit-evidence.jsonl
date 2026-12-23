@@ -726,6 +726,8 @@
 {"unitId":"druid_wild_resurgence","evidence":{"tag":"deterministic-admission-projection","taskId":"GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE","ownerPath":"packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"}}
 {"unitId":"revivify","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-REVIVIFY","ownerPath":"packages/battle-runtime/src/unit-profile-admission-revivify.test.ts"}}
 {"unitId":"freedom_of_movement","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-FREEDOM-OF-MOVEMENT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts"}}
+{"unitId":"charm_monster","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-CHARM-MONSTER","ownerPath":"packages/battle-runtime/src/unit-profile-admission-creature-charm-spells.test.ts"}}
+{"unitId":"phantasmal_killer","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-PHANTASMAL-KILLER","ownerPath":"packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts"}}
 {"unitId":"blight","evidence":{"tag":"deterministic-admission-projection","taskId":"GH970-BLIGHT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-blight.test.ts"}}
 {"unitId":"ice_storm","evidence":{"tag":"deterministic-admission-projection","taskId":"GH970-ICE-STORM","ownerPath":"packages/battle-runtime/src/unit-profile-admission-ice-storm.test.ts"}}
 {"unitId":"vitriolic_sphere","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-VITRIOLIC-SPHERE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-vitriolic-sphere.test.ts"}}

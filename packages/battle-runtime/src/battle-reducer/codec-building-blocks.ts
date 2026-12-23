@@ -1,3 +1,4 @@
+import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   AdmittedThrownWeaponDeliverySchema,
   weaponDeliveryBelongsToWeapon,
@@ -221,6 +222,11 @@ export const SpellFailedSavePostDamageRiderSchema = Schema.Union([
     kind: Schema.Literal("nextAttackRollByTarget"),
     mode: Schema.Literal("disadvantage"),
     expiresAt: Schema.Literal("endOfTargetNextTurn"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attackAndAbilityCheckRollModeEndTurnSave"),
+    mode: Schema.Literal("disadvantage"),
+    durationTicks: ElapsedTimeTicksSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("forcedReactionMovement"),
