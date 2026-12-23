@@ -354,6 +354,12 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
           conditions: ["restrained"],
           end: {
             kind: "escape",
+            sourceAreaEffectRef: requireCombatant(
+              failed.state,
+              spellCasterId,
+            ).activeEffects.find(
+              (effect) => effect.kind === "persistentAreaSaveConditionEscape",
+            )?.effectRef,
             escape: {
               kind: "abilityCheck",
               ability: "str",

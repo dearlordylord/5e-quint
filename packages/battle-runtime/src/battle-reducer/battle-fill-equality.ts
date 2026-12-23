@@ -4,6 +4,7 @@ import type {
   BattleCunningStrikeOptionChoice,
   BattleD20RollModifierDiceRoll,
   BattleD20TestDieRerollDecision,
+  BattleD20TestOutcome,
   BattleD20TestOutcomeRerollDecision,
   BattleD20TestRollRerollDecision,
   BattleFill,
@@ -134,19 +135,7 @@ export function battleContinuationFillEquals(
       concentrationSavingThrow: (left) =>
         b.kind === "concentrationSavingThrow" &&
         left.holeId === b.holeId &&
-        left.value.succeeded === b.value.succeeded &&
-        d20TestRollsEqual(left.value.d20TestRoll, b.value.d20TestRoll) &&
-        left.value.withoutRoll === b.value.withoutRoll &&
-        rerollDecisionListsEqual(
-          left.value.d20TestRerolls,
-          b.value.d20TestRerolls,
-          d20TestOutcomeRerollDecisionsEqual,
-        ) &&
-        rerollDecisionListsEqual(
-          left.value.d20TestAddedDice,
-          b.value.d20TestAddedDice,
-          d20TestAddedDieDecisionsEqual,
-        ),
+        savingThrowRollsAndDecisionsEqual(left.value, b.value),
       savingThrowOutcome: (left) =>
         b.kind === "savingThrowOutcome" &&
         left.holeId === b.holeId &&
@@ -400,18 +389,11 @@ function resubmittedFillAtAcceptedDecisions(
           : { ...fill, value };
       },
       concentrationSavingThrow: (fill) => {
-        const value = valueAtAcceptedAddedDice(
-          valueAtAcceptedRerolls(
-            fill.value,
-            accepted.kind === "concentrationSavingThrow"
-              ? accepted.value.d20TestRerolls
-              : undefined,
-            d20TestOutcomeRerollDecisionsEqual,
-          ),
+        const value = savingThrowOutcomeAtAcceptedDecisions(
+          fill.value,
           accepted.kind === "concentrationSavingThrow"
-            ? accepted.value.d20TestAddedDice
+            ? accepted.value
             : undefined,
-          d20TestAddedDieDecisionsEqual,
         );
         return value === null ? null : { ...fill, value };
       },
@@ -421,14 +403,9 @@ function resubmittedFillAtAcceptedDecisions(
             ? accepted.value.outcomes
             : undefined;
         const outcomes = fill.value.outcomes.map((outcome, index) =>
-          valueAtAcceptedAddedDice(
-            valueAtAcceptedRerolls(
-              outcome,
-              acceptedOutcomes?.[index]?.d20TestRerolls,
-              d20TestOutcomeRerollDecisionsEqual,
-            ),
-            acceptedOutcomes?.[index]?.d20TestAddedDice,
-            d20TestAddedDieDecisionsEqual,
+          savingThrowOutcomeAtAcceptedDecisions(
+            outcome,
+            acceptedOutcomes?.[index],
           ),
         );
         return outcomes.includes(null)
@@ -450,6 +427,29 @@ function resubmittedFillAtAcceptedDecisions(
           d20TestAddedDieDecisionsEqual,
         ),
     }),
+  );
+}
+
+/**
+ * A saving throw's outcome with only the accepted after-roll decisions, when
+ * the resubmitted ones extend them. An accepted choice to succeed stays as it
+ * is; without one, the resubmission may add it.
+ */
+function savingThrowOutcomeAtAcceptedDecisions(
+  outcome: BattleD20TestOutcome,
+  accepted: BattleD20TestOutcome | undefined,
+): object | null {
+  const { failedSavingThrowSuccess, ...undecided } = outcome;
+  return valueAtAcceptedAddedDice(
+    valueAtAcceptedRerolls(
+      accepted?.failedSavingThrowSuccess === undefined
+        ? undecided
+        : { ...undecided, failedSavingThrowSuccess },
+      accepted?.d20TestRerolls,
+      d20TestOutcomeRerollDecisionsEqual,
+    ),
+    accepted?.d20TestAddedDice,
+    d20TestAddedDieDecisionsEqual,
   );
 }
 
@@ -656,9 +656,20 @@ function savingThrowOutcomesEqual(
   return (
     b !== undefined &&
     a.targetId === b.targetId &&
+    savingThrowRollsAndDecisionsEqual(a, b)
+  );
+}
+
+/** Whether two answers give a saving throw the same roll, ruling and after-roll decisions. */
+function savingThrowRollsAndDecisionsEqual(
+  a: BattleD20TestOutcome,
+  b: BattleD20TestOutcome,
+): boolean {
+  return (
     a.succeeded === b.succeeded &&
     d20TestRollsEqual(a.d20TestRoll, b.d20TestRoll) &&
     a.withoutRoll === b.withoutRoll &&
+    a.failedSavingThrowSuccess?.kind === b.failedSavingThrowSuccess?.kind &&
     rerollDecisionListsEqual(
       a.d20TestRerolls,
       b.d20TestRerolls,

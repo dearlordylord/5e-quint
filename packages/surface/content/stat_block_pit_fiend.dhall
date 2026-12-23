@@ -214,18 +214,17 @@ in  { challengeRating = 20
               "The pit fiend emanates an aura in a 20-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC 21, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this pit fiend's aura for 24 hours."
           , effectKind = None Text
           }
-    , T.trait
+    , T.succeedOnFailedSave
           { name = "Legendary Resistance (4/Day)"
           , description =
               "If the pit fiend fails a saving throw, it can choose to succeed instead."
-          , effectKind = None Text
+          , uses = T.fixedUses { uses = 4 }
           }
     , T.trait
           { name = "Magic Resistance"
           , description =
               "The pit fiend has Advantage on saving throws against spells and other magical effects."
-          , effectKind = Some
-              "saving_throw_advantage_against_spell_or_other_magical_effect"
+          , effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect"
           }
     ]
   }

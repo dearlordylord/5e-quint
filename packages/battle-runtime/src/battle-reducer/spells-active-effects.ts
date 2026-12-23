@@ -3261,16 +3261,50 @@ export function markOriginAttachedPersistentAreaAreaHazardSavedThisTurn(
   );
 }
 
-export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
+export function combatantsWithoutEndedAreaRestraints(
+  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+): ReadonlyMap<CombatantId, BattleCreatureState> {
+  const liveRefs = new Set(
+    [...combatants.values()].flatMap((owner) =>
+      owner.activeEffects.map((effect) => effect.effectRef),
+    ),
+  );
+  return new Map(
+    [...combatants].map(([id, owner]) => [
+      id,
+      battleCreatureWithSpellActiveEffects(
+        owner,
+        owner.activeEffects.filter(
+          (effect) =>
+            effect.kind !== "condition" ||
+            effect.end.kind !== "escape" ||
+            effect.end.sourceAreaEffectRef === undefined ||
+            liveRefs.has(effect.end.sourceAreaEffectRef),
+        ),
+      ),
+    ]),
+  );
+}
+
+/**
+ * Restrains a creature that failed its save against an area spell for as long
+ * as the area's own effect lasts, or until it succeeds on the Strength
+ * (Athletics) check it can take an action to make. A creature the same area
+ * already holds keeps one restraint, not two.
+ */
+export function applyAreaRestraintUntilEscape(
   state: BattleState,
   targetId: CombatantId,
-  effect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "persistentAreaSaveConditionEscape" }
+  effect: Pick<
+    Extract<
+      BattleActiveEffect,
+      { readonly kind: "persistentAreaSaveConditionEscape" }
+    >,
+    "effectRef" | "sourceProcedureRef" | "sourceCombatantId" | "expiresAt"
   >,
 ): BattleState {
   const target = state.combatants.get(targetId);
-  /* v8 ignore start -- @preserve -- Defensive internal guard: PersistentAreaSaveConditionEscape failed-save outcomes are validated against the current combatant map before restraint is applied. */
+  /* v8 ignore start -- @preserve -- Defensive internal guard: an area spell's failed-save outcomes are validated against the current combatant map before restraint is applied. */
   if (target === undefined) {
     return state;
   }
@@ -3278,6 +3312,8 @@ export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
   const replacing = target.activeEffects.filter(
     (candidate) =>
       candidate.kind === "condition" &&
+      candidate.end.kind === "escape" &&
+      candidate.end.sourceAreaEffectRef === effect.effectRef &&
       activeEffectSourceMatches(candidate, effect) &&
       givesCondition(candidate, "restrained"),
   );
@@ -3291,6 +3327,7 @@ export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
       conditions: ["restrained"],
       end: {
         kind: "escape",
+        sourceAreaEffectRef: effect.effectRef,
         escape: {
           kind: "abilityCheck",
           ability: "str",
@@ -3323,6 +3360,7 @@ export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
 export function removePersistentAreaSaveConditionEscapeRestrainedCondition(input: {
   readonly state: BattleState;
   readonly targetId: CombatantId;
+  readonly sourceAreaEffectRef: BattleEffectExecutionRef;
   readonly sourceCombatantId: CombatantId;
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
 }): BattleState {
@@ -3330,6 +3368,8 @@ export function removePersistentAreaSaveConditionEscapeRestrainedCondition(input
   const effect = target?.activeEffects.find(
     (candidate): candidate is BattleActiveEffect & ConditionActiveEffect =>
       candidate.kind === "condition" &&
+      candidate.end.kind === "escape" &&
+      candidate.end.sourceAreaEffectRef === input.sourceAreaEffectRef &&
       activeEffectSourceMatches(candidate, input) &&
       givesCondition(candidate, "restrained"),
   );
