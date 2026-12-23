@@ -33,6 +33,7 @@ import {
   directedMoveTargetsOf,
   type DirectedMoveSaveEffect,
 } from "./directed-move-discovery.ts";
+import { movementHole } from "./movement-holes.ts";
 import {
   parseBattleMovement,
   resolveMovementEffectsAfterMovement,
@@ -47,7 +48,7 @@ import {
 } from "./spell-end-target-state.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 
-type DirectedMoveSubject = Extract<
+export type DirectedMoveSubject = Extract<
   BattleSubject,
   {
     readonly tag: "runtimeCommand";
@@ -87,6 +88,10 @@ export function resolveDirectedMoveSubject(
   return Match.value(input.subject).pipe(
     Match.when({ command: "designateDirectedMove" }, (subject) =>
       resolveDirectedMoveDesignation({ ...input, subject }),
+    ),
+    Match.when(
+      { command: "executeDirectedMove", route: "nowhereToGo" },
+      (subject) => resolveDirectedMoveWithNowhereToGo({ ...input, subject }),
     ),
     Match.when({ command: "executeDirectedMove" }, (subject) =>
       resolveDirectedMoveExecution({ ...input, subject }),
@@ -151,17 +156,13 @@ function resolveDirectedMoveExecution(
   // An Opportunity Attack can end the spell before the interrupted move
   // resumes: the declared move still completes.
   if (!replaying && !directedMoveIsDue(state, subject)) {
-    return invalidResult(
-      state,
-      "staleSubject",
-      "This creature has no directed move to make.",
-    );
+    return noDirectedMoveResult(state);
   }
   const [movementFill, ...otherFills] = movementFillsFirst(input.fills);
-  // A move submitted without a route is the table's ruling that the creature
-  // has nowhere to go in that direction (ASSUMPTIONS.md A134).
   if (movementFill === undefined) {
-    return resolvedResult(stateAfterDirectedMove(state, subject));
+    return needsHolesResult(state, subject, [
+      movementHole(state, subject.actorId),
+    ]);
   }
   /* v8 ignore start -- @preserve -- Malformed fill set: the directed move exposes exactly one Movement hole. */
   if (!isOfferedMovementFill(movementFill)) {
@@ -191,6 +192,33 @@ function resolveDirectedMoveExecution(
       movement: parsed.movement,
       extraFills: otherFills,
     })
+  );
+}
+
+/**
+ * The table's ruling that the creature has nowhere to go in the direction
+ * (ASSUMPTIONS.md A134).
+ */
+function resolveDirectedMoveWithNowhereToGo({
+  state,
+  subject,
+  fills,
+}: BattleResolutionInputForSubject<ExecuteDirectedMoveSubject>): BattleResolutionResult {
+  if (!directedMoveIsDue(state, subject)) return noDirectedMoveResult(state);
+  return fills.length > 0
+    ? invalidResult(
+        state,
+        "invalidFill",
+        "A creature with nowhere to go takes no fills for its directed move.",
+      )
+    : resolvedResult(stateAfterDirectedMove(state, subject));
+}
+
+function noDirectedMoveResult(state: BattleState): BattleResolutionResult {
+  return invalidResult(
+    state,
+    "staleSubject",
+    "This creature has no directed move to make.",
   );
 }
 

@@ -318,6 +318,7 @@ describe("BattleSubject identity", () => {
       executeDirectedMove: {
         effectRef,
         directionId: "runtime-command-direction",
+        route: "safestRoute",
       },
       controlledVerticalSuspensionAltitudeControl: { effectRef, targetId },
       resolveFallDamageLanding: { targetId },

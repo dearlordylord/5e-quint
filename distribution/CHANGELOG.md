@@ -9,8 +9,9 @@
   filled with a `directionId` the table names) for every creature the spell
   still Charms. On its next turn each of them must make that move with
   `executeDirectedMove` before it can `move` or end its turn; the movement fill
-  carries `directedMove` with the same `directionId`, and a call without a
-  movement fill says that it has nowhere to go. After the move it repeats its
+  carries `directedMove` with the same `directionId`. A second act, whose
+  subject has the `route` `nowhereToGo` in place of `safestRoute`, takes no fill
+  and says that the creature has nowhere to go. After the move it repeats its
   save in a `savingThrowOutcome` hole that carries `conditionDirectedMoveSave`.
   The rest of the turn is its own (ASSUMPTIONS A134). The Surface has the
   effect `caster_directed_movement` and the repeat save cadence

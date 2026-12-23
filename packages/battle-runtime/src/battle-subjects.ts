@@ -1655,6 +1655,9 @@ export const BattleSubjectSchema = Schema.Union([
     ...RejectRedundantSpellSourceFields,
     effectRef: BattleEffectExecutionRef,
     directionId: BattleLineDirectionId,
+    // The creature follows the table's safest route, or the table rules that
+    // it has nowhere to go in the direction.
+    route: Schema.Literals(["safestRoute", "nowhereToGo"]),
   }),
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
@@ -2660,6 +2663,7 @@ function battleSubjectKey(subject: BattleSubject): string {
               "trigger" in command ? command.trigger : null,
               runtimeCommandAreaMembershipTrigger(command),
               "relevantEffect" in command ? command.relevantEffect : null,
+              directedMoveRouteKey(command),
             ]),
           ),
           Match.exhaustive,
@@ -2681,6 +2685,12 @@ function runtimeCommandReferenceKey(
     "objectId" in command ? command.objectId : null,
     "weaponChange" in command ? JSON.stringify(command.weaponChange) : null,
   ];
+}
+
+function directedMoveRouteKey(
+  command: Extract<BattleSubject, { readonly tag: "runtimeCommand" }>,
+): string | null {
+  return "route" in command ? command.route : null;
 }
 
 function runtimeCommandEffectOccurrenceKey(

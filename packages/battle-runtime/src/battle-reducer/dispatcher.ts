@@ -208,6 +208,7 @@ import {
 import { compelledHaltSuppressionIssue } from "./compelled-behavior-halt.ts";
 import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
 import {
+  type DirectedMoveSubject,
   isDirectedMoveSubject,
   resolveDirectedMoveSubject,
 } from "./directed-move-procedures.ts";
@@ -1015,9 +1016,6 @@ function pendingTurnStartIssue(
     : null;
 }
 
-type DirectedMoveSubject = Parameters<
-  typeof resolveDirectedMoveSubject
->[0]["subject"];
 type MovementProcedureInput = Parameters<typeof resolveMovementProcedure>[0];
 type MovementSubject = DirectedMoveSubject | MovementProcedureInput["subject"];
 

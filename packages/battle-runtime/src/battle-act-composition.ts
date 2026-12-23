@@ -554,6 +554,7 @@ type RuntimeSpellCommandPresentation =
   | { readonly kind: "removeArea" }
   | { readonly kind: "changeDirection" }
   | { readonly kind: "chooseDirection" }
+  | { readonly kind: "directedMove" }
   | { readonly kind: "moveArea" }
   | { readonly kind: "ram" }
   | { readonly kind: "endEffect" }
@@ -594,10 +595,7 @@ const RUNTIME_SPELL_COMMAND_PRESENTATIONS = new Map<
   ],
   ["executeCompelledFlee", { kind: "suffixOperation", operation: "Flee" }],
   ["designateDirectedMove", { kind: "chooseDirection" }],
-  [
-    "executeDirectedMove",
-    { kind: "suffixOperation", operation: "Directed Move" },
-  ],
+  ["executeDirectedMove", { kind: "directedMove" }],
   [
     "controlledVerticalSuspensionAltitudeControl",
     { kind: "suffixOperation", operation: "Altitude Control" },
@@ -626,6 +624,10 @@ function runtimeSpellCommandPresentationText(
       removeArea: () => `Remove ${spellName} Area`,
       changeDirection: () => `Change ${spellName} Direction`,
       chooseDirection: () => `Direct ${spellName}`,
+      directedMove: () =>
+        "route" in subject && subject.route === "nowhereToGo"
+          ? `${spellName}: Nowhere to Go`
+          : `${spellName}: Directed Move`,
       moveArea: () => `Move ${spellName}`,
       ram: () => `Ram with ${spellName}`,
       endEffect: () => `End ${spellName}`,

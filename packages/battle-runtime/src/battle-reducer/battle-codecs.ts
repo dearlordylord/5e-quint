@@ -11394,7 +11394,11 @@ function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
         compelledEndTurnSaveHoleMatchesActor(holes, actorId, pendingProcedure),
     ),
     Match.when(
-      { tag: "runtimeCommand", command: "executeDirectedMove" },
+      {
+        tag: "runtimeCommand",
+        command: "executeDirectedMove",
+        route: "safestRoute",
+      },
       () => holes.length === 1 && holes[0]?.kind === "movement",
     ),
     Match.orElse(() => false),
@@ -11437,6 +11441,10 @@ function selectedOccurrenceSubjectRequiresNoOccurrenceHole(
     Match.when(
       { tag: "bonusActionStandardAction" },
       (value) => value.sourceEffectRef !== undefined,
+    ),
+    Match.when(
+      { tag: "runtimeCommand", command: "executeDirectedMove" },
+      ({ route }) => route === "nowhereToGo",
     ),
     Match.when({ tag: "runtimeCommand" }, (value) =>
       Match.value(value.command).pipe(

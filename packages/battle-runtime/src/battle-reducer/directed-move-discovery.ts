@@ -27,10 +27,14 @@ import type {
   BattleDirectedMoveDirectionChoiceHole,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { BattleSubject } from "../battle-subjects.ts";
+import type {
+  BattleRuntimeCommand,
+  BattleSubject,
+} from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import { currentInterruptCheckpoint } from "./battle-snapshot.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
+import { conditionSaveHoleFields } from "./condition-save-hole.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { combatantCanTakeActions } from "./creature-state-leaves.ts";
 import { movementHole } from "./movement-holes.ts";
@@ -38,7 +42,6 @@ import {
   combatantCanMoveInState,
   movementHoleHasRemainingBudget,
 } from "./movement-speed.ts";
-import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 
 export type DirectedMoveSaveEffect = BattleActiveEffect &
   ConditionActiveEffectEndingBy<"directedMoveSave">;
@@ -69,41 +72,31 @@ export function directedMoveTargetsOf(
   );
 }
 
-export function directedMoveDirectionChoiceHole(
-  casterId: CombatantId,
-  targets: readonly [DirectedMoveTarget, ...DirectedMoveTarget[]],
-): BattleDirectedMoveDirectionChoiceHole {
-  const [first, ...rest] = targets;
-  const key = [
-    "battle:directed-move-direction",
-    casterId,
-    first.effect.sourceProcedureRef,
-  ]
-    .map(String)
-    .join(":");
-  return {
-    kind: "directedMoveDirectionChoice",
-    holeId: holeId(key),
-    holeInstanceKey: holeInstanceKey(key),
-    label: "Direction the Charmed targets move in",
-    sourceCombatantId: casterId,
-    sourceProcedureRef: first.effect.sourceProcedureRef,
-    targetIds: [first.targetId, ...rest.map(({ targetId }) => targetId)],
-    requiresTableSpatialFact: true,
-  };
-}
-
 /** The Bonus Action that directs every creature the spell still Charms. */
 export function designateDirectedMoveHole(
   state: BattleState,
   casterId: CombatantId,
 ): BattleDirectedMoveDirectionChoiceHole | null {
   const [first, ...rest] = directedMoveTargetsOf(state, casterId);
-  return first === undefined ||
+  if (
+    first === undefined ||
     !canSpendBonusAction(state.currentTurnResources) ||
     !combatantCanTakeActions(state, state.combatants.get(casterId))
-    ? null
-    : directedMoveDirectionChoiceHole(casterId, [first, ...rest]);
+  ) {
+    return null;
+  }
+  const { sourceProcedureRef } = first.effect;
+  const key = `battle:directed-move-direction:${casterId}:${sourceProcedureRef}`;
+  return {
+    kind: "directedMoveDirectionChoice",
+    holeId: holeId(key),
+    holeInstanceKey: holeInstanceKey(key),
+    label: "Direction the Charmed targets move in",
+    sourceCombatantId: casterId,
+    sourceProcedureRef,
+    targetIds: [first.targetId, ...rest.map(({ targetId }) => targetId)],
+    requiresTableSpatialFact: true,
+  };
 }
 
 export function designateDirectedMoveActs(
@@ -165,7 +158,8 @@ function pendingDirectedMoves(
 
 /**
  * The turn's options once its creature owes a directed move: the move joins
- * them, and any other way to spend its movement or end its turn waits for it.
+ * them, with a route or as the table's ruling that there is nowhere to go, and
+ * any other way to spend its movement or end its turn waits for it.
  */
 export function actsWithPendingDirectedMove(
   state: BattleState,
@@ -179,16 +173,25 @@ export function actsWithPendingDirectedMove(
         ...acts.filter(
           ({ subject }) => !waitsForDirectedMove(subject, actorId),
         ),
-        ...pending.map(({ effect, designatedMove }) => ({
-          subject: {
+        ...pending.flatMap(({ effect, designatedMove }) => {
+          const subject = {
             tag: "runtimeCommand" as const,
             actorId,
             command: "executeDirectedMove" as const,
             effectRef: effect.effectRef,
             directionId: designatedMove.directionId,
-          },
-          initialHoles: [movementHole(state, actorId)],
-        })),
+          };
+          return [
+            {
+              subject: { ...subject, route: "safestRoute" as const },
+              initialHoles: [movementHole(state, actorId)],
+            },
+            {
+              subject: { ...subject, route: "nowhereToGo" as const },
+              initialHoles: [],
+            },
+          ];
+        }),
       ];
 }
 
@@ -206,11 +209,70 @@ export function pendingDirectedMoveObligationIssue(
     : null;
 }
 
-const COMMANDS_WAITING_FOR_DIRECTED_MOVE = [
-  "move",
-  "fixedCostMovementReplacement",
-  "endTurn",
-] as const;
+// The commands that spend the creature's movement in another way or end its
+// turn.
+const HELD_BACK_BY_DIRECTED_MOVE = {
+  startTurn: false,
+  endTurn: true,
+  endConcentration: false,
+  endOngoingFeature: false,
+  startSpellCasting: false,
+  continueSpellCasting: false,
+  move: true,
+  standFromProne: false,
+  dropProne: false,
+  interactWithObject: false,
+  pickUpHeldWeapon: false,
+  pickUpWeaponToCarry: false,
+  changeWeaponAfterAttack: false,
+  consumeHeldHealingPotion: false,
+  activateHeldItemCharge: false,
+  changeWeaponGrip: false,
+  exchangeSpellSlotForFeatureUse: false,
+  releaseReadiedSpell: false,
+  releaseReadiedMovement: false,
+  reportReadyTrigger: false,
+  reportEmanationAuraMembers: false,
+  releaseReadiedAction: false,
+  releaseReadiedAttack: false,
+  castTriggeredReactionSpell: false,
+  releaseGrapple: false,
+  opportunityAttack: false,
+  retaliationAttack: false,
+  persistentAreaSaveConditionSave: false,
+  persistentAreaSaveConditionEscapeSave: false,
+  persistentAreaSaveCompositeSave: false,
+  persistentAreaSaveDamageSave: false,
+  endPersistentAreaSaveDamageForEnvironment: false,
+  endPersistentAreaSaveConditionEscapeForDeparture: false,
+  endPersistentAreaSaveConditionEscapeForAreaRemoval: false,
+  directionalPersistentAreaSave: false,
+  directionalPersistentAreaDirectionChange: false,
+  movableZoneSave: false,
+  persistentAreaSaveDamageExit: false,
+  movableZoneReposition: false,
+  movableZoneRam: false,
+  releaseSpellCreatedHeldObject: false,
+  protectionRelevantEffectSave: false,
+  creatureTypeProtectionConditionAttempt: false,
+  creatureTypeProtectionPossessionAttempt: false,
+  endPersistentAreaTraitForEnvironment: false,
+  linkedDefenseResistanceDamageShareSeparation: false,
+  fixedCostMovementReplacement: true,
+  grantedAreaSaveDamageAction: false,
+  replaceSelfTransformationMode: false,
+  executeCompelledGrovel: false,
+  executeCompelledDrop: false,
+  executeCompelledApproach: false,
+  executeCompelledFlee: false,
+  designateDirectedMove: false,
+  executeDirectedMove: false,
+  controlledVerticalSuspensionAltitudeControl: false,
+  resolveFallDamageLanding: false,
+  resolveGrantedFlightEnd: false,
+  resolveMeleeHitRetaliatoryDamage: false,
+  creatureFalls: false,
+} as const satisfies Record<BattleRuntimeCommand, boolean>;
 
 // Saves that a persistent area asks for as the turn ends, which end the turn.
 const TURN_ENDING_AREA_SAVE_TRIGGERS = [
@@ -227,9 +289,7 @@ function waitsForDirectedMove(
     return false;
   }
   return (
-    COMMANDS_WAITING_FOR_DIRECTED_MOVE.some(
-      (command) => command === subject.command,
-    ) ||
+    HELD_BACK_BY_DIRECTED_MOVE[subject.command] ||
     ("trigger" in subject &&
       TURN_ENDING_AREA_SAVE_TRIGGERS.some(
         (trigger) => trigger === subject.trigger,
@@ -243,48 +303,21 @@ export function conditionDirectedMoveSavingThrowOutcomeHole(
   targetId: CombatantId,
   effect: DirectedMoveSaveEffect,
 ): BattleConditionDirectedMoveSavingThrowOutcomeHole {
-  const { save, heightenedSpellTargetDisadvantage } = effect.end;
-  const key = [
-    "battle:condition-directed-move-save",
-    targetId,
-    effect.sourceCombatantId,
-    effect.sourceProcedureRef,
-    effect.conditions.join("+"),
-    effect.effectRef,
-  ]
-    .map(String)
-    .join(":");
   return {
-    kind: "savingThrowOutcome",
-    holeId: holeId(key),
-    holeInstanceKey: holeInstanceKey(key),
-    label: `${effect.conditions.join(" and ")} save after directed movement`,
+    ...conditionSaveHoleFields({
+      state,
+      targetId,
+      effect,
+      keyPrefix: "battle:condition-directed-move-save",
+      occasion: "save after directed movement",
+    }),
     conditionDirectedMoveSave: {
       targetId,
       effectRef: effect.effectRef,
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
       conditions: effect.conditions,
-      save,
+      save: effect.end.save,
     },
-    ability: save.ability,
-    dc: save.dc,
-    areaChoices: [],
-    ...savingThrowTargetModifiers(
-      state,
-      {
-        ability: save.ability,
-        avoidsConditions: effect.conditions,
-        procedureSources: {
-          rollModes:
-            heightenedSpellTargetDisadvantage === null
-              ? []
-              : [{ targetId, rollMode: "disadvantage" }],
-          automaticSuccessTargetIds: [],
-          bonuses: [],
-        },
-      },
-      [targetId],
-    ),
   };
 }

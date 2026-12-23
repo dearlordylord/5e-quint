@@ -2148,6 +2148,7 @@ describe("battle codec execution-reference boundaries", () => {
             command: "executeDirectedMove" as const,
             effectRef: fixture.effectRef,
             directionId: battleLineDirectionId("direction:codec-directed"),
+            route: "safestRoute" as const,
           },
           initialHoles: [otherHole],
         }),

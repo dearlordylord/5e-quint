@@ -7,6 +7,7 @@ import {
 } from "@dnd/shared-algebras/conditions-algebra";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import compulsionInput from "../../surface/content/compulsion.json";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -29,6 +30,10 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
 import { battleLineDirectionId } from "./identity.ts";
+import {
+  BattleCheckpointFrontierEnvelopeSchema,
+  battleCheckpointFrontierEnvelope,
+} from "./index.ts";
 import type {
   BattleActiveEffect,
   BattleFill,
@@ -135,6 +140,18 @@ function actOf<Command extends "designateDirectedMove" | "executeDirectedMove">(
   throw new Error(`Expected ${command}.`);
 }
 
+/** The act that says the creature has nowhere to go in the direction. */
+function nowhereToGoAct(state: BattleState) {
+  const act = discoverBattleActCandidates(state).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" &&
+      subject.command === "executeDirectedMove" &&
+      subject.route === "nowhereToGo",
+  );
+  if (act === undefined) throw new Error("Expected the nowhere-to-go act.");
+  return act;
+}
+
 function designate(state: BattleState, directionId = NORTH): BattleState {
   const act = actOf(state, "designateDirectedMove");
   return resolved(
@@ -170,6 +187,12 @@ function charmed(state: BattleState, id = spellTargetId): boolean {
 function conditionEffects(state: BattleState, id = spellTargetId) {
   return requireCombatant(state, id).activeEffects.filter(
     (effect) => effect.kind === "condition",
+  );
+}
+
+function designatedMoves(state: BattleState) {
+  return conditionEffects(state).map(({ end }) =>
+    end.kind === "directedMoveSave" ? end.designatedMove : null,
   );
 }
 
@@ -481,12 +504,10 @@ describe("a creature's directed move", () => {
 
   test("with nowhere to go it stays, makes no save and has its turn", () => {
     const state = directedTurn();
+    const act = nowhereToGoAct(state);
+    expect(act.initialHoles).toEqual([]);
     const stayed = resolved(
-      resolveBattleSubject({
-        state,
-        subject: actOf(state, "executeDirectedMove").subject,
-        fills: [],
-      }),
+      resolveBattleSubject({ state, subject: act.subject, fills: [] }),
     ).state;
 
     expect(charmed(stayed)).toBe(true);
@@ -494,6 +515,68 @@ describe("a creature's directed move", () => {
     expect(runtimeCommands(stayed)).not.toContain("executeDirectedMove");
     expect(runtimeCommands(stayed)).toContain("move");
     expect(runtimeCommands(stayed)).toContain("endTurn");
+  });
+
+  test("is offered with a route to give, and with nowhere to go", () => {
+    const envelope = Schema.encodeSync(BattleCheckpointFrontierEnvelopeSchema)(
+      battleCheckpointFrontierEnvelope(directedTurn()),
+    );
+    const { frontier } = envelope;
+    if (frontier.kind !== "acts") throw new Error("Expected acts.");
+    const decodes = (acts: typeof frontier.acts) =>
+      Result.isSuccess(
+        Schema.decodeUnknownResult(BattleCheckpointFrontierEnvelopeSchema)({
+          ...envelope,
+          frontier: { ...frontier, acts },
+        }),
+      );
+    const withRoute = (route: "safestRoute" | "nowhereToGo") =>
+      frontier.acts.map((act) =>
+        act.subject.tag === "runtimeCommand" &&
+        act.subject.command === "executeDirectedMove"
+          ? { ...act, subject: { ...act.subject, route } }
+          : act,
+      );
+
+    expect(decodes(frontier.acts)).toBe(true);
+    // Only the act with a route has a movement hole.
+    expect(decodes(withRoute("safestRoute"))).toBe(false);
+    expect(decodes(withRoute("nowhereToGo"))).toBe(false);
+  });
+
+  test("asks for the route when it is submitted without one", () => {
+    const state = directedTurn();
+    const { subject, initialHoles } = actOf(state, "executeDirectedMove");
+    const request = resolveBattleSubject({ state, subject, fills: [] });
+
+    if (request.tag !== "needsHoles") throw new Error("Expected holes.");
+    expect(battleResolutionHolesForTest(request)).toEqual(initialHoles);
+    expect(designatedMoves(request.state)).toEqual(designatedMoves(state));
+    assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+      snapshot: request.snapshot,
+      subject: requireOrdinaryFrontier(request).replaySubject,
+      holes: battleResolutionHolesForTest(request),
+    });
+  });
+
+  test("refuses a route from a creature with nowhere to go", () => {
+    const state = directedTurn();
+    const route = executeDirectedMoveMovementFill(
+      requireHole(actOf(state, "executeDirectedMove").initialHoles, "movement"),
+      {
+        distanceFeet: SPEED_FEET,
+        directionId: NORTH,
+        provokedOpportunityAttacks: [],
+      },
+    );
+
+    expect(
+      resolveBattleSubject({
+        state,
+        subject: nowhereToGoAct(state).subject,
+        fills: [route],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
   });
 
   test("refuses a route beyond its Speed or in another direction", () => {
