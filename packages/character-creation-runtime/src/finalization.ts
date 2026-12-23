@@ -9,6 +9,7 @@ import {
   type FeatScoreSelection,
 } from "./feat-selection-score-sequence.ts";
 // KERNEL-COVERAGE: runtime-owner CREATION.FEATURE.PROFICIENCY_CHOICE
+// KERNEL-COVERAGE: runtime-owner CREATION.MULTICLASS.PREREQUISITE_ADMISSION
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-proficiency-choice
 // KERNEL-COVERAGE: runtime-owner CREATION.FEAT_GRANT_OCCURRENCE.CHOICE_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.feat-grant-occurrences
@@ -97,6 +98,10 @@ import {
   rolledHitDieResultAboveHitDie,
   rolledHitDieResultAboveHitDieMessage,
 } from "./character-progression-types.ts";
+import {
+  multiclassPrerequisiteShortfall,
+  multiclassPrerequisiteShortfallMessage,
+} from "./multiclass-prerequisites.ts";
 import {
   backgroundToolChoiceSpec,
   classFeatureGrantChoiceHoles,
@@ -788,6 +793,12 @@ export function executableSupportIssues(
           { tag: "selectedFeatPrerequisitesNotMet" },
         )
       : []),
+    ...multiclassPrerequisiteIssues(
+      selections.progression,
+      dependencies.background,
+      unitLibrary,
+      supportProfile,
+    ),
     ...expectedValueIssue(
       magicInitiateSpellListsAreDistinct(selections, unitLibrary),
       { tag: "duplicateMagicInitiateSpellList" },
@@ -824,6 +835,49 @@ export function executableSupportIssues(
         )
       : []),
   ];
+}
+
+/**
+ * A supported class path adds a class only as character level 2, before any
+ * class feature can raise an ability score, so the background's scores are the
+ * ones the character qualifies with. An unsupported path has its own issue: its
+ * later classes may qualify with scores this function doesn't know.
+ */
+function multiclassPrerequisiteIssues(
+  progression: FinalizedCharacterSelections["progression"],
+  background: ExecutableSupportDependencies["background"],
+  unitLibrary: UnitCatalog,
+  supportProfile: CharacterCreationSupportProfile,
+): readonly CreationFinalizationIssue[] {
+  if (
+    Result.isFailure(background) ||
+    !isSupportedProgression(progression, supportProfile)
+  ) {
+    return [];
+  }
+  const abilityScores = background.success.scoresAfterBackground;
+  return progression.advancements.flatMap(({ classUnitId }, index) =>
+    Option.match(
+      multiclassPrerequisiteShortfall({
+        abilityScores,
+        currentClassUnitIds: progressionClassUnitIds({
+          ...progression,
+          advancements: progression.advancements.slice(0, index),
+        }),
+        gainedClassUnitId: classUnitId,
+        unitLibrary,
+      }),
+      {
+        onNone: () => [],
+        onSome: (shortfall) => [
+          illegalFinalizationIssue({
+            tag: "multiclassPrerequisitesNotMet",
+            ...shortfall,
+          }),
+        ],
+      },
+    ),
+  );
 }
 
 function magicInitiateSpellListsAreDistinct(
@@ -1754,6 +1808,10 @@ function illegalFinalizationCauseMessage(
     Match.when(
       { tag: "multiplePactMagicSlotPools" },
       () => "Cannot finalize multiple Pact Magic slot pools.",
+    ),
+    Match.when(
+      { tag: "multiclassPrerequisitesNotMet" },
+      multiclassPrerequisiteShortfallMessage,
     ),
     Match.exhaustive,
   );
