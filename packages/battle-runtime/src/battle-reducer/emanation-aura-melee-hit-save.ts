@@ -198,6 +198,7 @@ function withFailedSaveCondition(
     owner: attacker,
     effect: {
       kind: "condition",
+      magical: true,
       sourceProcedureRef: save.aura.auraRef,
       sourceCombatantId: save.aura.originId,
       conditions: [save.grant.failedSaveCondition],

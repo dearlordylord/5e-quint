@@ -80,12 +80,11 @@ import type {
   StandaloneStatBlockSpeedEntry,
   StatBlockCommunication,
   StatBlockProcedureEntry,
-  StatBlockThrownWeapon,
 } from "./stat-block-types.ts";
 import {
   multiattackDispatchProcedureOrdinals,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
-  resolvedStatBlockThrownWeapon,
+  statBlockThrownWeaponProperty,
 } from "./stat-block-types.ts";
 
 /**
@@ -880,7 +879,7 @@ type AuthoredAttackType = Extract<
 
 /**
  * The ability a Stat Block attack uses when its printed bonus fits two or more
- * abilities (ASSUMPTIONS.md A108): a melee attack, or a "Melee or Ranged" one,
+ * abilities (ASSUMPTIONS.md A113): a melee attack, or a "Melee or Ranged" one,
  * uses Strength, else Dexterity; a ranged attack uses Dexterity, else the one
  * fitting ability other than Strength (in the SRD, always the spellcasting
  * ability). Undefined when that picks none.
@@ -5458,20 +5457,6 @@ const projectAuthoredSpellcastingGroup = (
   );
 };
 
-const projectAuthoredThrownWeapon = (
-  record: SrdStatBlockRecord,
-  thrownWeapon: StatBlockThrownWeapon | undefined,
-): { readonly thrownWeapon?: ThrownWeaponProjection } => {
-  const resolved = resolvedStatBlockThrownWeapon(
-    record.statBlock.gear,
-    thrownWeapon,
-  );
-  if (resolved?.kind !== "gear") {
-    return resolved === undefined ? {} : { thrownWeapon: resolved };
-  }
-  return { thrownWeapon: { kind: "gear", item: resolved.item } };
-};
-
 const projectExecutableProcedure = (
   issueContext: ProjectionIssueContext,
   record: SrdStatBlockRecord,
@@ -5580,7 +5565,11 @@ const projectExecutableProcedure = (
             attackType: "melee_or_ranged" as const,
             reachFeet,
             rangeFeet,
-            ...projectAuthoredThrownWeapon(record, thrownWeapon),
+            ...statBlockThrownWeaponProperty(
+              record.statBlock.gear,
+              thrownWeapon,
+              ({ kind, item }): ThrownWeaponProjection => ({ kind, item }),
+            ),
           }),
         ),
         Match.exhaustive,

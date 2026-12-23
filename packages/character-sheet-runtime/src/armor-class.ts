@@ -1,5 +1,8 @@
 // KERNEL-COVERAGE: runtime-owner SHEET.ARMOR_CLASS.BASE_FORMULA_CHOICE
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.armor-class-base-formula
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-class-bonus-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 import {
   characterBuildArmorTraining,
   characterBuildFeatureUnitIds,
@@ -21,15 +24,29 @@ import {
   type ArmorClassBaseSource,
   type ArmorClassState,
 } from "@dnd/shared-algebras/armor-class-algebra";
+import type {
+  ArmorMagic,
+  ArmorClassBonusTemplateMagic,
+} from "@dnd/shared-algebras/armor-magic-algebra";
 import { abilityScoreToMod } from "@dnd/shared-algebras/ability-score-algebra";
 import type {
   ClassFeatureComponentMechanics,
   EquipmentPredicate,
   UnitRecord,
 } from "@dnd/surface/surface/types";
+import {
+  magicTemplateVariantIssueMessage,
+  resolveMagicTemplateVariant,
+  type MagicTemplateBaseItemRecord,
+  type MagicTemplateVariantResolution,
+} from "@dnd/surface/surface/unit-catalog-core";
 import { Result, Option, Schema } from "effect";
 import { AbilityScore } from "@dnd/shared/types";
 
+import {
+  admitArmorMagicTemplateVariant,
+  admitShieldMagicTemplateVariant,
+} from "./armor-magic-template.ts";
 import {
   projectCharacterSheetClassFeature,
   type CharacterSheetClassFeatureFacts,
@@ -38,6 +55,7 @@ import {
   projectCharacterSheetEquipmentDefinition,
   type CharacterSheetArmorDefinitionFacts,
   type CharacterSheetEquipmentDefinitionProjection,
+  type CharacterSheetShieldDefinitionFacts,
 } from "./equipment-definition-projection.ts";
 
 import {
@@ -77,18 +95,13 @@ export function characterSheetArmorClassState(
   }
   /* v8 ignore stop -- @preserve */
 
-  const equipment = selectedLoadoutEquipmentDefinitions(
-    unitLibrary,
-    loadout.armor,
-    loadout.shield,
-  );
+  const equipment = selectedLoadoutEquipment(input);
   if (Result.isFailure(equipment)) {
     return Result.fail(equipment.failure);
   }
-  const { armorFacts, shield } = equipment.success;
-  const shieldFacts = shield?.facts;
+  const { armor, shield } = equipment.success;
 
-  const base = selectedArmorClassBase(input, armorFacts, shieldFacts);
+  const base = selectedArmorClassBase(input, armor?.facts, shield?.facts);
   /* v8 ignore next -- @preserve -- Base selection rejection is malformed stored choice or build/catalog input. */
   if (Result.isFailure(base)) return Result.fail(base.failure);
 
@@ -96,68 +109,146 @@ export function characterSheetArmorClassState(
     ...defaultState,
     abilityModifiers: characterSheetAbilityModifiers(build),
     base: base.success,
-    bonuses: selectedShieldBonuses(shield),
+    bonuses: [
+      ...selectedArmorMagicBonuses(armor),
+      ...selectedShieldBonuses(shield),
+    ],
     armorTraining: new Set(armorTraining.success),
     ...loadoutHandUses({
-      holdsShield: shieldFacts !== undefined,
+      holdsShield: shield !== undefined,
       holdsOffHandWeapon: loadout.offHandWeapon != null,
       mainWeaponGrip: loadout.weapon?.grip,
     }),
   });
 }
 
-type SelectedShield = {
-  readonly unit: UnitRecord;
-  readonly facts: Extract<
-    CharacterSheetEquipmentDefinitionProjection,
-    { readonly kind: "shield" }
-  >["facts"];
+type SelectedArmor = {
+  readonly facts: CharacterSheetArmorDefinitionFacts;
+  /** Undefined for nonmagical armor. */
+  readonly magic: ArmorMagic | undefined;
 };
 
-type SelectedLoadoutEquipmentDefinitions = {
-  readonly armorFacts: CharacterSheetArmorDefinitionFacts | undefined;
+type SelectedShield = {
+  readonly unitId: UnitRecord["id"];
+  readonly facts: CharacterSheetShieldDefinitionFacts;
+  /** Undefined for a nonmagical Shield. */
+  readonly magic: ArmorClassBonusTemplateMagic | undefined;
+};
+
+type SelectedLoadoutEquipment = {
+  readonly armor: SelectedArmor | undefined;
   readonly shield: SelectedShield | undefined;
 };
-type ArmorClassLoadoutItemId = CharacterEquipmentItemId | null | undefined;
 
-function selectedLoadoutEquipmentDefinitions(
-  unitLibrary: UnitCatalog,
-  armorItemId: ArmorClassLoadoutItemId,
-  shieldItemId: ArmorClassLoadoutItemId,
-): Result.Result<SelectedLoadoutEquipmentDefinitions, CharacterSheetIssue> {
-  const armor = selectedEquipmentUnit(unitLibrary, armorItemId);
-  if (Result.isFailure(armor)) return Result.fail(armor.failure);
-  const shield = selectedEquipmentUnit(unitLibrary, shieldItemId);
-  if (Result.isFailure(shield)) return Result.fail(shield.failure);
-  const armorDefinition = projectSelectedEquipmentDefinition(
-    armor.success,
-    "armor",
-  );
-  if (Result.isFailure(armorDefinition))
-    return Result.fail(armorDefinition.failure);
-  const shieldDefinition = projectSelectedEquipmentDefinition(
-    shield.success,
-    "shield",
-  );
-  if (Result.isFailure(shieldDefinition))
-    return Result.fail(shieldDefinition.failure);
-  return Result.succeed({
-    armorFacts: armorDefinition.success?.facts,
-    shield:
-      shield.success === undefined || shieldDefinition.success === undefined
-        ? undefined
-        : { unit: shield.success, facts: shieldDefinition.success.facts },
+function selectedLoadoutEquipment({
+  build,
+  unitLibrary,
+}: CharacterSheetArmorClassStateInput): Result.Result<
+  SelectedLoadoutEquipment,
+  CharacterSheetIssue
+> {
+  const { armor, shield } = build.equipment.loadout;
+  return Result.gen(function* () {
+    return {
+      armor:
+        armor == null ? undefined : yield* selectedArmor(armor, unitLibrary),
+      shield:
+        shield == null ? undefined : yield* selectedShield(shield, unitLibrary),
+    };
   });
 }
 
-function selectedEquipmentUnit(
+function selectedArmor(
+  itemId: CharacterEquipmentItemId,
   unitLibrary: UnitCatalog,
-  equipmentItemId: ArmorClassLoadoutItemId,
-): Result.Result<UnitRecord | undefined, CharacterSheetIssue> {
-  if (equipmentItemId == null) return Result.succeed(undefined);
-  return getRequiredUnit(
-    unitLibrary,
-    characterEquipmentItemSourceFromId(equipmentItemId).unitId,
+): Result.Result<SelectedArmor, CharacterSheetIssue> {
+  return Result.gen(function* () {
+    const { unit, definition, magicVariantId } = yield* selectedEquipmentItem(
+      itemId,
+      unitLibrary,
+    );
+    if (unit.kind !== "armor" || definition.kind !== "armor")
+      return yield* characterSheetIssue(
+        "The selected armor loadout root must project armor facts.",
+      );
+    return {
+      facts: definition.facts,
+      magic: yield* selectedItemMagic({
+        item: unit,
+        variantId: magicVariantId,
+        unitCatalog: unitLibrary,
+        admit: admitArmorMagicTemplateVariant,
+      }),
+    };
+  });
+}
+
+function selectedShield(
+  itemId: CharacterEquipmentItemId,
+  unitLibrary: UnitCatalog,
+): Result.Result<SelectedShield, CharacterSheetIssue> {
+  return Result.gen(function* () {
+    const { unit, definition, magicVariantId } = yield* selectedEquipmentItem(
+      itemId,
+      unitLibrary,
+    );
+    if (unit.kind !== "shield" || definition.kind !== "shield")
+      return yield* characterSheetIssue(
+        "The selected shield loadout root must project shield facts.",
+      );
+    return {
+      unitId: unit.id,
+      facts: definition.facts,
+      magic: yield* selectedItemMagic({
+        item: unit,
+        variantId: magicVariantId,
+        unitCatalog: unitLibrary,
+        admit: admitShieldMagicTemplateVariant,
+      }),
+    };
+  });
+}
+
+type SelectedEquipmentItem = {
+  readonly unit: UnitRecord;
+  readonly definition: CharacterSheetEquipmentDefinitionProjection;
+  readonly magicVariantId: string | undefined;
+};
+
+function selectedEquipmentItem(
+  itemId: CharacterEquipmentItemId,
+  unitLibrary: UnitCatalog,
+): Result.Result<SelectedEquipmentItem, CharacterSheetIssue> {
+  return Result.gen(function* () {
+    const { unitId, magicVariantId } =
+      characterEquipmentItemSourceFromId(itemId);
+    const unit = yield* getRequiredUnit(unitLibrary, unitId);
+    const definition = yield* selectedEquipmentDefinition(unit);
+    return { unit, definition, magicVariantId };
+  });
+}
+
+/** The item's magic, or undefined for an item that names no magic variant. */
+function selectedItemMagic<Magic extends ArmorMagic>(input: {
+  readonly item: MagicTemplateBaseItemRecord;
+  readonly variantId: string | undefined;
+  readonly unitCatalog: UnitCatalog;
+  readonly admit: (
+    variant: MagicTemplateVariantResolution,
+  ) => Result.Result<Magic, string>;
+}): Result.Result<Magic | undefined, CharacterSheetIssue> {
+  const { item, variantId, unitCatalog, admit } = input;
+  if (variantId === undefined) return Result.succeed(undefined);
+  const resolved = resolveMagicTemplateVariant({
+    item,
+    variantId,
+    unitCatalog,
+  });
+  return orCharacterSheetIssue(
+    Result.isFailure(resolved)
+      ? Result.fail(magicTemplateVariantIssueMessage(resolved.failure))
+      : admit(resolved.success),
+    (message) => message,
   );
 }
 
@@ -174,75 +265,131 @@ function selectedArmorClassBase(
   });
 }
 
+/** Magic armor's bonus counts while the armor is worn. */
+function selectedArmorMagicBonuses(
+  armor: SelectedArmor | undefined,
+): ArmorClassState["bonuses"] {
+  return armor?.magic?.kind === "bonusTemplate"
+    ? [
+        {
+          kind: "wearing_armor",
+          bonus: armorClassDelta(armor.magic.bonus),
+          categories: [armor.facts.category],
+          sourceUnitId: armor.magic.templateUnitId,
+        },
+      ]
+    : [];
+}
+
+/**
+ * A Shield's own bonus, and a magic Shield's "in addition to the Shield's
+ * normal bonus to AC". Both need training: "If you use a Shield and lack
+ * training with it, you don't gain its AC bonus" (SRD 5.2.1 rules-glossary.md
+ * "Armor Training").
+ */
 function selectedShieldBonuses(
   shield: SelectedShield | undefined,
 ): ArmorClassState["bonuses"] {
   if (shield === undefined) return [];
-  const projection = shield.facts.armorClassProjection;
+  const { bonus, handUse, trainingRequired } =
+    shield.facts.armorClassProjection;
+  const base = { kind: "shield", handUse, trainingRequired } as const;
   return [
-    {
-      kind: "shield",
-      bonus: armorClassDelta(projection.bonus),
-      handUse: projection.handUse,
-      trainingRequired: projection.trainingRequired,
-      sourceUnitId: shield.unit.id,
-    },
+    { ...base, bonus: armorClassDelta(bonus), sourceUnitId: shield.unitId },
+    ...(shield.magic === undefined
+      ? []
+      : [
+          {
+            ...base,
+            bonus: armorClassDelta(shield.magic.bonus),
+            sourceUnitId: shield.magic.templateUnitId,
+          },
+        ]),
   ];
 }
 
-function projectSelectedEquipmentDefinition(
-  unit: UnitRecord | undefined,
-  expectedKind: "armor",
+function selectedEquipmentDefinition(
+  unit: UnitRecord,
 ): Result.Result<
-  | Extract<CharacterSheetEquipmentDefinitionProjection, { kind: "armor" }>
-  | undefined,
-  CharacterSheetIssue
->;
-function projectSelectedEquipmentDefinition(
-  unit: UnitRecord | undefined,
-  expectedKind: "shield",
-): Result.Result<
-  | Extract<CharacterSheetEquipmentDefinitionProjection, { kind: "shield" }>
-  | undefined,
-  CharacterSheetIssue
->;
-function projectSelectedEquipmentDefinition(
-  unit: UnitRecord | undefined,
-  expectedKind: CharacterSheetEquipmentDefinitionProjection["kind"],
-): Result.Result<
-  CharacterSheetEquipmentDefinitionProjection | undefined,
+  CharacterSheetEquipmentDefinitionProjection,
   CharacterSheetIssue
 > {
-  if (unit === undefined) return Result.succeed(undefined);
-  const definition = projectCharacterSheetEquipmentDefinition(unit);
-  if (Result.isFailure(definition)) {
-    return characterSheetIssue(
-      definition.failure.map(({ message }) => message).join("; "),
-    );
-  }
-  return definition.success.kind === expectedKind
-    ? Result.succeed(definition.success)
-    : characterSheetIssue(
-        `The selected ${expectedKind} loadout root must project ${expectedKind} facts.`,
-      );
+  return orCharacterSheetIssue(
+    projectCharacterSheetEquipmentDefinition(unit),
+    (issues) => issues.map(({ message }) => message).join("; "),
+  );
 }
 
+function orCharacterSheetIssue<Success, Failure>(
+  result: Result.Result<Success, Failure>,
+  message: (failure: Failure) => string,
+): Result.Result<Success, CharacterSheetIssue> {
+  return Result.mapError(result, (failure) => ({
+    tag: "characterSheetIssue",
+    message: message(failure),
+  }));
+}
+
+/** What Battle needs from the worn armor and held Shield, besides their AC. */
+export type CharacterSheetSelectedEquipmentFacts = {
+  readonly armor?: {
+    /**
+     * The Strength score the armor's table lists. SRD 5.2.1 equipment.md,
+     * "Strength": "that armor reduces the wearer's speed by 10 feet unless the
+     * wearer has a Strength score equal to or higher than the listed score."
+     */
+    readonly strengthRequirement?: AbilityScore;
+    /**
+     * SRD 5.2.1 equipment.md, "Stealth": "the wearer has Disadvantage on
+     * Dexterity (Stealth) checks."
+     */
+    readonly stealthDisadvantage?: true;
+    /** Omission means nonmagical armor. */
+    readonly magic?: ArmorMagic;
+  };
+  readonly shield?: {
+    /** Omission means a nonmagical Shield. */
+    readonly magic?: ArmorClassBonusTemplateMagic;
+  };
+};
+
 /**
- * The Strength score the selected armor requires, when it lists one.
- * RAW: .references/srd-5.2.1/equipment.md, "Strength": "that armor reduces
- * the wearer's speed by 10 feet unless the wearer has a Strength score equal
- * to or higher than the listed score."
+ * The base armor's burdens stay beside the magic that lifts them (Mithral
+ * Armor), so whoever suppresses the magic gets the burdens back.
  */
-export function characterSheetSelectedArmorStrengthRequirement(
+export function characterSheetSelectedEquipmentFacts(
   input: CharacterSheetArmorClassStateInput,
+): Result.Result<CharacterSheetSelectedEquipmentFacts, CharacterSheetIssue> {
+  return Result.gen(function* () {
+    const { armor, shield } = yield* selectedLoadoutEquipment(input);
+    const strengthRequirement = yield* armorStrengthRequirement(armor?.facts);
+    return {
+      ...(armor === undefined
+        ? {}
+        : {
+            armor: {
+              ...(strengthRequirement === undefined
+                ? {}
+                : { strengthRequirement }),
+              ...(armor.facts.stealthDisadvantage === undefined
+                ? {}
+                : { stealthDisadvantage: armor.facts.stealthDisadvantage }),
+              ...(armor.magic === undefined ? {} : { magic: armor.magic }),
+            },
+          }),
+      ...(shield === undefined
+        ? {}
+        : {
+            shield: shield.magic === undefined ? {} : { magic: shield.magic },
+          }),
+    };
+  });
+}
+
+function armorStrengthRequirement(
+  armorFacts: CharacterSheetArmorDefinitionFacts | undefined,
 ): Result.Result<AbilityScore | undefined, CharacterSheetIssue> {
-  const equipment = selectedLoadoutEquipmentDefinitions(
-    input.unitLibrary,
-    input.build.equipment.loadout.armor,
-    undefined,
-  );
-  if (Result.isFailure(equipment)) return Result.fail(equipment.failure);
-  const strengthRequirement = equipment.success.armorFacts?.strengthRequirement;
+  const strengthRequirement = armorFacts?.strengthRequirement;
   if (strengthRequirement === undefined) return Result.succeed(undefined);
   /* v8 ignore start -- @preserve -- The equipment projection admits only positive integer requirements; one above the highest ability score is malformed catalog data. */
   if (!Schema.is(AbilityScore)(strengthRequirement)) {
