@@ -209,6 +209,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Open the current question about a creature losing its granted Fly Speed. Provide the table's disposition through provide_battle_input.",
   },
+  resolve_retaliatory_damage: {
+    family: "events",
+    description:
+      "Resolve the damage a creature's active spell deals back to an attacker that hit it with a melee attack roll. The engine offers it once that attack is over. Provide the damage roll, and the attacker's distance if asked, through provide_battle_input.",
+  },
   report_creature_fall: {
     family: "events",
     description:

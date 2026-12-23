@@ -1,15 +1,24 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE BATTLE.ITEM.WEAPON_BONUS_TEMPLATE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.ammunition-bonus-template
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state-queries.ts";
 import { subjectContinuationPhaseFor } from "./battle-reducer/subject-continuation-phase.ts";
-// KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE
 import { resourceCount } from "@dnd/shared/types";
 import { Match } from "effect";
 
 import {
+  attackExecutionAmmunitionMagicBonus,
   attackExecutionSelectionForOption,
   boundAttackExecutionSelectionMatchesOption,
+  type BoundCharacterWeaponAttackActionOption,
   type BoundSupportedAttackActionOption,
+  type CharacterWeaponAttackActionOption,
   type SupportedAttackActionOption,
 } from "./battle-action-options.ts";
+import type {
+  CharacterWeaponMagic,
+  WeaponMagicBonus,
+} from "./character-weapon-execution-schema.ts";
+import { optionalProperty } from "./optional-property.ts";
 import {
   combatantHandUses,
   weaponIsHeldWithTwoHands,
@@ -25,11 +34,51 @@ import type {
 } from "./battle-state-execution.ts";
 import type { CombatantId } from "./identity.ts";
 
+/** A stock of one kind of ammunition; omitting `magic` makes it nonmagical. */
 export function battleAmmunitionStock(
   ammunition: BattleAmmunitionKind,
   remaining: number,
+  magic?: CharacterWeaponMagic,
 ): BattleAmmunitionStock {
-  return { ammunition, remaining: resourceCount(remaining) };
+  return {
+    ammunition,
+    ...optionalProperty("magic", magic),
+    remaining: resourceCount(remaining),
+  };
+}
+
+/**
+ * The attacks an Ammunition weapon can make, one per stock it could fire from:
+ * nonmagical ammunition, then each stock of magic ammunition of its kind. An
+ * emptied stock keeps its attack here; `ammunitionForAttackIsReady` holds it
+ * back. An attack that fires nothing is returned alone.
+ */
+export function weaponAttackAmmunitionOptions(
+  attack: BoundCharacterWeaponAttackActionOption,
+  stocks: readonly BattleAmmunitionStock[],
+): readonly BoundCharacterWeaponAttackActionOption[] {
+  const ammunition = ammunitionRequirementForAttack(attack);
+  return [
+    attack,
+    ...stocks.flatMap((stock) =>
+      stock.magic !== undefined && stock.ammunition === ammunition
+        ? [{ ...attack, ammunitionMagic: stock.magic }]
+        : [],
+    ),
+  ];
+}
+
+/**
+ * The bonus the fired piece adds to its attack and damage rolls now. SRD 5.2.1
+ * magic-items.md "Ammunition, +1, +2, or +3": "You have a bonus to attack rolls
+ * and damage rolls made with this piece of magic ammunition." It adds to the
+ * weapon's own magic (ASSUMPTIONS A111). Nothing suppresses it yet; Antimagic
+ * Field's suppression of magic items would.
+ */
+export function ammunitionMagicBonusInEffect(
+  attack: CharacterWeaponAttackActionOption,
+): WeaponMagicBonus | null {
+  return attack.ammunitionMagic?.bonus ?? null;
 }
 
 export function ammunitionRequirementForAttack(
@@ -45,14 +94,28 @@ export function ammunitionRequirementForAttack(
   );
 }
 
-export function ammunitionStockIsAvailable(
-  combatant: BattleCreatureState | undefined,
-  ammunition: BattleAmmunitionKind,
+/**
+ * Whether the attack fires from this stock: the same kind of ammunition with
+ * the same magic bonus, so magic pieces are only spent by an attack that asks
+ * for them.
+ */
+function attackFiresFromStock(
+  attack: SupportedAttackActionOption,
+  stock: BattleAmmunitionStock,
 ): boolean {
   return (
-    combatant?.ammunitionStocks.some(
-      (stock) => stock.ammunition === ammunition && Number(stock.remaining) > 0,
-    ) ?? false
+    stock.ammunition === ammunitionRequirementForAttack(attack) &&
+    stock.magic?.bonus === attackExecutionAmmunitionMagicBonus(attack)
+  );
+}
+
+function ammunitionStockIsAvailable(
+  combatant: BattleCreatureState,
+  attack: SupportedAttackActionOption,
+): boolean {
+  return combatant.ammunitionStocks.some(
+    (stock) =>
+      attackFiresFromStock(attack, stock) && Number(stock.remaining) > 0,
   );
 }
 
@@ -70,7 +133,7 @@ export function ammunitionForAttackIsReady(
   return (
     ammunition === null ||
     (combatant !== undefined &&
-      ammunitionStockIsAvailable(combatant, ammunition) &&
+      ammunitionStockIsAvailable(combatant, attack) &&
       ammunitionCanBeDrawn(state, combatant, attack))
   );
 }
@@ -124,22 +187,6 @@ function ammunitionWeaponHandsAreAvailable(
     loadout.offHandWeapon?.itemId === attack.weaponObjectId &&
     handUses.includes("offWeapon")
   );
-}
-
-export function ammunitionStockIssues(
-  stocks: readonly BattleAmmunitionStock[],
-): string[] {
-  const seen = new Set<BattleAmmunitionKind>();
-  const issues: string[] = [];
-  for (const stock of stocks) {
-    if (seen.has(stock.ammunition)) {
-      issues.push(
-        `Duplicate ammunition stock for ammunition kind: ${stock.ammunition}`,
-      );
-    }
-    seen.add(stock.ammunition);
-  }
-  return issues;
 }
 
 export function requiredAmmunitionKinds(
@@ -207,10 +254,8 @@ export function spendAmmunitionForAcceptedAttack(input: {
       phase;
     return { ...input.state, subjectResolutionPhase: remainingPhase };
   }
-  const ammunition = ammunitionRequirementForAttack(input.attack);
-  if (ammunition === null) return input.state;
   const actor = input.state.combatants.get(input.actorId);
-  if (!ammunitionStockIsAvailable(actor, ammunition) || actor === undefined) {
+  if (actor === undefined || !ammunitionStockIsAvailable(actor, input.attack)) {
     return input.state;
   }
   return {
@@ -218,7 +263,7 @@ export function spendAmmunitionForAcceptedAttack(input: {
     combatants: new Map(input.state.combatants).set(input.actorId, {
       ...actor,
       ammunitionStocks: actor.ammunitionStocks.map((stock) =>
-        stock.ammunition === ammunition
+        attackFiresFromStock(input.attack, stock)
           ? {
               ...stock,
               remaining: resourceCount(Number(stock.remaining) - 1),

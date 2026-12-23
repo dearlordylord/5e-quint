@@ -187,6 +187,13 @@ module battleRuntimeModel {
         | _ => 0
       })
       .fold(0, (highest, amount) => if (highest > amount) highest else amount)
+
+  pure def activeEffectsProjectParalyzed(effects: Set[ActiveEffect]): bool =
+    effects.exists(effect => match effect {
+      | HoldPersonParalyzed(_) => true
+      | _ => false
+    })
+
   type PreventedProtectionCondition = PreventedCharmed | PreventedFrightened
   type PossessionAttemptDisposition = PossessionPreventedByCreatureTypeProtection | PossessionUnprevented
   type SpellAttackRollMode = NormalSpellAttackRoll | AdvantageSpellAttackRoll | DisadvantageSpellAttackRoll
