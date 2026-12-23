@@ -383,7 +383,7 @@
       "module/binding:resolveDirectionalPersistentAreaSpellAct": 31
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts": {
-      "module/binding:resolveAttackBurstSaveDamageSpellAct": 111
+      "module/binding:resolveAttackBurstSaveDamageSpellAct": 78
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
       "module/binding:resolveSpellAttackSequenceAct": 20,

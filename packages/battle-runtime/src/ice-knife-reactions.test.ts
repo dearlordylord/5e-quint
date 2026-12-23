@@ -2,9 +2,13 @@
 // after a Reaction window replays the cast. However many Reactions open on the
 // way, the attack deals its damage once and no window opens twice.
 import { describe, expect, test } from "vitest";
+import * as Result from "effect/Result";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   settleBattleRuntimeTransaction,
+  retainBattleRuntimeContinuation,
+  restoreBattleRuntimeContinuation,
+  battlePendingTransactionEnvelopeForSession,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
 import type { BattleReadiedSpellTrigger } from "./battle-interrupt-triggers.ts";
@@ -69,9 +73,11 @@ type Reactions = {
 function iceKnifeBattle(
   reactions: Reactions,
   defenderHp?: number,
+  attackerHp?: number,
 ): BattleRuntimeSession {
   const session = spellBattle({
     ...(defenderHp === undefined ? {} : { casterHp: defenderHp }),
+    ...(attackerHp === undefined ? {} : { targetHp: attackerHp }),
     cantrips: [spellRecord(rayOfFrostUnitId)],
     extraTargetIds: [watcherId, secondWatcherId],
     extraTargetSpellcasting: wizardSpellcasting({
@@ -149,9 +155,7 @@ function answerTo(
   }
   if (hole.kind === "attackRoll") return attackRollFill(hole, HIT);
   if (hole.kind === "savingThrowOutcome") {
-    return savingThrowOutcomeFill(hole, [
-      { targetId: defenderId, succeeded: false },
-    ]);
+    return savingThrowOutcomeFill(hole, [{ targetId, succeeded: false }]);
   }
   if (hole.kind === "concentrationSavingThrow") {
     return concentrationSavingThrowFill(hole, true);
@@ -167,7 +171,7 @@ function answerTo(
 type Window = Extract<BattleHole, { readonly kind: "interruptDecision" }>;
 
 /** More questions than any cast here asks, so a repeated window ends the test. */
-const QUESTION_LIMIT = 12;
+const QUESTION_LIMIT = 24;
 
 /**
  * Casts Ice Knife at the defender, who fails the burst's save, answering each
@@ -177,19 +181,36 @@ function castIceKnife(
   session: BattleRuntimeSession,
   decide: (window: Window, state: BattleState) => BattleInterruptDecision,
   rayTargetId: CombatantId = defenderId,
+  options: {
+    readonly roundTrip?: boolean;
+    readonly initialFills?: readonly BattleFill[];
+    readonly observeAnswer?: (fill: BattleFill) => void;
+    readonly concentration?: (
+      hole: Extract<BattleHole, { kind: "concentrationSavingThrow" }>,
+    ) => boolean;
+    readonly observeFinalState?: (state: BattleState) => void;
+    readonly tamper?: (
+      saved: Parameters<typeof restoreBattleRuntimeContinuation>[0],
+    ) => void;
+  } = {},
 ) {
   const { subject } = spellAct({ session, spellId: ICE_KNIFE });
   const windows: Window["trigger"][] = [];
   let latest: BattleRuntimeTransactionResult = settleBattleRuntimeTransaction({
     session,
     transaction: null,
-    operation: { kind: "ordinarySubject", subject, fills: [] },
+    operation: {
+      kind: "ordinarySubject",
+      subject,
+      fills: options.initialFills ?? [],
+    },
   });
   for (
     let asked = 0;
     latest.tag === "needsHoles" && asked < QUESTION_LIMIT;
     asked++
   ) {
+    if (options.roundTrip) latest = roundTripPending(latest, options.tamper);
     const { envelope, session: current } = latest.resolution;
     const { frontier } = envelope;
     if (frontier.kind === "interruptDecision") {
@@ -211,13 +232,30 @@ function castIceKnife(
               kind: "ordinarySubject",
               subject: frontier.replaySubject,
               fills: [
-                frontier.replaySubject.tag === "runtimeCommand"
-                  ? answerTo(frontier.holes[0], watcherId, rayTargetId)
-                  : answerTo(frontier.holes[0], attackerId, defenderId),
+                recordAnswer(
+                  frontier.holes[0].kind === "concentrationSavingThrow" &&
+                    options.concentration !== undefined
+                    ? concentrationSavingThrowFill(
+                        frontier.holes[0],
+                        options.concentration(frontier.holes[0]),
+                      )
+                    : frontier.replaySubject.tag === "runtimeCommand"
+                      ? answerTo(frontier.holes[0], watcherId, rayTargetId)
+                      : answerTo(frontier.holes[0], attackerId, defenderId),
+                  options.observeAnswer,
+                ),
               ],
             },
     });
   }
+  if (latest.tag === "invalid")
+    throw new Error(
+      JSON.stringify({
+        reason: latest.resolution.reason,
+        message: latest.resolution.message,
+      }),
+    );
+  options.observeFinalState?.(latest.resolution.session.state);
   return {
     outcome: latest.tag,
     windows,
@@ -226,10 +264,69 @@ function castIceKnife(
   };
 }
 
+function recordAnswer(
+  fill: BattleFill,
+  observe?: (fill: BattleFill) => void,
+): BattleFill {
+  observe?.(fill);
+  return fill;
+}
+
 function hitPoints(state: BattleState): number {
   const defender = state.combatants.get(defenderId);
   if (defender === undefined) throw new Error("Expected the defender.");
   return Number(defender.hp);
+}
+
+function roundTripPending(
+  result: Extract<BattleRuntimeTransactionResult, { tag: "needsHoles" }>,
+  tamper?: (
+    saved: Parameters<typeof restoreBattleRuntimeContinuation>[0],
+  ) => void,
+): Extract<BattleRuntimeTransactionResult, { tag: "needsHoles" }> {
+  const retained = retainBattleRuntimeContinuation(
+    result.resolution.session,
+    result.transaction,
+  );
+  if (Result.isFailure(retained)) throw new Error(retained.failure);
+  tamper?.(retained.success);
+  const restored = restoreBattleRuntimeContinuation(
+    JSON.parse(
+      JSON.stringify(retained.success, (_key, value) =>
+        value instanceof Map
+          ? { testMapEntries: [...value] }
+          : value instanceof Set
+            ? { testSetValues: [...value] }
+            : value,
+      ),
+      (_key, value) =>
+        value?.testMapEntries !== undefined
+          ? new Map(value.testMapEntries)
+          : value?.testSetValues !== undefined
+            ? new Set(value.testSetValues)
+            : value,
+    ),
+  );
+  if (Result.isFailure(restored)) throw new Error(restored.failure);
+  if (restored.success.transaction === null)
+    throw new Error("Expected pending cast after JSON restore.");
+  const envelope = battlePendingTransactionEnvelopeForSession(
+    restored.success.transaction,
+    restored.success.session,
+  );
+  if (envelope.tag !== "valid")
+    throw new Error("Expected the restored cast's frontier.");
+  if (envelope.envelope.frontier.kind === "acts")
+    throw new Error("Expected the pending cast to keep its question.");
+  return {
+    ...result,
+    transaction: restored.success.transaction,
+    resolution: {
+      ...result.resolution,
+      session: restored.success.session,
+      envelope: { ...envelope.envelope, frontier: envelope.envelope.frontier },
+    },
+  };
 }
 
 function decline(window: Window): BattleInterruptDecision {
@@ -255,6 +352,27 @@ function releaseRay(state: BattleState): BattleInterruptDecision {
 const SPELL_DAMAGE = ATTACK_DAMAGE + BURST_DAMAGE[0] + BURST_DAMAGE[1];
 
 describe("Reactions to Ice Knife", () => {
+  test("batched future burst answers keep separate hit and burst concentration receipts", () => {
+    const answers: BattleFill[] = [];
+    const sequential = castIceKnife(
+      iceKnifeBattle({ defenderReadiedFor: "spellCast" }),
+      decline,
+      defenderId,
+      { observeAnswer: (fill) => answers.push(fill) },
+    );
+    expect(
+      answers.filter((fill) => fill.kind === "concentrationSavingThrow"),
+    ).toHaveLength(2);
+    const batched = castIceKnife(
+      iceKnifeBattle({ defenderReadiedFor: "spellCast" }),
+      decline,
+      defenderId,
+      { initialFills: answers, roundTrip: true },
+    );
+    expect(batched).toEqual(sequential);
+    expect(batched.damage).toBe(SPELL_DAMAGE);
+  });
+
   test.each([
     { name: "no Reactions", reactions: {}, windows: [] },
     {
@@ -312,6 +430,243 @@ describe("Reactions to Ice Knife", () => {
       damage: SPELL_DAMAGE + RAY_DAMAGE,
     });
   });
+
+  test("a failed-save Reaction sees the attack damage already settled", () => {
+    const reactionHitPoints: number[] = [];
+    const result = castIceKnife(
+      iceKnifeBattle({ watcherReadiedFor: "saveFailed" }),
+      (_window, state) => {
+        reactionHitPoints.push(hitPoints(state));
+        return releaseRay(state);
+      },
+    );
+    expect(reactionHitPoints).toEqual([11]);
+    expect(result).toEqual({
+      outcome: "settled",
+      windows: ["saveFailed"],
+      damage: SPELL_DAMAGE + RAY_DAMAGE,
+    });
+  });
+
+  test("retains settled attack damage through JSON restore before a failed-save Reaction", () => {
+    const seen: number[] = [];
+    expect(
+      castIceKnife(
+        iceKnifeBattle({ watcherReadiedFor: "saveFailed" }),
+        (_window, state) => {
+          seen.push(hitPoints(state));
+          return releaseRay(state);
+        },
+        defenderId,
+        { roundTrip: true },
+      ),
+    ).toEqual({
+      outcome: "settled",
+      windows: ["saveFailed"],
+      damage: SPELL_DAMAGE + RAY_DAMAGE,
+    });
+    expect(seen).toEqual([11]);
+  });
+
+  test("settles attack Concentration before the burst's failed save", () => {
+    const seen: number[] = [];
+    const result = castIceKnife(
+      iceKnifeBattle({
+        defenderReadiedFor: "spellCast",
+        watcherReadiedFor: "saveFailed",
+      }),
+      (window, state) => {
+        if (window.trigger === "spellCast") return decline(window);
+        expect(state.combatants.get(defenderId)?.concentration).toBeNull();
+        expect(state.readiedSpells.has(defenderId)).toBe(false);
+        return decline(window);
+      },
+      defenderId,
+      {
+        roundTrip: true,
+        concentration: (hole) => {
+          seen.push(Number(hole.damageAmount));
+          return false;
+        },
+      },
+    );
+    expect(result).toEqual({
+      outcome: "settled",
+      windows: ["spellCast", "saveFailed"],
+      damage: SPELL_DAMAGE,
+    });
+    expect(seen).toEqual([ATTACK_DAMAGE]);
+  });
+
+  test("a surviving Concentration makes separate saves for the hit and the burst", () => {
+    const holes: string[] = [];
+    const damages: number[] = [];
+    const result = castIceKnife(
+      iceKnifeBattle({ defenderReadiedFor: "spellCast" }),
+      decline,
+      defenderId,
+      {
+        roundTrip: true,
+        concentration: (hole) => {
+          holes.push(String(hole.holeId));
+          damages.push(Number(hole.damageAmount));
+          return true;
+        },
+      },
+    );
+    expect(result).toEqual({
+      outcome: "settled",
+      windows: ["spellCast"],
+      damage: SPELL_DAMAGE,
+    });
+    expect(damages).toEqual([ATTACK_DAMAGE, BURST_DAMAGE[0] + BURST_DAMAGE[1]]);
+    expect(new Set(holes).size).toBe(2);
+  });
+
+  test("the attack's after-damage Reaction settles before the burst's failed-save Reaction", () => {
+    const seen: number[] = [];
+    const result = castIceKnife(
+      iceKnifeBattle({
+        watcherReadiedFor: "afterDamage",
+        secondWatcherReadiedFor: "saveFailed",
+      }),
+      (window, state) => {
+        seen.push(hitPoints(state));
+        return window.trigger === "afterDamage"
+          ? releaseRay(state)
+          : decline(window);
+      },
+      defenderId,
+      {
+        roundTrip: true,
+        observeFinalState: (state) => {
+          const actor = state.combatants.get(attackerId);
+          expect(actor?.origin.kind).toBe("character");
+          if (actor?.origin.kind !== "character")
+            throw new Error("Expected spellcaster.");
+          expect(actor.origin.spellcasting?.spellSlots).toMatchObject([
+            { expended: 1 },
+          ]);
+          expect(state.currentTurnResources.actionTakenThisTurn).toBe(true);
+          expect(state.combatants.get(watcherId)?.reactionAvailable).toBe(
+            false,
+          );
+        },
+      },
+    );
+    expect(result).toEqual({
+      outcome: "settled",
+      windows: ["afterDamage", "saveFailed"],
+      damage: SPELL_DAMAGE + RAY_DAMAGE,
+    });
+    expect(seen).toEqual([11, 8]);
+  });
+
+  test("the burst finishes after an after-damage Reaction drops its caster", () => {
+    const result = castIceKnife(
+      iceKnifeBattle(
+        { watcherReadiedFor: "afterDamage" },
+        undefined,
+        RAY_DAMAGE,
+      ),
+      (_window, state) => releaseRay(state),
+      attackerId,
+      {
+        roundTrip: true,
+        observeFinalState: (state) => {
+          expect(Number(state.combatants.get(attackerId)?.hp)).toBe(0);
+          expect(state.currentTurnResources.actionTakenThisTurn).toBe(true);
+          const actor = state.combatants.get(attackerId);
+          if (actor?.origin.kind !== "character")
+            throw new Error("Expected original caster.");
+          expect(actor.origin.spellcasting?.spellSlots).toMatchObject([
+            { expended: 1 },
+          ]);
+        },
+      },
+    );
+    expect(result).toEqual({
+      outcome: "settled",
+      windows: ["afterDamage"],
+      damage: SPELL_DAMAGE,
+    });
+  });
+
+  test.each([
+    [
+      "empty attack prefix",
+      (progress: object) => Object.assign(progress, { fills: [] }),
+      /accepted answers/,
+    ],
+    [
+      "missing attack roll",
+      (progress: object) => {
+        const evidence = progress as { fills: readonly BattleFill[] };
+        Object.assign(progress, {
+          fills: evidence.fills.filter((fill) => fill.kind !== "attackRoll"),
+        });
+      },
+      /accepted target and attack roll/,
+    ],
+    [
+      "missing hit damage roll",
+      (progress: object) => {
+        const evidence = progress as {
+          fills: readonly BattleFill[];
+          attackOutcome: { kind: "hit"; damageRoll: BattleFill };
+        };
+        Object.assign(progress, {
+          fills: evidence.fills.filter(
+            (fill) => fill.holeId !== evidence.attackOutcome.damageRoll.holeId,
+          ),
+        });
+      },
+      /accepted attack damage roll/,
+    ],
+    [
+      "wrong target",
+      (progress: object) => Object.assign(progress, { targetId: watcherId }),
+      /accepted target/,
+    ],
+    [
+      "wrong source",
+      (progress: object) =>
+        Object.assign(progress, { sourceProcedureRef: "forged-procedure" }),
+      /spell subject|spell source/,
+    ],
+    [
+      "wrong resource",
+      (progress: object) =>
+        Object.assign(progress, {
+          resource: { tag: "spellSlot", slotLevel: 2 },
+        }),
+      /spell source and resource/,
+    ],
+  ] as const)(
+    "refuses restored settled attack evidence with %s",
+    (_name, tamper, message) => {
+      expect(() =>
+        castIceKnife(
+          iceKnifeBattle({ watcherReadiedFor: "saveFailed" }),
+          decline,
+          defenderId,
+          {
+            roundTrip: true,
+            tamper: (saved) => {
+              for (const session of saved.sessions) {
+                const phase = session.state.subjectResolutionPhase;
+                if (
+                  phase.kind === "subjectContinuation" &&
+                  phase.acceptedAttackBurstAttack !== undefined
+                )
+                  tamper(phase.acceptedAttackBurstAttack);
+              }
+            },
+          },
+        ),
+      ).toThrow(message);
+    },
+  );
 
   describe("when the attack knocks the defender out", () => {
     test("the failed save offers the defender no Reaction", () => {

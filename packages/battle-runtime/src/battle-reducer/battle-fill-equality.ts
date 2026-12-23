@@ -26,6 +26,7 @@ import { opportunityAttackThreatEqual } from "./opportunity-attack-equality.ts";
 export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "targetChoice",
   "targetSpatialFacts",
+  "frightenedSourceSight",
   "attackRoll",
   "rolledDice",
   "heroicInspirationDamageDieDecision",
@@ -84,6 +85,16 @@ export function battleContinuationFillEquals(
         sameMultisetBy(
           left.spatialFacts,
           b.spatialFacts,
+          (leftFact, rightFact) =>
+            canonicalStructuralKey(leftFact) ===
+            canonicalStructuralKey(rightFact),
+        ),
+      frightenedSourceSight: (left) =>
+        b.kind === "frightenedSourceSight" &&
+        left.holeId === b.holeId &&
+        sameMultisetBy(
+          left.value.sourceFacts,
+          b.value.sourceFacts,
           (leftFact, rightFact) =>
             canonicalStructuralKey(leftFact) ===
             canonicalStructuralKey(rightFact),
@@ -320,6 +331,12 @@ export function battleResubmittedFillKeepsAcceptedFill(
   accepted: BattleFill,
   resubmitted: BattleFill,
 ): boolean {
+  if (
+    accepted.kind === "frightenedSourceSight" &&
+    resubmitted.kind === "frightenedSourceSight"
+  ) {
+    return battleContinuationFillEquals(accepted, resubmitted);
+  }
   const atAcceptedDecisions = isBattleRerollDecisionFill(resubmitted)
     ? resubmittedFillAtAcceptedDecisions(accepted, resubmitted)
     : resubmitted;

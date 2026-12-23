@@ -1277,6 +1277,9 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
       }
     | {
         readonly kind: "afterDamageSequence";
+        /** Continue an already cast spell after this damage's Reactions finish. */
+        readonly resumeSpellFills?: readonly BattleFill[];
+        readonly resumeGlyphStoredSpellReleaseReplay?: GlyphStoredSpellReleaseReplayContext;
         readonly shovePushesBeforeDamage?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
         readonly subject: BattleSubject;
         readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
@@ -5552,6 +5555,23 @@ export type BattleFrightenedSourceSightHole = {
 };
 
 export type BattleAcceptedSubjectReplayEvidence = {
+  readonly acceptedAttackBurstAttack?: {
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly resource: Extract<
+      BattleExecutableSpellInvocation,
+      { readonly procedure: "attackBurstSaveDamage" }
+    >["resource"];
+    readonly actorId: CombatantId;
+    readonly targetId: CombatantId;
+    readonly attackOutcome:
+      | { readonly kind: "hit"; readonly damageRoll: BattleRolledDiceFill }
+      | { readonly kind: "missedOrIntercepted" };
+    readonly completedLifecycleFillHoleIds: readonly BattleFill["holeId"][];
+    readonly castResourcesSpent: boolean;
+    readonly paidMetamagicApplications: readonly import("./battle-reducer/metamagic-support.ts").SpellMetamagicApplicationFact[];
+    /** Accepted attack-stage answers cannot be replaced by the burst replay. */
+    readonly fills: ReadonlyNonEmptyArray<BattleFill>;
+  };
   readonly acceptedFrightenedSourceSight?: ReadonlyNonEmptyArray<BattleFrightenedSourceSightWitness>;
   /** Reaction reductions owned by the subject, keyed to their triggering roll. Raw fills stay unchanged. */
   readonly acceptedReactionRollReductions?: ReadonlyNonEmptyArray<BattleReactionRollReduction>;

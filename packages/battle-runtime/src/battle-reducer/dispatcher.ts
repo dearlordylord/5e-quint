@@ -1,3 +1,4 @@
+import { paidAttackBurstCast } from "./attack-burst-progress.ts";
 import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
   continueWithObjectOutcomes,
@@ -488,6 +489,12 @@ function resolveBattleSubjectInternal(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): BattleResolutionResult {
+  if (interruptSubjectRequiresCheckpoint(input, options)) {
+    return withEndedOngoingFeatureFlightFallCleanup(
+      input.state,
+      resolveNormalizedBattleSubject(input, options),
+    );
+  }
   return resolveWithFrightenedRollQualification(input, (qualified) =>
     withEndedOngoingFeatureFlightFallCleanup(
       qualified.state,
@@ -1133,6 +1140,7 @@ function committedBattleSubjectContinuationMatchesSubject(
       options,
     ) ||
     siphoningSpellCastCommitCheckpointMatchesSubject(input, options) ||
+    paidAttackBurstCast(input.state, input.subject) !== undefined ||
     settledAttackHitContinuationMatchesSubject(input, options)
   );
 }

@@ -1827,6 +1827,15 @@ unmodelled are the separate model choices stated above.
 
 ## A132: A Chromatic Orb that hits a Mirror Image duplicate doesn't leap
 
+**Status: to-revise — provisional ruling.**
+
+The operator prefers rolling the damage dice to determine a possible leap,
+even though the duplicate takes no damage. Until that reading is implemented
+and reviewed, the simpler behavior below is temporarily accepted for this rare
+case. It must not be presented as settled RAW. The provisional integration
+ruling and the preferred alternative are communicated in the PR discussion;
+follow-up #1082 tracks the revision.
+
 **Assumption:** When a duplicate takes the hit of a Chromatic Orb attack, no
 damage is rolled, so the orb can't leap and the spell ends there, as it does on
 a miss.

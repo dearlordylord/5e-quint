@@ -1,3 +1,7 @@
+import {
+  paidAttackBurstCast,
+  type AttackBurstProgress,
+} from "./attack-burst-progress.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
@@ -705,10 +709,17 @@ function admitSpellInvocationForResolution(input: {
     | BonusActionSpellBattleResolutionInput["subject"];
   readonly invocation: BattleSpellProcedureExecution | undefined;
   readonly paidSiphoningCast?: BattleSiphoningSpellCastCommitCheckpoint;
+  readonly paidAttackBurst?: AttackBurstProgress;
 }): SpellInvocationResolutionAdmission {
   if (input.invocation === undefined) {
     return { tag: "unavailable" };
   }
+  if (input.paidAttackBurst !== undefined)
+    return {
+      tag: "ok",
+      invocation: input.invocation,
+      applications: input.paidAttackBurst.paidMetamagicApplications,
+    };
   if (input.paidSiphoningCast !== undefined) {
     const applications =
       input.paidSiphoningCast.paidMetamagicApplications.filter(
@@ -2343,8 +2354,10 @@ function resolveSpellActInternal(
     }),
   );
   const boundInvocation = creatureSpellProcedure(actor, subject.procedureRef);
+  const paidAttackBurst = paidAttackBurstCast(input.state, input.subject);
   const invocationCandidate =
     selectedProcedureInvocation ??
+    paidAttackBurstInvocation(paidAttackBurst, boundInvocation) ??
     (options.kind === "spatialMeleeSpellAttackProxy" &&
     boundInvocation !== undefined &&
     invocationRefHasAntimagicSuppressedRepeatResolverGuard(
@@ -2362,6 +2375,7 @@ function resolveSpellActInternal(
     subject,
     invocation: invocationCandidate,
     ...optionalProperty("paidSiphoningCast", paidSiphoningCast),
+    ...optionalProperty("paidAttackBurst", paidAttackBurst),
   });
   if (invocationAdmission.tag === "unavailable") {
     return invalidResult(
@@ -2397,7 +2411,9 @@ function resolveSpellActInternal(
   const siphoningInitialCast = isSiphoningInitialCast(invocation);
   const siphoningCastCommitAlreadyApplied = paidSiphoningCast !== undefined;
   const spellAttackCommitAlreadyApplied =
-    spatialProxyCommitAlreadyApplied || siphoningCastCommitAlreadyApplied;
+    spatialProxyCommitAlreadyApplied ||
+    siphoningCastCommitAlreadyApplied ||
+    paidAttackBurst !== undefined;
   if (
     !spellAttackCommitAlreadyApplied &&
     !spellHasAvailableSpend(actor, invocation)
@@ -2510,13 +2526,15 @@ function resolveSpellActInternal(
     );
   }
 
-  const castingState =
-    spellInvocationIsSpellcasting(invocation) &&
-    invocation.spellRuleFacts.components.verbal
-      ? revealHidden(input.state, subject.actorId)
-      : input.state;
-  const turnConstraintSomaticSpellFailure =
-    resolveSaveGatedTurnConstraintSomaticSpellFailure({
+  const castingState = spellCastingState(
+    input.state,
+    subject.actorId,
+    invocation,
+    paidAttackBurst,
+  );
+  const turnConstraintSomaticSpellFailure = admittedSomaticSpellFailure(
+    paidAttackBurst,
+    {
       state: input.state,
       castingState,
       subject,
@@ -2525,7 +2543,8 @@ function resolveSpellActInternal(
       fills: input.fills,
       ...optionalProperty("actionCostOverride", options.actionCostOverride),
       metamagicApplications: invocationAdmission.applications,
-    });
+    },
+  );
   if (turnConstraintSomaticSpellFailure.tag !== "continue") {
     return turnConstraintSomaticSpellFailure;
   }
@@ -4895,3 +4914,34 @@ export function resolveBonusActionDashSpellAct(
 }
 
 export { resolveSpellRelease } from "./spells-resolve-release.ts";
+
+function paidAttackBurstInvocation(
+  progress: AttackBurstProgress | undefined,
+  invocation: ReturnType<typeof creatureSpellProcedure>,
+) {
+  return progress === undefined ? undefined : invocation;
+}
+
+function spellCastingState(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+  progress: AttackBurstProgress | undefined,
+): BattleState {
+  if (progress !== undefined) return state;
+  return spellInvocationIsSpellcasting(invocation) &&
+    invocation.spellRuleFacts.components.verbal
+    ? revealHidden(state, actorId)
+    : state;
+}
+
+function admittedSomaticSpellFailure(
+  progress: AttackBurstProgress | undefined,
+  input: Parameters<
+    typeof resolveSaveGatedTurnConstraintSomaticSpellFailure
+  >[0],
+) {
+  return progress === undefined
+    ? resolveSaveGatedTurnConstraintSomaticSpellFailure(input)
+    : { tag: "continue" as const };
+}

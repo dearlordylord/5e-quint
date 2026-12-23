@@ -34,6 +34,8 @@ import {
   BattleFillSchema,
   BattleHoleSchema,
 } from "./battle-reducer/battle-codecs.ts";
+import { reconstructReplayContinuationFills } from "./battle-reducer/replay-continuation.ts";
+import { battleResubmittedFillKeepsAcceptedFill } from "./battle-reducer/battle-fill-equality.ts";
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
 import {
   frightenedSourceIds,
@@ -444,4 +446,95 @@ test("a Pact familiar's attack qualifies its fear, while its owner's fear does n
       "attackRoll",
     ).rollMode,
   ).toBeUndefined();
+});
+
+test("a replay keeps one source-sight answer when identical per-source facts change order", () => {
+  const initial = battle();
+  const actor = initial.combatants.get(fighterId)!;
+  const effect = actor.activeEffects.find(
+    (effect) => effect.kind === "condition",
+  )!;
+  const state = {
+    ...initial,
+    combatants: new Map(initial.combatants).set(fighterId, {
+      ...actor,
+      activeEffects: [
+        ...actor.activeEffects,
+        { ...effect, sourceCombatantId: fighterId },
+      ],
+    }),
+  };
+  const subject = fighterAttackSubject(state);
+  const target = requireHole(
+    resolveBattleSubject({ state, subject, fills: [] }),
+    "targetChoice",
+  );
+  const choice = attackTargetFill(target, fighterId, goblinId);
+  const sight = requireHole(
+    resolveBattleSubject({ state, subject, fills: [choice] }),
+    "frightenedSourceSight",
+  );
+  const recorded = {
+    kind: "frightenedSourceSight",
+    holeId: sight.holeId,
+    value: {
+      sourceFacts: sight.sourceIds.map((sourceId) => ({
+        sourceId,
+        spatial: {
+          distanceFeet: movementFeet(30),
+          cover: "none",
+          illumination: "brightLight",
+          hasSightLine: true,
+        },
+      })),
+    },
+  } as const satisfies BattleFill;
+  const second = recorded.value.sourceFacts[1]!;
+  const reordered = {
+    ...recorded,
+    value: { sourceFacts: [...recorded.value.sourceFacts].reverse() },
+  };
+  expect(reconstructReplayContinuationFills([recorded], [reordered])).toEqual([
+    recorded,
+  ]);
+  expect(battleResubmittedFillKeepsAcceptedFill(recorded, reordered)).toBe(
+    true,
+  );
+  const replayed = reconstructReplayContinuationFills(
+    [choice, recorded],
+    [choice, reordered],
+  );
+  expect(
+    requireHole(
+      resolveBattleSubject({ state, subject, fills: replayed }),
+      "attackRoll",
+    ).rollMode,
+  ).toBe("disadvantage");
+  // Two separately submitted answers to the same hole remain invalid.
+  expect(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [choice, recorded, reordered],
+    }).tag,
+  ).toBe("invalid");
+  const contradicted = {
+    ...reordered,
+    value: {
+      sourceFacts: reordered.value.sourceFacts.map((fact) => ({
+        ...fact,
+        spatial: { ...fact.spatial, hasSightLine: false },
+      })),
+    },
+  };
+  expect(
+    reconstructReplayContinuationFills([recorded], [contradicted]),
+  ).toEqual([recorded, contradicted]);
+  expect(battleResubmittedFillKeepsAcceptedFill(recorded, contradicted)).toBe(
+    false,
+  );
+  const duplicated = { ...recorded, value: { sourceFacts: [second, second] } };
+  expect(battleResubmittedFillKeepsAcceptedFill(recorded, duplicated)).toBe(
+    false,
+  );
 });

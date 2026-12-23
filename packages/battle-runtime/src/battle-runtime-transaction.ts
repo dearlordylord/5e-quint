@@ -1,3 +1,4 @@
+import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
   heldChargeActivationSubmissionIssue,
@@ -1683,6 +1684,7 @@ function validateRetainedSession(
     yield* validateRetainedSiphoningAttackHitCheckpoints(retained);
     yield* validateRetainedSpellAttackSequenceProgress(retained.state);
     yield* validateRetainedAttackHitOrderProgress(retained.state);
+    yield* validateRetainedAttackBurstProgress(retained.state);
   });
 }
 
@@ -3746,7 +3748,10 @@ function interruptedProcedureFills(
   return Match.value(continuation).pipe(
     Match.when({ kind: "replay" }, ({ fills }) => fills),
     Match.when({ kind: "resolved" }, () => []),
-    Match.when({ kind: "afterDamageSequence" }, () => []),
+    Match.when(
+      { kind: "afterDamageSequence" },
+      ({ resumeSpellFills }) => resumeSpellFills ?? [],
+    ),
     Match.when(
       { kind: "afterDamageSequenceWithPrimaryAttackFollowUp" },
       ({ fills }) => fills,
@@ -4344,4 +4349,94 @@ function nonEmpty<T>(
 ): ReadonlyNonEmptyArray<T> | undefined {
   const [first, ...rest] = values;
   return first === undefined ? undefined : [first, ...rest];
+}
+
+function validateRetainedAttackBurstProgress(
+  state: RetainedBattleState,
+): Result.Result<void, string> {
+  const phaseIssue = retainedAttackBurstPhaseIssue(state);
+  if (phaseIssue !== null) return Result.fail(phaseIssue);
+  for (const entry of state.interruptStack) {
+    const continuation =
+      entry.kind === "interruptCheckpoint"
+        ? entry.frame.continuation
+        : entry.kind === "replayContinuation"
+          ? entry.continuation
+          : undefined;
+    if (continuation === undefined) continue;
+    const issue = retainedAttackBurstContinuationIssue(state, continuation);
+    if (issue !== null) return Result.fail(issue);
+  }
+  return Result.succeed(undefined);
+}
+
+function retainedAttackBurstContinuationIssue(
+  state: RetainedBattleState,
+  continuation: BattleInterruptedProcedure,
+): string | null {
+  const glyphIssue = retainedAttackBurstGlyphIssue(continuation);
+  if (glyphIssue !== null) return glyphIssue;
+  const progress = continuation.acceptedAttackBurstAttack;
+  if (
+    continuation.kind === "afterDamageSequence" &&
+    continuation.resumeSpellFills !== undefined
+  ) {
+    if (progress === undefined)
+      return "A saved spell damage continuation requires its settled attack owner.";
+    if (
+      canonicalStructuralKey(continuation.resumeSpellFills) !==
+      canonicalStructuralKey(progress.fills)
+    )
+      return "A saved spell damage continuation cannot replace its accepted attack answers.";
+  }
+  return progress === undefined
+    ? null
+    : attackBurstProgressIssue(
+        state,
+        interruptedProcedureSubject(continuation),
+        progress,
+      );
+}
+
+function retainedAttackBurstPhaseIssue(
+  state: RetainedBattleState,
+): string | null {
+  const phase = state.subjectResolutionPhase;
+  if (
+    phase.kind === "subjectContinuation" &&
+    phase.acceptedAttackBurstAttack !== undefined
+  ) {
+    const issue = attackBurstProgressIssue(
+      state,
+      phase.subject,
+      phase.acceptedAttackBurstAttack,
+    );
+    if (issue !== null) return issue;
+  }
+  return null;
+}
+
+function retainedAttackBurstGlyphIssue(
+  continuation: BattleInterruptedProcedure,
+): string | null {
+  if (continuation.kind !== "afterDamageSequence") return null;
+  if (continuation.resumeGlyphStoredSpellReleaseReplay === undefined)
+    return continuation.resumeSpellFills !== undefined &&
+      continuation.acceptedAttackBurstAttack?.castResourcesSpent === false
+      ? "A stored spell's settled hit requires its original Glyph release context."
+      : null;
+  return retainedGlyphDamageOwnerIssue(continuation);
+}
+
+function retainedGlyphDamageOwnerIssue(
+  continuation: Extract<
+    BattleInterruptedProcedure,
+    { kind: "afterDamageSequence" }
+  >,
+): string | null {
+  return continuation.subject.tag === "actionSpell" &&
+    continuation.resumeSpellFills !== undefined &&
+    continuation.acceptedAttackBurstAttack?.castResourcesSpent === false
+    ? null
+    : "A saved Glyph damage continuation requires its original stored spell owner.";
 }

@@ -112,7 +112,11 @@ import type {
   BattleSpellDamageRollAbilityModifierFill,
   BattleSpellDamageRollAbilityModifierOption,
 } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
-import { BattleHoleSchema } from "./index.ts";
+import {
+  BattleHoleSchema,
+  retainBattleRuntimeSession,
+  restoreBattleRuntimeSession,
+} from "./index.ts";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import type { CharacterBattleCreatureInit } from "./battle-init.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -1437,6 +1441,222 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
         (slot) => slot.spellLevel === 2,
       )?.expended,
     ).toBe(0);
+  });
+
+  test("stored Ice Knife resumes its burst after a restored hit after-damage Reaction", () => {
+    const storedInvocation = storedSpellInvocation(
+      iceKnifeUnitId,
+      2,
+      "attackBurstSaveDamage",
+    );
+    const session = stateWithUnrelatedReadiedSpell(
+      sessionWithGlyphEffect(
+        requireCompletedGlyphEffect({
+          anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+          release: { kind: "spellGlyph", storedInvocation },
+        }),
+        {
+          preparedSpells: [
+            spellRecord(iceKnifeUnitId),
+            spellRecord(guidingBoltUnitId),
+          ],
+          spellSlots: [
+            { spellLevel: 1, count: 1 },
+            { spellLevel: 2, count: 1 },
+          ],
+          targetHp: 20,
+          targetMaxHp: 20,
+        },
+      ),
+      "afterDamage",
+    );
+    const state = session.state;
+    const beforeResources = state.currentTurnResources;
+    const readiedBefore = state.readiedSpells.get(spellCasterId);
+    const initialWitness = storedSingleCreatureReleaseWitness(
+      glyphEffectRef(state),
+      [],
+      spellTargetId,
+      [
+        {
+          kind: "rangedAttackEnemyProximity",
+          attackerId: spellCasterId,
+          procedureRef: storedSpellProcedureRefInState(state, storedInvocation),
+          enemies: [
+            {
+              enemyId: spellTargetId,
+              distanceFeet: movementFeet(10),
+              enemyCanSeeAttacker: true,
+            },
+          ],
+        },
+      ],
+    );
+    const needsAttack = releaseGlyphStoredSpell({
+      executionRegistry,
+      state,
+      profile: requireGlyphStoredSpellProfile(),
+      witness: initialWitness,
+    });
+    const attackFill = attackRollFill(
+      requireReleaseHole(expectNeedsReleaseHoles(needsAttack), "attackRoll"),
+      { total: 19, naturalD20: 14 },
+    );
+    const needsHitDamage = releaseGlyphStoredSpell({
+      executionRegistry,
+      state,
+      profile: requireGlyphStoredSpellProfile(),
+      witness: { ...initialWitness, fills: [attackFill] },
+    });
+    const hitDamage = requireReleaseHole(
+      expectNeedsReleaseHoles(needsHitDamage),
+      "rolledDice",
+    );
+    const awaitingReaction = releaseGlyphStoredSpell({
+      executionRegistry,
+      state,
+      profile: requireGlyphStoredSpellProfile(),
+      witness: {
+        ...initialWitness,
+        fills: [attackFill, glyphDamageRollFill(hitDamage, [[3]])],
+      },
+    });
+    expect(awaitingReaction).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "interruptDecision",
+        decisionHole: { trigger: "afterDamage" },
+      },
+    });
+    if (awaitingReaction.tag !== "needsHoles")
+      throw Error("Expected the hit's after-damage Reaction");
+    expect(
+      Number(awaitingReaction.state.combatants.get(spellTargetId)?.hp),
+    ).toBe(17);
+    const restoreCheckpoint = (checkpointState: BattleState) => {
+      const retained = retainBattleRuntimeSession(
+        battleRuntimeSessionForTest({
+          ...session,
+          state: checkpointState,
+        }),
+      );
+      // Glyph release is a direct mechanical API, so retain its actual session checkpoint.
+      const encoded = JSON.stringify(retained, (_key, value: unknown) =>
+        value instanceof Map
+          ? { testMapEntries: [...value] }
+          : value instanceof Set
+            ? { testSetValues: [...value] }
+            : value,
+      );
+      const decoded: typeof retained = JSON.parse(
+        encoded,
+        (_key, value: unknown) => {
+          if (typeof value !== "object" || value === null) return value;
+          if ("testMapEntries" in value && Array.isArray(value.testMapEntries))
+            return new Map(value.testMapEntries);
+          if ("testSetValues" in value && Array.isArray(value.testSetValues))
+            return new Set(value.testSetValues);
+          return value;
+        },
+      );
+      return restoreBattleRuntimeSession(decoded);
+    };
+    const restored = restoreCheckpoint(awaitingReaction.state);
+    expect(restored.state).toEqual(awaitingReaction.state);
+    const resumed = resolveBattleInterrupt({
+      state: restored.state,
+      fill: interruptDecisionFill(
+        requireReleaseHole(
+          requireFrontierHoles(awaitingReaction),
+          "interruptDecision",
+        ),
+        { kind: "decline", responderId: spellCasterId },
+      ),
+    });
+    if (resumed.tag === "invalid") throw Error(resumed.message);
+    expect(resumed.tag).toBe("needsHoles");
+    if (resumed.tag !== "needsHoles")
+      throw Error("Expected the stored explosion's save");
+    expect(Number(resumed.state.combatants.get(spellTargetId)?.hp)).toBe(17);
+    const save = requireReleaseHole(
+      battleResolutionHolesForTest(resumed),
+      "savingThrowOutcome",
+    );
+    const saveFill = {
+      kind: "savingThrowOutcome" as const,
+      holeId: save.holeId,
+      value: {
+        area: {
+          originAnchorId: spellTargetId,
+          affectedTargetIds: [spellTargetId],
+        },
+        outcomes: [
+          {
+            targetId: spellTargetId,
+            succeeded: false,
+            withoutRoll: true as const,
+          },
+        ],
+      },
+    };
+    const needsBurstDamage = resolveBattleSubject({
+      state: resumed.state,
+      subject: requireOrdinaryFrontier(resumed).replaySubject,
+      fills: [saveFill],
+    });
+    if (needsBurstDamage.tag !== "needsHoles")
+      throw Error(
+        `Expected explosion damage; got ${needsBurstDamage.tag}${needsBurstDamage.tag === "invalid" ? ": " + needsBurstDamage.message : ""}`,
+      );
+    const burstDamage = requireReleaseHole(
+      battleResolutionHolesForTest(needsBurstDamage),
+      "rolledDice",
+    );
+    expect(burstDamage.label).toBe("Spell burst damage (3d6-cold)");
+    let released = resolveBattleSubject({
+      state: needsBurstDamage.state,
+      subject: requireOrdinaryFrontier(needsBurstDamage).replaySubject,
+      fills: [glyphDamageRollFill(burstDamage, [[2, 2, 2]])],
+    });
+    expect(released).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "interruptDecision",
+        decisionHole: { trigger: "afterDamage" },
+      },
+    });
+    if (
+      released.tag === "needsHoles" &&
+      released.frontier.kind === "interruptDecision"
+    ) {
+      expect(released.frontier.decisionHole.trigger).toBe("afterDamage");
+      expect(Number(released.state.combatants.get(spellTargetId)?.hp)).toBe(11);
+      const restoredBurst = restoreCheckpoint(released.state);
+      expect(restoredBurst.state).toEqual(released.state);
+      released = resolveBattleInterrupt({
+        state: restoredBurst.state,
+        fill: interruptDecisionFill(released.frontier.decisionHole, {
+          kind: "decline",
+          responderId: spellCasterId,
+        }),
+      });
+    }
+    expect(released.tag).toBe("resolved");
+    if (released.tag !== "resolved")
+      throw Error("Expected completed stored Ice Knife");
+    expect(Number(released.state.combatants.get(spellTargetId)?.hp)).toBe(11);
+    expect(glyphEffects(released.state)).toEqual([]);
+    expect(released.state.interruptStack).toEqual([]);
+    expect(released.state.currentTurnResources).toMatchObject({
+      actionTakenThisTurn: beforeResources.actionTakenThisTurn,
+      currentHasBonusAction: beforeResources.currentHasBonusAction,
+      spellSlotUsesThisTurn: beforeResources.spellSlotUsesThisTurn,
+    });
+    expect(casterSpellSlotExpended(released.state, 1)).toBe(0);
+    expect(casterSpellSlotExpended(released.state, 2)).toBe(0);
+    expect(released.state.readiedSpells.get(spellCasterId)).toEqual(
+      readiedBefore,
+    );
   });
 
   test("stored spell glyph release retains its original ref after that procedure becomes unavailable", () => {
@@ -6180,7 +6400,7 @@ function storedSpiritualWeaponTargetFacts(
 
 function stateWithUnrelatedReadiedSpell(
   session: BattleRuntimeSession,
-  trigger: "spellCast" | "saveFailed" = "spellCast",
+  trigger: "spellCast" | "saveFailed" | "afterDamage" = "spellCast",
 ): BattleRuntimeSession {
   const state = session.state;
   const caster = requireCombatant(state, spellCasterId);

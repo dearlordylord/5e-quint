@@ -86,9 +86,11 @@ export function resolveWithFrightenedRollQualification(
 function sightRollerId({ subject }: AdmittedBattleResolutionInput) {
   return subject.tag === "companionAttack"
     ? battleAttackHostParticipantId(subject)
-    : "reactorId" in subject
-      ? subject.reactorId
-      : subject.actorId;
+    : "readiedSpellCasterId" in subject
+      ? subject.readiedSpellCasterId
+      : "reactorId" in subject
+        ? subject.reactorId
+        : subject.actorId;
 }
 
 function acceptedSightWitnesses(

@@ -409,7 +409,9 @@ function replayQuestionState(
     (subject.tag === "actionSpell" ||
       subject.tag === "bonusActionSpell" ||
       subject.tag === "spawnedCompanionTouchSpellProxy") &&
-    result.spellAttackSequenceProgress === undefined;
+    result.spellAttackSequenceProgress === undefined &&
+    subjectContinuationPhaseFor(result.state, subject)
+      .acceptedAttackBurstAttack === undefined;
   return attackHitOrderProgress !== undefined || castReplaysFromItsStart
     ? replayState
     : result.state;
@@ -423,7 +425,12 @@ function replayContinuationAfterSequencePart(
   return progress === undefined ||
     input.continuation.parentPosition !== undefined ||
     input.continuation.glyphStoredSpellReleaseReplay !== undefined
-    ? input.continuation
+    ? {
+        ...input.continuation,
+        ...acceptedSubjectReplayEvidence(
+          subjectContinuationPhaseFor(result.state, input.continuation.subject),
+        ),
+      }
     : {
         ...input.continuation,
         ...acceptedSubjectReplayEvidence(

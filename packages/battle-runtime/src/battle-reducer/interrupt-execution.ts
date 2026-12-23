@@ -182,6 +182,8 @@ type AfterDamageSequenceContinuation =
   | {
       readonly kind: "ordinary";
       readonly subject: BattleSubject;
+      readonly resumeSpellFills?: readonly BattleFill[];
+      readonly resumeGlyphStoredSpellReleaseReplay?: import("../battle-state-execution.ts").GlyphStoredSpellReleaseReplayContext;
     }
   | {
       readonly kind: "primaryAttackFollowUp";
@@ -212,6 +214,8 @@ const byAfterDamageSequenceContinuationKind = Match.discriminator("kind");
 export function openAfterDamageSequenceInterruptWindow(input: {
   readonly state: BattleState;
   readonly subject: BattleSubject;
+  readonly resumeSpellFills?: readonly BattleFill[];
+  readonly resumeGlyphStoredSpellReleaseReplay?: import("../battle-state-execution.ts").GlyphStoredSpellReleaseReplayContext;
   readonly events: readonly BattleAfterDamageEvent[];
   readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
   readonly shovePushesBeforeDamage?: BattlePrimaryAttackFollowUp["shovePushesBeforeDamage"];
@@ -235,7 +239,15 @@ export function openAfterDamageSequenceInterruptWindow(input: {
     objectIgnitions: input.objectIgnitions,
     droppedObjects: input.droppedObjects,
     handledInterruptTrigger: input.handledInterruptTrigger,
-    continuation: { kind: "ordinary", subject: input.subject },
+    continuation: {
+      kind: "ordinary",
+      subject: input.subject,
+      ...optionalProperty("resumeSpellFills", input.resumeSpellFills),
+      ...optionalProperty(
+        "resumeGlyphStoredSpellReleaseReplay",
+        input.resumeGlyphStoredSpellReleaseReplay,
+      ),
+    },
   });
 }
 
@@ -465,6 +477,11 @@ function retainedAfterDamageSequence(
     byAfterDamageSequenceContinuationKind("ordinary", (continuation) => ({
       kind: "afterDamageSequence" as const,
       subject: continuation.subject,
+      ...optionalProperty("resumeSpellFills", continuation.resumeSpellFills),
+      ...optionalProperty(
+        "resumeGlyphStoredSpellReleaseReplay",
+        continuation.resumeGlyphStoredSpellReleaseReplay,
+      ),
       ...optionalProperty(
         "shovePushesBeforeDamage",
         input.shovePushesBeforeDamage,
