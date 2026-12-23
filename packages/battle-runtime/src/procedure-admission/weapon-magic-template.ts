@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.weapon-bonus-template magic-item.ammunition-bonus-template
 import { Result, Schema } from "effect";
 
+import { MagicItemAttunementSchema } from "@dnd/surface/surface/schema";
 import type { UnitMechanicsAdmissionIssueDraft } from "@dnd/surface/surface/mechanics-admission";
 import {
   unitMechanicsPath,
@@ -11,14 +12,14 @@ import type { MagicTemplateVariantResolution } from "@dnd/surface/surface/unit-c
 
 import {
   WEAPON_MAGIC_BONUSES,
-  type CharacterWeaponMagic,
+  type WeaponBonusTemplateMagic,
 } from "../character-weapon-execution-schema.ts";
 
 type WeaponMagicTemplateAdmissionIssue =
   UnitMechanicsAdmissionIssueDraft<UnitMechanicsPath>;
 
 type WeaponMagicTemplateAdmission = Result.Result<
-  CharacterWeaponMagic,
+  WeaponBonusTemplateMagic,
   readonly [WeaponMagicTemplateAdmissionIssue]
 >;
 
@@ -37,13 +38,11 @@ const SourceItemFilterSchema = Schema.Struct({
 });
 
 /**
- * The one mechanics shape Battle runs: a nonattuned passive bonus to the
- * attack rolls and the damage rolls made with this item, the same number on
- * both.
+ * The one mechanics shape Battle runs: a passive bonus to the attack rolls and
+ * the damage rolls made with this item, the same number on both.
  */
 const BonusTemplateVariantMagicFields = {
   rarity: Schema.String,
-  attunement: Schema.Struct({ requiresAttunement: Schema.Literal(false) }),
   mechanics: Schema.Struct({
     family: Schema.Literal("passive"),
     grants: Schema.Tuple([
@@ -64,10 +63,12 @@ const BonusTemplateVariantMagicFields = {
 
 /**
  * SRD 5.2.1 magic-items.md "Weapon, +1, +2, or +3": "You have a bonus to
- * attack rolls and damage rolls made with this magic weapon."
+ * attack rolls and damage rolls made with this magic weapon." A variant that
+ * requires Attunement is only admitted for an attuned wielder.
  */
 const WeaponBonusTemplateVariantMagicSchema = Schema.Struct({
   ...BonusTemplateVariantMagicFields,
+  attunement: MagicItemAttunementSchema,
   destruction: Schema.Struct({ kind: Schema.Literal("none") }),
 });
 
@@ -78,6 +79,7 @@ const WeaponBonusTemplateVariantMagicSchema = Schema.Struct({
  */
 const AmmunitionBonusTemplateVariantMagicSchema = Schema.Struct({
   ...BonusTemplateVariantMagicFields,
+  attunement: Schema.Struct({ requiresAttunement: Schema.Literal(false) }),
   destruction: Schema.Struct({
     kind: Schema.Literal("becomes_nonmagical_on_hit"),
   }),
@@ -141,7 +143,7 @@ function admitBonusTemplateVariant(
       {
         reason: "unsupported_mechanics",
         mechanicsPath: WEAPON_MAGIC_TEMPLATE_VARIANT_PATH,
-        message: `Battle runs only a nonattuned +1, +2 or +3 bonus to ${item}'s attack and damage rolls, not the mechanics of ${template.id} variant ${variant.id}.`,
+        message: `Battle runs only a +1, +2 or +3 bonus to ${item}'s attack and damage rolls, not the mechanics of ${template.id} variant ${variant.id}.`,
       },
     ]);
   const [attackRoll, damageRoll] = mechanics.success.grants;

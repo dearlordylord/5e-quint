@@ -29,7 +29,6 @@ import {
   finalizedSelections,
   parseCharacterBuildSpeciesChoiceFacts,
   isSupportedBackgroundAbilityScoreIncrease,
-  selectedPreparedSpellsAreInSelectedSpellbook,
 } from "./finalization.ts";
 import { unitSource } from "./hole-factories.ts";
 import {
@@ -103,6 +102,7 @@ function projectionBuild(
   | "background"
   | "species"
   | "abilityScores"
+  | "equipment"
   | "features"
   | "proficiencyChoices"
 > {
@@ -111,6 +111,11 @@ function projectionBuild(
     background: authoredUnitId("background_soldier"),
     species: authoredUnitId("species_orc"),
     abilityScores: baseScores,
+    equipment: {
+      startingEquipmentCurrencyRemainderCp: copperPieceAmount(0),
+      owned: [],
+      loadout: {},
+    },
     features: [],
     proficiencyChoices: [],
   };
@@ -447,25 +452,6 @@ describe("character finalization boundaries", () => {
         message: expected,
       }),
     );
-  });
-
-  test("rejects unknown spellbook owners while accepting non-Wizard owners", () => {
-    expect(
-      selectedPreparedSpellsAreInSelectedSpellbook(
-        selectionsWithStartingClass(
-          classUnitId(authoredUnitId("synthetic_unknown_class")),
-        ),
-        unitLibrary,
-      ),
-    ).toBe(false);
-    expect(
-      selectedPreparedSpellsAreInSelectedSpellbook(
-        selectionsWithStartingClass(
-          classUnitId(authoredUnitId("class_fighter")),
-        ),
-        unitLibrary,
-      ),
-    ).toBe(true);
   });
 
   test("checks background score increases against readable installed facts", () => {

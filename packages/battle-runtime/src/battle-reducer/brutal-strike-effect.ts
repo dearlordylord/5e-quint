@@ -26,6 +26,10 @@ import { BRUTAL_STRIKE_EFFECT_DECISION_CHOICES } from "../unit-feature-execution
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
+import {
+  frightenedSourceApproachIssue,
+  frightenedSourceIdsField,
+} from "./frightened-approach.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 import {
   effectiveMovementSpeed,
@@ -325,6 +329,7 @@ function resolveForcefulBlowMovement(input: {
       tag: "needsHoles",
       holes: [
         forcefulBlowMovementHole(
+          input.state,
           input.followUps.move,
           input.attackerId,
           input.targetId,
@@ -369,6 +374,7 @@ function applyForcefulBlowMovement(input: {
     controlledVerticalSuspensionMovement: _controlledVerticalSuspensionMovement,
     compelledApproach: _compelledApproach,
     compelledFlee: _compelledFlee,
+    directedMove: _directedMove,
     ...firstSegment
   } = input.movementFill.value;
   /* v8 ignore start -- @preserve -- Malformed movement fill: the Forceful Blow hole fixes the attack's target. */
@@ -380,9 +386,22 @@ function applyForcefulBlowMovement(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
+  const segments = [firstSegment, ...additionalSpeedSegments];
+  // Changing Speed makes no new route, so its segments answer for it together.
+  const frightenedIssue = frightenedSourceApproachIssue({
+    state: input.state,
+    moverId: input.attackerId,
+    facts: segments.flatMap(
+      (segment) => segment.frightenedSourceApproaches ?? [],
+    ),
+    fleesFromId: undefined,
+  });
+  if (frightenedIssue !== null) {
+    return { tag: "invalid", message: frightenedIssue };
+  }
   let movedState = input.state;
   let movementCostSoFar = 0;
-  for (const segment of [firstSegment, ...additionalSpeedSegments]) {
+  for (const segment of segments) {
     const speedKindBudget = input.budget.speedKinds.find(
       (candidate) => candidate.kind === segment.speedKind,
     );
@@ -411,6 +430,7 @@ function applyForcefulBlowMovement(input: {
           Number(speedKindBudget.movementBudgetFeet) - movementCostSoFar,
         ),
         spendsTurnMovement: false,
+        frightenedLimit: { kind: "answered" },
       },
     );
     /* v8 ignore start -- @preserve -- Malformed movement fill: parseBattleMovement rechecks the path geometry and budget the Forceful Blow hole offered. */
@@ -492,6 +512,7 @@ function forcefulBlowMovementDecisionHole(
 }
 
 function forcefulBlowMovementHole(
+  state: BattleState,
   followUp: TriggeredUseFollowUp<"movement">,
   actorId: CombatantId,
   targetId: CombatantId,
@@ -509,5 +530,6 @@ function forcefulBlowMovementHole(
     },
     movementBudgetFeet: budget.movementBudgetFeet,
     speedKinds: budget.speedKinds,
+    ...frightenedSourceIdsField(state, actorId),
   };
 }

@@ -279,6 +279,80 @@ describe("Battle area input guidance", () => {
     );
   });
 
+  it("asks for sightFacts of the targets whose sight they settle", () => {
+    const targetSpatialFactRequest = {
+      kind: "unitFeatureVisibleTargetWithinRange",
+      actorId,
+      sourceProcedureRef,
+      rangeFeet: movementFeet(60),
+    } as const;
+    const guidanceRequiring = (
+      sightFactsRequiredFor: readonly (typeof actorId)[],
+    ) => {
+      const [guidance] = battleInputGuidance({
+        ...holeBase,
+        targetIds: [actorId],
+        targetSpatialFactRequest,
+        targetSightRequest: {
+          kind: "actorSeesTarget",
+          actorId,
+          sightFactsRequiredFor,
+        },
+      } satisfies BattleHole);
+      if (guidance === undefined) throw new Error("Expected sight guidance.");
+      return guidance;
+    };
+    const required = guidanceRequiring([actorId]);
+    expect(required.instructions).toContain(
+      `The acting creature must see each chosen target. When distance, cover, the sight line, light or obscurement could stop it, state the table's sightFacts for the target on that target's own spatialFacts entry. They are required for ${actorId}.`,
+    );
+    expect(guidanceRequiring([]).instructions.join(" ")).not.toContain(
+      "They are required for",
+    );
+
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(required.fillSchema, "Seen target fill"),
+    );
+    const fillWith = (sightFacts: object) => ({
+      kind: "savingThrowOutcome",
+      holeId: holeBase.holeId,
+      value: {
+        outcomes: [{ targetId: actorId, succeeded: false, withoutRoll: true }],
+      },
+      spatialFacts: [
+        { ...targetSpatialFactRequest, targetId: actorId, sightFacts },
+      ],
+    });
+    const sightFacts = {
+      distanceFeet: 30,
+      cover: "none",
+      hasSightLine: true,
+      illumination: "darkness",
+    };
+    expect(validate(fillWith(sightFacts)).valid).toBe(true);
+    const { cover: _omitted, ...withoutCover } = sightFacts;
+    expect(validate(fillWith(withoutCover)).valid).toBe(false);
+  });
+
+  it("asks for the range entry, then hearing or sight, when the target must perceive the actor", () => {
+    const [guidance] = battleInputGuidance({
+      kind: "targetChoice",
+      holeId: holeBase.holeId,
+      holeInstanceKey: holeBase.holeInstanceKey,
+      label: "Bardic Inspiration target",
+      choices: [actorId],
+      requiresTableSpatialFact: true,
+      targetSightRequest: {
+        kind: "targetSeesOrHearsActor",
+        actorId,
+        sightFactsRequiredFor: [],
+      },
+    } satisfies BattleHole);
+    expect(guidance?.instructions).toContain(
+      "The chosen target must see or hear the acting creature. The target's range entry is always required. When the target hears the acting creature, add the hearing fact and no sightFacts are needed. Otherwise, when distance, cover, the sight line, light or obscurement could stop the target from seeing the acting creature, state the table's sightFacts for the acting creature on that range entry.",
+    );
+  });
+
   it("asks for range alone when the request needs no sight", () => {
     const hole = {
       ...holeBase,

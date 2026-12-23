@@ -2,17 +2,18 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS
 
 module spellScalarBuffProjectionCore {
+  import damageComponentAdjustments.* from "./damage-component-adjustments"
   import spellInvocationResourceCore.* from "./spell-invocation-resource-core"
 
   // RAW anchors:
   // - spells.md: Casting Time and Using a Higher-Level
   //   Spell Slot.
-  // - rules-glossary.md: Armor Class, Concentration, Fly Speed, Speed, and
-  //   Temporary Hit Points.
+  // - rules-glossary.md: Armor Class, Concentration, Fly Speed, Resistance, Speed,
+  //   and Temporary Hit Points.
   // - playing-the-game.md: Temporary Hit Points.
   // - spells.md: Aid and Barkskin.
   // - spells.md: False Life, Fly, Heroism, and Longstrider.
-  // - spells.md: Shield of Faith and Spider Climb.
+  // - spells.md: Shield of Faith, Spider Climb, and Stoneskin.
   // - UBIQUITOUS_LANGUAGE.md: Spell Invocation, Spell Effect, Concentration,
   //   Speed, Armor Class, Hit Point Maximum, and Temporary Hit Points.
 
@@ -25,6 +26,7 @@ module spellScalarBuffProjectionCore {
     | BarkskinScalarBuffProfile
     | HeroismScalarBuffProfile
     | AidScalarBuffProfile
+    | StoneskinScalarBuffProfile
 
   type ScalarBuffEffect =
     | LongstriderSpeedIncreaseEffect
@@ -35,6 +37,7 @@ module spellScalarBuffProjectionCore {
     | HeroismFrightenedImmunityEffect
     | HeroismTurnStartTemporaryHitPointsEffect({ amount: int })
     | AidHitPointMaximumIncreaseEffect({ amount: int })
+    | StoneskinDamageResistanceEffect({ damageType: RuleDamageType })
 
   type ScalarBuffActiveEffectProjection =
     | ScalarBuffPersistentEffectProjection({ effect: ScalarBuffEffect })
@@ -47,6 +50,7 @@ module spellScalarBuffProjectionCore {
     | ScalarBuffHitPointMaximumProjectionDomain
     | ScalarBuffTemporaryHitPointProjectionDomain
     | ScalarBuffConditionImmunityProjectionDomain
+    | ScalarBuffDamageResistanceProjectionDomain
 
   pure def scalarBuffSpellAction(profile: ScalarBuffSpellProfile): SpellInvocationAction =
     if (profile == ShieldOfFaithScalarBuffProfile or profile == BarkskinScalarBuffProfile) BonusActionSpellInvocation else ActionTimeSpellInvocation
@@ -83,6 +87,9 @@ module spellScalarBuffProjectionCore {
           HeroismTurnStartTemporaryHitPointsEffect({ amount: spellcastingAbilityModifier }),
         )
       | AidScalarBuffProfile => Set(AidHitPointMaximumIncreaseEffect({ amount: scalarBuffAidHitPointMaximumIncrease(slotLevel) }))
+      | StoneskinScalarBuffProfile =>
+          Set(BludgeoningDamage, PiercingDamage, SlashingDamage)
+            .map(damageType => StoneskinDamageResistanceEffect({ damageType: damageType }))
     }
 
   pure def scalarBuffActiveEffectProjections(
@@ -114,6 +121,7 @@ module spellScalarBuffProjectionCore {
           | HeroismFrightenedImmunityEffect => ScalarBuffConditionImmunityProjectionDomain
           | HeroismTurnStartTemporaryHitPointsEffect(_) => ScalarBuffTemporaryHitPointProjectionDomain
           | AidHitPointMaximumIncreaseEffect(_) => ScalarBuffHitPointMaximumProjectionDomain
+          | StoneskinDamageResistanceEffect(_) => ScalarBuffDamageResistanceProjectionDomain
         }
       | ScalarBuffImmediateTemporaryHitPointProjection(_) => ScalarBuffTemporaryHitPointProjectionDomain
     }
@@ -132,5 +140,5 @@ module spellScalarBuffProjectionCore {
     ).map(scalarBuffProjectionDomain)
 
   pure def scalarBuffRequiresConcentration(profile: ScalarBuffSpellProfile): bool =
-    profile == ShieldOfFaithScalarBuffProfile or profile == SpiderClimbScalarBuffProfile or profile == FlyScalarBuffProfile or profile == HeroismScalarBuffProfile
+    profile == ShieldOfFaithScalarBuffProfile or profile == SpiderClimbScalarBuffProfile or profile == FlyScalarBuffProfile or profile == HeroismScalarBuffProfile or profile == StoneskinScalarBuffProfile
 }

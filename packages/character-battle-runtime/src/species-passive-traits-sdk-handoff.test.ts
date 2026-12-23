@@ -1,5 +1,8 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.passive-ability-check-roll-mode unit-feature.passive-saving-throw-roll-mode
-import { savingThrowTargetModifiers } from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
 import {
   grappleOutcomeFill,
   targetFill,
@@ -53,7 +56,7 @@ function fighterSheet(species: Species, id: CombatantId, initiative: number) {
 
 function saveRollModes(
   species: Species,
-  context: Parameters<typeof savingThrowTargetModifiers>[1],
+  context: Omit<Parameters<typeof savingThrowTargetModifiers>[1], "against">,
 ) {
   const id = combatantId(`combatant:${species}`);
   const session = battleSessionFromSheets({
@@ -67,8 +70,11 @@ function saveRollModes(
       ),
     ],
   });
-  return savingThrowTargetModifiers(session.state, context, "everyCombatant")
-    .targetRollModes;
+  return savingThrowTargetModifiers(
+    session.state,
+    { ...context, against: AGAINST_NONMAGICAL_EFFECT },
+    "everyCombatant",
+  ).targetRollModes;
 }
 
 /** The roll mode of `species`'s Athletics check to escape a grapple. */

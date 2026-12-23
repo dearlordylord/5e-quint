@@ -21,6 +21,7 @@ import type {
   BonusActionHealingMovementOrder,
 } from "../battle-state-execution.ts";
 import { BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES } from "../battle-state-execution.ts";
+import { frightenedSourceIdsField } from "./frightened-approach.ts";
 import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import {
   parseBattleMovement,
@@ -316,7 +317,7 @@ function resolveHealingMovementUse(
     ? {
         tag: "result",
         result: needsHolesResult(input.state, input.subject, [
-          movementHole(input.actor.combatantId, budget),
+          movementHole(input.state, input.actor.combatantId, budget),
         ]),
       }
     : resolveHealingMovementFill(
@@ -413,6 +414,7 @@ function orderHole(): BattleUnitFeatureDecisionHole {
 }
 
 function movementHole(
+  state: BattleState,
   actorId: CombatantId,
   budget: ReturnType<typeof halfCurrentSpeedMovementBudget>,
 ): BattleMovementHole {
@@ -424,5 +426,6 @@ function movementHole(
     actorId,
     movementBudgetFeet: budget.movementBudgetFeet,
     speedKinds: budget.speedKinds,
+    ...frightenedSourceIdsField(state, actorId),
   };
 }

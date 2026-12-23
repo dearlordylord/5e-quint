@@ -6175,6 +6175,93 @@ describe("SRD Unit catalog boundary", () => {
     expect(publishedRulesExcerpt(slow.id)).toContain("25 percent chance");
   });
 
+  test("decodes Confusion as a save-gated turn behavior roll", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+    const confusion = result.catalog.requireUnit("confusion");
+
+    expect(confusion.kind).toBe("spell");
+    if (confusion.kind !== "spell") return;
+    expect(confusion.mechanics.family).toBe("activation");
+    if (confusion.mechanics.family !== "activation") return;
+
+    expect(confusion.provenance).toEqual({
+      kind: "srd-5.2.1",
+      section: "spells.md#Confusion",
+    });
+    expect(confusion.mechanics).toMatchObject({
+      level: 4,
+      school: "enchantment",
+      castingTime: { kind: "action" },
+      range: { kind: "point", feet: 90 },
+      components: { v: true, s: true, m: "three nut shells" },
+      duration: { kind: "concentration", upTo: { unit: "minute", amount: 1 } },
+    });
+    expect(confusion.mechanics.phases).toEqual([
+      {
+        kind: "save_gate",
+        attachment: {
+          kind: "hole",
+          holeId: "confusion_sphere",
+          label: "spell sphere",
+          value: {
+            kind: "area",
+            shape: {
+              kind: "sphere",
+              radiusFeet: {
+                kind: "linear_per_level",
+                axis: "slot",
+                base: 10,
+                perLevel: 5,
+                startingAtLevel: 4,
+              },
+            },
+            origin: { kind: "point_within_range" },
+          },
+        },
+        ability: "wis",
+        dc: { kind: "caster_spell_save_dc" },
+        onFail: {
+          kind: "composite",
+          effects: [
+            {
+              kind: "restrict_action_usage",
+              actions: ["bonus_action", "reaction"],
+            },
+            {
+              kind: "roll_turn_behavior",
+              timing: "start_of_target_turn",
+              roll: { dice: 1, dieSize: 10 },
+              behaviors: [
+                {
+                  fromRoll: 1,
+                  behavior: "move_in_rolled_direction",
+                  directionRoll: { dice: 1, dieSize: 4 },
+                  directions: ["north", "east", "south", "west"],
+                },
+                { fromRoll: 2, behavior: "no_movement_or_action" },
+                {
+                  fromRoll: 7,
+                  behavior: "one_melee_attack_against_random_creature",
+                },
+                { fromRoll: 9, behavior: "target_chooses" },
+              ],
+            },
+          ],
+        },
+        onSuccess: { kind: "none" },
+        repeatSaves: [
+          { cadence: "end_of_target_turn", onSuccess: "ends_on_target" },
+        ],
+      },
+    ]);
+    expect(publishedRulesExcerpt(confusion.id)).toContain(
+      "can't take Bonus Actions or Reactions",
+    );
+  });
+
   test("rejects contradictory Revivify death target-state filters", () => {
     const decode = Schema.decodeUnknownResult(
       Schema.toType(TargetSelectionSchema),

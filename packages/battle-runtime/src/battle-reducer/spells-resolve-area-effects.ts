@@ -763,6 +763,25 @@ export function resolvePersistentAreaSaveConditionEscapeSpellAct(input: {
   });
 }
 
+function persistentAreaSaveCompositeAreaChoiceKind(
+  invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "persistentAreaSaveComposite" }
+  >,
+): "anchoredPointOriginCylinderArea" | "anchoredPointOriginSphereArea" {
+  return Match.value(invocation.targeting.kind).pipe(
+    Match.when(
+      "pointOriginCylinder",
+      () => "anchoredPointOriginCylinderArea" as const,
+    ),
+    Match.when(
+      "pointOriginSphere",
+      () => "anchoredPointOriginSphereArea" as const,
+    ),
+    Match.exhaustive,
+  );
+}
+
 export function resolvePersistentAreaSaveCompositeSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -779,7 +798,7 @@ export function resolvePersistentAreaSaveCompositeSpellAct(input: {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "persistent-area save-composite uses one table-supplied cylinder area fill.",
+      "persistent-area save-composite uses one table-supplied area fill.",
     );
   }
   /* v8 ignore stop -- @preserve */
@@ -789,14 +808,20 @@ export function resolvePersistentAreaSaveCompositeSpellAct(input: {
     ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  // The first test narrows the choice to the kinds that carry an area id.
   if (
-    input.fillSet.areaChoice.kind !== "anchoredPointOriginCylinderArea" ||
+    !(
+      input.fillSet.areaChoice.kind === "anchoredPointOriginCylinderArea" ||
+      input.fillSet.areaChoice.kind === "anchoredPointOriginSphereArea"
+    ) ||
+    input.fillSet.areaChoice.kind !==
+      persistentAreaSaveCompositeAreaChoiceKind(input.invocation) ||
     input.fillSet.areaChoice.areaId.length === 0
   ) {
     return invalidResult(
       input.input.state,
       "invalidFill",
-      "persistent-area save-composite area id must be a non-empty cylinder area.",
+      "persistent-area save-composite area must have an id and the shape its spell creates.",
     );
   }
   /* v8 ignore stop -- @preserve */

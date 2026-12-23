@@ -133,6 +133,7 @@ import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
 import {
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
+  maybeOpenSightReactionWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -191,6 +192,7 @@ import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { combatantSenses } from "./observer-senses.ts";
 import {
   duplicateHitInterceptionCheck,
   duplicateHitInterceptionRollIsUnasked,
@@ -361,6 +363,7 @@ import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spe
 import {
   battleStateAfterTargetActionEarlyEndForActor,
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import {
@@ -462,7 +465,11 @@ type ResolveSpellActInternalOptions =
     };
 
 type SpellDamageAttackOutcome =
-  | { readonly tag: "spellAttackMissWithDamage" }
+  | {
+      readonly tag: "spellAttackMissWithDamage";
+      /** The extra damage a miss gets: the caster's curses on the target. */
+      readonly targetDamageRiders: readonly SpellTargetDamageRider[];
+    }
   | {
       readonly tag: "spellAttackHit";
       readonly critical: boolean;
@@ -1458,6 +1465,17 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      saveGatedRolledTurnBehavior: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       saveGatedTurnConstraintBundle: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -2084,6 +2102,7 @@ export function resolveSpellAttackDamageAct(
         application,
         { kind: "attackDamage", damageRollId },
         [...answers, ...relationships],
+        cast.battleObserverSenses,
         "afterPrimaryReaction",
       );
       if (resolved.tag === "settled") {
@@ -2160,6 +2179,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "saveGatedConditionImmunity",
   "saveGatedAttackRollAdvantage",
   "saveGatedConditionWithRepeat",
+  "saveGatedRolledTurnBehavior",
   "compelledNextTurnBehavior",
   "saveGatedCurse",
   "persistentAreaTrait",
@@ -2957,15 +2977,12 @@ function resolveSpellActInternal(
       return resolveSpellActInternal(
         {
           ...input,
-          fills: [
-            ...input.fills
-              .filter(
-                (fill) => fill.kind !== "targetingSaveInterdictionOutcome",
-              )
-              .map((fill) =>
-                fill === originalTargetFill ? replacementTargetFill : fill,
-              ),
-          ],
+          fills: fillsWithMovedTarget({
+            fills: input.fills,
+            outcomeFill: interdictionCheck.outcomeFill,
+            originalFill: originalTargetFill,
+            movedFill: replacementTargetFill,
+          }),
         },
         executionRegistry,
         options,
@@ -3237,7 +3254,11 @@ function resolveSpellActInternal(
           attackRolledStateBeforeHitContinuations.combatants.get(
             target.combatantId,
           ) ?? target,
-        targetSpatialFacts: fillSet.targetSpatialFacts,
+        attackerSenses: combatantSenses(
+          attackRolledStateBeforeHitContinuations,
+          subject.actorId,
+          input.battleObserverSenses,
+        ),
         triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
         fill: fillSet.duplicateHitInterceptionRoll,
       });
@@ -3334,7 +3355,7 @@ function resolveSpellActInternal(
             ),
           )
         : spellDamageTypes(invocationForResolution);
-      const reactionWindow = maybeOpenInterruptWindow(
+      const reactionWindow = maybeOpenSightReactionWindow(
         attackRolledStateBeforeHitContinuations,
         {
           trigger: "attackHit",
@@ -3374,6 +3395,7 @@ function resolveSpellActInternal(
           ),
         },
         input.handledInterruptTrigger,
+        input.battleObserverSenses,
       );
       if (reactionWindow !== null) {
         return reactionWindow;
@@ -3496,7 +3518,10 @@ function resolveSpellActInternal(
             critical,
             targetDamageRiders: spellTargetDamageRiders,
           }
-        : { tag: "spellAttackMissWithDamage" as const },
+        : {
+            tag: "spellAttackMissWithDamage" as const,
+            targetDamageRiders: spellTargetDamageRiders,
+          },
     };
   })();
   if (spellDamageContext.tag !== "damageContext") {
@@ -3512,7 +3537,7 @@ function resolveSpellActInternal(
     attackOutcome.tag === "spellAttackHit" ? attackOutcome : null;
   const spellAttackHit = spellAttackHitOutcome !== null;
   const critical = spellAttackHitOutcome?.critical ?? false;
-  const hitTargetDamageRiders = spellAttackHitOutcome?.targetDamageRiders ?? [];
+  const hitTargetDamageRiders = attackOutcome.targetDamageRiders;
 
   const damageInvocation = transmutedSpellDamageInvocation(
     invocationForResolution,
@@ -3656,7 +3681,7 @@ function resolveSpellActInternal(
     abilityModifierAdditions.additions,
   );
   const spellDamageByType = spellDamageByTypeForTarget(
-    target,
+    spellDamageBaseState,
     modifiedDamageInvocation,
     effectiveDamageRoll,
     spellDamageResult,
@@ -4292,6 +4317,7 @@ function spendSpellActResolutionResources(
       saveGatedConditionWithRepeat: spendSpellCast,
       saveGatedAreaControl: spendSpellCast,
       saveGatedTurnConstraintBundle: spendSpellCast,
+      saveGatedRolledTurnBehavior: spendSpellCast,
       persistentAreaSaveCondition: spendSpellCast,
       directionalPersistentArea: spendSpellCast,
       persistentAreaSaveDamage: spendSpellCast,

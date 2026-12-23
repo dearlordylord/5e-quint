@@ -50,7 +50,10 @@ import {
   concentrationSavingThrowHole,
 } from "./battle-reducer/damage-apply.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { SAVE_GATED_TURN_CONSTRAINT_SOMATIC_FAILURE_PERCENT } from "./battle-reducer/domain-constants.ts";
 import {
   discoverBattleActs,
@@ -1684,7 +1687,7 @@ function saveGatedTurnConstraintBundleProjection(
   const dexteritySavingThrowDelta =
     savingThrowTargetModifiers(
       state.battle.state,
-      { ability: "dex" },
+      { ability: "dex", against: AGAINST_NONMAGICAL_EFFECT },
       "everyCombatant",
     ).targetBonuses.flatMap((projection) =>
       projection.targetId === spellTargetId &&

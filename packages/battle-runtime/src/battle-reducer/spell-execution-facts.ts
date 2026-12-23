@@ -242,6 +242,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
   selfTransformationMode: { executionClass: "actionCast" },
   triggeredArmorDefense: { executionClass: "triggeredReactionOrActionCast" },
   saveGatedTurnConstraintBundle: { executionClass: "actionCast" },
+  saveGatedRolledTurnBehavior: { executionClass: "actionCast" },
   persistentAreaSaveComposite: { executionClass: "actionCast" },
   stagedSaveCondition: {
     executionClass: "actionCast",

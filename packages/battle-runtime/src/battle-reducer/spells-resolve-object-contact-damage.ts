@@ -6,6 +6,13 @@ import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HEAT_METAL_OBJECT_CONTACT_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.ANTIMAGIC_FIELD_MAGICAL_EFFECT_INTERDICTION
 
+import type { SpellCurseDamageRider } from "../active-effect/types.ts";
+import {
+  resolveSpellDamageRollWithCurses,
+  spellCurseDamageRidersForTargets,
+  spellCurseDamageTo,
+  withSpellCurseDamageRiders,
+} from "./spell-curse-damage.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
   nonEmptyArrayProperty,
@@ -88,6 +95,7 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
+  damageByTypeWithCurseDamage,
 } from "./damage-helpers.ts";
 import {
   resolvedSpellDamageApplication,
@@ -243,10 +251,9 @@ export function resolveObjectContactDamageSpellAct(input: {
     return spellCastReactionWindow;
   }
 
-  if (
-    contactSelection.targetIds.length > 0 &&
-    input.fillSet.damageRoll !== undefined
-  ) {
+  // The damage roll is asked for as the cast leaves things, so a spell the
+  // caster's new Concentration ends adds nothing to it.
+  if (contactSelection.targetIds.length > 0) {
     const spentResources = spendSpellCastResources({
       state: input.input.state,
       actorId: input.actorId,
@@ -716,11 +723,17 @@ function resolveObjectContactDamage(input: {
     };
   }
   const damageRoll = input.fillSet.damageRoll;
+  const curseRiders = spellCurseDamageRidersForTargets(
+    input.state,
+    input.actorId,
+    input.targetIds,
+  );
   if (damageRoll === undefined) {
     return needsHolesResult(needsHolesState, input.subject, [
       objectContactDamageRollHole(
         input.invocation,
         input.abilityModifierOptions,
+        curseRiders,
       ),
     ]);
   }
@@ -728,6 +741,7 @@ function resolveObjectContactDamage(input: {
     input.invocation,
     input.abilityModifierOptions,
     damageRoll,
+    curseRiders,
   );
   if (damageRollResolution.tag === "invalid") {
     return invalidResult(
@@ -740,11 +754,11 @@ function resolveObjectContactDamage(input: {
   const damageTargets = battleDamageTargets({
     state: input.state,
     targetIds: input.targetIds,
-    damageForTarget: (target) =>
+    damageForTarget: () =>
       spellDamageByTypeForTarget(
-        target,
+        input.state,
         damageRollResolution.invocation,
-        damageRoll,
+        damageRollResolution.ownRoll,
       ),
   });
   const expectedSourcePenaltyHoles = damageTargets.flatMap(
@@ -805,7 +819,14 @@ function resolveObjectContactDamage(input: {
       damage: damageAmountByTypeAfterTargetAdjustments(
         input.state,
         damageTarget.target,
-        check.damageByType,
+        damageByTypeWithCurseDamage(
+          input.state,
+          check.damageByType,
+          spellCurseDamageTo(
+            damageRollResolution.curseDamage,
+            damageTarget.target.combatantId,
+          ),
+        ),
       ),
     });
   }
@@ -1265,7 +1286,7 @@ function objectContactSavingThrowOutcomeHole(input: {
     areaChoices: [],
     ...savingThrowTargetModifiers(
       input.state,
-      { ability: "con" },
+      { ability: "con", against: SPELL_MAGICAL_EFFECT_SOURCE },
       input.targets.map((target) => target.combatantId),
     ),
   };
@@ -1617,15 +1638,19 @@ function objectContactDamageAbilityModifierOptions(
   );
 }
 
-/** The object-contact damage roll hole, with the modifiers it offers. */
+/**
+ * The object-contact damage roll hole, with the modifiers it offers and the
+ * caster's curses on the creatures in contact.
+ */
 function objectContactDamageRollHole(
   invocation: ExecutableObjectContactDamageInvocation,
   abilityModifierOptions: SpellDamageRollAbilityModifierOptions,
+  curseRiders: readonly SpellCurseDamageRider[],
 ): ReturnType<typeof spellDamageHole> {
   const hole = spellDamageHole(invocation);
-  return withSpellDamageRollAbilityModifierOptions(
-    hole,
-    abilityModifierOptions,
+  return withSpellCurseDamageRiders(
+    withSpellDamageRollAbilityModifierOptions(hole, abilityModifierOptions),
+    curseRiders,
   );
 }
 
@@ -1637,20 +1662,18 @@ function objectContactDamageRollResolution(
   invocation: ExecutableObjectContactDamageInvocation,
   abilityModifierOptions: SpellDamageRollAbilityModifierOptions,
   damageRoll: BattleRolledDiceFill,
-):
-  | { readonly tag: "invalid"; readonly message: string }
-  | {
-      readonly tag: "resolved";
-      readonly invocation: ExecutableObjectContactDamageInvocation;
-    } {
-  return spellDamageRollAbilityModifierResolution({
-    offered: abilityModifierOptions ?? [],
-    damageRoll,
-    invocation,
-    validateRolledDamage: (rolledDamage) =>
-      validateSpellDamageFill(rolledDamage, invocation, false),
-    applyAdditions: objectContactDamageWithAbilityModifiers,
-  });
+  curseRiders: readonly SpellCurseDamageRider[],
+) {
+  return resolveSpellDamageRollWithCurses(damageRoll, curseRiders, (ownRoll) =>
+    spellDamageRollAbilityModifierResolution({
+      offered: abilityModifierOptions ?? [],
+      damageRoll: ownRoll,
+      invocation,
+      validateRolledDamage: (rolledDamage) =>
+        validateSpellDamageFill(rolledDamage, invocation, false),
+      applyAdditions: objectContactDamageWithAbilityModifiers,
+    }),
+  );
 }
 
 /** The object-contact damage with the added amounts in its one roll. */

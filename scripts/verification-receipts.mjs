@@ -18,7 +18,11 @@ export function verificationRuntime() {
 }
 
 function git(root, args) {
-  const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+  const result = spawnSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024,
+  });
   if (result.status !== 0) {
     const reason = result.signal
       ? `signal ${result.signal}`

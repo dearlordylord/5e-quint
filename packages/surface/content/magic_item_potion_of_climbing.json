@@ -6,8 +6,7 @@
   "kind": "magic_item",
   "mechanics": {
     "activationCost": {
-      "action": "magic",
-      "kind": "standard_action"
+      "kind": "bonus_action"
     },
     "duration": {
       "kind": "timed",
@@ -16,46 +15,36 @@
         "unit": "hour"
       }
     },
-    "family": "activation",
-    "phases": [
+    "effects": [
       {
-        "attachment": {
-          "kind": "self"
+        "feet": {
+          "kind": "walk_speed"
         },
-        "effects": [
-          {
-            "feet": {
-              "kind": "walk_speed"
-            },
-            "kind": "grant_speed",
-            "speedKind": "climb"
-          },
-          {
-            "kind": "modify_roll_advantage",
-            "mode": "advantage",
-            "on": [
-              "ability_check"
-            ],
-            "skillFilter": {
-              "kind": "fixed",
-              "skills": [
-                "athletics"
-              ]
-            }
-          }
+        "kind": "grant_speed",
+        "speedKind": "climb"
+      },
+      {
+        "abilityCheckTrigger": {
+          "kind": "climb"
+        },
+        "kind": "modify_roll_advantage",
+        "mode": "advantage",
+        "on": [
+          "ability_check"
         ],
-        "kind": "direct"
+        "skillFilter": {
+          "kind": "fixed",
+          "skills": [
+            "athletics"
+          ]
+        }
       }
     ],
-    "resetCadence": {
-      "kind": "never"
-    },
-    "resource": {
-      "cap": {
-        "kind": "fixed",
-        "uses": 1
-      },
-      "kind": "use_count"
+    "family": "consumable_effects",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
     }
   },
   "name": "Potion of Climbing",

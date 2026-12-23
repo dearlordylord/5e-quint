@@ -538,6 +538,10 @@ describe("Table-authored per-test D20 circumstances", () => {
       { directionalPersistentArea: { targetId: firstTargetId } },
     ],
     [
+      "conditionDirectedMoveSave",
+      { conditionDirectedMoveSave: { targetId: firstTargetId } },
+    ],
+    [
       "conditionEndTurnSave",
       { conditionEndTurnSave: { targetId: firstTargetId } },
     ],

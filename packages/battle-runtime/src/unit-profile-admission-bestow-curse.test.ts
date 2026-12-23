@@ -19,6 +19,7 @@ import {
   curseBattle,
   curseBystanderId,
   curseCasting,
+  damageCurse,
   cursedTargetAttackRollMode,
   dodgeCurse,
   startCursedTurn,
@@ -103,6 +104,7 @@ describe("casting Bestow Curse", () => {
       ),
       attackCurse,
       dodgeCurse,
+      damageCurse,
     ]);
   });
 

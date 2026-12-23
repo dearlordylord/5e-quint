@@ -10,6 +10,7 @@ import {
   type FeatScoreSelection,
 } from "./feat-selection-score-sequence.ts";
 // KERNEL-COVERAGE: runtime-owner CREATION.FEATURE.PROFICIENCY_CHOICE
+// KERNEL-COVERAGE: runtime-owner CREATION.MULTICLASS.PREREQUISITE_ADMISSION
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-proficiency-choice
 // KERNEL-COVERAGE: runtime-owner CREATION.SPELL_ACCESS.CHOSEN_PREPARED_PAIR
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.chosen-prepared-spell-access
@@ -84,6 +85,7 @@ import {
 } from "./phase1-manifest.ts";
 import {
   classLevelForUnit,
+  progressionClassUnitIds,
   characterProgressionWithClassLevelGain,
   type CharacterProgressionLevelIssue,
   type CharacterBuildProgression,
@@ -93,6 +95,12 @@ import {
   rolledHitDieResultAboveHitDieMessage,
   type RolledHitDieResultAboveHitDie,
 } from "./character-progression-types.ts";
+import {
+  multiclassPrerequisiteShortfall,
+  multiclassPrerequisiteShortfallMessage,
+  type MulticlassPrerequisiteShortfall,
+} from "./multiclass-prerequisites.ts";
+import { spellcastingSlotPoolForProgression } from "./multiclass-spell-slots.ts";
 import {
   creationChoiceOptionId,
   eldritchInvocationId,
@@ -369,6 +377,10 @@ export type CharacterBuildAdvancementIssue =
       readonly code: "rolledHitDieResultAboveHitDie";
       readonly message: string;
     } & RolledHitDieResultAboveHitDie)
+  | ({
+      readonly code: "multiclassPrerequisitesNotMet";
+      readonly message: string;
+    } & MulticlassPrerequisiteShortfall)
   | {
       readonly code: "invalidWizardSpellcastingGains";
       readonly message: string;
@@ -1308,6 +1320,40 @@ export function preparationSourceForLevelGain(
     : undefined;
 }
 
+function classLevelGainAdmissionIssue(
+  input: CharacterBuildLevelGainInput,
+  classUnit: ClassRecord,
+): CharacterBuildAdvancementIssue | undefined {
+  const rolledAboveHitDie = rolledHitDieResultAboveHitDie({
+    classUnitId: input.levelGain.classUnitId,
+    hitPointRule: input.levelGain.hitPointRule,
+    hitPointDie: classUnit.hitPointDie,
+  });
+  if (Option.isSome(rolledAboveHitDie)) {
+    return {
+      code: "rolledHitDieResultAboveHitDie",
+      ...rolledAboveHitDie.value,
+      message: rolledHitDieResultAboveHitDieMessage(rolledAboveHitDie.value),
+    };
+  }
+  const prerequisiteShortfall = multiclassPrerequisiteShortfall({
+    abilityScores: input.build.abilityScores,
+    currentClassUnitIds: progressionClassUnitIds(input.build.progression),
+    gainedClassUnitId: input.levelGain.classUnitId,
+    unitLibrary: input.unitLibrary,
+  });
+  if (Option.isSome(prerequisiteShortfall)) {
+    return {
+      code: "multiclassPrerequisitesNotMet",
+      ...prerequisiteShortfall.value,
+      message: multiclassPrerequisiteShortfallMessage(
+        prerequisiteShortfall.value,
+      ),
+    };
+  }
+  return undefined;
+}
+
 export function applyCharacterBuildClassLevel(
   input: CharacterBuildLevelGainInput,
 ): Result.Result<CharacterBuildProjection, CharacterBuildAdvancementIssue> {
@@ -1318,18 +1364,8 @@ export function applyCharacterBuildClassLevel(
   /* v8 ignore start -- @preserve -- The typed route constructor already admitted this class id from the same catalog. */
   if (Result.isFailure(classUnit)) return Result.fail(classUnit.failure);
   /* v8 ignore stop -- @preserve */
-  const rolledAboveHitDie = rolledHitDieResultAboveHitDie({
-    classUnitId: input.levelGain.classUnitId,
-    hitPointRule: input.levelGain.hitPointRule,
-    hitPointDie: classUnit.success.hitPointDie,
-  });
-  if (Option.isSome(rolledAboveHitDie)) {
-    return Result.fail({
-      code: "rolledHitDieResultAboveHitDie",
-      ...rolledAboveHitDie.value,
-      message: rolledHitDieResultAboveHitDieMessage(rolledAboveHitDie.value),
-    });
-  }
+  const admissionIssue = classLevelGainAdmissionIssue(input, classUnit.success);
+  if (admissionIssue !== undefined) return Result.fail(admissionIssue);
 
   const progression = characterProgressionWithClassLevelGain({
     progression: input.build.progression,
@@ -1557,9 +1593,8 @@ function updateSorcererSpellcasting(
   CharacterBuildAdvancementIssue
 > {
   const { classUnitId, preparedSpellcasting } = input.levelGain;
-  const { progression } = input.build;
-  const sorcererLevel = classLevelForUnit(progression, classUnitId);
-  if (sorcererLevel === 1 && progression.advancements.length === 0) {
+  const sorcererLevel = classLevelForUnit(input.build.progression, classUnitId);
+  if (sorcererLevel === 1) {
     return updateListPreparedSpellcasting({
       ...input,
       classUnitId,
@@ -1573,7 +1608,7 @@ function updateSorcererSpellcasting(
       code: "unsupportedSorcererPreparedSpellcastingGain",
       sorcererLevel,
       message:
-        "Combined Sorcerer Spellcasting and Metamagic advancement is supported from single-class Sorcerer level 1.",
+        "Combined Sorcerer Spellcasting and Metamagic advancement is supported from Sorcerer level 1.",
     });
   }
   return Result.succeed(input.build.spellcasting);
@@ -1723,7 +1758,7 @@ function updateListPreparedSpellcasting(
     });
   }
 
-  const preparedSpellcasting = applyListPreparedSpellcastingLevelGain({
+  const preparedSpells = applyListPreparedSpellcastingLevelGain({
     build: input.build,
     gainedProgression: input.gainedProgression,
     unitLibrary: input.unitLibrary,
@@ -1731,9 +1766,8 @@ function updateListPreparedSpellcasting(
     source,
     levelGain: input.preparedSpellcasting,
   });
-  if (Result.isFailure(preparedSpellcasting)) {
-    return Result.fail(preparedSpellcasting.failure);
-  }
+  if (Result.isFailure(preparedSpells))
+    return Result.fail(preparedSpells.failure);
 
   return Result.succeed({
     ...spellcasting,
@@ -1743,16 +1777,16 @@ function updateListPreparedSpellcasting(
         candidate.sourceUnitId === input.classUnitId
           ? {
               ...candidate,
-              preparedSpells: preparedSpellcasting.success.preparedSpells,
+              preparedSpells: preparedSpells.success,
             }
           : candidate,
     ),
     slotPools: {
       ...spellcasting.slotPools,
-      spellcasting: {
-        kind: "spellcasting",
-        slots: preparedSpellcasting.success.spellSlots,
-      },
+      ...spellcastingSlotPoolForProgression({
+        progression: input.gainedProgression,
+        unitLibrary: input.unitLibrary,
+      }),
     },
   });
 }
@@ -2572,7 +2606,7 @@ function updateFightingStyleCantrips(
   });
   if (Result.isFailure(cantrips)) return Result.fail(cantrips.failure);
 
-  const preparedSpellcasting = applyListPreparedSpellcastingLevelGain({
+  const preparedSpells = applyListPreparedSpellcastingLevelGain({
     build: input.build,
     gainedProgression: input.gainedProgression,
     unitLibrary: input.unitLibrary,
@@ -2580,9 +2614,8 @@ function updateFightingStyleCantrips(
     source,
     levelGain: input.levelGain.preparedSpellcasting,
   });
-  if (Result.isFailure(preparedSpellcasting)) {
-    return Result.fail(preparedSpellcasting.failure);
-  }
+  if (Result.isFailure(preparedSpells))
+    return Result.fail(preparedSpells.failure);
 
   return Result.succeed({
     ...spellcasting,
@@ -2593,16 +2626,16 @@ function updateFightingStyleCantrips(
           ? {
               ...candidate,
               cantrips: cantrips.success,
-              preparedSpells: preparedSpellcasting.success.preparedSpells,
+              preparedSpells: preparedSpells.success,
             }
           : candidate,
     ),
     slotPools: {
       ...spellcasting.slotPools,
-      spellcasting: {
-        kind: "spellcasting",
-        slots: preparedSpellcasting.success.spellSlots,
-      },
+      ...spellcastingSlotPoolForProgression({
+        progression: input.gainedProgression,
+        unitLibrary: input.unitLibrary,
+      }),
     },
   });
 }
@@ -2685,13 +2718,7 @@ function applyListPreparedSpellcastingLevelGain(input: {
   readonly classUnitId: ClassUnitId;
   readonly source: CharacterBuildSpellcastingSource;
   readonly levelGain: CharacterBuildListPreparedSpellcastingLevelGain;
-}): Result.Result<
-  {
-    readonly preparedSpells: readonly UnitRecord["id"][];
-    readonly spellSlots: ListPreparedReadableSpellcasting["spellSlotProjection"]["slots"];
-  },
-  CharacterBuildAdvancementIssue
-> {
+}): Result.Result<readonly UnitRecord["id"][], CharacterBuildAdvancementIssue> {
   const classUnit = classUnitRecord(input);
   /* v8 ignore start -- @preserve -- The typed route constructor already admitted this class id from the same catalog. */
   if (Result.isFailure(classUnit)) return Result.fail(classUnit.failure);
@@ -2740,7 +2767,7 @@ function applyListPreparedSpellcastingLevelGain(input: {
   }
   /* v8 ignore stop -- @preserve */
 
-  const preparedSpells = applyListPreparedSpellChanges({
+  return applyListPreparedSpellChanges({
     alwaysPrepared: spellsAlwaysPreparedFromFirstClassLevel(
       facts,
       input.unitLibrary,
@@ -2761,13 +2788,6 @@ function applyListPreparedSpellcastingLevelGain(input: {
     currentSpellcasting,
     nextSpellcasting,
     unitLibrary: input.unitLibrary,
-  });
-  if (Result.isFailure(preparedSpells))
-    return Result.fail(preparedSpells.failure);
-
-  return Result.succeed({
-    preparedSpells: preparedSpells.success,
-    spellSlots: nextSpellcasting.spellSlotProjection.slots,
   });
 }
 

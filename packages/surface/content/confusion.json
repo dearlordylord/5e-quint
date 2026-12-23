@@ -21,22 +21,89 @@
     "level": 4,
     "phases": [
       {
+        "ability": "wis",
         "attachment": {
-          "kind": "area",
-          "origin": {
-            "kind": "point_within_range"
-          },
-          "shape": {
-            "kind": "sphere",
-            "radiusFeet": 10
+          "holeId": "confusion_sphere",
+          "kind": "hole",
+          "label": "spell sphere",
+          "value": {
+            "kind": "area",
+            "origin": {
+              "kind": "point_within_range"
+            },
+            "shape": {
+              "kind": "sphere",
+              "radiusFeet": {
+                "axis": "slot",
+                "base": 10,
+                "kind": "linear_per_level",
+                "perLevel": 5,
+                "startingAtLevel": 4
+              }
+            }
           }
         },
-        "effects": [
+        "dc": {
+          "kind": "caster_spell_save_dc"
+        },
+        "kind": "save_gate",
+        "onFail": {
+          "effects": [
+            {
+              "actions": [
+                "bonus_action",
+                "reaction"
+              ],
+              "kind": "restrict_action_usage"
+            },
+            {
+              "behaviors": [
+                {
+                  "behavior": "move_in_rolled_direction",
+                  "directionRoll": {
+                    "dice": 1,
+                    "dieSize": 4
+                  },
+                  "directions": [
+                    "north",
+                    "east",
+                    "south",
+                    "west"
+                  ],
+                  "fromRoll": 1
+                },
+                {
+                  "behavior": "no_movement_or_action",
+                  "fromRoll": 2
+                },
+                {
+                  "behavior": "one_melee_attack_against_random_creature",
+                  "fromRoll": 7
+                },
+                {
+                  "behavior": "target_chooses",
+                  "fromRoll": 9
+                }
+              ],
+              "kind": "roll_turn_behavior",
+              "roll": {
+                "dice": 1,
+                "dieSize": 10
+              },
+              "timing": "start_of_target_turn"
+            }
+          ],
+          "kind": "composite"
+        },
+        "onSuccess": {
+          "kind": "none"
+        },
+        "repeatSaves": [
           {
-            "kind": "none"
+            "cadence": "end_of_target_turn",
+            "onSuccess": "ends_on_target"
           }
-        ],
-        "kind": "direct"
+        ]
       }
     ],
     "range": {
