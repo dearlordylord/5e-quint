@@ -205,6 +205,7 @@ import {
 import {
   battleStateWithFlySpeedGrantEndFallCleanupFrames,
   grantedFlightEndFallCleanupFramesForExpiredEffects,
+  grantedFlightEndFallCleanupFramesForLapsedEffects,
 } from "./granted-flight-end-fall-cleanup.ts";
 import {
   checkSaveGatedConditionWithRepeatDamageRepeatSaveFills,
@@ -4801,9 +4802,10 @@ function tickCombatantDurationEffects(input: {
     ),
     expiredConcentrationSources: partition.expiredConcentrationSources,
     grantedFlightEndFallCleanupFrames:
-      grantedFlightEndFallCleanupFramesForExpiredEffects(
+      grantedFlightEndFallCleanupFramesForLapsedEffects(
         input.id,
         partition.expiringEffects,
+        partition.activeEffects,
       ),
     spellEndTargetStatePromotionIds:
       input.context !== undefined &&

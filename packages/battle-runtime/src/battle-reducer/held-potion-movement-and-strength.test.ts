@@ -143,6 +143,37 @@ describe("a Potion of Flying", () => {
       }),
     ]);
   });
+
+  test("asks for no fall while a second potion still lasts", () => {
+    const { state, creature } = drink("magic_item_potion_of_flying");
+    const { combatantId: targetId } = creature;
+    const [first] = creature.activeEffects;
+    if (first?.kind !== "specialSpeedGrant")
+      throw new Error("Expected the potion's Fly Speed.");
+    const secondLastsLonger = battleStateWithAllocatedEffectForTest({
+      state,
+      ownerId: targetId,
+      effect: {
+        kind: "specialSpeedGrant",
+        speedKind: "fly",
+        hover: true,
+        speed: first.speed,
+        sourceCombatantId: targetId,
+        sourceProcedureRef: battleProcedureExecutionRefForTest("second potion"),
+        expiresAt: {
+          kind: "duration",
+          durationTicks: elapsedTimeTicks(2 * ELAPSED_TIME_TICKS_PER_HOUR),
+        },
+      },
+    });
+    const later = afterAnHour(secondLastsLonger);
+    expect(speeds(later.state, targetId)).toEqual([
+      ["walk", 30],
+      ["fly", 30],
+    ]);
+    expect(later.falls).toEqual([]);
+    expect(afterAnHour(later.state).falls).toHaveLength(1);
+  });
 });
 
 type WeaponAttack = ReturnType<typeof testLongswordAttack>;
@@ -338,11 +369,9 @@ describe("a Potion of Giant Strength", () => {
       ...holderWith({ str: 8, dex: 14 }, { attack: sling, ability: "dex" }),
       ammunitionStocks: [battleAmmunitionStock("sling_bullet", 20)],
     });
-    expect(
-      weaponAttacks(ranged.state, ranged.creature.combatantId).every(
-        ([, ability]) => ability === "dex",
-      ),
-    ).toBe(true);
+    expect(weaponAttacks(ranged.state, ranged.creature.combatantId)).toEqual([
+      ["hand", "dex", 4, 2],
+    ]);
   });
 
   test("does nothing for a creature that is as strong already", () => {

@@ -27,6 +27,21 @@ export function grantedFlightEndFallCleanupFramesForExpiredEffects(
   }));
 }
 
+/**
+ * The fall cleanup frames for effects whose time ran out. A target that still
+ * has a Fly Speed from another effect, such as a second Potion of Flying, stays
+ * aloft, so nothing is asked.
+ */
+export function grantedFlightEndFallCleanupFramesForLapsedEffects(
+  targetId: CombatantId,
+  lapsed: readonly BattleActiveEffect[],
+  remaining: readonly BattleActiveEffect[],
+): readonly BattleFlySpeedGrantEndFallCleanupFrame[] {
+  return remaining.some(isEndedFlySpeedGrant)
+    ? []
+    : grantedFlightEndFallCleanupFramesForExpiredEffects(targetId, lapsed);
+}
+
 export function battleStateWithFlySpeedGrantEndFallCleanupFrames(
   state: BattleState,
   frames: readonly BattleFlySpeedGrantEndFallCleanupFrame[],
