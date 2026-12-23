@@ -4,6 +4,7 @@
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.stunning-strike
 
+import { AGAINST_NONMAGICAL_EFFECT } from "./saving-throw-modifier-collector.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
@@ -227,6 +228,7 @@ function stunningStrikeSavingThrowHole(
       actorId: hit.actorId,
       targetId: hit.targetId,
       ability,
+      against: AGAINST_NONMAGICAL_EFFECT,
       dc: {
         kind: "fixed",
         dc: difficultyClass(

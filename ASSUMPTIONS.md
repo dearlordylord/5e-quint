@@ -1454,6 +1454,7 @@ attack.
 
 [Melee hits](packages/battle-runtime/src/battle-reducer/melee-hit-on-creature.ts) ·
 [Damage dealt back](packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts).
+
 ## A113: A Stat Block attack whose bonus fits several abilities uses Strength in melee and Dexterity at range
 
 **Assumption:** A Stat Block attack roll's ability is the one whose modifier
@@ -1482,3 +1483,35 @@ name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
+
+## A136: Magic Resistance reaches the saves an effect a rule calls magical asks for
+
+**Assumption:** Magic Resistance gives Advantage on a saving throw when the
+effect that asks for the save is magical:
+
+- a spell's saves count, both the first one and the later ones its lasting
+  effect asks for, such as the save at the end of a turn that ends the effect;
+- a magic item's saves count;
+- a feature's saves count when a rule labels the feature or what it makes
+  magical, as for the Dragonborn's Breath Weapon ("magical energy") and the
+  class features taken as a Magic action. These are the features Antimagic
+  Field already blocks as "other magical effects".
+
+It doesn't count for Stunning Strike, Open Hand Technique, Cunning Strike
+(nor the later saves against its poison), Deflect Attacks, Topple, or a
+Grapple or Shove. It doesn't count for a Concentration saving throw either,
+even when a spell dealt the damage.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, such as
+"Archmage": "The archmage has Advantage on saving throws against spells and
+other magical effects." `.references/srd-5.2.1/rules-glossary.md`, "Magical
+Effect": "An effect is magical if it is created by a spell, a magic item, or a
+phenomenon that a rule labels as magical." The Monk's and Rogue's features
+carry no such label. The rules don't say what a Concentration save is against;
+"Concentration" says "If you take damage, you must succeed on a Constitution
+saving throw to maintain Concentration", so damage causes the save, whatever
+dealt it, and what is at stake is the creature's own spell. They also don't
+label the Magic action itself; the runtime takes a feature used with it as
+magical, so that the same features meet Magic Resistance and Antimagic Field.
+
+[Collector](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts).

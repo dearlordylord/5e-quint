@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -2201,7 +2202,11 @@ function persistentAreaSavingThrowHoleFacts<
     ability: save.ability,
     dc: save.dc,
     areaChoices: [],
-    ...savingThrowTargetModifiers(state, { ability: save.ability }, [targetId]),
+    ...savingThrowTargetModifiers(
+      state,
+      { ability: save.ability, against: SPELL_MAGICAL_EFFECT_SOURCE },
+      [targetId],
+    ),
   };
 }
 

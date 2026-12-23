@@ -43,7 +43,10 @@ import {
   linkedDefenseResistanceDamageShareConcentrationSavingThrowHoles,
 } from "./battle-reducer/damage-apply.ts";
 import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   requireCharacterSpellProcedureRefForTest,
   attackExecutionSelectionForSubjectForTest,
@@ -644,7 +647,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
     expect(
       savingThrowTargetModifiers(
         resolved.state,
-        { ability: "wis" },
+        { ability: "wis", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetBonuses,
     ).toEqual([

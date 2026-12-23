@@ -291,6 +291,13 @@ export type StatBlockTraitAttackRollMode = {
   readonly predicate: StatBlockAttackRollAdvantagePredicate;
 };
 
+/** A Stat Block trait's Advantage on some of the creature's saving throws. */
+export type StatBlockTraitSavingThrowRollMode = {
+  readonly mode: "advantage";
+  /** Magic Resistance: "against spells and other magical effects". */
+  readonly predicate: "againstSpellOrOtherMagicalEffect";
+};
+
 export const STAT_BLOCK_ATTACK_SECTIONS = [
   "actions",
   "legendaryActions",

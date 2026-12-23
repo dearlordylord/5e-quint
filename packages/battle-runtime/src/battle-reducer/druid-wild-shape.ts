@@ -42,6 +42,7 @@ import {
   type StatBlockExecutionState,
   type StatBlockExecutionAdmission,
 } from "../stat-block-execution-state.ts";
+import type { BattleStatBlockCombatantMechanics } from "../stat-block-combatant-execution-state.ts";
 import type { BattleDruidWildShapeKnownFormRuntime } from "../druid-wild-shape-known-form-runtime.ts";
 import type {
   BattleActiveEffect,
@@ -347,6 +348,17 @@ export function combatantSavingThrowModifier(
     );
   }
   return ownModifier;
+}
+
+/** The saving throw Advantage the traits of its own or its form's Stat Block give. */
+export function combatantStatBlockSavingThrowRollModes(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): BattleStatBlockCombatantMechanics["savingThrowRollModes"] {
+  return combatant.origin.kind === "statBlock"
+    ? combatant.origin.mechanics.savingThrowRollModes
+    : (activeDruidWildShapeForm(state, combatant)?.statBlock
+        .savingThrowRollModes ?? []);
 }
 
 export function removeEndedDruidWildShapeEffects(

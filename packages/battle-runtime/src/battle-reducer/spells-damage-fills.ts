@@ -1,4 +1,5 @@
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // Spell hole construction, fill validation, and damage application extracted from spells-holes-fills.ts.
@@ -1420,6 +1421,7 @@ export function spellSavingThrowOutcomeHole(
       state,
       {
         ability,
+        against: SPELL_MAGICAL_EFFECT_SOURCE,
         ...spellSaveRollModeContext(actorId, invocation, relationshipFacts),
         procedureSources: {
           rollModes: [
@@ -1562,7 +1564,7 @@ function spellSaveRollModeContext(
   actorId: CombatantId,
   invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
   relationshipFacts: readonly BattleSpellTargetListRelationshipFact[],
-): Omit<SavingThrowContext, "ability" | "procedureSources"> {
+): Omit<SavingThrowContext, "ability" | "against" | "procedureSources"> {
   if (
     invocation.procedure !== "saveGatedCondition" &&
     invocation.procedure !== "saveGatedDamage"

@@ -4,6 +4,7 @@ import {
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
 import { attackRollModeForTest } from "./attack-roll-spatial.test-support.ts";
+import { battleStateWithMagicResistanceForTest } from "./magic-resistance.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   battleResolutionHolesForTest,
@@ -84,6 +85,26 @@ describe("battle runtime: Stunning Strike", () => {
         point: { outcome: "attackHit" },
       });
     }
+  });
+
+  // ASSUMPTIONS.md A136: no rule labels Stunning Strike magical.
+  test("Magic Resistance doesn't reach its saving throw", () => {
+    const window = stunningStrikeHitWindow(
+      battleStateWithMagicResistanceForTest(stunningStrikeBattle(), goblinId),
+    );
+    expect(
+      requireHole(
+        resolveBattleSubject({
+          state: window.state,
+          subject: window.subject,
+          fills: [
+            ...window.hitFills,
+            triggeredUseDecisionFill(window.decision, "use"),
+          ],
+        }),
+        "savingThrowOutcome",
+      ).targetRollModes,
+    ).toEqual([]);
   });
 
   test("failed save spends Focus and Stuns until the start of the Monk's next turn", () => {

@@ -1,4 +1,6 @@
-{ challengeRating = 21
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 21
 , id = "stat_block_solar"
 , kind = "statBlock"
 , name = "Solar"
@@ -183,21 +185,30 @@
       }
     ]
   , traits =
-    [ { description = "The solar knows if it hears a lie."
-      , name = "Divine Awareness"
-      }
-    , { description =
-          "If the solar dies outside Mount Celestia, its body disappears, and it gains a new body instantly, reviving with all its Hit Points somewhere in Mount Celestia."
-      , name = "Exalted Restoration"
-      }
-    , { description =
-          "If the solar fails a saving throw, it can choose to succeed instead."
-      , name = "Legendary Resistance (4/Day)"
-      }
-    , { description =
-          "The solar has Advantage on saving throws against spells and other magical effects."
-      , name = "Magic Resistance"
-      }
+    [ T.trait
+          { name = "Divine Awareness"
+          , description = "The solar knows if it hears a lie."
+          , effectKind = None Text
+          }
+    , T.trait
+          { name = "Exalted Restoration"
+          , description =
+              "If the solar dies outside Mount Celestia, its body disappears, and it gains a new body instantly, reviving with all its Hit Points somewhere in Mount Celestia."
+          , effectKind = None Text
+          }
+    , T.trait
+          { name = "Legendary Resistance (4/Day)"
+          , description =
+              "If the solar fails a saving throw, it can choose to succeed instead."
+          , effectKind = None Text
+          }
+    , T.trait
+          { name = "Magic Resistance"
+          , description =
+              "The solar has Advantage on saving throws against spells and other magical effects."
+          , effectKind = Some
+              "saving_throw_advantage_against_spell_or_other_magical_effect"
+          }
     ]
   }
 }

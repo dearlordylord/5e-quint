@@ -1265,7 +1265,7 @@ function objectContactSavingThrowOutcomeHole(input: {
     areaChoices: [],
     ...savingThrowTargetModifiers(
       input.state,
-      { ability: "con" },
+      { ability: "con", against: SPELL_MAGICAL_EFFECT_SOURCE },
       input.targets.map((target) => target.combatantId),
     ),
   };

@@ -218,6 +218,7 @@ function statBlockCombatantMechanics(
     speeds: statBlock.speeds,
     abilityScores: statBlock.abilityScores,
     savingThrowModifiers: statBlock.savingThrowModifiers ?? [],
+    savingThrowRollModes: statBlock.savingThrowRollModes,
     skillModifiers: statBlock.skillModifiers ?? [],
     vulnerabilities: statBlock.vulnerabilities?.damageTypes ?? [],
     resistances,

@@ -17,6 +17,7 @@
 //   - UBIQUITOUS_LANGUAGE.md: Spell Effect, Ability Check, Saving Throw,
 //     Damage Type, Area of Effect, Concentration, and table-owned spatial facts.
 
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { optionalProperty } from "../optional-property.ts";
 import type { FeatureSpeedModifier } from "../active-effect/speed-modifier.ts";
@@ -890,7 +891,7 @@ export function glyphExplosiveRuneSavingThrowOutcomeHole(input: {
     targetIds: input.targetIds,
     ...savingThrowTargetModifiers(
       input.state,
-      { ability: "dex" },
+      { ability: "dex", against: SPELL_MAGICAL_EFFECT_SOURCE },
       "everyCombatant",
     ),
   };

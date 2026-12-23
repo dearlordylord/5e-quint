@@ -1,3 +1,4 @@
+import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import {
   retainBattleRuntimeContinuation,
@@ -3480,6 +3481,49 @@ test("admits typed trait-derived attack-roll advantage from battle-available for
   }
 });
 
+test("a form's Magic Resistance lasts as long as the form", () => {
+  const form = syntheticCoordinatedShape([
+    {
+      name: "Magic Resistance",
+      description:
+        "The form has Advantage on saving throws against spells and other magical effects.",
+      effect: {
+        kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
+      },
+    },
+  ]);
+  const initial = druidWildShapeSession({
+    knownForms: druidWildShapeKnownFormsReplacingRidingHorse(form),
+  }).state;
+  const contributions = (state: BattleState) =>
+    savingThrowContributions(state, requireCharacter(state, druidId), {
+      ability: "wis",
+      against: { kind: "spell" },
+    });
+  const assumed = requireResolved(
+    resolveDruidWildShapeWithoutLoadoutEquipment(
+      initial,
+      wildShapeSubject(initial, {
+        action: "assumeForm",
+        formStatBlockId: syntheticCoordinatedShapeId,
+      }),
+    ),
+  ).state;
+  const dismissTurn = restoreBonusAction(assumed);
+  const dismissed = requireResolved(
+    resolveDruidWildShape(
+      dismissTurn,
+      wildShapeSubject(dismissTurn, { action: "dismiss" }),
+    ),
+  ).state;
+
+  expect(contributions(initial)).toEqual([]);
+  expect(contributions(assumed)).toEqual([
+    { role: "rollMode", source: "statBlockTrait", mode: "advantage" },
+  ]);
+  expect(contributions(dismissed)).toEqual([]);
+});
+
 test("threads typed trait-derived attack-roll advantage through caller spatial witnesses", () => {
   const form = syntheticCoordinatedShape();
   const initialSession = druidWildShapeSession({
@@ -5018,7 +5062,18 @@ function druidWildShapeKnownFormsReplacingRidingHorse(
   ];
 }
 
-function syntheticCoordinatedShape(): StatBlockRecord {
+function syntheticCoordinatedShape(
+  traits: StatBlockRecord["statBlock"]["traits"] = [
+    {
+      name: "Coordinated Strike",
+      description:
+        "The form has Advantage on attack rolls against a creature if a non-incapacitated ally is within 5 feet of the creature.",
+      effect: {
+        kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
+      },
+    },
+  ],
+): StatBlockRecord {
   const baseForm = assertStatBlockForTest(statBlockCatalog, ridingHorseId);
   return {
     ...baseForm,
@@ -5030,16 +5085,7 @@ function syntheticCoordinatedShape(): StatBlockRecord {
     },
     statBlock: {
       ...baseForm.statBlock,
-      traits: [
-        {
-          name: "Coordinated Strike",
-          description:
-            "The form has Advantage on attack rolls against a creature if a non-incapacitated ally is within 5 feet of the creature.",
-          effect: {
-            kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
-          },
-        },
-      ],
+      traits,
     },
   } satisfies StatBlockRecord;
 }

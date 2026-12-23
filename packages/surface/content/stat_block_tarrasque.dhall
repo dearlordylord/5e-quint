@@ -1,4 +1,6 @@
-{ challengeRating = 30
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 30
 , id = "stat_block_tarrasque"
 , kind = "statBlock"
 , name = "Tarrasque"
@@ -245,22 +247,31 @@
     , { feet = { kind = "literal", value = 60 }, kind = "climb" }
     ]
   , traits =
-    [ { description =
-          "If the tarrasque fails a saving throw, it can choose to succeed instead."
-      , name = "Legendary Resistance (6/Day)"
-      }
-    , { description =
-          "The tarrasque has Advantage on saving throws against spells and other magical effects."
-      , name = "Magic Resistance"
-      }
-    , { description =
-          "If the tarrasque is targeted by a Magic Missile spell or a spell that requires a ranged attack roll, roll 1d6. On a 1–5, the tarrasque is unaffected. On a 6, the tarrasque is unaffected and reflects the spell, turning the caster into the target."
-      , name = "Reflective Carapace"
-      }
-    , { description =
-          "The tarrasque deals double damage to objects and structures."
-      , name = "Siege Monster"
-      }
+    [ T.trait
+          { name = "Legendary Resistance (6/Day)"
+          , description =
+              "If the tarrasque fails a saving throw, it can choose to succeed instead."
+          , effectKind = None Text
+          }
+    , T.trait
+          { name = "Magic Resistance"
+          , description =
+              "The tarrasque has Advantage on saving throws against spells and other magical effects."
+          , effectKind = Some
+              "saving_throw_advantage_against_spell_or_other_magical_effect"
+          }
+    , T.trait
+          { name = "Reflective Carapace"
+          , description =
+              "If the tarrasque is targeted by a Magic Missile spell or a spell that requires a ranged attack roll, roll 1d6. On a 1–5, the tarrasque is unaffected. On a 6, the tarrasque is unaffected and reflects the spell, turning the caster into the target."
+          , effectKind = None Text
+          }
+    , T.trait
+          { name = "Siege Monster"
+          , description =
+              "The tarrasque deals double damage to objects and structures."
+          , effectKind = None Text
+          }
     ]
   }
 }

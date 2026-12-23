@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
+import { battleStateWithMagicResistanceForTest } from "./magic-resistance.test-support.ts";
 import { Result } from "effect";
 import { battleAmmunitionStock } from "./battle-ammunition.ts";
 import {
@@ -1141,6 +1142,17 @@ describe("battle runtime: Cunning Strike", () => {
       holes: battleResolutionHolesForTest(repeatSaveRequest),
     });
     const repeatSave = requireHole(repeatSaveRequest, "savingThrowOutcome");
+    // ASSUMPTIONS.md A136: the poison isn't magical, so Magic Resistance
+    // doesn't reach the save that ends it.
+    expect(
+      requireHole(
+        endTurn({
+          state: battleStateWithMagicResistanceForTest(targetTurn, goblinId),
+          actorId: goblinId,
+        }),
+        "savingThrowOutcome",
+      ).targetRollModes,
+    ).toEqual([]);
     const failedRepeatSave = requireResolved(
       endTurn({
         state: targetTurn,

@@ -3188,16 +3188,32 @@ const appendRawEntryContinuation = (
   }
 };
 
+const RAW_TRAIT_EFFECTS: ReadonlyArray<{
+  readonly pattern: RegExp;
+  readonly effect: NonNullable<
+    StatBlockScopedFidelityProjection["traits"][number]["effect"]
+  >;
+}> = [
+  {
+    pattern:
+      /^The .+ has Advantage on (?:an )?attack rolls? against a creature if at least one of the .+'s allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition\.$/,
+    effect: {
+      kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
+    },
+  },
+  {
+    pattern:
+      /^The .+ has Advantage on saving throws against spells and other magical effects\.$/,
+    effect: {
+      kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
+    },
+  },
+];
+
 const parseRawTraitEffect = (
   description: string,
 ): StatBlockScopedFidelityProjection["traits"][number]["effect"] =>
-  /^The .+ has Advantage on (?:an )?attack rolls? against a creature if at least one of the .+'s allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition\.$/.test(
-    description,
-  )
-    ? {
-        kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
-      }
-    : undefined;
+  RAW_TRAIT_EFFECTS.find(({ pattern }) => pattern.test(description))?.effect;
 
 const rawEntryName = (entry: RawEntry): string =>
   Match.value(entry.section).pipe(

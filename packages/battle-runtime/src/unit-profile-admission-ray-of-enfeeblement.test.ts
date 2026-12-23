@@ -18,7 +18,10 @@ import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import rayOfEnfeeblementInput from "../../surface/content/ray_of_enfeeblement.json";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { breakBattleConcentration } from "./battle-reducer/damage-apply.ts";
 import { sourceDamageRollPenaltyRollHole } from "./battle-reducer/damage-helpers.ts";
 import {
@@ -257,7 +260,7 @@ describe("Ray of Enfeeblement D20 lifecycle profile admission", () => {
     expect(
       savingThrowTargetModifiers(
         cast.state,
-        { ability: "str" },
+        { ability: "str", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes.some(
         (projection) =>

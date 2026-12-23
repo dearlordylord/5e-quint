@@ -1,4 +1,5 @@
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
   holeId,
@@ -89,7 +90,11 @@ export function grantedAreaSaveDamageActionSavingThrowOutcomeHole(
     ability: effect.save.ability,
     dc: effect.save.dc,
     areaChoices: [],
-    ...savingThrowTargetModifiers(state, { ability: "dex" }, "everyCombatant"),
+    ...savingThrowTargetModifiers(
+      state,
+      { ability: "dex", against: SPELL_MAGICAL_EFFECT_SOURCE },
+      "everyCombatant",
+    ),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
       actorId,

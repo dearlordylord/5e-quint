@@ -230,6 +230,7 @@ export function saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
       state,
       {
         ability: effect.end.save.ability,
+        against: { kind: "activeEffect", effect },
         avoidsConditions: effect.conditions,
         procedureSources: {
           rollModes:

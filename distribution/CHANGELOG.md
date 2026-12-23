@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- Magic Resistance runs in battles for the 34 SRD Stat Blocks that have it,
+  and for a Druid in a form that has it. A saving throw against a spell or
+  another magical effect offers the creature Advantage in `targetRollModes`,
+  which cancels with any Disadvantage. ASSUMPTIONS A136 lists which saves
+  count. The Stat Block trait carries the new effect kind
+  `saving_throw_advantage_against_spell_or_other_magical_effect`.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
@@ -47,7 +53,6 @@
   `spatialMeleeSpellAttackProxyTargetWithinReach`, which measures from the
   force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
   its roll.
-
 
 - Beacon of Hope joins the SRD unit catalog and runs in battle, as the new
   spell procedure `savingThrowAdvantageAndMaximizedHealing`. The caster picks

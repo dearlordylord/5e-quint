@@ -7,7 +7,10 @@ import {
   battleCreatureWithActiveEffects,
   givesCondition,
 } from "../active-effect/condition-ledger.ts";
-import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -885,6 +888,7 @@ function cunningStrikeSavingThrowHole(
       state,
       {
         ability: save.ability,
+        against: AGAINST_NONMAGICAL_EFFECT,
         ...(save.condition === undefined
           ? {}
           : { avoidsConditions: [save.condition] }),

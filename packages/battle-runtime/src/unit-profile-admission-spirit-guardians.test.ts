@@ -24,7 +24,10 @@ import type {
 } from "./battle-state-execution.ts";
 import type { BattleAreaId, CombatantId } from "./identity.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
-import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowContributions,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   supportedBattleUnitRef,
   wizardSpellcasting,
@@ -319,6 +322,7 @@ function twoCastersSpiritGuardians() {
 function aurasBenefiting(state: BattleState, creatureId: CombatantId) {
   return savingThrowContributions(state, requireCombatant(state, creatureId), {
     ability: "wis",
+    against: AGAINST_NONMAGICAL_EFFECT,
   }).flatMap((entry) =>
     entry.role === "bonus" &&
     entry.source === "emanationAura" &&
