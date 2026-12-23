@@ -165,6 +165,69 @@ type ResolvedObjectOutcomeSource = Pick<
   "objectDamages" | "objectIgnitions" | "droppedObjects"
 >;
 
+function spendCommandedInterruptReaction(
+  state: BattleState,
+  command: Extract<
+    BattleInterruptDecision,
+    { readonly kind: "resolve" }
+  >["reactionCommand"],
+): BattleState {
+  return command === undefined
+    ? state
+    : spendReaction(state, command.controllerId);
+}
+
+function spendInterruptChoiceReaction(
+  state: BattleState,
+  cost: ReturnType<typeof interruptChoiceTurnResource>,
+  responderId: CombatantId,
+): BattleState {
+  return cost === "none" ? state : spendReaction(state, responderId);
+}
+
+function resolveAdmittedInterruptModifier(
+  input: Parameters<typeof resolveInterruptLifecycleDecision>[0],
+  frame: BattleInterruptCheckpoint,
+  admittedChoice: Extract<
+    AdmittedInterruptChoice,
+    { readonly tag: "modifier" }
+  >,
+  commandedState: BattleState,
+): InterruptLifecycleDecisionOutcome {
+  const currentChoice = reactionRollOrDamageReductionChoices(
+    input.state,
+    frame,
+  ).find(
+    (candidate): candidate is BattleInterruptProcedureModifierChoice =>
+      candidate.kind === "reactionModifier" &&
+      candidate.responderId === admittedChoice.choice.responderId &&
+      candidate.modifier.procedureRef ===
+        admittedChoice.choice.modifier.procedureRef &&
+      candidate.modifier.kind === admittedChoice.choice.modifier.kind,
+  );
+  if (currentChoice === undefined) {
+    return withoutInterruptRoute(
+      invalidResult(
+        input.state,
+        "staleSubject",
+        "The selected Reaction modifier is no longer bound to this responder.",
+      ),
+    );
+  }
+  const result = resolveReactionRollOrDamageReduction({
+    state: commandedState,
+    frame,
+    choice: currentChoice,
+    selection: admittedChoice.selection,
+    execution: input.execution,
+  });
+  return withInterruptRoute(
+    result.tag === "invalid"
+      ? invalidResult(input.state, result.reason, result.message)
+      : result,
+  );
+}
+
 export function resolveInterruptLifecycleDecision(input: {
   readonly state: BattleState;
   readonly fill: InterruptDecisionFill;
@@ -266,42 +329,13 @@ export function resolveInterruptLifecycleDecision(input: {
     return withoutInterruptRoute(
       invalidResult(input.state, "invalidFill", commandIssue),
     );
-  const commandedState =
-    command === undefined
-      ? input.state
-      : spendReaction(input.state, command.controllerId);
+  const commandedState = spendCommandedInterruptReaction(input.state, command);
   if (admittedChoice.tag === "modifier") {
-    const currentChoice = reactionRollOrDamageReductionChoices(
-      input.state,
+    return resolveAdmittedInterruptModifier(
+      input,
       frame,
-    ).find(
-      (candidate): candidate is BattleInterruptProcedureModifierChoice =>
-        candidate.kind === "reactionModifier" &&
-        candidate.responderId === admittedChoice.choice.responderId &&
-        candidate.modifier.procedureRef ===
-          admittedChoice.choice.modifier.procedureRef &&
-        candidate.modifier.kind === admittedChoice.choice.modifier.kind,
-    );
-    if (currentChoice === undefined) {
-      return withoutInterruptRoute(
-        invalidResult(
-          input.state,
-          "staleSubject",
-          "The selected Reaction modifier is no longer bound to this responder.",
-        ),
-      );
-    }
-    const result = resolveReactionRollOrDamageReduction({
-      state: commandedState,
-      frame,
-      choice: currentChoice,
-      selection: admittedChoice.selection,
-      execution: input.execution,
-    });
-    return withInterruptRoute(
-      result.tag === "invalid"
-        ? invalidResult(input.state, result.reason, result.message)
-        : result,
+      admittedChoice,
+      commandedState,
     );
   }
 
@@ -328,10 +362,11 @@ export function resolveInterruptLifecycleDecision(input: {
       interruptCheckpointFrame(activeFrame),
     ],
   };
-  const activeState =
-    choiceTurnResource === "none"
-      ? stateWithActiveInterrupt
-      : spendReaction(stateWithActiveInterrupt, input.fill.value.responderId);
+  const activeState = spendInterruptChoiceReaction(
+    stateWithActiveInterrupt,
+    choiceTurnResource,
+    input.fill.value.responderId,
+  );
   const admission = admitBattleResolutionInput({
     state: activeState,
     subject: choice.subject,

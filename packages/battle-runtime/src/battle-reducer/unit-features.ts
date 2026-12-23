@@ -2835,6 +2835,30 @@ function magicActionSaveGatedConditionEffectFields(
   );
 }
 
+function applicableSaveGatedConditionFields(
+  state: BattleState,
+  target: BattleCreatureState,
+  effectFields: ReturnType<typeof magicActionSaveGatedConditionEffectFields>,
+) {
+  const conditions = effectFields.conditions.filter(
+    (condition) =>
+      !conditionApplicationPreventedByConditionImmunity(
+        state,
+        target,
+        condition,
+      ),
+  );
+  if (isReadonlyArrayNonEmpty(conditions))
+    return { ...effectFields, conditions };
+  // Turning still compels movement when condition immunity prevents Frightened.
+  if (effectFields.turnRestriction?.kind !== "moveAwayFromSource") return null;
+  return {
+    conditions: [] as const,
+    turnRestriction: { kind: "moveAwayFromSource" as const },
+    end: { kind: "anyDamageOrSourceIncapacitatedOrDead" as const },
+  };
+}
+
 function applyMagicActionSaveGatedConditionFailures(
   state: BattleState,
   actorId: CombatantId,
@@ -2850,32 +2874,19 @@ function applyMagicActionSaveGatedConditionFailures(
   for (const targetId of targetIds) {
     const target = combatants.get(targetId);
     if (target === undefined) continue;
-    const conditions = effectFields.conditions.filter(
-      (condition) =>
-        !conditionApplicationPreventedByConditionImmunity(
-          state,
-          target,
-          condition,
-        ),
+    const applicableFields = applicableSaveGatedConditionFields(
+      state,
+      target,
+      effectFields,
     );
-    if (
-      !isReadonlyArrayNonEmpty(conditions) &&
-      effectFields.turnRestriction?.kind !== "moveAwayFromSource"
-    )
-      continue;
+    if (applicableFields === null) continue;
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
       effect: {
         kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: actorId,
-        ...(isReadonlyArrayNonEmpty(conditions)
-          ? { ...effectFields, conditions }
-          : {
-              conditions: [] as const,
-              turnRestriction: { kind: "moveAwayFromSource" as const },
-              end: { kind: "anyDamageOrSourceIncapacitatedOrDead" as const },
-            }),
+        ...applicableFields,
         turnStartDamage: null,
         speed: null,
         expiresAt: {
