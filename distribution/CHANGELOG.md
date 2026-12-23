@@ -132,6 +132,11 @@
   fails its save: Stunned and Turn Undead's conditions make it Incapacitated.
   When Stunning Strike is resolved before the attack's damage, that damage no
   longer asks the Stunned creature for a Concentration saving throw.
+- A grapple now ends as soon as anything leaves its grappler Incapacitated.
+  Turn Undead, Stunning Strike ordered after the damage, spells such as Hold
+  Person and Sleep, Haste's lethargy and a spell's damage that drops the
+  grappler to 0 Hit Points used to leave the target Grappled, with Speed 0,
+  until some later attack or movement checked the grapple.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
