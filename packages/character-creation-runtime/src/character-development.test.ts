@@ -446,6 +446,48 @@ test("restores only intact owned healing potions without dawn recharge history",
   }
 });
 
+test("restores a potion with lasting effects, with its damage type when it has one", () => {
+  const retained = retain(buildFor("fighter", 1));
+  const restoredWith = (definitionId: string, damageType?: string) =>
+    restore(
+      success(
+        decodeStoredCharacterBuild({
+          ...retained,
+          equipment: {
+            ...retained.equipment,
+            owned: [
+              ...retained.equipment.owned,
+              {
+                kind: "itemInstance",
+                instanceId: "potion:first",
+                definitionId,
+                remaining: 1,
+                ...(damageType === undefined ? {} : { damageType }),
+              },
+            ],
+          },
+        }),
+      ),
+    );
+  const refusal = (result: ReturnType<typeof restoredWith>) =>
+    Result.isFailure(result) &&
+    result.failure.tag === "invalidRetainedEquipment"
+      ? result.failure.causes.map(characterBuildEquipmentIssueMessage)
+      : [];
+
+  expect(refusal(restoredWith("magic_item_potion_of_resistance"))).toEqual([
+    "Owned item instance potion:first needs one of these damage types: acid, cold, fire, force, lightning, necrotic, poison, psychic, radiant, thunder.",
+  ]);
+  expect(
+    refusal(restoredWith("magic_item_potion_of_resistance", "slashing")),
+  ).toHaveLength(1);
+  success(restoredWith("magic_item_potion_of_resistance", "fire"));
+  success(restoredWith("magic_item_potion_of_heroism"));
+  expect(
+    refusal(restoredWith("magic_item_potion_of_invulnerability", "fire")),
+  ).toEqual(["Owned item instance potion:first takes no damage type."]);
+});
+
 test("rejects a last-charge copy when its Magic action has compound healing", () => {
   const { unitCatalog, first } = ownedChargedItemFixture(unitLibrary, {
     destruction: HELD_ITEM_LAST_CHARGE_DESTRUCTION,

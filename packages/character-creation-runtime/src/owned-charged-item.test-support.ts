@@ -1,5 +1,8 @@
 import { decodeMagicItemRecordSync } from "@dnd/surface/surface/schema";
-import type { ItemDestructionPolicy } from "@dnd/surface/surface/types";
+import type {
+  ItemDestructionPolicy,
+  MagicItemAttunement,
+} from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { Option } from "effect";
 
@@ -9,6 +12,7 @@ export function ownedChargedItemFixture(
     readonly destruction?: ItemDestructionPolicy;
     readonly additionalHealingEffect?: boolean;
     readonly dawnRecharge?: true;
+    readonly attunement?: MagicItemAttunement;
   } = {},
 ) {
   const healingEffect = {
@@ -35,7 +39,7 @@ export function ownedChargedItemFixture(
     id: "synthetic_glimmer_coil",
     name: "Synthetic Glimmer Coil",
     rarity: "uncommon",
-    requiresAttunement: false,
+    ...(options.attunement ?? { requiresAttunement: false }),
     destruction: options.destruction ?? { kind: "none" },
     provenance: {
       kind: "synthetic-test",

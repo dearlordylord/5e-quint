@@ -1,12 +1,11 @@
 -- Amulet of Health — SRD 5.2.1 Magic Item (rare, requires attunement).
--- Rules: "Your Constitution score is 19 while you wear this amulet.
--- This amulet has no effect on you if your Constitution score is
--- already 19 or higher without it."
+-- Rules: "Your Constitution is 19 while you wear this amulet. It has no
+-- effect on you if your Constitution is 19 or higher without it."
 --
 -- Reference encoding for set_ability_score with floor semantics. The
 -- "no effect if already ≥ 19" clause is exactly the `floor` mode:
 -- raises the score to 19 but never lowers it. Paired with attunement
--- slot consumption (as with cloak_of_protection).
+-- slot consumption (as with magic_item_cloak_of_protection).
 
 let amulet =
       { kind = "magic_item"
@@ -21,6 +20,7 @@ let amulet =
 
       , mechanics =
           { family = "passive"
+          , condition = { kind = "wearing_item" }
           , grants =
               [ { kind = "set_ability_score"
                 , ability = "con"

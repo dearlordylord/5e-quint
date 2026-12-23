@@ -36,7 +36,10 @@ import type {
   BattleSightObserver,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { ObserverSightSpatialFactsSchema } from "../battle-subjects.ts";
+import type {
+  ObserverSightLineFactsSchema,
+  ObserverSightSpatialFactsSchema,
+} from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   combatantConditions,
@@ -73,6 +76,22 @@ export type BattleObserverSenses = (
  */
 export type ObserverSightSpatialFacts =
   typeof ObserverSightSpatialFactsSchema.Type;
+
+/** The spatial facts left where a rule already has the range and cover. */
+export type ObserverSightLineFacts = typeof ObserverSightLineFactsSchema.Type;
+
+/** Whether two optional sight-line facts say the same. */
+export function sightLineFactsEqual(
+  left: ObserverSightLineFacts | undefined,
+  right: ObserverSightLineFacts | undefined,
+): boolean {
+  if (left === undefined || right === undefined) return left === right;
+  return (
+    left.hasSightLine === right.hasSightLine &&
+    left.illumination === right.illumination &&
+    left.obscuredBy === right.obscuredBy
+  );
+}
 
 /** Everything the decision reads, gathered for one observer and target. */
 export type ObserverSightFacts = {

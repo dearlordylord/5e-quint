@@ -34,6 +34,7 @@ import type { CreatureType } from "@dnd/shared/game-facts";
 import type { CreatureTypeProtectionPolicy } from "@dnd/shared/creature-type-protection";
 import type {
   AbilityModifier,
+  AbilityScore,
   AttackBonus,
   Condition,
   DamageDieSize,
@@ -274,6 +275,14 @@ export type SpellCurse =
   | {
       readonly kind: "turnStartDodge";
       readonly save: SpellTurnStartDodgeSave;
+    }
+  /** Extra damage when the caster's attack roll or spell damages it. */
+  | {
+      readonly kind: "extraDamageFromCaster";
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: DamageType;
+      };
     };
 /** How long a curse lasts; the casting's level decides which. */
 export type SpellCurseExpiration = Extract<
@@ -551,6 +560,29 @@ export type ConditionEffectCountedEndTurnSaveEnd = {
   readonly savingThrowDisadvantageAbility: Ability;
   readonly lockedIn: boolean;
 };
+/**
+ * The way a creature has been directed to move, and the one turn it applies
+ * to. Once that turn has passed it no longer asks for anything.
+ */
+export type DesignatedDirectedMove = {
+  readonly directionId: BattleLineDirectionId;
+  readonly onTurn: {
+    readonly combatantId: CombatantId;
+    readonly round: RoundType;
+  };
+};
+/**
+ * A condition effect whose source can direct the creature's movement: after
+ * the creature moves the way it was directed, a success on a save ends the
+ * effect.
+ */
+export type ConditionEffectDirectedMoveSaveEnd = {
+  readonly kind: "directedMoveSave";
+  readonly save: SpellConditionRepeatSave;
+  readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
+  /** The move still to make, or null while none has been designated. */
+  readonly designatedMove: DesignatedDirectedMove | null;
+};
 /** How a condition effect ends before it expires. */
 export type ConditionEffectEnd =
   | ConditionEffectExpiryEnd
@@ -562,7 +594,8 @@ export type ConditionEffectEnd =
   | ConditionEffectRepeatSaveEnd
   | ConditionEffectEndTurnSaveEnd
   | ConditionEffectDamageSaveEnd
-  | ConditionEffectCountedEndTurnSaveEnd;
+  | ConditionEffectCountedEndTurnSaveEnd
+  | ConditionEffectDirectedMoveSaveEnd;
 
 /**
  * On each of its turns, while it has the Frightened condition, the creature
@@ -607,6 +640,8 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
       | null
       | { readonly kind: "moveActionOrBonusAction" }
       | { readonly kind: "cannotEndProneOnItself" }
+      /** The creature can take neither while it has the effect's condition. */
+      | { readonly kind: "noActionOrBonusAction" }
       /**
        * On each of its turns the creature moves as far from the effect's
        * source as it can, and then its turn ends (Turn Undead).
@@ -617,6 +652,16 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
     readonly speed: null | { readonly kind: "zeroWhileCharmed" };
     readonly transport?: SpellDemiplaneTransport;
   };
+
+/**
+ * A condition a spell gives directly: it lasts for the spell's duration, and
+ * may also end when a target of the spell acts.
+ */
+type DirectConditionSpellActiveEffectShape = {
+  readonly conditions: ReadonlyNonEmptyArray<Condition>;
+  readonly end: ConditionEffectTargetActionEnd | ConditionEffectExpiryEnd;
+  readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+};
 
 /**
  * An active effect that gives a creature one or more conditions until it
@@ -641,14 +686,11 @@ export type ConditionActiveEffect = ConditionActiveEffectFields &
           | ConditionEffectShakeEnd
           | ConditionEffectEndTurnSaveEnd
           | ConditionEffectDamageSaveEnd
-          | ConditionEffectCountedEndTurnSaveEnd;
+          | ConditionEffectCountedEndTurnSaveEnd
+          | ConditionEffectDirectedMoveSaveEnd;
         readonly expiresAt: BattleActiveEffectExpiration;
       }
-    | {
-        readonly conditions: ReadonlyNonEmptyArray<Condition>;
-        readonly end: ConditionEffectTargetActionEnd;
-        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
-      }
+    | DirectConditionSpellActiveEffectShape
     | {
         readonly conditions: readonly [
           CreatureTypeProtectionPreventedCondition,
@@ -717,10 +759,12 @@ export type BattleActiveEffect = (
           }
         | {
             readonly speedKind: Extract<BattleSpecialSpeedKind, "fly">;
-            readonly speed: {
-              readonly kind: "fixed";
-              readonly speedFeet: MovementFeet;
-            };
+            readonly speed:
+              | { readonly kind: "equalToSpeed" }
+              | {
+                  readonly kind: "fixed";
+                  readonly speedFeet: MovementFeet;
+                };
             readonly hover: true;
           }
       ))
@@ -814,6 +858,14 @@ export type BattleActiveEffect = (
       })
   | (BattleSpellEffectBase & {
       readonly kind: "saveGatedTurnConstraintBundle";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      > & { readonly durationTicks: ElapsedTimeTicks };
+    })
+  | (BattleSpellEffectBase & {
+      /** Its creature rolls for its behavior at the start of each of its turns. */
+      readonly kind: "rolledTurnBehavior";
       readonly expiresAt: Extract<
         BattleActiveEffectExpiration,
         { readonly kind: "concentration" }
@@ -1131,6 +1183,24 @@ export type BattleActiveEffect = (
       readonly damageType: DamageType;
       readonly expiresAt: BattleActiveEffectExpiration;
     })
+  | (BattleActiveEffectSource & {
+      /** Advantage on Strength (Athletics) checks to climb, and no others. */
+      readonly kind: "climbingCheckAdvantage";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
+  | (BattleActiveEffectSource & {
+      /** Raises a lower ability score to this one, and changes no other. */
+      readonly kind: "abilityScoreFloor";
+      readonly ability: "str";
+      readonly score: AbilityScore;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
   | (BattleSpellEffectBase & {
       readonly kind: "saveGatedTargetProjection";
       readonly expiresAt: BattleActiveEffectExpiration;
@@ -1319,6 +1389,8 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "abilityCheckRollMode",
   "abilityD20TestRollModeEndTurnSave",
   "attackAndAbilityCheckRollModeEndTurnSave",
+  "abilityScoreFloor",
+  "climbingCheckAdvantage",
   "magicSuppressionEmanation",
   "bardicInspirationDie",
   "perceptionGatedAttackRollDefense",
@@ -1366,6 +1438,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "afterHitDamageAndIllumination",
   "persistentAreaSaveComposite",
   "saveGatedTurnConstraintBundle",
+  "rolledTurnBehavior",
   "sourceDamageRollPenalty",
   "specialSpeedGrant",
   "speedModifier",
@@ -1441,17 +1514,33 @@ export type SpellEmanationTargetDamageRider = {
 };
 
 /**
+ * The extra damage a creature's curse makes it take when the curse's caster
+ * damages it with an attack roll or a spell (Bestow Curse).
+ */
+export type SpellCurseDamageRider = {
+  readonly kind: "spellCurseDamageRider";
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly sourceCombatantId: CombatantId;
+  readonly targetCombatantId: CombatantId;
+  readonly damage: {
+    readonly expr: DiceExpr;
+    readonly damageType: DamageType;
+  };
+};
+
+/**
  * A spell's extra damage on its caster's hit on one creature: the creature
- * the spell marks (Hunter's Mark, Hex), or a creature in the spell's
- * Emanation (Conjure Minor Elementals).
+ * the spell marks (Hunter's Mark, Hex) or curses (Bestow Curse), or a creature
+ * in the spell's Emanation (Conjure Minor Elementals).
  */
 export type SpellTargetDamageRider =
   | SpellMarkedDamageRider
-  | SpellEmanationTargetDamageRider;
+  | SpellEmanationTargetDamageRider
+  | SpellCurseDamageRider;
 
 export type DirectConditionSpellActiveEffectTemplate =
   BattleSpellActiveEffectTemplate<
-    ConditionActiveEffectEndingBy<"targetAction">
+    ConditionActiveEffectFields & DirectConditionSpellActiveEffectShape
   >;
 
 /** A spell's Speed modifier effect, whose change is of one kind. */

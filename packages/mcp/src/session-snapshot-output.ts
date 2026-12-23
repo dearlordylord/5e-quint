@@ -6,6 +6,12 @@ import type { McpSessionSnapshot } from "./session-store.ts";
 const McpInitialInitiativeCombatantSnapshotSchema = Schema.Struct({
   combatantId: CombatantId,
   initiative: Schema.Finite,
+  itemBonus: Schema.Finite.pipe(
+    Schema.annotate({
+      description:
+        "Bonus from carried or worn items to include when calculating Initiative. The supplied Initiative score is unchanged; do not add this bonus again if it was already included.",
+    }),
+  ),
   rollMode: Schema.Literals(["normal", "advantage", "disadvantage"]),
 });
 

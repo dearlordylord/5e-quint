@@ -1080,6 +1080,9 @@ const sourceCorrespondence: readonly SourceCorrespondenceExpectation[] = [
         trait(
           "Magic Resistance",
           "The imp has Advantage on saving throws against spells and other magical effects.",
+          {
+            kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
+          },
         ),
       ],
     }),
@@ -1137,6 +1140,9 @@ const sourceCorrespondence: readonly SourceCorrespondenceExpectation[] = [
         trait(
           "Magic Resistance",
           "The pseudodragon has Advantage on saving throws against spells and other magical effects.",
+          {
+            kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
+          },
         ),
       ],
     }),
@@ -1210,6 +1216,9 @@ const sourceCorrespondence: readonly SourceCorrespondenceExpectation[] = [
         trait(
           "Magic Resistance",
           "The quasit has Advantage on saving throws against spells and other magical effects.",
+          {
+            kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
+          },
         ),
       ],
     }),
@@ -1562,6 +1571,9 @@ const sourceCorrespondence: readonly SourceCorrespondenceExpectation[] = [
         trait(
           "Magic Resistance",
           "The sphinx has Advantage on saving throws against spells and other magical effects.",
+          {
+            kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
+          },
         ),
       ],
     }),

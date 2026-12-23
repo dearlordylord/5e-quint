@@ -1,5 +1,7 @@
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
+import type { SpellAnyNumberOfTargetsTargeting } from "../procedure-execution/spell-execution-vocabulary.ts";
 import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // Spell hole construction, fill validation, and damage application extracted from spells-holes-fills.ts.
@@ -71,8 +73,10 @@ import {
   damageAmountByTypeEntriesToMap,
   damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeMapEntries,
+  damageByTypeWithCurseDamage,
   type SpellDamageReductionConsumption,
 } from "./damage-helpers.ts";
+import type { SpellCurseDamage } from "./spell-curse-damage.ts";
 import {
   applyBattleHitPointDamage,
   applyHpHealing,
@@ -84,6 +88,7 @@ import {
 } from "./statblock-attacks.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
 import { spellTargetHasNonSpatialPrerequisites } from "./spell-target-prerequisites.ts";
+import { wornItemsNegateRepeatedDamageAllocation } from "./worn-items.ts";
 import {
   savingThrowCoverRuling,
   spellTargetSaveCover,
@@ -1331,6 +1336,7 @@ export function spellSavingThrowOutcomeHole(
           | "saveGatedConditionWithRepeat"
           | "saveGatedAreaControl"
           | "saveGatedTurnConstraintBundle"
+          | "saveGatedRolledTurnBehavior"
           | "compelledNextTurnBehavior"
           | "saveGatedCurse"
           | "persistentAreaSaveCondition"
@@ -1422,6 +1428,7 @@ export function spellSavingThrowOutcomeHole(
       state,
       {
         ability,
+        against: SPELL_MAGICAL_EFFECT_SOURCE,
         ...spellSaveRollModeContext(actorId, invocation, relationshipFacts),
         procedureSources: {
           rollModes: [
@@ -1553,6 +1560,7 @@ function spellSavingThrowAreaInput(
       saveGatedConditionImmunity: areaMembership,
       spellCastInterruptionReaction: areaMembership,
       saveGatedConditionWithRepeat: areaMembership,
+      saveGatedRolledTurnBehavior: areaMembership,
       compelledNextTurnBehavior: areaMembership,
       saveGatedCurse: areaMembership,
     }),
@@ -1565,7 +1573,7 @@ function spellSaveRollModeContext(
   actorId: CombatantId,
   invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
   relationshipFacts: readonly BattleSpellTargetListRelationshipFact[],
-): Omit<SavingThrowContext, "ability" | "procedureSources"> {
+): Omit<SavingThrowContext, "ability" | "against" | "procedureSources"> {
   if (
     invocation.procedure !== "saveGatedCondition" &&
     invocation.procedure !== "saveGatedDamage"
@@ -1684,7 +1692,8 @@ export function spellSavingThrowAbility(
         | "saveGatedCurse"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
-        | "saveGatedTurnConstraintBundle";
+        | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior";
     }
   >,
 ): Ability {
@@ -1696,6 +1705,11 @@ export function spellSavingThrowAbility(
   }
   return invocation.ability;
 }
+
+/** Whom a spell's Saving Throws are asked of. */
+export type SpellSavingThrowTargeting =
+  | SpellTargeting
+  | SpellAnyNumberOfTargetsTargeting;
 
 export function spellSavingThrowTargeting(
   invocation: Extract<
@@ -1720,10 +1734,11 @@ export function spellSavingThrowTargeting(
         | "saveGatedCurse"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
-        | "saveGatedTurnConstraintBundle";
+        | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior";
     }
   >,
-): SpellTargeting {
+): SpellSavingThrowTargeting {
   return invocation.procedure === "spellCastInterruptionReaction"
     ? { kind: "singleCombatant" }
     : invocation.procedure === "attackBurstSaveDamage"
@@ -1733,7 +1748,7 @@ export function spellSavingThrowTargeting(
 
 export function spellAreaTargetingLabel(
   targeting: Exclude<
-    SpellTargeting,
+    SpellSavingThrowTargeting,
     { readonly kind: "singleCombatant" | "singleCreatureOrObject" }
   >,
 ): string {
@@ -2181,6 +2196,8 @@ type SpellDamageContext = ResolvedSpellDamageContext & {
   readonly spellTargetDamageRiders?:
     | readonly SpellTargetDamageRider[]
     | undefined;
+  /** The target's curse damage, read apart from a roll without a hit. */
+  readonly curseDamage?: readonly SpellCurseDamage[] | undefined;
   readonly spellDamageReductionRoll?:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
@@ -2293,6 +2310,36 @@ export function applySpellDamage(
     : applyBattleHitPointDamage(application);
 }
 
+/** The spell's damage after a penalty on its caster's damage rolls. */
+function sourcePenalizedSpellDamage(
+  state: BattleState,
+  spellDamageByType: ReturnType<typeof spellDamageByTypeForTarget>,
+  damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+  {
+    saveDamageResult = "full",
+    sourceDamageRollPenaltyRoll,
+    sourcePenaltyDamageByType,
+    damageSourceId,
+  }: SpellDamageContext,
+) {
+  return sourcePenaltyDamageByType === undefined
+    ? applyAvailableSourceDamageRollPenalty(
+        damageSourceId === undefined
+          ? undefined
+          : state.combatants.get(damageSourceId),
+        spellDamageByType,
+        damageRoll.holeId,
+        sourceDamageRollPenaltyRoll,
+      )
+    : {
+        tag: "ok" as const,
+        damageByType: damageAmountByTypeAfterSaveDamageResult(
+          sourcePenaltyDamageByType,
+          saveDamageResult,
+        ),
+      };
+}
+
 export function spellDamageApplication(
   state: BattleState,
   targetId: CombatantId,
@@ -2308,41 +2355,28 @@ export function spellDamageApplication(
   const {
     saveDamageResult = "full",
     spellTargetDamageRiders = [],
+    curseDamage = [],
     spellDamageReductionRoll,
     spellDamageReductionRollHoleForReduction,
-    sourceDamageRollPenaltyRoll,
-    sourcePenaltyDamageByType,
-    damageSourceId,
   } = context;
   const spellDamageByType = spellDamageByTypeForTarget(
-    target,
+    state,
     invocation,
     damageRoll,
     saveDamageResult,
     spellTargetDamageRiders,
     critical,
   );
-  const sourcePenalty =
-    sourcePenaltyDamageByType === undefined
-      ? applyAvailableSourceDamageRollPenalty(
-          damageSourceId === undefined
-            ? undefined
-            : state.combatants.get(damageSourceId),
-          spellDamageByType,
-          damageRoll.holeId,
-          sourceDamageRollPenaltyRoll,
-        )
-      : {
-          tag: "ok" as const,
-          damageByType: damageAmountByTypeAfterSaveDamageResult(
-            sourcePenaltyDamageByType,
-            saveDamageResult,
-          ),
-        };
+  const sourcePenalty = sourcePenalizedSpellDamage(
+    state,
+    spellDamageByType,
+    damageRoll,
+    context,
+  );
   if (sourcePenalty.tag !== "ok") return undefined;
   const reduction = applyAvailableSpellDamageReduction(
     target,
-    sourcePenalty.damageByType,
+    damageByTypeWithCurseDamage(state, sourcePenalty.damageByType, curseDamage),
     spellDamageReductionRoll,
     spellDamageReductionRollHoleForReduction,
   );
@@ -2391,7 +2425,7 @@ export function applyPreparedSlotSpellDamage(
 }
 
 export function spellDamageByTypeForTarget(
-  _target: BattleCreatureState,
+  state: BattleState,
   invocation: RuntimeDamageSpellProcedure,
   damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   saveDamageResult: SaveDamageResult = "full",
@@ -2408,6 +2442,7 @@ export function spellDamageByTypeForTarget(
       critical,
       spellTargetDamageRiders,
     );
+    const curseDamage: SpellCurseDamage[] = [];
     const damageByType = damageRoll.value.reduce<
       ReadonlyMap<DamageType, number>
     >((totals, group, index) => {
@@ -2421,13 +2456,21 @@ export function spellDamageByTypeForTarget(
         0,
       );
       const unadjusted = diceTotal + component.flat;
+      if (component.curseDamageTo !== undefined) {
+        curseDamage.push({
+          targetId: component.curseDamageTo,
+          damageType: component.damageType,
+          amount: unadjusted,
+        });
+        return totals;
+      }
       return addDamageAmountForType(
         totals,
         component.damageType,
         applySaveDamageResult(unadjusted, saveDamageResult),
       );
     }, new Map());
-    return damageByType;
+    return damageByTypeWithCurseDamage(state, damageByType, curseDamage);
   }
   const diceTotal = damageRoll.value.reduce(
     (total: number, group: RolledDiceGroup): number =>
@@ -2541,13 +2584,20 @@ function spellObjectDamageFlat(
   return (invocation.damage.expr.flat ?? 0) + additionalFlat;
 }
 
+/**
+ * Whether the target takes no damage from a spell whose damage the caster
+ * allocates (Magic Missile): the Shield spell or a worn Brooch of Shielding.
+ */
 export function repeatedDamageAllocationNegatedForTarget(
+  state: BattleState,
   target: BattleCreatureState,
 ): boolean {
-  return target.activeEffects.some(
-    (effect) =>
-      effect.kind === "spellArmorClassBonus" &&
-      effect.negatesRepeatedDamageAllocation,
+  return (
+    target.activeEffects.some(
+      (effect) =>
+        effect.kind === "spellArmorClassBonus" &&
+        effect.negatesRepeatedDamageAllocation,
+    ) || wornItemsNegateRepeatedDamageAllocation(state, target)
   );
 }
 

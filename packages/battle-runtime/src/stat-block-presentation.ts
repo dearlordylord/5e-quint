@@ -26,7 +26,7 @@ import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { StatBlockProcedureOrdinal } from "@dnd/surface/surface/stat-block-types";
 import type { WeaponRecord } from "@dnd/surface/surface/types";
 import type { StatBlockProjectionIssue } from "./stat-block-execution-state.ts";
-import { supportedStatBlockTraitAttackRollModes } from "./statblock-action-execution-support.ts";
+import { statBlockTraitsAreSupported } from "./statblock-action-execution-support.ts";
 import type {
   StatBlockExecutionState,
   StatBlockActionProjectionShape,
@@ -151,7 +151,7 @@ function statBlockProjectionIssues(
       const nonExecutableReason =
         trait.effect === undefined
           ? "textOnlyTrait"
-          : supportedStatBlockTraitAttackRollModes([trait]) === undefined
+          : !statBlockTraitsAreSupported([trait])
             ? "unsupportedTraitEffect"
             : undefined;
       return nonExecutableReason === undefined
@@ -509,14 +509,14 @@ export function attackActionOptionPresentationName(
   return statBlockAttackPresentationName(state, context, actorId, attack);
 }
 
-/** A magic weapon item is named with its bonus: "Longsword +1". */
+/** A magic weapon item is named with the bonus it gives: "Longsword +1". */
 function characterWeaponItemName(
   attack: CharacterWeaponAttackActionOption,
   source: WeaponRecord,
 ): string {
-  return attack.weapon.magic === undefined
-    ? source.name
-    : `${source.name} +${attack.weapon.magic.bonus}`;
+  return attack.weapon.magic?.kind === "bonusTemplate"
+    ? `${source.name} +${attack.weapon.magic.bonus}`
+    : source.name;
 }
 
 /** The attack Battle bound for this weapon, whichever owned weapon it is. */

@@ -1,4 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.ROLL_MODIFIER_TERMS
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-check-bonus
 //
 // The roll modifier effects that reach one D20 Test, as the hole shows them.
 // Each attack roll, saving throw and ability check hole asks this module, so
@@ -11,7 +13,9 @@
 // skill"), "Pass without Trace" ("a +10 bonus to Dexterity (Stealth)
 // checks") and "Enthrall" ("a −10 penalty to Wisdom (Perception) checks");
 // "Combining Spell Effects" for castings of one spell; rules-glossary.md,
-// "Exhaustion [Condition]" for the roller's Exhaustion.
+// "Exhaustion [Condition]" for the roller's Exhaustion; magic-items.md, "Stone
+// of Good Luck (Luckstone)" ("a +1 bonus to ability checks and saving
+// throws").
 import { Match } from "effect";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { Skill } from "@dnd/surface/surface/types";
@@ -23,8 +27,14 @@ import type {
   BattleD20RollModifierTerm,
 } from "../battle-state-execution.ts";
 import type { BattleD20RollModifierKind } from "./domain-constants.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { exhaustionD20TestPenalty } from "./exhaustion.ts";
+import { wornItemAbilityCheckTerms } from "./worn-items.ts";
 
 /** The D20 Test a roll modifier effect may reach. */
 export type D20RollModifierRoll =
@@ -137,17 +147,44 @@ export function d20RollModifierTerms(
 
 /**
  * The `d20RollModifiers` a hole for the roller's roll carries: present only
- * when a term reaches the roll. An absent roller has none.
+ * when a term reaches the roll. An absent roller has none. An ability check
+ * asks `abilityCheckD20RollModifierHoleField`, which counts worn items too.
  */
 export function d20RollModifierHoleField(
   roller: BattleCreatureState | undefined,
-  roll: D20RollModifierRoll,
+  roll: Exclude<D20RollModifierRoll, { readonly kind: "ability_check" }>,
 ): {
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
 } {
   const [first, ...rest] =
     roller === undefined ? [] : d20RollModifierTerms(roller, roll);
   return first === undefined ? {} : { d20RollModifiers: [first, ...rest] };
+}
+
+/**
+ * The `d20RollModifiers` a hole for the roller's ability check carries: its
+ * effects' terms, its Exhaustion and the bonuses of the magic items it wears.
+ * A check without a skill gets only what reaches every check.
+ */
+export function abilityCheckD20RollModifierHoleField(
+  state: CombatantConditionsBattle,
+  roller: BattleCreatureState | undefined,
+  skill?: Skill,
+): {
+  readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
+} {
+  return nonEmptyArrayProperty(
+    "d20RollModifiers",
+    roller === undefined
+      ? []
+      : [
+          ...d20RollModifierTerms(roller, {
+            kind: "ability_check",
+            ...optionalProperty("skill", skill),
+          }),
+          ...wornItemAbilityCheckTerms(state, roller),
+        ],
+  );
 }
 
 /**

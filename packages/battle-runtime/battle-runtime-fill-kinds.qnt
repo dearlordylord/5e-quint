@@ -23,6 +23,7 @@ module battleRuntimeFillKinds {
     | DeathSavingThrowFillKind
     | EndTurnOccurrenceOrderFillKind
     | GrappleOutcomeFillKind
+    | DirectedMoveDirectionChoiceFillKind
     | DirectionalPersistentAreaDirectionChoiceFillKind
     | HitPointHealingDistributionFillKind
     | InterruptDecisionFillKind

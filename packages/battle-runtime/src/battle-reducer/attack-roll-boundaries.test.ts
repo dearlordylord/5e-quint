@@ -216,7 +216,11 @@ describe("attack-roll reducer boundaries", () => {
         goblin,
         state.combatants.get(fighterId),
         "disadvantage",
-        { attack: testUnarmedStrikeDamageAttack() },
+        {
+          attack: testUnarmedStrikeDamageAttack(),
+          attackerSeesTarget: true,
+          attackerPerceivesWithBlindsightOrTruesight: false,
+        },
       ),
     ).toBe(true);
   });

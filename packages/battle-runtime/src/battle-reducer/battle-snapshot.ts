@@ -38,6 +38,7 @@ import type {
   BattleState,
   BattleTurnSnapshot,
 } from "../battle-state-execution.ts";
+import { currentRolledTurnBehavior } from "./rolled-turn-behavior.ts";
 
 export function battleSnapshotProjection(state: BattleState): {
   readonly snapshot: BattleSnapshot;
@@ -141,6 +142,7 @@ export function battleTurnSnapshot(state: BattleState): BattleTurnSnapshot {
     actionResources: resources.actionResources,
     actionTakenThisTurn: resources.actionTakenThisTurn,
     bonusActionQuotaAvailable: resources.currentHasBonusAction,
+    rolledTurnBehavior: currentRolledTurnBehavior(state),
     objectInteraction: resources.objectInteraction,
     jumpDistanceMultiplier: resources.jumpDistanceMultiplier,
     heightenedStepOfTheWindCarriedCreatures:

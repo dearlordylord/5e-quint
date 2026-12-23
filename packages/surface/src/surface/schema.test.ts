@@ -2,7 +2,7 @@ import { UnitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
-import cloakOfProtectionInput from "../../content/cloak_of_protection.json";
+import cloakOfProtectionInput from "../../content/magic_item_cloak_of_protection.json";
 import adamantineArmorInput from "../../content/magic_item_adamantine_armor.json";
 import ammunitionTemplateInput from "../../content/magic_item_ammunition_1_2_or_3.json";
 import sentinelShieldInput from "../../content/magic_item_sentinel_shield.json";

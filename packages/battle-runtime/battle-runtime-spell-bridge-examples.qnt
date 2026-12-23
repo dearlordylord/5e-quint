@@ -141,6 +141,8 @@ module battleRuntimeSpellBridgeExamples {
       assert(battleRuntimeScalarBuffEffects(BattleRuntimeSpiderClimbScalarBuff, 3, 1) == Set(BattleRuntimeSpiderClimbClimbSpeedGrantEffect)),
       assert(battleRuntimeScalarBuffEffects(BattleRuntimeFlyScalarBuff, 3, 1) == Set(BattleRuntimeFlySpeedHoverGrantEffect)),
       assert(battleRuntimeScalarBuffEffects(BattleRuntimeAidScalarBuff, 3, 3) == Set(BattleRuntimeAidHitPointMaximumIncreaseEffect({ amount: 10 }))),
+      assert(battleRuntimeScalarBuffEffects(BattleRuntimeStoneskinScalarBuff, 3, 4) == Set(BludgeoningDamage, PiercingDamage, SlashingDamage).map(damageType => BattleRuntimeStoneskinDamageResistanceEffect({ damageType: damageType }))),
+      assert(scalarBuffProfileProjectionDomains(StoneskinScalarBuffProfile, 3, 4, 0).map(battleRuntimeScalarBuffProjectionDomain) == Set(BattleRuntimeScalarBuffDamageResistanceProjectionDomain)),
       assert(battleRuntimeScalarBuffActiveEffectProjections(BattleRuntimeFalseLifeScalarBuff, 3, 1, 5) == Set(BattleRuntimeScalarBuffImmediateTemporaryHitPointProjection({ amount: 9 }))),
       assert(scalarBuffActiveEffectProjections(FalseLifeScalarBuffProfile, 3, 1, 5) == Set(falseLifeProjection)),
       assert(scalarBuffActiveEffectProjections(AidScalarBuffProfile, 3, 3, 0) == Set(aidProjection)),
@@ -151,6 +153,7 @@ module battleRuntimeSpellBridgeExamples {
       assert(battleRuntimeScalarBuffRequiresConcentration(BattleRuntimeSpiderClimbScalarBuff)),
       assert(battleRuntimeScalarBuffRequiresConcentration(BattleRuntimeFlyScalarBuff)),
       assert(battleRuntimeScalarBuffRequiresConcentration(BattleRuntimeHeroismScalarBuff)),
+      assert(battleRuntimeScalarBuffRequiresConcentration(BattleRuntimeStoneskinScalarBuff)),
       assert(not(battleRuntimeScalarBuffRequiresConcentration(BattleRuntimeBarkskinScalarBuff))),
     }
   }
