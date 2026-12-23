@@ -1317,7 +1317,7 @@ export function finishAttackDamageApplication(
 
 /**
  * The hit's damage and its conditions are one step, so a Reaction to the
- * damage dealt finds the target with them (ASSUMPTIONS A112).
+ * damage dealt finds the target with them (ASSUMPTIONS A129).
  */
 function battleAfterHitTimedConditions(
   input: AttackDamageApplication,

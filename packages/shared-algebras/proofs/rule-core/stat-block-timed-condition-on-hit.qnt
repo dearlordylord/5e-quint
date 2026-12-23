@@ -9,7 +9,7 @@
 // - animals.md, Giant Vulture, Gouge: "until the end of its next turn."
 // - rules-glossary.md, Condition: "A condition doesn't stack with itself; a
 //   recipient either has a condition or doesn't."
-// - ASSUMPTIONS.md A112: a later hit of the same attack, and how long the
+// - ASSUMPTIONS.md A129: a later hit of the same attack, and how long the
 //   creature can't regain Hit Points.
 module statBlockTimedConditionOnHit {
   type AttackOutcome = AttackMissed | AttackHit
