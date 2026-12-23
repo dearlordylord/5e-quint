@@ -276,8 +276,8 @@ import {
   HIT_ORDER_WITHOUT_REACTION_WINDOWS,
   NO_HIT_SPELL_CASTING,
   type AttackHitOrder,
-  weaponAttackMeleeHitCreatureId,
 } from "./attack-hit-uses.ts";
+import { weaponAttackMeleeHit } from "./melee-hit-on-creature.ts";
 import {
   attackHitDamageSpellCastAt,
   attackHitDamageSpellInvocation,
@@ -315,7 +315,10 @@ import {
   attackGrantForHostSubject,
   CREATURE_ATTACK_TARGET,
 } from "./statblock-attacks.ts";
-import { spendAmmunitionForAcceptedAttackPendingContinuation } from "../battle-ammunition.ts";
+import {
+  spendAmmunitionForAcceptedAttack,
+  spendAmmunitionForAcceptedAttackPendingContinuation,
+} from "../battle-ammunition.ts";
 import {
   BRUTAL_STRIKE_ROLL_DECISION_CHOICES,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
@@ -1751,8 +1754,8 @@ function duplicateHitResult<Attack extends BoundSupportedAttackActionOption>(
     spendAttackProcedure,
     brutalStrikePending,
   }: AttackRollStageInput<Attack>,
-  { hit }: SettledAttackRoll,
-  { attackRolledState, critical }: RolledAttack,
+  { hit, effectiveAttackRoll, criticalThreshold }: SettledAttackRoll,
+  { attackRolledState }: RolledAttack,
 ): BattleResolutionResult | null {
   const duplicate = weaponAttackDuplicateHit({
     resolution: input,
@@ -1761,7 +1764,8 @@ function duplicateHitResult<Attack extends BoundSupportedAttackActionOption>(
     targetId: target.combatantId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     hit,
-    criticalHit: critical,
+    roll: effectiveAttackRoll,
+    criticalThreshold,
     duplicateRoll: fillSet.duplicateHitInterceptionRoll,
     triggeredUseFills: fillSet.triggeredUseFills,
     targetHitFillsArePresent:
@@ -3917,7 +3921,13 @@ function resolveAttackHitUsesWithFollowUpAttacks(
   const { subject, fillSet, ...uses } = input;
   const followUpAttacks = input.hit
     ? followUpAttackSelections({
-        state: input.state,
+        // The hit's own ammunition is spent only once its order has run, so a
+        // follow-up attack must not count on that piece.
+        state: spendAmmunitionForAcceptedAttack({
+          state: input.state,
+          actorId: subject.actorId,
+          attack: input.attack,
+        }),
         subject,
         firstTargetId: input.target.combatantId,
         attack: input.attack,
@@ -4191,7 +4201,7 @@ const NO_FOLLOW_UP_ATTACKS: FollowUpAttackSelections = {
 /**
  * The follow-up attacks a weapon attack's hit offers, which join the things
  * that happen at the hit: Cleave's and Horde Breaker's. A Reaction attack has
- * none after it.
+ * none after it. `state` has the hit's own ammunition already spent.
  */
 function followUpAttackSelections(input: {
   readonly state: BattleState;
@@ -5836,12 +5846,20 @@ function additionalWeaponAttackTargetSpatialFacts(
   return target.spatialFacts ?? [];
 }
 
-function recordAdditionalWeaponAttackUsed(
-  state: BattleState,
-  attackerId: CombatantId,
-  family: AdditionalWeaponAttackFamily,
-): BattleState {
-  return Match.value(family).pipe(
+/** An accepted follow-up attack: its use for the turn and its ammunition. */
+function spendAdditionalWeaponAttack(input: {
+  readonly state: BattleState;
+  readonly attackerId: CombatantId;
+  readonly attack: FollowUpAttackUse["attack"];
+  readonly family: AdditionalWeaponAttackFamily;
+}): BattleState {
+  const { attackerId, attack } = input;
+  const state = spendAmmunitionForAcceptedAttack({
+    state: input.state,
+    actorId: attackerId,
+    attack,
+  });
+  return Match.value(input.family).pipe(
     byKind("weaponMasteryTurn", () =>
       recordWeaponMasteryCleaveUsed(state, attackerId),
     ),
@@ -5856,6 +5874,7 @@ function resolveMissedAdditionalWeaponAttack(input: {
   readonly state: BattleState;
   readonly invalidFillState: BattleState;
   readonly attackerId: CombatantId;
+  readonly attack: FollowUpAttackUse["attack"];
   readonly hit: boolean;
   readonly family: AdditionalWeaponAttackFamily;
 }):
@@ -5880,11 +5899,7 @@ function resolveMissedAdditionalWeaponAttack(input: {
     /* v8 ignore stop -- @preserve */
     return {
       tag: "ok",
-      state: recordAdditionalWeaponAttackUsed(
-        input.state,
-        input.attackerId,
-        input.family,
-      ),
+      state: spendAdditionalWeaponAttack(input),
     };
   }
   return { tag: "hit" };
@@ -6007,11 +6022,12 @@ function resolveAdditionalWeaponAttackDamage(
       input.damageDispositionHole,
     ]);
   }
-  const usedState = recordAdditionalWeaponAttackUsed(
-    input.state,
-    input.subject.actorId,
-    input.family,
-  );
+  const usedState = spendAdditionalWeaponAttack({
+    state: input.state,
+    attackerId: input.subject.actorId,
+    attack: input.attack,
+    family: input.family,
+  });
   const continuation = attackDamageInterruptionFrame({
     participant: input.subject,
     targetId: input.target.combatantId,
@@ -6162,6 +6178,9 @@ type FollowUpAttackRolled = {
   readonly state: BattleState;
   readonly hit: boolean;
   readonly critical: boolean;
+  /** The roll, for a hit on something without the target's conditions. */
+  readonly roll: BattleAttackRollResult;
+  readonly criticalThreshold: ReturnType<typeof criticalThresholdForAttack>;
 };
 
 /** The damage riders a follow-up attack's hit can carry. */
@@ -6305,7 +6324,14 @@ function followUpAttackRolled(
     attack: prepared.attack,
     targetSpatialFacts: prepared.targetFacts,
   });
-  return { tag: "rolled", state, hit, critical };
+  return {
+    tag: "rolled",
+    state,
+    hit,
+    critical,
+    roll: attackRoll.attackRoll,
+    criticalThreshold: attackRoll.criticalThreshold,
+  };
 }
 
 function followUpAttackDamageRiders(
@@ -6386,7 +6412,8 @@ function followUpAttackDuplicateHit(
     targetId: prepared.secondTargetId,
     attackRollHoleId,
     hit: rolled.hit,
-    criticalHit: rolled.critical,
+    roll: rolled.roll,
+    criticalThreshold: rolled.criticalThreshold,
     duplicateRoll: family.fills.duplicateHitInterceptionRoll,
     triggeredUseFills: input.fillSet.triggeredUseFills,
     targetHitFillsArePresent:
@@ -6405,7 +6432,12 @@ function followUpAttackDuplicateHit(
     Match.when({ tag: "result" }, (stopped) => stopped),
     Match.when({ tag: "hitDuplicate" }, ({ state }) => ({
       tag: "ok" as const,
-      state: recordAdditionalWeaponAttackUsed(state, attackerId, family),
+      state: spendAdditionalWeaponAttack({
+        state,
+        attackerId,
+        attack: prepared.attack,
+        family,
+      }),
     })),
     Match.exhaustive,
   );
@@ -6508,10 +6540,12 @@ function resolveCleaveHitUsesAndMiss(
     criticalHit: rolled.critical,
     fills: input.fillSet.triggeredUseFills,
     damageRiders: stage.riders.eligible,
-    meleeHitCreatureId: weaponAttackMeleeHitCreatureId(
-      prepared.attack,
-      prepared.secondTargetId,
-    ),
+    meleeHit: weaponAttackMeleeHit({
+      attack: prepared.attack,
+      attackerId: input.subject.actorId,
+      targetId: prepared.secondTargetId,
+      targetSpatialFacts: prepared.targetFacts,
+    }),
   });
   if (hitUses.tag === "result") return hitUses;
   const miss = resolveFollowUpAttackMiss(stage);
@@ -6654,6 +6688,7 @@ function resolveFollowUpAttackMiss(
       state: rolled.state,
       invalidFillState: input.state,
       attackerId: input.subject.actorId,
+      attack: prepared.attack,
       hit: rolled.hit,
       family: prepared.family,
     });

@@ -59,6 +59,7 @@ import {
 import { RETAINED_COMPANION_PROTOCOL_TAGS } from "@dnd/shared-algebras/companion-protocol-algebra";
 import {
   AmmunitionKindSchema,
+  CREATURE_TYPES,
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
   STANDARD_ACTION_KINDS,
@@ -132,6 +133,11 @@ import {
   characterAttackExecutionRefsMatchLayout,
 } from "../attack-execution.ts";
 import type { SupportedCreatureAttackRollMechanics } from "../battle-action-options.ts";
+import { carriedAmmunitionStockIssues } from "../ammunition-stock.ts";
+import {
+  CharacterWeaponMagicSchema,
+  WeaponMagicBonusSchema,
+} from "../character-weapon-execution-schema.ts";
 import type { BattlePendingProcedure } from "../battle-pending-procedure.ts";
 import {
   BATTLE_INTERRUPT_TRIGGERS,
@@ -954,6 +960,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     attackAbility: BattleAttackExecutionAbilitySchema,
     attackDamageType: DamageTypeSchema,
     weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
+    ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
     attackName: Schema.optionalKey(Schema.Never),
     statBlockDamageSelection: Schema.optionalKey(Schema.Never),
     disposition: BattleImmediateAreaPushDispositionSchema,
@@ -967,6 +974,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       attackAbility: BattleAttackExecutionAbilitySchema,
       attackDamageType: DamageTypeSchema,
       weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
+      ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
       attackName: Schema.optionalKey(Schema.Never),
       statBlockDamageSelection: Schema.optionalKey(Schema.Never),
       distanceFeet: MovementFeet,
@@ -1075,6 +1083,12 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     sourceProcedureRef: BattleProcedureExecutionRef,
     size: Schema.Literals(SIZES),
     bigEnough: Schema.Boolean,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("meleeAttackerDistance"),
+    attackerId: CombatantId,
+    targetId: CombatantId,
+    distanceFeet: MovementFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("linkedEffectCreaturesDistance"),
@@ -1620,12 +1634,18 @@ const BattleSavingThrowBonusProjectionSchema = Schema.Union([
   }),
 ]);
 
-const BattleSavingThrowAutomaticFailureProjectionSchema = Schema.Struct({
-  targetId: CombatantId,
-  conditions: Schema.NonEmptyArray(
-    Schema.Literals(STRENGTH_AND_DEXTERITY_SAVE_FAILING_CONDITIONS),
-  ),
-});
+const BattleSavingThrowAutomaticFailureProjectionSchema = Schema.Union([
+  Schema.Struct({
+    targetId: CombatantId,
+    conditions: Schema.NonEmptyArray(
+      Schema.Literals(STRENGTH_AND_DEXTERITY_SAVE_FAILING_CONDITIONS),
+    ),
+  }),
+  Schema.Struct({
+    targetId: CombatantId,
+    creatureType: Schema.Literals(CREATURE_TYPES),
+  }),
+]);
 
 function battleSavingThrowChoiceSchema<const SaveAbility extends "str" | "dex">(
   ability: SaveAbility,
@@ -3146,6 +3166,16 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("targetSpatialFacts"),
+    meleeAttackerDistanceRequest: Schema.Struct({
+      kind: Schema.Literal("meleeAttackerDistance"),
+      attackerId: CombatantId,
+      targetId: CombatantId,
+    }),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("targetSpatialFacts"),
     linkedEffectSeparation: Schema.Struct({
       sourceCombatantId: CombatantId,
       targetId: CombatantId,
@@ -3639,6 +3669,17 @@ const BattleHolePayloadMembers = [
       ...BattleHoleBaseFieldsSchema,
       kind: Schema.Literal("rolledDice"),
       spellTurnEndDamage: BattleSpellTurnEndDamageSourceSchema,
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      meleeHitRetaliatoryDamage: Schema.Struct({
+        ...BattleProcedureSourceSchema,
+        damage: SpellTurnDamageSchema,
+      }),
     },
     SpellDamageRollAbilityModifierHoleOptionsFields,
   ),
@@ -8543,6 +8584,7 @@ const CharacterBattleCreatureOriginSnapshotSchema = Schema.Struct({
 const BattleAmmunitionStocksSchema = Schema.Array(
   Schema.Struct({
     ammunition: AmmunitionKindSchema,
+    magic: Schema.optionalKey(CharacterWeaponMagicSchema),
     remaining: ResourceCount,
   }),
 );
@@ -8778,8 +8820,10 @@ function battleCreatureSnapshotCommonInvariantsHold(
     return false;
   }
   if (
-    new Set(snapshot.ammunitionStocks.map((stock) => stock.ammunition)).size !==
-    snapshot.ammunitionStocks.length
+    carriedAmmunitionStockIssues(
+      snapshot.origin.kind,
+      snapshot.ammunitionStocks,
+    ).length > 0
   ) {
     return false;
   }
@@ -9935,6 +9979,9 @@ function serializedBattleHoleExecutionReferences(
           activeEffect("spellTurnEndDamage"),
         ),
       ),
+      Match.when({ meleeHitRetaliatoryDamage: Match.any }, (hole) =>
+        procedureSource(hole.meleeHitRetaliatoryDamage),
+      ),
       Match.when({ movableZone: Match.any }, (hole) => [
         ...procedureSource(hole.movableZone),
         boundOccurrence(
@@ -10051,6 +10098,7 @@ function serializedBattleHoleExecutionReferences(
               hole.sizeChangeSpaceRequest.actorId,
             ),
           ]),
+          Match.when({ meleeAttackerDistanceRequest: Match.any }, () => []),
           Match.when({ linkedEffectSeparation: Match.any }, (hole) => [
             source(
               hole.linkedEffectSeparation.sourceProcedureRef,
@@ -10432,6 +10480,7 @@ function serializedRuntimeCommandReferencePolicy(
       executeCompelledGrovel: actorOwned,
       resolveFallDamageLanding: actorOwned,
       resolveGrantedFlightEnd: actorOwned,
+      resolveMeleeHitRetaliatoryDamage: actorOwned,
       creatureFalls: actorOwned,
       creatureTypeProtectionConditionAttempt: actorOwned,
       creatureTypeProtectionPossessionAttempt: actorOwned,

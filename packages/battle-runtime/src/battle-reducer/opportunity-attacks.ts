@@ -27,6 +27,7 @@ import { type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import {
+  attackActionOptionsForReaction,
   attackDamageDispositionHole,
   attackDamageHole,
   damageDispositionFillValidation,
@@ -652,6 +653,11 @@ function reactionAttackBinding(
         reaction.reactorId,
         reaction.targetId,
         reaction.procedureRef,
+        attackActionOptionsForReaction(
+          input.state,
+          reaction,
+          reaction.reactorId,
+        ),
       ),
     ),
     Match.exhaustive,
@@ -887,7 +893,8 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     targetId: subject.targetId,
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     hit,
-    criticalHit: critical,
+    roll: effectiveAttackRoll,
+    criticalThreshold,
     duplicateRoll: fillSet.duplicateHitInterceptionRoll,
     triggeredUseFills: fillSet.triggeredUseFills,
     targetHitFillsArePresent: attackTargetHitFillsArePresent(fillSet),

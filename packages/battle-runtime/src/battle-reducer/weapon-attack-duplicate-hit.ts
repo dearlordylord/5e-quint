@@ -5,6 +5,7 @@
 
 import { Match } from "effect";
 import type {
+  BattleAttackRollResult,
   BattleHoleId,
   BattleResolutionResult,
   BattleRolledDiceFill,
@@ -15,6 +16,10 @@ import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import {
+  attackRollIsCriticalHit,
+  type criticalThresholdForAttack,
+} from "./attack-resolution.ts";
 import {
   ATTACK_ROLL_HOLE_ID,
   type AttackFillSet,
@@ -45,7 +50,8 @@ type WeaponAttackDuplicateHitInput = {
   readonly targetId: CombatantId;
   readonly attackRollHoleId: BattleHoleId;
   readonly hit: boolean;
-  readonly criticalHit: boolean;
+  readonly roll: BattleAttackRollResult;
+  readonly criticalThreshold: ReturnType<typeof criticalThresholdForAttack>;
   readonly duplicateRoll: BattleRolledDiceFill | undefined;
   readonly triggeredUseFills: TriggeredUseFills;
   /** Whether the attack received fills that only a hit on its target asks for. */
@@ -135,10 +141,11 @@ function duplicateTakesHit(
     actorId: input.attackerId,
     attackRollHoleId: input.attackRollHoleId,
     hit: true,
-    criticalHit: input.criticalHit,
+    // The duplicate has none of the target's conditions.
+    criticalHit: attackRollIsCriticalHit(input.roll, input.criticalThreshold),
     fills: input.triggeredUseFills,
     // The hit struck a duplicate, not a creature.
-    meleeHitCreatureId: null,
+    meleeHit: null,
   });
   return hitUses.tag === "result"
     ? hitUses

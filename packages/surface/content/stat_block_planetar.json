@@ -34,11 +34,46 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +12, reach 10 ft. Hit: 14 (2d6 + 7) Slashing damage plus 18 (4d8) Radiant damage.",
-        "kind": "textOnly",
-        "name": "Radiant Sword",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 12
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Radiant Sword",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 6,
+                  "flat": 7
+                },
+                "kind": "fixed",
+                "static": 14
+              },
+              "damageType": "slashing",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 4,
+                  "dieSize": 8
+                },
+                "kind": "fixed",
+                "static": 18
+              },
+              "damageType": "radiant",
+              "kind": "damage"
+            }
+          ],
+          "reachFeet": 10
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
