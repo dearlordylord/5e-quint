@@ -1571,7 +1571,7 @@ function spellSaveRollModeContext(
   }
   return {
     ...(invocation.procedure === "saveGatedCondition" &&
-    invocation.effect.kind === "fixed"
+    invocation.effect.kind !== "choice"
       ? { avoidsConditions: [invocation.effect.condition] }
       : {}),
     spellSaveRollModeRule: { actorId, invocation, relationshipFacts },

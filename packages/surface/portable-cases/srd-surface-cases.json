@@ -16485,12 +16485,35 @@
                     "kind": "caster_spell_save_dc"
                   },
                   "onFail": {
-                    "kind": "apply_condition",
-                    "condition": "frightened"
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "force_drop_item"
+                      },
+                      {
+                        "kind": "apply_condition",
+                        "condition": "frightened"
+                      },
+                      {
+                        "kind": "compelled_dash_away_each_turn",
+                        "whileCondition": "frightened",
+                        "action": "dash",
+                        "direction": "away_from_caster",
+                        "route": "safest_available",
+                        "unavailable": "nowhere_to_move"
+                      }
+                    ]
                   },
                   "onSuccess": {
                     "kind": "none"
-                  }
+                  },
+                  "repeatSaves": [
+                    {
+                      "cadence": "end_of_target_turn",
+                      "onlyWhen": "target_lacks_line_of_sight_to_caster",
+                      "onSuccess": "ends_on_target"
+                    }
+                  ]
                 }
               ]
             },

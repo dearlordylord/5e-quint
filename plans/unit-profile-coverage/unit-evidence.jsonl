@@ -728,6 +728,7 @@
 {"unitId":"freedom_of_movement","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-FREEDOM-OF-MOVEMENT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts"}}
 {"unitId":"charm_monster","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-CHARM-MONSTER","ownerPath":"packages/battle-runtime/src/unit-profile-admission-creature-charm-spells.test.ts"}}
 {"unitId":"phantasmal_killer","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-PHANTASMAL-KILLER","ownerPath":"packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts"}}
+{"unitId":"fear","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-FEAR","ownerPath":"packages/battle-runtime/src/unit-profile-admission-fear.test.ts"}}
 {"unitId":"blight","evidence":{"tag":"deterministic-admission-projection","taskId":"GH970-BLIGHT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-blight.test.ts"}}
 {"unitId":"ice_storm","evidence":{"tag":"deterministic-admission-projection","taskId":"GH970-ICE-STORM","ownerPath":"packages/battle-runtime/src/unit-profile-admission-ice-storm.test.ts"}}
 {"unitId":"vitriolic_sphere","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-VITRIOLIC-SPHERE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-vitriolic-sphere.test.ts"}}

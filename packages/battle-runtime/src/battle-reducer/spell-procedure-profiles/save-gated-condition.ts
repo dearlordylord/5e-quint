@@ -9,6 +9,8 @@ import {
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-condition-save
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-drop-held-and-dash-away
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
 import {
   AbilitySchema,
   CreatureTypeSchema,
@@ -24,7 +26,7 @@ import {
 //
 // RAW anchors:
 //   - SRD 5.2.1 Spells: Animal Friendship, Blindness/Deafness, Charm Person,
-//     Color Spray, Entangle, and Hold Person each use a Saving Throw to gate a
+//     Color Spray, Entangle, Fear, and Hold Person each use a Saving Throw to gate a
 //     condition.
 //   - UBIQUITOUS_LANGUAGE.md: Saving Throw, Condition, Magic Action, and Spell
 //     Invocation.
@@ -136,6 +138,15 @@ import {
   spellSavingThrowOutcomeHole,
   spellTargetListHole,
 } from "../spells-holes-fills.ts";
+
+const SpellFailedSaveDropAndDashAwayEffectExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("dropHeldAndDashAway"),
+  condition: BattleConditionSchema,
+  expiresAt: SpellFailedSaveConditionExpirationExecutionSchema,
+  escape: Schema.Null,
+  turnStartDamage: Schema.Null,
+  repeatSave: SpellConditionRepeatSaveSchema,
+});
 
 type SaveGatedConditionSpellInvocation = Extract<
   SupportedSpellInvocation,
@@ -294,7 +305,10 @@ const SaveGatedConditionInvocationSchema = spellProcedureExecutionSchema(
     dc: DcSourceSchema,
     targeting: SaveGatedConditionSpellTargetingSchema,
     targetCreatureTypes: Schema.NullOr(Schema.Array(CreatureTypeSchema)),
-    effect: SpellFailedSaveConditionEffectExecutionSchema,
+    effect: Schema.Union([
+      SpellFailedSaveConditionEffectExecutionSchema,
+      SpellFailedSaveDropAndDashAwayEffectExecutionSchema,
+    ]),
     saveRollModeRule: Schema.NullOr(SpellSavingThrowRollModeRuleSchema),
     rangeFeet: MovementFeet,
   }),

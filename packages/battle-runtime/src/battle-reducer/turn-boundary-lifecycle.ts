@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-drop-held-and-dash-away
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
@@ -14,6 +16,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reroll
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bardic-inspiration-failed-d20-test
+import { optionalProperty } from "../optional-property.ts";
 import {
   battleCreatureWithActiveEffects,
   combatantConditionsApartFromAuras,
@@ -30,6 +33,7 @@ import type {
   SpellConditionTurnStartDamage,
 } from "../active-effect/types.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
+import { savingThrowLineOfSightIssue } from "./saving-throw-outcome-check.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-LIMITED-USAGE-001
@@ -2345,6 +2349,10 @@ function conditionEndTurnSavingThrowOutcomeHole(
       sourceCombatantId: effect.sourceCombatantId,
       conditions: effect.conditions,
       save: effect.end.save,
+      ...optionalProperty(
+        "onlyWithoutLineOfSightToSource",
+        effect.end.onlyWithoutLineOfSightToSource,
+      ),
     },
     ability: effect.end.save.ability,
     dc: effect.end.save.dc,
@@ -2601,6 +2609,28 @@ function validateConditionEndTurnSavingThrowOutcome(
     ? null
     : "Spell condition end-turn Saving Throw outcome must match the ending-turn target.";
   /* v8 ignore stop -- @preserve */
+}
+
+/**
+ * A save made only without line of sight to the effect's source (Fear) comes
+ * with the table's ruling on that sight: within it, there is no save to report.
+ */
+function validateConditionEndTurnSaveForHole(
+  value: BattleSavingThrowOutcomeValue,
+  targetId: CombatantId,
+  hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
+): string | null {
+  const lineOfSightIssue = savingThrowLineOfSightIssue({ value, hole });
+  if (lineOfSightIssue !== null) return lineOfSightIssue;
+  if (
+    "lineOfSightToSource" in value &&
+    value.lineOfSightToSource === "withinLineOfSight"
+  ) {
+    return value.outcomes.length === 0
+      ? null
+      : "A creature within line of sight of the source makes no end-turn Saving Throw.";
+  }
+  return validateConditionEndTurnSavingThrowOutcome(value, targetId);
 }
 
 function validateSaveGatedTurnConstraintBundleEndTurnSavingThrowOutcome(
@@ -5915,7 +5945,7 @@ function resolveSeededOutgoingEffectOccurrence(
           apply: applyOrderedRepeatSaveCombatants(
             applyConditionEndTurnSaveOccurrence,
           ),
-          validate: validateConditionEndTurnSavingThrowOutcome,
+          validate: validateConditionEndTurnSaveForHole,
         },
       ),
     ),
@@ -6021,6 +6051,7 @@ type OrderedRepeatSaveOwner<Effect> = {
   readonly validate: (
     value: BattleSavingThrowOutcomeValue,
     combatantId: CombatantId,
+    hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
   ) => string | null;
   readonly apply: (
     state: BattleState,
@@ -6113,7 +6144,7 @@ function admitOrderedRepeatSave(
   if (
     matching.length !== 1 ||
     fill.relationshipFacts !== undefined ||
-    validate(fill.value, actorId) !== null
+    validate(fill.value, actorId, hole) !== null
   )
     return { kind: "invalid" };
   return { kind: "admitted", fill };
@@ -7284,10 +7315,11 @@ function resolveEndTurnCommandForParent(
     }
     /* v8 ignore stop -- @preserve */
   }
-  for (const { fill } of conditionEndTurnSaveCollection.resolved) {
-    const validation = validateConditionEndTurnSavingThrowOutcome(
+  for (const { request, fill } of conditionEndTurnSaveCollection.resolved) {
+    const validation = validateConditionEndTurnSaveForHole(
       fill.value,
       actorId,
+      request.hole,
     );
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (validation !== null) {

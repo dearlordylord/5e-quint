@@ -77,6 +77,24 @@
   `saveGatedCondition` as Charm Person does: any creature within 30 feet, one
   more for each slot level above 4, Charmed for 1 hour or until the caster or
   its allies damage it.
+- Fear runs in battle, through `saveGatedCondition` with the new failed-save
+  effect `dropHeldAndDashAway`. Each creature in the Cone that fails its Wisdom
+  save drops what it is holding: a `compelledDropPosition` hole for each object
+  a character holds, a `heldObjectFacts` hole for any other creature, and the
+  result's `droppedObjects`. While Frightened, it must flee on each of its
+  turns with `executeCompelledFlee`, whose movement hole includes the Dash the
+  flight takes; without a movement fill it has nowhere to move and keeps its
+  action. The rest of the turn is its own (ASSUMPTIONS A116). Its end-of-turn
+  save's hole carries `conditionEndTurnSave.onlyWithoutLineOfSightToSource`,
+  and the `savingThrowOutcome` fill then needs `lineOfSightToSource`: with
+  `"withinLineOfSight"` it has no outcomes, with `"outOfLineOfSight"` the
+  creature's save. The condition effect's `turnRestriction` can now be
+  `dashAwayFromSource`. The Surface has the effect
+  `compelled_dash_away_each_turn` and a repeat save's `onlyWhen`.
+
+- A spell's failed save no longer gives a condition to a creature whose Stat
+  Block, or an effect on it, makes it immune to that condition (Hold Person on
+  a creature immune to Paralyzed, for example).
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
