@@ -1,5 +1,5 @@
 // -*- mode: Bluespec; -*-
-// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY
+// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE
 // UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.emanation-aura unit-feature.emanation-aura-radius unit-feature.emanation-aura-member-grant
 
 // RAW trace:
@@ -17,15 +17,20 @@
 //   your Aura of Protection. If a Frightened ally enters the aura, that
 //   condition has no effect on that ally while there." Oath of Devotion,
 //   Level 7: Aura of Devotion gives the same for the Charmed condition.
+// - .references/srd-5.2.1/monsters-A-Z.md, Hobgoblin Captain, Aura of
+//   Authority: "While in a 10-foot Emanation originating from the hobgoblin,
+//   the hobgoblin and its allies have Advantage on attack rolls and saving
+//   throws, provided the hobgoblin doesn't have the Incapacitated condition."
+//   Nothing limits a creature to one such aura.
 // - .references/srd-5.2.1/rules-glossary.md, "Emanation [Area of Effect]";
 //   "Immunity": "If you have Immunity to a damage type or a condition, it
 //   doesn't affect you in any way."
 //
-// Scope: which auras a creature benefits from and the bonus each adds to its
-// saving throws. Whether a creature is in an aura is reported by the table:
+// Scope: which auras a creature benefits from, the bonus each adds to its
+// saving throws and the rolls they give Advantage on. Whether a creature is in an aura is reported by the table:
 // each aura holds the creatures the table reports benefit from it, and a
 // creature reported in one aura of a feature leaves every other aura of that
-// feature (ASSUMPTIONS.md A97). The aura's origin benefits from its own aura
+// feature (ASSUMPTIONS.md A97), unless the feature lets every aura apply. The aura's origin benefits from its own aura
 // unless it is reported in another aura of that feature. Whether an aura is
 // active reads its origin's conditions apart from auras (ASSUMPTIONS.md A98):
 // an aura's Immunity never switches the aura itself on.
@@ -41,17 +46,24 @@ module emanationAura {
 
   type AuraCondition = AuraCharmed | AuraFrightened | AuraOtherCondition
 
+  type AuraRoll = AuraAttackRoll | AuraSavingThrow
+
   type EmanationAura = {
     originId: AuraCreatureId,
     feature: AuraFeatureId,
+    // Whether a creature benefits from every aura of the feature it is in.
+    everyAuraApplies: bool,
     baseRadiusFeet: int,
     // The sizes the origin's other features give this aura.
     expandedRadiiFeet: Set[int],
-    // The origin's modifier in the aura's ability, and the least bonus.
+    // The origin's modifier in the aura's ability, and the least bonus: both 0
+    // for an aura that adds none.
     originModifier: int,
     minimumBonus: int,
     // The conditions the aura's features give its members Immunity to.
     conditionImmunities: Set[AuraCondition],
+    // The rolls the aura gives its members Advantage on.
+    advantageRolls: Set[AuraRoll],
   }
 
   type AuraBattle = {
@@ -60,6 +72,7 @@ module emanationAura {
     // entry has none reported.
     members: AuraId -> Set[AuraCreatureId],
     incapacitated: Set[AuraCreatureId],
+    dead: Set[AuraCreatureId],
   }
 
   type AuraMembersReport = { auraId: AuraId, memberIds: Set[AuraCreatureId] }
@@ -78,10 +91,12 @@ module emanationAura {
     if (battle.members.keys().contains(auraId)) battle.members.get(auraId) else Set()
 
   pure def auraActive(battle: AuraBattle, auraId: AuraId): bool =
-    not(battle.incapacitated.contains(battle.auras.get(auraId).originId))
+    not(battle.incapacitated.union(battle.dead).contains(battle.auras.get(auraId).originId))
 
+  // Auras of one feature a creature benefits from only one of.
   pure def sameFeature(battle: AuraBattle, first: AuraId, second: AuraId): bool =
     battle.auras.get(first).feature == battle.auras.get(second).feature
+      and not(battle.auras.get(first).everyAuraApplies)
 
   pure def aurasReportedIn(battle: AuraBattle, creature: AuraCreatureId): Set[AuraId] =
     battle.auras.keys().filter(auraId => reportedMembers(battle, auraId).contains(creature))
@@ -106,12 +121,24 @@ module emanationAura {
       .filter(auraId => auraActive(battle, auraId))
       .fold(List(), (bonuses, auraId) => bonuses.append(auraSavingThrowBonus(battle.auras.get(auraId))))
 
+  // Whether an active aura the creature benefits from gives it Advantage on
+  // this kind of roll. More than one such aura gives no more than one does.
+  pure def auraGrantsAdvantage(battle: AuraBattle, creature: AuraCreatureId, roll: AuraRoll): bool =
+    aurasBenefiting(battle, creature).exists(auraId =>
+      auraActive(battle, auraId) and battle.auras.get(auraId).advantageRolls.contains(roll)
+    )
+
+  // The save with what the auras add: their bonuses, and their Advantage.
   pure def withAuraSavingThrowBonuses(
     battle: AuraBattle,
     creature: AuraCreatureId,
     c: save::SavingThrowCircumstances,
-  ): save::SavingThrowCircumstances =
-    { ...c, bonuses: c.bonuses.concat(auraSavingThrowBonuses(battle, creature)) }
+  ): save::SavingThrowCircumstances = {
+    ...c,
+    bonuses: c.bonuses.concat(auraSavingThrowBonuses(battle, creature)),
+    otherAdvantageSources: c.otherAdvantageSources
+      + (if (auraGrantsAdvantage(battle, creature, AuraSavingThrow)) 1 else 0),
+  }
 
   // The conditions the creature is immune to from the active auras it
   // benefits from.

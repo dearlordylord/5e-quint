@@ -104,6 +104,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   endOngoingFeature: true,
   reportReadyTrigger: true,
   reportEmanationAuraMembers: true,
+  reportLightExposure: true,
   endPersistentAreaSaveDamageForEnvironment: true,
   endPersistentAreaSaveConditionEscapeForDeparture: true,
   endPersistentAreaSaveConditionEscapeForAreaRemoval: true,

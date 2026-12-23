@@ -21,7 +21,7 @@ in  { challengeRating = 8
                       } }
                   , rest = [] : List T.Group } } }
             ]
-        , traits = [ T.trait { name = "Light Sensitivity", description = "While in Bright Light, the cloaker has Disadvantage on attack rolls.", effectKind = (None Text) } ]
+        , traits = [ T.trait { name = "Light Sensitivity", description = "While in Bright Light, the cloaker has Disadvantage on attack rolls.", effectKind = Some "attack_roll_disadvantage_in_bright_light" } ]
         , alignment = { order = "chaotic", morality = "neutral" }
         , communication = { kind = "spoken_and_understood", languages = { kind = "named", languages = [ "Deep Speech", "Undercommon" ] } }
         , creatureType = "aberration"

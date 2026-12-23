@@ -8,6 +8,7 @@ import {
   battleEmanationAuras,
   reportedEmanationAuraMemberIds,
 } from "./emanation-aura-membership.ts";
+import { combatantIsInLight, combatantTraitLights } from "./light-exposure.ts";
 import {
   awayFromBattlefieldSubjectIssue,
   combatantIdsOnBattlefield,
@@ -866,11 +867,13 @@ function discoverBattleActsWithoutRouteEvents(
   if (state.subjectResolutionPhase.kind === "subjectContinuation") {
     return interruptTableEventActs;
   }
-  // Aura members are reported only between subjects: a report changes the
-  // bonuses that holes already offered would show.
+  // Aura members and the light a creature is in are reported only between
+  // subjects: a report changes the bonuses and roll modes that holes already
+  // offered would show.
   const tableEventActs = [
     ...interruptTableEventActs,
     ...reportEmanationAuraMembersActs(state, actorId),
+    ...reportLightExposureActs(state, actorId),
   ];
   const acts: BattleActDiscoveryCandidate[] =
     hasOpenStatBlockMultiattackDispatch
@@ -1594,6 +1597,27 @@ function reportEmanationAuraMembersActs(
     },
     initialHoles: [],
   }));
+}
+
+// The table may report whether each creature with a trait that names a light is
+// in it; the act shows what it last reported.
+function reportLightExposureActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return [...state.combatants.values()].flatMap((combatant) =>
+    combatantTraitLights(state, combatant).map((light) => ({
+      subject: {
+        tag: "runtimeCommand" as const,
+        actorId,
+        command: "reportLightExposure" as const,
+        creatureId: combatant.combatantId,
+        light,
+        inLight: combatantIsInLight(combatant, light),
+      },
+      initialHoles: [],
+    })),
+  );
 }
 
 function reportReadyTriggerActs(

@@ -63664,7 +63664,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -68137,7 +68140,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -78828,7 +78834,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -80845,7 +80855,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -92756,7 +92769,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -95301,7 +95317,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -103365,7 +103384,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -104068,7 +104090,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -149245,7 +149270,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -153718,7 +153746,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -164409,7 +164440,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -166426,7 +166461,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -178337,7 +178375,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -180882,7 +180923,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -188946,7 +188990,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -189649,7 +189696,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -213845,7 +213895,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -218318,7 +218371,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -229009,7 +229065,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -231026,7 +231086,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -242937,7 +243000,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -245482,7 +245548,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -253546,7 +253615,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -254249,7 +254321,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -279520,7 +279595,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -283993,7 +284071,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -294684,7 +294765,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -296701,7 +296786,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -308612,7 +308700,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -310969,7 +311060,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -319033,7 +319127,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -319736,7 +319833,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },

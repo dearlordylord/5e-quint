@@ -1,4 +1,6 @@
-{ challengeRating = 1
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 1
 , id = "stat_block_specter"
 , kind = "statBlock"
 , name = "Specter"
@@ -102,14 +104,18 @@
       }
     ]
   , traits =
-    [ { description =
-          "The specter can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object."
-      , name = "Incorporeal Movement"
-      }
-    , { description =
-          "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
-      , name = "Sunlight Sensitivity"
-      }
+    [ T.trait
+        { name = "Incorporeal Movement"
+        , description =
+            "The specter can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object."
+        , effectKind = None Text
+        }
+    , T.trait
+        { name = "Sunlight Sensitivity"
+        , description =
+            "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+        , effectKind = Some "attack_roll_and_ability_check_disadvantage_in_sunlight"
+        }
     ]
   }
 }

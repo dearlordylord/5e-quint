@@ -434,6 +434,17 @@ export function combatantStatBlockStateAttackRollModes(
         .stateAttackRollModes ?? []);
 }
 
+/** The ability check roll modes its own or its form's Stat Block gives. */
+export function combatantStatBlockAbilityCheckRollModes(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): BattleStatBlockCombatantMechanics["abilityCheckRollModes"] {
+  return combatant.origin.kind === "statBlock"
+    ? combatant.origin.mechanics.abilityCheckRollModes
+    : (activeDruidWildShapeForm(state, combatant)?.statBlock
+        .abilityCheckRollModes ?? []);
+}
+
 export function removeEndedDruidWildShapeEffects(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,

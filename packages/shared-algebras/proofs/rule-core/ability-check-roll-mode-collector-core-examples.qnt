@@ -49,6 +49,14 @@ module abilityCheckRollModeCollectorCoreExamples {
     assert(abilityCheckRollMode(helpedHexedAndPoisoned) == NormalD20TestRoll)
   }
 
+  // The Kobold Warrior's Passive Perception is 8.
+  run sunlightSensitivityReachesChecksAndPassivePerception = all {
+    assert(abilityCheckRollMode(lightSensitiveCheck(plainCheck, false)) == NormalD20TestRoll),
+    assert(abilityCheckRollMode(lightSensitiveCheck(plainCheck, true)) == DisadvantageD20TestRoll),
+    assert(abilityCheckRollMode(lightSensitiveCheck({ ...plainCheck, helpBenefit: true }, true)) == NormalD20TestRoll),
+    assert(passivePerception(8, lightSensitiveCheck(plainCheck, true)) == 3),
+  }
+
   // The rules' own example: a level 1 character with Wisdom 15 and proficiency
   // in Perception.
   run passivePerceptionFollowsTheRollMode = all {

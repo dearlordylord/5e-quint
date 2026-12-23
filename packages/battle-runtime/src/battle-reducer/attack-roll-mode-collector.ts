@@ -2,6 +2,7 @@ import { frightenedRollHasDisadvantage } from "./frightened-source-sight.ts";
 import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ROLL_MODE_COLLECTOR
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE BATTLE.ATTACK.PRONE_ATTACKER_ROLL_MODE BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE
@@ -59,7 +60,11 @@ import {
   ongoingFeatureProfileForSourceKey,
 } from "./creature-state-queries.ts";
 import { hasDodgeBenefit } from "./dodge-benefit.ts";
-import { emanationAuraImposesAttackRollDisadvantage } from "./emanation-aura-membership.ts";
+import {
+  emanationAuraGrantsD20RollAdvantage,
+  emanationAuraImposesAttackRollDisadvantage,
+} from "./emanation-aura-membership.ts";
+import { combatantIsInLight } from "./light-exposure.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 import {
   combatantD20AbilityScore,
@@ -377,12 +382,21 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
         ),
     ),
   emanationAura: (facts) =>
-    forCreatureTarget(facts, (target) =>
-      disadvantageIf(
-        emanationAuraImposesAttackRollDisadvantage(
+    D20TestRollModeSourcesMonoid.combine(
+      advantageIf(
+        emanationAuraGrantsD20RollAdvantage(
           facts.state,
-          target.combatantId,
           facts.attackerId,
+          "attackRoll",
+        ),
+      ),
+      forCreatureTarget(facts, (target) =>
+        disadvantageIf(
+          emanationAuraImposesAttackRollDisadvantage(
+            facts.state,
+            target.combatantId,
+            facts.attackerId,
+          ),
         ),
       ),
     ),
@@ -709,35 +723,38 @@ function statBlockTraitGrantsAttackRollAdvantage(
   );
 }
 
-// Bloodied Fury, Bloodied Frenzy and Blood Frenzy, on the attacker.
+// Bloodied Fury, Bloodied Frenzy, Blood Frenzy, Sunlight Sensitivity and Light
+// Sensitivity, on the attacker.
 function attackerStateTraitSources(
   facts: CollectorFacts,
 ): D20TestRollModeSources {
   const { attacker, state, means } = facts;
   if (attacker === undefined) return NO_SOURCES;
-  return advantageIf(
-    combatantStatBlockStateAttackRollModes(state, attacker).some((rollMode) =>
+  return combatantStatBlockStateAttackRollModes(state, attacker)
+    .map((rollMode) =>
       Match.value(rollMode).pipe(
-        Match.when(
-          { predicate: "whileBloodied" },
-          ({ attackRolls }) =>
+        Match.when({ predicate: "whileBloodied" }, ({ attackRolls }) =>
+          advantageIf(
             combatantIsBloodied(attacker) &&
-            (attackRolls === "any" || attackRollMeansIsMelee(means)),
+              (attackRolls === "any" || attackRollMeansIsMelee(means)),
+          ),
         ),
-        Match.when(
-          { predicate: "againstCreatureMissingHitPoints" },
-          () =>
-            facts.target.kind === "creature" &&
-            combatantIsMissingHitPoints(facts.target.creature),
+        Match.when({ predicate: "againstCreatureMissingHitPoints" }, () =>
+          forCreatureTarget(facts, (target) =>
+            advantageIf(combatantIsMissingHitPoints(target)),
+          ),
+        ),
+        Match.when({ predicate: "whileInLight" }, ({ light }) =>
+          disadvantageIf(combatantIsInLight(attacker, light)),
         ),
         Match.when(
           { predicate: "againstSelfUnlessIncapacitated" },
-          () => false,
+          () => NO_SOURCES,
         ),
         Match.exhaustive,
       ),
-    ),
-  );
+    )
+    .reduce(D20TestRollModeSourcesMonoid.combine, NO_SOURCES);
 }
 
 // Blurred Form, on the target.

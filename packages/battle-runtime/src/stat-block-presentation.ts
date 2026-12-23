@@ -49,7 +49,15 @@ export type StatBlockPresentationAdmission = {
 
 type ExecutableStatBlockProcedure = Exclude<
   StatBlockProcedure,
-  { readonly kind: "unarmedStrike" | "effectOccurrenceSource" }
+  {
+    readonly kind: "unarmedStrike" | "emanationAura" | "effectOccurrenceSource";
+  }
+>;
+
+/** The procedures a creature uses. Its auras and effect sources aren't used. */
+type PresentedStatBlockProcedure = Exclude<
+  StatBlockProcedure,
+  { readonly kind: "emanationAura" | "effectOccurrenceSource" }
 >;
 
 export type StatBlockProcedurePresentationResult = Result.Result<
@@ -61,6 +69,17 @@ type CharacterWeaponAttackActionOption = Extract<
   SupportedAttackActionOption,
   { readonly kind: "weapon" }
 >;
+
+/** A procedure no authored action or Bonus Action gives a label. */
+function isUnlabeledStatBlockProcedure(
+  procedure: StatBlockProcedure,
+): procedure is Exclude<StatBlockProcedure, ExecutableStatBlockProcedure> {
+  return (
+    procedure.kind === "unarmedStrike" ||
+    procedure.kind === "emanationAura" ||
+    procedure.kind === "effectOccurrenceSource"
+  );
+}
 
 type CharacterBaseAttack = BoundCharacterWeaponAttackActionOption;
 
@@ -132,8 +151,7 @@ function statBlockProjectionIssues(
   }
   const admitted = procedureCoordinateIndex(
     execution.procedureBindings.flatMap((binding) =>
-      binding.procedure.kind === "unarmedStrike" ||
-      binding.procedure.kind === "effectOccurrenceSource"
+      isUnlabeledStatBlockProcedure(binding.procedure)
         ? []
         : [binding.procedure],
     ),
@@ -292,8 +310,7 @@ export function statBlockProcedurePresentations(
 ): StatBlockProcedurePresentationResult {
   if (admission.presentation === undefined) {
     const issues = admission.execution.procedureBindings.flatMap((binding) =>
-      binding.procedure.kind === "unarmedStrike" ||
-      binding.procedure.kind === "effectOccurrenceSource"
+      isUnlabeledStatBlockProcedure(binding.procedure)
         ? []
         : [
             {
@@ -332,16 +349,15 @@ export function statBlockProcedurePresentations(
 
 function isPresentedStatBlockProcedureBinding(
   binding: StatBlockExecutionState["procedureBindings"][number],
-): binding is StatBlockProcedureBindingFor<
-  Exclude<StatBlockProcedure, { readonly kind: "effectOccurrenceSource" }>
-> {
-  return binding.procedure.kind !== "effectOccurrenceSource";
+): binding is StatBlockProcedureBindingFor<PresentedStatBlockProcedure> {
+  return (
+    binding.procedure.kind !== "effectOccurrenceSource" &&
+    binding.procedure.kind !== "emanationAura"
+  );
 }
 
 function statBlockProcedurePresentationForBinding(
-  binding: StatBlockProcedureBindingFor<
-    Exclude<StatBlockProcedure, { readonly kind: "effectOccurrenceSource" }>
-  >,
+  binding: StatBlockProcedureBindingFor<PresentedStatBlockProcedure>,
   labels: ProcedureCoordinateIndex<
     BattleStatBlockPresentationSource["orderedProcedures"][number]
   >,

@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SAVING_THROW.MODIFIER_COLLECTOR BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-saving-throw-roll-mode unit-feature.emanation-aura
 //
@@ -56,12 +57,16 @@ import { mechanicalD20TestRollMode } from "../d20-test-circumstance.ts";
 import { combatantIsBloodied } from "./hit-point-maximum.ts";
 import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
 import { emanationAuraSavingThrowTerms } from "./emanation-aura.ts";
-import { emanationAuraGrantsSavingThrowAdvantage } from "./emanation-aura-membership.ts";
+import {
+  emanationAuraGrantsD20RollAdvantage,
+  emanationAuraGrantsSavingThrowAdvantage,
+} from "./emanation-aura-membership.ts";
 import { wornItemSavingThrowTerms } from "./worn-items.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
 import { combatantStatBlockSavingThrowRollModes } from "./druid-wild-shape.ts";
+import { combatantIsInLight } from "./light-exposure.ts";
 import type { BattleMagicalEffectSource } from "./magic-suppression-magical-effect-interdiction.ts";
 
 /** Where a saving throw's Advantage or Disadvantage comes from. */
@@ -295,23 +300,28 @@ function savingThrowIsAgainstMagicalEffect(
   );
 }
 
-// Magic Resistance or Bloodied Frenzy, on the creature's own Stat Block or its
-// Wild Shape form's.
+// Magic Resistance, Bloodied Frenzy or Sunlight Weakness, on the creature's own
+// Stat Block or its Wild Shape form's.
 function statBlockTraitContributions(
   state: BattleState,
   target: BattleCreatureState,
   against: SavingThrowAgainst,
 ): readonly RollModeContribution[] {
   return combatantStatBlockSavingThrowRollModes(state, target).flatMap(
-    ({ mode, predicate }) =>
-      Match.value(predicate).pipe(
-        Match.when("againstSpellOrOtherMagicalEffect", () =>
+    (rollMode) =>
+      Match.value(rollMode).pipe(
+        Match.when({ predicate: "againstSpellOrOtherMagicalEffect" }, () =>
           savingThrowIsAgainstMagicalEffect(state, against),
         ),
-        Match.when("whileBloodied", () => combatantIsBloodied(target)),
+        Match.when({ predicate: "whileBloodied" }, () =>
+          combatantIsBloodied(target),
+        ),
+        Match.when({ predicate: "whileInLight" }, ({ light }) =>
+          combatantIsInLight(target, light),
+        ),
         Match.exhaustive,
       )
-        ? rollModeContributions("statBlockTrait", mode)
+        ? rollModeContributions("statBlockTrait", rollMode.mode)
         : [],
   );
 }
@@ -573,13 +583,18 @@ function wornItemContributions(
   }));
 }
 
-// The Advantage an active spell aura the target benefits from gives every
-// saving throw it makes (Holy Aura).
+// The Advantage an active aura the target benefits from gives every saving
+// throw it makes (Holy Aura, Aura of Authority).
 function emanationAuraRollModeContributions(
   state: BattleState,
   target: BattleCreatureState,
 ): readonly RollModeContribution[] {
-  return emanationAuraGrantsSavingThrowAdvantage(state, target.combatantId)
+  return emanationAuraGrantsSavingThrowAdvantage(state, target.combatantId) ||
+    emanationAuraGrantsD20RollAdvantage(
+      state,
+      target.combatantId,
+      "savingThrow",
+    )
     ? rollModeContributions("emanationAura", "advantage")
     : [];
 }

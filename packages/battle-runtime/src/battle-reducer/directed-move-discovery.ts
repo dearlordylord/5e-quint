@@ -234,6 +234,7 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   releaseReadiedMovement: false,
   reportReadyTrigger: false,
   reportEmanationAuraMembers: false,
+  reportLightExposure: false,
   releaseReadiedAction: false,
   releaseReadiedAttack: false,
   castTriggeredReactionSpell: false,

@@ -25,7 +25,7 @@ in  { challengeRating = 6
                       } }
                   , rest = [] : List T.Group } } }
             ]
-        , traits = [ T.trait { name = "Spider Climb", description = "The drider can climb difficult surfaces, including along ceilings, without needing to make an ability check.", effectKind = (None Text) }, T.trait { name = "Sunlight Sensitivity", description = "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.", effectKind = (None Text) }, T.trait { name = "Web Walker", description = "The drider ignores movement restrictions caused by webs, and the drider knows the location of any other creature in contact with the same web.", effectKind = (None Text) } ]
+        , traits = [ T.trait { name = "Spider Climb", description = "The drider can climb difficult surfaces, including along ceilings, without needing to make an ability check.", effectKind = (None Text) }, T.trait { name = "Sunlight Sensitivity", description = "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.", effectKind = Some "attack_roll_and_ability_check_disadvantage_in_sunlight" }, T.trait { name = "Web Walker", description = "The drider ignores movement restrictions caused by webs, and the drider knows the location of any other creature in contact with the same web.", effectKind = (None Text) } ]
         , alignment = { order = "chaotic", morality = "evil" }
         , communication = { kind = "spoken_and_understood", languages = { kind = "named", languages = [ "Elvish", "Undercommon" ] } }
         , creatureType = "monstrosity"

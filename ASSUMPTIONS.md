@@ -2182,3 +2182,31 @@ to a condition already given. Spells that tie the two together say so, such as
 Hold Person's "for the duration".
 
 [Ruling](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).
+
+## A148: The table reports whether a creature is in the light its trait names
+
+**Assumption:** Some Stat Block traits give a creature Disadvantage while it is
+in sunlight (Sunlight Sensitivity, Sunlight Weakness) or in Bright Light (the
+Cloaker's Light Sensitivity). The table reports whether such a creature is in
+the light its trait names, and reports again when that changes:
+
+- until the table reports it, a creature is in neither light, so a battle that
+  starts in sunlight needs the report before the first roll;
+- sunlight and Bright Light are reported separately, and neither one implies
+  the other;
+- whether a creature that is only partly in the light counts as in it is the
+  table's call;
+- Initiative is rolled before the battle takes any report, so the table applies
+  the trait's Disadvantage to that check itself.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Kobold
+Warrior", Sunlight Sensitivity: "While in sunlight, the kobold has Disadvantage
+on ability checks and attack rolls"; "Shadow", Sunlight Weakness: "While in
+sunlight, the shadow has Disadvantage on D20 Tests"; "Cloaker", Light
+Sensitivity: "While in Bright Light, the cloaker has Disadvantage on attack
+rolls". The rules don't say what being partly in sunlight does. The battle has
+no positions, weather or light sources, so it can't tell which light reaches a
+creature, or whether that light is sunlight.
+
+[Whether a creature is in a light](packages/battle-runtime/src/battle-reducer/light-exposure.ts) ·
+[Light report](packages/battle-runtime/src/battle-reducer/light-exposure-report.ts).

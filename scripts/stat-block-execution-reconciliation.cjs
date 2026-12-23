@@ -124,6 +124,10 @@ const semanticFamiliesByPressureOwner = new Map([
     "stat-block.trait.state-roll-mode",
   ],
   [
+    "battle-runtime Stat Block trait Emanation aura",
+    "stat-block.trait.emanation-aura",
+  ],
+  [
     "battle-runtime delegated Bonus Action procedure",
     "stat-block.bonus-action-lifecycle",
   ],
@@ -211,13 +215,22 @@ const semanticFamilyDefinitions = [
     obligationId: "BATTLE.SAVING_THROW.MODIFIER_COLLECTOR",
   },
   // Every one of these traits changes attack rolls. Bloodied Frenzy's saving
-  // throws go through the collector of the family above.
+  // throws, and Sunlight Weakness's, go through the collector of the family
+  // above; Sunlight Sensitivity's ability checks through their own.
   {
     id: "stat-block.trait.state-roll-mode",
-    title: "Stat Block trait roll modes a creature's own state decides",
+    title:
+      "Stat Block trait roll modes a creature's own state or the light it is in decides",
     state: "executable",
     formalEvidenceState: "covered",
     obligationId: "BATTLE.ATTACK.ROLL_MODE_COLLECTOR",
+  },
+  {
+    id: "stat-block.trait.emanation-aura",
+    title: "Stat Block trait Emanation aura that gives Advantage on rolls",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE",
   },
 ];
 

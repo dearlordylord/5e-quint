@@ -47,6 +47,7 @@ import type {
   StatBlockAttackActionOption,
   StatBlockAttackSection,
   StatBlockTraitAttackRollMode,
+  StatBlockTraitInLightRollMode,
   StatBlockTraitSavingThrowRollMode,
   StatBlockTraitStateAttackRollMode,
   SupportedCreatureAttackRollMechanics,
@@ -64,6 +65,7 @@ import type {
 } from "./identity.ts";
 import type { StatBlockSpellInvocationUnsupportedReason } from "./stat-block-spell-invocation-dispatch.ts";
 import type { EffectOccurrenceSourceProcedure } from "./effect-occurrence-source-vocabulary.ts";
+import type { EmanationAura } from "./battle-reducer/procedure-execution-codecs.ts";
 
 export type BattleStatBlockExecutionSource = {
   readonly id: StatBlockId;
@@ -447,6 +449,10 @@ export type BattleStatBlockRuntimeFacts = {
   readonly savingThrowRollModes: readonly StatBlockTraitSavingThrowRollMode[];
   /** What its traits give attack rolls it makes, or that are made against it. */
   readonly stateAttackRollModes: readonly StatBlockTraitStateAttackRollMode[];
+  /** Disadvantage its traits give its ability checks. */
+  readonly abilityCheckRollModes: readonly StatBlockTraitInLightRollMode[];
+  /** The Emanation auras its traits give it. */
+  readonly emanationAuras: readonly EmanationAura[];
 };
 
 export type BattleStatBlockCombatantFacts = Omit<
@@ -753,25 +759,33 @@ export function statBlockSpellInvocationActionCost(
   );
 }
 
+/** An Emanation aura one of the creature's traits gives it. */
+export type StatBlockEmanationAuraProcedure = {
+  readonly kind: "emanationAura";
+  readonly aura: EmanationAura;
+};
+
 export type StatBlockProcedure =
   | StatBlockAttackProcedure
   | StatBlockUnarmedStrikeProcedure
   | StatBlockMultiattackProcedure
   | StatBlockBonusActionOptionProcedure
   | StatBlockSpellcastingProcedure
+  | StatBlockEmanationAuraProcedure
   | EffectOccurrenceSourceProcedure;
 
 /**
- * Spellcasting and effect-occurrence source procedures have no procedure-owned
- * resource pools. Spellcasting group invocation selection owns its resource
- * references; effect-occurrence sources only restore an existing effect. This
- * conditional is deliberately distributive so those branches cannot carry a
- * top-level resource reference.
+ * Spellcasting, Emanation aura and effect-occurrence source procedures have no
+ * procedure-owned resource pools. Spellcasting group invocation selection owns
+ * its resource references; an aura is never used; effect-occurrence sources
+ * only restore an existing effect. This conditional is deliberately
+ * distributive so those branches cannot carry a top-level resource reference.
  */
 export type StatBlockProcedureBindingFor<
   TProcedure extends StatBlockProcedure,
 > = TProcedure extends
   | StatBlockSpellcastingProcedure
+  | StatBlockEmanationAuraProcedure
   | EffectOccurrenceSourceProcedure
   ? {
       readonly procedureRef: BattleStatBlockProcedureExecutionRef;

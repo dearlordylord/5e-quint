@@ -1,4 +1,6 @@
-{ challengeRating = 0.5
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 0.5
 , id = "stat_block_shadow"
 , kind = "statBlock"
 , name = "Shadow"
@@ -64,14 +66,18 @@
   , skillModifiers = [ { modifier = 6, skill = "stealth" } ]
   , speeds = [ { feet = { kind = "literal", value = 40 }, kind = "walk" } ]
   , traits =
-    [ { description =
-          "The shadow can move through a space as narrow as 1 inch without expending extra movement to do so."
-      , name = "Amorphous"
-      }
-    , { description =
-          "While in sunlight, the shadow has Disadvantage on D20 Tests."
-      , name = "Sunlight Weakness"
-      }
+    [ T.trait
+        { name = "Amorphous"
+        , description =
+            "The shadow can move through a space as narrow as 1 inch without expending extra movement to do so."
+        , effectKind = None Text
+        }
+    , T.trait
+        { name = "Sunlight Weakness"
+        , description =
+            "While in sunlight, the shadow has Disadvantage on D20 Tests."
+        , effectKind = Some "d20_test_disadvantage_in_sunlight"
+        }
     ]
   , vulnerabilities = { damageTypes = [ "radiant" ], kind = "fixed" }
   }

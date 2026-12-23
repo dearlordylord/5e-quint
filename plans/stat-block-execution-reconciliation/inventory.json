@@ -7,9 +7,9 @@
     "occurrenceCount": 2645
   },
   "stateCounts": {
-    "executable": 1531,
+    "executable": 1539,
     "missingOwner": 273,
-    "textOnly": 784,
+    "textOnly": 776,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
@@ -3134,7 +3134,7 @@
     },
     {
       "rowId": "stat-block-142:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.state-roll-mode"
     },
     {
       "rowId": "stat-block-142:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -4066,7 +4066,7 @@
     },
     {
       "rowId": "stat-block-161:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.state-roll-mode"
     },
     {
       "rowId": "stat-block-161:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -5874,7 +5874,7 @@
     },
     {
       "rowId": "stat-block-211:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.emanation-aura"
     },
     {
       "rowId": "stat-block-211:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -6190,7 +6190,7 @@
     },
     {
       "rowId": "stat-block-221:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.state-roll-mode"
     },
     {
       "rowId": "stat-block-221:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -8510,7 +8510,7 @@
     },
     {
       "rowId": "stat-block-276:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.state-roll-mode"
     },
     {
       "rowId": "stat-block-276:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -8986,7 +8986,7 @@
     },
     {
       "rowId": "stat-block-287:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.state-roll-mode"
     },
     {
       "rowId": "stat-block-287:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -10410,7 +10410,7 @@
     },
     {
       "rowId": "stat-block-322:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.state-roll-mode"
     },
     {
       "rowId": "stat-block-322:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -10502,7 +10502,7 @@
     },
     {
       "rowId": "stat-block-326:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.state-roll-mode"
     },
     {
       "rowId": "stat-block-326:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -12101,13 +12101,13 @@
     },
     {
       "id": "stat-block.trait.state-roll-mode",
-      "title": "Stat Block trait roll modes a creature's own state decides",
+      "title": "Stat Block trait roll modes a creature's own state or the light it is in decides",
       "state": "executable",
       "formalEvidenceState": "covered",
       "obligationId": "BATTLE.ATTACK.ROLL_MODE_COLLECTOR",
-      "occurrenceCount": 5,
+      "occurrenceCount": 12,
       "dispositionCounts": {
-        "executable": 5,
+        "executable": 12,
         "missingOwner": 0,
         "textOnly": 0,
         "tableOwned": 0,
@@ -12115,14 +12115,40 @@
         "tableWorldContinuation": 0,
         "malformed": 0
       },
-      "statBlockCount": 5,
+      "statBlockCount": 12,
       "memberRowIds": [
         "stat-block-10:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-28:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-114:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-142:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-161:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-221:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-235:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-271:{\"kind\":\"trait\",\"traitOrdinal\":1}"
+        "stat-block-271:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-276:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-287:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-322:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-326:{\"kind\":\"trait\",\"traitOrdinal\":2}"
       ]
+    },
+    {
+      "id": "stat-block.trait.emanation-aura",
+      "title": "Stat Block trait Emanation aura that gives Advantage on rolls",
+      "state": "executable",
+      "formalEvidenceState": "covered",
+      "obligationId": "BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE",
+      "occurrenceCount": 1,
+      "dispositionCounts": {
+        "executable": 1,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "initializationOwned": 0,
+        "tableWorldContinuation": 0,
+        "malformed": 0
+      },
+      "statBlockCount": 1,
+      "memberRowIds": ["stat-block-211:{\"kind\":\"trait\",\"traitOrdinal\":1}"]
     },
     {
       "rank": 1,
@@ -13370,17 +13396,17 @@
       "id": "stat-block.text-only.trait",
       "title": "Text-only Stat Block trait presentation",
       "state": "textOnly",
-      "occurrenceCount": 280,
+      "occurrenceCount": 272,
       "dispositionCounts": {
         "executable": 0,
         "missingOwner": 0,
-        "textOnly": 280,
+        "textOnly": 272,
         "tableOwned": 0,
         "initializationOwned": 0,
         "tableWorldContinuation": 0,
         "malformed": 0
       },
-      "statBlockCount": 179,
+      "statBlockCount": 175,
       "memberRowIds": [
         "stat-block-4:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-13:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13476,7 +13502,6 @@
         "stat-block-141:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-141:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-141:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-142:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-145:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-148:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-149:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13487,7 +13512,6 @@
         "stat-block-157:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-159:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-161:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-161:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-161:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-163:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-164:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13537,7 +13561,6 @@
         "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-209:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-211:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-212:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-213:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13549,7 +13572,6 @@
         "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-221:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -13599,7 +13621,6 @@
         "stat-block-275:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-275:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-276:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-276:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-277:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-278:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-278:{\"kind\":\"trait\",\"traitOrdinal\":2}",
@@ -13610,7 +13631,6 @@
         "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-287:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-287:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-289:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-289:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-290:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13652,12 +13672,10 @@
         "stat-block-320:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-321:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-321:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-322:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-323:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-323:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-323:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-326:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-326:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-328:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-328:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-329:{\"kind\":\"trait\",\"traitOrdinal\":1}",

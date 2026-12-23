@@ -3277,12 +3277,48 @@ const RAW_TRAIT_EFFECTS: ReadonlyArray<{
       kind: "attack_roll_against_self_disadvantage_unless_incapacitated",
     },
   },
+  {
+    pattern:
+      /^While in sunlight, the .+ has Disadvantage on ability checks and attack rolls\.$/,
+    effect: {
+      kind: "attack_roll_and_ability_check_disadvantage_in_sunlight",
+    },
+  },
+  {
+    pattern: /^While in sunlight, the .+ has Disadvantage on D20 Tests\.$/,
+    effect: {
+      kind: "d20_test_disadvantage_in_sunlight",
+    },
+  },
+  {
+    pattern:
+      /^While in Bright Light, the .+ has Disadvantage on attack rolls\.$/,
+    effect: {
+      kind: "attack_roll_disadvantage_in_bright_light",
+    },
+  },
 ];
+
+const RAW_ROLL_ADVANTAGE_EMANATION_TRAIT =
+  /^While in a (\d+)-foot Emanation originating from the .+, the .+ and its allies have Advantage on attack rolls and saving throws, provided the .+ doesn't have the Incapacitated condition\.$/;
 
 const parseRawTraitEffect = (
   description: string,
 ): StatBlockScopedFidelityProjection["traits"][number]["effect"] =>
-  RAW_TRAIT_EFFECTS.find(({ pattern }) => pattern.test(description))?.effect;
+  RAW_TRAIT_EFFECTS.find(({ pattern }) => pattern.test(description))?.effect ??
+  parseRawRollAdvantageEmanation(description);
+
+const parseRawRollAdvantageEmanation = (
+  description: string,
+): StatBlockScopedFidelityProjection["traits"][number]["effect"] => {
+  const radiusFeet = RAW_ROLL_ADVANTAGE_EMANATION_TRAIT.exec(description)?.[1];
+  return radiusFeet === undefined
+    ? undefined
+    : {
+        kind: "emanation_attack_roll_and_saving_throw_advantage",
+        radiusFeet: PositiveInteger(Number(radiusFeet)),
+      };
+};
 
 const rawEntryName = (entry: RawEntry): string =>
   Match.value(entry.section).pipe(

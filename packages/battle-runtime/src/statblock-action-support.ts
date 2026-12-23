@@ -29,6 +29,7 @@ const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
   "traitDerivedConditionalAttackRollAdvantage",
   "traitDerivedConditionalSavingThrowAdvantage",
   "traitDerivedStateRollMode",
+  "traitDerivedEmanationAura",
   ...WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES,
 ] as const;
 
@@ -275,6 +276,7 @@ function addStatBlockTraitCategory(
       savingThrowRollMode: () =>
         categories.add("traitDerivedConditionalSavingThrowAdvantage"),
       stateRollMode: () => categories.add("traitDerivedStateRollMode"),
+      emanationAura: () => categories.add("traitDerivedEmanationAura"),
       textOnly: () => categories.add("tableOrProseOnlyTrait"),
       unsupported: () => categories.add("tableOrProseOnlyTrait"),
     }),

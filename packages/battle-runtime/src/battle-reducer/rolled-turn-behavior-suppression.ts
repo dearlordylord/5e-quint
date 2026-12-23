@@ -101,6 +101,7 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   releaseReadiedMovement: "neither",
   reportReadyTrigger: "neither",
   reportEmanationAuraMembers: "neither",
+  reportLightExposure: "neither",
   releaseReadiedAction: "neither",
   releaseReadiedAttack: "neither",
   castTriggeredReactionSpell: "neither",

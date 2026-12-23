@@ -245,6 +245,7 @@ import type {
 import type {
   BoundCharacterUnarmedStrikeActionOption,
   BoundCharacterWeaponAttackActionOption,
+  BattleTraitLight,
   BoundAttackExecutionSelection,
   CharacterAttackExecutionSelection,
   SupportedAttackActionOption,
@@ -5502,6 +5503,11 @@ type BattleCreatureStateCommon = {
    * until the table removes it.
    */
   readonly onAnotherPlane?: true;
+  /**
+   * The lights the table last reported the creature in, of those its traits
+   * name (Sunlight Sensitivity). Absent while it is in none.
+   */
+  readonly inLights?: ReadonlyNonEmptyArray<BattleTraitLight>;
   readonly armorClass: ArmorClassState;
   readonly size: Size;
   readonly zeroHpLifecycle: ZeroHpLifecycle;

@@ -234,6 +234,9 @@
     "traits": [
       {
         "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+        "effect": {
+          "kind": "attack_roll_disadvantage_in_bright_light"
+        },
         "name": "Light Sensitivity"
       }
     ]

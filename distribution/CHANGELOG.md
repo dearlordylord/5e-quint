@@ -2,6 +2,26 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block traits that depend on light run in battles: Sunlight Sensitivity
+  (Kobold Warrior, Specter, Drider, Wight and Wraith: attack rolls and ability
+  checks), Sunlight Weakness (Shadow: every D20 Test) and Light Sensitivity
+  (Cloaker: attack rolls in Bright Light). The battle doesn't measure light: the
+  new `reportLightExposure` runtime command (MCP tool `report_light_exposure`),
+  offered between subjects for each creature with such a trait, reports whether
+  it is in the light its trait names (ASSUMPTIONS.md A148). Until a report the
+  creature is in none.
+- The Hobgoblin Captain's Aura of Authority runs in battles: it and the allies
+  in its 10-foot Emanation have Advantage on attack rolls and saving throws. The
+  table reports those allies with the existing `reportEmanationAuraMembers`
+  command. A creature benefits from every such aura it is in. Any feature or
+  trait aura now also ends while the creature it comes from is dead.
+- Breaking: those traits carry new effect kinds
+  (`attack_roll_and_ability_check_disadvantage_in_sunlight`,
+  `d20_test_disadvantage_in_sunlight`, `attack_roll_disadvantage_in_bright_light`
+  and `emanation_attack_roll_and_saving_throw_advantage`), a Stat Block's
+  mechanics in a battle have the new required `abilityCheckRollModes`, and its
+  procedures can be an `emanationAura`, which has no `procedureOrdinal`. Play
+  Session continuations saved before this change no longer decode.
 - Stat Block traits that change rolls by a creature's own state run in battles:
   Bloodied Fury (Boar, and Giant Boar on melee attack rolls), Bloodied Frenzy
   (Berserker, saving throws too), Blood Frenzy (Sahuagin Warrior) and Blurred

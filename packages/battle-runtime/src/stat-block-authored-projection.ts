@@ -39,6 +39,8 @@ import {
   type AuthoredExecutableProcedureEntry,
 } from "./procedure-admission/stat-block-procedure-execution-decision.ts";
 import {
+  statBlockTraitAbilityCheckRollModes,
+  statBlockTraitEmanationAuras,
   statBlockTraitSavingThrowRollModes,
   statBlockTraitStateAttackRollModes,
 } from "./statblock-action-execution-support.ts";
@@ -209,6 +211,8 @@ function runtimeStatBlockProjection(
     passivePerception: NonNegativeInteger(source.passivePerception),
     savingThrowRollModes: statBlockTraitSavingThrowRollModes(source.traits),
     stateAttackRollModes: statBlockTraitStateAttackRollModes(source.traits),
+    abilityCheckRollModes: statBlockTraitAbilityCheckRollModes(source.traits),
+    emanationAuras: statBlockTraitEmanationAuras(source.traits),
     ...(source.savingThrowModifiers === undefined
       ? {}
       : { savingThrowModifiers: source.savingThrowModifiers }),

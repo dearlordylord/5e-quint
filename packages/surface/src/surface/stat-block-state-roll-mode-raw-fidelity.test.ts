@@ -13,6 +13,10 @@ const STATE_ROLL_MODE_TRAIT_NAMES = [
   "Bloodied Frenzy",
   "Blood Frenzy",
   "Blurred Form",
+  "Sunlight Sensitivity",
+  "Sunlight Weakness",
+  "Light Sensitivity",
+  "Aura of Authority",
 ] as const;
 
 const EXPECTED_TRAITS = {
@@ -24,9 +28,28 @@ const EXPECTED_TRAITS = {
     name: "Bloodied Fury",
     effect: { kind: "attack_roll_advantage_while_bloodied" },
   },
+  Cloaker: {
+    name: "Light Sensitivity",
+    effect: { kind: "attack_roll_disadvantage_in_bright_light" },
+  },
+  Drider: {
+    name: "Sunlight Sensitivity",
+    effect: { kind: "attack_roll_and_ability_check_disadvantage_in_sunlight" },
+  },
   "Giant Boar": {
     name: "Bloodied Fury",
     effect: { kind: "melee_attack_roll_advantage_while_bloodied" },
+  },
+  "Hobgoblin Captain": {
+    name: "Aura of Authority",
+    effect: {
+      kind: "emanation_attack_roll_and_saving_throw_advantage",
+      radiusFeet: 10,
+    },
+  },
+  "Kobold Warrior": {
+    name: "Sunlight Sensitivity",
+    effect: { kind: "attack_roll_and_ability_check_disadvantage_in_sunlight" },
   },
   "Sahuagin Warrior": {
     name: "Blood Frenzy",
@@ -34,11 +57,27 @@ const EXPECTED_TRAITS = {
       kind: "attack_roll_advantage_against_creature_missing_hit_points",
     },
   },
+  Shadow: {
+    name: "Sunlight Weakness",
+    effect: { kind: "d20_test_disadvantage_in_sunlight" },
+  },
+  Specter: {
+    name: "Sunlight Sensitivity",
+    effect: { kind: "attack_roll_and_ability_check_disadvantage_in_sunlight" },
+  },
   "Steam Mephit": {
     name: "Blurred Form",
     effect: {
       kind: "attack_roll_against_self_disadvantage_unless_incapacitated",
     },
+  },
+  Wight: {
+    name: "Sunlight Sensitivity",
+    effect: { kind: "attack_roll_and_ability_check_disadvantage_in_sunlight" },
+  },
+  Wraith: {
+    name: "Sunlight Sensitivity",
+    effect: { kind: "attack_roll_and_ability_check_disadvantage_in_sunlight" },
   },
 } as const;
 
@@ -83,7 +122,7 @@ function rawStateRollModeTraits(): ReadonlyMap<
   );
 }
 
-describe("Stat Block traits that change rolls by a creature's state, RAW fidelity", () => {
+describe("Stat Block traits that change rolls by a creature's state or surroundings, RAW fidelity", () => {
   test("every RAW creature that has one, and no other, carries its effect", () => {
     const raw = rawStateRollModeTraits();
     const effectKinds: ReadonlySet<string> = new Set(

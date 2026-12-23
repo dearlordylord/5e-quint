@@ -223,6 +223,7 @@ export type AdmittedStatBlockOccurrences = {
   readonly multiattacks: readonly AdmittedMultiattackOccurrence[];
   readonly bonusActions: readonly AdmittedBonusActionOccurrence[];
   readonly spellcastings: readonly AdmittedSpellcastingOccurrence[];
+  readonly emanationAuras: BattleStatBlockCombatantSource["statBlock"]["emanationAuras"];
   readonly resources: readonly BattleStatBlockRuntimeResource[];
 };
 
@@ -384,6 +385,7 @@ function admitStatBlock(
       multiattacks,
       bonusActions,
       spellcastings,
+      emanationAuras: statBlock.statBlock.emanationAuras,
       resources: statBlock.resources,
     },
   };
@@ -660,6 +662,17 @@ function allocateStatBlockExecution(
       resourcePoolRefs: [],
     });
   }
+
+  // Auras come last, so every other procedure keeps its reference.
+  procedureBindings.push(
+    ...admitted.emanationAuras.map(
+      (aura): StatBlockProcedureBinding => ({
+        procedureRef: allocateProcedureRef(allocator),
+        procedure: { kind: "emanationAura", aura },
+        resourcePoolRefs: [],
+      }),
+    ),
+  );
 
   return {
     execution: admittedStatBlockExecutionState({

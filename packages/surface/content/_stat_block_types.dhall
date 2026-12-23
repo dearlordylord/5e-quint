@@ -1078,11 +1078,10 @@ let resourceTextOnly : ResourceTextOnly -> Entry =
         , resourceRefs = someRefs input.resourceOrdinals
         }
 
+let TraitEffect : Type = { kind : Text, radiusFeet : Optional Natural }
+
 let Trait : Type =
-      { name : Text
-      , description : Text
-      , effect : Optional { kind : Text }
-      }
+      { name : Text, description : Text, effect : Optional TraitEffect }
 
 let TraitInput : Type =
       { name : Text, description : Text, effectKind : Optional Text }
@@ -1093,10 +1092,27 @@ let trait : TraitInput -> Trait =
         , description = input.description
         , effect =
             merge
-              { None = None { kind : Text }
-              , Some = λ(effectKind : Text) -> Some { kind = effectKind }
+              { None = None TraitEffect
+              , Some =
+                  λ(effectKind : Text) ->
+                    Some { kind = effectKind, radiusFeet = None Natural }
               }
               input.effectKind
+        }
+
+let EmanationTraitInput : Type =
+      { name : Text
+      , description : Text
+      , effectKind : Text
+      , radiusFeet : Natural
+      }
+
+let emanationTrait : EmanationTraitInput -> Trait =
+      λ(input : EmanationTraitInput) ->
+        { name = input.name
+        , description = input.description
+        , effect = Some
+          { kind = input.effectKind, radiusFeet = Some input.radiusFeet }
         }
 
 in  { Effect
@@ -1157,6 +1173,7 @@ in  { Effect
     , textOnly
     , resourceTextOnly
     , trait
+    , emanationTrait
     , invisibleInvokerLeavesNoTracks
     , vulnerabilityList
     , wineInsteadOfWater

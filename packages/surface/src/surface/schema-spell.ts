@@ -7031,6 +7031,21 @@ export const CreatureTraitEffectSchema = Schema.Union([
     ),
   }),
   Schema.Struct({
+    kind: Schema.Literal(
+      "attack_roll_and_ability_check_disadvantage_in_sunlight",
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("d20_test_disadvantage_in_sunlight"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attack_roll_disadvantage_in_bright_light"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("emanation_attack_roll_and_saving_throw_advantage"),
+    radiusFeet: BrandedPositiveIntegerSchema,
+  }),
+  Schema.Struct({
     kind: Schema.Literal("caster_shared_resistance"),
     chosenFrom: Schema.Literal("resistances_list"),
   }),

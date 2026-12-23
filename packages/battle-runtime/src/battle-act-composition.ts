@@ -847,6 +847,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   releaseReadiedMovement: "Release Readied Movement",
   reportReadyTrigger: "Report Ready Trigger",
   reportEmanationAuraMembers: "Report Aura Members",
+  reportLightExposure: "Report Light Exposure",
   releaseReadiedAction: "Release Readied Action",
   releaseReadiedAttack: "Release Readied Attack",
   castTriggeredReactionSpell: "Cast Reaction Spell",

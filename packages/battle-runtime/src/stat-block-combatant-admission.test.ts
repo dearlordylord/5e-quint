@@ -569,6 +569,7 @@ describe("Stat Block combatant admission capability", () => {
       "savingThrowModifiers",
       "savingThrowRollModes",
       "stateAttackRollModes",
+      "abilityCheckRollModes",
       "skillModifiers",
       "vulnerabilities",
       "resistances",

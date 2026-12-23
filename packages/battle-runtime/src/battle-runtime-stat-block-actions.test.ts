@@ -287,7 +287,8 @@ function procedureRefForOrdinal(
     if (
       !isNonSpellStatBlockProcedureBinding(candidate) ||
       candidate.procedure.kind === "effectOccurrenceSource" ||
-      candidate.procedure.kind === "unarmedStrike"
+      candidate.procedure.kind === "unarmedStrike" ||
+      candidate.procedure.kind === "emanationAura"
     ) {
       return false;
     }

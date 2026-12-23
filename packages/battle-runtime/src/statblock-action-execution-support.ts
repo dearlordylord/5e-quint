@@ -9,11 +9,15 @@ import type {
 import type { StandaloneStatBlock } from "@dnd/surface/surface/stat-block-types";
 import { Match } from "effect";
 import type {
+  BattleTraitLight,
   StatBlockTraitAttackRollMode,
+  StatBlockTraitInLightRollMode,
   StatBlockTraitSavingThrowRollMode,
   StatBlockTraitStateAttackRollMode,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
+import type { EmanationAura } from "./battle-reducer/procedure-execution-codecs.ts";
+import { movementFeet } from "@dnd/shared/types";
 import { creatureAttackRollMechanicsAreSupported } from "./statblock-attack-execution-mechanics.ts";
 export { creatureAttackRollMechanicsAreSupported } from "./statblock-attack-execution-mechanics.ts";
 
@@ -73,6 +77,11 @@ export type StatBlockTraitSupport =
       readonly kind: "stateRollMode";
       readonly attackRollMode: StatBlockTraitStateAttackRollMode;
       readonly savingThrowRollMode?: StatBlockTraitSavingThrowRollMode;
+      readonly abilityCheckRollMode?: StatBlockTraitInLightRollMode;
+    }
+  | {
+      readonly kind: "emanationAura";
+      readonly aura: EmanationAura;
     }
   | {
       readonly kind: "unsupported";
@@ -84,6 +93,12 @@ const ATTACK_ROLL_ADVANTAGE_WHILE_BLOODIED = {
   predicate: "whileBloodied",
   attackRolls: "any",
 } as const satisfies StatBlockTraitStateAttackRollMode;
+
+function disadvantageWhileInLight(
+  light: BattleTraitLight,
+): StatBlockTraitInLightRollMode {
+  return { mode: "disadvantage", predicate: "whileInLight", light };
+}
 
 export function statBlockTraitSupport(
   trait: CreatureTrait,
@@ -139,6 +154,36 @@ export function statBlockTraitSupport(
           predicate: "againstSelfUnlessIncapacitated" as const,
         },
       }),
+      attack_roll_and_ability_check_disadvantage_in_sunlight: () => ({
+        kind: "stateRollMode" as const,
+        attackRollMode: disadvantageWhileInLight("sunlight"),
+        abilityCheckRollMode: disadvantageWhileInLight("sunlight"),
+      }),
+      d20_test_disadvantage_in_sunlight: () => ({
+        kind: "stateRollMode" as const,
+        attackRollMode: disadvantageWhileInLight("sunlight"),
+        savingThrowRollMode: disadvantageWhileInLight("sunlight"),
+        abilityCheckRollMode: disadvantageWhileInLight("sunlight"),
+      }),
+      attack_roll_disadvantage_in_bright_light: () => ({
+        kind: "stateRollMode" as const,
+        attackRollMode: disadvantageWhileInLight("brightLight"),
+      }),
+      emanation_attack_roll_and_saving_throw_advantage: ({ radiusFeet }) => ({
+        kind: "emanationAura" as const,
+        aura: {
+          radiusFeet: movementFeet(radiusFeet),
+          members: "selfAndAllies" as const,
+          inactiveWhileOriginHas: "incapacitated" as const,
+          overlap: "everyAura" as const,
+          memberGrants: [
+            {
+              kind: "d20RollAdvantage" as const,
+              rolls: ["attackRoll", "savingThrow"] as const,
+            },
+          ] as const,
+        },
+      }),
       caster_shared_resistance: (effect) => ({
         kind: "unsupported" as const,
         effect,
@@ -181,5 +226,26 @@ export function statBlockTraitStateAttackRollModes(
   return (traits ?? []).flatMap((trait) => {
     const support = statBlockTraitSupport(trait);
     return support.kind === "stateRollMode" ? [support.attackRollMode] : [];
+  });
+}
+
+export function statBlockTraitAbilityCheckRollModes(
+  traits: StandaloneStatBlock["traits"],
+): readonly StatBlockTraitInLightRollMode[] {
+  return (traits ?? []).flatMap((trait) => {
+    const support = statBlockTraitSupport(trait);
+    return support.kind === "stateRollMode" &&
+      support.abilityCheckRollMode !== undefined
+      ? [support.abilityCheckRollMode]
+      : [];
+  });
+}
+
+export function statBlockTraitEmanationAuras(
+  traits: StandaloneStatBlock["traits"],
+): readonly EmanationAura[] {
+  return (traits ?? []).flatMap((trait) => {
+    const support = statBlockTraitSupport(trait);
+    return support.kind === "emanationAura" ? [support.aura] : [];
   });
 }

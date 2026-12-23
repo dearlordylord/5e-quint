@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.HIT_POINTS.MAXIMUM_DECREASE
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura spell.invocation-holy-aura-emanation-aura spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
@@ -16,10 +17,14 @@
 // ... If another Paladin is present, a creature can benefit from only one Aura
 // of Protection at a time; the creature chooses which aura while in them.")
 // and "Aura Expansion" ("Your Aura of Protection is now a 30-foot
-// Emanation."); rules-glossary.md, "Emanation [Area of Effect]"; spells.md,
-// "Spirit Guardians" ("Protective spirits flit around you in a 15-foot
-// Emanation ... When you cast this spell, you can designate creatures to be
-// unaffected by it. Any other creature's Speed is halved in the Emanation").
+// Emanation."); rules-glossary.md, "Emanation [Area of Effect]";
+// monsters-A-Z.md, Hobgoblin Captain, "Aura of Authority" ("While in a 10-foot
+// Emanation originating from the hobgoblin, the hobgoblin and its allies have
+// Advantage on attack rolls and saving throws, provided the hobgoblin doesn't
+// have the Incapacitated condition."); spells.md, "Spirit
+// Guardians" ("Protective spirits flit around you in a 15-foot Emanation ...
+// When you cast this spell, you can designate creatures to be unaffected by
+// it. Any other creature's Speed is halved in the Emanation").
 import { Match, Schema } from "effect";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
@@ -42,11 +47,13 @@ import type {
   SpellEmanationAuraOriginRole,
 } from "../procedure-execution/spell-procedure-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-vocabulary.ts";
 import {
   EmanationAuraSchema,
   type EmanationAura,
+  type EmanationAuraAdvantageRoll,
   type EmanationAuraMemberGrant,
 } from "./procedure-execution-codecs.ts";
 
@@ -78,10 +85,10 @@ export type BattleEmanationAuraMemberGrant =
     });
 
 /**
- * Where an Emanation comes from: a feature of its origin, whose origin is in
- * its own aura, or a spell its origin cast. A spell's Emanation affects its
- * origin only as the spell says, and never the creatures the caster
- * designated at casting.
+ * Where an Emanation comes from: a feature or Stat Block trait of its origin,
+ * which is in its own aura, or a spell its origin cast. A spell's Emanation
+ * affects its origin only as the spell says, and never the creatures the
+ * caster designated at casting.
  */
 export type BattleEmanationAuraSource =
   | { readonly kind: "feature"; readonly aura: EmanationAura }
@@ -142,7 +149,28 @@ function emanationAuraAugmentMemberGrants(
   );
 }
 
-function featureEmanationAurasOf(
+// The auras the creature's own Stat Block gives it (Aura of Authority).
+function statBlockEmanationAurasOf(
+  creature: BattleCreatureState,
+): readonly BattleEmanationAuraOccurrence[] {
+  if (creature.origin.kind !== "statBlock") return [];
+  return creature.origin.execution.procedureBindings.flatMap(
+    ({ procedureRef, procedure }) =>
+      procedure.kind === "emanationAura"
+        ? [
+            {
+              originId: creature.combatantId,
+              auraRef: procedureRef,
+              source: { kind: "feature" as const, aura: procedure.aura },
+              radiusFeet: procedure.aura.radiusFeet,
+              memberGrants: procedure.aura.memberGrants,
+            },
+          ]
+        : [],
+  );
+}
+
+function characterEmanationAurasOf(
   creature: BattleCreatureState,
 ): readonly BattleEmanationAuraOccurrence[] {
   if (creature.origin.kind !== "character") return [];
@@ -261,14 +289,15 @@ function spellEmanationAurasOf(
 
 /**
  * The creature's Emanations: its feature auras, each at the largest size its
- * features give it, with the grants its augments add, then the Emanations of
- * the spells it cast that move with it.
+ * features give it, with the grants its augments add, or its Stat Block's
+ * auras, then the Emanations of the spells it cast that move with it.
  */
 export function emanationAurasOf(
   creature: BattleCreatureState,
 ): readonly BattleEmanationAuraOccurrence[] {
   return [
-    ...featureEmanationAurasOf(creature),
+    ...characterEmanationAurasOf(creature),
+    ...statBlockEmanationAurasOf(creature),
     ...spellEmanationAurasOf(creature),
   ];
 }
@@ -307,8 +336,8 @@ export function reportedEmanationAuraMemberIds(
 
 /**
  * Whether the aura gives its grants now: its origin is on the battlefield and,
- * for a feature aura, doesn't have the condition that makes it inactive. A spell's
- * Emanation lasts as long as the spell.
+ * for a feature or trait aura, is alive and doesn't have the condition that
+ * makes the aura inactive. A spell's Emanation lasts as long as the spell.
  */
 export function emanationAuraIsActive(
   state: EmanationAuraBattle,
@@ -320,7 +349,9 @@ export function emanationAuraIsActive(
     !combatantIsAwayFromBattlefield(origin) &&
     Match.value(aura.source).pipe(
       Match.discriminatorsExhaustive("kind")({
-        feature: () => !isIncapacitated(combatantOwnConditions(origin)),
+        feature: () =>
+          !zeroHpLifecycleIsTerminal(origin) &&
+          !isIncapacitated(combatantOwnConditions(origin)),
         spellArea: () => true,
       }),
     )
@@ -331,8 +362,8 @@ const equivalentEmanationAuras = Schema.toEquivalence(EmanationAuraSchema);
 
 // Whether two auras are auras of one feature, of which a creature benefits
 // from only one: battle execution carries no feature identity, so auras of one
-// feature are those with the same authored facts. A spell's Emanation is no
-// feature aura.
+// feature are those with the same authored facts. A creature benefits from
+// every Aura of Authority it is in. A spell's Emanation is no feature aura.
 export function sameEmanationAuraFeature(
   first: BattleEmanationAuraOccurrence,
   second: BattleEmanationAuraOccurrence,
@@ -340,6 +371,7 @@ export function sameEmanationAuraFeature(
   return (
     first.source.kind === "feature" &&
     second.source.kind === "feature" &&
+    first.source.aura.overlap === "oneAuraOfThisFeature" &&
     equivalentEmanationAuras(first.source.aura, second.source.aura)
   );
 }
@@ -578,6 +610,27 @@ export function emanationAuraGrantsSavingThrowAdvantage(
       "savingThrowAdvantage",
       () => true,
     ).length > 0
+  );
+}
+
+/**
+ * Whether an active feature or trait aura the creature benefits from gives it
+ * Advantage on this kind of roll. RAW: monsters-A-Z.md, Hobgoblin Captain,
+ * "Aura of Authority": "the hobgoblin and its allies have Advantage on attack
+ * rolls and saving throws".
+ */
+export function emanationAuraGrantsD20RollAdvantage(
+  state: EmanationAuraBattle,
+  creatureId: CombatantId,
+  roll: EmanationAuraAdvantageRoll,
+): boolean {
+  return emanationAurasBenefiting(state, creatureId).some(
+    (aura) =>
+      emanationAuraIsActive(state, aura) &&
+      aura.memberGrants.some(
+        (grant) =>
+          grant.kind === "d20RollAdvantage" && grant.rolls.includes(roll),
+      ),
   );
 }
 

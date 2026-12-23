@@ -224,6 +224,10 @@
     "traits": [
       {
         "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+        "effect": {
+          "kind": "emanation_attack_roll_and_saving_throw_advantage",
+          "radiusFeet": 10
+        },
         "name": "Aura of Authority"
       }
     ]

@@ -596,6 +596,7 @@ describe("battle presentation joins", () => {
         (binding) =>
           binding.procedure.kind !== "unarmedStrike" &&
           binding.procedure.kind !== "effectOccurrenceSource" &&
+          binding.procedure.kind !== "emanationAura" &&
           binding.procedure.section === firstProcedure.section &&
           binding.procedure.procedureOrdinal ===
             firstProcedure.procedureOrdinal,

@@ -92,10 +92,19 @@ const PositiveIntegerNumberSchema = Schema.Number.check(
   Schema.isGreaterThanOrEqualTo(1),
 );
 
+/** The D20 Tests an Emanation aura can give its members Advantage on. */
+export const EMANATION_AURA_ADVANTAGE_ROLLS = [
+  "attackRoll",
+  "savingThrow",
+] as const;
+export type EmanationAuraAdvantageRoll =
+  (typeof EMANATION_AURA_ADVANTAGE_ROLLS)[number];
+
 /**
  * What each creature that benefits from an active Emanation aura gains: a
- * bonus to its saving throws (Aura of Protection), or Immunity to conditions
- * (Aura of Courage, Aura of Devotion).
+ * bonus to its saving throws (Aura of Protection), Immunity to conditions
+ * (Aura of Courage, Aura of Devotion), or Advantage on some of its D20 Tests
+ * (the Hobgoblin Captain's Aura of Authority).
  */
 export const EmanationAuraMemberGrantSchema = Schema.Union([
   Schema.Struct({
@@ -110,6 +119,12 @@ export const EmanationAuraMemberGrantSchema = Schema.Union([
     kind: Schema.Literal("conditionImmunity"),
     conditions: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
   }),
+  Schema.Struct({
+    kind: Schema.Literal("d20RollAdvantage"),
+    rolls: Schema.NonEmptyArray(
+      Schema.Literals(EMANATION_AURA_ADVANTAGE_ROLLS),
+    ),
+  }),
 ]);
 export type EmanationAuraMemberGrant =
   typeof EmanationAuraMemberGrantSchema.Type;
@@ -123,7 +138,7 @@ export const EmanationAuraSchema = Schema.Struct({
   radiusFeet: MovementFeet,
   members: Schema.Literal("selfAndAllies"),
   inactiveWhileOriginHas: Schema.Literal("incapacitated"),
-  overlap: Schema.Literal("oneAuraOfThisFeature"),
+  overlap: Schema.Literals(["oneAuraOfThisFeature", "everyAura"]),
   memberGrants: Schema.NonEmptyArray(EmanationAuraMemberGrantSchema),
 });
 export type EmanationAura = typeof EmanationAuraSchema.Type;

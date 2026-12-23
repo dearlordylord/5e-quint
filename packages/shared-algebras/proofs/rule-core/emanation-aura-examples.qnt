@@ -20,12 +20,30 @@ module emanationAuraExamples {
 
   pure val initialBattle: AuraBattle = {
     auras: Map(
-      anaAura -> { originId: ana, feature: protection, baseRadiusFeet: 10, expandedRadiiFeet: Set(30), originModifier: 3, minimumBonus: 1, conditionImmunities: Set(AuraFrightened, AuraCharmed) },
-      benAura -> { originId: ben, feature: protection, baseRadiusFeet: 10, expandedRadiiFeet: Set(), originModifier: -1, minimumBonus: 1, conditionImmunities: Set() },
-      otherAura -> { originId: ben, feature: otherFeature, baseRadiusFeet: 10, expandedRadiiFeet: Set(), originModifier: 2, minimumBonus: 1, conditionImmunities: Set() },
+      anaAura -> { originId: ana, feature: protection, everyAuraApplies: false, baseRadiusFeet: 10, expandedRadiiFeet: Set(30), originModifier: 3, minimumBonus: 1, conditionImmunities: Set(AuraFrightened, AuraCharmed), advantageRolls: Set() },
+      benAura -> { originId: ben, feature: protection, everyAuraApplies: false, baseRadiusFeet: 10, expandedRadiiFeet: Set(), originModifier: -1, minimumBonus: 1, conditionImmunities: Set(), advantageRolls: Set() },
+      otherAura -> { originId: ben, feature: otherFeature, everyAuraApplies: false, baseRadiusFeet: 10, expandedRadiiFeet: Set(), originModifier: 2, minimumBonus: 1, conditionImmunities: Set(), advantageRolls: Set() },
     ),
     members: Map(),
     incapacitated: Set(),
+    dead: Set(),
+  }
+
+  // Two Hobgoblin Captains, Dru and Eli, with Aura of Authority; Cy is their
+  // ally.
+  pure val dru = 4
+  pure val eli = 5
+  pure val druAura = 40
+  pure val eliAura = 50
+  pure val captainAura: EmanationAura = {
+    originId: dru, feature: 300, everyAuraApplies: true, baseRadiusFeet: 10, expandedRadiiFeet: Set(),
+    originModifier: 0, minimumBonus: 0, conditionImmunities: Set(), advantageRolls: Set(AuraAttackRoll, AuraSavingThrow),
+  }
+  pure val captainBattle: AuraBattle = {
+    auras: Map(druAura -> captainAura, eliAura -> { ...captainAura, originId: eli }),
+    members: Map(),
+    incapacitated: Set(),
+    dead: Set(),
   }
 
   pure def settled(result: AuraMembersReportResult): AuraBattle =
@@ -140,6 +158,57 @@ module emanationAuraExamples {
       // An inactive aura gives no Immunity.
       assert(conditionsUnderAuras(anaDown, cy, cyHas) == cyHas),
       assert(not(auraPreventsCondition(anaDown, ana, AuraFrightened))),
+    }
+  }
+
+  run test_emanation_aura_gives_its_origin_and_reported_allies_advantage = {
+    val withCy = settled(reportAuraMembers(captainBattle, { auraId: druAura, memberIds: Set(cy) }))
+    all {
+      assert(Set(AuraAttackRoll, AuraSavingThrow).forall(roll => all {
+        auraGrantsAdvantage(captainBattle, dru, roll),
+        not(auraGrantsAdvantage(captainBattle, cy, roll)),
+        auraGrantsAdvantage(withCy, cy, roll),
+      })),
+      // An Aura of Protection gives none.
+      assert(not(auraGrantsAdvantage(initialBattle, ana, AuraSavingThrow))),
+    }
+  }
+
+  run test_emanation_aura_advantage_ends_with_its_origin_incapacitated_or_dead = {
+    val withCy = settled(reportAuraMembers(captainBattle, { auraId: druAura, memberIds: Set(cy) }))
+    all {
+      assert(not(auraGrantsAdvantage({ ...withCy, incapacitated: Set(dru) }, cy, AuraAttackRoll))),
+      assert(not(auraGrantsAdvantage({ ...withCy, dead: Set(dru) }, cy, AuraAttackRoll))),
+    }
+  }
+
+  run test_emanation_aura_every_aura_applies_until_the_last_ends = {
+    val inDru = settled(reportAuraMembers(captainBattle, { auraId: druAura, memberIds: Set(cy) }))
+    val inBoth = settled(reportAuraMembers(inDru, { auraId: eliAura, memberIds: Set(cy, dru) }))
+    all {
+      assert(aurasBenefiting(inBoth, cy) == Set(druAura, eliAura)),
+      assert(aurasBenefiting(inBoth, dru) == Set(druAura, eliAura)),
+      assert(auraGrantsAdvantage({ ...inBoth, dead: Set(dru) }, cy, AuraSavingThrow)),
+      assert(not(auraGrantsAdvantage({ ...inBoth, dead: Set(dru, eli) }, cy, AuraSavingThrow))),
+    }
+  }
+
+  run test_emanation_aura_advantage_reaches_the_rolled_save = {
+    val circumstances: save::SavingThrowCircumstances = {
+      ability: save::DexteritySave,
+      dodgeBenefit: false,
+      restrained: false,
+      failsStrengthAndDexteritySaves: false,
+      succeedsAutomatically: false,
+      otherAdvantageSources: 0,
+      otherDisadvantageSources: 0,
+      bonuses: List(),
+    }
+    all {
+      assert(save::savingThrowRequirement(withAuraSavingThrowBonuses(captainBattle, dru, circumstances))
+        == save::RolledSave({ mode: AdvantageD20TestRoll, bonus: 0 })),
+      assert(save::savingThrowRequirement(withAuraSavingThrowBonuses(captainBattle, dru, { ...circumstances, restrained: true }))
+        == save::RolledSave({ mode: NormalD20TestRoll, bonus: 0 })),
     }
   }
 }

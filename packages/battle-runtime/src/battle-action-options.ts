@@ -327,17 +327,36 @@ export type StatBlockTraitStateAttackRollMode =
       readonly mode: "disadvantage";
       /** Blurred Form: attack rolls against the creature with the trait. */
       readonly predicate: "againstSelfUnlessIncapacitated";
-    };
+    }
+  | StatBlockTraitInLightRollMode;
+
+/** The lights a Stat Block trait can name. Neither one implies the other. */
+export const BATTLE_TRAIT_LIGHTS = ["sunlight", "brightLight"] as const;
+export type BattleTraitLight = (typeof BATTLE_TRAIT_LIGHTS)[number];
 
 /**
- * A Stat Block trait's Advantage on some of the creature's saving throws:
- * Magic Resistance's "against spells and other magical effects", or Bloodied
- * Frenzy's "While Bloodied".
+ * A Stat Block trait's Disadvantage on the creature's own rolls while it is in
+ * the light the trait names: Sunlight Sensitivity's "While in sunlight", or
+ * Light Sensitivity's "While in Bright Light". The table reports the light.
  */
-export type StatBlockTraitSavingThrowRollMode = {
-  readonly mode: "advantage";
-  readonly predicate: "againstSpellOrOtherMagicalEffect" | "whileBloodied";
+export type StatBlockTraitInLightRollMode = {
+  readonly mode: "disadvantage";
+  readonly predicate: "whileInLight";
+  readonly light: BattleTraitLight;
 };
+
+/**
+ * A Stat Block trait's Advantage or Disadvantage on some of the creature's
+ * saving throws: Magic Resistance's "against spells and other magical
+ * effects", Bloodied Frenzy's "While Bloodied", or Sunlight Weakness's "While
+ * in sunlight".
+ */
+export type StatBlockTraitSavingThrowRollMode =
+  | {
+      readonly mode: "advantage";
+      readonly predicate: "againstSpellOrOtherMagicalEffect" | "whileBloodied";
+    }
+  | StatBlockTraitInLightRollMode;
 
 export const STAT_BLOCK_ATTACK_SECTIONS = [
   "actions",

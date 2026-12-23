@@ -52,6 +52,7 @@ import { resolveLongCastingCommand } from "./long-casting-lifecycle.ts";
 
 import { Match } from "effect";
 import { resolveEmanationAuraMembersReport } from "./emanation-aura-report.ts";
+import { resolveLightExposureReport } from "./light-exposure-report.ts";
 import { resolveReportReadyTriggerCommand } from "./ready-trigger.ts";
 import { optionalProperty } from "../optional-property.ts";
 
@@ -606,6 +607,7 @@ const INTERRUPT_COMMAND_REQUIRES_CHECKPOINT = {
 const TABLE_REPORT_COMMANDS = [
   "reportReadyTrigger",
   "reportEmanationAuraMembers",
+  "reportLightExposure",
 ] as const;
 
 type TableReportSubject = Extract<
@@ -635,6 +637,8 @@ function resolveTableReport(
         resolveReportReadyTriggerCommand({ ...input, subject: report }),
       reportEmanationAuraMembers: (report) =>
         resolveEmanationAuraMembersReport({ ...input, subject: report }),
+      reportLightExposure: (report) =>
+        resolveLightExposureReport({ ...input, subject: report }),
     }),
   );
 }

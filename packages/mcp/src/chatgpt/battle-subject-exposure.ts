@@ -145,6 +145,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   ),
   "runtimeCommand.reportReadyTrigger": tool("report_ready_trigger"),
   "runtimeCommand.reportEmanationAuraMembers": tool("report_aura_members"),
+  "runtimeCommand.reportLightExposure": tool("report_light_exposure"),
   "runtimeCommand.retaliationAttack": tool("attack"),
   "runtimeCommand.standFromProne": tool("stand_up"),
   "runtimeCommand.startTurn": tool("start_turn"),
