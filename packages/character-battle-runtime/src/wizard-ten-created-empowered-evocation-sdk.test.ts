@@ -1,10 +1,12 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.spell-damage-roll-ability-modifier
 import {
   combatantId,
+  discoverBattleActs,
   resolveBattleSubject,
   type BattleFill,
   type BattleHole,
 } from "@dnd/battle-runtime";
+import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import { characterBuildUnitRefs } from "@dnd/character-creation-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
@@ -14,6 +16,7 @@ import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wi
 import {
   areaSavingThrowOutcomeFill,
   battleProcedureExecutionRefForHole,
+  requireCharacterCombatant,
   battleSessionFromSheets,
   characterSheet,
   damageRollFillWithGroups,
@@ -27,9 +30,9 @@ import {
 } from "./sdk-integration.test-support.ts";
 
 const wizardId = combatantId("combatant:created-evoker");
-const skeletonId = combatantId("combatant:created-evoker-skeleton");
+const ogreId = combatantId("combatant:created-evoker-ogre");
+const INT_MODIFIER = 3;
 
-/** The Evoker created directly at level 10 through create/fill/finalize. */
 const createdWizardTen = createClassLevelPathBuild(
   wizardLevelPathScenario,
   unitLibrary,
@@ -50,9 +53,9 @@ function evokerSession() {
     ],
     monsters: [
       monsterBattleInput(
-        skeletonId,
+        ogreId,
         10,
-        srdStatBlock(statBlockId("stat_block_skeleton")),
+        srdStatBlock(statBlockId("stat_block_ogre")),
       ),
     ],
   });
@@ -66,12 +69,36 @@ function offeredModifiers(hole: BattleHole) {
     : undefined;
 }
 
-function skeletonHp(state: Session["state"]): number {
-  return Number(state.combatants.get(skeletonId)?.hp);
+function ogreHp(state: Session["state"]): number {
+  return Number(state.combatants.get(ogreId)?.hp);
 }
 
-/** Cone of Cold (Evocation) at the Skeleton, which fails, up to its damage roll. */
-function coneOfColdDamageRoll(session: Session) {
+function fifthLevelSlots(state: Session["state"]) {
+  return requireCharacterCombatant(
+    state,
+    wizardId,
+  ).origin.spellcasting?.spellSlots.find(({ spellLevel }) => spellLevel === 5);
+}
+
+function endTurn(session: Session): Session {
+  const act = discoverBattleActs(session).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" && subject.command === "endTurn",
+  );
+  if (act === undefined) throw new Error("Expected to end the turn.");
+  return battleRuntimeSessionForTest({
+    context: session.context,
+    state: requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [],
+      }),
+    ).state,
+  });
+}
+
+function evocationSpellDamageRollAfterFailedSave(session: Session) {
   const act = spellSlotActForProcedure(
     session,
     "cone_of_cold",
@@ -81,7 +108,7 @@ function coneOfColdDamageRoll(session: Session) {
   const saveFill = areaSavingThrowOutcomeFill(
     requireHoleFromList(act.initialHoles, "savingThrowOutcome"),
     wizardId,
-    [{ targetId: skeletonId, succeeded: false, withoutRoll: true }],
+    [{ targetId: ogreId, succeeded: false, withoutRoll: true }],
   );
   const hole = requireHole(
     resolveBattleSubject({
@@ -94,8 +121,7 @@ function coneOfColdDamageRoll(session: Session) {
   return { act, hole, fills: [saveFill] as const };
 }
 
-/** Mind Spike (Divination) at the Skeleton, which fails, up to its damage roll. */
-function mindSpikeDamageRoll(session: Session) {
+function otherSchoolSpellDamageRollAfterFailedSave(session: Session) {
   const act = spellSlotActForProcedure(
     session,
     "mind_spike",
@@ -106,12 +132,12 @@ function mindSpikeDamageRoll(session: Session) {
   const targetFill: Extract<BattleFill, { readonly kind: "targetChoice" }> = {
     kind: "targetChoice",
     holeId: targetHole.holeId,
-    value: skeletonId,
+    value: ogreId,
     spatialFacts: [
       {
         kind: "spellTarget",
         casterId: wizardId,
-        targetId: skeletonId,
+        targetId: ogreId,
         sourceProcedureRef: battleProcedureExecutionRefForHole(targetHole),
       },
     ],
@@ -125,7 +151,7 @@ function mindSpikeDamageRoll(session: Session) {
       }),
       "savingThrowOutcome",
     ),
-    [{ targetId: skeletonId, succeeded: false, withoutRoll: true }],
+    [{ targetId: ogreId, succeeded: false, withoutRoll: true }],
   );
   const hole = requireHole(
     resolveBattleSubject({
@@ -138,6 +164,41 @@ function mindSpikeDamageRoll(session: Session) {
   return { act, hole, fills: [targetFill, saveFill] as const };
 }
 
+function castEvocationWithIntModifier(session: Session): Session {
+  const { act, hole, fills } = evocationSpellDamageRollAfterFailedSave(session);
+  const [option, ...others] = offeredModifiers(hole) ?? [];
+  if (option === undefined) throw new Error("Expected the Int modifier.");
+  expect(others).toEqual([]);
+  expect(option).toMatchObject({
+    groupIndex: 0,
+    ability: "int",
+    abilityModifier: INT_MODIFIER,
+    label: "Add INT modifier to the cold damage roll",
+  });
+  const resolved = requireResolved(
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [
+        ...fills,
+        {
+          ...damageRollFillWithGroups(hole, [[1, 1, 1, 1, 1, 1, 1, 1]]),
+          spellDamageRollAbilityModifiers: [
+            {
+              procedureRef: option.procedureRef,
+              groupIndex: option.groupIndex,
+            },
+          ],
+        },
+      ],
+    }),
+  );
+  return battleRuntimeSessionForTest({
+    context: session.context,
+    state: resolved.state,
+  });
+}
+
 describe("Empowered Evocation on a Wizard 10 created directly", () => {
   test("the created build owns Empowered Evocation and has Intelligence 17", () => {
     expect(
@@ -148,43 +209,32 @@ describe("Empowered Evocation on a Wizard 10 created directly", () => {
     expect(createdWizardTen.abilityScores.int).toBe(17);
   });
 
-  test("adds the Intelligence modifier once to an Evocation spell's damage roll", () => {
-    const session = evokerSession();
-    const { act, hole, fills } = coneOfColdDamageRoll(session);
-    const [option, ...others] = offeredModifiers(hole) ?? [];
-    if (option === undefined) throw new Error("Expected the Int modifier.");
-    expect(others).toEqual([]);
-    expect(option).toMatchObject({
-      groupIndex: 0,
-      ability: "int",
-      abilityModifier: 3,
-      label: "Add INT modifier to the cold damage roll",
-    });
-    const resolved = requireResolved(
-      resolveBattleSubject({
-        state: session.state,
-        subject: act.subject,
-        fills: [
-          ...fills,
-          {
-            ...damageRollFillWithGroups(hole, [[1, 1, 1, 1, 1, 1, 1, 1]]),
-            spellDamageRollAbilityModifiers: [
-              {
-                procedureRef: option.procedureRef,
-                groupIndex: option.groupIndex,
-              },
-            ],
-          },
-        ],
-      }),
+  test("adds the Intelligence modifier once to each Evocation spell's damage roll, spending a 5th-level slot each time", () => {
+    const opening = evokerSession();
+    const first = castEvocationWithIntModifier(opening);
+    expect(ogreHp(first.state)).toBe(
+      ogreHp(opening.state) - (8 * 1 + INT_MODIFIER),
     );
-    // Eight 1s on 8d8 plus Intelligence +3.
-    expect(skeletonHp(resolved.state)).toBe(skeletonHp(session.state) - 11);
+    expect(fifthLevelSlots(first.state)).toMatchObject({
+      count: 2,
+      expended: 1,
+    });
+
+    const nextTurn = endTurn(endTurn(first));
+    const second = castEvocationWithIntModifier(nextTurn);
+    expect(ogreHp(second.state)).toBe(
+      ogreHp(nextTurn.state) - (8 * 1 + INT_MODIFIER),
+    );
+    expect(fifthLevelSlots(second.state)).toMatchObject({
+      count: 2,
+      expended: 2,
+    });
   });
 
   test("offers nothing on a spell of another school", () => {
     const session = evokerSession();
-    const { act, hole, fills } = mindSpikeDamageRoll(session);
+    const { act, hole, fills } =
+      otherSchoolSpellDamageRollAfterFailedSave(session);
     expect(offeredModifiers(hole)).toBeUndefined();
     const resolved = requireResolved(
       resolveBattleSubject({
@@ -193,7 +243,6 @@ describe("Empowered Evocation on a Wizard 10 created directly", () => {
         fills: [...fills, damageRollFillWithGroups(hole, [[1, 1, 1]])],
       }),
     );
-    // Mind Spike's 3d6 rolled as 1s, with nothing added.
-    expect(skeletonHp(resolved.state)).toBe(skeletonHp(session.state) - 3);
+    expect(ogreHp(resolved.state)).toBe(ogreHp(session.state) - 3 * 1);
   });
 });

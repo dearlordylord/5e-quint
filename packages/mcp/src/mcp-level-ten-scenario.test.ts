@@ -6,6 +6,7 @@ import {
   LEVEL_TEN_FIGHTER_CHARACTER_CREATION_SUPPORT_PROFILE,
   verifyLevelTenFighterChampionBattleHandoff,
   verifyLevelTenFighterChampionSheetScenario,
+  verifyLevelTenWizardCreationAvailability,
 } from "../test-support/mcp-acceptance-scenarios.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
@@ -54,6 +55,27 @@ describe("MCP level 10 Fighter Champion scenario", () => {
       await client.connect(clientTransport);
 
       await verifyLevelTenFighterChampionBattleHandoff(client);
+    } finally {
+      await Promise.allSettled([client.close(), server.close()]);
+    }
+  }, 30_000);
+});
+
+describe("MCP level 10 Wizard availability", () => {
+  test("the ordinary server accepts creating a Wizard at level 10", async () => {
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    const { server } = createDndMcpProtocolServer();
+    const client = new Client({
+      name: "dnd-level-ten-wizard-client",
+      version: "0.1.0",
+    });
+
+    try {
+      await server.connect(serverTransport);
+      await client.connect(clientTransport);
+
+      await verifyLevelTenWizardCreationAvailability(client);
     } finally {
       await Promise.allSettled([client.close(), server.close()]);
     }
