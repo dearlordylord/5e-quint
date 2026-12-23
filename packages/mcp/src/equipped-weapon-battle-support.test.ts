@@ -1,3 +1,4 @@
+import { McpInitialInitiativeSetupSnapshotSchema } from "./session-snapshot-output.ts";
 import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -1949,3 +1950,67 @@ test.each([
   },
   SHARED_HOST_TEST_TIMEOUT_MILLISECONDS,
 );
+
+test("Initiative setup shows Luckstone item bonus without changing the supplied score", () => {
+  for (const attuned of [false, true]) {
+    const { root, characterId, equip } = fixture();
+    const sheet = root.sessionStore.characters.get(characterId);
+    assert(sheet?.tag === "available");
+    const stone = ownedWornItem(
+      "luckstone:one",
+      "magic_item_stone_of_good_luck_luckstone",
+    );
+    const updated = rebuildCharacterSheetForOperation(root, {
+      sheet,
+      build: {
+        ...sheet.build,
+        equipment: {
+          ...sheet.build.equipment,
+          owned: [...sheet.build.equipment.owned, stone],
+          ...(attuned
+            ? { attunements: [attunedWornItem(stone.instanceId)] }
+            : {}),
+        },
+      },
+    });
+    assert(Result.isSuccess(updated));
+    root.sessionStore.characters.set(updated.success);
+    expect(equip({ wornItems: [stone.instanceId] })).not.toHaveProperty(
+      "isError",
+      true,
+    );
+    const response = handleToolCall(root, "start_battle", {
+      ...heldChargeBattleArgs(characterId),
+      initiativeMode: "initialSetup",
+    });
+    expect(response).not.toHaveProperty("isError", true);
+    const payload = jsonContentPayload(response);
+    assert(
+      typeof payload === "object" && payload !== null && "session" in payload,
+    );
+    const session = payload.session;
+    assert(
+      typeof session === "object" &&
+        session !== null &&
+        "battleState" in session,
+    );
+    const state = Schema.decodeUnknownSync(
+      McpInitialInitiativeSetupSnapshotSchema,
+    )(JSON.parse(JSON.stringify(session.battleState)), {
+      onExcessProperty: "error",
+    });
+    expect(
+      state.combatants.find(({ combatantId }) => combatantId === "rogue"),
+    ).toEqual({
+      combatantId: "rogue",
+      initiative: 20,
+      itemBonus: attuned ? 1 : 0,
+      rollMode: "normal",
+    });
+    expect(
+      state.combatants.find(
+        ({ combatantId }) => combatantId === "holding-witness-goblin",
+      )?.itemBonus,
+    ).toBe(0);
+  }
+});

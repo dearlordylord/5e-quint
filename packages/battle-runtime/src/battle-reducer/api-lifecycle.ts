@@ -64,6 +64,7 @@ import {
   positiveHpUnconsciousInitIssue,
 } from "./creature-state.ts";
 import { characterBoundWeaponAttacks } from "./creature-state-queries.ts";
+import { wornItemAbilityCheckTerms } from "./worn-items.ts";
 import { initiativeRollMode } from "./ability-check-roll-mode-collector.ts";
 import { admittedSpellActs } from "./spells-profiles.ts";
 import { spellProcedureMapNonEmpty } from "./spell-procedure-profiles/spell-mechanics-admission.ts";
@@ -787,6 +788,20 @@ export function requiredInitiativeRollModeForCombatant(
   combatantId: CombatantId,
 ): AttackRollMode | undefined {
   return initiativeRollMode(state, combatantId);
+}
+
+/** The item bonus to include when calculating the supplied Initiative score. */
+export function initiativeItemBonusForCombatant(
+  state: BattleState,
+  combatantId: CombatantId,
+): number | undefined {
+  const combatant = state.combatants.get(combatantId);
+  return combatant === undefined
+    ? undefined
+    : wornItemAbilityCheckTerms(state, combatant).reduce(
+        (bonus, term) => bonus + term.delta.amount,
+        0,
+      );
 }
 
 type ValidBattleCreatureAdmission = Extract<

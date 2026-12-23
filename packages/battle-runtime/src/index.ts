@@ -665,6 +665,7 @@ export {
   battleInitializationIssueMessage,
   removeBattleRuntimeCombatants,
   requiredInitiativeRollModeForCombatant,
+  initiativeItemBonusForCombatant,
   startBattleWithInitialInitiativeSetup,
   type InitialInitiativeSetup,
   type InitiativeSwapCandidateWitness,
