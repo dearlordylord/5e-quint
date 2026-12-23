@@ -344,6 +344,38 @@ describe("castings of one damage-area spell holding a creature don't combine", (
     });
   });
 
+  test("a wall's burning side holds the creature whose turn ends near it", () => {
+    const { state } = castings(WALL_4, WALL_4);
+    const entered = burn(
+      state,
+      saveSubject(
+        state,
+        secondCasterId,
+        membership(state, [[firstCasterId, false]]),
+        "firstEntryOnTurn",
+      ),
+    );
+    if (entered.tag !== "resolved") throw new Error(entered.tag);
+    // It walked out of the second wall and ends its turn near the first one's
+    // burning side, with the second one's side near it or not.
+    const endsNearFirst = (nearSecond: boolean) =>
+      burn(
+        entered.state,
+        saveSubject(
+          entered.state,
+          firstCasterId,
+          membership(entered.state, [[secondCasterId, nearSecond]]),
+        ),
+      );
+    expect(endsNearFirst(true)).toMatchObject({
+      tag: "invalid",
+      message: expect.stringMatching(/already damaged it this turn/),
+    });
+    const burnedAgain = endsNearFirst(false);
+    if (burnedAgain.tag !== "resolved") throw new Error(burnedAgain.tag);
+    expect(saverHp(burnedAgain.state)).toBe(TARGET_HP - 10);
+  });
+
   test("a more potent wall of fire burns over a more recent one", () => {
     const { state } = castings(WALL_5, WALL_4);
     expect(burn(state, inBoth(state, secondCasterId))).toMatchObject({

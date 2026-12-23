@@ -2987,17 +2987,39 @@ function isSingleSaveAreaActiveEffect(
   );
 }
 
+// The same effect when it has nothing to reset, so its owner stays unchanged.
+function withoutSavesThisTurn(
+  effect: SingleSaveAreaActiveEffect,
+): SingleSaveAreaActiveEffect {
+  return effect.savedThisTurn.length > 0
+    ? { ...effect, savedThisTurn: [] as readonly CombatantId[] }
+    : effect;
+}
+
+// A stationary area also limits the damage it deals without a save.
+function withoutSavesOrDamageThisTurn(
+  effect: SingleSaveAreaActiveEffect,
+): SingleSaveAreaActiveEffect {
+  const reset = withoutSavesThisTurn(effect);
+  return reset.kind === "persistentAreaSaveDamage" &&
+    reset.lifecycle === "stationary" &&
+    reset.damagedWithoutSaveThisTurn.length > 0
+    ? { ...reset, damagedWithoutSaveThisTurn: [] }
+    : reset;
+}
+
 function resetAllSingleSaveAreaEffectsForTurn(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
   matchesLifecycle: (effect: SingleSaveAreaActiveEffect) => boolean,
+  resetForTurn: (
+    effect: SingleSaveAreaActiveEffect,
+  ) => SingleSaveAreaActiveEffect = withoutSavesThisTurn,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
   const next = new Map(combatants);
   for (const [id, combatant] of next) {
     const activeEffects = combatant.activeEffects.map((effect) =>
-      isSingleSaveAreaActiveEffect(effect) &&
-      matchesLifecycle(effect) &&
-      effect.savedThisTurn.length > 0
-        ? { ...effect, savedThisTurn: [] as readonly CombatantId[] }
+      isSingleSaveAreaActiveEffect(effect) && matchesLifecycle(effect)
+        ? resetForTurn(effect)
         : effect,
     );
     if (activeEffects.some((e, i) => e !== combatant.activeEffects[i])) {
@@ -3057,21 +3079,13 @@ export function resetAllPersistentAreaSaveCompositeSavedThisTurn(
 export function resetAllStationaryPersistentAreaSavedThisTurn(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
-  const next = new Map(combatants);
-  for (const [id, combatant] of next) {
-    const activeEffects = combatant.activeEffects.map((effect) =>
+  return resetAllSingleSaveAreaEffectsForTurn(
+    combatants,
+    (effect) =>
       effect.kind === "persistentAreaSaveDamage" &&
-      effect.lifecycle === "stationary" &&
-      (effect.savedThisTurn.length > 0 ||
-        effect.damagedWithoutSaveThisTurn.length > 0)
-        ? { ...effect, savedThisTurn: [], damagedWithoutSaveThisTurn: [] }
-        : effect,
-    );
-    if (activeEffects.some((e, i) => e !== combatant.activeEffects[i])) {
-      next.set(id, { ...combatant, activeEffects });
-    }
-  }
-  return next;
+      effect.lifecycle === "stationary",
+    withoutSavesOrDamageThisTurn,
+  );
 }
 
 export function resetAllTranslatingPersistentAreaSavedThisTurn(

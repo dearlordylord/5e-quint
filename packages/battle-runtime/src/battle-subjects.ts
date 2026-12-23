@@ -359,7 +359,8 @@ export const ObserverSightSpatialFactsSchema = Schema.Struct({
  * Whether the saver is also in the area of each other casting of the same
  * spell when this trigger happens, one entry per casting the battle has
  * (RAW: spells.md, "Combining Spell Effects"). The runtime owns no positions,
- * so the table says which areas hold the creature at that moment.
+ * so the table says which areas hold the creature at that moment. When a turn
+ * ends, a wall's area holds a creature within reach of its burning side too.
  */
 const AreaMembershipFields = {
   effectRef: BattleEffectExecutionRef,

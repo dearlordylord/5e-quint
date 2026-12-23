@@ -33,15 +33,12 @@ import {
 //   - UBIQUITOUS_LANGUAGE.md: Magic Action, Spell Slot, Concentration, Area of
 //     Effect, Saving Throw, Damage Type.
 
-import { PositiveInteger, movementFeet } from "@dnd/shared/types";
+import { movementFeet } from "@dnd/shared/types";
 import { DiceExprSchema } from "@dnd/surface/surface/schema";
 import {
   spellDurationValuePath,
-  spellMechanicsHeaderPath,
   spellOngoingAttachmentPath,
-  spellOngoingAuthoredConditionalMechanicPath,
   spellOngoingInitialPhasePath,
-  spellOngoingOperationEffectPath,
   spellOngoingOperationPath,
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
@@ -64,6 +61,16 @@ import {
   slotLinearDamageAmountExpr,
   type SlotLinearDamageAmount,
 } from "../spells-execution-facts.ts";
+import {
+  concentrationMinutesFailures,
+  failureUnless,
+  lingeringAreaConsumedPaths,
+  lingeringAreaHeaderFailures,
+  lingeringAreaOperationFailures,
+  lingeringAreaOperations,
+  type LingeringAreaFailure,
+  type LingeringAreaOperationRole,
+} from "./_lingering-area-admission.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
@@ -81,9 +88,6 @@ import type {
 } from "./spell-mechanics-admission.ts";
 import {
   admitSpellAreaAttachment,
-  spellConsumedMaterialEvidencePaths,
-  spellDurationChildCoordinates,
-  spellDurationChildPath,
   spellHasOnlyNamedFields,
   spellOngoingOperationOccurrences,
   spellOngoingOperationUnsupportedFacts,
@@ -129,10 +133,7 @@ export const WALL_PERSISTENT_AREA_FAILED_FACTS = [
   "oncePerTurnLimitGroup",
 ] as const;
 type FailedFact = (typeof WALL_PERSISTENT_AREA_FAILED_FACTS)[number];
-type Failure = {
-  readonly failedFact: FailedFact;
-  readonly mechanicsPath: SpellMechanicsBranchPath;
-};
+type Failure = LingeringAreaFailure<FailedFact>;
 type AdmissionIssue = SpellProcedureAdmissionIssue<
   "persistentAreaSaveDamage",
   FailedFact,
@@ -162,14 +163,6 @@ const INITIAL_SAVE_FIELDS = [
   "onFail",
   "onSuccess",
 ] as const satisfies readonly (keyof InitialSaveGate)[];
-
-function failureUnless(
-  supported: boolean,
-  failedFact: FailedFact,
-  mechanicsPath: SpellMechanicsBranchPath,
-): readonly Failure[] {
-  return supported ? [] : [{ failedFact, mechanicsPath }];
-}
 
 function isWallDamageAmount(
   amount: Extract<
@@ -296,58 +289,6 @@ function isWallAttachment(
   return area.origin.kind === "point_within_range" && isWallShape(area.shape);
 }
 
-function headerFailures(mechanics: SpellOngoingMechanics): readonly Failure[] {
-  return [
-    ...failureUnless(
-      mechanics.level === LEVEL,
-      "level",
-      spellMechanicsHeaderPath("level"),
-    ),
-    ...failureUnless(
-      mechanics.castingTime.kind === "action",
-      "castingTime",
-      spellMechanicsHeaderPath("castingTime"),
-    ),
-    ...failureUnless(
-      isRange(mechanics.range),
-      "range",
-      spellMechanicsHeaderPath("range"),
-    ),
-    ...(mechanics.authoredConditionalMechanics ?? []).map(
-      (_mechanic, index): Failure => ({
-        failedFact: "authoredConditionalMechanics",
-        mechanicsPath: spellOngoingAuthoredConditionalMechanicPath(
-          PositiveInteger(index + 1),
-        ),
-      }),
-    ),
-  ];
-}
-
-function isRange(range: SpellMechanics["range"]): boolean {
-  return range.kind === "point" && range.feet === RANGE_FEET;
-}
-
-function durationFailures(
-  duration: SpellMechanics["duration"],
-): readonly Failure[] {
-  return [
-    ...failureUnless(
-      duration.kind === "concentration" &&
-        duration.upTo.unit === "minute" &&
-        duration.upTo.amount === DURATION_MINUTES,
-      "durationValue",
-      spellDurationValuePath(),
-    ),
-    ...spellDurationChildCoordinates(duration).map(
-      (child): Failure => ({
-        failedFact: "durationEnding",
-        mechanicsPath: spellDurationChildPath(child),
-      }),
-    ),
-  ];
-}
-
 const OPERATION_ROLES = [
   { trigger: "passive", failedFact: "opaqueOperation", supports: isOpaque },
   {
@@ -360,66 +301,14 @@ const OPERATION_ROLES = [
     failedFact: "endTurnOperation",
     supports: isDamageByChosenSide,
   },
-] as const satisfies readonly {
-  readonly trigger: OngoingOperation["trigger"]["kind"];
-  readonly failedFact: FailedFact;
-  readonly supports: (operation: OngoingOperation | undefined) => boolean;
-}[];
-
-type AreaOperation = {
-  readonly role: (typeof OPERATION_ROLES)[number];
-  readonly occurrence: SpellOngoingOperationOccurrence | undefined;
-  /** Where the operation is, or where this spell authors it when it is missing. */
-  readonly ordinal: PositiveInteger;
-};
-
-function areaOperations(
-  occurrences: readonly SpellOngoingOperationOccurrence[],
-): readonly AreaOperation[] {
-  return OPERATION_ROLES.map((role, index) => {
-    const occurrence = occurrences.find(
-      ({ operation }) => operation.trigger.kind === role.trigger,
-    );
-    return {
-      role,
-      occurrence,
-      ordinal: occurrence?.ordinal ?? PositiveInteger(index + 1),
-    };
-  });
-}
-
-function operationFailures(
-  occurrences: readonly SpellOngoingOperationOccurrence[],
-): readonly Failure[] {
-  const operations = areaOperations(occurrences);
-  return [
-    ...operations.flatMap(({ role, occurrence, ordinal }) =>
-      failureUnless(
-        role.supports(occurrence?.operation),
-        role.failedFact,
-        spellOngoingOperationEffectPath(ordinal),
-      ),
-    ),
-    ...occurrences
-      .filter(
-        (candidate) =>
-          !operations.some(({ occurrence }) => occurrence === candidate),
-      )
-      .map(
-        ({ ordinal }): Failure => ({
-          failedFact: "operationCount",
-          mechanicsPath: spellOngoingOperationPath(ordinal),
-        }),
-      ),
-  ];
-}
+] as const satisfies readonly LingeringAreaOperationRole[];
 
 // "For the first time on a turn or ends its turn there": entering the wall and
 // ending a turn by it share one limit, which the appearance save is outside.
 function usageLimitFailures(
   occurrences: readonly SpellOngoingOperationOccurrence[],
 ): readonly Failure[] {
-  const damaging = areaOperations(occurrences).filter(
+  const damaging = lingeringAreaOperations(OPERATION_ROLES, occurrences).filter(
     ({ role }) => role.supports !== isOpaque,
   );
   return sharedOncePerTurnLimitGroup(
@@ -477,8 +366,11 @@ function admitWallPersistentAreaMechanics(
   const occurrences = spellOngoingOperationOccurrences(mechanics);
   const durationTicks = ongoingAreaSpellDurationTicks(mechanics.duration);
   const failures = spellProcedureNonEmpty([
-    ...headerFailures(mechanics),
-    ...durationFailures(mechanics.duration),
+    ...lingeringAreaHeaderFailures(mechanics, {
+      level: LEVEL,
+      rangeFeet: RANGE_FEET,
+    }),
+    ...concentrationMinutesFailures(mechanics.duration, DURATION_MINUTES),
     ...failureUnless(
       isWallAttachment(mechanics.attachment),
       "attachment",
@@ -489,7 +381,7 @@ function admitWallPersistentAreaMechanics(
       "initialSave",
       spellOngoingInitialPhasePath(),
     ),
-    ...operationFailures(occurrences),
+    ...lingeringAreaOperationFailures(OPERATION_ROLES, occurrences),
     ...usageLimitFailures(occurrences),
   ]);
   if (failures !== undefined) {
@@ -516,23 +408,7 @@ function admitWallPersistentAreaMechanics(
       procedure: "persistentAreaSaveDamage",
       facts: source.spellDefinitionRuleFacts,
       evidence: {
-        consumed: [
-          spellMechanicsHeaderPath("level"),
-          spellMechanicsHeaderPath("school"),
-          spellMechanicsHeaderPath("range"),
-          spellMechanicsHeaderPath("components"),
-          spellMechanicsHeaderPath("duration"),
-          spellMechanicsHeaderPath("castingTime"),
-          spellMechanicsHeaderPath("family"),
-          spellDurationValuePath(),
-          spellOngoingAttachmentPath(),
-          spellOngoingInitialPhasePath(),
-          ...occurrences.flatMap(({ ordinal }) => [
-            spellOngoingOperationPath(ordinal),
-            spellOngoingOperationEffectPath(ordinal),
-          ]),
-          ...spellConsumedMaterialEvidencePaths(mechanics.components),
-        ],
+        consumed: lingeringAreaConsumedPaths(mechanics, occurrences),
         unowned: [],
       },
       admit: (spell, ctx) =>

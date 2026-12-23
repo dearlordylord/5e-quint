@@ -233,7 +233,7 @@ function changedInitialPhase(change: object): MechanicsChange {
   });
 }
 
-function inspectionOf(change: MechanicsChange) {
+function admissionOf(change: MechanicsChange) {
   const base = spellRecord(wallOfFireUnitId);
   if (base.mechanics.family !== "ongoing_effect") {
     throw new Error("Expected Wall of Fire ongoing effect mechanics.");
@@ -244,11 +244,7 @@ function inspectionOf(change: MechanicsChange) {
       id: "synthetic_burning_wall",
       mechanics: { ...base.mechanics, ...change(base.mechanics) },
     }),
-  );
-}
-
-function admissionOf(change: MechanicsChange) {
-  return inspectionOf(change).tag;
+  ).tag;
 }
 
 function withShape(

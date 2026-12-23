@@ -1483,6 +1483,9 @@ whose area doesn't hold the creature at that moment doesn't matter, so moving
 out of one area and into another on the same turn gives a save from each.
 Damage that comes without a save shares its own once-per-turn limit in the
 same way.
+An area holds a creature when its casting would affect it at that moment, so a
+Wall of Fire holds a creature near its burning side when the creature's turn
+ends there, but not when the creature moves there.
 The runtime owns no positions: the table says, for every other casting of the
 spell that could affect the creature, whether its area holds it, and a casting
 it doesn't speak to is never assumed empty. Membership is distinct from
