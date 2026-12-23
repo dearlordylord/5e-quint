@@ -28,6 +28,8 @@ import {
   type CharacterBuildListPreparedSpellcastingLevelGain,
   type CharacterBuildProficiencies,
   type CharacterBuildSpellSlotPools,
+  type CreationFill,
+  type CreationHole,
   type UnitCatalog,
   type UnitChoiceKey,
   type UnitChoiceSource,
@@ -35,11 +37,15 @@ import {
 import {
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
+  CLASS_PREPARED_SPELL_CHOICE_KEY,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
-  completeSupportedProgressionDraft,
+  completeCreationDraftWithFill,
+  fillCreationDraftUntilComplete,
   manifestFixtureOptionIds,
+  progressionClassPath,
+  supportedFillForHole,
   testProgression,
   type PreferredSupportedFillOptionIdsBySource,
 } from "./supported-progression-fill.test-support.ts";
@@ -59,6 +65,15 @@ type ClassChoiceSource = {
 export type ClassChoiceDecision = ClassChoiceSource & {
   readonly optionIds: readonly string[];
 };
+
+export const classChoice =
+  (unitId: UnitRecord["id"], choiceKey: UnitChoiceKey) =>
+  (optionIds: readonly string[], grantLevel?: number): ClassChoiceDecision => ({
+    unitId,
+    choiceKey,
+    optionIds,
+    ...(grantLevel === undefined ? {} : { grantLevel }),
+  });
 
 /** Swaps an option picked at an earlier level; creation sees only the result. */
 export type ClassChoiceReplacement = ClassChoiceSource & {
@@ -108,8 +123,8 @@ export type ClassTableRow = {
   /** Absent at the previous level, present at this one. */
   readonly gainedFeatureUnitIds: readonly UnitRecord["id"][];
   /**
-   * Every feature whose uses the build projects as a resource. Use maximums are
-   * not compared: the build carries each scaling rule, not its value.
+   * Every feature whose uses the build projects as a resource. The build
+   * carries each scaling rule, not its value.
    */
   readonly resourceUnitIds: readonly UnitRecord["id"][];
   /** Counts are of the class's own spellcasting source. */
@@ -126,8 +141,6 @@ export type ClassLevelPathScenario = {
   readonly draftIdStem: string;
   readonly classUnitId: UnitRecord["id"];
   readonly standardArrayAssignment: RawAbilityScoreAssignment;
-  /** A list-prepared caster's prepared-spell hole on the class Unit. */
-  readonly preparedSpellChoiceKey?: UnitChoiceKey;
   readonly supportProfile?: CharacterCreationSupportProfile;
   readonly levels: Readonly<Record<DecisionLevel, ClassLevelDecisions>>;
   readonly table: Readonly<Record<ComparedClassLevel, ClassTableRow>>;
@@ -329,24 +342,41 @@ function creationPreferences(
   );
 }
 
+function creationDraftInput(
+  scenario: ClassLevelPathScenario,
+  unitLibrary: UnitCatalog,
+  level: DecisionLevel,
+) {
+  const classPath = progressionClassPath(
+    testProgression(unitLibrary, scenario.classUnitId, level),
+  );
+  const preferredOptionIdsBySource = creationPreferences(scenario, level);
+  return {
+    draftId: `draft:${scenario.draftIdStem}-direct-${level}`,
+    unitLibrary,
+    ...supportProfileInput(scenario),
+    fillForHole: (hole: CreationHole): CreationFill =>
+      supportedFillForHole({
+        hole,
+        classPath,
+        preferredOptionIdsBySource,
+        standardArrayAssignment: scenario.standardArrayAssignment,
+        fixtureOptionIds: manifestFixtureOptionIds,
+        requirePreferredOptionForSource: (source) =>
+          manifestFixtureOptionIds(source) === undefined,
+      }),
+  };
+}
+
 export function createClassLevelPathBuild(
   scenario: ClassLevelPathScenario,
   unitLibrary: UnitCatalog,
   level: DecisionLevel,
 ): CharacterBuild {
   const profile = supportProfileInput(scenario);
-  const isScenarioOwnedSource = (source: UnitChoiceSource) =>
-    manifestFixtureOptionIds(source) === undefined;
-  const draft = completeSupportedProgressionDraft({
-    draftId: `draft:${scenario.draftIdStem}-direct-${level}`,
-    unitLibrary,
-    progression: testProgression(unitLibrary, scenario.classUnitId, level),
-    standardArrayAssignment: scenario.standardArrayAssignment,
-    preferredOptionIdsBySource: creationPreferences(scenario, level),
-    fixtureOptionIds: manifestFixtureOptionIds,
-    requirePreferredOptionForSource: isScenarioOwnedSource,
-    ...profile,
-  });
+  const draft = completeCreationDraftWithFill(
+    creationDraftInput(scenario, unitLibrary, level),
+  );
   const finalized = finalizeCharacterDraft({ draft, unitLibrary, ...profile });
   if (finalized.tag !== "ready")
     throw new Error(
@@ -405,7 +435,7 @@ const isPreparedSpellSource = (
   source: ClassChoiceSource,
 ) =>
   source.unitId === scenario.classUnitId &&
-  source.choiceKey === scenario.preparedSpellChoiceKey;
+  source.choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY;
 
 function preparedSpellcastingGain(
   scenario: ClassLevelPathScenario,
@@ -486,9 +516,11 @@ function classLevelPathGain(
     "class Unit id",
   );
   const hitPointRule = { tag: "fixedHigherLevelGain" } as const;
+  const listPrepared =
+    scenario.table[level].spellcasting.kind === "listPrepared";
   const weaponMastery = weaponMasterySelection(scenario, level);
   if (weaponMastery !== undefined) {
-    if (scenario.preparedSpellChoiceKey !== undefined)
+    if (listPrepared)
       throw new Error(
         "No level gain carries both Weapon Mastery and prepared spells.",
       );
@@ -502,7 +534,7 @@ function classLevelPathGain(
       (gain) => ({ ...gain, ...gainedChoices }),
     );
   }
-  if (scenario.preparedSpellChoiceKey === undefined)
+  if (!listPrepared)
     return Result.succeed({
       tag: "classLevelGain",
       classUnitId,
@@ -652,7 +684,8 @@ export function expectClassLevelPathsAgree(
  * Creates at `level - 1`, advances with `decision` in place of the scenario's
  * decision for the same choice source, and expects `failure` with the build
  * untouched; then the scenario's own decisions advance to match direct
- * creation.
+ * creation. With `creationFailure`, direct creation at `level` submits the
+ * same substituted options unfiltered and must reject with an issue matching it.
  */
 export function expectInvalidDecisionRejected(
   scenario: ClassLevelPathScenario,
@@ -661,9 +694,10 @@ export function expectInvalidDecisionRejected(
     readonly level: ComparedClassLevel;
     readonly decision: ClassChoiceDecision;
     readonly failure: object;
+    readonly creationFailure?: object;
   },
 ): void {
-  const { level, decision, failure } = rejection;
+  const { level, decision, failure, creationFailure } = rejection;
   const key = sourceKey(decision);
   const { choices } = scenario.levels[level];
   if (choices.filter((choice) => sourceKey(choice) === key).length !== 1)
@@ -691,6 +725,27 @@ export function expectInvalidDecisionRejected(
     advanceClassLevelPathBuild(invalid, unitLibrary, previous, level),
   ).toMatchObject({ _tag: "Failure", failure });
   expect(previous).toEqual(snapshot);
+
+  if (creationFailure !== undefined) {
+    const input = creationDraftInput(invalid, unitLibrary, level);
+    const optionIds = creationPreferences(invalid, level)[key] ?? [];
+    expect(
+      fillCreationDraftUntilComplete({
+        ...input,
+        fillForHole: (hole) =>
+          hole.source.tag === "unitChoice" &&
+          unitChoiceSourceKey(hole.source) === key
+            ? { kind: "choice", holeId: hole.holeId, optionIds }
+            : input.fillForHole(hole),
+      }),
+      `${scenario.draftIdStem} direct creation at ${level}`,
+    ).toMatchObject({
+      tag: "rejected",
+      issues: expect.arrayContaining([
+        expect.objectContaining(creationFailure),
+      ]),
+    });
+  }
 
   expect(
     classLevelSheetFacts(
