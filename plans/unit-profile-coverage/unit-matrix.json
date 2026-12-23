@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 230,
-      "numerator": 225,
+      "denominator": 231,
+      "numerator": 226,
       "percent": "97.8%"
     },
     "qntProofCoverage": {
-      "denominator": 230,
-      "numerator": 219,
+      "denominator": 231,
+      "numerator": 220,
       "percent": "95.2%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 276,
-      "numerator": 251,
-      "percent": "90.9%"
+      "denominator": 277,
+      "numerator": 252,
+      "percent": "91%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 276,
-      "numerator": 274,
+      "denominator": 277,
+      "numerator": 275,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "83.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 230,
-      "numerator": 225,
+      "denominator": 231,
+      "numerator": 226,
       "percent": "97.8%"
     },
     "runtimeParityCoverage": {
-      "denominator": 230,
-      "numerator": 225,
+      "denominator": 231,
+      "numerator": 226,
       "percent": "97.8%"
     },
     "selectedIdentityReplayCoverage": {
@@ -10419,18 +10419,44 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-wall-area-save-damage",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-4 Concentration spell with a 120-foot range and an opaque wall up to 60 feet long, or a ring up to 20 feet in diameter, 20 feet high and 1 foot thick, that asks for a Dexterity save against 5d8 Fire damage as it appears and deals the same damage without a save on entry and at the end of a turn inside it or within 10 feet of the side chosen at casting, with 1d8 more for each slot level above 4. The runtime owns the cast, the active area, the save, the damage and its once-per-turn limit. The table gives the wall's place and shape, which side burns, who is in it or near that side and when, and what the wall hides (ASSUMPTIONS A107, A152).",
+      "taskRefs": [
+        "SPELLS-L4-WALL-OF-FIRE-QNT",
+        "SPELLS-L4-WALL-OF-FIRE"
+      ],
+      "title": "Spell invocation raises a straight or ringed opaque wall; a creature in it as it appears makes a save against damage, and one that enters it or ends its turn inside it or near its burning side takes the damage without a save, once a turn",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 276,
-        "numerator": 251,
-        "percent": "90.9%"
+        "denominator": 277,
+        "numerator": 252,
+        "percent": "91%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 276,
-        "numerator": 274,
+        "denominator": 277,
+        "numerator": 275,
         "percent": "99.3%"
       }
     },
@@ -15225,6 +15251,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's opaque burning wall asks a creature in it for a save against damage as it appears, then deals the same damage without a save, once a turn, to a creature that enters the wall or ends its turn inside it or near its burning side"
+          }
+        ],
+        "profileId": "spell.invocation-wall-area-save-damage",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt"
         ]
       }
     ],
@@ -30113,6 +30155,22 @@
         "spell.invocation-restraining-area-save-damage"
       ],
       "taskId": "SPELLS-L4-BLACK-TENTACLES"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model asks for a save only as the wall appears and only inside it, halves the damage on a success, burns a creature that moves into the wall or ends its turn inside it or near its burning side, never on the other side, burns it once a turn over both moments, leaves that limit alone when the creature made the save, and adds a die for each slot level above 4.",
+      "profileIds": [
+        "spell.invocation-wall-area-save-damage"
+      ],
+      "taskId": "SPELLS-L4-WALL-OF-FIRE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Wall of Fire from its Surface record, cast it straight and ringed at two slot levels, make the save as it appears with both outcomes and with Evasion, burn a creature on entry and at the end of its turn without a save, once a turn over both, keep the save apart from that limit, settle two overlapping walls, center a glyph's wall on the triggering creature, end it with Concentration, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-wall-area-save-damage"
+      ],
+      "taskId": "SPELLS-L4-WALL-OF-FIRE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -30163,14 +30221,14 @@
         "installedUnitDenominator": 249,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 238,
-        "profileSubsetSupportedUnits": 76,
+        "profileFactDenominator": 239,
+        "profileSubsetSupportedUnits": 77,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 71
+        "unsupportedOrOtherUnits": 70
       },
       {
         "executableUnitDenominator": 150,
@@ -48555,18 +48613,80 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area hazard Spell Effect plus table/spatial wall-geometry owner",
-          "reason": "A future owner must carry wall shape, dimensions, ring/line mode, opaque projection, selected damaging side, Concentration duration, appearance-time affected creatures, Dexterity save damage, first-entry/end-turn damage timing, and slot-scaled damage. Table/spatial ownership must supply solid-surface placement, wall geometry, side relation, entry, and area membership without duplicating map or line-of-sight state."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime burning wall owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active area, the save, the damage and its once-per-turn limit. The wall's place on a solid surface, its shape and burning side, which creatures are in it, enter it or end their turns by it, and what it hides from sight remain table-reported facts."
         },
-        "reason": "Wall of Fire is an SRD level-4 Spell Definition whose local SRD text creates an opaque line or ring wall on a solid surface, deals appearance-time Dexterity save Fire damage, and damages creatures on the selected hot side or inside the wall at entry/end-turn timing. No promoted profile is claimed until a wall-area hazard owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's area identity, membership and sight reports, and doesn't check that the wall stands on a solid surface within range."
+            },
+            "mechanic": "automatic derivation of the wall's geometry, of the side that burns, of which creatures it reaches and of the lines of sight it blocks"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-wall-area-save-damage"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Wall of Fire admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Wall of Fire Unit with Concentration up to 1 minute, as a straight or a ringed wall within 120 feet",
+          "a Dexterity save for each creature that the table says is in the wall as it appears, for 5d8 Fire damage or half as much on a success",
+          "the same damage without a save for a creature that enters the wall, or ends its turn inside it or within 10 feet of its burning side, once a turn at most",
+          "1d8 more damage for each Spell Slot level above 4",
+          "the wall ends with the caster's Concentration or after 1 minute",
+          "two castings that hold a creature at once burn it once",
+          "a Glyph of Warding that stores the spell centers the wall on the triggering creature"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-WALL-OF-FIRE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-wall-area-save-damage",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-4 Concentration spell with a 120-foot range and an opaque wall up to 60 feet long, or a ring up to 20 feet in diameter, 20 feet high and 1 foot thick, that asks for a Dexterity save against 5d8 Fire damage as it appears and deals the same damage without a save on entry and at the end of a turn inside it or within 10 feet of the side chosen at casting, with 1d8 more for each slot level above 4. The runtime owns the cast, the active area, the save, the damage and its once-per-turn limit. The table gives the wall's place and shape, which side burns, who is in it or near that side and when, and what the wall hides (ASSUMPTIONS A107, A152).",
+          "taskRefs": [
+            "SPELLS-L4-WALL-OF-FIRE-QNT",
+            "SPELLS-L4-WALL-OF-FIRE"
+          ],
+          "title": "Spell invocation raises a straight or ringed opaque wall; a creature in it as it appears makes a save against damage, and one that enters it or ends its turn inside it or near its burning side takes the damage without a save, once a turn",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/wall_of_fire.json",
       "unitId": "wall_of_fire"
     },

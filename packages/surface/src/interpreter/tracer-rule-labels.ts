@@ -585,6 +585,8 @@ export function describeAreaShapeFixed(s: AreaShapeDescriptor): string {
       line: (shape) => `line ${shape.lengthFeet} ft × ${shape.widthFeet} ft`,
       wall_volume: (shape) =>
         `wall ${shape.maxLengthFeet} ft × ${shape.maxHeightFeet} ft × ${shape.thicknessFeet} ft`,
+      wall_ring: (shape) =>
+        `ringed wall ${shape.maxDiameterFeet} ft diameter × ${shape.maxHeightFeet} ft × ${shape.thicknessFeet} ft`,
     }),
   );
 }

@@ -5953,7 +5953,7 @@ export function cunningStrikeFeature(input?: {
   );
 }
 
-function evasionFeature(input?: {
+export function evasionFeature(input?: {
   readonly ability?: "dex" | "con";
 }): NonNullable<
   Extract<

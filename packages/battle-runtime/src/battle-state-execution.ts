@@ -3226,6 +3226,13 @@ export type BattleSpellAreaIdentityChoice =
       readonly originAnchor: BattleSpellAreaOriginAnchor;
     }
   | {
+      // A straight or ringed wall. The table keeps its shape, its place and
+      // the side its caster chose.
+      readonly kind: "anchoredPointOriginWallArea";
+      readonly areaId: BattleAreaId;
+      readonly originAnchor: BattleSpellAreaOriginAnchor;
+    }
+  | {
       readonly kind: "pointOriginSphereDiameterArea";
       readonly areaId: BattleAreaId;
       readonly originAnchor: BattleSpellAreaOriginAnchor;
@@ -4679,6 +4686,26 @@ type SupportedSpellInvocationShape =
       readonly damage: {
         readonly expr: DiceExpr;
         readonly damageType: Extract<DamageType, "bludgeoning">;
+      };
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: { readonly kind: "stationary" };
+      readonly hazard: { readonly kind: "damageWithoutSaveAfterAppearance" };
+      readonly spell: BattleSpellAdmissionSource;
+      readonly ability: Extract<Ability, "dex">;
+      readonly dc: DcSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOriginWall" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "fire">;
       };
     }
   | {
@@ -6519,6 +6546,7 @@ export type BattleSpellAreaChoiceHole = {
         | "pointOriginCylinder"
         | "pointOriginCube"
         | "pointOriginGroundSquare"
+        | "pointOriginWall"
         | "selfOriginEmanation";
     }
   >;
@@ -7675,11 +7703,11 @@ export type BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole = {
     readonly areaId: BattleAreaId;
     readonly trigger: BattleStationaryPersistentAreaSaveDamageTrigger;
     readonly save: {
-      readonly ability: Extract<Ability, "con" | "str">;
+      readonly ability: Extract<Ability, "con" | "str" | "dex">;
       readonly dc: DcSource;
     };
   };
-  readonly ability: Extract<Ability, "con" | "str">;
+  readonly ability: Extract<Ability, "con" | "str" | "dex">;
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
@@ -7725,7 +7753,10 @@ export type BattleStationaryPersistentAreaSaveDamageRollHole = Extract<
     readonly trigger: BattleStationaryPersistentAreaSaveDamageTrigger;
     readonly damage: {
       readonly expr: DiceExpr;
-      readonly damageType: Extract<DamageType, "piercing" | "bludgeoning">;
+      readonly damageType: Extract<
+        DamageType,
+        "piercing" | "bludgeoning" | "fire"
+      >;
     };
   };
   readonly critical: false;

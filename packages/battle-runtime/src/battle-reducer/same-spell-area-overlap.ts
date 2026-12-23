@@ -55,6 +55,7 @@ type AreaCasting = {
     readonly radiusFeet: MovementFeet;
   };
   readonly savedThisTurn: readonly CombatantId[];
+  readonly damagedWithoutSaveThisTurn: readonly CombatantId[];
   /** Its origin and the creatures its caster left unaffected: it never affects them. */
   readonly unaffectedIds: readonly CombatantId[];
 };
@@ -72,6 +73,7 @@ function areaCastingOf(
         castOn: effect.appearanceOccurrence,
         damage: facts.damage.expr,
         savedThisTurn: effect.savedThisTurn,
+        damagedWithoutSaveThisTurn: effect.damagedWithoutSaveThisTurn,
         unaffectedIds: [],
       }),
       sourceTurnTranslation: ({ effect, facts }) => ({
@@ -80,6 +82,7 @@ function areaCastingOf(
         castOn: effect.appearanceOccurrence,
         damage: facts.damage.expr,
         savedThisTurn: effect.savedThisTurn,
+        damagedWithoutSaveThisTurn: [],
         unaffectedIds: [],
       }),
       // The Emanation's origin isn't in it, and the creatures its caster
@@ -98,6 +101,7 @@ function areaCastingOf(
           : {}),
         damage: facts.damage.expr,
         savedThisTurn: effect.savedThisTurn,
+        damagedWithoutSaveThisTurn: [],
         unaffectedIds: [
           effect.sourceCombatantId,
           ...effect.unaffectedCreatureIds,
@@ -202,7 +206,8 @@ function holdingRivals(
 
 /**
  * Whether this casting's area makes the saver save now, given the other
- * castings of its spell. `factsMissing`: the table hasn't said, or said
+ * castings of its spell, or damages it when the area does that without a save.
+ * `factsMissing`: the table hasn't said, or said
  * wrongly, whether their areas hold the creature. `setAside`: one of the
  * areas that holds it already made it save this turn, or one of them is more
  * potent, or as potent and more recent, so this casting makes no save. A
@@ -219,6 +224,11 @@ type OverlapInput = {
   readonly effectRef: BattleEffectExecutionRef;
   readonly saverId: CombatantId;
   readonly membership: SameSpellAreaMembership | undefined;
+  /**
+   * Whether the area damages the creature without a save now (Wall of Fire
+   * after it appeared): that has its own limit a turn, apart from the saves'.
+   */
+  readonly withoutSave?: boolean;
   readonly battleObserverSenses?: BattleObserverSenses;
 };
 
@@ -255,6 +265,13 @@ function rivalEligibility(
   return location.tag === "bySight" ? "eligible" : "unseen";
 }
 
+const ALREADY_AFFECTED_MESSAGES = {
+  savedThisTurn:
+    "This creature already saved this turn against another casting of this spell whose area still holds it.",
+  damagedWithoutSaveThisTurn:
+    "Another casting of this spell whose area still holds this creature already damaged it this turn.",
+} as const;
+
 export function sameSpellAreaOverlap(
   input: OverlapInput,
 ): SameSpellAreaOverlap {
@@ -281,13 +298,14 @@ export function sameSpellAreaOverlap(
     return { tag: "factsMissing", message: holding };
   // A107 counts a previous save while the creature remains in that area,
   // even if its caster no longer sees the creature.
+  const affectedThisTurn =
+    input.withoutSave === true ? "damagedWithoutSaveThisTurn" : "savedThisTurn";
   if (
-    holding.some(({ rival }) => rival.savedThisTurn.includes(input.saverId))
+    holding.some(({ rival }) => rival[affectedThisTurn].includes(input.saverId))
   ) {
     return {
       tag: "setAside",
-      message:
-        "This creature already saved this turn against another casting of this spell whose area still holds it.",
+      message: ALREADY_AFFECTED_MESSAGES[affectedThisTurn],
     };
   }
   return compareEligibleRivals(input, casting, holding);

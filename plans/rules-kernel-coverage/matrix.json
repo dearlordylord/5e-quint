@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 256,
-    "covered": 240,
+    "total": 257,
+    "covered": 241,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 208,
+      "battle": 209,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 240,
+      "covered": 241,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -9429,6 +9429,30 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell's lingering square of Difficult Terrain asks a creature for a save as the area appears, as it enters and as it ends its turn there, once a turn; failing it deals damage and gives the Restrained condition until the spell ends or the creature takes an action to escape"
+    },
+    {
+      "id": "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-wall-area-save-damage"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Wall of Fire",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's opaque burning wall asks a creature in it for a save against damage as it appears, then deals the same damage without a save, once a turn, to a creature that enters the wall or ends its turn inside it or near its burning side"
     }
   ],
   "battleHoleFrontier": [
@@ -9465,12 +9489,13 @@
         "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
         "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
         "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
-        "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
+        "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+        "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole",
-      "reason": "Insect Plague Saving Throw outcomes consume table-triggered appearance, entry, or end-turn area membership witnesses and drive generic save-for-half damage sequencing. Black Tentacles' decide its Bludgeoning damage and its Restrained condition instead. Automatic geometry, pathfinding, area membership derivation, visibility obstruction, and area placement remain table/environment-owned boundary facts; the focused Insect Plague lifecycle owner covers reducer-owned trigger timing and effect consequences.",
+      "reason": "Insect Plague Saving Throw outcomes consume table-triggered appearance, entry, or end-turn area membership witnesses and drive generic save-for-half damage sequencing. Black Tentacles' decide its Bludgeoning damage and its Restrained condition instead. Wall of Fire asks for one only as the wall appears. Automatic geometry, pathfinding, area membership derivation, visibility obstruction, and area placement remain table/environment-owned boundary facts; the focused Insect Plague lifecycle owner covers reducer-owned trigger timing and effect consequences.",
       "subject": "battle-hole-family"
     },
     {
@@ -9479,12 +9504,13 @@
         "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
         "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
-        "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
+        "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+        "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleStationaryPersistentAreaSaveDamageRollHole",
-      "reason": "Insect Plague damage rolls provide the Piercing damage total after table-triggered active-area membership and Constitution save outcome are known. Black Tentacles' provide the Bludgeoning total after a failed Strength save only. Shared HP damage and generic damage disposition own damage application; the focused Insect Plague lifecycle owner covers hazard-trigger sequencing.",
+      "reason": "Insect Plague damage rolls provide the Piercing damage total after table-triggered active-area membership and Constitution save outcome are known. Black Tentacles' provide the Bludgeoning total after a failed Strength save only. Wall of Fire's provide the Fire total after its Dexterity save as it appears, and later without a save. Shared HP damage and generic damage disposition own damage application; the focused Insect Plague lifecycle owner covers hazard-trigger sequencing.",
       "subject": "battle-hole-family"
     },
     {
@@ -13350,6 +13376,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"],
       "profileId": "spell.invocation-restraining-area-save-damage"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"],
+      "profileId": "spell.invocation-wall-area-save-damage"
     }
   ],
   "qntOwnerRoles": [
@@ -18247,6 +18277,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models one wall and one creature: when the save is due, when the damage without a save is due, its once-per-turn limit over entry and the end of a turn, the damage of each, and its growth with the Spell Slot.",
+      "obligationIds": ["BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the save as the wall appears, the moments and places that burn, the side that doesn't, the once-per-turn limit, the save leaving that limit alone, a wall that is gone, and the slot-scaled dice.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -20654,6 +20696,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt",
       "role": "semantic-core"
     },
     {
@@ -28432,6 +28484,29 @@
         "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -28784,6 +28859,7 @@
     "spell.invocation-spiritual-weapon-attack-proxy",
     "spell.invocation-turn-start-poison-area",
     "spell.invocation-unhindered-movement",
+    "spell.invocation-wall-area-save-damage",
     "spell.invocation-warding-bond-linked-effect",
     "spell.invocation-weapon-attack-override",
     "spell.invocation-weapon-damage-rider",

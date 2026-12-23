@@ -905,6 +905,12 @@ export type BattleActiveEffect = (
         readonly appearanceOccurrence: BattleTurnAnchor;
         readonly areaId: BattleAreaId;
         readonly savedThisTurn: readonly CombatantId[];
+        /**
+         * The creatures the area damaged this turn without a save, a limit
+         * apart from its saves. Always empty for an area that only damages
+         * on a save.
+         */
+        readonly damagedWithoutSaveThisTurn: readonly CombatantId[];
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       })
   | (BattleSpellEffectBase &

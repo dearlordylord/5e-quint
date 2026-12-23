@@ -413,7 +413,12 @@ function withNonTranslatingCloudkillLifecycle(
   const syntheticEffect = Match.value(lifecycle).pipe(
     Match.when(
       "stationary",
-      () => ({ ...effect, lifecycle: "stationary" }) as const,
+      () =>
+        ({
+          ...effect,
+          lifecycle: "stationary",
+          damagedWithoutSaveThisTurn: [],
+        }) as const,
     ),
     Match.when("collisionReposition", () => {
       const {

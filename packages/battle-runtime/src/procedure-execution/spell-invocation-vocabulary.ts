@@ -99,6 +99,22 @@ export type RollModifierSpellSaveGate = {
   readonly dc: DcSource;
 };
 
+/**
+ * A wall at a point: straight, up to its length, or a ring, up to its
+ * diameter. The area is the wall itself, not the space a ring encloses.
+ * Nobody sees through it, and the side its caster chooses reaches creatures
+ * that far from it; the other side reaches none.
+ */
+export type PointOriginWallTargeting = {
+  readonly kind: "pointOriginWall";
+  readonly maxLengthFeet: MovementFeet;
+  readonly maxRingDiameterFeet: MovementFeet;
+  readonly maxHeightFeet: MovementFeet;
+  readonly thicknessFeet: MovementFeet;
+  readonly opaque: true;
+  readonly damagingSideReachFeet: MovementFeet;
+};
+
 /** Authored-identity-free target shape retained for spell execution. */
 export type SpellTargeting =
   | { readonly kind: "singleCombatant" }
@@ -127,6 +143,7 @@ export type SpellTargeting =
       readonly kind: "pointOriginGroundSquare";
       readonly sideFeet: MovementFeet;
     }
+  | PointOriginWallTargeting
   | { readonly kind: "selfOriginCube"; readonly sideFeet: MovementFeet }
   | { readonly kind: "selfOriginCone"; readonly lengthFeet: MovementFeet }
   | {

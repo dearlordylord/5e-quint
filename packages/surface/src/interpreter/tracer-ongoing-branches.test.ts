@@ -139,6 +139,29 @@ describe("Surface ongoing trace branches", () => {
     expect(nodes.every((node) => !node.label.includes("visible"))).toBe(true);
   });
 
+  test("names the side of an area that a turn must end near", () => {
+    const { nodes, edges } = traceState();
+    const ids = idGen();
+    const trigger = {
+      kind: "on_creature_ends_turn_within_distance_of_area",
+      distanceFeet: 10,
+    } as const;
+
+    traceOngoingTrigger(trigger, traceNodeId("procedure"), nodes, edges, ids);
+    traceOngoingTrigger(
+      { ...trigger, side: "chosen_at_casting" },
+      traceNodeId("procedure"),
+      nodes,
+      edges,
+      ids,
+    );
+
+    expect(nodes.map((node) => node.label)).toEqual([
+      "post_action_window\n(creature ends turn within 10 ft of area)",
+      "post_action_window\n(creature ends turn in area or within 10 ft of the side chosen at casting)",
+    ]);
+  });
+
   test("keeps null outcome branches out of the ongoing graph", () => {
     const { nodes, edges } = traceState();
     const ids = idGen();

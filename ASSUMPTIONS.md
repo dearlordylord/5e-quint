@@ -1472,9 +1472,8 @@ not replace the independent range, path, cover or area-membership checks.
 
 **Assumption:** When the areas of two or more castings of the same spell hold
 a creature at the moment one of them would make it save (Conjure Woodland
-Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles), only one
-casting applies:
-the most potent, which for a damage area is the one with more damage (more or
+Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles), or would
+damage it without one (Wall of Fire), only one casting applies: the most potent, which for a damage area is the one with more damage (more or
 bigger dice), or the most recent of equally potent castings. Recency is the
 round and turn order of the turns they were cast on; two castings of one turn
 aren't ordered, so neither outranks the other. Castings that hold the creature
@@ -1482,6 +1481,8 @@ at once share one save per turn, so a creature that saved against one of them
 this turn and is still in its area doesn't save against another. A casting
 whose area doesn't hold the creature at that moment doesn't matter, so moving
 out of one area and into another on the same turn gives a save from each.
+Damage that comes without a save shares its own once-per-turn limit in the
+same way.
 The runtime owns no positions: the table says, for every other casting of the
 spell that could affect the creature, whether its area holds it, and a casting
 it doesn't speak to is never assumed empty. Membership is distinct from
@@ -2238,4 +2239,34 @@ creature." It doesn't say whether the stored spell's sight requirement
 remains; its caster may be nowhere near.
 
 [Hold](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).
+
+## A152: Wall of Fire burns a creature once a turn at most, whether it enters the wall or ends its turn by it
+
+**Assumption:** After Wall of Fire has appeared, a creature takes its damage at
+most once a turn: entering the wall and ending the same turn inside it, or
+within 10 feet of the side that burns, is one burn. A move on another
+creature's turn counts separately. The save as the wall appears is apart from
+that limit, so a creature that made it can still be burned later on the same
+turn. Entering the space near the burning side does nothing until the turn
+ends; only the wall itself burns on entry. The damage after the wall has
+appeared comes without a save, so Evasion doesn't reduce it. The table knows
+where the wall stands, whether it is straight or a ring, which side burns, and
+that it is opaque when it says who sees whom. A Glyph of Warding that stores
+the spell centers the wall on the creature that set it off.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Wall of Fire": "One
+side of the wall ... deals 5d8 Fire damage to each creature that ends its turn
+within 10 feet of that side or inside the wall. A creature takes the same
+damage when it enters the wall for the first time on a turn or ends its turn
+there." Both sentences name the end of a turn inside the wall, so they can't
+each add damage, but the entry doesn't say whether entry and the end of the
+turn do. This reads "the first time on a turn" as a limit of once a turn, as
+Black Tentacles and Insect Plague state outright. `rules-glossary.md`
+doesn't define the phrase. "Evasion" applies to an effect "that allows you to
+make a Dexterity saving throw to take only half damage". "Glyph of Warding":
+"If the spell affects an area, the area is centered on that creature."
+
+[Damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Limit](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).

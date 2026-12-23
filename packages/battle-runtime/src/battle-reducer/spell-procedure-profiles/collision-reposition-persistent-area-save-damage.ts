@@ -309,7 +309,8 @@ function ramMovablePersistentAreaOperations(
       operation.trigger.kind ===
         "on_creature_ends_turn_within_distance_of_area" &&
       operation.trigger.distanceFeet ===
-        RAM_MOVABLE_PERSISTENT_AREA_END_DISTANCE_FEET,
+        RAM_MOVABLE_PERSISTENT_AREA_END_DISTANCE_FEET &&
+      operation.trigger.side === undefined,
   );
   const ram = select(
     "ram",
@@ -446,6 +447,7 @@ function ramMovablePersistentAreaEndTurnIsSupported(
       "on_creature_ends_turn_within_distance_of_area" &&
     operations.endTurn.operation.trigger.distanceFeet ===
       RAM_MOVABLE_PERSISTENT_AREA_END_DISTANCE_FEET &&
+    operations.endTurn.operation.trigger.side === undefined &&
     isRamMovablePersistentAreaSaveEffect(
       operations.endTurn.operation.effect,
       areaHoleId,

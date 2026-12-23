@@ -113,6 +113,16 @@ export const SpellDamageSchema = Schema.Struct({
   damageType: DamageTypeSchema,
 });
 
+export const PointOriginWallTargetingSchema = Schema.Struct({
+  kind: Schema.Literal("pointOriginWall"),
+  maxLengthFeet: MovementFeet,
+  maxRingDiameterFeet: MovementFeet,
+  maxHeightFeet: MovementFeet,
+  thicknessFeet: MovementFeet,
+  opaque: Schema.Literal(true),
+  damagingSideReachFeet: MovementFeet,
+});
+
 export const BattleConditionSchema = Schema.Literals(ALL_CONDITIONS);
 
 export const BattleAudibleBoomSchema = Schema.Struct({

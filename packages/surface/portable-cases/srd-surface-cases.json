@@ -18029,14 +18029,16 @@
                     "kind": "choice",
                     "options": [
                       {
-                        "kind": "line",
-                        "lengthFeet": 60,
-                        "widthFeet": 1
+                        "kind": "wall_volume",
+                        "maxLengthFeet": 60,
+                        "maxHeightFeet": 20,
+                        "thicknessFeet": 1
                       },
                       {
-                        "kind": "cylinder",
-                        "radiusFeet": 10,
-                        "heightFeet": 20
+                        "kind": "wall_ring",
+                        "maxDiameterFeet": 20,
+                        "maxHeightFeet": 20,
+                        "thicknessFeet": 1
                       }
                     ]
                   },
@@ -18044,7 +18046,7 @@
                     "kind": "point_within_range"
                   }
                 },
-                "label": "spell origin point"
+                "label": "wall of fire"
               },
               "initialPhase": {
                 "kind": "save_gate",
@@ -18057,14 +18059,16 @@
                       "kind": "choice",
                       "options": [
                         {
-                          "kind": "line",
-                          "lengthFeet": 60,
-                          "widthFeet": 1
+                          "kind": "wall_volume",
+                          "maxLengthFeet": 60,
+                          "maxHeightFeet": 20,
+                          "thicknessFeet": 1
                         },
                         {
-                          "kind": "cylinder",
-                          "radiusFeet": 10,
-                          "heightFeet": 20
+                          "kind": "wall_ring",
+                          "maxDiameterFeet": 20,
+                          "maxHeightFeet": 20,
+                          "thicknessFeet": 1
                         }
                       ]
                     },
@@ -18072,7 +18076,7 @@
                       "kind": "point_within_range"
                     }
                   },
-                  "label": "spell origin point"
+                  "label": "wall of fire"
                 },
                 "ability": "dex",
                 "dc": {
@@ -18101,6 +18105,14 @@
               "operations": [
                 {
                   "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "block_line_of_sight"
+                  }
+                },
+                {
+                  "trigger": {
                     "kind": "on_creature_enters_area"
                   },
                   "effect": {
@@ -18118,11 +18130,17 @@
                       },
                       "startingAtLevel": 4
                     }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "wall_of_fire_burn"
                   }
                 },
                 {
                   "trigger": {
-                    "kind": "on_creature_ends_turn_in_area"
+                    "kind": "on_creature_ends_turn_within_distance_of_area",
+                    "distanceFeet": 10,
+                    "side": "chosen_at_casting"
                   },
                   "effect": {
                     "kind": "damage",
@@ -18139,6 +18157,10 @@
                       },
                       "startingAtLevel": 4
                     }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "wall_of_fire_burn"
                   }
                 }
               ]

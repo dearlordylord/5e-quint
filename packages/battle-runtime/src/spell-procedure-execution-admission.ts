@@ -360,6 +360,25 @@ export function spellProcedureExecution(
             }),
           ),
           Match.when(
+            {
+              lifecycle: { kind: "stationary" },
+              hazard: { kind: "damageWithoutSaveAfterAppearance" },
+            },
+            (stationary) => ({
+              ability: stationary.ability,
+              damage: stationary.damage,
+              dc: stationary.dc,
+              durationTicks: stationary.durationTicks,
+              hazard: stationary.hazard,
+              lifecycle: stationary.lifecycle,
+              procedure: stationary.procedure,
+              rangeFeet: stationary.rangeFeet,
+              spellCombiningKey: stationary.spell.spellCombiningKey,
+              targeting: stationary.targeting,
+              ...projectCastingFacts(stationary),
+            }),
+          ),
+          Match.when(
             { lifecycle: { kind: "originAttached" } },
             (originAttached) => ({
               ability: originAttached.ability,

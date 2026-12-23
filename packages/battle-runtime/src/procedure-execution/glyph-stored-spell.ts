@@ -127,6 +127,7 @@ const GLYPH_STORED_AREA_TARGETING_KINDS = [
   "pointOriginCubeExcludingCaster",
   "pointOriginCube",
   "pointOriginGroundSquare",
+  "pointOriginWall",
   "selfOriginCube",
   "selfOriginCone",
   "selfOriginLine",

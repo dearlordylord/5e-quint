@@ -389,6 +389,18 @@ export function traceOngoingPredicateGate(
   return id;
 }
 
+function describeAreaProximity(
+  trigger: Extract<
+    Parameters<typeof traceOngoingTrigger>[0],
+    { readonly kind: "on_creature_ends_turn_within_distance_of_area" }
+  >,
+): string {
+  const within = `within ${trigger.distanceFeet} ft of`;
+  return trigger.side === undefined
+    ? `${within} area`
+    : `in area or ${within} the side chosen at casting`;
+}
+
 export function traceOngoingTrigger(
   trigger: import("../surface/types.ts").OngoingTrigger,
   procId: TraceNodeId,
@@ -761,7 +773,7 @@ export function traceOngoingTrigger(
         id: winId,
         category: "window",
         atomKind: "post_action_window",
-        label: `post_action_window\n(creature ends turn within ${trigger.distanceFeet} ft of area)`,
+        label: `post_action_window\n(creature ends turn ${describeAreaProximity(trigger)})`,
       });
       edges.push({ from: procId, to: winId, relation: "opens_window" });
       return { hostId: winId, hostRelation: "grants" };

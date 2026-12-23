@@ -2774,6 +2774,7 @@ export function applyStationaryPersistentAreaAreaHazardCastEffect(input: {
       },
       areaId: input.areaId,
       savedThisTurn: [],
+      damagedWithoutSaveThisTurn: [],
       expiresAt: {
         kind: "concentration" as const,
         combatantId: input.actorId,
@@ -3056,12 +3057,21 @@ export function resetAllPersistentAreaSaveCompositeSavedThisTurn(
 export function resetAllStationaryPersistentAreaSavedThisTurn(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
-  return resetAllSingleSaveAreaEffectsForTurn(
-    combatants,
-    (effect) =>
+  const next = new Map(combatants);
+  for (const [id, combatant] of next) {
+    const activeEffects = combatant.activeEffects.map((effect) =>
       effect.kind === "persistentAreaSaveDamage" &&
-      effect.lifecycle === "stationary",
-  );
+      effect.lifecycle === "stationary" &&
+      (effect.savedThisTurn.length > 0 ||
+        effect.damagedWithoutSaveThisTurn.length > 0)
+        ? { ...effect, savedThisTurn: [], damagedWithoutSaveThisTurn: [] }
+        : effect,
+    );
+    if (activeEffects.some((e, i) => e !== combatant.activeEffects[i])) {
+      next.set(id, { ...combatant, activeEffects });
+    }
+  }
+  return next;
 }
 
 export function resetAllTranslatingPersistentAreaSavedThisTurn(
@@ -3260,6 +3270,38 @@ export function markStationaryPersistentAreaAreaHazardSavedThisTurn(
     locatedEffect.effect,
     locatedEffect.effectOwnerId,
   );
+}
+
+/** Records that a stationary area has damaged a creature without a save this turn. */
+export function markStationaryPersistentAreaDamagedWithoutSaveThisTurn(
+  state: BattleState,
+  targetId: CombatantId,
+  locatedEffect: {
+    readonly effectOwnerId: CombatantId;
+    readonly effect: Pick<
+      StationaryPersistentAreaSaveDamageActiveEffect,
+      "effectRef"
+    >;
+  },
+): BattleState {
+  return updateEffectOwnerActiveEffects({
+    state,
+    effectOwnerId: locatedEffect.effectOwnerId,
+    update: (activeEffects) =>
+      activeEffects.map((current) =>
+        current.kind === "persistentAreaSaveDamage" &&
+        current.lifecycle === "stationary" &&
+        current.effectRef === locatedEffect.effect.effectRef
+          ? {
+              ...current,
+              damagedWithoutSaveThisTurn: appendCombatantIdOnce(
+                current.damagedWithoutSaveThisTurn,
+                targetId,
+              ),
+            }
+          : current,
+      ),
+  });
 }
 
 export function markTranslatingPersistentAreaAreaHazardSavedThisTurn(

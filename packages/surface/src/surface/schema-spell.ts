@@ -2976,6 +2976,13 @@ export const AreaShapeDescriptorSchema = Schema.Union([
     maxHeightFeet: AreaDistanceFeet,
     thicknessFeet: MeasuredAreaFeet,
   }),
+  // A wall closed into a ring, not the Cylinder it stands around.
+  Schema.Struct({
+    kind: Schema.Literal("wall_ring"),
+    maxDiameterFeet: AreaDistanceFeet,
+    maxHeightFeet: AreaDistanceFeet,
+    thicknessFeet: MeasuredAreaFeet,
+  }),
 ]);
 
 export const AreaShapeSpecSchema = Schema.Union([
@@ -3351,6 +3358,9 @@ export const OngoingTriggerSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("on_creature_ends_turn_within_distance_of_area"),
     distanceFeet: Schema.Finite,
+    // The distance counts only from the side the caster chose. A creature in
+    // the area itself is within it.
+    side: optionalExact(Schema.Literal("chosen_at_casting")),
   }),
   Schema.Struct({ kind: Schema.Literal("on_creature_moves_through_area") }),
   Schema.Struct({

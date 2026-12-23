@@ -1767,6 +1767,7 @@ export function spellAreaTargetingLabel(
       { kind: "pointOriginGroundSquare" },
       () => "point-origin ground square",
     ),
+    Match.when({ kind: "pointOriginWall" }, () => "point-origin wall"),
     Match.when({ kind: "selfOriginCube" }, () => "self-origin Cube"),
     Match.when({ kind: "selfOriginCone" }, () => "self-origin Cone"),
     Match.when({ kind: "selfOriginLine" }, () => "self-origin Line"),
@@ -2618,15 +2619,32 @@ export function saveGateDamageResultForOutcome(
   ) {
     return "none";
   }
+  return saveDamageResultForOutcome(
+    state,
+    targetId,
+    invocation,
+    savingThrowSucceeded,
+  );
+}
+
+/**
+ * How much of a save's damage a creature takes, with the features that change
+ * it (Evasion).
+ */
+export function saveDamageResultForOutcome(
+  state: BattleState,
+  targetId: CombatantId,
+  save: {
+    readonly ability: Ability;
+    readonly successDamage: SaveDamageResult;
+  },
+  savingThrowSucceeded: boolean,
+): SaveDamageResult {
   const target = state.combatants.get(targetId);
   const baseResult: SaveDamageResult = savingThrowSucceeded
-    ? invocation.successDamage
+    ? save.successDamage
     : "full";
-  const replacement = saveDamageReplacementForInvocation(
-    state,
-    target,
-    invocation,
-  );
+  const replacement = saveDamageReplacementForInvocation(state, target, save);
   if (replacement === null) {
     return baseResult;
   }
@@ -2636,10 +2654,10 @@ export function saveGateDamageResultForOutcome(
 export function saveDamageReplacementForInvocation(
   state: BattleState,
   target: BattleCreatureState | undefined,
-  invocation: Extract<
-    RuntimeSpellProcedure,
-    { readonly procedure: "saveGatedDamage" }
-  >,
+  invocation: {
+    readonly ability: Ability;
+    readonly successDamage: SaveDamageResult;
+  },
 ): Extract<
   UnitFeatureProcedureExecution,
   { readonly kind: "saveDamageReplacement" }

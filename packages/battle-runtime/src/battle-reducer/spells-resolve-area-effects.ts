@@ -92,6 +92,7 @@ type StoredGlyphCenteredSpellAreaChoice = Extract<
       | "anchoredPointOriginSphereArea"
       | "anchoredPointOriginCylinderArea"
       | "anchoredPointOriginGroundSquareArea"
+      | "anchoredPointOriginWallArea"
       | "pointOriginCubeArea";
   }
 >;
@@ -866,6 +867,15 @@ function stationaryPersistentAreaChoiceIssue(input: {
   const { state } = input.input;
   if (input.invocation.targeting.kind === "pointOriginGroundSquare") {
     return visibleGroundSquareChoiceIssue(input);
+  }
+  if (input.invocation.targeting.kind === "pointOriginWall") {
+    return areaChoice.kind === "anchoredPointOriginWallArea"
+      ? invalidStoredGlyphAreaCenterResult({
+          state,
+          areaChoice,
+          releaseResource: input.releaseResource,
+        })
+      : invalidResult(state, "invalidFill", "The area must be a wall.");
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   return areaChoice.kind !== "anchoredPointOriginSphereArea" ||
