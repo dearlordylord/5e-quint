@@ -295,11 +295,8 @@ function changedSaves(change: object): MechanicsChange {
   }));
 }
 
-function inspectionOf(
-  change: MechanicsChange,
-  unitId: string = guardianUnitId,
-) {
-  const base = spellRecord(unitId);
+function inspectionOf(change: MechanicsChange) {
+  const base = spellRecord(guardianUnitId);
   if (base.mechanics.family !== "ongoing_effect") {
     throw new Error("Expected ongoing effect mechanics.");
   }
@@ -815,12 +812,6 @@ describe("two guardians near one creature", () => {
 describe("Guardian of Faith's admission", () => {
   test("goes by the record's shape, whatever it is called", () => {
     expect(inspectionOf(() => ({})).tag).toBe("admitted");
-  });
-
-  test("leaves Conjure Animals' pack to a procedure of its own", () => {
-    expect(inspectionOf(() => ({}), "conjure_animals").tag).toBe(
-      "notBattleOwned",
-    );
   });
 
   test.each<[string, string, MechanicsChange]>([

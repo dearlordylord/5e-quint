@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Conjure Animals works in battle. Its cast asks for a `spellAreaChoice` whose
+  area is `unoccupiedSpaceOriginEmanation`, answered like Guardian of Faith's.
+  Once the caster has spent movement on its turn, `movableZoneReposition` moves
+  the pack, up to 30 feet over the turn: its hole's `movableZone.destination` is
+  `unoccupiedSpaceCasterSees`, and its fill then needs `casterSightFacts` for the
+  space the pack ends in. When the pack comes within 10 feet of a creature, or a
+  creature enters that area or ends its turn there, the caster can force a save
+  with `persistentAreaSaveDamageSave` and the triggers `areaMovesIntoSpace`,
+  `firstEntryOnTurn` and `turnEndInArea`, on a creature it sees
+  (`casterSightFacts`), once per turn. A snapshot's `emanationAuras` lists the
+  area within 5 feet of the pack, with the new `aroundAreaId`: report the caster
+  there with `reportEmanationAuraMembers` for its Advantage on Strength saves.
 - Guardian of Faith works in battle. Its cast asks for a `spellAreaChoice` whose
   area is `unoccupiedSpaceOriginEmanation`: place the Large guardian in an
   unoccupied space and answer with `unoccupiedSpaceOriginEmanationArea`, an

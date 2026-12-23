@@ -31,6 +31,7 @@ import type {
   BattleDamageTypeChoiceHole,
   BattleSelfEmanationAreaChoice,
   BattleExecutableSpellInvocation,
+  BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation,
   BattleOriginAttachedPersistentAreaSaveDamageInvocation,
   BattleSpatialManifestationPersistentAreaSaveDamageInvocation,
   BattleSpellAreaIdentityChoice,
@@ -52,6 +53,7 @@ import {
   applyMagicalDarknessPointOriginCastEffect,
   applyTranslatingPersistentAreaAreaHazardCastEffect,
   applyOriginAttachedPersistentAreaAreaHazardCastEffect,
+  applyCasterMoveRepositionPersistentAreaCastEffect,
   applySpatialManifestationPersistentAreaCastEffect,
   applyStationaryPersistentAreaAreaHazardCastEffect,
   applyMovablePersistentAreaCastEffect,
@@ -258,14 +260,17 @@ export function resolveStoredGlyphAreaOngoingSpellRelease(input: {
           "A glyph can't release a spell whose Emanation moves with its caster.",
         ),
       ),
-      // A glyph stores no such spell: this one has no Concentration and no
-      // creature to center on.
-      Match.when({ lifecycle: { kind: "spatialManifestation" } }, () =>
-        invalidResult(
-          input.input.state,
-          "unsupportedSubject",
-          "A glyph can't release a spell that puts a manifestation in a space.",
-        ),
+      // A glyph stores no such spell: a manifestation stands in a space its
+      // caster picks, not around the creature that triggered the glyph.
+      Match.whenOr(
+        { lifecycle: { kind: "spatialManifestation" } },
+        { lifecycle: { kind: "casterMoveReposition" } },
+        () =>
+          invalidResult(
+            input.input.state,
+            "unsupportedSubject",
+            "A glyph can't release a spell that puts a manifestation in a space.",
+          ),
       ),
       Match.when(
         {
@@ -1240,15 +1245,17 @@ function casterManifestationHoldsArea(
 
 /**
  * Casts a spell that puts a manifestation in an unoccupied space its caster
- * can see (Guardian of Faith). The table places it, and says what the caster's
- * view of the space is.
+ * can see (Guardian of Faith, Conjure Animals). The table places it, and says
+ * what the caster's view of the space is.
  */
 export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
     | BonusActionSpellBattleResolutionInput;
   readonly actorId: CombatantId;
-  readonly invocation: BattleSpatialManifestationPersistentAreaSaveDamageInvocation;
+  readonly invocation:
+    | BattleSpatialManifestationPersistentAreaSaveDamageInvocation
+    | BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
 }): BattleResolutionResult {
   const { state, battleObserverSenses } = input.input;
@@ -1308,13 +1315,41 @@ export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
     invocation: input.invocation,
     resource: ordinarySpellCastResource(),
     applyEffect: (next) =>
-      applySpatialManifestationPersistentAreaCastEffect({
+      stateWithCastManifestation({
         state: next,
         actorId: input.actorId,
         areaId: areaChoice.areaId,
         invocation: input.invocation,
       }),
   });
+}
+
+function stateWithCastManifestation({
+  invocation,
+  ...cast
+}: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly invocation:
+    | BattleSpatialManifestationPersistentAreaSaveDamageInvocation
+    | BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation;
+}): BattleState {
+  return Match.value(invocation).pipe(
+    Match.when({ lifecycle: { kind: "spatialManifestation" } }, (guardian) =>
+      applySpatialManifestationPersistentAreaCastEffect({
+        ...cast,
+        invocation: guardian,
+      }),
+    ),
+    Match.when({ lifecycle: { kind: "casterMoveReposition" } }, (pack) =>
+      applyCasterMoveRepositionPersistentAreaCastEffect({
+        ...cast,
+        invocation: pack,
+      }),
+    ),
+    Match.exhaustive,
+  );
 }
 
 export function resolveDirectionalPersistentAreaSpellAct(input: {

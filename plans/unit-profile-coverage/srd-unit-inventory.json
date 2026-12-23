@@ -412,8 +412,8 @@
       "numerator": 128,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 60,
-        "accepted-no-battle-effect": 68
+        "accepted": 62,
+        "accepted-no-battle-effect": 66
       }
     },
     "levelFourSpellBattleReadiness": {
@@ -550,11 +550,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 753,
+      "catalog-installed-owner-evidence-present": 755,
       "non-runtime": 240,
       "class-progression-follow-up-required": 79,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 281,
+      "catalog-only/dead-for-now": 279,
       "missing-authored-runtime-closed": 9,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
@@ -564,12 +564,12 @@
       "catalog-only/dead-for-now": 121
     },
     "levelThreeSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 60,
-      "catalog-only/dead-for-now": 68
+      "catalog-installed-owner-evidence-present": 62,
+      "catalog-only/dead-for-now": 66
     },
     "levelThreeInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 60,
-      "catalog-only/dead-for-now": 65
+      "catalog-installed-owner-evidence-present": 62,
+      "catalog-only/dead-for-now": 63
     },
     "levelFourSpellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 49,
@@ -56395,7 +56395,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -56406,13 +56406,13 @@
         "state": "installed",
         "unitId": "conjure_animals"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "table-spatial-derivation",
-        "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-        "reason": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
+        "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell."
       },
       "ownerEvidence": [
         {
@@ -56421,12 +56421,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-          "evidence": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-CONJURE-ANIMALS at packages/battle-runtime/src/unit-profile-admission-conjure-animals.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_daylight",
@@ -57386,7 +57386,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -57397,13 +57397,13 @@
         "state": "installed",
         "unitId": "conjure_animals"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "table-spatial-derivation",
-        "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-        "reason": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
+        "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell."
       },
       "ownerEvidence": [
         {
@@ -57412,12 +57412,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-          "evidence": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-CONJURE-ANIMALS at packages/battle-runtime/src/unit-profile-admission-conjure-animals.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:ranger_spell_list_daylight",

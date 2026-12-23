@@ -87,6 +87,11 @@ import {
   movablePersistentAreaMoveDistanceAccepted,
 } from "./directed-reposition-area.ts";
 import {
+  repositionSightFactsIssue,
+  resolveCasterMovedPackReposition,
+} from "./caster-move-reposition.ts";
+import {
+  resolveCasterMoveRepositionPersistentAreaSaveDamage,
   resolveOriginAttachedPersistentAreaAreaSaveDamage,
   resolveSpatialManifestationPersistentAreaAreaSaveDamage,
   resolveTranslatingPersistentAreaAreaSaveDamage,
@@ -388,6 +393,14 @@ export function resolvePersistentSpatialSpellProcedureCommand(
           ...input,
           subject,
         });
+      }
+      const bound = boundPersistentAreaSaveDamageEffectForArea(
+        input.state,
+        subject.effectRef,
+        subject.areaId,
+      );
+      if (bound?.kind === "casterMoveReposition") {
+        return resolveCasterMovedPackReposition({ ...input, subject });
       }
       return resolveMovablePersistentAreaRepositionCommand({
         ...input,
@@ -1079,6 +1092,7 @@ function persistentAreaSaveDamageLifecycleFor(
   | "stationary"
   | "sourceTurnTranslation"
   | "originAttached"
+  | "casterMoveReposition"
   | "spatialManifestation"
   | undefined {
   const binding = boundPersistentAreaSaveDamageEffectForArea(
@@ -1129,13 +1143,21 @@ function resolvePersistentAreaSaveDamageCommand(
       ...input,
       subject: { ...input.subject, areaMembershipTrigger },
     });
+  type MovingAreaTrigger = Exclude<
+    BattleTranslatingPersistentAreaSaveDamageMembershipTrigger,
+    { readonly kind: "appearsInArea" }
+  >;
   const originAttached = (
-    areaMembershipTrigger: Exclude<
-      BattleTranslatingPersistentAreaSaveDamageMembershipTrigger,
-      { readonly kind: "appearsInArea" }
-    >,
+    areaMembershipTrigger: MovingAreaTrigger,
   ): BattleResolutionResult =>
     resolveOriginAttachedPersistentAreaAreaSaveDamage({
+      ...input,
+      subject: { ...input.subject, areaMembershipTrigger },
+    });
+  const casterMoveReposition = (
+    areaMembershipTrigger: MovingAreaTrigger,
+  ): BattleResolutionResult =>
+    resolveCasterMoveRepositionPersistentAreaSaveDamage({
       ...input,
       subject: { ...input.subject, areaMembershipTrigger },
     });
@@ -1196,6 +1218,23 @@ function resolvePersistentAreaSaveDamageCommand(
         Match.when({ kind: "areaMovesIntoSpace" }, originAttached),
         Match.when({ kind: "firstEntryOnTurn" }, originAttached),
         Match.when({ kind: "turnEndInArea" }, originAttached),
+        Match.when({ kind: "enemyFirstEntryOnTurn" }, enemyOnly),
+        Match.when({ kind: "enemyTurnStartInArea" }, enemyOnly),
+        Match.exhaustive,
+      ),
+    ),
+    // A pack its caster moves gives no save when it appears (ASSUMPTIONS
+    // A150).
+    Match.when("casterMoveReposition", () =>
+      Match.value(trigger).pipe(
+        Match.when({ kind: "appearsInArea" }, () =>
+          staleSubject(
+            "A pack its caster moves gives no save when it appears.",
+          ),
+        ),
+        Match.when({ kind: "areaMovesIntoSpace" }, casterMoveReposition),
+        Match.when({ kind: "firstEntryOnTurn" }, casterMoveReposition),
+        Match.when({ kind: "turnEndInArea" }, casterMoveReposition),
         Match.when({ kind: "enemyFirstEntryOnTurn" }, enemyOnly),
         Match.when({ kind: "enemyTurnStartInArea" }, enemyOnly),
         Match.exhaustive,
@@ -1708,6 +1747,8 @@ function validateRamMovablePersistentAreaRepositionMovement(
   ) {
     return "Movable zone reposition movement distance must be a positive integer.";
   }
+  const sightFactsIssue = repositionSightFactsIssue(fill, hole);
+  if (sightFactsIssue !== null) return sightFactsIssue;
   return ramMovablePersistentAreaMoveDistanceAccepted({
     moveFeet: Number(fill.value.moveFeet),
     maxMoveFeet: Number(hole.movableZone.maxMoveFeet),
@@ -2767,6 +2808,8 @@ function validateMovablePersistentAreaRepositionMovement(
   if (!Number.isInteger(fill.value.moveFeet)) {
     return "Movable zone reposition movement distance must be a positive integer.";
   }
+  const sightFactsIssue = repositionSightFactsIssue(fill, hole);
+  if (sightFactsIssue !== null) return sightFactsIssue;
   return movablePersistentAreaMoveDistanceAccepted({
     moveFeet: Number(fill.value.moveFeet),
     maxMoveFeet: Number(hole.movableZone.maxMoveFeet),

@@ -287,6 +287,7 @@ import { spellGrantedActionResourceTurnResources } from "./spell-granted-action-
 import {
   combatantsWithoutEndedAreaRestraints,
   expireBattleLightEmitters,
+  resetAllCasterMoveRepositionPersistentAreasForTurn,
   resetAllTranslatingPersistentAreaSavedThisTurn,
   resetAllOriginAttachedPersistentAreaSavedThisTurn,
   resetAllStationaryPersistentAreaSavedThisTurn,
@@ -1499,7 +1500,9 @@ function prepareStartingTurn(state: BattleState): BattleState {
             resetAllPersistentAreaSaveConditionEscapeSavedThisTurn(
               resetAllMovablePersistentAreaSavedThisTurn(
                 resetAllSpatialManifestationPersistentAreaSavedThisTurn(
-                  stateAfterStartTimings.combatants,
+                  resetAllCasterMoveRepositionPersistentAreasForTurn(
+                    stateAfterStartTimings.combatants,
+                  ),
                 ),
               ),
             ),

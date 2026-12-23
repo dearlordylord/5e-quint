@@ -3917,23 +3917,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Conjure Animals",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-          "reason": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_conjure_animals",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 3952,
         "lineStart": 3952,
@@ -3952,22 +3942,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-          "reason": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "conjure_animals"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -8273,6 +8263,48 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["conjure_animals"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Druid"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:conjure-animals",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"conjure_animals\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:3952",
+        ".references/srd-5.2.1/spells.md:1190"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "conjure_animals",
+          "className": "Druid",
+          "concept": "Druid spell list Conjure Animals",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_conjure_animals",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3952,
+            "lineStart": 3952,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1190,
+            "lineStart": 1190,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Druid spell list Conjure Animals"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["fear"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Bard", "Sorcerer", "Warlock", "Wizard"],
@@ -9271,48 +9303,6 @@
         "Sorcerer spell list Blink",
         "Wizard spell list Blink"
       ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["conjure_animals"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Druid"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:conjure-animals",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"conjure_animals\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:3952",
-        ".references/srd-5.2.1/spells.md:1190"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "conjure_animals",
-          "className": "Druid",
-          "concept": "Druid spell list Conjure Animals",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_conjure_animals",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 3952,
-            "lineStart": 3952,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1190,
-            "lineStart": 1190,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Druid spell list Conjure Animals"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -48487,23 +48477,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Conjure Animals",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-          "reason": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_conjure_animals",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 3952,
         "lineStart": 3952,
@@ -48522,22 +48502,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-          "reason": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "conjure_animals"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -61853,9 +61833,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 66,
+      "character-battle-to-battle": 67,
       "character-sheet": 3,
-      "future-runtime-owner-before-sdk": 41,
+      "future-runtime-owner-before-sdk": 40,
       "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
@@ -61864,18 +61844,18 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 41,
-      "sdk-scenario-needed": 22,
+      "future-owner-before-sdk": 40,
+      "sdk-scenario-needed": 23,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
     "level5ScenarioGroups": 95,
     "level5ScenarioGroupsByLane": {
       "battle-feature-sdk": 1,
-      "battle-spell-sdk": 8,
+      "battle-spell-sdk": 9,
       "character-sheet-sdk": 2,
       "explicit-closure": 12,
-      "future-owner-before-sdk": 19,
+      "future-owner-before-sdk": 18,
       "multi-owner-feature-sdk": 1,
       "seed-present": 48,
       "table-only-closure": 4
@@ -61895,13 +61875,13 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 348,
+      "character-battle-to-battle": 349,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 9,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 47,
+      "future-runtime-owner-before-sdk": 46,
       "multi-owner-sdk-split": 8,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
@@ -61928,8 +61908,8 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 47,
-      "sdk-scenario-needed": 422,
+      "future-owner-before-sdk": 46,
+      "sdk-scenario-needed": 423,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 26
     },
@@ -61937,13 +61917,13 @@
     "scenarioGroups": 435,
     "scenarioGroupsByLane": {
       "battle-feature-sdk": 28,
-      "battle-spell-sdk": 79,
+      "battle-spell-sdk": 80,
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
       "character-sheet-sdk": 8,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 23,
+      "future-owner-before-sdk": 22,
       "multi-owner-feature-sdk": 7,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
@@ -81528,6 +81508,48 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["conjure_animals"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Druid"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:conjure-animals",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"conjure_animals\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:3952",
+        ".references/srd-5.2.1/spells.md:1190"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "conjure_animals",
+          "className": "Druid",
+          "concept": "Druid spell list Conjure Animals",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_conjure_animals",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3952,
+            "lineStart": 3952,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 1190,
+            "lineStart": 1190,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Druid spell list Conjure Animals"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["fear"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Bard", "Sorcerer", "Warlock", "Wizard"],
@@ -82526,48 +82548,6 @@
         "Sorcerer spell list Blink",
         "Wizard spell list Blink"
       ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["conjure_animals"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Druid"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:conjure-animals",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"conjure_animals\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:3952",
-        ".references/srd-5.2.1/spells.md:1190"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "conjure_animals",
-          "className": "Druid",
-          "concept": "Druid spell list Conjure Animals",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_conjure_animals",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 3952,
-            "lineStart": 3952,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 1190,
-            "lineStart": 1190,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Druid spell list Conjure Animals"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },

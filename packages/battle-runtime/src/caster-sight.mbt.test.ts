@@ -136,7 +136,7 @@ function triggerOutcome(picks: TriggerPicks): CasterSightOutcome {
   }
   if (/with Tremorsense/.test(result.message)) return "TremorsenseOnly";
   expect(result.message).toMatch(
-    /cannot see this Emanation's save target|outside this Emanation|Total Cover/,
+    /cannot see this area's save target|outside this Emanation|Total Cover/,
   );
   return "NotSeen";
 }

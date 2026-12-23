@@ -7,12 +7,14 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleState,
+  CasterMoveRepositionPersistentAreaSaveDamageActiveEffect,
   OriginAttachedPersistentAreaSaveDamageActiveEffect,
   SpatialManifestationPersistentAreaSaveDamageActiveEffect,
 } from "../battle-state-execution.ts";
 import type { BattleAreaId, BattleEffectExecutionRef } from "../identity.ts";
 import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
 import type {
+  CasterMoveRepositionPersistentAreaSaveDamageSpellProcedureExecution,
   CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution,
   DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution,
   OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution,
@@ -66,6 +68,10 @@ type SpatialManifestationFacts = Extract<
   RetainedPersistentAreaFacts,
   SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution
 >;
+type CasterMoveFacts = Extract<
+  RetainedPersistentAreaFacts,
+  CasterMoveRepositionPersistentAreaSaveDamageSpellProcedureExecution
+>;
 type CollisionFacts = Extract<
   RetainedPersistentAreaFacts,
   CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution
@@ -95,6 +101,11 @@ export type BoundPersistentAreaSaveDamageEffect =
       readonly kind: "spatialManifestation";
       readonly effect: SpatialManifestationPersistentAreaSaveDamageActiveEffect;
       readonly facts: SpatialManifestationFacts;
+    }
+  | {
+      readonly kind: "casterMoveReposition";
+      readonly effect: CasterMoveRepositionPersistentAreaSaveDamageActiveEffect;
+      readonly facts: CasterMoveFacts;
     }
   | {
       readonly kind: "collisionReposition";
@@ -170,6 +181,10 @@ export function boundPersistentAreaSaveDamageEffect(
               facts,
             }
           : undefined,
+      casterMoveReposition: (packEffect) =>
+        isCasterMoveFacts(facts)
+          ? { kind: "casterMoveReposition" as const, effect: packEffect, facts }
+          : undefined,
       collisionReposition: (collisionEffect) =>
         isCollisionFacts(facts)
           ? {
@@ -212,6 +227,12 @@ function isSpatialManifestationFacts(
   facts: RetainedPersistentAreaFacts,
 ): facts is SpatialManifestationFacts {
   return facts.lifecycle.kind === "spatialManifestation";
+}
+
+function isCasterMoveFacts(
+  facts: RetainedPersistentAreaFacts,
+): facts is CasterMoveFacts {
+  return facts.lifecycle.kind === "casterMoveReposition";
 }
 
 function isCollisionFacts(

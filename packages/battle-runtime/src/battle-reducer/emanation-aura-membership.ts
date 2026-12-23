@@ -24,7 +24,7 @@ import { Match, Schema } from "effect";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import type { Condition, DamageType } from "@dnd/shared/types";
+import type { Ability, Condition, DamageType } from "@dnd/shared/types";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { combatantOwnConditions } from "../active-effect/condition-ledger.ts";
@@ -34,6 +34,7 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleState,
+  CasterMoveRepositionPersistentAreaSaveDamageActiveEffect,
 } from "../battle-state-execution.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
 import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
@@ -41,7 +42,11 @@ import type {
   SpellEmanationAuraMemberGrant,
   SpellEmanationAuraOriginRole,
 } from "../procedure-execution/spell-procedure-execution.ts";
-import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import type {
+  BattleAreaId,
+  BattleProcedureExecutionRef,
+  CombatantId,
+} from "../identity.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-vocabulary.ts";
 import {
@@ -63,14 +68,20 @@ export type EmanationAuraBattle = Pick<
  * What a member of an Emanation gains: a feature aura's grants, what each
  * foot its members move costs under a spell's Emanation that slows them
  * (Spirit Guardians halves their Speed: each foot costs 2, ASSUMPTIONS A100),
- * or a spell aura's grants (Aura of Life). A spell's grants name the spell,
- * since castings of one spell don't combine.
+ * the Advantage on one ability's saving throws a caster has near the pack it
+ * moves (Conjure Animals), or a spell aura's grants (Aura of Life). A spell's
+ * grants name the spell, since castings of one spell don't combine.
  */
 export type BattleEmanationAuraMemberGrant =
   | EmanationAuraMemberGrant
   | {
       readonly kind: "movementCostMultiplier";
       readonly multiplier: number;
+      readonly spellCombiningKey: SpellCombiningKey;
+    }
+  | {
+      readonly kind: "abilitySavingThrowAdvantage";
+      readonly ability: Ability;
       readonly spellCombiningKey: SpellCombiningKey;
     }
   | (SpellEmanationAuraMemberGrant & {
@@ -81,13 +92,14 @@ export type BattleEmanationAuraMemberGrant =
  * Where an Emanation comes from: a feature of its origin, whose origin is in
  * its own aura, or a spell its origin cast. A spell's Emanation affects its
  * origin only as the spell says, and never the creatures the caster
- * designated at casting.
+ * designated at casting. The area near a pack its caster moves affects its
+ * caster alone, when the table reports the caster there.
  */
 export type BattleEmanationAuraSource =
   | { readonly kind: "feature"; readonly aura: EmanationAura }
   | {
       readonly kind: "spellArea";
-      readonly origin: SpellEmanationAuraOriginRole;
+      readonly origin: SpellEmanationAuraOriginRole | "onlyMember";
       readonly unaffectedCreatureIds: readonly CombatantId[];
       /** The turn the spell was cast on. */
       readonly castOn: BattleTurnAnchor;
@@ -102,6 +114,8 @@ export type BattleEmanationAuraOccurrence = {
   readonly auraRef: BattleProcedureExecutionRef;
   readonly source: BattleEmanationAuraSource;
   readonly radiusFeet: MovementFeet;
+  /** The area it surrounds, when it surrounds one instead of its origin. */
+  readonly aroundAreaId?: BattleAreaId;
   readonly memberGrants: ReadonlyNonEmptyArray<BattleEmanationAuraMemberGrant>;
 };
 
@@ -213,6 +227,39 @@ function slowingSpellEmanationAuraOf(
   ];
 }
 
+// The area near a pack the creature moves in which it has Advantage on one
+// ability's saving throws (Conjure Animals' Strength saves within 5 feet).
+function casterMovedPackAuraOf(
+  creature: BattleCreatureState,
+  effect: CasterMoveRepositionPersistentAreaSaveDamageActiveEffect,
+): readonly BattleEmanationAuraOccurrence[] {
+  const bound = boundPersistentAreaSaveDamageEffect(creature, effect);
+  if (bound?.kind !== "casterMoveReposition") return [];
+  const { ability, withinFeet } =
+    bound.facts.lifecycle.casterSavingThrowAdvantage;
+  return [
+    {
+      originId: creature.combatantId,
+      auraRef: bound.effect.sourceProcedureRef,
+      source: {
+        kind: "spellArea" as const,
+        origin: "onlyMember" as const,
+        unaffectedCreatureIds: [],
+        castOn: bound.effect.castOn,
+      },
+      radiusFeet: withinFeet,
+      aroundAreaId: bound.effect.areaId,
+      memberGrants: [
+        {
+          kind: "abilitySavingThrowAdvantage" as const,
+          ability,
+          spellCombiningKey: bound.facts.spellCombiningKey,
+        },
+      ],
+    },
+  ];
+}
+
 // The aura of a spell the creature cast that gives its members the spell's
 // grants: Aura of Life's always include its caster, Holy Aura's include it
 // when the table reports the caster among the creatures it chose.
@@ -245,14 +292,17 @@ function grantingSpellEmanationAuraOf(
   ];
 }
 
-// The Emanations of the spells the creature cast that move with it.
+// The Emanations of the spells the creature cast that move with it, and the
+// area near a pack it moves.
 function spellEmanationAurasOf(
   creature: BattleCreatureState,
 ): readonly BattleEmanationAuraOccurrence[] {
   return creature.activeEffects.flatMap(
     (effect): readonly BattleEmanationAuraOccurrence[] =>
       effect.kind === "persistentAreaSaveDamage"
-        ? slowingSpellEmanationAuraOf(creature, effect)
+        ? effect.lifecycle === "casterMoveReposition"
+          ? casterMovedPackAuraOf(creature, effect)
+          : slowingSpellEmanationAuraOf(creature, effect)
         : effect.kind === "spellEmanationAura"
           ? grantingSpellEmanationAuraOf(creature, effect)
           : [],
@@ -262,7 +312,7 @@ function spellEmanationAurasOf(
 /**
  * The creature's Emanations: its feature auras, each at the largest size its
  * features give it, with the grants its augments add, then the Emanations of
- * the spells it cast that move with it.
+ * the spells it cast that move with it and the area near a pack it moves.
  */
 export function emanationAurasOf(
   creature: BattleCreatureState,
@@ -360,7 +410,8 @@ function emanationAuraIncludesOrigin(
 /**
  * Whether the table may report the aura's origin among its members: only the
  * caster of a spell whose Emanation affects the creatures the caster chooses
- * (Holy Aura), who may choose itself.
+ * (Holy Aura), who may choose itself, and the caster of a pack, whose area
+ * affects nobody else.
  */
 export function emanationAuraOriginReportable(
   aura: BattleEmanationAuraOccurrence,
@@ -368,8 +419,18 @@ export function emanationAuraOriginReportable(
   return Match.value(aura.source).pipe(
     Match.discriminatorsExhaustive("kind")({
       feature: () => false,
-      spellArea: ({ origin }) => origin === "reported",
+      spellArea: ({ origin }) =>
+        origin === "reported" || origin === "onlyMember",
     }),
+  );
+}
+
+/** Whether the aura's origin is the only creature it can affect. */
+export function emanationAuraAffectsOnlyOrigin(
+  aura: BattleEmanationAuraOccurrence,
+): boolean {
+  return (
+    aura.source.kind === "spellArea" && aura.source.origin === "onlyMember"
   );
 }
 
@@ -564,21 +625,26 @@ export function emanationAuraProtectsHitPointMaximum(
 
 /**
  * Whether an active spell aura the creature benefits from gives it Advantage
- * on saving throws. RAW: spells.md, "Holy Aura": "While in the aura,
- * creatures of your choice have Advantage on all saving throws".
+ * on a saving throw with this ability, or with none for a Death Saving Throw.
+ * RAW: spells.md, "Holy Aura": "While in the aura, creatures of your choice
+ * have Advantage on all saving throws"; "Conjure Animals": "You have Advantage
+ * on Strength saving throws while you're within 5 feet of the pack".
  */
 export function emanationAuraGrantsSavingThrowAdvantage(
   state: EmanationAuraBattle,
   creatureId: CombatantId,
+  ability: Ability | null,
 ): boolean {
-  return (
-    spellAuraGrantsBenefiting(
-      state,
-      creatureId,
-      "savingThrowAdvantage",
-      () => true,
-    ).length > 0
-  );
+  return emanationAurasBenefiting(state, creatureId)
+    .filter((aura) => emanationAuraIsActive(state, aura))
+    .some(({ memberGrants }) =>
+      memberGrants.some(
+        (grant) =>
+          grant.kind === "savingThrowAdvantage" ||
+          (grant.kind === "abilitySavingThrowAdvantage" &&
+            grant.ability === ability),
+      ),
+    );
 }
 
 /**

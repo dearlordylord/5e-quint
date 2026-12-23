@@ -58,7 +58,7 @@ function expectRefused(
   expect(emanationEffect(session.state).savedThisTurn).toEqual([]);
 }
 
-const CANNOT_SEE = /cannot see this Emanation's save target/;
+const CANNOT_SEE = /cannot see this area's save target/;
 const NEEDS_FACTS = /supply casterSightFacts/;
 
 describe("Conjure Woodland Beings sight goes through the shared decision", () => {
@@ -139,7 +139,7 @@ describe("Conjure Woodland Beings sight goes through the shared decision", () =>
     expectRefused(
       tremorsense,
       { ...NEAR, sharedSurfaceContact: true },
-      /only locates this Emanation's save target with Tremorsense/,
+      /only locates this area's save target with Tremorsense/,
     );
     expectRefused(tremorsense, NEAR, CANNOT_SEE);
     // No spatial facts could let Tremorsense alone see: refused at once

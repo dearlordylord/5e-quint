@@ -376,7 +376,7 @@ function spatialManifestationHeaderCheck(
 
 // The guardian itself, both of its triggers, and the total of damage it
 // vanishes at: any two of the three own the record. Conjure Animals' pack has
-// other triggers and no such total.
+// a profile of its own.
 function isSpatialManifestationRepresentation(
   mechanics: SpellMechanics,
 ): mechanics is SpatialManifestationMechanics {

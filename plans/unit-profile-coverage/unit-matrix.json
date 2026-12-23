@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 231,
-      "numerator": 226,
+      "denominator": 232,
+      "numerator": 227,
       "percent": "97.8%"
     },
     "qntProofCoverage": {
-      "denominator": 231,
-      "numerator": 220,
-      "percent": "95.2%"
+      "denominator": 232,
+      "numerator": 221,
+      "percent": "95.3%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 277,
-      "numerator": 252,
+      "denominator": 278,
+      "numerator": 253,
       "percent": "91%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 277,
-      "numerator": 275,
+      "denominator": 278,
+      "numerator": 276,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "83.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 231,
-      "numerator": 226,
+      "denominator": 232,
+      "numerator": 227,
       "percent": "97.8%"
     },
     "runtimeParityCoverage": {
-      "denominator": 231,
-      "numerator": 226,
+      "denominator": 232,
+      "numerator": 227,
       "percent": "97.8%"
     },
     "selectedIdentityReplayCoverage": {
@@ -10421,6 +10421,33 @@
       ]
     },
     {
+      "id": "spell.invocation-caster-move-reposition-save-damage",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/caster-move-reposition-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/caster-move-reposition.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: an action spell with Concentration that puts a Large pack in an unoccupied space its caster can see, gives the caster Advantage on one ability's saves near it, lets the caster move it into another such space as the caster moves on its turn, and lets the caster force a Dexterity save against slot-scaled damage, none on a success, on a creature it sees at each of three moments, once a turn between them. The runtime owns the cast, the caster's sight of each space and saver, the active area, the distance the pack has left this turn, the saves, the damage and the Advantage. The table gives the sight facts, places the pack, and says when it comes near a creature, when one enters the area or ends its turn there, and when the caster is within 5 feet of the pack (ASSUMPTIONS A150).",
+      "taskRefs": [
+        "SPELLS-L3-CONJURE-ANIMALS-QNT",
+        "SPELLS-L3-CONJURE-ANIMALS"
+      ],
+      "title": "Spell invocation puts a pack in an unoccupied space that its caster moves along with itself on its turn, and lets the caster force a save, once a turn, on a creature it sees that the pack comes near, that enters the area around the pack or that ends its turn there, against rolled damage or none",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-animals.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-restraining-area-save-damage",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -10450,13 +10477,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 277,
-        "numerator": 252,
+        "denominator": 278,
+        "numerator": 253,
         "percent": "91%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 277,
-        "numerator": 275,
+        "denominator": 278,
+        "numerator": 276,
         "percent": "99.3%"
       }
     },
@@ -15251,6 +15278,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.CASTER_MOVE_REPOSITION_SAVE_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell puts a pack in an unoccupied space that its caster can move as it moves on its turn; the caster can force a creature it sees to save when the pack comes near it, when it enters the area around the pack and when it ends its turn there, once a turn, against rolled damage or none; near the pack its caster has Advantage on one ability's saves"
+          }
+        ],
+        "profileId": "spell.invocation-caster-move-reposition-save-damage",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage.qnt"
         ]
       },
       {
@@ -30158,6 +30201,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The model moves the pack only on its caster's turn after the caster has moved, up to 30 feet over the turn, gives a creature the caster sees one save a turn as the pack comes near, as it enters or as it ends its turn there, deals damage only on a failure, and gives the caster Advantage on Strength saves near the pack.",
+      "profileIds": [
+        "spell.invocation-caster-move-reposition-save-damage"
+      ],
+      "taskId": "SPELLS-L3-CONJURE-ANIMALS-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Conjure Animals from its Surface record, cast it in a space the caster sees and refuse one it doesn't, make the save at each of the three moments with both outcomes, higher slots and one save a turn between them, refuse a saver the caster can't see and another area's triggers, ask a creature near two packs for one save, move the pack after the caster in parts up to 30 feet without an action, give the caster alone Advantage on Strength saves while the table reports it near the pack, end it with Concentration, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-caster-move-reposition-save-damage"
+      ],
+      "taskId": "SPELLS-L3-CONJURE-ANIMALS"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "The model asks a creature for one save a turn as the area appears, on entry or at the end of its turn, deals the damage before the hold so that damage that ends the caster's Concentration holds nobody, keeps an earlier hold through a success, and ends the hold with a successful escape or the spell.",
       "profileIds": [
         "spell.invocation-restraining-area-save-damage"
@@ -30221,14 +30280,14 @@
         "installedUnitDenominator": 250,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 239,
-        "profileSubsetSupportedUnits": 77,
+        "profileFactDenominator": 240,
+        "profileSubsetSupportedUnits": 78,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 71
+        "unsupportedOrOtherUnits": 70
       },
       {
         "executableUnitDenominator": 150,
@@ -51751,26 +51810,88 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
-          "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-          "reason": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name."
+          "owner": "battle-runtime caster-moved pack owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the caster's sight of each space and saver, the active area, how far the pack can still move this turn, the saves, the damage and the Advantage. The pack's space, that each space it moves to is unoccupied, which creatures it comes near, and whether its caster is within 5 feet of it remain table-reported facts."
         },
-        "followUpTasks": [
+        "deferredMechanics": [
           {
-            "id": "L3-FOLLOWUP-CONJURE-ANIMALS-PACK-EFFECT",
-            "mechanic": "Promote Conjure Animals' spectral pack occurrence as a Spell Effect carrying pack lifecycle, slot-scaled Slashing damage, caster-selected animal-form source fact, caster-proximity Strength Saving Throw Advantage, caster-turn reposition command, optional Dexterity Saving Throw damage triggers, and shared once-per-turn per-creature trigger state, consuming caller/table-supplied pack position, caster proximity, visible-creature eligibility, movement/reposition destination, and trigger witnesses.",
-            "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-            "requiredOutput": "Supported-profile or profile-subset-supported Conjure Animals claim with deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the pack Spell Effect without adding companion-control state or dispatching on Conjure Animals id, name, or provenance.",
-            "title": "Conjure Animals Pack Effect"
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range."
+            },
+            "mechanic": "automatic derivation of the pack's Large space, the area within 10 feet of it, which creatures it comes near and whether its caster is within 5 feet of it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "broader ongoing Spell Effect occurrence model",
+              "reason": "Dispel Magic doesn't yet track the area effects of any spell."
+            },
+            "followUpTaskId": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
+            "mechanic": "ending the pack with Dispel Magic"
           }
         ],
-        "reason": "Conjure Animals is authored and installed as an SRD Surface Spell Definition with Action Spell Slot casting, 60-foot point range, V/S components, Concentration up to 10 minutes, a Large spectral intangible animal-pack spatial manifestation placed in a caster-visible unoccupied space, caster-selected animal form, caster Strength Saving Throw Advantage while within 5 feet of the pack, caster-turn movement that repositions the pack up to 30 feet to a caster-visible unoccupied space, three caster-visible creature Dexterity Saving Throw trigger windows within 10 feet of the pack, optional caster-forced save application, shared once-per-turn trigger limiting, and slot-scaled Slashing damage. No promoted battle-runtime profile is claimed because promoted runtime still needs a pack Spell Effect/table-spatial owner for manifestation placement, proximity witnesses, caster movement timing, visible-creature eligibility, optional save prompting, and per-turn per-creature trigger state without dispatching on Conjure Animals authored identity.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "spell.invocation-caster-move-reposition-save-damage"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Conjure Animals admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Conjure Animals Unit with Concentration for up to 10 minutes, in a space within 60 feet that the caster sees",
+          "on the caster's turn, once it has moved, moving the pack up to 30 feet over the turn, in parts if it likes, each into a space it sees, without an action",
+          "a Dexterity save the caster can force on a creature it sees, when the table says the pack comes within 10 feet of it, it enters that area or it ends its turn there, one save a turn at most",
+          "3d10 Slashing damage on a failed save, 1d10 more for each slot level above 3, and none on a success",
+          "Advantage on the caster's Strength saves while the table reports it within 5 feet of the pack",
+          "two packs near a creature at once ask it for one save"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-animals.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-CONJURE-ANIMALS"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-caster-move-reposition-save-damage",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/caster-move-reposition-persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/caster-move-reposition.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: an action spell with Concentration that puts a Large pack in an unoccupied space its caster can see, gives the caster Advantage on one ability's saves near it, lets the caster move it into another such space as the caster moves on its turn, and lets the caster force a Dexterity save against slot-scaled damage, none on a success, on a creature it sees at each of three moments, once a turn between them. The runtime owns the cast, the caster's sight of each space and saver, the active area, the distance the pack has left this turn, the saves, the damage and the Advantage. The table gives the sight facts, places the pack, and says when it comes near a creature, when one enters the area or ends its turn there, and when the caster is within 5 feet of the pack (ASSUMPTIONS A150).",
+          "taskRefs": [
+            "SPELLS-L3-CONJURE-ANIMALS-QNT",
+            "SPELLS-L3-CONJURE-ANIMALS"
+          ],
+          "title": "Spell invocation puts a pack in an unoccupied space that its caster moves along with itself on its turn, and lets the caster force a save, once a turn, on a creature it sees that the pack comes near, that enters the area around the pack or that ends its turn there, against rolled damage or none",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-animals.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/conjure_animals.json",
       "unitId": "conjure_animals"
     },

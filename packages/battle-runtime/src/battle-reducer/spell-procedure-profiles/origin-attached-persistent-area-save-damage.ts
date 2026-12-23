@@ -95,6 +95,11 @@ import {
   type SpellProcedureMechanicsFacts,
   type SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
+import {
+  isSlotScaledWholeDice,
+  sameSlotScaledWholeDice,
+  type SlotScaledDiceAmount,
+} from "./slot-scaled-whole-dice.ts";
 import { sharedOncePerTurnLimitGroup } from "./usage-limit-admission.ts";
 
 type OriginAttachedPersistentAreaSpellInvocation = Extract<
@@ -114,11 +119,6 @@ type OriginAttachedPersistentAreaSaveGate = Extract<
   OriginAttachedPersistentAreaOperation["effect"],
   { readonly kind: "save_gate" }
 >;
-type OriginAttachedPersistentAreaDamageAmount = Extract<
-  OriginAttachedPersistentAreaSaveGate["onFail"],
-  { readonly kind: "damage" }
->["amount"];
-
 const ORIGIN_ATTACHED_PERSISTENT_AREA_DURATION_MINUTES = 10;
 const ORIGIN_ATTACHED_PERSISTENT_AREA_DAMAGE_TYPE_CHOICES = [
   "radiant",
@@ -166,16 +166,9 @@ type OriginAttachedPersistentAreaDamageTypeFact =
   | { readonly kind: "castingChoice" }
   | { readonly kind: "fixed"; readonly damageType: DamageType };
 
-// Damage that grows by whole dice of the base's size for each slot level
-// above the spell's.
-type OriginAttachedSlotScaledDamageAmount = Extract<
-  OriginAttachedPersistentAreaDamageAmount,
-  { readonly kind: "linear_per_level" }
->;
-
 // The damage the saves deal: every save deals the same.
 type OriginAttachedPersistentAreaSaveDamage = {
-  readonly amount: OriginAttachedSlotScaledDamageAmount;
+  readonly amount: SlotScaledDiceAmount;
   readonly damageType: OriginAttachedPersistentAreaDamageTypeFact;
 };
 
@@ -340,41 +333,6 @@ function isOriginAttachedCasterDisengageOperation(
   );
 }
 
-// The damage grows by whole dice for each slot level above the spell's: the
-// record may name the spell's level or the first higher one.
-function isOriginAttachedDamageAmount(
-  amount: OriginAttachedPersistentAreaDamageAmount,
-  level: number,
-): amount is OriginAttachedSlotScaledDamageAmount {
-  if (amount.kind !== "linear_per_level") return false;
-  return (
-    amount.axis === "slot" &&
-    (amount.startingAtLevel === level ||
-      amount.startingAtLevel === level + 1) &&
-    hasOnlyWholeDice(amount)
-  );
-}
-
-// Whole dice of one size and nothing else: the base rolls some dice of a real
-// die, and no flat or modifier term is added.
-function hasOnlyWholeDice(
-  amount: OriginAttachedSlotScaledDamageAmount,
-): boolean {
-  const { base, perLevel } = amount;
-  return (
-    base.dice > 0 &&
-    base.dieSize > 1 &&
-    [
-      base.flat,
-      base.spellcastingMod,
-      base.abilityModifier,
-      perLevel?.flat,
-      perLevel?.dieSize,
-    ].every((modifier) => modifier === undefined) &&
-    (perLevel?.dice ?? 0) > 0
-  );
-}
-
 function originAttachedDamageTypeFact(
   damageType: Extract<
     OriginAttachedPersistentAreaSaveGate["onFail"],
@@ -421,7 +379,7 @@ function originAttachedSave(
   if (gate?.onFail.kind !== "damage") return null;
   const { amount } = gate.onFail;
   const damageType = originAttachedDamageTypeFact(gate.onFail.damageType);
-  return damageType !== null && isOriginAttachedDamageAmount(amount, level)
+  return damageType !== null && isSlotScaledWholeDice(amount, level)
     ? {
         saveDamage: { amount, damageType },
         ...optionalProperty("targetVisibility", gate.targetVisibility),
@@ -434,7 +392,7 @@ function originAttachedSave(
 }
 
 // Whether two saves deal the same damage the same way. The amounts carry
-// only the fields isOriginAttachedDamageAmount admits.
+// only the fields isSlotScaledWholeDice admits.
 function sameOriginAttachedSave(
   save: OriginAttachedPersistentAreaSave,
   other: OriginAttachedPersistentAreaSave,
@@ -442,26 +400,11 @@ function sameOriginAttachedSave(
   return (
     save.saveApplication === other.saveApplication &&
     save.targetVisibility === other.targetVisibility &&
-    sameOriginAttachedDamageAmount(
-      save.saveDamage.amount,
-      other.saveDamage.amount,
-    ) &&
+    sameSlotScaledWholeDice(save.saveDamage.amount, other.saveDamage.amount) &&
     sameOriginAttachedDamageType(
       save.saveDamage.damageType,
       other.saveDamage.damageType,
     )
-  );
-}
-
-function sameOriginAttachedDamageAmount(
-  amount: OriginAttachedSlotScaledDamageAmount,
-  other: OriginAttachedSlotScaledDamageAmount,
-): boolean {
-  return (
-    amount.startingAtLevel === other.startingAtLevel &&
-    amount.base.dice === other.base.dice &&
-    amount.base.dieSize === other.base.dieSize &&
-    amount.perLevel?.dice === other.perLevel?.dice
   );
 }
 

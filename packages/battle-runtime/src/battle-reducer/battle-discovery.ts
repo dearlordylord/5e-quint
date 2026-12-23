@@ -115,6 +115,7 @@ import { readyDeclarationHole, readyResponseChoices } from "./ready.ts";
 import { attackExecutionSelectionForOption } from "../battle-action-options.ts";
 import { helpAbilityCheckActCandidates } from "./help-ability-check.ts";
 import { helpAttackAllyChoices, helpAttackAllyHole } from "./help-attack.ts";
+import { casterMovedPackRepositionActs } from "./caster-move-reposition.ts";
 import { currentActorId, grappledBy } from "./creature-state-leaves.ts";
 import {
   endTurnAdvance,
@@ -1072,6 +1073,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...ramMovablePersistentAreaRepositionActs(state, actorId));
   acts.push(...ramMovablePersistentAreaRamActs(state, actorId));
   acts.push(...movablePersistentAreaRepositionActs(state, actorId));
+  acts.push(...casterMovedPackRepositionActs(state, actorId));
   acts.push(...directionalPersistentAreaDirectionChangeActs(state, actorId));
   acts.push(...designateDirectedMoveActs(state, actorId));
   acts.push(...movementActs(state, actorId));

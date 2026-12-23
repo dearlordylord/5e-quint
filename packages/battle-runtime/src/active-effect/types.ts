@@ -950,6 +950,20 @@ export type BattleActiveEffect = (
           { readonly kind: "duration" }
         >;
       })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        // Something the spell put in a space, and the area around it, which
+        // its caster moves when they move on their turn (Conjure Animals).
+        readonly lifecycle: "casterMoveReposition";
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
+        readonly areaId: BattleAreaId;
+        readonly savedThisTurn: readonly CombatantId[];
+        /** How far its caster has moved it this turn. */
+        readonly movedFeetThisTurn: MovementFeet;
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveDamage";
       readonly lifecycle: "collisionReposition";
@@ -1586,5 +1600,14 @@ export type SpatialManifestationPersistentAreaSaveDamageActiveEffect = Extract<
   {
     readonly kind: "persistentAreaSaveDamage";
     readonly lifecycle: "spatialManifestation";
+  }
+>;
+
+/** A Conjure Animals-shaped pack's active effect: a persistent save-damage area around something its caster moves along with their own movement. */
+export type CasterMoveRepositionPersistentAreaSaveDamageActiveEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "persistentAreaSaveDamage";
+    readonly lifecycle: "casterMoveReposition";
   }
 >;

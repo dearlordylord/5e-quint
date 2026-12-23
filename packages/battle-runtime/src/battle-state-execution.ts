@@ -380,6 +380,8 @@ import type {
   TemporaryAbilityCheckRollModeSelectedMode,
   SaveGatedDamageCastingTime,
   SpellEmanationAuraSpellProcedureExecution,
+  CasterMoveRepositionPersistentAreaDamage,
+  CasterMoveRepositionPersistentAreaLifecycle,
   OriginAttachedPersistentAreaCasterBonusAction,
   OriginAttachedPersistentAreaDamage,
   OriginAttachedPersistentAreaLifecycle,
@@ -572,6 +574,7 @@ export type {
   MarkedDamageRiderRetargetTiming,
   MarkedDamageRiderTransferState,
   ObjectContactPenaltyActiveEffect,
+  CasterMoveRepositionPersistentAreaSaveDamageActiveEffect,
   OriginAttachedPersistentAreaSaveDamageActiveEffect,
   SpatialManifestationPersistentAreaSaveDamageActiveEffect,
   CreatureTypeProtectionPreventedCondition,
@@ -3216,7 +3219,7 @@ export type BattleSpellAreaIdentityChoice =
     }
   | {
       // The Emanation around something the spell puts in an unoccupied space
-      // its caster must see (Guardian of Faith), with the table's facts about
+      // its caster must see (Guardian of Faith, Conjure Animals), with the table's facts about
       // the caster's view of the space.
       readonly kind: "unoccupiedSpaceOriginEmanationArea";
       readonly areaId: BattleAreaId;
@@ -4753,6 +4756,22 @@ type SupportedSpellInvocationShape =
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: CasterMoveRepositionPersistentAreaLifecycle;
+      readonly spell: BattleSpellAdmissionSource;
+      readonly ability: Extract<Ability, "dex">;
+      readonly dc: DcSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "unoccupiedSpaceOriginEmanation" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly damage: CasterMoveRepositionPersistentAreaDamage;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "directionalPersistentArea";
       readonly spell: BattleSpellExecutionSource;
       readonly ability: Extract<Ability, "str">;
@@ -5085,6 +5104,16 @@ export type BattleSpatialManifestationPersistentAreaSaveDamageInvocation =
     {
       readonly procedure: "persistentAreaSaveDamage";
       readonly lifecycle: { readonly kind: "spatialManifestation" };
+    }
+  >;
+
+/** An executable cast of a pack its caster moves along with their own movement. */
+export type BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation =
+  Extract<
+    BattleExecutableSpellInvocation,
+    {
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: { readonly kind: "casterMoveReposition" };
     }
   >;
 
@@ -7899,6 +7928,57 @@ export type BattleSpatialManifestationPersistentAreaSaveDamageRollHole =
     readonly critical: false;
     readonly spellTargetDamageRiders: readonly SpellCurseDamageRider[];
   };
+/**
+ * The occurrences that let a caster force a creature's save against the pack
+ * they move: the pack coming within reach of it, entering the area around the
+ * pack, and ending its turn there. The pack's appearance gives no save.
+ */
+export type BattleCasterMoveRepositionPersistentAreaSaveDamageTrigger = Exclude<
+  BattleTranslatingPersistentAreaSaveDamageTrigger,
+  "appearsInArea"
+>;
+type BattleCasterMoveRepositionPersistentAreaSaveDamageFacts = {
+  readonly topology: "casterMoveReposition";
+  readonly targetId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly sourceCombatantId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly trigger: BattleCasterMoveRepositionPersistentAreaSaveDamageTrigger;
+};
+export type BattleCasterMoveRepositionPersistentAreaSaveDamageSavingThrowOutcomeHole =
+  {
+    readonly holeInstanceKey: HoleInstanceKey;
+    readonly holeId: BattleHoleId;
+    readonly kind: "savingThrowOutcome";
+    readonly label: string;
+    readonly persistentAreaSaveDamage: BattleCasterMoveRepositionPersistentAreaSaveDamageFacts & {
+      readonly save: {
+        readonly ability: Extract<Ability, "dex">;
+        readonly dc: DcSource;
+      };
+    };
+    readonly ability: Extract<Ability, "dex">;
+    readonly dc: DcSource;
+    readonly areaChoices: readonly [];
+    readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
+    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
+    readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  } & BattleSavingThrowAfterRollHoleOptions;
+export type BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole =
+  Extract<
+    RuntimeHole & { readonly label: string },
+    { readonly kind: "rolledDice" }
+  > & {
+    readonly persistentAreaSaveDamage: BattleCasterMoveRepositionPersistentAreaSaveDamageFacts & {
+      readonly damage: CasterMoveRepositionPersistentAreaDamage;
+    };
+    readonly critical: false;
+    /** The modifiers the caster's features can add to this later roll. */
+    readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+    /** The extra dice of the caster's curses on the creatures it damages. */
+    readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
+  };
 export type BattleDirectionalPersistentAreaTrigger = "endsTurnInLine";
 export type BattleDirectionalPersistentAreaSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -8070,6 +8150,11 @@ export type BattleMovableZoneRepositionMovementHole = {
     readonly sourceCombatantId: CombatantId;
     readonly areaId: BattleAreaId;
     readonly maxMoveFeet: MovementFeet;
+    /**
+     * Where the move must end, when the spell says: in an unoccupied space its
+     * caster sees (Conjure Animals). The fill then holds `casterSightFacts`.
+     */
+    readonly destination?: "unoccupiedSpaceCasterSees";
   };
   readonly requiresTableSpatialFact: true;
 };
@@ -9624,6 +9709,7 @@ export type BattleHole =
   | BattleTranslatingPersistentAreaSaveDamageRollHole
   | BattleOriginAttachedPersistentAreaSaveDamageRollHole
   | BattleSpatialManifestationPersistentAreaSaveDamageRollHole
+  | BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole
   | BattleSpellHealingRollHole
   | BattleSpellSkillChoiceHole
   | BattleSpellAbilityChoiceHole
@@ -9647,6 +9733,7 @@ export type BattleHole =
   | BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleSpatialManifestationPersistentAreaSaveDamageSavingThrowOutcomeHole
+  | BattleCasterMoveRepositionPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleDirectionalPersistentAreaSavingThrowOutcomeHole
   | BattleDirectionalPersistentAreaDirectionChoiceHole
   | BattleDirectedMoveDirectionChoiceHole
@@ -10227,6 +10314,8 @@ export type BattleFill =
       readonly holeId: BattleHoleId;
       readonly value: {
         readonly moveFeet: MovementFeet;
+        /** The caster's view of the destination, when the hole names one. */
+        readonly casterSightFacts?: ObserverSightSpatialFacts;
       };
     }
   | {
@@ -10937,6 +11026,11 @@ export type BattleEmanationAuraSnapshot = {
   readonly originId: CombatantId;
   readonly auraRef: BattleProcedureExecutionRef;
   readonly radiusFeet: MovementFeet;
+  /**
+   * The persistent area it surrounds, when it surrounds one instead of its
+   * origin: the pack of Conjure Animals, near which only its origin benefits.
+   */
+  readonly aroundAreaId?: BattleAreaId;
   readonly active: boolean;
   readonly memberIds: readonly CombatantId[];
 };

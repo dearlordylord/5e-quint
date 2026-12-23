@@ -1012,6 +1012,49 @@ export type SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution 
     readonly spellCombiningKey: SpellCombiningKey;
   };
 
+// Something the spell puts in a space that its caster moves when they move on
+// their turn (Conjure Animals): the caster may force a creature they see to
+// save when it comes within reach of the pack, enters the area around it or
+// ends its turn there, against damage that a success avoids; and the caster has
+// Advantage on some saving throws while they are near it.
+export type CasterMoveRepositionPersistentAreaSaveDamageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly ability: "dex";
+    readonly access: LeveledSpellAccess;
+    readonly damage: CasterMoveRepositionPersistentAreaDamage;
+    readonly dc: DcSource;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "persistentAreaSaveDamage";
+    readonly lifecycle: CasterMoveRepositionPersistentAreaLifecycle;
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: Extract<
+      SpellTargeting,
+      { readonly kind: "unoccupiedSpaceOriginEmanation" }
+    >;
+    /** The spell, for "Combining Spell Effects" between overlapping castings. */
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
+/** The save damage of a pack its caster moves, rolled at each failed save. */
+export type CasterMoveRepositionPersistentAreaDamage = {
+  readonly expr: DiceExpr;
+  readonly damageType: DamageType;
+};
+
+/**
+ * How far the caster can move a pack on their turn, and the ability whose
+ * saving throws they have Advantage on while they are within so many feet of it.
+ */
+export type CasterMoveRepositionPersistentAreaLifecycle = {
+  readonly kind: "casterMoveReposition";
+  readonly maxMoveFeet: MovementFeet;
+  readonly casterSavingThrowAdvantage: {
+    readonly ability: Ability;
+    readonly withinFeet: MovementFeet;
+  };
+};
+
 /** A manifestation's save damage: an amount the spell fixes, never rolled. */
 export type SpatialManifestationPersistentAreaDamage = {
   readonly amount: PositiveInteger;
@@ -2079,6 +2122,7 @@ export interface SpellProcedureExecutionByProcedure {
     | SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution
     | OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution
     | SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution
+    | CasterMoveRepositionPersistentAreaSaveDamageSpellProcedureExecution
     | CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution
     | DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution;
   readonly compelledNextTurnBehavior: CompelledNextTurnBehaviorSpellProcedureExecution;

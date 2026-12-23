@@ -7,6 +7,7 @@ import { battleEffectExecutionRefForTest } from "./battle-runtime.test-support.t
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { describe, expect, test } from "vitest";
+import { POINT_IN_PLAIN_VIEW } from "./call-lightning.test-support.ts";
 import {
   damageRollFillWithGroups,
   interruptDecisionFill,
@@ -652,6 +653,24 @@ describe("L12G deterministic Flaming Sphere admission", () => {
       tag: "invalid",
       reason: "staleSubject",
       message: "Movable zone reposition requires an available Bonus Action.",
+    });
+
+    const move = flamingSphereRepositionMovementFill(movement);
+    expect(
+      resolveBattleSubject({
+        state: cast.state,
+        subject: reposition.subject,
+        fills: [
+          {
+            ...move,
+            value: { ...move.value, casterSightFacts: POINT_IN_PLAIN_VIEW },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Caster sight facts apply only to an area that moves to a space its caster must see.",
     });
 
     const concentrationEnded = resolveBattleSubject({

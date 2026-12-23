@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 257,
-    "covered": 241,
+    "total": 258,
+    "covered": 242,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 209,
+      "battle": 210,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 241,
+      "covered": 242,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 248,
+    "total": 250,
     "bySubject": {
-      "battle-hole-family": 126,
+      "battle-hole-family": 128,
       "battle-fill-kind": 76,
       "battle-subject-kind": 46
     },
     "byClassification": {
-      "semantic-frontier": 184,
+      "semantic-frontier": 186,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 64,
       "unsupported-dead-branch": 0
@@ -9431,6 +9431,31 @@
       "title": "Battle spell puts something in an unoccupied space, and an enemy that enters the area around it or starts its turn there makes one save a turn against fixed damage, half on a success; the spell ends once it has dealt its total of damage"
     },
     {
+      "id": "BATTLE.SPELL.CASTER_MOVE_REPOSITION_SAVE_DAMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-animals.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-caster-move-reposition-save-damage"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/caster-move-reposition-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/caster-move-reposition.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Conjure Animals",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell puts a pack in an unoccupied space that its caster can move as it moves on its turn; the caster can force a creature it sees to save when the pack comes near it, when it enters the area around the pack and when it ends its turn there, once a turn, against rolled damage or none; near the pack its caster has Advantage on one ability's saves"
+    },
+    {
       "id": "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
@@ -12148,6 +12173,32 @@
       "id": "BattleSpatialManifestationPersistentAreaSaveDamageRollHole",
       "reason": "Guardian of Faith's own damage is fixed, so its roll asks only for the dice of the caster's Bestow Curse on the creature, which add to the damage taken but not to the guardian's total. Shared HP damage and generic damage disposition own damage application.",
       "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
+        "BATTLE.SPELL.CASTER_MOVE_REPOSITION_SAVE_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "savingThrowOutcome",
+      "id": "BattleCasterMoveRepositionPersistentAreaSaveDamageSavingThrowOutcomeHole",
+      "reason": "Conjure Animals Saving Throw outcomes consume the table's report that the pack came near a creature, or that the creature entered the area around the pack or ended its turn there, and decide rolled damage or none and the turn's one save. The pack's space and area membership remain table-owned boundary facts.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
+        "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
+        "BATTLE.SPELL.CASTER_MOVE_REPOSITION_SAVE_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole",
+      "reason": "Conjure Animals rolls its slot-scaled Slashing damage only after a failed save against the pack. Shared HP damage and generic damage disposition own damage application.",
+      "subject": "battle-hole-family"
     }
   ],
   "profileObligations": [
@@ -13402,6 +13453,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.SPATIAL_MANIFESTATION_SAVE_DAMAGE"],
       "profileId": "spell.invocation-spatial-manifestation-save-damage"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.CASTER_MOVE_REPOSITION_SAVE_DAMAGE"],
+      "profileId": "spell.invocation-caster-move-reposition-save-damage"
     },
     {
       "obligationIds": ["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"],
@@ -18305,6 +18360,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Models one pack, its caster and the creatures that save against it: when the pack can move and how far on a turn, which moments give a creature its caster sees a save, one save a turn whichever moment comes first, the damage a failed save takes, and the caster's Advantage on Strength saves near the pack.",
+      "obligationIds": ["BATTLE.SPELL.CASTER_MOVE_REPOSITION_SAVE_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the three moments that give a save and the appearance that gives none, saves on the caster's turn, no save for a creature out of sight, one save a turn over every trigger, no damage on a success, the dice of higher slots, a move only after the caster's own and 30 feet over a turn's parts, and whose saves the pack helps.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Models one area and one creature: when the save is due, the damage and hold a failed save gives, the order of the two when the damage ends the spell, the escape attempt, and the end of the hold.",
       "obligationIds": ["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt",
@@ -20351,6 +20418,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-attack-damage-projection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage.qnt",
       "role": "semantic-core"
     },
     {
@@ -28524,6 +28601,34 @@
         "bool",
         "boolean-connective",
         "comparison",
+        "constant-val",
+        "if-expression",
+        "int",
+        "membership",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.CASTER_MOVE_REPOSITION_SAVE_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-caster-move-reposition-save-damage.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
         "if-expression",
         "int",
         "pure-def",
@@ -28804,6 +28909,7 @@
     "spell.invocation-bestow-curse",
     "spell.invocation-blur-attack-roll-defense",
     "spell.invocation-call-lightning-strikes",
+    "spell.invocation-caster-move-reposition-save-damage",
     "spell.invocation-chained-attack-damage",
     "spell.invocation-chosen-damage-resistance",
     "spell.invocation-cloudkill-area-hazard",

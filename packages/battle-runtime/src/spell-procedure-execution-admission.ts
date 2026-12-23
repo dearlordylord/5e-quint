@@ -391,6 +391,21 @@ export function spellProcedureExecution(
             }),
           ),
           Match.when(
+            { lifecycle: { kind: "casterMoveReposition" } },
+            (pack) => ({
+              ability: pack.ability,
+              damage: pack.damage,
+              dc: pack.dc,
+              durationTicks: pack.durationTicks,
+              lifecycle: pack.lifecycle,
+              procedure: pack.procedure,
+              rangeFeet: pack.rangeFeet,
+              spellCombiningKey: pack.spell.spellCombiningKey,
+              targeting: pack.targeting,
+              ...projectCastingFacts(pack),
+            }),
+          ),
+          Match.when(
             { lifecycle: { kind: "sourceTurnTranslation" } },
             (translation) => ({
               ability: translation.ability,

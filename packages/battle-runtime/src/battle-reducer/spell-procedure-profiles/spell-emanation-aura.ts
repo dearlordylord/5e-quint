@@ -50,6 +50,7 @@ import {
 import type { EffectAtom, SpellMechanics } from "@dnd/surface/surface/types";
 import { attackOutcomeTriggerFiresOnlyFor } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { attackOutcomeTriggerForAuthoredTrigger } from "../../procedure-admission/attack-outcome-trigger.ts";
+import { emanationAuraMembersWithout } from "../emanation-aura.ts";
 import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
 import { Result, Schema } from "effect";
 
@@ -778,11 +779,10 @@ function applySpellEmanationAuraEffect(
   );
   return {
     ...withAura,
-    emanationAuraMembers: withAura.emanationAuraMembers.filter(
-      (entry) =>
-        entry.originId !== actorId ||
-        entry.auraRef !== invocation.sourceProcedureRef,
-    ),
+    emanationAuraMembers: emanationAuraMembersWithout(withAura, {
+      originId: actorId,
+      auraRef: invocation.sourceProcedureRef,
+    }),
   };
 }
 

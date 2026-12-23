@@ -744,4 +744,5 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts","tag":"selected-identity-replay","taskId":"SPELLS-L4-CONFUSION"},"unitId":"confusion"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L3-STINKING-CLOUD"},"unitId":"stinking_cloud"}
 {"unitId":"guardian_of_faith","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-GUARDIAN-OF-FAITH","ownerPath":"packages/battle-runtime/src/unit-profile-admission-guardian-of-faith.test.ts"}}
+{"unitId":"conjure_animals","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-CONJURE-ANIMALS","ownerPath":"packages/battle-runtime/src/unit-profile-admission-conjure-animals.test.ts"}}
 {"unitId":"black_tentacles","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-BLACK-TENTACLES","ownerPath":"packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"}}

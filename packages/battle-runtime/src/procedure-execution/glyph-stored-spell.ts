@@ -315,14 +315,16 @@ function glyphStoredOrdinaryRelease(
   };
 }
 
-// An Emanation that moves with its caster (Spirit Guardians) has no caster
-// at the glyph to move with, so the glyph can't store it.
+// An Emanation that moves with its caster (Spirit Guardians) and a pack its
+// caster moves as they move (Conjure Animals) have no caster at the glyph to
+// move with, so the glyph can't store them.
 function glyphStoredAreaMovesWithCaster(
   storedProcedure: GlyphStoredProcedureFor<GlyphStoredAreaOngoingProcedure>,
 ): boolean {
   return (
     storedProcedure.procedure === "persistentAreaSaveDamage" &&
-    storedProcedure.lifecycle.kind === "originAttached"
+    (storedProcedure.lifecycle.kind === "originAttached" ||
+      storedProcedure.lifecycle.kind === "casterMoveReposition")
   );
 }
 
