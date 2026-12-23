@@ -116,8 +116,7 @@ export const wizardLevelPathScenario = {
       ],
     },
   },
-  // SRD 5.2 Wizard table, d6 Hit Die, fixed gains, Constitution 17 (+3):
-  // assigned 14, Soldier background +1, level-8 Ability Score Improvement +2.
+  // SRD 5.2 Wizard table, d6 Hit Die, fixed gains.
   // Spellbook: six at 1, two per later level, two Evocation Savant spells.
   table: {
     9: {
