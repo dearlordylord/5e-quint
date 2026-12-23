@@ -18998,11 +18998,16 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Generic battle runtime MBT leaves triggered use decisions to the focused Weapon Mastery witnesses.",
           );
         }),
-        Match.when({ kind: "simultaneousEffectOrder" }, () => {
-          throw new Error(
-            "Generic battle runtime MBT leaves simultaneous effect order to the focused triggered use witnesses.",
-          );
-        }),
+        Match.whenOr(
+          { kind: "simultaneousEffectOrder" },
+          { kind: "spellCurseChoice" },
+          { kind: "frightenedSourceSight" },
+          () => {
+            throw new Error(
+              "Generic battle runtime MBT leaves simultaneous effect order, curse choices, and Frightened source sight facts to their focused witnesses.",
+            );
+          },
+        ),
         Match.whenOr(
           { kind: "heroicInspirationDamageDieDecision" },
           { kind: "heroicInspirationDamageDieReplacement" },

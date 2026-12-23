@@ -120,6 +120,7 @@ export function battleReducerRouteHolesForResolution(
 
 /** The use decision, order and option kinds, each routed as itself. */
 const SHARED_HOLE_AND_FILL_ROUTE_KINDS = [
+  "spellCurseChoice",
   "triggeredUseDecision",
   "simultaneousEffectOrder",
   "cunningStrikeOption",

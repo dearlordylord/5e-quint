@@ -11,6 +11,8 @@ import {
   restoreBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
 } from "../battle-runtime-transaction.ts";
+import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
+import { withMaximizedHealing } from "../beacon-of-hope.test-support.ts";
 import type { BattleRolledDiceFill } from "../battle-state-execution.ts";
 import { discoverBattleActs } from "../battle-act-composition.ts";
 import { resolveBattleRuntimeSubject } from "../consumer-protocol.ts";
@@ -81,6 +83,29 @@ test("the selected held activation settles its charge cost, die and Magic action
   expect(livePool(settled, actorId).remaining).toBe(1);
   expect(actorState(settled, actorId).hp).toBe(4);
   expect(activations(settled)).toEqual([]);
+});
+
+test("a held activation restores the most its die can roll while the holder's healing is maximized", () => {
+  const { session: ordinary, actorId } = fixture(4);
+  const session = battleRuntimeSessionWithState(
+    ordinary,
+    withMaximizedHealing(ordinary.state, actorId),
+  );
+  const [small] = activations(session);
+  if (small === undefined)
+    throw new Error("Expected the affordable activation.");
+  const { pending, hole } = startActivation(session, small);
+  const outcome = fillActivation(
+    { session: pending.resolution.session, transaction: pending.transaction },
+    small,
+    {
+      kind: "rolledDice",
+      holeId: hole.holeId,
+      value: [{ results: [DieRollResult(1)] }],
+    },
+  );
+  if (outcome.tag !== "settled") throw new Error("Expected healing to settle.");
+  expect(actorState(outcome.session, actorId).hp).toBe(1 + 4);
 });
 
 test("ordinary terminal expenditure retains the exhausted physical copy in hand", () => {

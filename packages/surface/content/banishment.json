@@ -44,8 +44,27 @@
         },
         "kind": "save_gate",
         "onFail": {
-          "condition": "incapacitated",
-          "kind": "apply_condition"
+          "effects": [
+            {
+              "afterFullDuration": {
+                "creatureTypes": [
+                  "aberration",
+                  "celestial",
+                  "elemental",
+                  "fey",
+                  "fiend"
+                ],
+                "destination": "plane_associated_with_creature_type"
+              },
+              "destination": "demiplane",
+              "kind": "transport_exile"
+            },
+            {
+              "condition": "incapacitated",
+              "kind": "apply_condition"
+            }
+          ],
+          "kind": "composite"
         },
         "onSuccess": {
           "kind": "none"
@@ -61,6 +80,6 @@
   "name": "Banishment",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Spells/Descriptions-A-D#Banishment"
+    "section": "spells.md#Banishment"
   }
 }

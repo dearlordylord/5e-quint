@@ -33,7 +33,7 @@ module battleRuntimeDragonsBreath {
     grantedAreaSaveDamageDice(slotLevel, 2, 3)
 
   pure def dragonsBreathDamageRollAccepted(damageRoll: int, damageDice: int): bool =
-    grantedAreaSaveDamageRollAccepted(damageRoll, damageDice)
+    grantedAreaSaveDamageRollAccepted(damageRoll, damageDice, 6)
 
   pure def dragonsBreathDamageAfterSave(damageRoll: int, savingThrowSucceeded: bool): int =
     grantedAreaDamageAfterSave(damageRoll, savingThrowSucceeded)

@@ -145,7 +145,10 @@ import {
   SpellRuleExecutionFactsSchema,
   spellProcedureExecutionSchema,
 } from "./profile.ts";
-import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
+import {
+  timeSpanAtSlotLevel,
+  type SpellDefinitionRuleFacts,
+} from "../../procedure-execution/spell-rule-facts.ts";
 import { currentTurnAnchor } from "../spell-casting-turn.ts";
 
 type MarkedDamageRiderInvocation = Extract<
@@ -1586,15 +1589,9 @@ function markedDamageRiderConcentrationExpirationForSlot(
   BattleActiveEffectExpiration,
   { readonly kind: "concentration" }
 > | null {
-  const amount = duration.upcastTiers.reduce(
-    (currentAmount, tier) =>
-      Number(slotLevel) >= tier.atSlot ? tier.amount : currentAmount,
-    duration.amount,
+  const durationTicks = elapsedTimeTicksFromTimeSpanDuration(
+    timeSpanAtSlotLevel(duration, slotLevel),
   );
-  const durationTicks = elapsedTimeTicksFromTimeSpanDuration({
-    unit: "hour",
-    amount,
-  });
   if (Result.isFailure(durationTicks)) {
     return null;
   }

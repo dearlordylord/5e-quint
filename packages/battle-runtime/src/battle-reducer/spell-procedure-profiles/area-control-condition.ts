@@ -1117,6 +1117,7 @@ function applySaveGatedAreaControlControlEffects(
       owner: target,
       effect: {
         kind: "condition" as const,
+        magical: true as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         // RAW: Charmed, and while Charmed the creature has the Incapacitated

@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 244,
-    "covered": 228,
+    "total": 246,
+    "covered": 230,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 199,
+      "battle": 201,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 228,
+      "covered": 230,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 238,
+    "total": 242,
     "bySubject": {
-      "battle-hole-family": 119,
-      "battle-fill-kind": 73,
+      "battle-hole-family": 121,
+      "battle-fill-kind": 75,
       "battle-subject-kind": 46
     },
     "byClassification": {
-      "semantic-frontier": 177,
+      "semantic-frontier": 178,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 61,
+      "table-owned-fact": 64,
       "unsupported-dead-branch": 0
     }
   },
@@ -4595,6 +4595,36 @@
       "title": "Battle Dragon's Breath target-granted Magic action resolves Cone save-for-half damage"
     },
     {
+      "id": "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-call-lightning-sdk.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-call-lightning-strikes"],
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-granted-area-save-damage.qnt",
+        "packages/battle-runtime/battle-runtime-call-lightning.qnt"
+      ],
+      "reason": "The cast places the table's storm Cylinder, attaches the granted area save-damage effect (with the Cylinder's area id, the slot's dice and the caster's Spell Save DC) to its caster under Concentration, and resolves the first bolt as that effect's strike. Each later Magic action resolves another bolt from the same effect without a Spell Slot. The table reports the bolt's Sphere members and gives its facts about the cloud's point and each bolt's point as the caster views them; the battle refuses a point the caster doesn't see, by its own conditions and senses (A106). Each bolt's damage roll is a damage roll of the casting for a spell damage roll modifier (A95).",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeatable-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Call Lightning",
+        ".references/srd-5.2.1/rules-glossary.md#Cylinder [Area of Effect]",
+        ".references/srd-5.2.1/rules-glossary.md#Sphere [Area of Effect]",
+        ".references/srd-5.2.1/rules-glossary.md#Concentration",
+        ".references/srd-5.2.1/rules-glossary.md#Magic [Action]"
+      ],
+      "title": "Battle Call Lightning places its storm Cylinder, calls a Dexterity save-for-half Lightning bolt at casting and again with each later Magic action while Concentration lasts, without another Spell Slot, only at points its caster sees"
+    },
+    {
       "id": "BATTLE.COMPOSITION.REDUCER_SPINE_CONTRACT",
       "kind": "composition",
       "parityWitnesses": [
@@ -5265,15 +5295,20 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/ammunition-lifecycle.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-ammunition-bonus-template.test.ts"
         }
       ],
-      "profiles": [],
+      "profiles": ["magic-item.ammunition-bonus-template"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/ammunition-lifecycle.qnt"
       ],
-      "reason": "The QNT owner covers positive matching stock, a genuine free loading hand for a one-handed weapon, and operating hands holding the same Two-Handed weapon without foreign occupancy, while retaining the A64 unstated Stat Block boundary. Accepted attacks decrement exactly one piece and preserve unrelated kinds. The runtime contract covers one- and two-handed discovery, a public two-handed bow miss and exact stock spend, shield/grapple/other-weapon/spell-created-object conflicts, custody of the same weapon, ordinary and readied hit/miss continuations, per-combatant isolation, and snapshot/codec persistence; it does not claim model-based sequencing parity for every attack host.",
+      "reason": "The QNT owner covers positive matching stock, a genuine free loading hand for a one-handed weapon, and operating hands holding the same Two-Handed weapon without foreign occupancy, while retaining the A64 unstated Stat Block boundary. Each kind of ammunition with each magic bonus is its own stock; accepted attacks decrement exactly one piece of the stock they name and preserve the others. The runtime contract covers one- and two-handed discovery, a public two-handed bow miss and exact stock spend, shield/grapple/other-weapon/spell-created-object conflicts, custody of the same weapon, ordinary and readied hit/miss continuations, one attack option per stock, the last magic piece keeping its damage, Stat Block creatures refusing magic stock, per-combatant isolation, and snapshot/codec persistence; it does not claim model-based sequencing parity for every attack host.",
       "runtime": "battle",
       "runtimeOwners": [
+        "packages/battle-runtime/src/ammunition-stock.ts",
         "packages/battle-runtime/src/battle-ammunition.ts",
         "packages/battle-runtime/src/battle-init.ts",
         "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
@@ -5286,10 +5321,11 @@
         ".references/srd-5.2.1/equipment.md#Ammunition",
         ".references/srd-5.2.1/equipment.md#Two-Handed",
         ".references/srd-5.2.1/monsters.md#Ammunition and Ranged Attacks",
+        ".references/srd-5.2.1/magic-items.md#Ammunition, +1, +2, or +3",
         "UBIQUITOUS_LANGUAGE.md#Equipment",
         "UBIQUITOUS_LANGUAGE.md#Resource"
       ],
-      "title": "Battle ammunition attacks require positive matching stock and the hands needed to operate the attacking weapon, and expend one piece per accepted attack"
+      "title": "Battle ammunition attacks require positive stock of the kind and magic bonus they fire and the hands needed to operate the attacking weapon, and expend one piece per accepted attack"
     },
     {
       "id": "CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION",
@@ -5940,311 +5976,6 @@
         "ASSUMPTIONS.md#A110"
       ],
       "title": "A Stat Block attack that hits after the attacker moved far enough straight toward a target within its size limit deals its extra damage and gives the target the Prone condition"
-    },
-    {
-      "id": "BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT",
-      "kind": "state-transition",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-grapple-on-hit.test.ts"
-        }
-      ],
-      "profiles": [],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt"
-      ],
-      "reason": "The QNT owner covers when a hit starts a grapple (the size limit, a target already Grappled, immunity), that Restrained lasts as long as the grapple, that an attack whose body parts are all busy can target only the creatures it holds, and that a barred attack can't target the held creature. statblock-attack-grapple-support reads the authored grapple, stat-block-grapple starts it and limits targets, combatant-conditions derives the condition it gives, and creature-state-leaves ends it when the grappler loses the attack. The runtime contract covers these plus escape and release, Disadvantage on the escape check, Multiattack, Opportunity Attacks, readied attacks and the snapshot; it does not claim model-based sequencing parity.",
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
-        "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
-        "packages/battle-runtime/src/battle-reducer/stat-block-grapple.ts",
-        "packages/battle-runtime/src/battle-reducer/statblock-attack-hit-condition-riders.ts",
-        "packages/battle-runtime/src/statblock-attack-grapple-support.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/animals.md#Giant Crocodile",
-        ".references/srd-5.2.1/animals.md#Giant Crab",
-        ".references/srd-5.2.1/rules-glossary.md#Grappling",
-        "ASSUMPTIONS.md#A111"
-      ],
-      "title": "A Stat Block attack that grapples on a hit holds a target within its size limit with the body parts it prints, gives it the printed condition while it holds, and limits what the grappler's attacks can target"
-    },
-    {
-      "id": "BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT",
-      "kind": "state-transition",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-timed-condition-on-hit.test.ts"
-        },
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-lasting-condition-on-hit.test.ts"
-        }
-      ],
-      "profiles": [],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt"
-      ],
-      "reason": "The QNT owner covers that only a hit nothing keeps from the target gives the condition, that it ends at the start of the attacker's next turn, the end of it, or the end of the target's next turn and not of the turn the hit lands in, that a later hit starts the time again, that no turn ends a condition saved against after the battle, and that the target can't regain Hit Points while a condition that says so lasts. statblock-attack-timed-condition-support reads the authored conditions, stat-block-timed-condition gives them to the target, and damage-apply applies them after the hit's damage, ends Concentration and prevents healing. The runtime contract covers these plus immunity, Protection from Evil and Good, damage Reactions, Multiattack, Opportunity Attacks, readied attacks and the snapshot; it does not claim model-based sequencing parity.",
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
-        "packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts",
-        "packages/battle-runtime/src/statblock-attack-timed-condition-support.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/monsters-A-Z.md#Bone Devil",
-        ".references/srd-5.2.1/monsters-A-Z.md#Couatl",
-        ".references/srd-5.2.1/animals.md#Giant Vulture",
-        ".references/srd-5.2.1/monsters-A-Z.md#Otyugh",
-        ".references/srd-5.2.1/monsters-A-Z.md#Death Dog",
-        "ASSUMPTIONS.md#A112",
-        "ASSUMPTIONS.md#A131"
-      ],
-      "title": "A Stat Block attack whose hit gives a condition until a turn starts or ends, or until a save after the battle, gives it to a target nothing keeps it from, ends it at that turn or at none, and while it lasts can keep the target from regaining Hit Points"
-    },
-    {
-      "id": "BATTLE.STAT_BLOCK.ALTERNATIVE_DAMAGE",
-      "kind": "state-transition",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-alternative-damage.test.ts"
-        },
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-attack-advantage.test.ts"
-        }
-      ],
-      "profiles": [],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt"
-      ],
-      "reason": "The QNT owner covers when the alternative applies (a source or target creature with half its Hit Points or fewer, a target the source grapples, or the stated straight move), that a hit deals exactly one of the two amounts, that a Critical Hit doubles the dice of the one it deals, and that a miss deals neither. statblock-attack-alternative-damage-support and statblock-attack-damage-support read the authored alternative, stat-block-alternative-damage settles it once the attack has its target, and statblock-attacks puts it in the first damage component's place. The runtime contracts cover the SRD's attacks (the Mimic's beside its attack roll's Advantage), both sides of half Hit Points, the hit's own damage, short and missing moves, a Critical Hit, a second damage type, Prone after either amount, an object target, Opportunity Attacks, readied attacks, a Reaction to the damage and the snapshot; they do not claim model-based sequencing parity.",
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/stat-block-alternative-damage.ts",
-        "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts",
-        "packages/battle-runtime/src/statblock-attack-alternative-damage-support.ts",
-        "packages/battle-runtime/src/statblock-attack-damage-support.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/animals.md#Swarm of Bats",
-        ".references/srd-5.2.1/animals.md#Blood Hawk",
-        ".references/srd-5.2.1/animals.md#Goat",
-        ".references/srd-5.2.1/monsters-A-Z.md#Mimic",
-        ".references/srd-5.2.1/rules-glossary.md#Bloodied",
-        ".references/srd-5.2.1/playing-the-game.md#Critical Hits",
-        "ASSUMPTIONS.md#A110"
-      ],
-      "title": "A Stat Block attack printed with a second damage amount deals that amount in place of the first when the attacker is Bloodied, the target is Bloodied, the attacker grapples the target, or the attacker moved far enough straight toward the target"
-    },
-    {
-      "id": "BATTLE.STAT_BLOCK.ATTACK_ADVANTAGE",
-      "kind": "state-transition",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-attack-advantage.test.ts"
-        }
-      ],
-      "profiles": [],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage.qnt"
-      ],
-      "reason": "The QNT owner covers each circumstance (the attacker's own grapple of the target, one Hit Point below the maximum with Temporary Hit Points left out, and round 1), an object target, and how the Advantage combines with the roll's other sources. stat-block-attack-advantage judges the circumstance at the attack roll and attack-roll-mode-collector counts it as one named source on every attack route. The runtime contract covers the SRD's nine attacks, another grappler's hold, another target, Temporary Hit Points, a lowered Hit Point maximum, the second attack of a Multiattack, the second round, an object target, an Opportunity Attack, a readied attack and the snapshot; it does not claim model-based sequencing parity.",
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/stat-block-attack-advantage.ts",
-        "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/monsters-A-Z.md#Mimic",
-        ".references/srd-5.2.1/monsters-A-Z.md#Doppelganger",
-        ".references/srd-5.2.1/animals.md#Piranha",
-        ".references/srd-5.2.1/playing-the-game.md#Temporary Hit Points",
-        ".references/srd-5.2.1/playing-the-game.md#Advantage/Disadvantage"
-      ],
-      "title": "A Stat Block attack roll printed with Advantage in a circumstance has it when the attacker grapples the target, when the target lacks some of its Hit Points, or in the first round of combat"
-    },
-    {
-      "id": "BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT",
-      "kind": "state-transition",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-forced-movement-on-hit.test.ts"
-        }
-      ],
-      "profiles": [],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt"
-      ],
-      "reason": "The QNT owner covers which stated movements a push or pull accepts (its direction, a distance up to or exactly the printed one, or a target blocked on the way), the size limit, that nothing stated leaves the target in place, that the Disadvantage comes with any hit, and that a miss does nothing. statblock-attack-forced-movement-support reads the authored riders, stat-block-forced-movement settles them, and stat-block-attack-hit-riders applies them with a hit's other riders. The runtime contract covers the SRD's attacks, refused statements, size limits, a grapple the push breaks, object targets, Prone after a pull, the next attack roll's Disadvantage and when it ends, Opportunity Attacks, readied attacks, Reactions to the damage roll and the damage, Multiattacks and the snapshot; it does not claim model-based sequencing parity.",
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/stat-block-attack-hit-riders.ts",
-        "packages/battle-runtime/src/battle-reducer/stat-block-forced-movement.ts",
-        "packages/battle-runtime/src/statblock-attack-forced-movement-support.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/monsters-A-Z.md#Satyr",
-        ".references/srd-5.2.1/monsters-A-Z.md#Merrow",
-        ".references/srd-5.2.1/monsters-A-Z.md#Shambling Mound",
-        ".references/srd-5.2.1/monsters-A-Z.md#Fire Giant",
-        "ASSUMPTIONS.md#A115"
-      ],
-      "title": "A Stat Block attack that hits pushes a target within its size limit straight away from the attacker or pulls it straight toward the attacker, as far as the table states within the printed distance, and can give the target Disadvantage on its next attack roll"
-    },
-    {
-      "id": "BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT",
-      "kind": "state-transition",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-saving-throw-on-hit.test.ts"
-        }
-      ],
-      "profiles": [],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit.qnt"
-      ],
-      "reason": "The QNT owner covers that a miss asks for no saving throw, that a hit's damage comes before it, that a creature of an unaffected type, an elf the attack spares, or a target the damage killed makes none while one at 0 Hit Points does, and that only a failure nothing keeps from the target gives the condition. statblock-attack-saving-throw-support reads the authored saving throw, and stat-block-hit-saving-throw offers it at the hit and gives the condition. The runtime contract covers the SRD's attacks, refused answers and decisions, immunity, how long the condition lasts, Concentration, Opportunity Attacks, readied attacks, Reactions to the damage and to the failed save, the order with Holy Aura's saving throw and the hole's codec; it does not claim model-based sequencing parity.",
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/stat-block-hit-saving-throw.ts",
-        "packages/battle-runtime/src/statblock-attack-saving-throw-support.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/monsters-A-Z.md#Ghast",
-        ".references/srd-5.2.1/monsters-A-Z.md#Ghoul",
-        "ASSUMPTIONS.md#A118"
-      ],
-      "title": "A Stat Block attack whose hit calls for a saving throw asks for it after the hit's damage, from a target the effect affects and the damage didn't kill, and gives the condition to one that fails"
-    },
-    {
-      "id": "BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT",
-      "kind": "active-effect-lifecycle",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-graded-saving-throw-on-hit.test.ts"
-        }
-      ],
-      "profiles": [],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt"
-      ],
-      "reason": "The QNT owner covers that only a rolled failure by 5 or more gives the greater effect, that damage ends its Unconscious and not its Poisoned, that a lesser failure doesn't shorten a greater one, which immunity keeps what off, and that a target Restrained by the first failure repeats the save once and is Petrified by the second. hit-saving-throw and saving-throw-outcome-check require the table's answer about the margin, stat-block-timed-condition gives the conditions, spell-condition-effects-helpers ends the dependent one, and turn-boundary-lifecycle resolves the repeated save. The runtime contract covers the Homunculus's and Cockatrice's Bites, durations, refused answers, immunities, Concentration, Opportunity Attacks, readied attacks and codecs; it does not claim model-based sequencing parity.",
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/hit-saving-throw.ts",
-        "packages/battle-runtime/src/battle-reducer/saving-throw-outcome-check.ts",
-        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
-        "packages/battle-runtime/src/battle-reducer/stat-block-hit-saving-throw.ts",
-        "packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts",
-        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
-        "packages/battle-runtime/src/statblock-attack-saving-throw-support.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/monsters-A-Z.md#Homunculus",
-        ".references/srd-5.2.1/monsters-A-Z.md#Cockatrice",
-        "ASSUMPTIONS.md#A120"
-      ],
-      "title": "A hit's saving throw that is worse on a failure by 5 or more, or on a second failure, gives each failure's conditions for their own time, and damage or a success ends what the attack says it ends"
-    },
-    {
-      "id": "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT",
-      "kind": "active-effect-lifecycle",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-condition-until-end-turn-save-on-hit.test.ts"
-        }
-      ],
-      "profiles": [],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt"
-      ],
-      "reason": "The QNT owner covers that only a failed save by a target that isn't immune gives the effect, what the effect does while the target is Poisoned, that a success at the end of a turn or the passing of 1 minute ends all of it, that another failure gives no second effect, and that ending Poisoned ends the rest. stat-block-timed-condition gives the condition with its save and damage, and turn-boundary-lifecycle asks for the damage and the save, with no spell's damage modifiers. The runtime contract covers the Pit Fiend's Bite, durations, a second source, immunities, Resistance, Petrified, Concentration, 0 Hit Points, Opportunity Attacks and readied attacks; it does not claim model-based sequencing parity.",
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts",
-        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
-        "packages/battle-runtime/src/statblock-attack-saving-throw-support.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/monsters-A-Z.md#Pit Fiend",
-        "ASSUMPTIONS.md#A122"
-      ],
-      "title": "A hit's failed saving throw can give a condition the target saves against at the end of each of its turns, and while it has it the target regains no Hit Points and takes damage at the start of each of its turns"
-    },
-    {
-      "id": "BATTLE.STAT_BLOCK.WOUND_ON_HIT",
-      "kind": "active-effect-lifecycle",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/stat-block-wound-on-hit.test.ts"
-        }
-      ],
-      "profiles": [],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt"
-      ],
-      "reason": "The QNT owner covers that a creature with the wound makes no saving throw and only a failed one wounds, that the loss passes Temporary Hit Points by, stops at 0 and doesn't come up at 0, and that 1 minute, Hit Points a spell restores, or a successful check by the target or a creature within 5 feet closes the wound. wounds.ts gives and closes the wound, turn-boundary-lifecycle asks for the loss's roll and what answers a drop to 0, and stanch-wound resolves the action. The runtime contract covers the Bearded Devil's Infernal Glaive and Multiattack, Opportunity Attacks and readied attacks, Resistance, Concentration, Relentless Endurance, Death Ward, Aura of Life and healing that Beard prevents; it does not claim model-based sequencing parity.",
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/wounds.ts",
-        "packages/battle-runtime/src/battle-reducer/stanch-wound.ts",
-        "packages/battle-runtime/src/battle-reducer/stat-block-hit-saving-throw.ts",
-        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
-        "packages/battle-runtime/src/statblock-attack-saving-throw-support.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/monsters-A-Z.md#Bearded Devil",
-        "ASSUMPTIONS.md#A124"
-      ],
-      "title": "A hit's failed saving throw can wound a creature that has no such wound: it loses Hit Points, which isn't damage, at the start of each of its turns until time, a spell's healing or an action closes the wound"
-    },
-    {
-      "id": "BATTLE.CONDITION.PETRIFIED_DEFENSES",
-      "kind": "state-transition",
-      "parityWitnesses": [
-        {
-          "kind": "contract-test",
-          "ownerPath": "packages/battle-runtime/src/petrified-defenses.test.ts"
-        }
-      ],
-      "profiles": [],
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt"
-      ],
-      "reason": "The QNT owner covers that Petrified halves damage of every type, once however many Resistances the creature has, that it can't become Poisoned meanwhile, and that a Poisoned from before affects it again once it is flesh. damage-helpers reads the Resistance, condition-ledger suppresses Poisoned and what depends on it, and spell-condition-effects-helpers prevents a new one.",
-      "runtime": "battle",
-      "runtimeOwners": [
-        "packages/battle-runtime/src/active-effect/condition-ledger.ts",
-        "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
-        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
-      ],
-      "status": "covered",
-      "surfaceEvidence": [
-        ".references/srd-5.2.1/rules-glossary.md#Petrified [Condition]",
-        "ASSUMPTIONS.md#A120"
-      ],
-      "title": "A Petrified creature has Resistance to all damage and Immunity to the Poisoned condition"
     },
     {
       "bridgeOwners": [
@@ -7697,6 +7428,10 @@
       "parityWitnesses": [
         {
           "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+        },
+        {
+          "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-ability-check-roll-mode-collector.test.ts"
         },
         {
@@ -7716,7 +7451,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/ability-check-roll-mode-collector-core.qnt"
       ],
-      "reason": "The QNT owner models how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, and the other counted Advantage and Disadvantage sources, with one of each cancelling; when Help is used up stays with the Help core. The runtime collector names each source as a contribution (the roller's condition, a size change, an ongoing feature, an active effect, a creature's mark on the roller, the roller's mark on the creature it looks for, a temporary roll mode, a skill feature, a feature on checks to end a condition, a feature's Advantage on Initiative, and Help). Every skill check hole, the escape check, the marked-damage Search route and Initiative ask it; Dispel Magic's spellcasting ability check doesn't yet, since its hole doesn't carry the ability. The contract tests pin Poisoned on Hide, escape and influence checks and on Initiative, Help cancelling it and being used up, Help for another skill staying, an escape check's Help and Poisoned, and the marked-damage Search route following the rolled check.",
+      "reason": "The QNT owner models how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, and the other counted Advantage and Disadvantage sources, with one of each cancelling; when Help is used up stays with the Help core. The runtime collector names each source as a contribution (the roller's condition, a size change, an ongoing feature, an active effect, a creature's mark on the roller, the roller's mark on the creature it looks for, a temporary roll mode, a skill feature, worn armor's Disadvantage on Stealth, a feature on checks to end a condition, a feature's Advantage on Initiative, and Help). Every skill check hole, the escape check, the marked-damage Search route and Initiative ask it; Dispel Magic's spellcasting ability check doesn't yet, since its hole doesn't carry the ability. The contract tests pin Poisoned on Hide, escape and influence checks and on Initiative, worn armor on Stealth checks only, Help cancelling it and being used up, Help for another skill staying, an escape check's Help and Poisoned, and the marked-damage Search route following the rolled check.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
@@ -7727,6 +7462,7 @@
         ".references/srd-5.2.1/rules-glossary.md#Help [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Advantage",
         ".references/srd-5.2.1/rules-glossary.md#Disadvantage",
+        ".references/srd-5.2.1/equipment.md#Stealth",
         ".references/srd-5.2.1/playing-the-game.md#Initiative",
         "UBIQUITOUS_LANGUAGE.md#D20-Rolls"
       ],
@@ -8625,6 +8361,37 @@
       "title": "Spell-owned damage protection prevents a positive-to-zero drop and consumes one occurrence"
     },
     {
+      "id": "BATTLE.SPELL.MAXIMIZED_HEALING",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "deterministicReplayRationale": "One healing roll on a target of the spell and on another creature, at its lowest and highest results, from 0 Hit Points and near the Hit Point maximum, covers what the dice count as for each.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/spell-maximized-healing.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts"
+        }
+      ],
+      "profiles": [
+        "spell.invocation-saving-throw-advantage-and-maximized-healing"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts",
+        "packages/battle-runtime/src/battle-reducer/healing-dice.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Beacon of Hope"],
+      "title": "Spell gives its targets Advantage on one ability's saving throws and Death Saving Throws and makes every die of a healing roll count as its highest number for them"
+    },
+    {
       "id": "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
       "kind": "resource-sequencing",
       "parityWitnesses": [
@@ -8875,6 +8642,12 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/observer-sight-decision.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-observer-sight-decision.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/caster-sight.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt",
           "stepAction": "step"
@@ -8887,7 +8660,8 @@
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/observer-sight.qnt",
-        "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-observer-sight-decision.mbt.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -8901,9 +8675,13 @@
         ".references/srd-5.2.1/rules-glossary.md#Truesight",
         ".references/srd-5.2.1/rules-glossary.md#Darkvision",
         ".references/srd-5.2.1/rules-glossary.md#Tremorsense",
+        ".references/srd-5.2.1/rules-glossary.md#Unconscious [Condition]",
+        ".references/srd-5.2.1/classes.md#Devil's Sight",
+        ".references/srd-5.2.1/playing-the-game.md#Vision and Light",
+        ".references/srd-5.2.1/spells.md#Blur",
         ".references/srd-5.2.1/spells.md#Conjure Woodland Beings"
       ],
-      "title": "One observer-to-target sight decision: Blindsight within range short of Total Cover, Truesight against Invisibility and Darkness only through working eyes, Darkvision's light step, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger and attack rolls read it"
+      "title": "One observer-to-target sight decision naming every means that succeeds: Blindsight within range short of Total Cover, Truesight against concealment and Darkness only through working eyes, Darkvision and normal sight in Darkness, an Unconscious observer, an Ethereal target, sight by chosen means, line of sight, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger and attack rolls read it"
     },
     {
       "id": "BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP",
@@ -8939,6 +8717,309 @@
         ".references/srd-5.2.1/spells.md#Insect Plague"
       ],
       "title": "Of the castings of one damage-area spell whose areas hold a creature at the same moment, only the most potent makes it save, or the most recent of equally potent castings, once per turn; the table's membership facts for every other casting are required, and different spells still each apply"
+    },
+    {
+      "id": "BATTLE.SPELL.REVIVE_DEAD_CREATURE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-revivify.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-revive-dead-creature"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/revive-dead-creature.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-death.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Revivify",
+        ".references/srd-5.2.1/rules-glossary.md#Dead",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell returns a creature that died within its time window to life with its Hit Points, Death Saving Throws reset and fewer Exhaustion levels, unless the creature's spirit refuses"
+    },
+    {
+      "id": "BATTLE.SPELL.UNHINDERED_MOVEMENT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-unhindered-movement"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
+        "packages/battle-runtime/src/active-effect/unhindered-movement.ts",
+        "packages/battle-runtime/src/battle-reducer/grapple-movement-escape.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Freedom of Movement",
+        ".references/srd-5.2.1/rules-glossary.md#Magical Effect",
+        ".references/srd-5.2.1/rules-glossary.md#Difficult Terrain",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell keeps willing creatures' movement free: Difficult Terrain costs them nothing extra, spells neither reduce their Speed nor give them the Paralyzed or Restrained condition, they swim at their Speed, and they can spend movement to escape a grapple"
+    },
+    {
+      "id": "BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-end-turn-save-or-damage-again"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Phantasmal Killer",
+        ".references/srd-5.2.1/rules-glossary.md#Concentration",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's failed save gives its target Disadvantage on attack rolls and ability checks and, at the end of each of its turns, a save that deals the damage again on a failure and ends the spell on a success"
+    },
+    {
+      "id": "BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fear.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-drop-held-and-dash-away"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-forced-drop.ts",
+        "packages/battle-runtime/src/battle-reducer/dash-away-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Fear",
+        ".references/srd-5.2.1/rules-glossary.md#Frightened [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Dash [Action]",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's failed save makes a creature drop what it holds and gives it the Frightened condition, under which it must Dash and move away from the caster on each of its turns unless it has nowhere to move, with a save at the end of a turn it ends out of the caster's line of sight"
+    },
+    {
+      "id": "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-banishment.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-demiplane-transport"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/away-from-battlefield.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Banishment",
+        ".references/srd-5.2.1/rules-glossary.md#Incapacitated [Condition]",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's failed save takes a creature off the battlefield to a harmless demiplane, Incapacitated and out of reach, until the spell ends, and creatures of some types stay on another plane when it lasts its full duration"
+    },
+    {
+      "id": "BATTLE.SPELL.CURSE_EFFECTS",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "deterministicReplayRationale": "One casting of each curse and a second casting over a first, from slots in each duration tier, cover which rolls and turns a curse reaches, how long it lasts and which casting applies.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/spell-curse.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/spell-curse.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-bestow-curse"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Bestow Curse",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects"
+      ],
+      "title": "Spell curses a creature that fails its save with the one curse the caster picks, for as long as the slot's level gives, and only the most recent casting's curse applies"
+    },
+    {
+      "id": "BATTLE.SPELL.DOMINATION",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dominate-beast.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-domination"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-domination.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/staged-condition-repeat-save.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Dominate Beast",
+        ".references/srd-5.2.1/rules-glossary.md#Concentration",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's failed save charms one creature while the caster concentrates, for longer with a higher slot, and each time the creature takes damage it saves again to end the spell"
+    },
+    {
+      "id": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
+      "kind": "projection-scalar",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-bonus-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-ammunition-bonus-template.test.ts"
+        }
+      ],
+      "profiles": [
+        "magic-item.ammunition-bonus-template",
+        "magic-item.weapon-bonus-template"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+      ],
+      "reason": "The QNT owner models a weapon item's template bonus as a property of the item: the bonus in effect adds to the attack and damage rolls made with it, a nonmagical item adds nothing unless Magic Weapon is on it, Magic Weapon refuses a magic weapon, and a fired piece's bonus adds to the weapon's (ASSUMPTIONS A111). Battle carries the admitted variant on the weapon item's attack facts, adds the bonus where it adds Magic Weapon's, adds the fired stock's bonus beside it, and refuses Magic Weapon on that item.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/procedure-admission/weapon-magic-template.ts",
+        "packages/battle-runtime/src/battle-ammunition.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-enhancement.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Weapon, +1, +2, or +3",
+        ".references/srd-5.2.1/magic-items.md#Ammunition, +1, +2, or +3",
+        ".references/srd-5.2.1/spells.md#Magic Weapon"
+      ],
+      "title": "Weapon, +1, +2, or +3 and Ammunition, +1, +2, or +3: a magic weapon and a piece of magic ammunition each add their template bonus to the attack and damage rolls made with them"
+    },
+    {
+      "id": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+      "kind": "projection-scalar",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-armor-magic-template.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/armor-magic-template-sdk.test.ts"
+        }
+      ],
+      "profiles": [
+        "magic-item.armor-burden-relief-template",
+        "magic-item.armor-class-bonus-template",
+        "magic-item.critical-hit-suppression-template"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+      ],
+      "reason": "The QNT owner models the magic as a property of the armor or Shield that has an effect only while the armor is worn or the Shield is held: a bonus to Armor Class (a Shield's needs Shield training, like its normal bonus), relief from the armor's Strength requirement and Stealth Disadvantage, or a Critical Hit on the wearer becoming a normal hit. The Character Sheet admits the item's variant and adds the bonus to the Armor Class state; Battle carries the property on the loadout beside the base armor's burdens, and the Speed, ability check and Critical Hit readers ask for the worn armor's magic.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/shared-algebras/src/armor-magic-algebra.ts",
+        "packages/character-sheet-runtime/src/armor-magic-template.ts",
+        "packages/character-sheet-runtime/src/armor-class.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",
+        "packages/battle-runtime/src/battle-reducer/speed-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Armor, +1, +2, or +3",
+        ".references/srd-5.2.1/magic-items.md#Shield, +1, +2, or +3",
+        ".references/srd-5.2.1/magic-items.md#Mithral Armor",
+        ".references/srd-5.2.1/magic-items.md#Adamantine Armor",
+        ".references/srd-5.2.1/equipment.md#Strength",
+        ".references/srd-5.2.1/equipment.md#Stealth",
+        ".references/srd-5.2.1/rules-glossary.md#Armor Training"
+      ],
+      "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+    },
+    {
+      "id": "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-melee-hit-retaliatory-damage"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/melee-hit-retaliatory-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Fire Shield",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/rules-glossary.md#Resistance",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell on its caster grants Resistance to one damage type and, once an attack is over, deals damage of the paired type back to a creature whose melee attack roll hit the caster from within the spell's distance, once per attack roll"
     }
   ],
   "battleHoleFrontier": [
@@ -9447,6 +9528,7 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION",
+        "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
         "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP"
@@ -9454,7 +9536,7 @@
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleGrantedAreaSaveDamageActionDamageRollHole",
-      "reason": "Dragon's Breath exhale damage rolls determine slot-scaled retained-type breath damage after table-supplied Cone membership and Dexterity save outcomes; shared HP, by-type adjustment, and zero-Hit-Point disposition semantics are reused by the granted-action obligation.",
+      "reason": "Dragon's Breath exhale and Call Lightning bolt damage rolls determine slot-scaled retained-type damage after table-supplied area membership (Dragon's Breath's Cone or Call Lightning's 5-foot Sphere under the cloud) and Dexterity save outcomes; shared HP, by-type adjustment, and zero-Hit-Point disposition semantics are reused by the granted-action obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -9503,13 +9585,12 @@
       "coveredByObligationIds": [
         "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
-        "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS",
-        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT"
+        "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleSpellTurnStartDamageRollHole",
-      "reason": "Turn-start spell damage rolls reuse shared HP damage and the generic damage-disposition split; timed after-hit spell damage lifecycle is covered by the after-hit rider obligation. The damage of a Stat Block attack's condition is covered by the condition until an end-turn save obligation.",
+      "reason": "Turn-start spell damage rolls reuse shared HP damage and the generic damage-disposition split; timed after-hit spell damage lifecycle is covered by the after-hit rider obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -9523,15 +9604,6 @@
       "holeKind": "rolledDice",
       "id": "BattleSpellTurnEndDamageRollHole",
       "reason": "Turn-end spell damage rolls currently carry Acid Arrow's target-end delayed damage. The Acid Arrow timing obligation owns when the hole opens and the one-shot effect cleanup; shared HP damage and the generic damage-disposition split own damage application and zero-Hit-Point follow-up.",
-      "subject": "battle-hole-family"
-    },
-    {
-      "classification": "semantic-frontier",
-      "coveredByObligationIds": ["BATTLE.STAT_BLOCK.WOUND_ON_HIT"],
-      "followUpTaskIds": [],
-      "holeKind": "rolledDice",
-      "id": "BattleWoundHitPointLossRollHole",
-      "reason": "The roll of the Hit Points a wound loses at the start of its creature's turn, which isn't a damage roll.",
       "subject": "battle-hole-family"
     },
     {
@@ -9638,6 +9710,18 @@
       "subject": "battle-hole-family"
     },
     {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.SPELL.CURSE_EFFECTS",
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "spellCurseChoice",
+      "id": "BattleSpellCurseChoiceHole",
+      "reason": "The caster picks one of the curses the spell offers once the target has failed its Saving Throw. Each curse has its own reducer consequences, which the curse obligation owns. The protocol ordering obligation owns its position after the Saving Throw outcome.",
+      "subject": "battle-hole-family"
+    },
+    {
       "classification": "table-owned-fact",
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
@@ -9667,12 +9751,13 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION",
+        "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
         "BATTLE.TABLE.HOLE_FACT_BOUNDARIES"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole",
-      "reason": "Dragon's Breath exhale Saving Throw outcomes pair caller/table Cone membership facts with reducer-visible Dexterity save success or failure; table geometry stays boundary-owned while the granted-action obligation owns action spend and save-for-half damage resolution.",
+      "reason": "Dragon's Breath exhale and Call Lightning bolt Saving Throw outcomes pair caller/table area membership facts (Dragon's Breath's Cone or Call Lightning's 5-foot Sphere under the cloud) with reducer-visible Dexterity save success or failure; table geometry stays boundary-owned while the granted-action obligation owns action spend and save-for-half damage resolution.",
       "subject": "battle-hole-family"
     },
     {
@@ -9731,13 +9816,12 @@
       "coveredByObligationIds": [
         "BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE",
         "BATTLE.SPELL.CONDITION_REMOVAL_AND_PROTECTION",
-        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
-        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT"
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleConditionEndTurnSavingThrowOutcomeHole",
-      "reason": "End-turn condition Saving Throw outcomes decide whether a condition effect persists or is removed, whether a spell or a supported Unit feature such as Cunning Strike Poison applied it, through the save-gated condition lifecycle and feature procedure obligations. Poisoned end-condition saves also consume Protection from Poison's condition-scoped Saving Throw Advantage projection. The condition a Stat Block attack's hit gives until such a save maps to the condition until an end-turn save obligation.",
+      "reason": "End-turn condition Saving Throw outcomes decide whether a condition effect persists or is removed, whether a spell or a supported Unit feature such as Cunning Strike Poison applied it, through the save-gated condition lifecycle and feature procedure obligations. Poisoned end-condition saves also consume Protection from Poison's condition-scoped Saving Throw Advantage projection.",
       "subject": "battle-hole-family"
     },
     {
@@ -9800,20 +9884,6 @@
       "holeKind": "savingThrowOutcome",
       "id": "BattleEmanationAuraMeleeHitSavingThrowOutcomeHole",
       "reason": "An attacker's Saving Throw outcome against a spell aura it hit with a melee attack roll drives the aura's failed-save condition on that attacker. Supported spell aura profiles map to the Emanation aura member grants obligation.",
-      "subject": "battle-hole-family"
-    },
-    {
-      "classification": "semantic-frontier",
-      "coveredByObligationIds": [
-        "BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT",
-        "BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT",
-        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT",
-        "BATTLE.STAT_BLOCK.WOUND_ON_HIT"
-      ],
-      "followUpTaskIds": [],
-      "holeKind": "savingThrowOutcome",
-      "id": "BattleStatBlockAttackHitSavingThrowOutcomeHole",
-      "reason": "The Saving Throw outcome of a creature a Stat Block attack hit drives the attack's failed-save condition or wound on that creature. The attacks whose hit calls for one map to the saving throw on a hit obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -9925,13 +9995,12 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
-        "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES",
-        "BATTLE.STAT_BLOCK.WOUND_ON_HIT"
+        "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES"
       ],
       "followUpTaskIds": [],
       "holeKind": "abilityCheck",
       "id": "BattleAbilityCheckHole",
-      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
+      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
       "subject": "battle-hole-family"
     },
     {
@@ -10131,6 +10200,18 @@
       "followUpTaskIds": [],
       "id": "compelledBehaviorOptionChoice",
       "reason": "Command option fills select the RAW branch whose reducer-visible consequences are modeled. The protocol ordering obligation owns their reducer-visible ordering before the Saving Throw outcome; route and held-object details remain table facts.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.SPELL.CURSE_EFFECTS",
+        "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING"
+      ],
+      "fillKind": "spellCurseChoice",
+      "followUpTaskIds": [],
+      "id": "spellCurseChoice",
+      "reason": "The caster picks one of the curses the spell offers once the target has failed its Saving Throw. Each curse has its own reducer consequences, which the curse obligation owns. The protocol ordering obligation owns its position after the Saving Throw outcome.",
       "subject": "battle-fill-kind"
     },
     {
@@ -11514,6 +11595,49 @@
       "id": "BattleOriginAttachedPersistentAreaSaveDamageRollHole",
       "reason": "Moving Emanation damage rolls give the Radiant or Necrotic total the caster picked after the Wisdom save outcome is known. Shared HP damage and damage disposition own its application; the moving Emanation owner covers its sequencing.",
       "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattleMeleeAttackerDistanceFactsHole",
+      "reason": "How far the creature that hit is from the creature it hit is table spatial evidence, asked only when the hit's own facts and reach leave open whether it is within the spell's distance. The reducer compares the answer with that distance; measuring it stays outside rules-kernel state.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
+        "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
+        "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattleMeleeHitRetaliatoryDamageRollHole",
+      "reason": "The damage a spell deals back for a melee hit is rolled once the attack is over. Shared HP damage and damage disposition own its application; the melee-hit retaliatory damage owner covers which hits cause it and when.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "followUpTaskIds": [],
+      "holeKind": "frightenedSourceSight",
+      "id": "BattleFrightenedSourceSightHole",
+      "reason": "The table supplies source-specific spatial sight facts for one identified frightened creature's pending roll. Battle checks the current fear sources and observer facts, decides disadvantage, and retains accepted evidence only for that roll during continuation replay.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "fillKind": "frightenedSourceSight",
+      "followUpTaskIds": [],
+      "id": "frightenedSourceSight",
+      "reason": "The table supplies source-specific spatial sight facts for one identified frightened creature's pending roll. Battle checks the current fear sources and observer facts, decides disadvantage, and retains accepted evidence only for that roll during continuation replay.",
+      "subject": "battle-fill-kind"
     }
   ],
   "profileObligations": [
@@ -12230,6 +12354,10 @@
       "profileId": "spell.invocation-dragons-breath-granted-action"
     },
     {
+      "obligationIds": ["BATTLE.SPELL.CALL_LIGHTNING_STRIKES"],
+      "profileId": "spell.invocation-call-lightning-strikes"
+    },
+    {
       "obligationIds": ["CREATION.CLASS_FEATURE_OPTION.PROJECTION"],
       "profileId": "character-creation.class-feature-option-projection"
     },
@@ -12608,6 +12736,10 @@
       "profileId": "spell.invocation-damage-zero-hit-point-protection"
     },
     {
+      "obligationIds": ["BATTLE.SPELL.MAXIMIZED_HEALING"],
+      "profileId": "spell.invocation-saving-throw-advantage-and-maximized-healing"
+    },
+    {
       "obligationIds": ["BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST"],
       "profileId": "unit-feature.activation-alternate-cost"
     },
@@ -12657,6 +12789,61 @@
     {
       "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
       "profileId": "unit-feature.spell-slot-feature-use-exchange"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.REVIVE_DEAD_CREATURE"],
+      "profileId": "spell.invocation-revive-dead-creature"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.UNHINDERED_MOVEMENT"],
+      "profileId": "spell.invocation-unhindered-movement"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN"],
+      "profileId": "spell.invocation-end-turn-save-or-damage-again"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY"],
+      "profileId": "spell.invocation-drop-held-and-dash-away"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.DEMIPLANE_TRANSPORT"],
+      "profileId": "spell.invocation-demiplane-transport"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.CURSE_EFFECTS"],
+      "profileId": "spell.invocation-bestow-curse"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.DOMINATION"],
+      "profileId": "spell.invocation-domination"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"],
+      "profileId": "magic-item.weapon-bonus-template"
+    },
+    {
+      "obligationIds": [
+        "BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE",
+        "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"
+      ],
+      "profileId": "magic-item.ammunition-bonus-template"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
+      "profileId": "magic-item.armor-class-bonus-template"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
+      "profileId": "magic-item.armor-burden-relief-template"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
+      "profileId": "magic-item.critical-hit-suppression-template"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"],
+      "profileId": "spell.invocation-melee-hit-retaliatory-damage"
     }
   ],
   "qntOwnerRoles": [
@@ -13367,6 +13554,18 @@
       ],
       "ownerPath": "packages/battle-runtime/battle-runtime-dragons-breath.qnt",
       "role": "semantic-core"
+    },
+    {
+      "evidence": "Models Call Lightning's slot-scaled bolt dice, the storm its casting leaves, a caster who sees the cloud's point and each bolt's point, later bolts only while Concentration lasts and the caster has a Magic action, no Spell Slot for later bolts, and one spell damage roll modifier per casting added before a save halves it.",
+      "obligationIds": ["BATTLE.SPELL.CALL_LIGHTNING_STRIKES"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-call-lightning.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block examples for Call Lightning's bolt dice, Spell Slot spend, seen and unseen points, later-bolt availability and one modifier per casting.",
+      "obligationIds": [],
+      "ownerPath": "packages/battle-runtime/battle-runtime-call-lightning-tests.qnt",
+      "role": "proof-only"
     },
     {
       "evidence": "packages/battle-runtime/battle-runtime-druid-wild-shape.qnt carries focused Druid Wild Shape form lifecycle, projection, Temporary Hit Points, spellcasting gate, and reversion semantics without run-block coupling.",
@@ -14326,128 +14525,6 @@
       "evidence": "Focused run-block evidence for a hit and a Critical Hit after the move, a short or missing move, a target over the size limit, a miss, and immunity to Prone.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider-tests.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Owns when a Stat Block attack's hit starts a grapple, how long its Restrained lasts, and which creatures the grappler's busy or barred attacks can target.",
-      "obligationIds": ["BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Focused run-block evidence for a hit and a miss, the size limit, a held or immune target, Restrained while held, two claws, and an attack kept off the held creature.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit-tests.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Owns when a Stat Block attack's hit gives a condition until a turn, the turn boundary that ends it, and whether the target can regain Hit Points while it lasts.",
-      "obligationIds": ["BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Focused run-block evidence for a hit, a miss and a blocked hit, each of the three endings, a hit during the target's own turn, a later hit, and Hit Points kept from returning.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit-tests.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Owns when a Stat Block attack's hit deals its alternative damage amount in place of the printed one, and the dice and flat damage it deals.",
-      "obligationIds": ["BATTLE.STAT_BLOCK.ALTERNATIVE_DAMAGE"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Focused run-block evidence for a Bloodied source, both sides of half Hit Points, a Bloodied target creature and an object, a target the source grapples, a long enough and a short move, a Critical Hit, and a miss.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage-tests.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Owns when a Stat Block attack roll has the Advantage printed beside its attack bonus, and the mode that leaves with the roll's other sources.",
-      "obligationIds": ["BATTLE.STAT_BLOCK.ATTACK_ADVANTAGE"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Focused run-block evidence for the source's own grapple and another's, one lost Hit Point, Temporary Hit Points and a lower maximum, the first and second rounds, an object target, and combining with other sources.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage-tests.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Owns where a Stat Block attack's push or pull leaves its target, which stated movements it accepts, and the Disadvantage the hit gives the target's next attack roll.",
-      "obligationIds": ["BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Focused run-block evidence for shorter, full and too long pushes, an exact pull, a blocked target, the wrong direction, no stated movement, the size limit, the Disadvantage, and a miss.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit-tests.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Owns when a Stat Block attack's hit asks its target for a saving throw, whom it asks, and what a failure gives.",
-      "obligationIds": ["BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Focused run-block evidence for a failed, prevented and successful save, a miss, the damage first, creatures the effect doesn't affect, a dead target, and one at 0 Hit Points.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit-tests.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Owns what a hit's saving throw gives when a failure by 5 or more or a second failure is worse, and how each of those ends.",
-      "obligationIds": ["BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Focused run-block evidence for each failure, damage that wakes, the two lengths of Poisoned side by side, immunities, and the repeated save.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit-tests.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Owns the condition a hit's failed saving throw gives until a save at the end of a turn, and what it does to the target meanwhile.",
-      "obligationIds": [
-        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT"
-      ],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Focused run-block evidence for the failed save, the repeated save, the minute's end, another failure, Immunity, and the end of Poisoned.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit-tests.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Owns who a hit's saving throw can wound, the Hit Points the wound loses each turn, and what closes it.",
-      "obligationIds": ["BATTLE.STAT_BLOCK.WOUND_ON_HIT"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Focused run-block evidence for the failed save, a creature already wounded, Temporary Hit Points, 0 Hit Points, the minute's end, a spell's healing, and the check that stanches the wound.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit-tests.qnt",
-      "role": "proof-only"
-    },
-    {
-      "evidence": "Owns the Petrified condition's Resistance to all damage and Immunity to the Poisoned condition.",
-      "obligationIds": ["BATTLE.CONDITION.PETRIFIED_DEFENSES"],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "evidence": "Focused run-block evidence that Petrified halves damage once, keeps Poisoned off, and only suppresses a Poisoned from before.",
-      "obligationIds": [],
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/petrified-defenses-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -16055,13 +16132,13 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns matching-ammunition availability, free one-handed loading hands versus same-weapon two-handed operating hands and foreign occupancy, nonnegative stock, exact one-piece accepted-attack expenditure, and per-kind stock independence.",
+      "evidence": "Owns matching-ammunition availability, free one-handed loading hands versus same-weapon two-handed operating hands and foreign occupancy, nonnegative stock, exact one-piece accepted-attack expenditure, and the independence of each kind and magic bonus's stock.",
       "obligationIds": ["BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ammunition-lifecycle.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Focused run-block evidence for matching stock, free loading hand, same-weapon two-handed operation, foreign occupancy and unavailable grip rejection, exact decrement, and unrelated-stock preservation.",
+      "evidence": "Focused run-block evidence for matching stock, free loading hand, same-weapon two-handed operation, foreign occupancy and unavailable grip rejection, exact decrement, and preservation of stock of another kind or magic bonus.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ammunition-lifecycle-tests.qnt",
       "role": "proof-only"
@@ -16384,6 +16461,7 @@
     {
       "evidence": "Identity-free granted area save-damage semantic core.",
       "obligationIds": [
+        "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
         "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION",
         "BATTLE.SPELL.DRAGONS_BREATH_INITIAL_EFFECT_STATE"
       ],
@@ -17293,6 +17371,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Pure rules for what healing dice count as for a creature whose healing is maximized, and which saving throws the spell gives Advantage on.",
+      "obligationIds": ["BATTLE.SPELL.MAXIMIZED_HEALING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples compare maximized dice with every legal roll and check the saving throws covered.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Models which Emanation auras a creature benefits from under table-reported membership, one aura of a feature per creature, the aura's size, its saving throw bonus and the condition Immunities it gives.",
       "obligationIds": [
         "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
@@ -17356,7 +17446,7 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Models the shared observer sight decision: Blindsight, Truesight, Darkvision, Tremorsense as location only, conditions, See Invisibility, and the table's spatial facts.",
+      "evidence": "Models the shared observer sight decision: each means of sight and what succeeds, sight by chosen means, line of sight, Tremorsense as location only, conditions, See Invisibility, the Ethereal Plane, and the table's spatial facts.",
       "obligationIds": ["BATTLE.PERCEPTION.OBSERVER_SIGHT"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/observer-sight.qnt",
       "role": "semantic-core"
@@ -17371,6 +17461,12 @@
       "evidence": "Random Conjure Woodland Beings save triggers over senses, conditions, effects and spatial facts, checked against the shared sight model.",
       "obligationIds": ["BATTLE.PERCEPTION.OBSERVER_SIGHT"],
       "ownerPath": "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt",
+      "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Random observers, targets and spatial facts put to every question of the shared sight decision, checked against the shared sight model.",
+      "obligationIds": ["BATTLE.PERCEPTION.OBSERVER_SIGHT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-observer-sight-decision.mbt.qnt",
       "role": "mbt-fixture"
     },
     {
@@ -17390,6 +17486,126 @@
       "obligationIds": ["BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP"],
       "ownerPath": "packages/battle-runtime/battle-runtime-same-spell-area-overlap.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Models which dead creatures a revival can reach (died in this battle within the window, with a Hit Point maximum above 0), and what returning to life sets: the revival's Hit Points, reset Death Saving Throws, fewer Exhaustion levels, or nothing when the spirit refuses.",
+      "obligationIds": ["BATTLE.SPELL.REVIVE_DEAD_CREATURE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for a revived character and monster, a refusing spirit, both ends of the ten-round window, a living creature or one with a Hit Point maximum of 0, and a creature dead before the battle.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models which Speed changes and conditions a spell that keeps movement free stops (a spell's reductions, magical Paralyzed and Restrained), what each foot of movement costs under it, and spending movement to escape a grapple that holds Speed at 0.",
+      "obligationIds": ["BATTLE.SPELL.UNHINDERED_MOVEMENT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for a spell's reductions being stopped while its increases and nonmagical reductions stay, a stopped reduction not hiding another casting's increase, magical and nonmagical Paralyzed and Restrained, foot costs in Difficult Terrain, crawling and a spell's halved Speed, and when movement can buy an escape from a grapple.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models one casting on one target: the save against the cast, the save and damage at each end of the target's turn, how long the spell lasts, and which D20 Tests it hinders.",
+      "obligationIds": ["BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for slot-scaled dice, both outcomes of each save, the hindered D20 Tests, and the spell's end with Concentration or time.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models one casting on one creature: the drop and condition of a failed save, the once-per-turn flight with its Dash or with nowhere to move, and the end-of-turn save made only out of line of sight.",
+      "obligationIds": ["BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for both outcomes of the cast's save, an immune creature, when a flight is pending, which routes fit, when the Dash is taken, and the end-of-turn save in and out of line of sight.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models one casting on one creature: where the save and the end of the spell put it, and whether it can be targeted, act, and take turns there.",
+      "obligationIds": ["BATTLE.SPELL.DEMIPLANE_TRANSPORT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for both outcomes of the save, a creature that can't be Incapacitated, reach and turns away from the battlefield, and the end of the spell early and after its full duration.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Pure rules for which rolls and turns each curse reaches, which casting's curse applies and how long each slot level's curse lasts.",
+      "obligationIds": ["BATTLE.SPELL.CURSE_EFFECTS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples check each curse's reach, the forced Dodge, the most recent casting and every slot level's duration.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models one casting on one creature: the save against the cast and its Advantage, the save each time the creature takes damage, how long each slot's Concentration can last, and how the spell ends.",
+      "obligationIds": ["BATTLE.SPELL.DOMINATION"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-domination.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for both outcomes of each save, damage of 0, every slot tier, and the spell's end with its time or with Concentration.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-domination-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns the bonus a weapon item's +1, +2 or +3 template adds to attack and damage rolls made with that item, the fired ammunition's bonus beside it, and Magic Weapon's refusal of a magic weapon, independently of battle or authored identity.",
+      "obligationIds": ["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover the +1 and +3 bonuses on attack and damage rolls, a nonmagical weapon adding nothing, a fired piece's bonus adding to the weapon's, and Magic Weapon targeting only a nonmagical weapon.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns what the magic of worn armor and a held Shield does to Armor Class, the armor's Strength requirement and Stealth Disadvantage, and Critical Hits on the wearer, independently of battle or authored identity.",
+      "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover the armor and Shield bonuses with and without wearing, holding and training, Mithral lifting both burdens, other magic keeping them, and Adamantine turning only a Critical Hit into a normal hit.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models which hits make a retaliating spell deal damage back (a melee attack roll that hits its caster from within the spell's distance, or a question to the table when the hit leaves the distance open), once per attack roll and after the attack, and castings of one spell not combining.",
+      "obligationIds": ["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for each mode's Resistance, a second casting replacing the first, no damage for a ranged hit, a hit on another creature or an attacker too far away, the distance asked only when the hit leaves it open, one eruption per attack roll, and eruptions waiting for the attack, in the hits' order, whatever happened to the caster.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -17462,6 +17678,11 @@
       "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-brutal-strike-bridge.qnt",
       "role": "bridge"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-call-lightning.qnt",
+      "role": "semantic-core"
     },
     {
       "classification": "qnt-owner-role",
@@ -18829,6 +19050,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/attack-action-additional-attacks.qnt",
       "role": "proof-only"
     },
@@ -19256,11 +19487,6 @@
     },
     {
       "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/prepared-spell-rest-replacement-examples.qnt",
       "role": "proof-only"
     },
@@ -19386,6 +19612,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-projection-core.qnt",
       "role": "semantic-core"
     },
@@ -19417,7 +19653,37 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-direct-damage-projection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-domination-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-domination.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt",
       "role": "semantic-core"
     },
     {
@@ -19428,6 +19694,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
       "role": "semantic-core"
     },
     {
@@ -19472,6 +19748,26 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-object-hit-point-damage-core.qnt",
       "role": "semantic-core"
     },
@@ -19508,6 +19804,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-rest-benefit-application.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt",
       "role": "semantic-core"
     },
     {
@@ -19607,6 +19913,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spellbook-ritual-access.qnt",
       "role": "semantic-core"
     },
@@ -19643,22 +19959,12 @@
     },
     {
       "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-at-will-spellcasting-group-examples.qnt",
       "role": "proof-only"
     },
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-at-will-spellcasting-group.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage.qnt",
       "role": "semantic-core"
     },
     {
@@ -19689,26 +19995,6 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt",
       "role": "semantic-core"
     },
     {
@@ -19768,11 +20054,6 @@
     },
     {
       "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition-examples.qnt",
       "role": "proof-only"
     },
@@ -19814,16 +20095,6 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt",
-      "role": "semantic-core"
-    },
-    {
-      "classification": "qnt-owner-role",
-      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt",
       "role": "semantic-core"
     },
     {
@@ -20240,6 +20511,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/use-count-resource-recovery.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -24120,6 +24401,31 @@
       "blockedBy": [],
       "generatorSubset": [
         "import",
+        "record",
+        "record-update",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
+      "proofOnly": [
+        "packages/battle-runtime/battle-runtime-call-lightning-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/battle-runtime/battle-runtime-granted-area-save-damage.qnt",
+        "packages/battle-runtime/battle-runtime-call-lightning.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
         "variant",
         "record",
         "pure-def",
@@ -24965,222 +25271,6 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "variant",
-        "record",
-        "pure-def",
-        "int",
-        "bool",
-        "if-expression",
-        "comparison",
-        "boolean-connective",
-        "pattern-match",
-        "set",
-        "membership",
-        "size"
-      ],
-      "obligationId": "BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit-tests.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "variant",
-        "record",
-        "pure-def",
-        "bool",
-        "if-expression",
-        "comparison",
-        "boolean-connective",
-        "pattern-match"
-      ],
-      "obligationId": "BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit-tests.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "variant",
-        "record",
-        "pure-def",
-        "int",
-        "bool",
-        "if-expression",
-        "arithmetic",
-        "comparison",
-        "pattern-match"
-      ],
-      "obligationId": "BATTLE.STAT_BLOCK.ALTERNATIVE_DAMAGE",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage-tests.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "import",
-        "variant",
-        "record",
-        "record-update",
-        "pure-def",
-        "int",
-        "bool",
-        "comparison",
-        "boolean-connective",
-        "pattern-match",
-        "set"
-      ],
-      "obligationId": "BATTLE.STAT_BLOCK.ATTACK_ADVANTAGE",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage-tests.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "variant",
-        "record",
-        "pure-def",
-        "int",
-        "bool",
-        "if-expression",
-        "comparison",
-        "pattern-match"
-      ],
-      "obligationId": "BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit-tests.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "variant",
-        "record",
-        "pure-def",
-        "bool",
-        "if-expression",
-        "comparison",
-        "boolean-connective",
-        "pattern-match"
-      ],
-      "obligationId": "BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit-tests.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "variant",
-        "record",
-        "pure-def",
-        "bool",
-        "if-expression",
-        "comparison",
-        "boolean-connective",
-        "pattern-match"
-      ],
-      "obligationId": "BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit-tests.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "variant",
-        "record",
-        "pure-def",
-        "bool",
-        "if-expression",
-        "comparison",
-        "boolean-connective",
-        "pattern-match"
-      ],
-      "obligationId": "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit-tests.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "variant",
-        "record",
-        "pure-def",
-        "bool",
-        "int",
-        "if-expression",
-        "comparison",
-        "boolean-connective",
-        "pattern-match"
-      ],
-      "obligationId": "BATTLE.STAT_BLOCK.WOUND_ON_HIT",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit-tests.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt"
-      ],
-      "status": "generation-subset-clean"
-    },
-    {
-      "blockedBy": [],
-      "generatorSubset": [
-        "record",
-        "pure-def",
-        "bool",
-        "if-expression",
-        "boolean-connective"
-      ],
-      "obligationId": "BATTLE.CONDITION.PETRIFIED_DEFENSES",
-      "proofOnly": [
-        "packages/shared-algebras/proofs/rule-core/petrified-defenses-tests.qnt"
-      ],
-      "semanticCore": [
-        "packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -26669,7 +26759,9 @@
         "fold",
         "forall",
         "size",
-        "arithmetic"
+        "arithmetic",
+        "filter",
+        "membership"
       ],
       "obligationId": "BATTLE.FEATURE.TURN_UNDEAD",
       "proofOnly": [
@@ -26755,6 +26847,30 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "pattern-match",
+        "arithmetic",
+        "all-block",
+        "comparison"
+      ],
+      "obligationId": "BATTLE.SPELL.MAXIMIZED_HEALING",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -26931,7 +27047,9 @@
         "record",
         "set",
         "size",
-        "variant"
+        "variant",
+        "filter",
+        "membership"
       ],
       "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
       "proofOnly": [
@@ -27065,6 +27183,256 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/same-spell-area-overlap.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "import",
+        "int",
+        "arithmetic",
+        "record-update",
+        "all-block",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.REVIVE_DEAD_CREATURE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "filter",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "list",
+        "map",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.UNHINDERED_MOVEMENT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "list",
+        "fold",
+        "membership",
+        "exists",
+        "if-expression",
+        "pattern-match",
+        "boolean-connective",
+        "comparison"
+      ],
+      "obligationId": "BATTLE.SPELL.CURSE_EFFECTS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.DOMINATION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-domination-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-domination.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "pure-def",
+        "int",
+        "arithmetic",
+        "comparison",
+        "bool",
+        "if-expression"
+      ],
+      "obligationId": "BATTLE.ITEM.WEAPON_BONUS_TEMPLATE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "pure-def",
+        "int",
+        "arithmetic",
+        "comparison",
+        "bool",
+        "boolean-connective",
+        "if-expression",
+        "variant",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "exists",
+        "filter",
+        "if-expression",
+        "import",
+        "int",
+        "list",
+        "membership",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "set",
+        "set-operators",
+        "variant",
+        "constant-val",
+        "let-binding"
+      ],
+      "obligationId": "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
       ],
       "status": "generation-subset-clean"
     }
@@ -27303,9 +27671,14 @@
     "character-sheet.wall-of-stone-session-invocation",
     "character-sheet.weapon-mastery-class-level-reselection",
     "character-sheet.weapon-mastery-reselection",
+    "magic-item.ammunition-bonus-template",
+    "magic-item.armor-burden-relief-template",
+    "magic-item.armor-class-bonus-template",
+    "magic-item.critical-hit-suppression-template",
     "magic-item.held-charge-healing",
     "magic-item.held-last-charge-destruction",
     "magic-item.owned-consumable-healing",
+    "magic-item.weapon-bonus-template",
     "spell.companion-lifecycle",
     "spell.creature-type-protection-and-charm",
     "spell.hit-point-restoration",
@@ -27316,7 +27689,9 @@
     "spell.invocation-after-hit-timed-damage-save",
     "spell.invocation-attack-roll-advantage-save",
     "spell.invocation-aura-of-life-emanation-aura",
+    "spell.invocation-bestow-curse",
     "spell.invocation-blur-attack-roll-defense",
+    "spell.invocation-call-lightning-strikes",
     "spell.invocation-chained-attack-damage",
     "spell.invocation-chosen-damage-resistance",
     "spell.invocation-cloudkill-area-hazard",
@@ -27334,10 +27709,14 @@
     "spell.invocation-damage-save-or-attack",
     "spell.invocation-damage-zero-hit-point-protection",
     "spell.invocation-dancing-lights-movable-dim-light",
+    "spell.invocation-demiplane-transport",
     "spell.invocation-direct-condition",
     "spell.invocation-direct-condition-removal",
+    "spell.invocation-domination",
     "spell.invocation-dragons-breath-granted-action",
     "spell.invocation-dragons-breath-initial",
+    "spell.invocation-drop-held-and-dash-away",
+    "spell.invocation-end-turn-save-or-damage-again",
     "spell.invocation-expeditious-retreat-dash",
     "spell.invocation-failed-save-hit-point-maximum-decrease",
     "spell.invocation-feather-fall-mitigation",
@@ -27367,6 +27746,7 @@
     "spell.invocation-magical-darkness-point-origin",
     "spell.invocation-make-stable",
     "spell.invocation-marked-damage-rider",
+    "spell.invocation-melee-hit-retaliatory-damage",
     "spell.invocation-mirror-image-hit-interception",
     "spell.invocation-moonbeam-movable-zone",
     "spell.invocation-object-contact-damage",
@@ -27375,9 +27755,11 @@
     "spell.invocation-persistent-armor-effect",
     "spell.invocation-ray-of-enfeeblement-d20-lifecycle",
     "spell.invocation-ray-of-enfeeblement-damage-penalty",
+    "spell.invocation-revive-dead-creature",
     "spell.invocation-roll-modifier",
     "spell.invocation-sanctuary-targeting-interdiction",
     "spell.invocation-save-gated-condition-immunity",
+    "spell.invocation-saving-throw-advantage-and-maximized-healing",
     "spell.invocation-see-invisible-observer-sight",
     "spell.invocation-self-ability-check-advantage",
     "spell.invocation-self-teleport",
@@ -27392,6 +27774,7 @@
     "spell.invocation-spike-growth-movement-hazard",
     "spell.invocation-spirit-guardians-moving-emanation",
     "spell.invocation-spiritual-weapon-attack-proxy",
+    "spell.invocation-unhindered-movement",
     "spell.invocation-warding-bond-linked-effect",
     "spell.invocation-weapon-attack-override",
     "spell.invocation-weapon-damage-rider",

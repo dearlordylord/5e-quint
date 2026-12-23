@@ -86,6 +86,7 @@ const STAT_BLOCK_ATTACK_PARITY_SCENARIOS = [
   "singleRollableSelectedRolledMiss",
   "singleRollableSelectedRolledCritical",
   "singleRollableSelectedRolledUnconsciousCritical",
+  "singleRollableSelectedRolledParalyzedCritical",
   "twoRollableHeterogeneousHit",
   "twoRollableTypedImmunityHit",
   "twoDistinctStaticAggregationHit",
@@ -176,6 +177,8 @@ const SCENARIO_BY_TAG = {
   SingleRollableSelectedRolledCritical: "singleRollableSelectedRolledCritical",
   SingleRollableSelectedRolledUnconsciousCritical:
     "singleRollableSelectedRolledUnconsciousCritical",
+  SingleRollableSelectedRolledParalyzedCritical:
+    "singleRollableSelectedRolledParalyzedCritical",
   TwoRollableHeterogeneousHit: "twoRollableHeterogeneousHit",
   TwoRollableTypedImmunityHit: "twoRollableTypedImmunityHit",
   TwoDistinctStaticAggregationHit: "twoDistinctStaticAggregationHit",
@@ -198,6 +201,7 @@ const DRIVER_SCHEMA = {
   initSingleRollableSelectedRolledMiss: {},
   initSingleRollableSelectedRolledCritical: {},
   initSingleRollableSelectedRolledUnconsciousCritical: {},
+  initSingleRollableSelectedRolledParalyzedCritical: {},
   initTwoRollableHeterogeneousHit: {},
   initTwoRollableTypedImmunityHit: {},
   initTwoDistinctStaticAggregationHit: {},
@@ -278,6 +282,15 @@ const scenarioConfigurations = [
   {
     scenario: "singleRollableSelectedRolledUnconsciousCritical",
     quintInit: "initSingleRollableSelectedRolledUnconsciousCritical",
+    family: "singleRollable",
+    targetDamageAdjustment: "none",
+    damageSelection: singleBaseDamageSelection("rolled"),
+    attackRoll: { ...HIT_ROLL, mode: "advantage" },
+    damageRollGroups: [[3, 4]],
+  },
+  {
+    scenario: "singleRollableSelectedRolledParalyzedCritical",
+    quintInit: "initSingleRollableSelectedRolledParalyzedCritical",
     family: "singleRollable",
     targetDamageAdjustment: "none",
     damageSelection: singleBaseDamageSelection("rolled"),
@@ -587,6 +600,7 @@ function createStatBlockAttackParityDriver(
         initSingleRollableSelectedRolledMiss: reset,
         initSingleRollableSelectedRolledCritical: reset,
         initSingleRollableSelectedRolledUnconsciousCritical: reset,
+        initSingleRollableSelectedRolledParalyzedCritical: reset,
         initTwoRollableHeterogeneousHit: reset,
         initTwoRollableTypedImmunityHit: reset,
         initTwoDistinctStaticAggregationHit: reset,
@@ -726,11 +740,8 @@ function statBlockAttackParityBattle(
       }),
     ],
   });
-  if (
-    configuration.scenario !== "singleRollableSelectedRolledUnconsciousCritical"
-  ) {
-    return state;
-  }
+  const condition = automaticCriticalHitCondition(configuration.scenario);
+  if (condition === null) return state;
   const target = state.combatants.get(targetId);
   if (target === undefined) {
     throw new Error("Expected the Stat Block parity target.");
@@ -741,10 +752,20 @@ function statBlockAttackParityBattle(
       targetId,
       battleCreatureStateWithKnockOutPreservedConditions(
         target,
-        applyCondition(target.standaloneConditions, "unconscious"),
+        applyCondition(target.standaloneConditions, condition),
       ),
     ),
   };
+}
+
+function automaticCriticalHitCondition(
+  scenario: StatBlockAttackParityScenario,
+): "paralyzed" | "unconscious" | null {
+  if (scenario === "singleRollableSelectedRolledParalyzedCritical")
+    return "paralyzed";
+  return scenario === "singleRollableSelectedRolledUnconsciousCritical"
+    ? "unconscious"
+    : null;
 }
 
 function statBlockAttackParityActor(
