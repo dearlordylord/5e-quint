@@ -582,6 +582,18 @@ function startTurnOccurrenceProjectionForHandle(
   );
 }
 
+function startTurnTemporaryHitPointOccurrenceHandles(
+  actor: BattleCreatureState | undefined,
+): readonly StartTurnOccurrenceHandle[] {
+  return (
+    actor?.activeEffects.flatMap((effect) =>
+      effect.kind === "turnStartTemporaryHitPoints"
+        ? [{ kind: "turnStartTemporaryHitPoints" as const, effect }]
+        : [],
+    ) ?? []
+  );
+}
+
 function startTurnOccurrenceHandlesForState(
   state: BattleState,
   actorId: CombatantId,
@@ -598,11 +610,7 @@ function startTurnOccurrenceHandlesForState(
     ...(statBlockRechargeRollHole(state, actor) === null
       ? []
       : [{ kind: "statBlockRecharge" as const }]),
-    ...(actor?.activeEffects.flatMap((effect) =>
-      effect.kind === "turnStartTemporaryHitPoints"
-        ? [{ kind: "turnStartTemporaryHitPoints" as const, effect }]
-        : [],
-    ) ?? []),
+    ...startTurnTemporaryHitPointOccurrenceHandles(actor),
     ...(turnStartHeroicInspirationOffer(actor) === undefined
       ? []
       : [{ kind: "turnStartHeroicInspiration" as const }]),
