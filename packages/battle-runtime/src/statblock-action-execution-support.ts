@@ -6,7 +6,10 @@ import type {
   CreatureTraitEffect,
   CreatureStatBlock,
 } from "@dnd/surface/surface/types";
-import type { StandaloneStatBlock } from "@dnd/surface/surface/stat-block-types";
+import type {
+  StandaloneStatBlock,
+  StatBlockUses,
+} from "@dnd/surface/surface/stat-block-types";
 import { Match } from "effect";
 import type {
   StatBlockTraitAttackRollMode,
@@ -75,6 +78,10 @@ export type StatBlockTraitSupport =
       readonly savingThrowRollMode?: StatBlockTraitSavingThrowRollMode;
     }
   | {
+      readonly kind: "failedSavingThrowSuccess";
+      readonly uses: StatBlockUses;
+    }
+  | {
       readonly kind: "unsupported";
       readonly effect: CreatureTraitEffect;
     };
@@ -139,6 +146,10 @@ export function statBlockTraitSupport(
           predicate: "againstSelfUnlessIncapacitated" as const,
         },
       }),
+      choose_success_on_failed_saving_throw: ({ uses }) => ({
+        kind: "failedSavingThrowSuccess" as const,
+        uses,
+      }),
       caster_shared_resistance: (effect) => ({
         kind: "unsupported" as const,
         effect,
@@ -182,4 +193,15 @@ export function statBlockTraitStateAttackRollModes(
     const support = statBlockTraitSupport(trait);
     return support.kind === "stateRollMode" ? [support.attackRollMode] : [];
   });
+}
+
+/** How often its traits let a creature succeed on a saving throw it failed. */
+export function statBlockFailedSavingThrowSuccessUses(
+  traits: StandaloneStatBlock["traits"],
+): StatBlockUses | undefined {
+  for (const trait of traits ?? []) {
+    const support = statBlockTraitSupport(trait);
+    if (support.kind === "failedSavingThrowSuccess") return support.uses;
+  }
+  return undefined;
 }

@@ -124,6 +124,10 @@ const semanticFamiliesByPressureOwner = new Map([
     "stat-block.trait.state-roll-mode",
   ],
   [
+    "battle-runtime Stat Block trait failed-saving-throw success",
+    "stat-block.trait.failed-saving-throw-success",
+  ],
+  [
     "battle-runtime delegated Bonus Action procedure",
     "stat-block.bonus-action-lifecycle",
   ],
@@ -218,6 +222,15 @@ const semanticFamilyDefinitions = [
     state: "executable",
     formalEvidenceState: "covered",
     obligationId: "BATTLE.ATTACK.ROLL_MODE_COLLECTOR",
+  },
+  // The trait is a choice on the creature's own saving throws, which every
+  // saving throw asks for, so no Stat Block profile owns it.
+  {
+    id: "stat-block.trait.failed-saving-throw-success",
+    title: "Stat Block trait choice to succeed on a failed saving throw",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.FAILED_SAVING_THROW_SUCCESS",
   },
 ];
 
