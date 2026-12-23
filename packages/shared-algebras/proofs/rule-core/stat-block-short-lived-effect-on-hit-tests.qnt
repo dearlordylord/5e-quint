@@ -84,11 +84,27 @@ module statBlockShortLivedEffectOnHitTests {
     }
   }
 
-  run twoHitsEachDecreaseSpeed = all {
-    assert(speedDecreaseFromTwoHitsFeet(
-      hitWith(SpeedDecreasedBy(10)), hitWith(SpeedDecreasedBy(10))
-    ) == 20),
-    assert(speedDecreaseFromTwoHitsFeet(hitWith(SpeedDecreasedBy(10)), NothingHeld) == 10),
+  pure def hitAgain(held: List[HeldEffect]): List[HeldEffect] =
+    allHeldAfterAttack(held, hitWith(SpeedDecreasedBy(10)))
+
+  run eachHitDecreasesSpeedUntilItsOwnEnd = {
+    val twoHits = hitAgain(hitAgain([]))
+    // The second hit lands during the target's own turn, so it lasts a turn longer.
+    val hitOnItsTurnToo =
+      hitAgain([TurnEnd(Attacker), TurnStart(HitTarget)].foldl(hitAgain([]), allHeldAfterBoundary))
+    val afterThatTurn = allHeldAfterBoundary(hitOnItsTurnToo, TurnEnd(HitTarget))
+    val afterItsNextTurn =
+      [TurnStart(HitTarget), TurnEnd(HitTarget)].foldl(afterThatTurn, allHeldAfterBoundary)
+    all {
+      assert(totalSpeedDecreaseFeet(twoHits) == 20),
+      assert(totalSpeedDecreaseFeet(allHeldAfterAttack(hitAgain([]), NothingHeld)) == 10),
+      assert(totalSpeedDecreaseFeet(hitOnItsTurnToo) == 20),
+      assert(totalSpeedDecreaseFeet(afterThatTurn) == 10),
+      assert(totalSpeedDecreaseFeet(afterItsNextTurn) == 0),
+    }
+  }
+
+  run onlyASpeedDecreaseDecreasesSpeed = all {
     assert(speedDecreaseFeet(hitWith(ReactionsPrevented)) == 0),
     assert(speedDecreaseFeet(hitWith(AdvantageAgainstTarget)) == 0),
     assert(speedDecreaseFeet(hitWith(AdvantageForAttacker)) == 0),

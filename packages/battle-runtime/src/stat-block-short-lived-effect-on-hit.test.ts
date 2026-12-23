@@ -462,7 +462,7 @@ describe("battle runtime: a hit keeps its target from taking Reactions", () => {
     );
 
     expect(denied(after)).toHaveLength(1);
-    expect(hpLost(start, after)).toBeGreaterThan(21 + 22);
+    expect(hpLost(start, after)).toBe(21 + 22 + 18 + 17);
   });
 });
 

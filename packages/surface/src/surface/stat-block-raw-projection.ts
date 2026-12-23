@@ -4162,8 +4162,12 @@ const nextAttackRollDisadvantageEffect = (
       ]
     : [];
 
-const NEXT_ATTACK_ROLL_ADVANTAGE_TEXT =
-  /, and (?:(?<againstTarget>the next attack roll made against the target before the start of the [a-z]+(?: [a-z]+)*'s next turn has Advantage)|the [a-z]+(?: [a-z]+)* has Advantage on the next attack roll it makes before the end of this turn)$/;
+/** The attacker as its own hit names it: "the balor", but never "the target". */
+const ATTACKER_TEXT = String.raw`the (?!target\b)[a-z]+(?: [a-z]+)*`;
+
+const NEXT_ATTACK_ROLL_ADVANTAGE_TEXT = new RegExp(
+  String.raw`, and (?:(?<againstTarget>the next attack roll made against the target before the start of ${ATTACKER_TEXT}'s next turn has Advantage)|${ATTACKER_TEXT} has Advantage on the next attack roll it makes before the end of this turn)$`,
+);
 
 /** The Advantage a hit gives the next attack roll against its target, or the attacker's. */
 const nextAttackRollAdvantageEffect = (
@@ -4188,8 +4192,9 @@ const nextAttackRollAdvantageEffect = (
       ];
 };
 
-const PREVENTED_REACTIONS_TEXT =
-  /, and the target can't take Reactions until the start of the [a-z]+(?: [a-z]+)*'s next turn$/;
+const PREVENTED_REACTIONS_TEXT = new RegExp(
+  String.raw`, and the target can't take Reactions until the start of ${ATTACKER_TEXT}'s next turn$`,
+);
 
 /** The hit's end to its target's Reactions for a time. */
 const preventedReactionsEffect = (

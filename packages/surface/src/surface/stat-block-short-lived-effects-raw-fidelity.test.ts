@@ -107,6 +107,27 @@ describe("short-lived hit effect RAW fidelity", () => {
       "the next attack roll it makes before the end of its next turn",
     ],
     [
+      "Advantage until the target's turn",
+      "Worg",
+      "Bite",
+      "before the start of the worg's next turn has Advantage",
+      "before the start of the target's next turn has Advantage",
+    ],
+    [
+      "Advantage for the target",
+      "Pirate Captain",
+      "Rapier",
+      "and the pirate has Advantage on the next attack roll",
+      "and the target has Advantage on the next attack roll",
+    ],
+    [
+      "no Reactions until the target's turn",
+      "Balor",
+      "Lightning Blade",
+      "can't take Reactions until the start of the balor's next turn",
+      "can't take Reactions until the start of the target's next turn",
+    ],
+    [
       "losing more than Reactions",
       "Balor",
       "Lightning Blade",

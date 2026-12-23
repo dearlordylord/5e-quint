@@ -16,7 +16,8 @@
   `nextAttackRollRider` says whose rolls it affects in `rolls`, and its `mode` can
   be `advantage`; the attack option can have a `limitRider`; an active effect's
   `kind` can be `reactionsDenied`; and a Speed modifier's `overlap.feature` can be
-  `statBlockAttack`.
+  `statBlockAttack`. Saved battles and Play Session continuations that hold a
+  `nextAttackRollRider` must be migrated by hand: give it `rolls: "byTarget"`.
 - Stat Block attacks whose roll has Advantage in a printed circumstance run. 9
   SRD attacks become executable: those with Advantage against a target the
   attacker is grappling (the Ankheg's and the Mimic's Bites, the Bugbear

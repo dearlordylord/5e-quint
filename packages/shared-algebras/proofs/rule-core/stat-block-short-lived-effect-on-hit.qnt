@@ -155,6 +155,14 @@ module statBlockShortLivedEffectOnHit {
           }
     }
 
-  pure def speedDecreaseFromTwoHitsFeet(first: HeldEffect, second: HeldEffect): int =
-    speedDecreaseFeet(first) + speedDecreaseFeet(second)
+  /// A later hit replaces nothing an earlier one left (ASSUMPTIONS A137).
+  pure def allHeldAfterAttack(held: List[HeldEffect], gained: HeldEffect): List[HeldEffect] =
+    held.append(gained)
+
+  /// Each hit's effect ends at its own time.
+  pure def allHeldAfterBoundary(held: List[HeldEffect], boundary: TurnBoundary): List[HeldEffect] =
+    held.foldl([], (kept, one) => kept.append(effectAfterBoundary(one, boundary)))
+
+  pure def totalSpeedDecreaseFeet(held: List[HeldEffect]): int =
+    held.foldl(0, (total, one) => total + speedDecreaseFeet(one))
 }
