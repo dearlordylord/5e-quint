@@ -10,7 +10,10 @@ import {
   StatBlockSpellcastingGroupOrdinal,
   StatBlockSpellcastingInvocationOrdinal,
 } from "../identity.ts";
-import { statBlockSpellcastingGroupPoolRefs } from "../stat-block-execution-state.ts";
+import {
+  statBlockResourcePoolCountsUses,
+  statBlockSpellcastingGroupPoolRefs,
+} from "../stat-block-execution-state.ts";
 import {
   STAT_BLOCK_SPELL_INVOCATION_UNSUPPORTED_REASONS,
   isStatBlockSpellCastProcedureExecution,
@@ -255,6 +258,7 @@ import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   D20_TEST_FEATURE_DIE_EFFECT_KIND,
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
+  FAILED_SAVING_THROW_SUCCESS_EFFECT_KIND,
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   D20_TEST_DIE_MINIMUM_DECISION_KINDS,
   D20_TEST_DIE_MINIMUM_EFFECT_KIND,
@@ -2027,6 +2031,25 @@ const SavingThrowRerollHoleOptionsFields = mergeBattleHoleFieldPairs(
   FailedSavingThrowRerollHoleOptionsFields,
 );
 
+const FailedSavingThrowSuccessHoleOptionsFields = (() => {
+  const member = pairedBattleHoleNestedMember({
+    effectKind: Schema.Literal(FAILED_SAVING_THROW_SUCCESS_EFFECT_KIND),
+    rollerId: CombatantId,
+  });
+  return {
+    labeled: {
+      failedSavingThrowSuccesses: Schema.optionalKey(
+        Schema.Tuple([member.labeled]),
+      ),
+    },
+    mechanical: {
+      failedSavingThrowSuccesses: Schema.optionalKey(
+        Schema.Tuple([member.mechanical]),
+      ),
+    },
+  };
+})();
+
 const BardicInspirationDieHoleOptionsFields = (() => {
   const member = pairedBattleHoleNestedMember({
     effectKind: Schema.Literal(BARDIC_INSPIRATION_DIE_EFFECT_KIND),
@@ -2073,10 +2096,19 @@ const CheckOrSaveAddedDieHoleOptionsFields = mergeBattleHoleFieldPairs(
   D20TestFeatureDieHoleOptionsFields,
 );
 
-/** What a saving throw hole can offer after the roll: rerolls, then added dice. */
-const SavingThrowAfterRollHoleOptionsFields = mergeBattleHoleFieldPairs(
+/** What a Death Saving Throw hole can offer after the roll: rerolls, then added dice. */
+const DeathSavingThrowAfterRollHoleOptionsFields = mergeBattleHoleFieldPairs(
   SavingThrowRerollHoleOptionsFields,
   CheckOrSaveAddedDieHoleOptionsFields,
+);
+
+/**
+ * What a saving throw hole can offer after the roll: rerolls, then added dice,
+ * then the choice to succeed on a failure.
+ */
+const SavingThrowAfterRollHoleOptionsFields = mergeBattleHoleFieldPairs(
+  DeathSavingThrowAfterRollHoleOptionsFields,
+  FailedSavingThrowSuccessHoleOptionsFields,
 );
 
 /** The reactors whose range a successful ability check asks the table for. */
@@ -4354,7 +4386,7 @@ const BattleHolePayloadMembers = [
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
       ...BattleD20RollModifierTermsField,
     },
-    SavingThrowAfterRollHoleOptionsFields,
+    DeathSavingThrowAfterRollHoleOptionsFields,
   ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -4885,6 +4917,11 @@ const BattleAbilityCheckD20TestRerollDecisionsSchema = Schema.NonEmptyArray(
   ]),
 );
 
+const BattleFailedSavingThrowSuccessField = {
+  failedSavingThrowSuccess: Schema.optionalKey(
+    Schema.Struct({ kind: Schema.Literals(["decline", "succeed"]) }),
+  ),
+} as const;
 const BattleD20TestRolledOutcomeFields = {
   succeeded: Schema.Boolean,
   d20TestRoll: BattleD20TestRollSchema,
@@ -4895,6 +4932,7 @@ const BattleD20TestRolledOutcomeFields = {
   d20TestAddedDice: Schema.optionalKey(
     BattleRolledOutcomeAddedDieDecisionsSchema,
   ),
+  ...BattleFailedSavingThrowSuccessField,
 } as const;
 const BattleD20TestWithoutRollOutcomeFields = {
   succeeded: Schema.Boolean,
@@ -4902,6 +4940,7 @@ const BattleD20TestWithoutRollOutcomeFields = {
   d20TestRoll: Schema.optionalKey(Schema.Never),
   d20TestRerolls: Schema.optionalKey(Schema.Never),
   d20TestAddedDice: Schema.optionalKey(Schema.Never),
+  ...BattleFailedSavingThrowSuccessField,
 } as const;
 const BattleD20TestRolledOutcomeSchema = Schema.Struct(
   BattleD20TestRolledOutcomeFields,
@@ -7793,6 +7832,12 @@ const StatBlockResourcePoolStateSchema = Schema.Union([
     usesMax: ResourceCount,
     usesRemaining: ResourceCount,
   }),
+  Schema.Struct({
+    resourcePoolRef: BattleResourcePoolExecutionRef,
+    kind: Schema.Literal("failedSavingThrowSuccess"),
+    usesMax: ResourceCount,
+    usesRemaining: ResourceCount,
+  }),
 ]);
 
 const SupportedStatBlockAttackRollMechanicsSchema: Schema.refine<
@@ -8183,7 +8228,10 @@ function statBlockExecutionSnapshotGraphIsValid(
     legendaryProcedurePoolCardinalityIsValid(
       legendaryBindings.length,
       legendaryPools.length,
-    )
+    ) &&
+    snapshot.resourcePools.filter(
+      (pool) => pool.kind === "failedSavingThrowSuccess",
+    ).length <= 1
   );
 }
 
@@ -8429,13 +8477,15 @@ function resourcePoolStateGraphIsValid(
   const count = bindingCountByPoolRef.get(pool.resourcePoolRef) ?? 0;
   if (!resourcePoolUsageBoundsAreValid(pool)) return false;
   if (pool.kind === "legendaryActions") return true;
+  // A trait owns this pool, so no procedure spends from it.
+  if (pool.kind === "failedSavingThrowSuccess") return count === 0;
   return pool.ownership === "shared" ? count >= 1 : count === 1;
 }
 
 function resourcePoolUsageBoundsAreValid(
   pool: StatBlockResourcePoolInvariantInput,
 ): boolean {
-  if (pool.kind !== "daily" && pool.kind !== "legendaryActions") return true;
+  if (!statBlockResourcePoolCountsUses(pool)) return true;
   return (
     Number(pool.usesMax) >= 1 &&
     Number(pool.usesRemaining) >= 0 &&

@@ -68,7 +68,7 @@ describe("profiled Stat Block spell corpus production admission", () => {
     if (Result.isFailure(started))
       expect(started.failure).toMatchObject({
         tag: "statBlockProjectionFailure",
-        failure: { reason: "unsupportedLairConditionalLegendaryActionUses" },
+        failure: { reason: "unresolvedLairPresence" },
       });
   });
 

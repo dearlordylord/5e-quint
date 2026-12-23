@@ -78,7 +78,7 @@ describe("Stat Block Legendary Action use-count boundaries", () => {
     );
   });
 
-  test("returns the precise unsupported-context failure for every valid lair bonus", () => {
+  test("returns the unresolved-lair failure for every valid lair bonus", () => {
     const authored = monsterResourceStatBlock();
     fc.assert(
       fc.property(
@@ -94,7 +94,7 @@ describe("Stat Block Legendary Action use-count boundaries", () => {
           expect(projection).toEqual(
             Result.fail({
               tag: "battleStatBlockProjectionFailure",
-              reason: "unsupportedLairConditionalLegendaryActionUses",
+              reason: "unresolvedLairPresence",
             }),
           );
         },

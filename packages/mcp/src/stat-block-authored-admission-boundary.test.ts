@@ -292,7 +292,7 @@ describe("MCP authored Stat Block battle admission boundary", () => {
     expect(Result.isFailure(projected)).toBe(true);
     if (Result.isSuccess(projected)) return;
     expectStatBlockProjectionIssue(projected.failure, {
-      reason: "unsupportedLairConditionalLegendaryActionUses",
+      reason: "unresolvedLairPresence",
     });
   });
 

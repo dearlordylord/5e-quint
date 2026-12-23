@@ -1,7 +1,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.FAILED_SAVING_THROW_SUCCESS
 // Every decision a D20 Test takes after its roll: its rerolls
 // (d20-test-outcome-rerolls.ts), then the dice added to the roll the rerolls
-// leave (d20-test-added-dice.ts, ASSUMPTIONS.md A68). A roller with a reroll
+// leave (d20-test-added-dice.ts, ASSUMPTIONS.md A68), then on a saving throw
+// that still stands failed, its creature's choice to succeed instead
+// (failed-saving-throw-success.ts, ASSUMPTIONS.md A140). A roller with a reroll
 // source to decide on is asked for that first; the hole asks for the added
 // dice only once every reroll is decided. Each owner that checks a saving
 // throw, a Death Saving Throw or an ability check before it resolves goes
@@ -21,6 +24,7 @@ import type {
   BattleD20TestOutcome,
   BattleD20TestRerollHoleOptions,
   BattleD20TestRollKey,
+  BattleFailedSavingThrowSuccessOption,
   BattleSavingThrowAfterRollHoleOptions,
   BattleState,
 } from "../battle-state-execution.ts";
@@ -48,15 +52,30 @@ import {
   type SavingThrowRerollOptions,
   type SavingThrowRerollUses,
 } from "./d20-test-outcome-rerolls.ts";
+import {
+  battleStateAfterFailedSavingThrowSuccess,
+  failedSavingThrowSuccess,
+  NO_FAILED_SAVING_THROW_SUCCESS_USE,
+  savingThrowHoleWithFailedSavingThrowSuccessOption,
+  type FailedSavingThrowSuccessUse,
+} from "./failed-saving-throw-success.ts";
 import type { D20TestSpendScope } from "./d20-test-source-spend.ts";
 import type { D20TestAbilityCheckValue } from "./d20-test-rolls-that-stand.ts";
 
-/** What a saving throw hole is asked again with: its rerolls, or once they are decided, its added dice. */
-export type SavingThrowAfterRollAsk =
+/** What a Death Saving Throw hole is asked again with: its rerolls, or once they are decided, its added dice. */
+type DeathSavingThrowAfterRollAsk =
   | { readonly stage: "rerolls"; readonly options: SavingThrowRerollOptions }
   | {
       readonly stage: "addedDice";
       readonly options: CheckOrSaveAddedDieOptions;
+    };
+
+/** What a saving throw hole is asked again with: also, once the rest is decided, the choice to succeed on a failure. */
+export type SavingThrowAfterRollAsk =
+  | DeathSavingThrowAfterRollAsk
+  | {
+      readonly stage: "failedSavingThrowSuccess";
+      readonly option: BattleFailedSavingThrowSuccessOption;
     };
 
 /** What an ability check hole is asked again with: its rerolls, or once they are decided, its added dice. */
@@ -74,6 +93,8 @@ export type AbilityCheckAfterRollAsk =
 export type SavingThrowAfterRollUses = {
   readonly rerolls: SavingThrowRerollUses;
   readonly addedDice: CheckOrSaveAddedDieUses;
+  /** Absent on a Death Saving Throw, which has no choice to succeed. */
+  readonly failedSavingThrowSuccess?: FailedSavingThrowSuccessUse;
 };
 
 /** What an admitted ability check's after-roll decisions cost its roller. */
@@ -85,6 +106,9 @@ export type AbilityCheckAfterRollUses = {
 /** Why added dice on a roll whose rerolls are still undecided are refused. */
 export const D20_TEST_ADDED_DIE_BEFORE_REROLLS_MESSAGE =
   "Dice are added to a D20 Test only once its rerolls are decided.";
+/** Why a choice to succeed on a save with undecided rerolls or added dice is refused. */
+export const FAILED_SAVING_THROW_SUCCESS_BEFORE_ROLL_DECISIONS_MESSAGE =
+  "A creature chooses to succeed on a failed saving throw only once its rerolls and added dice are decided.";
 
 /** Where one roll's after-roll decisions stand. */
 export type D20TestAfterRoll<Roll, Ask, Uses> =
@@ -158,11 +182,31 @@ export function afterRollDecisions<
 export function savingThrowAfterRollDecisions<T extends BattleD20TestOutcome>(
   input: D20TestAfterRollContext & { readonly outcome: T },
 ): D20TestAfterRoll<T, SavingThrowAfterRollAsk, SavingThrowAfterRollUses> {
-  return afterRollDecisions(
+  const rolled = afterRollDecisions(
     d20TestOutcomeRerolls(input),
     input.outcome.d20TestAddedDice !== undefined,
     (outcome) => rolledOutcomeAddedDice({ ...input, outcome }),
   );
+  if (rolled.tag === "invalid") return rolled;
+  if (rolled.tag === "decisionsRequired")
+    return input.outcome.failedSavingThrowSuccess === undefined
+      ? rolled
+      : {
+          tag: "invalid",
+          issue: FAILED_SAVING_THROW_SUCCESS_BEFORE_ROLL_DECISIONS_MESSAGE,
+        };
+  const success = failedSavingThrowSuccess({ ...input, outcome: rolled.roll });
+  if (success.tag === "invalid") return success;
+  if (success.tag === "decisionsRequired")
+    return {
+      tag: "decisionsRequired",
+      ask: { stage: "failedSavingThrowSuccess", option: success.option },
+    };
+  return {
+    tag: "resolved",
+    roll: success.roll,
+    uses: { ...rolled.uses, failedSavingThrowSuccess: success.use },
+  };
 }
 
 /**
@@ -178,7 +222,7 @@ export function deathSavingThrowAfterRollDecisions(
   },
 ): D20TestAfterRoll<
   DeathSavingThrowRoll,
-  SavingThrowAfterRollAsk,
+  DeathSavingThrowAfterRollAsk,
   SavingThrowAfterRollUses
 > {
   const rollModifiers = d20RollModifierTermsTotal(
@@ -229,9 +273,12 @@ export function battleStateAfterSavingThrowAfterRollUses(
 ): BattleState {
   return uses.reduce(
     (current, use) =>
-      battleStateAfterCheckOrSaveAddedDieUses(
-        battleStateAfterSavingThrowRerollUses(current, [use.rerolls]),
-        [use.addedDice],
+      battleStateAfterFailedSavingThrowSuccess(
+        battleStateAfterCheckOrSaveAddedDieUses(
+          battleStateAfterSavingThrowRerollUses(current, [use.rerolls]),
+          [use.addedDice],
+        ),
+        use.failedSavingThrowSuccess ?? NO_FAILED_SAVING_THROW_SUCCESS_USE,
       ),
     state,
   );
@@ -256,6 +303,8 @@ export function battleStateAfterAbilityCheckAfterRollUses(
 export function savingThrowHoleAskedAfterRoll<
   T extends BattleSavingThrowAfterRollHoleOptions,
 >(hole: T, ask: SavingThrowAfterRollAsk): T {
+  if (ask.stage === "failedSavingThrowSuccess")
+    return savingThrowHoleWithFailedSavingThrowSuccessOption(hole, ask.option);
   return ask.stage === "rerolls"
     ? savingThrowHoleWithRerollOptions(hole, ask.options)
     : checkOrSaveHoleWithAddedDieOptions(hole, ask.options);

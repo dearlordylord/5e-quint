@@ -43,6 +43,9 @@ export type BattleStatBlockCombatantSource = {
   readonly legendaryActionUses?: NonNullable<
     BattleStatBlockExecutionSource["legendaryActionUses"]
   >;
+  readonly failedSavingThrowSuccessUses?: NonNullable<
+    BattleStatBlockExecutionSource["failedSavingThrowSuccessUses"]
+  >;
 } & Brand.Brand<"BattleStatBlockCombatantSource">;
 
 const BattleStatBlockCombatantSource =

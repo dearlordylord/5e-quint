@@ -10,6 +10,7 @@ import type { BattleState } from "./battle-state-execution.ts";
 import type { BattleStatBlockProjectionFailure } from "./stat-block-projection-failure.ts";
 import {
   projectAuthoredStatBlock,
+  resolveAuthoredStatBlockLairPresence,
   resolveAuthoredStatBlockSize,
 } from "./stat-block-authored-projection.ts";
 import { statBlockSpellInvocationAdmissionPlan } from "./stat-block-spell-invocation-admission-plan.ts";
@@ -52,6 +53,7 @@ import {
   admitStatBlockResourceGraph,
   admittedStatBlockExecutionState,
   parseStatBlockLegendaryActionUses,
+  statBlockResourcePoolCountsUses,
   type BattleStatBlockClosedResourceGraph,
   type BattleStatBlockExecutionSource,
   type BattleStatBlockRuntimeProcedure,
@@ -76,7 +78,7 @@ type RestoredStatBlockExecutionSource<
   TStatBlock extends BattleStatBlockExecutionSource,
 > = Omit<
   BattleStatBlockClosedResourceGraph<TStatBlock>,
-  "legendaryActionUses"
+  "legendaryActionUses" | "failedSavingThrowSuccessUses"
 > &
   BattleStatBlockExecutionSource;
 
@@ -216,6 +218,7 @@ export type AdmittedSpellcastingOccurrence = {
 
 export type AdmittedStatBlockOccurrences = {
   readonly legendaryActionUses?: PositiveInteger;
+  readonly failedSavingThrowSuccessUses?: PositiveInteger;
   readonly attacks: readonly AdmittedAttackOccurrence[];
   readonly unarmedStrike: AdmittedUnarmedStrikeOccurrence;
   readonly multiattacks: readonly AdmittedMultiattackOccurrence[];
@@ -292,6 +295,7 @@ function admitStatBlock(
     | "procedures"
     | "resources"
     | "legendaryActionUses"
+    | "failedSavingThrowSuccessUses"
   >,
 ): AdmittedStatBlock {
   const attacks: AdmittedAttackOccurrence[] = [];
@@ -376,6 +380,10 @@ function admitStatBlock(
         : {
             legendaryActionUses: statBlock.legendaryActionUses,
           }),
+      ...optionalProperty(
+        "failedSavingThrowSuccessUses",
+        statBlock.failedSavingThrowSuccessUses,
+      ),
       attacks,
       unarmedStrike: admittedUnarmedStrike(statBlock),
       multiattacks,
@@ -489,19 +497,11 @@ function allocateStatBlockExecution(
     | AdmittedSpellcastingOccurrence,
     BattleStatBlockProcedureExecutionRef
   >();
-  const legendaryUses = admitted.legendaryActionUses;
-  const legendaryPool =
-    legendaryUses === undefined
-      ? undefined
-      : ({
-          resourcePoolRef: allocateResourcePoolRef(allocator),
-          kind: "legendaryActions",
-          usesMax: resourceCount(legendaryUses),
-          usesRemaining: resourceCount(legendaryUses),
-        } satisfies Extract<
-          StatBlockResourcePoolState,
-          { readonly kind: "legendaryActions" }
-        >);
+  const legendaryPool = fullPoolWithoutDeclaration(
+    allocator,
+    "legendaryActions",
+    admitted.legendaryActionUses,
+  );
   if (legendaryPool !== undefined) resourcePools.push(legendaryPool);
 
   const attackProcedureRefs = new Map<
@@ -647,6 +647,16 @@ function allocateStatBlockExecution(
     });
   }
 
+  // Allocated last, so the trait does not move any procedure's pool reference.
+  const failedSavingThrowSuccessPool = fullPoolWithoutDeclaration(
+    allocator,
+    "failedSavingThrowSuccess",
+    admitted.failedSavingThrowSuccessUses,
+  );
+  if (failedSavingThrowSuccessPool !== undefined) {
+    resourcePools.push(failedSavingThrowSuccessPool);
+  }
+
   return {
     execution: admittedStatBlockExecutionState({
       scopeRef: allocator.scopeRef,
@@ -655,6 +665,24 @@ function allocateStatBlockExecution(
     }),
     procedureRefs,
   };
+}
+
+/** A full pool for uses the Stat Block does not list among its resources. */
+function fullPoolWithoutDeclaration<
+  TKind extends "legendaryActions" | "failedSavingThrowSuccess",
+>(
+  allocator: ExecutionReferenceAllocator,
+  kind: TKind,
+  uses: PositiveInteger | undefined,
+) {
+  return uses === undefined
+    ? undefined
+    : {
+        resourcePoolRef: allocateResourcePoolRef(allocator),
+        kind,
+        usesMax: resourceCount(uses),
+        usesRemaining: resourceCount(uses),
+      };
 }
 
 function runtimeSpellcastingGroupBinding(
@@ -930,13 +958,20 @@ function validateStatBlockExecutionRestoration<
   }
   const {
     legendaryActionUses: _sourceLegendaryActionUses,
-    ...sourceWithoutLegendaryActionUses
+    failedSavingThrowSuccessUses: _sourceFailedSavingThrowSuccessUses,
+    ...sourceWithoutUses
   } = source.success;
+  const failedSavingThrowSuccessUses: PositiveInteger | undefined =
+    restoration.statBlock.failedSavingThrowSuccessUses;
   return Result.succeed({
     snapshot,
     statBlock: {
-      ...sourceWithoutLegendaryActionUses,
+      ...sourceWithoutUses,
       ...optionalProperty("legendaryActionUses", legendaryActionUses.success),
+      ...optionalProperty(
+        "failedSavingThrowSuccessUses",
+        failedSavingThrowSuccessUses,
+      ),
     },
   });
 }
@@ -1093,6 +1128,8 @@ export function restoreAuthoredStatBlockExecutionAdmission(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly statBlock: StatBlockRecord;
+  /** What the table said when the creature joined the battle. */
+  readonly inLair?: boolean;
   readonly unitCatalog: UnitCatalog;
   readonly snapshot: StatBlockExecutionSnapshot;
 }): Result.Result<
@@ -1111,7 +1148,11 @@ export function restoreAuthoredStatBlockExecutionAdmission(input: {
   );
   if (Result.isFailure(resolvedStatBlock))
     return Result.fail(resolvedStatBlock.failure);
-  const projected = projectAuthoredStatBlock(resolvedStatBlock.success);
+  const statBlock = resolveAuthoredStatBlockLairPresence(
+    resolvedStatBlock.success,
+    input.inLair,
+  );
+  const projected = projectAuthoredStatBlock(statBlock);
   if (Result.isFailure(projected)) return Result.fail(projected.failure);
   const source = admitStatBlockResourceGraph(projected.success.runtime);
   if (Result.isFailure(source))
@@ -1130,10 +1171,7 @@ export function restoreAuthoredStatBlockExecutionAdmission(input: {
   const expected = admitStatBlockSpellInvocations(
     { ...actor, origin: { ...actor.origin, execution: allocated.execution } },
     input.state,
-    statBlockSpellInvocationAdmissionPlan(
-      resolvedStatBlock.success,
-      input.unitCatalog,
-    ),
+    statBlockSpellInvocationAdmissionPlan(statBlock, input.unitCatalog),
   );
   if (Result.isFailure(expected)) return Result.fail(expected.failure);
   const restoration = { statBlock: source.success, snapshot: input.snapshot };
@@ -1152,7 +1190,7 @@ function resourcePoolStateIsOutOfBounds(
   pool: StatBlockResourcePoolState,
 ): boolean {
   return (
-    (pool.kind === "daily" || pool.kind === "legendaryActions") &&
+    statBlockResourcePoolCountsUses(pool) &&
     (Number(pool.usesMax) < 1 ||
       Number(pool.usesRemaining) < 0 ||
       Number(pool.usesRemaining) > Number(pool.usesMax))
@@ -1329,6 +1367,9 @@ function resourcePoolStructuresMatch(
         pool.ownership === expected.ownership,
       legendaryActions: (pool) =>
         expected.kind === "legendaryActions" &&
+        pool.usesMax === expected.usesMax,
+      failedSavingThrowSuccess: (pool) =>
+        expected.kind === "failedSavingThrowSuccess" &&
         pool.usesMax === expected.usesMax,
     }),
   );

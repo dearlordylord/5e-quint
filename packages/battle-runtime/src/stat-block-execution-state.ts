@@ -72,6 +72,8 @@ export type BattleStatBlockExecutionSource = {
   readonly procedures: readonly BattleStatBlockRuntimeProcedure[];
   readonly resources: readonly BattleStatBlockRuntimeResource[];
   readonly legendaryActionUses?: PositiveIntegerType;
+  /** How often a trait lets the creature succeed on a saving throw it failed. */
+  readonly failedSavingThrowSuccessUses?: PositiveIntegerType;
 };
 
 /**
@@ -818,6 +820,12 @@ export type StatBlockResourcePoolState =
       readonly kind: "legendaryActions";
       readonly usesMax: ResourceCount;
       readonly usesRemaining: ResourceCount;
+    }
+  | {
+      readonly resourcePoolRef: BattleResourcePoolExecutionRef;
+      readonly kind: "failedSavingThrowSuccess";
+      readonly usesMax: ResourceCount;
+      readonly usesRemaining: ResourceCount;
     };
 
 export type StatBlockExecutionSnapshot = {
@@ -1070,8 +1078,42 @@ function statBlockResourcePool(
   );
 }
 
+/** Pools that count their uses, unlike ones that are only available or not. */
+export function statBlockResourcePoolCountsUses(
+  pool: StatBlockResourcePoolState,
+): pool is Extract<StatBlockResourcePoolState, { readonly usesMax: unknown }> {
+  return (
+    pool.kind === "daily" ||
+    pool.kind === "legendaryActions" ||
+    pool.kind === "failedSavingThrowSuccess"
+  );
+}
+
+/** Whether a trait still lets the creature succeed on a saving throw it failed. */
+export function statBlockFailedSavingThrowSuccessAvailable(
+  execution: StatBlockExecutionState,
+): boolean {
+  return execution.resourcePools.some(
+    (pool) =>
+      pool.kind === "failedSavingThrowSuccess" &&
+      resourcePoolAvailableUses(pool) > 0,
+  );
+}
+
+/** Pays for one saving throw succeeded that way. */
+export function spendStatBlockFailedSavingThrowSuccess(
+  execution: StatBlockExecutionState,
+): StatBlockExecutionState {
+  return spendStatBlockResourcePoolUses(
+    execution,
+    execution.resourcePools.flatMap((pool) =>
+      pool.kind === "failedSavingThrowSuccess" ? [pool.resourcePoolRef] : [],
+    ),
+  );
+}
+
 function resourcePoolAvailableUses(pool: StatBlockResourcePoolState): number {
-  return pool.kind === "daily" || pool.kind === "legendaryActions"
+  return statBlockResourcePoolCountsUses(pool)
     ? Number(pool.usesRemaining)
     : pool.available
       ? 1
@@ -1126,7 +1168,7 @@ function spendResourcePool(
   pool: StatBlockResourcePoolState,
   requiredUses: number,
 ): StatBlockResourcePoolState {
-  if (pool.kind === "daily" || pool.kind === "legendaryActions") {
+  if (statBlockResourcePoolCountsUses(pool)) {
     return {
       ...pool,
       usesRemaining: resourceCount(Number(pool.usesRemaining) - requiredUses),
