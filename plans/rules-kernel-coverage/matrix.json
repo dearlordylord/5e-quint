@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 245,
-    "covered": 229,
+    "total": 246,
+    "covered": 230,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 200,
+      "battle": 201,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 229,
+      "covered": 230,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -6227,6 +6227,41 @@
       "title": "A hit's failed saving throw can wound a creature that has no such wound: it loses Hit Points, which isn't damage, at the start of each of its turns until time, a spell's healing or an action closes the wound"
     },
     {
+      "id": "BATTLE.STAT_BLOCK.BURNING_ON_HIT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-burning-on-hit.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/statblock-attack-burning-support.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit.qnt"
+      ],
+      "reason": "The QNT owner covers which targets a hit sets on fire, that a second hit adds no second fire, that a burning creature takes at most one d4 of Fire damage each turn, and that rolling on the ground takes an action and leaves the creature Prone while a table ruling only ends the fire. burning.ts starts the fire, turn-boundary-lifecycle asks for its damage, and extinguish-fire ends it. The runtime contract covers the Fire Elemental's Burn and Multiattack and the Magmin's Touch, Opportunity Attacks and readied attacks, Resistance, Immunity, Concentration, a creature at 0 Hit Points and objects; it does not claim model-based sequencing parity. The later damage of a burning object is the table's.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/burning.ts",
+        "packages/battle-runtime/src/battle-reducer/extinguish-fire.ts",
+        "packages/battle-runtime/src/battle-reducer/extinguish-fire-policy.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "packages/battle-runtime/src/statblock-attack-burning-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Fire Elemental",
+        ".references/srd-5.2.1/monsters-A-Z.md#Magmin",
+        ".references/srd-5.2.1/rules-glossary.md#Burning [Hazard]",
+        "ASSUMPTIONS.md#A144"
+      ],
+      "title": "A Stat Block attack that hits can set a creature or a flammable object on fire: a burning creature takes Fire damage at the start of each of its turns until its action or the table puts the fire out"
+    },
+    {
       "id": "BATTLE.CONDITION.PETRIFIED_DEFENSES",
       "kind": "state-transition",
       "parityWitnesses": [
@@ -8992,12 +9027,13 @@
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.DAMAGE.ATTACK_BRANCHES",
-        "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES"
+        "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES",
+        "BATTLE.STAT_BLOCK.BURNING_ON_HIT"
       ],
       "followUpTaskIds": [],
       "holeKind": "targetChoice",
       "id": "BattleTargetChoiceHole",
-      "reason": "Target identity is a table decision, but accepted targets change reducer legality and downstream effects. Search target identity is semantic after the table supplies the hidden candidate set: the reducer compares the Ability Check total to the stored discovery DC and may reveal the target. Candidate discovery, vicinity, visibility, range, and other target-admission facts remain boundary evidence.",
+      "reason": "Target identity is a table decision, but accepted targets change reducer legality and downstream effects. Search target identity is semantic after the table supplies the hidden candidate set: the reducer compares the Ability Check total to the stored discovery DC and may reveal the target. Whether an attacked object is flammable, and worn or carried, is a table fact that decides if a hit sets it on fire. Candidate discovery, vicinity, visibility, range, and other target-admission facts remain boundary evidence.",
       "subject": "battle-hole-family"
     },
     {
@@ -9548,12 +9584,13 @@
         "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
         "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS",
-        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT"
+        "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT",
+        "BATTLE.STAT_BLOCK.BURNING_ON_HIT"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleSpellTurnStartDamageRollHole",
-      "reason": "Turn-start spell damage rolls reuse shared HP damage and the generic damage-disposition split; timed after-hit spell damage lifecycle is covered by the after-hit rider obligation. The damage of a Stat Block attack's condition is covered by the condition until an end-turn save obligation.",
+      "reason": "Turn-start spell damage rolls reuse shared HP damage and the generic damage-disposition split; timed after-hit spell damage lifecycle is covered by the after-hit rider obligation. The damage of a Stat Block attack's condition is covered by the condition until an end-turn save obligation. The damage of the Burning hazard is covered by the burning on a hit obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -14480,6 +14517,18 @@
       "evidence": "Focused run-block evidence for the failed save, a creature already wounded, Temporary Hit Points, 0 Hit Points, the minute's end, a spell's healing, and the check that stanches the wound.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns which targets a hit sets on fire, the Fire damage a burning creature takes each turn, and what puts the fire out.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.BURNING_ON_HIT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for creatures and objects, a second hit, rolling on the ground with and without an action or the Prone condition, and dousing the fire.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -19745,6 +19794,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit.qnt",
       "role": "semantic-core"
     },
     {
@@ -25224,6 +25278,29 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "record-update",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.BURNING_ON_HIT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit.qnt"
       ],
       "status": "generation-subset-clean"
     },

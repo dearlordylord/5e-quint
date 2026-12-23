@@ -28,6 +28,7 @@ const WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES = [
   "attackHitNextAttackRollRider",
   "attackHitSavingThrowRider",
   "attackHitLimitRider",
+  "attackHitBurningRider",
 ] as const;
 
 const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
@@ -322,6 +323,7 @@ const attackHitEffectCategories: Partial<
   next_attack_roll_advantage: "attackHitNextAttackRollRider",
   prevent_reactions: "attackHitLimitRider",
   decrease_speed: "attackHitLimitRider",
+  start_burning: "attackHitBurningRider",
   apply_condition_until_long_rest_save: "attackHitTimedConditionRider",
   target_saving_throw: "attackHitSavingThrowRider",
 };

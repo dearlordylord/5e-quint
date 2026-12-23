@@ -320,6 +320,7 @@ let Effect : Type =
       , direction : Optional Text
       , distance : Optional ForcedMovementDistance
       , appliesTo : Optional Text
+      , flammableObjects : Optional Text
       , feet : Optional Natural
       , ability : Optional Text
       , dc : Optional Natural
@@ -351,6 +352,7 @@ let defaultEffect : Effect =
       , direction = None Text
       , distance = None ForcedMovementDistance
       , appliesTo = None Text
+      , flammableObjects = None Text
       , feet = None Natural
       , ability = None Text
       , dc = None Natural
@@ -705,6 +707,15 @@ let decreaseSpeed : { feet : Natural } -> Effect =
             , feet = Some input.feet
             , expiresAt = Some { kind = "target_next_turn_end" }
             }
+
+let startBurning : Effect =
+      defaultEffect // { kind = "start_burning", flammableObjects = Some "any" }
+
+let startBurningUnlessWornOrCarried : Effect =
+          defaultEffect
+      //  { kind = "start_burning"
+          , flammableObjects = Some "not_worn_or_carried"
+          }
 
 let nextAttackRollDisadvantage : { expiresAt : ConditionExpiration } -> Effect =
       λ(input : { expiresAt : ConditionExpiration }) ->
@@ -1670,6 +1681,8 @@ in  { Effect
     , nextAttackRollBySourceAdvantage
     , preventReactions
     , decreaseSpeed
+    , startBurning
+    , startBurningUnlessWornOrCarried
     , targetSavingThrow
     , SavingThrowFailure
     , conditionUntil

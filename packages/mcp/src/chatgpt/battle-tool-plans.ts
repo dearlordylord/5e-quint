@@ -214,6 +214,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when the table reports that a creature starts falling. Record the fall and offer eligible Reactions. Supply reactionSpellTargetFacts from the table, using [] when no qualifying targets exist.",
   },
+  report_fire_out: {
+    family: "battleActions",
+    description:
+      "Use when the table rules that the fire on a burning creature goes out because it is doused, submerged, or suffocated. It costs no action.",
+  },
   report_linked_defense_separation: {
     family: "events",
     description:
@@ -254,6 +259,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     family: "battleActions",
     description:
       "Use when the active combatant expends a Spell Slot of the offered level to regain a use of a feature that has none left. It costs no action, once on each of its turns.",
+  },
+  extinguish_fire: {
+    family: "battleActions",
+    description:
+      "Use when a burning combatant takes an action to extinguish the fire on itself by dropping Prone and rolling on the ground.",
   },
   stanch_wound: {
     family: "battleActions",

@@ -141,6 +141,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   creatureTypeProtectionConditionAttempt: false,
   creatureTypeProtectionPossessionAttempt: false,
   endPersistentAreaTraitForEnvironment: false,
+  endBurningForEnvironment: false,
   linkedDefenseResistanceDamageShareSeparation: false,
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: false,

@@ -471,6 +471,10 @@ const StatBlockAttackNextAttackRollRiderSchema = Schema.Union([
   }),
 ]);
 
+const StatBlockAttackBurningRiderSchema = Schema.Struct({
+  flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
+});
+
 const StatBlockAttackLimitRiderSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("reactionsPrevented"),
@@ -559,6 +563,7 @@ const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   ),
   savingThrowRider: Schema.optionalKey(StatBlockAttackSavingThrowRiderSchema),
   limitRider: Schema.optionalKey(StatBlockAttackLimitRiderSchema),
+  burningRider: Schema.optionalKey(StatBlockAttackBurningRiderSchema),
   hitPointMaximumDecrease: Schema.optionalKey(HitPointMaximumDecreaseSchema),
 });
 

@@ -42,6 +42,7 @@ import {
   concentrates,
   concentrating,
   hpLost,
+  pendingHolesRoundTrip,
   rolledAttack,
   rolledOpportunityAttack,
   rolledReadiedAttack,
@@ -164,10 +165,11 @@ describe("battle runtime: a hit's condition with a save at the end of each turn"
 
   test("the poison deals its damage at the start of each of the target's turns", () => {
     const hit = afterBite(pitFiend());
+    const pending = endTurn({ state: hit, actorId: goblinId });
+    const asked = requireHole(pending, "rolledDice");
 
-    expect(
-      requireHole(endTurn({ state: hit, actorId: goblinId }), "rolledDice"),
-    ).toMatchObject({
+    expect(pendingHolesRoundTrip(pending)).toEqual([asked]);
+    expect(asked).toMatchObject({
       label: "Turn-start damage (6d6)",
       spellTurnStartDamage: {
         targetId: fighterId,

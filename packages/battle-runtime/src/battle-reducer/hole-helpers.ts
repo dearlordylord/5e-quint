@@ -6,6 +6,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hide-action-obscurement-permission
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
+import { attackRequiresObjectFlammability } from "./burning.ts";
 import { grapplesLetAttackTarget } from "./stat-block-grapple.ts";
 import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
@@ -482,7 +483,13 @@ export function ordinaryAttackTargetHole(
   return ordinaryObjectAttackOptionIsSupported(state, actorId, attack)
     ? {
         ...hole,
-        attack: { ...hole.attack, acceptsObjectTarget: true },
+        attack: {
+          ...hole.attack,
+          acceptsObjectTarget: true,
+          ...(attackRequiresObjectFlammability(attack)
+            ? { requiresObjectFlammability: true as const }
+            : {}),
+        },
       }
     : hole;
 }

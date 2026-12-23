@@ -104,6 +104,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
       BATTLE_SUBJECT_EXPOSURE["action.shakeAwakeFromStagedCondition"],
     "action.shove": BATTLE_SUBJECT_EXPOSURE["action.shove"],
     "action.stanchWound": BATTLE_SUBJECT_EXPOSURE["action.stanchWound"],
+    "action.extinguishFire": BATTLE_SUBJECT_EXPOSURE["action.extinguishFire"],
     "runtimeCommand.interactWithObject":
       BATTLE_SUBJECT_EXPOSURE["runtimeCommand.interactWithObject"],
     "runtimeCommand.pickUpHeldWeapon":

@@ -201,6 +201,12 @@ type SupportedStatBlockAttackHitPointMaximumDecreaseEffect = Extract<
   { readonly kind: "decrease_hit_point_maximum_by_damage_taken" }
 >;
 
+/** The fire the hit starts on its target (Burn, Touch). */
+export type StatBlockAttackStartBurningEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "start_burning" }
+>;
+
 /** Extra damage and Prone after a straight move at the target (Ram). */
 type SupportedStatBlockAttackStraightMovementRiderEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
@@ -608,6 +614,12 @@ export type StatBlockAttackLimitRider =
       readonly expiresAt: "target_next_turn_end";
     };
 
+/** "If the target is a creature or a flammable object, it starts burning." */
+export type StatBlockAttackBurningRider = Pick<
+  StatBlockAttackStartBurningEffect,
+  "flammableObjects"
+>;
+
 /**
  * "First Failure: The target has the Restrained condition. The target repeats
  * the save at the end of its next turn if it is still Restrained, ending the
@@ -1010,6 +1022,7 @@ export type SelectedStatBlockAttackHitEffects = {
   readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
   readonly nextAttackRollRider?: StatBlockAttackNextAttackRollRider;
   readonly limitRider?: StatBlockAttackLimitRider;
+  readonly burningRider?: StatBlockAttackBurningRider;
   readonly savingThrowRider?: StatBlockAttackSavingThrowRider;
   /** The hit drains the target's Hit Point maximum by the damage it takes. */
   readonly hitPointMaximumDecrease?: HitPointMaximumDecrease;

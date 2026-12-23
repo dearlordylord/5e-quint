@@ -89,7 +89,10 @@ import type {
 } from "../identity.ts";
 import type { BattleSpellEffectLevel } from "../procedure-execution/spell-effect-level.ts";
 import type { SourcedSpellWeaponAttackOverrideTemplate as SpellWeaponAttackOverrideEffect } from "../procedure-execution/weapon-attack-override.ts";
-import type { BattleActiveEffectExpiration } from "./expiration.ts";
+import type {
+  BattleActiveEffectExpiration,
+  BattleFireActiveEffectExpiration,
+} from "./expiration.ts";
 
 export type {
   BattleActiveEffectExpiration,
@@ -624,6 +627,17 @@ export type WoundActiveEffect = BattleActiveEffectSource &
     >;
   };
 
+/**
+ * The Burning hazard on a creature, whose damage is the hazard's own
+ * (`BURNING_TURN_START_DAMAGE`). No turn or duration ends it: a creature
+ * extinguishes the fire on itself, or the table rules that it goes out.
+ */
+export type BurningActiveEffect = BattleActiveEffectSource &
+  BattleReplayAddressableEffect & {
+    readonly kind: "burning";
+    readonly expiresAt: BattleFireActiveEffectExpiration;
+  };
+
 export type BattleActiveEffect = (
   | (BattleUnitFeatureEffectBase & {
       readonly kind: "bardicInspirationDie";
@@ -727,6 +741,7 @@ export type BattleActiveEffect = (
       ))
   | ConditionActiveEffect
   | WoundActiveEffect
+  | BurningActiveEffect
   | (BattleSpellEffectBase & {
       readonly kind: "abilityD20TestRollModeEndTurnSave";
       readonly ability: Ability;
@@ -1287,6 +1302,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "linkedDefenseResistanceDamageShare",
   "persistentAreaSaveConditionEscape",
   "wound",
+  "burning",
 ] as const satisfies readonly BattleActiveEffect["kind"][];
 
 type MissingBattleActiveEffectKind = Exclude<

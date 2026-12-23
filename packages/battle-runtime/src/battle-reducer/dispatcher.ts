@@ -182,6 +182,10 @@ import {
   resolveShoveWithWeaponChange,
   resolveStatBlockBonusActionOption,
 } from "./attack-resolution.ts";
+import {
+  resolveEndBurningForEnvironment,
+  resolveExtinguishFire,
+} from "./extinguish-fire.ts";
 import { resolveStanchWound } from "./stanch-wound.ts";
 import { resolveHelpAbilityCheck } from "./help-ability-check.ts";
 import {
@@ -357,7 +361,59 @@ const ACTIVE_EFFECT_ENDING_ACTIONS = [
   "shakeAwakeFromStagedCondition",
   "shakeAwakeFromAreaControl",
   "stanchWound",
+  "extinguishFire",
 ] as const;
+
+/** What the table can rule that wind, water or the like has ended. */
+const COMMANDS_FOR_WHAT_ENVIRONMENT_ENDS = [
+  "endPersistentAreaTraitForEnvironment",
+  "endBurningForEnvironment",
+  "endPersistentAreaSaveDamageForEnvironment",
+] as const;
+
+type EndedByEnvironmentSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "runtimeCommand";
+    readonly command: (typeof COMMANDS_FOR_WHAT_ENVIRONMENT_ENDS)[number];
+  }
+>;
+
+function isEndedByEnvironmentSubject(
+  subject: Extract<BattleSubject, { readonly tag: "runtimeCommand" }>,
+): subject is EndedByEnvironmentSubject {
+  return COMMANDS_FOR_WHAT_ENVIRONMENT_ENDS.some(
+    (command) => command === subject.command,
+  );
+}
+
+function resolveEndedByEnvironment(
+  input: AdmittedBattleResolutionInput,
+  subject: EndedByEnvironmentSubject,
+): BattleResolutionResult {
+  return Match.value(subject).pipe(
+    Match.when(
+      { command: "endPersistentAreaTraitForEnvironment" },
+      (areaTrait) =>
+        resolveDispersePersistentAreaTraitCommand({
+          ...input,
+          subject: areaTrait,
+        }),
+    ),
+    Match.when({ command: "endBurningForEnvironment" }, (burning) =>
+      resolveEndBurningForEnvironment({ ...input, subject: burning }),
+    ),
+    Match.when(
+      { command: "endPersistentAreaSaveDamageForEnvironment" },
+      (area) =>
+        resolveDisperseTranslatingPersistentAreaCommand({
+          ...input,
+          subject: area,
+        }),
+    ),
+    Match.exhaustive,
+  );
+}
 
 type ActiveEffectEndingActionSubject = Extract<
   BattleSubject,
@@ -395,6 +451,9 @@ function resolveActiveEffectEndingAction(
     ),
     Match.when({ action: "stanchWound" }, (stanch) =>
       resolveStanchWound({ ...input, subject: stanch }),
+    ),
+    Match.when({ action: "extinguishFire" }, (extinguish) =>
+      resolveExtinguishFire({ ...input, subject: extinguish }),
     ),
     Match.exhaustive,
   );
@@ -1533,14 +1592,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
           subject,
         });
       }
-      if (subject.command === "endPersistentAreaTraitForEnvironment") {
-        return resolveDispersePersistentAreaTraitCommand({ ...input, subject });
-      }
-      if (subject.command === "endPersistentAreaSaveDamageForEnvironment") {
-        return resolveDisperseTranslatingPersistentAreaCommand({
-          ...input,
-          subject,
-        });
+      if (isEndedByEnvironmentSubject(subject)) {
+        return resolveEndedByEnvironment(input, subject);
       }
       if (subject.command === "linkedDefenseResistanceDamageShareSeparation") {
         return resolveLinkedDefenseResistanceDamageShareSeparationCommand({

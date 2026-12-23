@@ -130,7 +130,7 @@
       "module/binding:damageRelationshipQuestions": 13
     },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
-      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 61
+      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 60
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
       "module/binding:rollModifierRouteForResolution": 16,

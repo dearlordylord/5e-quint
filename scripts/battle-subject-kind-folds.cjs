@@ -97,6 +97,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "endPersistentAreaSaveConditionEscapeForDeparture":
     case "endPersistentAreaSaveConditionEscapeForAreaRemoval":
     case "endPersistentAreaTraitForEnvironment":
+    case "endBurningForEnvironment":
     case "endPersistentAreaSaveDamageForEnvironment":
     case "linkedDefenseResistanceDamageShareSeparation":
     case "endConcentration":
@@ -169,6 +170,7 @@ function subjectKindFromDiscriminators(tag, discriminator, discriminatorValue) {
         case "shakeAwakeFromStagedCondition":
         case "shakeAwakeFromAreaControl":
         case "stanchWound":
+        case "extinguishFire":
           return "actionConditionIntervention";
         default:
           return unknownSubjectKind(tag, discriminatorValue);

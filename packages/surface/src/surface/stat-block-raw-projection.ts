@@ -554,6 +554,10 @@ const AttackEffectProjectionSchema = Schema.Union([
     expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
   }),
   Schema.Struct({
+    kind: Schema.Literal("start_burning"),
+    flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("apply_condition"),
     condition: ConditionSchema,
     expiresAt: TurnConditionExpirationSchema,
@@ -4237,6 +4241,25 @@ const speedDecreaseEffect = (
       ];
 };
 
+const START_BURNING_TEXT =
+  /If the target is a creature or a flammable object(?<unattended> that isn't being worn or carried)?, it starts burning\.?$/;
+
+/** The hit's start of the Burning hazard. */
+const startBurningEffect = (hit: string): readonly AttackEffectProjection[] => {
+  const match = hit.match(START_BURNING_TEXT);
+  return match === null
+    ? []
+    : [
+        {
+          kind: "start_burning",
+          flammableObjects:
+            match.groups?.unattended === undefined
+              ? "any"
+              : "not_worn_or_carried",
+        },
+      ];
+};
+
 const HIT_POINT_MAXIMUM_DECREASE_TEXT =
   /If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken/;
 
@@ -4587,6 +4610,7 @@ const attackConditionEffects = (
   ...nextAttackRollAdvantageEffect(hit),
   ...preventedReactionsEffect(hit),
   ...speedDecreaseEffect(issueContext, hit, entryName),
+  ...startBurningEffect(hit),
   ...targetSavingThrowAttackEffect(issueContext, hit, entryName),
   ...longRestSaveAttackEffect(issueContext, hit, entryName),
 ];
@@ -4615,6 +4639,7 @@ const attackHitResidual = (hit: string): string =>
     .replace(NEXT_ATTACK_ROLL_ADVANTAGE_TEXT, "")
     .replace(PREVENTED_REACTIONS_TEXT, "")
     .replace(SPEED_DECREASE_TEXT, "")
+    .replace(START_BURNING_TEXT, "")
     .replace(
       /if (?:the attack roll|the [A-Za-z ]+) had Advantage(?: on the attack roll)?/i,
       "",
@@ -6232,6 +6257,7 @@ const projectAttackEffect = (
     ),
     Match.when({ kind: "prevent_reactions" }, (prevented) => prevented),
     Match.when({ kind: "decrease_speed" }, (decrease) => decrease),
+    Match.when({ kind: "start_burning" }, (burning) => burning),
     Match.when({ kind: "target_saving_throw" }, ({ onFail, ...save }) => ({
       ...save,
       onFail: projectSavingThrowFailure(
@@ -6549,6 +6575,7 @@ const projectExecutableProcedure = (
           { kind: "next_attack_roll_advantage" },
           { kind: "prevent_reactions" },
           { kind: "decrease_speed" },
+          { kind: "start_burning" },
           { kind: "target_saving_throw" },
           { kind: "apply_condition_until_long_rest_save" },
           { kind: "apply_condition" },
@@ -6571,6 +6598,7 @@ const projectExecutableProcedure = (
           { kind: "next_attack_roll_advantage" },
           { kind: "prevent_reactions" },
           { kind: "decrease_speed" },
+          { kind: "start_burning" },
           { kind: "target_saving_throw" },
           { kind: "apply_condition_until_long_rest_save" },
           { kind: "apply_condition" },

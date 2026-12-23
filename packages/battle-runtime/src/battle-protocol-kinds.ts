@@ -341,6 +341,7 @@ function actionSubjectKind(
       () => "actionConditionIntervention" as const,
     ),
     byAction("stanchWound", () => "actionConditionIntervention" as const),
+    byAction("extinguishFire", () => "actionConditionIntervention" as const),
     Match.exhaustive,
   );
 }
@@ -506,6 +507,10 @@ function runtimeCommandSubjectKind(
         () => "runtimeEffectCleanup" as const,
       ),
       byCommand(
+        "endBurningForEnvironment",
+        () => "runtimeEffectCleanup" as const,
+      ),
+      byCommand(
         "endPersistentAreaSaveDamageForEnvironment",
         () => "runtimeEffectCleanup" as const,
       ),
@@ -541,9 +546,9 @@ function runtimeCommandSubjectKind(
         "executeCompelledFlee",
         () => "runtimeCompelledAction" as const,
       ),
-      byCommand("endConcentration", () => "runtimeEffectCleanup" as const),
     )
     .pipe(
+      byCommand("endConcentration", () => "runtimeEffectCleanup" as const),
       byCommand("endOngoingFeature", () => "runtimeEffectCleanup" as const),
       byCommand("reportReadyTrigger", () => "runtimeTableDecision" as const),
       byCommand(

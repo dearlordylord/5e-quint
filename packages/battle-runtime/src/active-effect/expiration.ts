@@ -27,6 +27,11 @@ export type BattleSourceTurnActiveEffectExpiration = {
   readonly kind: "startOfSourceTurn";
 };
 
+/** Ends when the creature's fire is extinguished or goes out, at no set time. */
+export type BattleFireActiveEffectExpiration = {
+  readonly kind: "untilExtinguished";
+};
+
 export type DurationBattleActiveEffectExpiration = {
   readonly kind: "duration";
   readonly durationTicks: ElapsedTimeTicks;

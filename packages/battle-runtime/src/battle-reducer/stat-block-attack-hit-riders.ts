@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.BURNING_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
@@ -6,6 +7,7 @@ import type {
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import { battleWithStatBlockAttackBurning } from "./burning.ts";
 import { resolveStatBlockAttackForcedMovement } from "./stat-block-forced-movement.ts";
 import { battleWithHitGrantedAttack } from "./stat-block-hit-granted-attack.ts";
 import { battleWithStatBlockAttackNextAttackRollRider } from "./stat-block-next-attack-roll.ts";
@@ -14,8 +16,8 @@ import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-c
 /**
  * What a stat block attack's hit does besides its damage, in the order it is
  * printed: a push or pull, then a condition, then Advantage or Disadvantage on
- * a next attack roll, then an attack it grants. Conditions until a turn and
- * limits come with the damage instead. A miss, or another kind of attack,
+ * a next attack roll, then a fire, then an attack it grants. Conditions until a
+ * turn and limits come with the damage instead. A miss, or another kind of attack,
  * changes nothing.
  */
 export function attackHitRiders(input: {
@@ -52,8 +54,13 @@ export function attackHitRiders(input: {
   return {
     ...moved,
     state: battleWithHitGrantedAttack({
-      state: battleWithStatBlockAttackNextAttackRollRider({
-        state,
+      state: battleWithStatBlockAttackBurning({
+        state: battleWithStatBlockAttackNextAttackRollRider({
+          state,
+          attackerId,
+          targetId,
+          attack,
+        }),
         attackerId,
         targetId,
         attack,

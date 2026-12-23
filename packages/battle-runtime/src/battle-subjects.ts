@@ -98,6 +98,7 @@ export const BATTLE_SUBJECT_ACTIONS = [
   "shakeAwakeFromStagedCondition",
   "shakeAwakeFromAreaControl",
   "stanchWound",
+  "extinguishFire",
 ] as const;
 export type BattleSubjectAction = (typeof BATTLE_SUBJECT_ACTIONS)[number];
 
@@ -240,6 +241,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "creatureTypeProtectionConditionAttempt",
   "creatureTypeProtectionPossessionAttempt",
   "endPersistentAreaTraitForEnvironment",
+  "endBurningForEnvironment",
   "linkedDefenseResistanceDamageShareSeparation",
   "fixedCostMovementReplacement",
   "grantedAreaSaveDamageAction",
@@ -1045,6 +1047,11 @@ export const BattleReadyActionSubjectSchema = Schema.Union([
     targetId: CombatantId,
     effectRef: BattleEffectExecutionRef,
   }),
+  Schema.Struct({
+    tag: Schema.Literal("action"),
+    actorId: CombatantId,
+    action: Schema.Literal("extinguishFire"),
+  }),
   BattleInteractWithObjectSubjectSchema,
   BattlePickUpHeldWeaponSubjectSchema,
   BattlePickUpWeaponToCarrySubjectSchema,
@@ -1587,6 +1594,13 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("endBurningForEnvironment"),
+    ...RejectRedundantSpellSourceFields,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("linkedDefenseResistanceDamageShareSeparation"),
     ...RejectRedundantSpellSourceFields,
     effectRef: BattleEffectExecutionRef,
@@ -1742,6 +1756,7 @@ function battleActionSubjectProcedureRefs(
       shakeAwakeFromStagedCondition: noProcedureExecutionReferences,
       shakeAwakeFromAreaControl: noProcedureExecutionReferences,
       stanchWound: noProcedureExecutionReferences,
+      extinguishFire: noProcedureExecutionReferences,
     }),
   );
 }
@@ -1801,6 +1816,7 @@ function battleRuntimeCommandProcedureRefs(
       creatureTypeProtectionConditionAttempt: noProcedureExecutionReferences,
       creatureTypeProtectionPossessionAttempt: noProcedureExecutionReferences,
       endPersistentAreaTraitForEnvironment: noProcedureExecutionReferences,
+      endBurningForEnvironment: noProcedureExecutionReferences,
       linkedDefenseResistanceDamageShareSeparation:
         noProcedureExecutionReferences,
       fixedCostMovementReplacement: noProcedureExecutionReferences,
@@ -1901,6 +1917,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         creatureTypeProtectionConditionAttempt: (v) => v.actorId,
         creatureTypeProtectionPossessionAttempt: (v) => v.actorId,
         endPersistentAreaTraitForEnvironment: (v) => v.actorId,
+        endBurningForEnvironment: (v) => v.actorId,
         linkedDefenseResistanceDamageShareSeparation: (v) => v.actorId,
         fixedCostMovementReplacement: (v) => v.actorId,
         grantedAreaSaveDamageAction: (v) => v.actorId,
@@ -1992,6 +2009,7 @@ function battleActionSubjectBoundExecutionReferences(
       shakeAwakeFromStagedCondition: noBoundExecutionReferences,
       shakeAwakeFromAreaControl: noBoundExecutionReferences,
       stanchWound: targetActiveEffectReference,
+      extinguishFire: noBoundExecutionReferences,
     }),
   );
 }
@@ -2118,6 +2136,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       creatureTypeProtectionConditionAttempt: noBoundExecutionReferences,
       creatureTypeProtectionPossessionAttempt: noBoundExecutionReferences,
       endPersistentAreaTraitForEnvironment: noBoundExecutionReferences,
+      endBurningForEnvironment: noBoundExecutionReferences,
       linkedDefenseResistanceDamageShareSeparation: targetEffect,
       fixedCostMovementReplacement: actorEffect,
       grantedAreaSaveDamageAction: actorEffect,
@@ -2508,8 +2527,11 @@ function battleSubjectKey(subject: BattleSubject): string {
           Match.when({ tag: "action", action: "ready" }, (action) =>
             JSON.stringify([action.tag, action.actorId, action.action]),
           ),
-          Match.when({ tag: "action", action: "search" }, (action) =>
-            JSON.stringify([action.tag, action.actorId, action.action]),
+          Match.whenOr(
+            { tag: "action", action: "search" },
+            { tag: "action", action: "extinguishFire" },
+            (action) =>
+              JSON.stringify([action.tag, action.actorId, action.action]),
           ),
           Match.when({ tag: "action", action: "grapple" }, (action) =>
             JSON.stringify([

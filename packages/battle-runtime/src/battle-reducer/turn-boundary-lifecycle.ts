@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.WOUND_ON_HIT
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.BURNING_ON_HIT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
@@ -31,8 +32,10 @@ import type {
   ConditionActiveEffectEndingBy,
   ConditionEffectFollowUpSave,
   ConditionTurnStartDamage,
+  BurningActiveEffect,
   WoundActiveEffect,
 } from "../active-effect/types.ts";
+import { BURNING_TURN_START_DAMAGE, isBurningEffect } from "./burning.ts";
 import { applySpellHpHealing, woundEffects } from "./wounds.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
@@ -433,6 +436,7 @@ type StartTurnOccurrenceHandle =
       >;
     }
   | { readonly kind: "woundHitPointLoss"; readonly wound: WoundActiveEffect }
+  | { readonly kind: "burningDamage"; readonly effect: BurningActiveEffect }
   | {
       readonly kind: "persistentAreaSourceTurnTranslation";
       readonly movement: TranslatingPersistentAreaStartTurnMovement;
@@ -509,6 +513,9 @@ function startTurnOccurrenceOptionForHandle(
     Match.when({ kind: "spellTurnStartDamageAndSave" }, ({ effect }) =>
       spellTurnStartDamageOccurrenceOption(effect),
     ),
+    Match.when({ kind: "burningDamage" }, ({ effect }) =>
+      spellTurnStartDamageOccurrenceOption(effect),
+    ),
     Match.when({ kind: "woundHitPointLoss" }, ({ wound }) =>
       startTurnOccurrenceOption(
         "woundHitPointLoss",
@@ -563,10 +570,7 @@ function startTurnOccurrenceHandlesForState(
       ? [{ kind: "spellAuraTurnStartHealing" as const }]
       : []),
     ...spellTurnStartDamageEffects(state, actor).map(
-      (effect): StartTurnOccurrenceHandle =>
-        effect.kind === "condition"
-          ? { kind: "conditionTurnStartDamage", effect }
-          : { kind: "spellTurnStartDamageAndSave", effect },
+      spellTurnStartDamageOccurrenceHandle,
     ),
     ...woundsThatLoseHitPoints(actor).map((wound) => ({
       kind: "woundHitPointLoss" as const,
@@ -1711,11 +1715,14 @@ function spellTurnStartDamageEffects(
         effect.conditions.some((condition) =>
           hasCondition(combatantConditions(state, combatant), condition),
         )) ||
-      effect.kind === "spellTurnStartDamageAndSave",
+      effect.kind === "spellTurnStartDamageAndSave" ||
+      isBurningEffect(effect),
   );
 }
 
+/** An effect whose damage a creature takes at the start of each of its turns. */
 type SpellTurnStartDamageEffect =
+  | BurningActiveEffect
   | (ConditionActiveEffect & {
       readonly turnStartDamage: ConditionTurnStartDamage;
     })
@@ -1724,13 +1731,34 @@ type SpellTurnStartDamageEffect =
       { readonly kind: "spellTurnStartDamageAndSave" }
     >;
 
+function spellTurnStartDamageOccurrenceHandle(
+  effect: SpellTurnStartDamageEffect,
+): Extract<
+  StartTurnOccurrenceHandle,
+  { readonly effect: SpellTurnStartDamageEffect }
+> {
+  return Match.value(effect).pipe(
+    Match.when({ kind: "condition" }, (condition) => ({
+      kind: "conditionTurnStartDamage" as const,
+      effect: condition,
+    })),
+    Match.when({ kind: "burning" }, (burning) => ({
+      kind: "burningDamage" as const,
+      effect: burning,
+    })),
+    Match.when({ kind: "spellTurnStartDamageAndSave" }, (spell) => ({
+      kind: "spellTurnStartDamageAndSave" as const,
+      effect: spell,
+    })),
+    Match.exhaustive,
+  );
+}
+
 function spellTurnStartDamageOccurrenceOption(
   effect: SpellTurnStartDamageEffect,
 ): StartTurnOccurrenceOption {
   return startTurnOccurrenceOption(
-    effect.kind === "condition"
-      ? "conditionTurnStartDamage"
-      : "spellTurnStartDamageAndSave",
+    spellTurnStartDamageOccurrenceHandle(effect).kind,
     { effectRef: effect.effectRef },
     "Resolve start-turn damage",
   );
@@ -1890,6 +1918,7 @@ function spellTurnEndDamageDownstreamFillsForRawHoles<
 function spellTurnStartDamageForEffect(
   effect: SpellTurnStartDamageEffect,
 ): SpellTurnStartDamage {
+  if (effect.kind === "burning") return BURNING_TURN_START_DAMAGE;
   if (effect.kind !== "condition") return effect.damage;
   const { expr, damageType } = effect.turnStartDamage;
   return { expr, damageType };
@@ -1901,6 +1930,7 @@ function spellTurnStartDamageTrigger(
   if (effect.kind === "condition") {
     return { kind: "condition", conditions: effect.conditions };
   }
+  if (effect.kind === "burning") return { kind: "burning" };
   return {
     kind: "saveToEnd",
     ability: effect.save.ability,
@@ -1912,11 +1942,13 @@ function spellTurnStartDamageTrigger(
  * The casting a spell's start-of-turn damage roll belongs to, whose unused
  * spell damage roll modifiers the roll offers: Searing Smite's burning, or a
  * spell condition's damage (Ensnaring Strike's), with the turn it was cast on.
- * A monster attack's damage (the Pit Fiend's Bite) belongs to none.
+ * A monster attack's damage (the Pit Fiend's Bite) and the Burning hazard's
+ * belong to none.
  */
 function spellTurnStartDamageLaterSource(
   effect: SpellTurnStartDamageEffect,
 ): LaterSpellDamageRollSource | null {
+  if (effect.kind === "burning") return null;
   if (effect.kind !== "condition") return effect;
   const { castOn } = effect.turnStartDamage;
   return castOn === null
@@ -3235,7 +3267,7 @@ type StartTurnDamageEffectResolution =
       readonly tag: "damageOnly";
       readonly effect: Extract<
         SpellTurnStartDamageEffect,
-        { readonly kind: "condition" }
+        { readonly kind: "condition" | "burning" }
       >;
     }
   | {
@@ -4033,6 +4065,13 @@ function resolveOrderedStartTurnOccurrenceHandle(input: {
         occurrence,
       }),
     ),
+    Match.when({ kind: "burningDamage" }, (handle) =>
+      resolveOrderedSpellTurnStartDamageOccurrence({
+        ...input,
+        handle,
+        occurrence,
+      }),
+    ),
     Match.when({ kind: "woundHitPointLoss" }, (handle) =>
       resolveOrderedWoundHitPointLossOccurrence({
         ...input,
@@ -4589,9 +4628,7 @@ function resolveOrderedSpellTurnStartDamageOccurrence(input: {
   readonly occurrence: StartTurnOccurrenceProjection;
   readonly handle: Extract<
     StartTurnOccurrenceHandle,
-    {
-      readonly kind: "conditionTurnStartDamage" | "spellTurnStartDamageAndSave";
-    }
+    { readonly effect: SpellTurnStartDamageEffect }
   >;
 }): OrderedStartTurnOccurrenceSequenceResult {
   const step = resolveSpellTurnStartDamageOccurrence({

@@ -5946,6 +5946,15 @@ const statBlockDecreaseSpeedFields = <Feet extends Schema.Top>(feet: Feet) => ({
   expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
 });
 
+/**
+ * "If the target is a creature or a flammable object, it starts burning", or "a
+ * flammable object that isn't being worn or carried".
+ */
+const StatBlockStartBurningEffectSchema = Schema.Struct({
+  kind: Schema.Literal("start_burning"),
+  flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
+});
+
 const StatBlockConditionExpirationSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("source_next_turn_start") }),
   Schema.Struct({ kind: Schema.Literal("source_next_turn_end") }),
@@ -6221,6 +6230,7 @@ const creatureAttackEffectAtomUnionSchema = Schema.Union([
   StatBlockNextAttackRollDisadvantageEffectSchema,
   StatBlockNextAttackRollAdvantageEffectSchema,
   StatBlockPreventReactionsEffectSchema,
+  StatBlockStartBurningEffectSchema,
   Schema.Struct(statBlockDecreaseSpeedFields(Schema.Finite)),
   StatBlockApplyConditionEffectSchema,
   EffectAtomSchema,
@@ -6599,6 +6609,7 @@ const authoredProcedureEffectAtomUnionSchema = Schema.Union([
   StatBlockNextAttackRollDisadvantageEffectSchema,
   StatBlockNextAttackRollAdvantageEffectSchema,
   StatBlockPreventReactionsEffectSchema,
+  StatBlockStartBurningEffectSchema,
   Schema.Struct(
     statBlockDecreaseSpeedFields(StatBlockProcedurePositiveIntegerSchema),
   ),

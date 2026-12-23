@@ -81,7 +81,7 @@ test("pressure dispositions consume canonical admission without changing structu
   ).toEqual(
     structural.occurrences.map(({ disposition: _disposition, ...row }) => row),
   );
-  expect(admitted.occurrences).toHaveLength(2699);
+  expect(admitted.occurrences).toHaveLength(2700);
   const groups = admitted.occurrences.filter(
     (row) =>
       row.kind === "spellcastingGroup" && row.disposition.kind === "executable",

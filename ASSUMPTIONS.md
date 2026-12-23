@@ -1744,3 +1744,38 @@ Attack action and doesn't mention an attack that a hit grants.
 
 [Granting and spending](packages/battle-runtime/src/battle-reducer/stat-block-hit-granted-attack.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt).
+
+## A144: What burning means for a creature
+
+**Assumption:** An attack's hit can set a creature or an object on fire (the Fire
+Elemental's Burn, the Magmin's Touch).
+
+- A creature is burning or it isn't. A second fire adds nothing to the first: the
+  creature takes 1d4 Fire damage at the start of each of its turns, however many
+  attacks set it on fire.
+- The fire doesn't depend on the monster that started it. It has no duration, and
+  it burns on when the creature has 0 Hit Points.
+- Extinguishing the fire takes the whole action. A creature that is already Prone
+  can do it too, and only rolls on the ground. A creature that can't have the
+  Prone condition can't do it.
+- A creature with a Speed of 0 can do it. The limit on dropping Prone is for the
+  free drop during a move, and this one is part of an action.
+- A creature with Immunity to Fire damage can burn, and takes none.
+- The table says when a fire is doused, submerged or suffocated. Another
+  creature's help, such as throwing water, is for the table too.
+- The table says whether an object the attack targets is flammable, and whether
+  it is worn or carried. The battle then says whether the object starts burning,
+  and the table tracks its damage after that.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Burning
+[Hazard]," says a "burning creature or object takes 1d4 Fire damage at the start
+of each of its turns" and that "you can extinguish fire on yourself by giving
+yourself the Prone condition and rolling on the ground." It doesn't mention a
+second fire, a creature that is already Prone or can't be, or who douses the
+fire. An object has no turns.
+
+[Starting the fire](packages/battle-runtime/src/battle-reducer/burning.ts) ·
+[Who can put it out](packages/battle-runtime/src/battle-reducer/extinguish-fire-policy.ts) ·
+[Putting it out](packages/battle-runtime/src/battle-reducer/extinguish-fire.ts) ·
+[The damage](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit.qnt).

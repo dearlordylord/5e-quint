@@ -14,6 +14,7 @@ import {
 } from "./statblock-attack-hit-condition-support.ts";
 import { supportedStatBlockAttackHitPointMaximumDecreases } from "./statblock-attack-hit-point-maximum-support.ts";
 import { supportedStatBlockAttackGrappleRiders } from "./statblock-attack-grapple-support.ts";
+import { supportedStatBlockAttackBurningRiders } from "./statblock-attack-burning-support.ts";
 import { supportedStatBlockAttackLimitRiders } from "./statblock-attack-limit-support.ts";
 import { supportedStatBlockAttackMovementAndNextAttackRiders } from "./statblock-attack-forced-movement-support.ts";
 import { supportedStatBlockAttackSavingThrowRiders } from "./statblock-attack-saving-throw-support.ts";
@@ -48,8 +49,8 @@ export function statBlockProcedureEffectIsSupported(
 /**
  * An attack roll's hit effect the battle applies: its damage or a rider after
  * it. A drain, a straight-movement rider, a grapple, a condition for a time,
- * a push or pull, Advantage or Disadvantage on a next attack roll and a limit
- * on Reactions or Speed are hit riders only: no save or support runtime
+ * a push or pull, Advantage or Disadvantage on a next attack roll, a limit on
+ * Reactions or Speed and a fire are hit riders only: no save or support runtime
  * applies one.
  */
 function statBlockAttackHitEffectIsSupported(
@@ -64,22 +65,23 @@ function statBlockAttackHitEffectIsSupported(
 /**
  * The hit's riders after its damage: a size-gated condition, a drain, a
  * straight-movement rider, a grapple, conditions for a time, a push or pull,
- * Advantage or Disadvantage on a next attack roll, a saving throw, or a limit on
- * Reactions or Speed.
+ * Advantage or Disadvantage on a next attack roll, a saving throw, a limit on
+ * Reactions or Speed, or a fire it starts.
  */
 function statBlockAttackHitRidersAreSupported(
   attack: CreatureAttackRollMechanics,
 ): boolean {
-  return (
-    supportedStatBlockAttackHitConditionRiders(attack) !== null &&
-    supportedStatBlockAttackHitPointMaximumDecreases(attack) !== null &&
-    supportedStatBlockAttackStraightMovementRiderEffects(attack) !== null &&
-    supportedStatBlockAttackGrappleRiders(attack) !== null &&
-    supportedStatBlockAttackTimedConditionRiders(attack) !== null &&
-    supportedStatBlockAttackMovementAndNextAttackRiders(attack) !== null &&
-    supportedStatBlockAttackSavingThrowRiders(attack) !== null &&
-    supportedStatBlockAttackLimitRiders(attack) !== null
-  );
+  return [
+    supportedStatBlockAttackHitConditionRiders,
+    supportedStatBlockAttackHitPointMaximumDecreases,
+    supportedStatBlockAttackStraightMovementRiderEffects,
+    supportedStatBlockAttackGrappleRiders,
+    supportedStatBlockAttackTimedConditionRiders,
+    supportedStatBlockAttackMovementAndNextAttackRiders,
+    supportedStatBlockAttackSavingThrowRiders,
+    supportedStatBlockAttackLimitRiders,
+    supportedStatBlockAttackBurningRiders,
+  ].every((supportedRiders) => supportedRiders(attack) !== null);
 }
 
 /** A melee attack states its reach, a ranged one its range, "Melee or Ranged" both. */

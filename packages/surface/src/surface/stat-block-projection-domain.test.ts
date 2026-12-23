@@ -398,6 +398,9 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
       expect(feet).toBeGreaterThan(0);
       expect(expiresAt).toEqual({ kind: "target_next_turn_end" });
     }),
+    Match.when({ kind: "start_burning" }, ({ flammableObjects }) => {
+      expect(["any", "not_worn_or_carried"]).toContain(flammableObjects);
+    }),
     Match.when(
       { kind: "apply_condition_until_long_rest_save" },
       ({ condition, dc, onFail }) => {

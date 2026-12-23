@@ -235,6 +235,8 @@ import type {
   StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
 import type { SelfTransformationModeKind } from "./domain-constants.ts";
+import { creatureIsBurning } from "./burning.ts";
+import { fireCanBeExtinguishedBy } from "./extinguish-fire-policy.ts";
 import { stanchableWounds } from "./wounds.ts";
 
 type EnvironmentEndedPersistentAreaTraitEffect = Extract<
@@ -461,6 +463,7 @@ function compelledHaltActs(input: {
   input.acts.push(
     ...environmentEndedPersistentAreaSaveDamageActs(input.state, input.actorId),
   );
+  input.acts.push(...endBurningForEnvironmentActs(input.state, input.actorId));
   input.acts.push(
     ...persistentAreaSaveConditionEscapeAreaRemovalActs(
       input.state,
@@ -875,6 +878,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...unarmedStrikeOptionActs(state, actorId));
   acts.push(...escapeGrappleActs(state, actorId));
   acts.push(...stanchWoundActs(state, actorId));
+  acts.push(...extinguishFireActs(state, actorId));
   for (const { targetId, effect } of spellRestraintEffectEntries(state)) {
     if (
       effect.end.escape.kind === "abilityCheck" &&
@@ -961,6 +965,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...movablePersistentAreaEndTurnSaveActs(state, actorId));
   acts.push(...environmentEndedPersistentAreaTraitActs(state, actorId));
   acts.push(...environmentEndedPersistentAreaSaveDamageActs(state, actorId));
+  acts.push(...endBurningForEnvironmentActs(state, actorId));
   acts.push(
     ...persistentAreaSaveConditionEscapeAreaRemovalActs(state, actorId),
   );
@@ -2479,18 +2484,64 @@ export function subjectAllowedDuringStatBlockMultiattackDispatch(
   );
 }
 
+/** Whether the actor still has its turn's action, for one that ends an effect. */
+function actorCanTakeEffectEndingAction(
+  state: BattleState,
+  actorId: CombatantId,
+): boolean {
+  return (
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
+    !actorHasStatBlockMultiattackActionResource(state, actorId) &&
+    hasTurnActionResource(state.currentTurnResources)
+  );
+}
+
+/** The actor's action to extinguish the fire on itself. */
+function extinguishFireActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  const actor = state.combatants.get(actorId);
+  return actor !== undefined &&
+    fireCanBeExtinguishedBy(state, actor) &&
+    actorCanTakeEffectEndingAction(state, actorId)
+    ? [
+        {
+          subject: { tag: "action", actorId, action: "extinguishFire" },
+          initialHoles: [],
+        },
+      ]
+    : [];
+}
+
+/** The table's rulings that a fire is doused, submerged, or suffocated. */
+function endBurningForEnvironmentActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return [...state.combatants.values()].flatMap((creature) =>
+    creatureIsBurning(creature)
+      ? [
+          {
+            subject: {
+              tag: "runtimeCommand" as const,
+              actorId,
+              command: "endBurningForEnvironment" as const,
+              targetId: creature.combatantId,
+            },
+            initialHoles: [],
+          },
+        ]
+      : [],
+  );
+}
+
 /** The actor's actions to stanch its own wounds or another creature's. */
 function stanchWoundActs(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
-  if (
-    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
-    actorHasStatBlockMultiattackActionResource(state, actorId) ||
-    !hasTurnActionResource(state.currentTurnResources)
-  ) {
-    return [];
-  }
+  if (!actorCanTakeEffectEndingAction(state, actorId)) return [];
   return [...state.combatants.values()].flatMap((target) =>
     stanchableWounds(target).map((wound) => ({
       subject: {

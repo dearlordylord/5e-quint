@@ -359,6 +359,7 @@ function traceDamageMovementOrScalingEffect(
     | Parameters<typeof traceCreatureAttackDamage>[0]
     | Parameters<typeof traceConditionalBonusDamage>[0]
     | Parameters<typeof traceForcedMovement>[0]
+    | Parameters<typeof traceStartBurning>[0]
     | Parameters<typeof traceShortLivedEffect>[0]
     | Parameters<typeof traceTargetSavingThrow>[0]
     | Parameters<typeof traceScalingAttackEffect>[0],
@@ -380,6 +381,9 @@ function traceDamageMovementOrScalingEffect(
   }
   if (effect.kind === "forced_movement") {
     return traceForcedMovement(effect, nodes, ids);
+  }
+  if (effect.kind === "start_burning") {
+    return traceStartBurning(effect, nodes, ids);
   }
   if (effect.kind === "target_saving_throw") {
     return traceTargetSavingThrow(effect, nodes, ids);
@@ -580,6 +584,21 @@ function traceForcedMovement(
     category: "effect",
     atomKind: effect.kind,
     label: [effect.kind, ...facts].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceStartBurning(
+  effect: Extract<CreatureAttackEffect, { readonly kind: "start_burning" }>,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: `${effect.kind}\nflammable objects: ${effect.flammableObjects}`,
   });
   return { effectId, scalingEffect: null };
 }

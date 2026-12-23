@@ -302,6 +302,7 @@ describe("BattleSubject identity", () => {
         sourceCombatantId: targetId,
       },
       endPersistentAreaTraitForEnvironment: { areaId },
+      endBurningForEnvironment: { targetId },
       linkedDefenseResistanceDamageShareSeparation: { effectRef, targetId },
       fixedCostMovementReplacement: { effectRef },
       grantedAreaSaveDamageAction: { effectRef },
@@ -389,6 +390,7 @@ describe("BattleSubject identity", () => {
       shakeAwakeFromStagedCondition: {},
       shakeAwakeFromAreaControl: {},
       stanchWound: { targetId, effectRef },
+      extinguishFire: {},
     } as const satisfies Record<
       BattleSubjectAction,
       Readonly<Record<string, unknown>>

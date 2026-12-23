@@ -45,6 +45,7 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
     "resolve_granted_flight_end",
   ),
   report_creature_fall: defineChatGptBattleTool("report_creature_fall"),
+  report_fire_out: defineChatGptBattleTool("report_fire_out"),
   report_linked_defense_separation: defineChatGptBattleTool(
     "report_linked_defense_separation",
   ),
@@ -59,6 +60,7 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   spend_spell_slot_for_feature_use: defineChatGptBattleTool(
     "spend_spell_slot_for_feature_use",
   ),
+  extinguish_fire: defineChatGptBattleTool("extinguish_fire"),
   stanch_wound: defineChatGptBattleTool("stanch_wound"),
   stand_up: defineChatGptBattleTool("stand_up"),
   start_turn: defineChatGptBattleTool("start_turn"),

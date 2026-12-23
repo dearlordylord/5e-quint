@@ -9,7 +9,10 @@ import { Result, Schema } from "effect";
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
-import { BattleSnapshotSchema } from "./battle-reducer/battle-codecs.ts";
+import {
+  BattleCheckpointFrontierEnvelopeSchema,
+  BattleSnapshotSchema,
+} from "./battle-reducer/battle-codecs.ts";
 import {
   attackRollFill,
   attackTargetFill,
@@ -23,6 +26,7 @@ import {
   movementFill,
   readyTriggerDescriptionForTest,
   requireHole,
+  requireNeedsHoles,
   requireResolved,
   resolveBattleInterrupt,
   resolveBattleSubject,
@@ -298,6 +302,24 @@ export const snapshotRoundTrip = (state: BattleState) =>
       Schema.encodeSync(BattleSnapshotSchema)(snapshotBattle(state)),
     ),
   );
+
+/**
+ * What a battle asks for next, encoded with its checkpoint and read back. This
+ * checks that each effect a hole names is one the checkpoint holds, of the kind
+ * the hole comes from.
+ */
+export const pendingHolesRoundTrip = (pending: BattleResolutionResult) => {
+  const { frontier, snapshot } = requireNeedsHoles(pending);
+  if (frontier.kind !== "holes") throw new Error("Expected pending holes.");
+  const encoded = Schema.encodeSync(BattleCheckpointFrontierEnvelopeSchema)({
+    checkpoint: snapshot,
+    frontier: { ...frontier, continuation: { kind: "ordinaryReplay" } },
+  });
+  const decoded = Schema.decodeUnknownSync(
+    BattleCheckpointFrontierEnvelopeSchema,
+  )(encoded);
+  return decoded.frontier.kind === "holes" ? decoded.frontier.holes : [];
+};
 
 /** The fighter's move out of the monster's reach, with the attack it risks. */
 export const provokingMove = (

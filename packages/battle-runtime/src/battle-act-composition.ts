@@ -804,6 +804,7 @@ const INTRINSIC_ACTION_LABELS = {
   shakeAwakeFromStagedCondition: "Shake Awake",
   shakeAwakeFromAreaControl: "Shake Awake",
   stanchWound: "Stanch Wound",
+  extinguishFire: "Extinguish Fire",
 } as const satisfies Record<
   Extract<BattleSubject, { readonly tag: "action" }>["action"],
   string
@@ -855,6 +856,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   creatureTypeProtectionConditionAttempt: "Protected Condition Attempt",
   creatureTypeProtectionPossessionAttempt: "Protected Possession Attempt",
   endPersistentAreaTraitForEnvironment: "Disperse Area",
+  endBurningForEnvironment: "Fire Goes Out",
   linkedDefenseResistanceDamageShareSeparation: "End Linked Effect",
   fixedCostMovementReplacement: "Jump",
   grantedAreaSaveDamageAction: "Use Granted Area Effect",

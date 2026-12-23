@@ -930,7 +930,7 @@ describe("battle boundary admission owners", () => {
       codecRolled("turnStartDamage", {
         spellTurnStartDamage: {
           ...codecSource,
-          effectRef: occurrenceRef("spellTurnStartDamageAndSave"),
+          effectRef: occurrenceRef("condition"),
           trigger: { kind: "condition", conditions: ["poisoned"] },
           damage: { expr: { dice: 1, dieSize: 6 }, damageType: "cold" },
         },

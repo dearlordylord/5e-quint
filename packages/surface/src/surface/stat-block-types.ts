@@ -387,6 +387,14 @@ type StatBlockProcedureEffect =
       readonly expiresAt: { readonly kind: "target_next_turn_end" };
     }
   /**
+   * "If the target is a creature or a flammable object, it starts burning"; the
+   * Magmin's Touch adds "that isn't being worn or carried" to the object.
+   */
+  | {
+      readonly kind: "start_burning";
+      readonly flammableObjects: "any" | "not_worn_or_carried";
+    }
+  /**
    * "If the target is a creature that isn't an Undead or elf, it is subjected
    * to the following effect. Constitution Saving Throw: DC 10. Failure: The
    * target has the Paralyzed condition until the end of its next turn."

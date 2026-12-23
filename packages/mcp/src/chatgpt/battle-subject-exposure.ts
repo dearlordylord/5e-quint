@@ -12,6 +12,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "action.dodge": tool("dodge"),
   "action.escapeGrapple": tool("escape_grapple"),
   "action.escapeSpellRestraint": tool("escape_spell_restraint"),
+  "action.extinguishFire": tool("extinguish_fire"),
   "action.grapple": tool("grapple"),
   "action.helpAbilityCheck": tool("help_ability_check"),
   "action.helpAttack": tool("help_attack"),
@@ -77,6 +78,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
     "redirect_spell_area",
   ),
   "runtimeCommand.directionalPersistentAreaSave": tool("resolve_spell_save"),
+  "runtimeCommand.endBurningForEnvironment": tool("report_fire_out"),
   "runtimeCommand.endConcentration": tool("end_concentration"),
   "runtimeCommand.endOngoingFeature": tool("end_ongoing_feature"),
   "runtimeCommand.endPersistentAreaSaveConditionEscapeForAreaRemoval": tool(

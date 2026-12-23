@@ -3173,6 +3173,13 @@ export function scenarioObjectAttackFills(input: {
     });
   }
   const attack = targetHole.attack;
+  if (attack.requiresObjectFlammability === true) {
+    return Result.fail({
+      tag: "object-attack-projection",
+      message:
+        "The selected attack starts fires, and scenario objects don't state whether they can burn.",
+    });
+  }
   const relation = scenarioRelationForSpatialQuestion(input.session, {
     kind: "objectTarget",
     actorId: attack.actorId,

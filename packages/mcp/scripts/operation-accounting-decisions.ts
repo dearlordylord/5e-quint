@@ -401,6 +401,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.extinguishFire": account(
+      "operation",
+      "action.extinguishFire",
+      at(
+        "packages/battle-runtime/src/battle-reducer/extinguish-fire.ts",
+        "resolveExtinguishFire",
+      ),
+      REASONS.admittedSubject,
+    ),
     "action.stanchWound": account(
       "operation",
       "action.stanchWound",
@@ -772,6 +781,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/spell-effect-cleanup-procedures.ts",
         "resolveDisperseTranslatingPersistentAreaCommand",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.endBurningForEnvironment": account(
+      "operation",
+      "runtimeCommand.endBurningForEnvironment",
+      at(
+        "packages/battle-runtime/src/battle-reducer/extinguish-fire.ts",
+        "resolveEndBurningForEnvironment",
       ),
       REASONS.admittedSubject,
     ),
@@ -1376,6 +1394,15 @@ export const OPERATION_ACCOUNTING = {
     "action.shove": account(
       "operation",
       "action.shove",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
+    "action.extinguishFire": account(
+      "operation",
+      "action.extinguishFire",
       at(
         "packages/battle-runtime/src/battle-reducer/readied-release.ts",
         "resolveReleaseReadiedActionCommand",

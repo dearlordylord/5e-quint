@@ -83,7 +83,10 @@ import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 import { BattleCreatureDisplayNameSchema } from "../battle-creature-display-name.ts";
 import { EFFECT_OCCURRENCE_SOURCE_KINDS } from "../effect-occurrence-source-vocabulary.ts";
 import { isUnitFeatureProcedureOwner } from "../unit-procedure-kind.ts";
-import { BATTLE_ACTIVE_EFFECT_KINDS } from "../active-effect/types.ts";
+import {
+  BATTLE_ACTIVE_EFFECT_KINDS,
+  type BattleActiveEffect,
+} from "../active-effect/types.ts";
 import type { Ability, DamageType, Skill } from "@dnd/surface/surface/types";
 import {
   CreatureAttackRollMechanicsSchema,
@@ -263,6 +266,7 @@ import type {
   BattleCreatureSnapshot,
   BattleFill,
   BattleHole,
+  BattleSpellTurnStartDamageRollHole,
   BattleOrdinaryHole,
   BattlePresentedCreatureSnapshot,
   BattlePresentedSnapshot,
@@ -843,6 +847,14 @@ const BattleObjectIgnitionDispositionSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("wornOrCarried") }),
 ]);
 
+const BattleObjectFlammabilitySchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("notFlammable") }),
+  Schema.Struct({
+    kind: Schema.Literal("flammable"),
+    wornOrCarried: Schema.Boolean,
+  }),
+]);
+
 const BattleAttackObjectTargetSpatialFactSchema = Schema.Struct({
   kind: Schema.Literal("attackObjectTarget"),
   actorId: CombatantId,
@@ -859,6 +871,7 @@ const BattleAttackObjectTargetSpatialFactSchema = Schema.Struct({
   cover: Schema.Literals(COVER_TYPES),
   armorClass: BattleArmorClassSchema,
   damageDisposition: BattleObjectDamageDispositionSchema,
+  flammability: Schema.optionalKey(BattleObjectFlammabilitySchema),
 });
 type BattleAttackObjectTargetSpatialFactEncoded = Schema.Codec.Encoded<
   typeof BattleAttackObjectTargetSpatialFactSchema
@@ -1797,9 +1810,20 @@ const BattleSpellTurnStartDamageSourceSchema = Schema.Struct({
       ability: AbilitySchema,
       dc: DcSourceSchema,
     }),
+    Schema.Struct({ kind: Schema.Literal("burning") }),
   ]),
   damage: SpellTurnDamageSchema,
 });
+
+/** The effect each start-of-turn damage roll comes from, by what sets it off. */
+const SPELL_TURN_START_DAMAGE_EFFECT_KINDS = {
+  condition: "condition",
+  saveToEnd: "spellTurnStartDamageAndSave",
+  burning: "burning",
+} as const satisfies Record<
+  BattleSpellTurnStartDamageRollHole["spellTurnStartDamage"]["trigger"]["kind"],
+  BattleActiveEffect["kind"]
+>;
 
 const BattleSpellTurnEndDamageSourceSchema = Schema.Struct({
   ...BattleProcedureSourceSchema,
@@ -3153,6 +3177,7 @@ const BattleHolePayloadMembers = [
       Schema.Struct({
         ...BattleAttackTargetRequestFields,
         acceptsObjectTarget: Schema.optionalKey(Schema.Literal(true)),
+        requiresObjectFlammability: Schema.optionalKey(Schema.Literal(true)),
         requiresThrownWeaponLanding: Schema.optionalKey(Schema.Literal(true)),
         straightMovementRiderMinimumFeet: Schema.optionalKey(MovementFeet),
         forcedMovementRider: Schema.optionalKey(
@@ -10060,7 +10085,11 @@ function serializedBattleHoleExecutionReferences(
       Match.when({ spellTurnStartDamage: Match.any }, (hole) =>
         activeOccurrenceSource(
           hole.spellTurnStartDamage,
-          activeEffect("spellTurnStartDamageAndSave"),
+          activeEffect(
+            SPELL_TURN_START_DAMAGE_EFFECT_KINDS[
+              hole.spellTurnStartDamage.trigger.kind
+            ],
+          ),
         ),
       ),
       Match.when({ spellTurnEndDamage: Match.any }, (hole) =>
@@ -10574,6 +10603,7 @@ function serializedRuntimeCommandReferencePolicy(
       creatureTypeProtectionPossessionAttempt: actorOwned,
       endPersistentAreaSaveDamageForEnvironment: actorOwned,
       endPersistentAreaTraitForEnvironment: actorOwned,
+      endBurningForEnvironment: actorOwned,
       grantedAreaSaveDamageAction: actorOwned,
       endConcentration: actorOwned,
       endOngoingFeature: actorOwned,

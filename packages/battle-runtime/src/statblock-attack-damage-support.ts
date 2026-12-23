@@ -42,6 +42,10 @@ import {
   supportedStatBlockAttackMovementAndNextAttackRiders,
 } from "./statblock-attack-forced-movement-support.ts";
 import {
+  statBlockAttackHitEffectIsStartBurning,
+  supportedStatBlockAttackBurningRiders,
+} from "./statblock-attack-burning-support.ts";
+import {
   statBlockAttackHitEffectIsLimit,
   supportedStatBlockAttackLimitRiders,
 } from "./statblock-attack-limit-support.ts";
@@ -198,8 +202,8 @@ function supportedStatBlockStraightMovementBonusDamage(
 /**
  * A supported hit effect that follows the damage: a size-gated condition, a
  * drain, a straight-movement rider, a grapple, a condition for a time, a push
- * or pull, Advantage or Disadvantage on a next attack roll, a saving throw, or
- * a limit on Reactions or Speed. The attack's damage walk
+ * or pull, Advantage or Disadvantage on a next attack roll, a saving throw, a
+ * limit on Reactions or Speed, or a fire it starts. The attack's damage walk
  * skips it, and attack admission accepts it.
  */
 export function statBlockAttackHitEffectIsRider(
@@ -207,13 +211,16 @@ export function statBlockAttackHitEffectIsRider(
 ): boolean {
   return (
     supportedStatBlockAttackHitConditionRiderEffect(effect) !== null ||
-    statBlockAttackHitEffectIsHitPointMaximumDecrease(effect) ||
-    statBlockAttackHitEffectIsStraightMovementRider(effect) ||
-    statBlockAttackHitEffectIsGrapple(effect) ||
-    statBlockAttackHitEffectIsTimedCondition(effect) ||
-    statBlockAttackHitEffectIsMovementOrNextAttackRider(effect) ||
-    statBlockAttackHitEffectIsSavingThrow(effect) ||
-    statBlockAttackHitEffectIsLimit(effect)
+    [
+      statBlockAttackHitEffectIsHitPointMaximumDecrease,
+      statBlockAttackHitEffectIsStraightMovementRider,
+      statBlockAttackHitEffectIsGrapple,
+      statBlockAttackHitEffectIsTimedCondition,
+      statBlockAttackHitEffectIsMovementOrNextAttackRider,
+      statBlockAttackHitEffectIsSavingThrow,
+      statBlockAttackHitEffectIsLimit,
+      statBlockAttackHitEffectIsStartBurning,
+    ].some((isRider) => isRider(effect))
   );
 }
 
@@ -370,6 +377,7 @@ export function selectedStatBlockAttackRollOptions(
     supportedStatBlockAttackMovementAndNextAttackRiders(attack);
   const [savingThrowRider] = supportedStatBlockAttackSavingThrowRiders(attack);
   const [limitRider] = supportedStatBlockAttackLimitRiders(attack);
+  const [burningRider] = supportedStatBlockAttackBurningRiders(attack);
   return selectedStatBlockAttackDamageOptions(damage).flatMap(
     (selectedDamage): readonly SelectedStatBlockAttackRollMechanics[] => {
       const onHit = {
@@ -384,6 +392,7 @@ export function selectedStatBlockAttackRollOptions(
         ...forcedMovementRiders,
         ...optionalProperty("savingThrowRider", savingThrowRider),
         ...optionalProperty("limitRider", limitRider),
+        ...optionalProperty("burningRider", burningRider),
         ...optionalProperty("hitPointMaximumDecrease", hitPointMaximumDecrease),
       };
       const common = {

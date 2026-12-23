@@ -302,6 +302,10 @@ import {
 import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
+import {
+  attackRequiresObjectFlammability,
+  attackSetsObjectOnFire,
+} from "./burning.ts";
 import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
 import { battleWithAttackersNextAttackRollRider } from "./stat-block-next-attack-roll.ts";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
@@ -373,6 +377,7 @@ import type {
   BattleInterruptedProcedure,
   BattleAttackHitOrderProgress,
   BattleHitSpellCastResumePoint,
+  BattleObjectIgnitionOutcome,
   BattleResolutionResult,
   BattleShovePushOutcome,
   BattleSpellCastReactionFact,
@@ -845,6 +850,12 @@ function ordinaryObjectAttackTargetIssues<
         input.objectFact.range.kind
           ? []
           : ["the table range fact does not satisfy the selected attack"]),
+        ...(attackRequiresObjectFlammability(input.attack) &&
+        input.objectFact.flammability === undefined
+          ? [
+              "the attack starts fires, so the table fact must state the object's flammability",
+            ]
+          : []),
       ];
 }
 
@@ -1233,8 +1244,34 @@ function resolveOrdinaryObjectAttackHit<
     ? {
         ...spent,
         ...nonEmptyArrayProperty("objectDamages", [objectDamage]),
+        ...nonEmptyArrayProperty(
+          "objectIgnitions",
+          objectIgnitionsFromAttackHit(input),
+        ),
       }
     : spent;
+}
+
+/** The object a hit sets on fire; what the fire then does is the table's. */
+function objectIgnitionsFromAttackHit({
+  attack,
+  attackerId,
+  objectFact,
+}: {
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly attackerId: CombatantId;
+  readonly objectFact: OrdinaryObjectAttackTableFact;
+}): readonly BattleObjectIgnitionOutcome[] {
+  return attackSetsObjectOnFire(attack, objectFact.flammability)
+    ? [
+        {
+          kind: "startsBurning",
+          objectId: objectFact.objectId,
+          sourceCombatantId: attackerId,
+          sourceProcedureRef: attack.procedureRef,
+        },
+      ]
+    : [];
 }
 
 function selectedAttackTargetIsValid(
