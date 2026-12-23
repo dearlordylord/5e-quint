@@ -1,3 +1,4 @@
+import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
 import { invalidResult } from "./result-helpers.ts";
 import {
   battleResolutionHolesForTest,
@@ -207,15 +208,16 @@ describe("interrupt lifecycle", () => {
             state: {
               ...base,
               combatants: new Map(base.combatants).set(fighterId, {
-                ...controller,
-                reactionAvailable: mode !== "spent",
-                standaloneConditions:
+                ...battleCreatureStateWithKnockOutPreservedConditions(
+                  controller,
                   mode === "incapacitated"
                     ? applyCondition(
                         controller.standaloneConditions,
                         "incapacitated",
                       )
                     : controller.standaloneConditions,
+                ),
+                reactionAvailable: mode !== "spent",
               }),
             },
             ownerId: secondWizardId,

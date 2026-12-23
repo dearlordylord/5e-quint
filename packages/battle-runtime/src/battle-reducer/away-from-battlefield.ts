@@ -131,6 +131,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   releaseReadiedAttack: false,
   castTriggeredReactionSpell: false,
   releaseGrapple: false,
+  escapeGrappleWithMovement: false,
   opportunityAttack: false,
   retaliationAttack: false,
   persistentAreaSaveConditionSave: false,

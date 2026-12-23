@@ -1734,7 +1734,10 @@ function spellTurnStartDamageEffects(
 }
 
 type SpellTurnStartDamageEffect =
-  | (ConditionActiveEffect & {
+  | (Extract<
+      ConditionActiveEffect,
+      { readonly conditions: readonly [unknown, ...unknown[]] }
+    > & {
       readonly turnStartDamage: SpellConditionTurnStartDamage;
     })
   | Extract<

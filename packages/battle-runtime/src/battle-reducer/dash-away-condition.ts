@@ -38,7 +38,10 @@ import { currentTurnAnchor } from "./spell-casting-turn.ts";
 
 export type DashAwayConditionEffect = Extract<
   BattleActiveEffect,
-  { readonly kind: "condition" }
+  {
+    readonly kind: "condition";
+    readonly conditions: readonly [unknown, ...unknown[]];
+  }
 > & {
   readonly turnRestriction: DashAwayFromSourceTurnRestriction;
 };

@@ -1073,9 +1073,13 @@ describe("Fear drops only explicitly held counted thrown Gear", () => {
       (a) => a.kind === "statBlockAttack" && a.meleeOrRanged,
     );
     expect(before).toHaveLength(4);
-    expect(new Set(before.map((option) => option.attack.attackType))).toEqual(
-      new Set(["melee", "ranged"]),
-    );
+    expect(
+      new Set(
+        before.flatMap((option) =>
+          option.kind === "statBlockAttack" ? [option.attack.attackType] : [],
+        ),
+      ),
+    ).toEqual(new Set(["melee", "ranged"]));
     const result = resolved(
       castResult(session, failures, fill(Number(pool.remaining))),
     );
