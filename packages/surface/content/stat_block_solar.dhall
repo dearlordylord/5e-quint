@@ -102,18 +102,17 @@ in
               "If the solar dies outside Mount Celestia, its body disappears, and it gains a new body instantly, reviving with all its Hit Points somewhere in Mount Celestia."
           , effectKind = None Text
           }
-    , T.trait
+    , T.succeedOnFailedSave
           { name = "Legendary Resistance (4/Day)"
           , description =
               "If the solar fails a saving throw, it can choose to succeed instead."
-          , effectKind = None Text
+          , uses = T.fixedUses { uses = 4 }
           }
     , T.trait
           { name = "Magic Resistance"
           , description =
               "The solar has Advantage on saving throws against spells and other magical effects."
-          , effectKind = Some
-              "saving_throw_advantage_against_spell_or_other_magical_effect"
+          , effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect"
           }
     ]
   }

@@ -285,6 +285,7 @@ import { battleStateAfterDodgeAction } from "./dodge-action.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import { spellGrantedActionResourceTurnResources } from "./spell-granted-action-resource.ts";
 import {
+  combatantsWithoutEndedAreaRestraints,
   expireBattleLightEmitters,
   resetAllTranslatingPersistentAreaSavedThisTurn,
   resetAllOriginAttachedPersistentAreaSavedThisTurn,
@@ -5028,7 +5029,7 @@ export function tickDurationEffects(
       context,
     );
   return {
-    value: concentrationExpired.value,
+    value: combatantsWithoutEndedAreaRestraints(concentrationExpired.value),
     grantedFlightEndFallCleanupFrames: [
       ...grantedFlightEndFallCleanupFrames,
       ...concentrationExpired.grantedFlightEndFallCleanupFrames,

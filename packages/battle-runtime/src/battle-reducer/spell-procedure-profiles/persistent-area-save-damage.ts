@@ -25,6 +25,7 @@ import {
   originAttachedPersistentAreaSaveDamageProfile,
   resolveOriginAttachedPersistentAreaAreaHazard,
 } from "./origin-attached-persistent-area-save-damage.ts";
+import { restrainingPersistentAreaSaveDamageProfile } from "./restraining-persistent-area-save-damage.ts";
 import {
   directedRepositionPersistentAreaSaveDamageProfile,
   resolveMovablePersistentArea,
@@ -43,6 +44,7 @@ type PersistentAreaSaveDamageAdmissionResult =
       typeof collisionRepositionPersistentAreaSaveDamageProfile.admitMechanics
     >
   | ReturnType<typeof stationaryPersistentAreaSaveDamageProfile.admitMechanics>
+  | ReturnType<typeof restrainingPersistentAreaSaveDamageProfile.admitMechanics>
   | ReturnType<
       typeof directedRepositionPersistentAreaSaveDamageProfile.admitMechanics
     >
@@ -69,6 +71,7 @@ function persistentAreaSaveDamageMechanicsAdmission(
     sourceTurnTranslationPersistentAreaSaveDamageProfile.admitMechanics(source),
     collisionRepositionPersistentAreaSaveDamageProfile.admitMechanics(source),
     stationaryPersistentAreaSaveDamageProfile.admitMechanics(source),
+    restrainingPersistentAreaSaveDamageProfile.admitMechanics(source),
     directedRepositionPersistentAreaSaveDamageProfile.admitMechanics(source),
     originAttachedPersistentAreaSaveDamageProfile.admitMechanics(source),
     spatialManifestationPersistentAreaSaveDamageProfile.admitMechanics(source),
@@ -105,6 +108,7 @@ export const persistentAreaSaveDamageProfile: SpellProcedureDeclaration<
     sourceTurnTranslationPersistentAreaSaveDamageProfile.executionSchema,
     collisionRepositionPersistentAreaSaveDamageProfile.executionSchema,
     stationaryPersistentAreaSaveDamageProfile.executionSchema,
+    restrainingPersistentAreaSaveDamageProfile.executionSchema,
     directedRepositionPersistentAreaSaveDamageProfile.executionSchema,
     originAttachedPersistentAreaSaveDamageProfile.executionSchema,
     spatialManifestationPersistentAreaSaveDamageProfile.executionSchema,

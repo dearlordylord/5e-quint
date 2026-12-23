@@ -733,14 +733,6 @@ const spellUnitMissingClassifications = new Map([
     },
   ],
   [
-    "black_tentacles",
-    {
-      kind: missingAuthoredRuntimeClosureKind,
-      reason:
-        "Ground-area Difficult Terrain, Strength save damage, Restrained application, once-per-turn area triggers, and Athletics escape require a future active area-control hazard owner plus table/spatial membership facts.",
-    },
-  ],
-  [
     "faithful_hound",
     {
       kind: missingAuthoredRuntimeClosureKind,

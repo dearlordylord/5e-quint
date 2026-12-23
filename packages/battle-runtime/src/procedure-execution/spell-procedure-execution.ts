@@ -918,14 +918,41 @@ export type SaveGatedAreaControlSpellProcedureExecution =
     };
   };
 
+/**
+ * What a stationary damage area does to a creature that saves against it. The
+ * save halves the damage of Insect Plague's swarm, which obscures its Sphere;
+ * Black Tentacles' square of ground damages and restrains a creature that
+ * fails, and does nothing to one that succeeds.
+ */
+type StationaryPersistentAreaHazardFacts =
+  | {
+      readonly hazard: { readonly kind: "damageHalvedOnSave" };
+      readonly ability: "con";
+      readonly targeting: {
+        readonly kind: "pointOriginSphere";
+        readonly radiusFeet: MovementFeet;
+      };
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "piercing">;
+      };
+    }
+  | {
+      readonly hazard: { readonly kind: "damageAndRestrained" };
+      readonly ability: "str";
+      readonly targeting: {
+        readonly kind: "pointOriginGroundSquare";
+        readonly sideFeet: MovementFeet;
+      };
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "bludgeoning">;
+      };
+    };
+
 export type StationaryPersistentAreaSaveDamageSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
-    readonly ability: "con";
     readonly access: LeveledSpellAccess;
-    readonly damage: {
-      readonly expr: DiceExpr;
-      readonly damageType: Extract<DamageType, "piercing">;
-    };
     readonly dc: DcSource;
     readonly durationTicks: ElapsedTimeTicks;
     readonly procedure: "persistentAreaSaveDamage";
@@ -934,11 +961,7 @@ export type StationaryPersistentAreaSaveDamageSpellProcedureExecution =
     readonly spellCombiningKey: SpellCombiningKey;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
-    readonly targeting: {
-      readonly kind: "pointOriginSphere";
-      readonly radiusFeet: MovementFeet;
-    };
-  };
+  } & StationaryPersistentAreaHazardFacts;
 
 // A self-origin Emanation that moves with its caster (Spirit Guardians): the
 // caster designates creatures it leaves unaffected and picks one of the damage
