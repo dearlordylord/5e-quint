@@ -29,6 +29,8 @@ import {
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
+  difficultyClass,
+  movementFeet,
   PositiveInteger,
   proficiencyBonus,
   Round,
@@ -1634,6 +1636,46 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(Number(effectiveWalkSpeed(nextRound, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
+  });
+
+  // RAW rules-glossary.md, "Grappling": the condition ends "if the grappler has
+  // the Incapacitated condition".
+  test("duration expiry at a turn's end ends the grapple of the creature its lethargy Incapacitates", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(hasteUnitId)],
+      spellSlots: [{ spellLevel: 3, count: 1 }],
+    });
+    const act = spellAct({ session, spellId: hasteUnitId, slotLevel: 3 });
+    const hasted = resolveHaste({
+      state: session.state,
+      subject: act.subject,
+      targetHole: requireHole(act.initialHoles, "targetChoice"),
+    });
+    const grappling: BattleState = {
+      ...stateWithHasteDurationTicks(hasted.state, elapsedTimeTicks(1)),
+      grapples: [
+        {
+          grapplerId: spellTargetId,
+          targetId: spellCasterId,
+          escapeDc: difficultyClass(12),
+          reachFeet: movementFeet(5),
+          hand: "left",
+        },
+      ],
+    };
+
+    const targetTurn = expectEndTurn(grappling, spellCasterId);
+    expect(targetTurn.grapples).toEqual(grappling.grapples);
+    const nextRound = expectEndTurn(targetTurn, spellTargetId);
+    expect(nextRound.grapples).toEqual([]);
+    expect(
+      Number(
+        effectiveWalkSpeed(
+          nextRound,
+          requireCombatant(nextRound, spellCasterId),
+        ),
+      ),
+    ).toBe(30);
   });
 
   test("duration expiry into the target's next round turn clears Haste lethargy at that turn end", () => {

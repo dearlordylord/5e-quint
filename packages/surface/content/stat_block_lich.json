@@ -34,11 +34,38 @@
         }
       },
       {
-        "description": "Melee or Ranged Attack Roll: +12, reach 5 ft. or range 120 ft. Hit: 31 (4d12 + 5) Force damage.",
-        "kind": "textOnly",
-        "name": "Eldritch Burst",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "int",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 12
+          },
+          "attackType": "melee_or_ranged",
+          "kind": "attack_roll",
+          "name": "Eldritch Burst",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 4,
+                  "dieSize": 12,
+                  "flat": 5
+                },
+                "kind": "fixed",
+                "static": 31
+              },
+              "damageType": "force",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 120,
+            "normal": 120
+          },
+          "reachFeet": 5
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

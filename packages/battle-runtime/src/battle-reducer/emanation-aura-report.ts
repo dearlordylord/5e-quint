@@ -17,6 +17,7 @@
 // Protection" ("You and your allies in the aura" and "the creature chooses
 // which aura while in them").
 import { Match } from "effect";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type {
   BattleInvalidReasonCode,
@@ -86,12 +87,20 @@ function memberIdsIssue(
   }
   const unaffected = unaffectedMemberIssue(aura, memberIds);
   if (unaffected !== undefined) return unaffected;
-  return memberIds.every((id) => input.state.combatants.has(id))
-    ? undefined
-    : {
-        reason: "missingCombatant",
-        message: "An aura's members must be creatures in the battle.",
-      };
+  if (!memberIds.every((id) => input.state.combatants.has(id))) {
+    return {
+      reason: "missingCombatant",
+      message: "An aura's members must be creatures in the battle.",
+    };
+  }
+  return memberIds.some((id) =>
+    combatantIsAwayFromBattlefield(input.state.combatants.get(id)),
+  )
+    ? {
+        reason: "unsupportedActOption",
+        message: "An aura's members must be on the battlefield.",
+      }
+    : undefined;
 }
 
 /**

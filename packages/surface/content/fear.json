@@ -37,12 +37,35 @@
         },
         "kind": "save_gate",
         "onFail": {
-          "condition": "frightened",
-          "kind": "apply_condition"
+          "effects": [
+            {
+              "kind": "force_drop_item"
+            },
+            {
+              "condition": "frightened",
+              "kind": "apply_condition"
+            },
+            {
+              "action": "dash",
+              "direction": "away_from_caster",
+              "kind": "compelled_dash_away_each_turn",
+              "route": "safest_available",
+              "unavailable": "nowhere_to_move",
+              "whileCondition": "frightened"
+            }
+          ],
+          "kind": "composite"
         },
         "onSuccess": {
           "kind": "none"
-        }
+        },
+        "repeatSaves": [
+          {
+            "cadence": "end_of_target_turn",
+            "onSuccess": "ends_on_target",
+            "onlyWhen": "target_lacks_line_of_sight_to_caster"
+          }
+        ]
       }
     ],
     "range": {

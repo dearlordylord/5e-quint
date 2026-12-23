@@ -4,6 +4,7 @@ import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebr
 import {
   AbilitySchema,
   DamageTypeSchema,
+  DcSourceSchema,
   DiceExprSchema,
 } from "@dnd/surface/surface/schema";
 import {
@@ -23,9 +24,12 @@ import type {
   BattleActiveEffect,
   MarkedDamageRiderAbilityCheckBehavior,
   MarkedDamageRiderTransferState,
+  SpellCurse,
+  SpellCurseExpiration,
   SpellEmanationTargetDamageRider,
   SpellMarkedDamageRider,
   SpellSiphoningAttackActiveEffect,
+  SpellTurnStartDodgeSave,
 } from "./types.ts";
 import type {
   BattleActiveEffectExpiration,
@@ -62,6 +66,39 @@ export const BattleTurnAnchorSchema = Schema.Struct({
   actorId: CombatantId,
   round: BattleRoundSchema,
 });
+
+export const SpellTurnStartDodgeSaveSchema =
+  exactSchema<SpellTurnStartDodgeSave>()(
+    Schema.Struct({
+      ability: AbilitySchema,
+      dc: DcSourceSchema,
+      failureForces: Schema.Literal("dodge"),
+    }),
+  );
+
+export const SpellCurseSchema = exactSchema<SpellCurse>()(
+  Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("abilityDisadvantage"),
+      ability: AbilitySchema,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("attacksAgainstCasterDisadvantage"),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("turnStartDodge"),
+      save: SpellTurnStartDodgeSaveSchema,
+    }),
+  ]),
+);
+
+export const SpellCurseExpirationSchema = exactSchema<SpellCurseExpiration>()(
+  Schema.Union([
+    ConcentrationBattleActiveEffectExpirationSchema,
+    DurationBattleActiveEffectExpirationSchema,
+    Schema.Struct({ kind: Schema.Literal("untilDispelled") }),
+  ]),
+);
 
 export const MarkedDamageRiderTransferStateSchema =
   exactSchema<MarkedDamageRiderTransferState>()(

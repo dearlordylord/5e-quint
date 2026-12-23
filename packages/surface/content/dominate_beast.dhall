@@ -1,5 +1,9 @@
 -- Dominate Beast — SRD 5.2.1 Spell, Level 4, Enchantment.
 -- Sibling of Dominate Person. Same PARTIAL notes apply.
+--
+-- Duration tiers, in minutes: "Your Concentration can last longer with a
+-- spell slot of level 5 (up to 10 minutes), 6 (up to 1 hour), or 7+ (up to
+-- 8 hours)."
 
 let dominateBeast =
       { kind = "spell"
@@ -7,7 +11,7 @@ let dominateBeast =
       , name = "Dominate Beast"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-A-D#Dominate Beast"
+          , section = "spells.md#Dominate Beast"
           }
 
       , mechanics =
@@ -24,6 +28,8 @@ let dominateBeast =
                   , amount = 1
                   , upcastTiers =
                       [ { atSlot = 5, amount = 10 }
+                      , { atSlot = 6, amount = 60 }
+                      , { atSlot = 7, amount = 480 }
                       ]
                   }
               }

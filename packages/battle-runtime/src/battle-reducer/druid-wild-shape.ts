@@ -38,7 +38,6 @@ import {
 import {
   applyStatBlockRechargeRolls,
   refreshStatBlockStartTurnExecution,
-  spendStatBlockProcedureResources,
   type StatBlockExecutionState,
   type StatBlockExecutionAdmission,
 } from "../stat-block-execution-state.ts";
@@ -53,7 +52,6 @@ import type { BattleDruidWildShapeKnownFormSupportProfile } from "../druid-wild-
 import type {
   BattleProcedureExecutionRef,
   BattleResourcePoolExecutionRef,
-  BattleStatBlockProcedureExecutionRef,
   CombatantId,
 } from "../identity.ts";
 import {
@@ -407,7 +405,7 @@ export function assumeDruidWildShapeForm(input: {
   };
 }
 
-function mapActiveDruidWildShapeExecution(
+export function mapActiveDruidWildShapeExecution(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   update: (execution: StatBlockExecutionState) => StatBlockExecutionState,
@@ -428,16 +426,6 @@ function mapActiveDruidWildShapeExecution(
       ),
     },
   };
-}
-
-export function spendActiveDruidWildShapeProcedureResources(
-  state: CombatantConditionsBattle,
-  combatant: BattleCreatureState,
-  procedureRef: BattleStatBlockProcedureExecutionRef,
-): BattleCreatureState {
-  return mapActiveDruidWildShapeExecution(state, combatant, (execution) =>
-    spendStatBlockProcedureResources(execution, procedureRef),
-  );
 }
 
 export function applyActiveDruidWildShapeRechargeRolls(

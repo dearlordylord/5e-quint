@@ -122,6 +122,52 @@ describe("MCP Stat Block summaries", () => {
     });
   });
 
+  test.each([
+    [
+      "stat_block_guard",
+      {
+        attackName: "Spear",
+        reachFeet: 5,
+        normalRangeFeet: 20,
+        longRangeFeet: 60,
+        thrownWeapon: { kind: "gear", item: "Spear", quantity: 1 },
+      },
+    ],
+    [
+      "stat_block_salamander",
+      {
+        attackName: "Flame Spear",
+        reachFeet: 5,
+        normalRangeFeet: 20,
+        longRangeFeet: 60,
+        thrownWeapon: { kind: "returns", to: "hand" },
+      },
+    ],
+    [
+      "stat_block_mage",
+      {
+        attackName: "Arcane Burst",
+        reachFeet: 5,
+        normalRangeFeet: 120,
+        longRangeFeet: 120,
+      },
+    ],
+  ])("summarises %s's Melee or Ranged attack", (id, attack) => {
+    const { statBlockCatalog } = createMcpPlaySessionRoot();
+    const { attacks } = statBlockSummary(
+      assertStatBlockForTest(statBlockCatalog, statBlockId(id)),
+    );
+
+    expect(attacks).toEqual([
+      {
+        attackType: "melee_or_ranged",
+        attackBonus: expect.any(Number),
+        onHit: expect.any(Array),
+        ...attack,
+      },
+    ]);
+  });
+
   test("exposes authored alternative Sizes before battle admission", () => {
     const root = createMcpPlaySessionRoot();
     const bandit = assertStatBlockForTest(

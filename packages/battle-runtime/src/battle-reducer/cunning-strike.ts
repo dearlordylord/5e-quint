@@ -74,6 +74,7 @@ import {
   combatantProficiencyBonus,
   halfCurrentSpeedMovementBudget,
 } from "./movement-speed.ts";
+import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -961,7 +962,16 @@ function applyCunningStrikeConditionEndTurnSaveFailure(
   effect: CunningStrikeEquipmentGatedConditionSaveEffect,
 ): BattleState {
   const target = state.combatants.get(context.targetId);
-  if (target === undefined) return state;
+  if (
+    target === undefined ||
+    conditionApplicationPreventedByConditionImmunity(
+      state,
+      target,
+      effect.onFail.condition,
+    )
+  ) {
+    return state;
+  }
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {

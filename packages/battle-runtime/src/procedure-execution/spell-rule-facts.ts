@@ -10,6 +10,7 @@ import {
   AbilityModifier,
   AttackBonus,
   DifficultyClass,
+  type SpellSlotLevel,
 } from "@dnd/shared/types";
 import type {
   Duration,
@@ -61,6 +62,60 @@ export type SpellDefinitionRuleFacts = {
     readonly baseLevel: number;
   } | null;
 };
+
+/** The duration of the highest tier the slot reaches, or the base below all. */
+function slotTieredDurationAt(
+  tiered: Extract<Duration, { readonly kind: "slot_tiered" }>,
+  slotLevel: SpellSlotLevel,
+): Duration {
+  return tiered.tiers.reduce<{
+    readonly atSlot: number;
+    readonly duration: Duration;
+  }>(
+    (reached, tier) =>
+      tier.atSlot <= slotLevel && tier.atSlot > reached.atSlot ? tier : reached,
+    { atSlot: 0, duration: tiered.base },
+  ).duration;
+}
+
+type TimeSpan = Extract<Duration, { readonly kind: "timed" }>["value"];
+
+/** The time span of the highest upcast tier the slot reaches, or its base. */
+export function timeSpanAtSlotLevel(
+  { unit, amount, upcastTiers }: TimeSpan,
+  slotLevel: SpellSlotLevel,
+): TimeSpan {
+  return {
+    unit,
+    amount: (upcastTiers ?? []).reduce(
+      (reached, tier) => (tier.atSlot <= slotLevel ? tier.amount : reached),
+      amount,
+    ),
+  };
+}
+
+/** The rule facts of a casting at this level, whose duration it settles. */
+export function spellDefinitionRuleFactsAtSlotLevel(
+  facts: SpellDefinitionRuleFacts,
+  slotLevel: SpellSlotLevel,
+): SpellDefinitionRuleFacts {
+  if (facts.duration.kind === "slot_tiered") {
+    return spellDefinitionRuleFactsAtSlotLevel(
+      { ...facts, duration: slotTieredDurationAt(facts.duration, slotLevel) },
+      slotLevel,
+    );
+  }
+  const { duration } = facts;
+  if (duration.kind === "concentration") {
+    const upTo = timeSpanAtSlotLevel(duration.upTo, slotLevel);
+    return { ...facts, duration: { ...duration, upTo } };
+  }
+  if (duration.kind === "timed") {
+    const value = timeSpanAtSlotLevel(duration.value, slotLevel);
+    return { ...facts, duration: { ...duration, value } };
+  }
+  return facts;
+}
 
 /** Static Definition facts plus the cast's dynamic caster/access source. */
 export type SpellRuleExecutionFacts = SpellDefinitionRuleFacts & {

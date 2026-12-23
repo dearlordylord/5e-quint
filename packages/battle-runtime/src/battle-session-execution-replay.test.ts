@@ -1,3 +1,4 @@
+import { d20TestResolutionId } from "./d20-test-circumstance.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, test } from "vitest";
 
@@ -28,6 +29,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import {
   endBattleRuntimeTurn,
+  endBattleRuntimeTurnWithTableD20TestCircumstances,
   resolveBattleRuntimeInterrupt,
   resolveBattleRuntimeSubject,
   resolveBattleRuntimeSubjectForReplay,
@@ -95,6 +97,24 @@ describe("battle runtime ordinary continuation replay", () => {
       holeId: holeId("battle-public-end-turn-stale-death-save"),
     };
 
+    for (const resolve of [
+      () =>
+        endBattleRuntimeTurn({ session, actorId: fighterId, fills: [stale] }),
+      () =>
+        endBattleRuntimeTurnWithTableD20TestCircumstances({
+          session,
+          actorId: fighterId,
+          fills: [stale],
+          d20TestResolutionId: d20TestResolutionId("retry-test"),
+          tableD20TestCircumstanceDecisions: [],
+        }),
+    ]) {
+      const result = resolve();
+      expect(result).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      expect(result.session).toBe(session);
+      expect(result.envelope).toEqual(initial.envelope);
+    }
+
     const rejected = resolveBattleRuntimeSubject({
       session,
       subject,
@@ -119,6 +139,26 @@ describe("battle runtime ordinary continuation replay", () => {
     });
     expect(advanced.tag).toBe("resolved");
     if (advanced.tag !== "resolved") return;
+    expect(
+      endBattleRuntimeTurn({ session, actorId: fighterId, fills: [accepted] })
+        .envelope,
+    ).toEqual(advanced.envelope);
+    expect(
+      endBattleRuntimeTurn({ session, actorId: fighterId }).envelope,
+    ).toEqual(initial.envelope);
+    const tableRetry = endBattleRuntimeTurnWithTableD20TestCircumstances({
+      session,
+      actorId: fighterId,
+      fills: [accepted],
+      d20TestResolutionId: d20TestResolutionId("retry-test"),
+      tableD20TestCircumstanceDecisions: [],
+    });
+    expect(tableRetry.envelope).toEqual(advanced.envelope);
+    expect(tableRetry.session.state).toEqual(advanced.session.state);
+    expect(
+      endBattleRuntimeTurn({ session, actorId: fighterId, fills: [accepted] })
+        .session.state,
+    ).toEqual(advanced.session.state);
     expect(advanced.session).not.toBe(session);
     expect(advanced.envelope.checkpoint.currentActorId).toBe(targetCharacterId);
     expect(advanced.envelope.frontier.kind).toBe("acts");
@@ -160,6 +200,38 @@ describe("battle runtime ordinary continuation replay", () => {
     });
     expect(invalid.tag).toBe("invalid");
     if (invalid.tag !== "invalid") return;
+    const resolvedPrefixFill = targetFill(
+      attackInitialTargetHole(session.state, attackSubject),
+      goblinId,
+    );
+    expect(
+      endBattleRuntimeTurn({
+        session,
+        actorId: fighterId,
+        fills: [resolvedPrefixFill],
+      }).envelope,
+    ).toEqual(invalid.envelope);
+    expect(
+      endBattleRuntimeTurnWithTableD20TestCircumstances({
+        session,
+        actorId: fighterId,
+        fills: [resolvedPrefixFill],
+        d20TestResolutionId: d20TestResolutionId("resolved-prefix"),
+        tableD20TestCircumstanceDecisions: [],
+      }).envelope,
+    ).toEqual(invalid.envelope);
+    const wrongActor = resolveBattleRuntimeSubject({
+      session: preceding.session,
+      subject,
+      fills: [],
+    });
+    expect(
+      endBattleRuntimeTurn({ session: preceding.session, actorId: fighterId })
+        .envelope,
+    ).toEqual(wrongActor.envelope);
+    expect(
+      endBattleRuntimeTurn({ session: preceding.session, actorId: fighterId }),
+    ).toMatchObject({ tag: "invalid", reason: "wrongActor" });
     // A resolved prefix is not committed by a rejected fill. Retry therefore
     // remains rooted at the incoming session, not at the speculative next
     // turn exposed by the prefix result.

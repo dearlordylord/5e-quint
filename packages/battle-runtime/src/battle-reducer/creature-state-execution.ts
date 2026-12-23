@@ -9,6 +9,7 @@ import {
   hasCondition,
   type ConditionState,
 } from "@dnd/shared-algebras/conditions-algebra";
+import { awayFromBattlefieldPlace } from "./away-from-battlefield.ts";
 import { type Condition } from "@dnd/shared/types";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
@@ -312,6 +313,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   ),
   abilityCheckRollMode: nonSpatialActiveEffectOccurrence,
   abilityD20TestRollModeEndTurnSave: nonSpatialActiveEffectOccurrence,
+  attackAndAbilityCheckRollModeEndTurnSave: nonSpatialActiveEffectOccurrence,
   bardicInspirationDie: nonSpatialActiveEffectOccurrence,
   perceptionGatedAttackRollDefense: nonSpatialActiveEffectOccurrence,
   compelledNextTurnBehavior: nonSpatialActiveEffectOccurrence,
@@ -337,6 +339,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   fixedCostMovementReplacement: nonSpatialActiveEffectOccurrence,
   duplicateHitInterception: nonSpatialActiveEffectOccurrence,
   spellDamageZeroHitPointProtection: nonSpatialActiveEffectOccurrence,
+  unhinderedMovement: nonSpatialActiveEffectOccurrence,
   nextAttackRollAgainstSelf: nonSpatialActiveEffectOccurrence,
   nextAttackRollBySelf: nonSpatialActiveEffectOccurrence,
   vexNextAttackRoll: nonSpatialActiveEffectOccurrence,
@@ -370,6 +373,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   spellTurnEndDamage: nonSpatialActiveEffectOccurrence,
   meleeHitRetaliatoryDamage: nonSpatialActiveEffectOccurrence,
   spellTurnStartDamageAndSave: nonSpatialActiveEffectOccurrence,
+  spellCurse: nonSpatialActiveEffectOccurrence,
   spellWeaponAttackOverride: nonSpatialActiveEffectOccurrence,
   spellWeaponDamageRider: nonSpatialActiveEffectOccurrence,
   spellSiphoningAttack: nonSpatialActiveEffectOccurrence,
@@ -416,6 +420,7 @@ export function combatantSnapshot(
   combatant: BattleCreatureState,
 ): BattleCreatureSnapshot {
   const sourceGrapple = grappledBy(state, combatant.combatantId) ?? null;
+  const awayPlace = awayFromBattlefieldPlace(combatant);
   const common: Omit<BattleCreatureSnapshot, "origin"> = {
     combatantId: combatant.combatantId,
     initiative: combatant.initiative,
@@ -441,6 +446,7 @@ export function combatantSnapshot(
       sourceGrapple !== null,
       combatant.hidden !== null && !combatantInvisibleBenefitDenied(combatant),
     ),
+    ...(awayPlace === null ? {} : { awayFromBattlefield: awayPlace }),
     concentrating: combatant.concentration !== null,
     dodging: combatant.dodging,
     reactionAvailable: combatant.reactionAvailable,

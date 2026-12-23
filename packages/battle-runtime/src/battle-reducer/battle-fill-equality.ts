@@ -20,15 +20,14 @@ import { d20TestRollsEqual } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { opportunityAttackThreatEqual } from "./opportunity-attack-equality.ts";
 
 /**
- * The fill kinds a continuation can compare with a resubmitted answer
- * ({@link battleContinuationFillEquals}): a replay keeps one of each answer it
- * already recorded, and a completed start-turn prefix may hold only these.
- * Every kind a replayed procedure takes before a Reaction window belongs here,
- * since a host sends only its new answers after the window.
+ * The fill kinds with an equality of their own
+ * ({@link battleContinuationFillEquals}), such as a list whose order doesn't
+ * matter. A completed start-turn prefix may hold only these.
  */
 export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "targetChoice",
   "targetSpatialFacts",
+  "frightenedSourceSight",
   "attackRoll",
   "rolledDice",
   "heroicInspirationDamageDieDecision",
@@ -87,6 +86,16 @@ export function battleContinuationFillEquals(
         sameMultisetBy(
           left.spatialFacts,
           b.spatialFacts,
+          (leftFact, rightFact) =>
+            canonicalStructuralKey(leftFact) ===
+            canonicalStructuralKey(rightFact),
+        ),
+      frightenedSourceSight: (left) =>
+        b.kind === "frightenedSourceSight" &&
+        left.holeId === b.holeId &&
+        sameMultisetBy(
+          left.value.sourceFacts,
+          b.value.sourceFacts,
           (leftFact, rightFact) =>
             canonicalStructuralKey(leftFact) ===
             canonicalStructuralKey(rightFact),
@@ -311,6 +320,12 @@ export function battleResubmittedFillKeepsAcceptedFill(
   accepted: BattleFill,
   resubmitted: BattleFill,
 ): boolean {
+  if (
+    accepted.kind === "frightenedSourceSight" &&
+    resubmitted.kind === "frightenedSourceSight"
+  ) {
+    return battleContinuationFillEquals(accepted, resubmitted);
+  }
   const atAcceptedDecisions = isBattleRerollDecisionFill(resubmitted)
     ? resubmittedFillAtAcceptedDecisions(accepted, resubmitted)
     : resubmitted;

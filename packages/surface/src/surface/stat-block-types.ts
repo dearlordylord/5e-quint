@@ -13,15 +13,15 @@ import type {
   SurfaceSkill,
   UnitId,
 } from "@dnd/shared/game-facts";
-import type {
-  AbilityScore,
-  DamageDieSize,
-  DamageType,
-  Integer,
-  NonNegativeInteger,
+import {
   PositiveInteger,
-  ReadonlyNonEmptyArray,
-  Size,
+  type AbilityScore,
+  type DamageDieSize,
+  type DamageType,
+  type Integer,
+  type NonNegativeInteger,
+  type ReadonlyNonEmptyArray,
+  type Size,
 } from "@dnd/shared/types";
 import {
   type SurfaceReactionTrigger,
@@ -243,6 +243,14 @@ export function multiattackDispatchProcedureOrdinals(
     : [dispatch.procedureOrdinal];
 }
 
+/** The Gear entry at a one-based ordinal, in authored order. */
+export function statBlockGearEntry<TEntry>(
+  gear: readonly TEntry[] | undefined,
+  gearOrdinal: number,
+): TEntry | undefined {
+  return gear?.[gearOrdinal - 1];
+}
+
 type AuthoredMultiattackProcedure = {
   readonly kind: "multiattack";
   readonly name: string;
@@ -273,6 +281,101 @@ type AuthoredRangedAttackRollProcedure = {
   readonly onHit: ReadonlyNonEmptyArray<StatBlockProcedureEffect>;
   readonly multiattackCount?: StatBlockProcedurePositiveValue;
   readonly ammunition?: AmmunitionKind;
+};
+
+/**
+ * Where a printed "Hit or Miss" sentence says a thrown weapon returns right
+ * after a ranged attack (Salamander's Flame Spear, Solar's Flying Sword).
+ */
+export const STAT_BLOCK_THROWN_WEAPON_RETURNS = [
+  "hand",
+  "hand_or_hovering_within_5_feet",
+] as const;
+
+/**
+ * The weapon a "Melee or Ranged" attack throws when it is made at range: one
+ * from the Gear entry at this ordinal, which the throw uses up, or a weapon
+ * that returns.
+ */
+export type StatBlockThrownWeapon =
+  | { readonly kind: "gear"; readonly gearOrdinal: PositiveInteger }
+  | {
+      readonly kind: "returns";
+      readonly to: (typeof STAT_BLOCK_THROWN_WEAPON_RETURNS)[number];
+    };
+
+type StatBlockGearEntry = {
+  readonly item: string;
+  readonly quantity?: PositiveInteger;
+};
+
+/** The weapon an attack throws: its Gear entry with how many, or one that returns. */
+export type ResolvedStatBlockThrownWeapon =
+  | {
+      readonly kind: "gear";
+      readonly gearOrdinal: PositiveInteger;
+      readonly item: string;
+      readonly quantity: PositiveInteger;
+    }
+  | Extract<StatBlockThrownWeapon, { readonly kind: "returns" }>;
+
+/** Looks up a thrown weapon in the Stat Block's Gear. No quantity means one. */
+export function resolvedStatBlockThrownWeapon(
+  gear: readonly StatBlockGearEntry[] | undefined,
+  thrownWeapon: StatBlockThrownWeapon | undefined,
+): ResolvedStatBlockThrownWeapon | undefined {
+  if (thrownWeapon?.kind !== "gear") return thrownWeapon;
+  const entry = statBlockGearEntry(gear, thrownWeapon.gearOrdinal);
+  /* v8 ignore next -- @preserve -- StandaloneStatBlockSchema admits only thrown Gear that names one of its Gear entries */
+  if (entry === undefined) return undefined;
+  return {
+    kind: "gear",
+    gearOrdinal: thrownWeapon.gearOrdinal,
+    item: entry.item,
+    quantity: entry.quantity ?? PositiveInteger(1),
+  };
+}
+
+/**
+ * A summary's optional `thrownWeapon`: a weapon that returns as it is, or the
+ * fields of the Gear entry that `gearFields` keeps.
+ */
+export function statBlockThrownWeaponProperty<TGear>(
+  gear: readonly StatBlockGearEntry[] | undefined,
+  thrownWeapon: StatBlockThrownWeapon | undefined,
+  gearFields: (
+    thrown: Extract<ResolvedStatBlockThrownWeapon, { readonly kind: "gear" }>,
+  ) => TGear,
+): {
+  readonly thrownWeapon?:
+    | TGear
+    | Extract<StatBlockThrownWeapon, { readonly kind: "returns" }>;
+} {
+  const resolved = resolvedStatBlockThrownWeapon(gear, thrownWeapon);
+  if (resolved === undefined) return {};
+  return {
+    thrownWeapon: resolved.kind === "gear" ? gearFields(resolved) : resolved,
+  };
+}
+
+/**
+ * A "Melee or Ranged Attack Roll": each use is a melee or a ranged attack. With
+ * no thrown weapon, neither use sends anything away (Mage's Arcane Burst).
+ */
+type AuthoredMeleeOrRangedAttackRollProcedure = {
+  readonly kind: "attack_roll";
+  readonly name: string;
+  readonly attackType: "melee_or_ranged";
+  readonly attackAbility: Ability;
+  readonly attackBonus: StatBlockProcedureSignedValue;
+  readonly reachFeet: PositiveInteger;
+  readonly rangeFeet: {
+    readonly normal: PositiveInteger;
+    readonly long: PositiveInteger;
+  };
+  readonly onHit: ReadonlyNonEmptyArray<StatBlockProcedureEffect>;
+  readonly multiattackCount?: StatBlockProcedurePositiveValue;
+  readonly thrownWeapon?: StatBlockThrownWeapon;
 };
 
 type AuthoredSaveGateProcedureFields = {
@@ -412,6 +515,7 @@ type AuthoredNonSpellcastingExecutableProcedure =
   | AuthoredMultiattackProcedure
   | AuthoredMeleeAttackRollProcedure
   | AuthoredRangedAttackRollProcedure
+  | AuthoredMeleeOrRangedAttackRollProcedure
   | AuthoredSaveGateProcedure
   | AuthoredSupportProcedure
   | AuthoredActionOptionProcedure;

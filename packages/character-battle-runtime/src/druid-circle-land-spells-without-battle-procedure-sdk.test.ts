@@ -92,12 +92,6 @@ test.each([
     withoutProcedure: ["stinking_cloud"],
   },
   {
-    land: "temperate",
-    level: 7,
-    castable: "lightning_bolt",
-    withoutProcedure: ["freedom_of_movement"],
-  },
-  {
     land: "tropical",
     level: 7,
     castable: "web",
@@ -121,3 +115,9 @@ test.each([
     }
   },
 );
+
+test("a temperate Circle of the Land Druid 7 can cast Freedom of Movement in battle", () => {
+  expect(landDruidBattleSpellIds("temperate", 7).offered).toContain(
+    "freedom_of_movement",
+  );
+});

@@ -205,6 +205,7 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       compelledBehaviorOptionChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      spellCurseChoice: (value) => projectHoleWithoutPresentationLabel(value),
       concentrationSavingThrow: (value) => projectMechanicalD20Hole(value),
       conditionChoice: (value) => projectHoleWithoutPresentationLabel(value),
       controlledVerticalSuspensionAltitudeChange: (value) =>
@@ -221,6 +222,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       grappleOutcome: (value) => projectHoleWithoutPresentationLabel(value),
       heldObjectFacts: (value) => projectHoleWithoutPresentationLabel(value),
+      frightenedSourceSight: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       objectInteractionRuling: (value) =>
         projectHoleWithoutPresentationLabel(value),
       compelledDropPosition: (value) =>

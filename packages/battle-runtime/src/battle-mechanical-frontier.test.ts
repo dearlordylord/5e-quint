@@ -261,6 +261,10 @@ const projectionHoles = [
     sourceProcedureRef: projectionProcedureRef,
     choices: [],
   }),
+  projectionHole("spellCurseChoice", {
+    sourceProcedureRef: projectionProcedureRef,
+    choices: [{ kind: "attacksAgainstCasterDisadvantage" }],
+  }),
   projectionHole("companionReappearanceInitiative", {
     ownerId: "projection-owner",
   }),

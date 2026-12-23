@@ -17,6 +17,192 @@
   says which Stat Blocks need it in `usesDependOnLair`.
 - The Stat Block trait carries the new effect kind
   `choose_success_on_failed_saving_throw`, with its `uses`.
+- The shared sight decision answers each question a rule asks.
+  `resolveObserverSightBy` says whether the observer sees the target by
+  certain means (Blur asks about Blindsight and Truesight), and
+  `resolveObserverLineOfSight` whether the target is within the observer's
+  line of sight, which Blinded and an Invisible target don't break. An
+  Unconscious observer perceives nothing, by any sense;
+  `combatantCanSeeWithBlindsight` agrees. The decision also covers sight
+  that is normal in Darkness of both kinds (a `normalSightInTheDark` sense)
+  and a target on the Ethereal Plane, for callers that build the facts
+  themselves; no battle route supplies either yet. Breaking: a sighting's
+  `means` is a list of every means that succeeds instead of the first one,
+  in `ObserverSightDecision`, `ObserverLocationDecision` and so
+  `combatantSightOfTarget`; and `ObserverSightFacts` requires
+  `observerUnconscious` and `targetEthereal`, with `observerSeesInvisible`
+  renamed `observerSeesInvisibleAndEthereal`.
+
+- Breaking: Call Lightning is supported in battle. Its cast takes the table's
+  storm Cylinder (`unanchoredPointOriginCylinderArea`) and resolves the first
+  bolt; while the caster concentrates, each Magic action calls another bolt
+  through the `grantedAreaSaveDamageAction` command, with no Spell Slot. The
+  table reports who is within 5 feet of each bolt's point. The caster must see
+  the cloud's point and each bolt's point: `unanchoredPointOriginCylinderArea`
+  requires `casterSightFacts` (distance, cover, sight line and light at the
+  point), and a bolt's saving throw area is the new `visiblePointSphereArea`,
+  which requires them too. The battle reads the caster's conditions and senses
+  against them, so a Blinded caster without Blindsight can't cast it or call a
+  bolt (ASSUMPTIONS A106). Every bolt is a
+  damage roll of the casting, so Elemental Affinity's modifier joins one of
+  them. The `grantedAreaSaveDamageAction` effect gains an optional
+  `hostAreaId`; its saving throw hole's `lengthFeet` becomes `area`, either
+  `{ kind: "attachedCreatureCone", lengthFeet }` (Dragon's Breath) or
+  `{ kind: "pointSphereUnderHostArea", radiusFeet, hostAreaId }`. Saved
+  battles and Play Session continuations paused on that hole fail to load
+  and must be migrated by hand. Casting outdoors in
+  a storm (control of that storm, 1d10 more damage) is not run.
+- Breaking: Revivify now runs in battles (procedure `reviveDeadCreature`). It
+  targets a creature that died within the last ten rounds, which returns with
+  1 Hit Point, its Death Saving Throws reset, 1 Exhaustion level fewer and the
+  effects still on it. The target fill must carry a new table fact,
+  `spellTargetSpiritDecision` (`returns` or `refuses`), which the hole asks for
+  with `requiresSpiritDecision`; a refusal still spends the casting
+  (ASSUMPTIONS A126). The diamond, death of old age and missing body parts stay
+  with the table. Each creature in a battle now has a `deathTime`, so Play
+  Session continuations saved before this change no longer decode.
+  Settling a battle into a Character Sheet now writes the battle's Exhaustion
+  level to the sheet.
+- Freedom of Movement runs in battle (new spell procedure
+  `unhinderedMovement`, new active effect of the same kind). For an hour,
+  Difficult Terrain costs its targets no extra movement, spells don't reduce
+  their Speed or give them the Paralyzed or Restrained condition, and they
+  have a Swim Speed equal to their Speed. A target that is grappled is offered
+  a new act, the runtime command `escapeGrappleWithMovement` (MCP tool
+  `escape_grapple`), which ends one grapple for 5 feet of movement and no
+  action. Condition active effects that a spell gives now carry
+  `magical: true`. The spell's record no longer grants Immunity to the
+  Paralyzed and Restrained conditions; it uses four new effect atoms:
+  `ignore_difficult_terrain`, `block_magical_speed_reduction`,
+  `block_magical_condition` and `escape_nonmagical_restraints`. The readings
+  are in ASSUMPTIONS A127.
+- Overlapping Phantasmal Killer castings now apply only the casting with the
+  greatest average recurring damage, or the newest when equally potent.
+  Other castings remain stored and resume when that casting ends. A successful
+  end-of-turn save does not trigger the suppressed casting again that turn.
+  Stored battles carrying this newly introduced recurring effect need its
+  spell combining key populated from the originating spell before restoration.
+
+- Phantasmal Killer runs in battle, through `saveGatedDamage`. A failed Wisdom
+  save deals the Psychic damage and leaves the new active effect
+  `attackAndAbilityCheckRollModeEndTurnSave`: Disadvantage on attack rolls and
+  ability checks while the caster concentrates, up to 1 minute. At the end of
+  each of its turns the creature saves again (the `savingThrowOutcome` hole's
+  `abilityD20TestRollModeEndTurnSave`, whose `affectedAbility` is now an
+  ability or `"attackRollsAndAbilityChecks"`). A success ends the spell; a
+  failure asks for a new `rolledDice` roll of the casting's dice
+  (`spellTurnEndDamage`) and deals it in full (ASSUMPTIONS A114). A successful
+  save against the cast deals half the damage and the caster doesn't
+  concentrate. Stored in a Glyph of Warding, it lasts its full duration.
+
+- Charm Monster joins the SRD unit catalog and runs in battle, through
+  `saveGatedCondition` as Charm Person does: any creature within 30 feet, one
+  more for each slot level above 4, Charmed for 1 hour or until the caster or
+  its allies damage it.
+- Frightened creatures whose spell or feature records the source now qualify
+  attack rolls and ability checks against that source's line of sight before
+  rolling. The new `frightenedSourceSight` question identifies each source
+  separately, including one other than the attack target. Accepted answers
+  belong to one roll and survive its continuation replay. Blinded and Invisible
+  do not themselves remove this Disadvantage; an obstructed sight line does.
+  Standalone Frightened conditions without a source remain table adjudicated.
+
+- Fear runs in battle, through `saveGatedCondition` with the new failed-save
+  effect `dropHeldAndDashAway`. Each creature in the Cone that fails its Wisdom
+  save drops what it is holding: a `compelledDropPosition` hole for each object
+  a character holds, a `heldObjectFacts` hole for any other creature, and the
+  result's `droppedObjects`. While Frightened, it must flee on each of its
+  turns with `executeCompelledFlee`, whose movement hole includes the Dash the
+  flight takes; without a movement fill it has nowhere to move and keeps its
+  action. The rest of the turn is its own (ASSUMPTIONS A116). Its end-of-turn
+  save's hole carries `conditionEndTurnSave.onlyWithoutLineOfSightToSource`,
+  and the `savingThrowOutcome` fill then needs `lineOfSightToSource`: with
+  `"withinLineOfSight"` it has no outcomes, with `"outOfLineOfSight"` the
+  creature's save. The condition effect's `turnRestriction` can now be
+  `dashAwayFromSource`. The Surface has the effect
+  `compelled_dash_away_each_turn` and a repeat save's `onlyWhen`.
+
+- A spell's failed save no longer gives a condition to a creature whose Stat
+  Block, or an effect on it, makes it immune to that condition (Hold Person on
+  a creature immune to Paralyzed, for example).
+- Banishment runs in battle, through `saveGatedCondition`. A creature that
+  fails its Charisma save is taken off the battlefield, Incapacitated, for as
+  long as the spell lasts: its condition effect carries the new `transport`, and
+  the battle snapshot marks the creature with `awayFromBattlefield`
+  (`"harmlessDemiplane"`). While it is away, target holes leave it out, fills
+  that name it and acts of its own are refused, its grapples end, it is in no
+  aura, and its light is gone. Its turns still come (ASSUMPTIONS A119). It is
+  back when the spell ends. An Aberration, a Celestial, an Elemental, a Fey, or
+  a Fiend stays away when the spell lasts its full minute: it is then marked
+  `"anotherPlane"`, and End Turn passes its turns until the table removes it.
+  The Surface's `transport_exile` effect has the new `afterFullDuration`.
+
+- A creature's Stat Block condition immunities now keep every condition an
+  active effect gives from affecting it. Until now only its immunity to Prone,
+  and to Charmed's consequences, did.
+- Bestow Curse runs in battle, as the new spell procedure `saveGatedCurse`. The
+  target makes a Wisdom save, and if it fails the new hole `spellCurseChoice`
+  asks the caster for one of the curses it lists: Disadvantage on checks and
+  saves with one ability, Disadvantage on attack rolls against the caster, or a
+  Wisdom save at the start of each of the target's turns to avoid taking the
+  Dodge action. That save is a `savingThrowOutcome` hole whose
+  `spellTurnStartSave.save` has `failureForces: "dodge"` in place of
+  `successEnds`. The slot decides the duration: Concentration up to 1 minute, or
+  10 minutes at level 4, then 8 hours, 24 hours or until dispelled without
+  Concentration at levels 5, 7 and 9. The curse is the new active effect
+  `spellCurse`, and of several castings on one creature only the most recent
+  applies (ASSUMPTIONS A121). The fourth curse, 1d8 extra Necrotic damage, isn't
+  offered yet.
+- A creature that took the Dash action has no movement left while its Speed is
+  0 (Grappled, Restrained, Unconscious, Steady Aim). Before, it could still
+  move the Dash's extra distance. A combatant's `movement.remainingFeet`, the
+  remaining feet of each of its `speedKinds` and the movement hole's budget
+  are 0 until the Speed is back; `dashMovementBonusFeet` doesn't change.
+- Stunning Strike and Turn Undead now end the Concentration of a creature that
+  fails its save: Stunned and Turn Undead's conditions make it Incapacitated.
+  When Stunning Strike is resolved before the attack's damage, that damage no
+  longer asks the Stunned creature for a Concentration saving throw.
+- A grapple now ends as soon as anything leaves its grappler Incapacitated.
+  Turn Undead, Stunning Strike ordered after the damage, spells such as Hold
+  Person and Sleep, Haste's lethargy and a spell's damage that drops the
+  grappler to 0 Hit Points used to leave the target Grappled, with Speed 0,
+  until some later attack or movement checked the grapple.
+- Stunning Strike, Cunning Strike's Poison option, Turn Undead and Abjure Foes
+  now respect Immunity to the condition they give, from a Stat Block (the
+  Hydra and Stunned, for example), an active effect or an aura. The save is
+  still made and the use still spent, but a failed save doesn't give the
+  condition. Turn Undead gives an Undead immune to Frightened only
+  Incapacitated, and it still moves away; one immune to both isn't turned.
+- Dominate Beast joins the SRD unit catalog and runs in battle, through
+  `saveGatedCondition`: one Beast within 60 feet is Charmed while the caster
+  concentrates, up to 1 minute, or 10 minutes, 1 hour or 8 hours with a level
+  5, 6 or 7+ slot. Its condition effect ends by the new `damageSave`: each
+  time the Beast takes damage it repeats the save, without Hideous Laughter's
+  Advantage, in the same `saveGatedConditionRepeatSave` hole, and a success
+  ends the spell. The table plays the Beast as the caster commands; the
+  caster's Reaction is spent alongside the Beast's when the table identifies
+  the response as commanded through `reactionCommand`; autonomous Reactions
+  spend only the Beast's. Interrupt holes supply the active controller and
+  source identifiers, and an unavailable controller cannot command a Reaction.
+- A spell invocation's `spellRuleFacts.duration` is the duration at the slot
+  it is cast with, not the base duration and its upcast tiers.
+
+- Stat Block attacks printed as a "Melee or Ranged Attack Roll" run, each made
+  in melee or at range as the attacker chooses. 16 SRD attacks and the
+  Archmage's, Guard Captain's and Mage's Multiattacks become executable, and
+  Bugbear Stalker, Gladiator, Goblin Minion, Guard, Guard Captain, Kobold
+  Warrior, Mage, Ogre, Pirate, Salamander, Solar and Warrior Infantry run them
+  in battles; the Archmage, Lich, Werebear and Wereboar still can't start a
+  battle (a qualified immunity, lair-dependent Legendary Actions and
+  form-restricted Speeds). A weapon thrown from the Stat Block's Gear is used
+  up, and the attack ends with the last one; weapons that return never run out
+  (ASSUMPTIONS A109). Both types use the same ability, the melee one when
+  several fit (ASSUMPTIONS A113). Breaking: an authored attack's `attackType` can be
+  `melee_or_ranged`, with `reachFeet`, `rangeFeet` and an optional
+  `thrownWeapon`; a battle's attack selection for one carries
+  `statBlockAttackType`, and its counted weapons are a `thrownWeapon` resource
+  pool. A battle or Play Session saved before this version with a creature whose
+  attacks changed here, such as the Ogre, can't be restored.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
@@ -63,7 +249,6 @@
   force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
   its roll.
 
-
 - Beacon of Hope joins the SRD unit catalog and runs in battle, as the new
   spell procedure `savingThrowAdvantageAndMaximizedHealing`. The caster picks
   any number of creatures within 30 feet (`spellTargetList`); while it
@@ -107,9 +292,13 @@
 - Stinking Cloud, Freedom of Movement and Polymorph join the SRD unit
   catalog, so temperate and tropical Circle of the Land Druids can enter
   battle at every supported level; before, their circle spells had no
-  installed Unit. The three spells have no battle procedure yet:
+  installed Unit. Stinking Cloud and Polymorph have no battle procedure yet:
   `spellBattleSupport` answers `notBattleOwned` for them, and battle doesn't
   offer them.
+
+- After a failed save against Ray of Enfeeblement, a Stat Block creature's
+  Strength attacks now have Disadvantage, as a Character's already did; before,
+  a Stat Block attack never counted as using Strength (#1031).
 
 - Horde Breaker's second attack with an Ammunition weapon spends its own piece
   of ammunition, on a hit or a miss. The battle offers it only while the
@@ -139,6 +328,52 @@
   never qualifies for Empowered Evocation. A rune damage roll fill naming a
   modifier the hole doesn't offer, or an Empowered Spell reroll, is now
   rejected as `damageRollMismatch` instead of ignored.
+
+- A Reaction can turn a spell attack's hit into a miss while Mirror Image is
+  active. When no duplicate had taken the hit, Shield turning it into a miss
+  was refused as an invalid fill, as was Cutting Words doing so on a Scorching
+  Ray. A Fire Bolt or Ice Knife whose roll Cutting Words lowered but that still
+  hits no longer asks for the duplicates' roll a second time.
+- A spell no longer asks for the Reactions to its casting again after the
+  Reactions to its hit or to a failed save. When a creature could react to the
+  casting (with Counterspell, or a spell readied for it) and one could react
+  later (with Shield, or a spell readied for a failed save), the two windows
+  opened in turn without end, even when every Reaction was declined, so the
+  spell never finished. Releasing a Readied spell that calls for a save
+  (Sacred Flame) no longer opens the window for a casting: the spell was cast,
+  and its Reactions offered, when it was Readied.
+
+- Ice Knife's attack deals its damage once when a Reaction window opens during
+  the cast. Each answer after the window applied that damage again, even when
+  the Reaction (Shield, or a spell readied for a failed save) was declined. A
+  Reaction to the burst's failed save no longer opens the windows for the hit
+  and the casting again.
+
+- Chromatic Orb rolls for Mirror Image's duplicates. A hit on a creature with
+  duplicates up went straight to its damage; it now asks for the duplicates'
+  roll (`duplicateHitInterceptionRoll`) first, at the first target and at each
+  leap. A duplicate that takes the hit is destroyed, no damage is rolled, and
+  the spell ends without a leap (ASSUMPTIONS A132).
+
+- A spell goes on after a Reaction whatever it asked before it. After a Reaction
+  window, even a declined one, the next answer to Chromatic Orb or Sorcerous
+  Burst was refused because the damage type "was filled twice", as was the
+  answer to Magic Missile because of its target allocation. The resumed cast now
+  counts a resubmitted answer of any kind once.
+
+- A spell isn't paid for twice after a Reaction to its casting. Spiritual Weapon
+  was refused at its damage roll ("Bonus Action spell is no longer available"),
+  or at the duplicates' roll of Mirror Image, because the resumed cast had
+  already spent the Bonus Action and the spell slot. Ice Knife's hit dealt its
+  damage twice, and Scorching Ray's rays after the first were refused when Help
+  gave the first Advantage. A spell's question now leaves the battle as the
+  window left it until the cast finishes.
+
+- Chromatic Orb deals each hit's damage once when a Reaction interrupts it. When
+  the creature it leaps to could react to the hit, the first target took its
+  damage a second time. Each leap's hit now opens its own Reactions, on a battle
+  where the damage before it is already dealt. A leap's window saved before this
+  change carries no progress, so it still resumes from the first attack.
 
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll

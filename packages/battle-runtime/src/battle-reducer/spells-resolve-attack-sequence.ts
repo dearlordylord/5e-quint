@@ -40,6 +40,7 @@ import {
 } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import {
@@ -134,7 +135,10 @@ import {
   spellTargetInterdictionRequests,
   validateSpellAttackSequencePartDamageFill,
 } from "./spells-holes-fills.ts";
-import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
+import {
+  duplicateHitInterceptionCheck,
+  duplicateHitInterceptionRollIsUnasked,
+} from "./duplicate-hit-interception.ts";
 import type {
   SpellFillSet,
   SpellAttackSequencePartFillSet,
@@ -199,7 +203,12 @@ export function resolveSpellAttackSequenceAct(input: {
   /* v8 ignore stop -- @preserve */
 
   const progress = input.input.spellAttackSequenceProgress;
-  if (spellAttackSequenceProgressDoesNotMatch(input, progress)) {
+  if (
+    spellAttackSequenceProgressDoesNotMatch(progress, {
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      partCount: input.fillSet.attackSequencePartFills.length,
+    })
+  ) {
     return invalidResult(
       input.input.state,
       "staleSubject",
@@ -316,16 +325,18 @@ type SpellAttackSequenceActInput = Parameters<
   typeof resolveSpellAttackSequenceAct
 >[0];
 
-function spellAttackSequenceProgressDoesNotMatch(
-  input: SpellAttackSequenceActInput,
+export function spellAttackSequenceProgressDoesNotMatch(
   progress: BattleSpellAttackSequenceProgress | undefined,
+  cast: Pick<BattleSpellAttackSequenceProgress, "sourceProcedureRef"> & {
+    readonly partCount: number;
+  },
 ): boolean {
   return (
     progress !== undefined &&
-    (progress.sourceProcedureRef !== input.invocation.sourceProcedureRef ||
+    (progress.sourceProcedureRef !== cast.sourceProcedureRef ||
       !Number.isInteger(progress.partIndex) ||
       progress.partIndex < 0 ||
-      progress.partIndex >= input.fillSet.attackSequencePartFills.length)
+      progress.partIndex >= cast.partCount)
   );
 }
 
@@ -409,22 +420,51 @@ function retainPendingSpellAttackSequencePart(
   progress: BattleSpellAttackSequenceProgress | undefined,
   beforePart: BattleSpellAttackSequenceProgress,
 ): Exclude<BattleResolutionResult, { tag: "resolved" }> {
-  if (
-    progress === undefined ||
-    result.tag !== "needsHoles" ||
-    result.frontier.kind !== "holes" ||
-    result.checkpointBoundary !== undefined ||
-    result.spellAttackSequenceProgress !== undefined
-  )
-    return result;
   // Reoffer the ray before its provisional effects. The checkpoint can
   // already include accepted roll costs and their exact replay receipts.
+  return progress === undefined ||
+    (result.tag === "needsHoles" &&
+      result.spellAttackSequenceProgress !== undefined)
+    ? result
+    : spellAttackQuestionFrom(result, state, beforePart);
+}
+
+/** A question asked again from a battle, with the progress made by then. */
+export function spellAttackQuestionFrom<Result extends BattleResolutionResult>(
+  result: Result,
+  state: SpellAttackSequenceActInput["input"]["state"],
+  progress: BattleSpellAttackSequenceProgress | undefined,
+): Result | Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> {
+  if (
+    result.tag !== "needsHoles" ||
+    result.frontier.kind !== "holes" ||
+    result.checkpointBoundary !== undefined
+  )
+    return result;
   return {
     ...result,
     state,
     snapshot: snapshotBattle(state),
-    spellAttackSequenceProgress: beforePart,
+    ...optionalProperty("spellAttackSequenceProgress", progress),
   };
+}
+
+/** The cast with a part's target replaced, resumed at that part in a replay. */
+export function spellAttackSequenceRedirectedInput(part: {
+  readonly input: SpellAttackSequenceActInput["input"];
+  readonly state: SpellAttackSequenceActInput["input"]["state"];
+  readonly beforePart: BattleSpellAttackSequenceProgress;
+  readonly fills: SpellAttackSequenceActInput["input"]["fills"];
+}): SpellAttackSequenceActInput["input"] {
+  const redirected = { ...part.input, fills: part.fills };
+  return redirected.replayingInterruptedProcedure === true &&
+    redirected.spellAttackSequenceProgress !== undefined
+    ? {
+        ...redirected,
+        state: part.state,
+        spellAttackSequenceProgress: part.beforePart,
+      }
+    : redirected;
 }
 
 function retainPendingSpellAttackSequenceAfterRoll(
@@ -460,11 +500,10 @@ function hasUnindexedSpellAttackSequenceFill(
 }
 
 function openSpellAttackSequenceCastWindow(input: SpellAttackSequenceActInput) {
-  if (input.input.spellAttackSequenceProgress !== undefined) return null;
   const targetIds = input.fillSet.attackSequencePartFills.flatMap((partFill) =>
     partFill.target?.kind === "combatant" ? [partFill.target.targetId] : [],
   );
-  return maybeOpenInterruptWindow(
+  return maybeOpenSpellCastInterruptWindow(
     input.input.state,
     spellCastInterruptFrame({
       casterId: input.actorId,
@@ -478,7 +517,7 @@ function openSpellAttackSequenceCastWindow(input: SpellAttackSequenceActInput) {
       ...spellCastMetamagicApplicationsInput(input.metamagicApplications ?? []),
       continuation: spellReplayContinuation(input.input),
     }),
-    input.input.handledInterruptTrigger,
+    input.input,
   );
 }
 
@@ -519,6 +558,23 @@ function resolveSpellAttackSequencePart(input: {
   return resolveSpellAttackSequenceObjectPart({ ...input, target });
 }
 
+/**
+ * Whether the Reactions to this part's hit are done. A sequence replayed from
+ * its start, without progress, opens no window after its first.
+ */
+export function spellAttackSequencePartHitWindowIsHandled(
+  part: Pick<
+    Parameters<typeof resolveSpellAttackSequencePart>[0],
+    "input" | "beforePart"
+  >,
+): boolean {
+  return (
+    part.input.handledInterruptTrigger === "attackHit" &&
+    (part.input.spellAttackSequenceProgress === undefined ||
+      part.beforePart.hitWindowHandled)
+  );
+}
+
 function openSpellAttackSequencePartHitWindow(input: {
   readonly part: Parameters<typeof resolveSpellAttackSequenceCreaturePart>[0];
   readonly hit: boolean;
@@ -538,12 +594,7 @@ function openSpellAttackSequencePartHitWindow(input: {
     spellTargetDamageRiders,
   } = input;
   if (!input.hit) return null;
-  const progress = part.input.spellAttackSequenceProgress;
-  if (
-    part.input.handledInterruptTrigger === "attackHit" &&
-    (progress === undefined || part.beforePart.hitWindowHandled)
-  )
-    return null;
+  if (spellAttackSequencePartHitWindowIsHandled(part)) return null;
 
   const continuation = spellReplayContinuation(part.input);
   return maybeOpenInterruptWindow(
@@ -593,7 +644,7 @@ function openSpellAttackSequencePartHitWindow(input: {
   );
 }
 
-function spellAttackSequenceHitReplay(
+export function spellAttackSequenceHitReplay(
   replay: ReturnType<typeof spellReplayContinuation>,
   procedureRef: SpellAttackSequenceActInput["invocation"]["sourceProcedureRef"],
   beforePart: BattleSpellAttackSequenceProgress,
@@ -649,6 +700,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     input.target.spatialFacts,
     input.target.enemyProximity,
     input.input.battleObserverSenses,
+    spellAttackSequencePartAttackRollHoleId(input.invocation, input.partIndex),
   );
   if (typeof requiredRollMode === "object")
     return invalidResult(
@@ -760,18 +812,9 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       return invalidResult(input.input.state, "invalidFill", fillSet.message);
     }
     /* v8 ignore stop -- @preserve */
-    const redirectedInput = { ...input.input, fills };
     return resolveSpellAttackSequenceAct({
       ...input,
-      input:
-        redirectedInput.replayingInterruptedProcedure === true &&
-        redirectedInput.spellAttackSequenceProgress !== undefined
-          ? {
-              ...redirectedInput,
-              state: input.state,
-              spellAttackSequenceProgress: input.beforePart,
-            }
-          : redirectedInput,
+      input: spellAttackSequenceRedirectedInput({ ...input, fills }),
       fillSet,
     });
   }
@@ -898,7 +941,13 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     },
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: Mirror Image emits a duplicate roll only after this sequence attack has hit. */
-  if (!hit && input.partFill.duplicateHitInterceptionRoll !== undefined) {
+  if (
+    duplicateHitInterceptionRollIsUnasked({
+      hit,
+      hitReactionsAreDone: spellAttackSequencePartHitWindowIsHandled(input),
+      roll: input.partFill.duplicateHitInterceptionRoll,
+    })
+  ) {
     const partName = spellAttackSequencePartName();
     return invalidResult(
       input.input.state,
@@ -1578,6 +1627,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
     input.target.objectId,
     sightFact,
     input.target.enemyProximity,
+    spellAttackSequencePartAttackRollHoleId(input.invocation, input.partIndex),
   );
   const rollInput = prepareAttackRollInput({
     errorState: input.input.state,

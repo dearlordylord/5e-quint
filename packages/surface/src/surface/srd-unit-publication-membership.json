@@ -462,7 +462,9 @@
     "true_strike",
     "eldritch_blast",
     "minor_illusion",
+    "charm_monster",
     "charm_person",
+    "dominate_beast",
     "hellish_rebuke",
     "hideous_laughter",
     "hypnotic_pattern",
@@ -533,9 +535,11 @@
     "death_ward",
     "aura_of_life",
     "holy_aura",
+    "call_lightning",
     "blight",
     "stinking_cloud",
     "freedom_of_movement",
-    "polymorph"
+    "polymorph",
+    "banishment"
   ]
 }
