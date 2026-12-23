@@ -11,13 +11,16 @@
   Creation counts the background's increases, and a level gain counts the
   feats of earlier levels. A saved character that never qualified for its
   second class no longer restores.
-- A class with Spellcasting or Pact Magic gained as the second class now brings
-  its spells and spell slots: a Fighter 1 / Wizard 1 chooses the Wizard's
-  cantrips, spellbook and prepared spells at creation, and has the slots of a
-  level 1 Wizard. Before, creation offered none of these choices and the
-  character had no spells. A draft on such a class path now has those extra
-  choice holes. A character saved without them no longer restores: it fails
-  with `missingCreationChoices`, which names each missing choice.
+- A class with Spellcasting or Pact Magic chosen as the second class at
+  creation now brings its spells and spell slots: a Fighter 1 / Wizard 1
+  chooses the Wizard's cantrips, spellbook and prepared spells, and has the
+  slots of a level 1 Wizard. Before, creation offered none of these choices,
+  and the character had at most the extra cantrip of a Divine Order or Primal
+  Order. A draft on such a class path now has those extra choice holes. A
+  character saved without them no longer restores: it fails with
+  `missingCreationChoices`, which names each missing choice. Later levels in
+  that class add to its spells, Sorcerer level 2 included. A class level gain
+  still can't add the first level of a class that has spells.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in

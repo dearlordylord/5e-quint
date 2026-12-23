@@ -12,10 +12,18 @@ import {
   finalizeCharacterDraft,
   restoreCharacterBuild,
   retainCharacterBuild,
+  sorcererLevelGain,
   type CharacterBuild,
   type CharacterDraft,
 } from "./index.ts";
 import { wizardSpellcastingGainChoicesForBuild } from "./repeated-feat-grants.test-support.ts";
+import {
+  CLASS_CANTRIP_CHOICE_KEY,
+  CLASS_PREPARED_SPELL_CHOICE_KEY,
+  WIZARD_CANTRIP_CHOICE_KEY,
+  WIZARD_PREPARED_SPELL_CHOICE_KEY,
+  WIZARD_SPELLBOOK_CHOICE_KEY,
+} from "./phase1-manifest.ts";
 import { fixedProgressionForClassPath } from "./support-gates.ts";
 import {
   completeSupportedProgressionDraft,
@@ -33,11 +41,11 @@ const cleric = classUnitId(unitId("class_cleric"));
 const wizard = classUnitId(unitId("class_wizard"));
 
 const CLASS_SPELL_CHOICE_KEYS: readonly string[] = [
-  "class_cantrip_choices",
-  "class_prepared_spell_choices",
-  "wizard_cantrip_choices",
-  "wizard_spellbook_choices",
-  "wizard_prepared_spell_choices",
+  CLASS_CANTRIP_CHOICE_KEY,
+  CLASS_PREPARED_SPELL_CHOICE_KEY,
+  WIZARD_CANTRIP_CHOICE_KEY,
+  WIZARD_SPELLBOOK_CHOICE_KEY,
+  WIZARD_PREPARED_SPELL_CHOICE_KEY,
 ];
 
 function draftFor(
@@ -171,17 +179,17 @@ describe("spells of a class gained as the second class", () => {
       tag: "incomplete",
       holes: [
         {
-          source: { unitId: wizard, choiceKey: "wizard_cantrip_choices" },
+          source: { unitId: wizard, choiceKey: WIZARD_CANTRIP_CHOICE_KEY },
           cardinality: { tag: "exactly", count: 3 },
         },
         {
-          source: { unitId: wizard, choiceKey: "wizard_spellbook_choices" },
+          source: { unitId: wizard, choiceKey: WIZARD_SPELLBOOK_CHOICE_KEY },
           cardinality: { tag: "exactly", count: 6 },
         },
         {
           source: {
             unitId: wizard,
-            choiceKey: "wizard_prepared_spell_choices",
+            choiceKey: WIZARD_PREPARED_SPELL_CHOICE_KEY,
           },
           cardinality: { tag: "exactly", count: 4 },
         },
@@ -197,7 +205,7 @@ describe("spells of a class gained as the second class", () => {
         ...draft.selections,
         choices: draft.selections.choices.map((choice) =>
           choice.kind === "unitChoice" &&
-          choice.source.choiceKey === "wizard_prepared_spell_choices"
+          choice.source.choiceKey === WIZARD_PREPARED_SPELL_CHOICE_KEY
             ? {
                 ...choice,
                 options: choice.options.map((option, index) =>
@@ -265,14 +273,14 @@ describe("spells of a class gained as the second class", () => {
       Result.fail({
         tag: "missingCreationChoices",
         sources: [
-          { unitId: cleric, choiceKey: "class_cantrip_choices" },
-          { unitId: cleric, choiceKey: "class_prepared_spell_choices" },
+          { unitId: cleric, choiceKey: CLASS_CANTRIP_CHOICE_KEY },
+          { unitId: cleric, choiceKey: CLASS_PREPARED_SPELL_CHOICE_KEY },
         ],
       }),
     );
   });
 
-  test("a level in the second class adds to its spells", () => {
+  test("a level in Wizard as the second class adds to its spells", () => {
     const build = finalizedBuild(draftFor([fighter, wizard]));
     const advanced = Result.getOrThrow(
       advanceCharacterBuildClassLevel({
@@ -295,6 +303,77 @@ describe("spells of a class gained as the second class", () => {
         slots: [{ spellLevel: 1, count: 3 }],
       },
     });
+  });
+
+  test("a level in Cleric as the second class adds to its spells", () => {
+    const build = finalizedBuild(draftFor([fighter, cleric]));
+    const advanced = Result.getOrThrow(
+      advanceCharacterBuildClassLevel({
+        build,
+        unitLibrary,
+        levelGain: {
+          tag: "classLevelGainWithListPreparedSpellcasting",
+          classUnitId: cleric,
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+          preparedSpellcasting: {
+            gainedPreparedSpells: [unitId("sanctuary")],
+          },
+        },
+      }),
+    ).spellcasting;
+
+    expect(advanced?.sources[0].preparedSpells).toEqual([
+      ...(build.spellcasting?.sources[0].preparedSpells ?? []),
+      "sanctuary",
+    ]);
+    expect(advanced?.slotPools).toEqual({
+      spellcasting: {
+        kind: "spellcasting",
+        slots: [{ spellLevel: 1, count: 3 }],
+      },
+    });
+  });
+
+  test("a level in Sorcerer as the second class adds to its spells", () => {
+    const sorcerer = classUnitId(unitId("class_sorcerer"));
+    const build = finalizedBuild(draftFor([fighter, sorcerer]));
+    const gain = (gainedPreparedSpells: readonly ReturnType<typeof unitId>[]) =>
+      advanceCharacterBuildClassLevel({
+        build,
+        unitLibrary,
+        levelGain: Result.getOrThrow(
+          sorcererLevelGain({
+            unitLibrary,
+            classUnitId: sorcerer,
+            hitPointRule: { tag: "fixedHigherLevelGain" },
+            gainedOptions: [
+              "sorcerer_empowered_spell",
+              "sorcerer_heightened_spell",
+            ],
+            preparedSpellcasting: { gainedPreparedSpells },
+          }),
+        ),
+      });
+    const gained = [unitId("mage_armor"), unitId("shield")];
+    const advanced = Result.getOrThrow(gain(gained)).spellcasting;
+
+    expect(advanced?.sources[0].preparedSpells).toEqual([
+      ...(build.spellcasting?.sources[0].preparedSpells ?? []),
+      ...gained,
+    ]);
+    expect(advanced?.slotPools).toEqual({
+      spellcasting: {
+        kind: "spellcasting",
+        slots: [{ spellLevel: 1, count: 3 }],
+      },
+    });
+    expect(gain([])).toMatchObject(
+      Result.fail({
+        code: "invalidListPreparedSpellGainCount",
+        expectedGains: 2,
+        actualGains: 0,
+      }),
+    );
   });
 
   test("a level in the class without spells leaves them as they are", () => {

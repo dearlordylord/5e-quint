@@ -1592,9 +1592,8 @@ function updateSorcererSpellcasting(
   CharacterBuildAdvancementIssue
 > {
   const { classUnitId, preparedSpellcasting } = input.levelGain;
-  const { progression } = input.build;
-  const sorcererLevel = classLevelForUnit(progression, classUnitId);
-  if (sorcererLevel === 1 && progression.advancements.length === 0) {
+  const sorcererLevel = classLevelForUnit(input.build.progression, classUnitId);
+  if (sorcererLevel === 1) {
     return updateListPreparedSpellcasting({
       ...input,
       classUnitId,
@@ -1608,7 +1607,7 @@ function updateSorcererSpellcasting(
       code: "unsupportedSorcererPreparedSpellcastingGain",
       sorcererLevel,
       message:
-        "Combined Sorcerer Spellcasting and Metamagic advancement is supported from single-class Sorcerer level 1.",
+        "Combined Sorcerer Spellcasting and Metamagic advancement is supported from Sorcerer level 1.",
     });
   }
   return Result.succeed(input.build.spellcasting);
