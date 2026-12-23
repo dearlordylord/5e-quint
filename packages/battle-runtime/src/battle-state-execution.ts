@@ -3222,6 +3222,20 @@ export type BattleSpellAreaIdentityChoice =
       readonly areaId: BattleAreaId;
     }
   | {
+      // A square of ground its caster must see (Black Tentacles), with the
+      // table's facts about the caster's view of it.
+      readonly kind: "unanchoredPointOriginGroundSquareArea";
+      readonly areaId: BattleAreaId;
+      readonly casterSightFacts: ObserverSightSpatialFacts;
+    }
+  | {
+      // A square of ground a stored spell's release centers on a creature,
+      // which its caster needn't see.
+      readonly kind: "anchoredPointOriginGroundSquareArea";
+      readonly areaId: BattleAreaId;
+      readonly originAnchor: BattleSpellAreaOriginAnchor;
+    }
+  | {
       readonly kind: "pointOriginSphereDiameterArea";
       readonly areaId: BattleAreaId;
       readonly originAnchor: BattleSpellAreaOriginAnchor;
@@ -4642,6 +4656,7 @@ type SupportedSpellInvocationShape =
       readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "persistentAreaSaveDamage";
       readonly lifecycle: { readonly kind: "stationary" };
+      readonly hazard: { readonly kind: "damageHalvedOnSave" };
       readonly spell: BattleSpellAdmissionSource;
       readonly ability: Extract<Ability, "con">;
       readonly dc: DcSource;
@@ -4654,6 +4669,26 @@ type SupportedSpellInvocationShape =
       readonly damage: {
         readonly expr: DiceExpr;
         readonly damageType: Extract<DamageType, "piercing">;
+      };
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: { readonly kind: "stationary" };
+      readonly hazard: { readonly kind: "damageAndRestrained" };
+      readonly spell: BattleSpellAdmissionSource;
+      readonly ability: Extract<Ability, "str">;
+      readonly dc: DcSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOriginGroundSquare" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "bludgeoning">;
       };
     }
   | {
@@ -5687,6 +5722,8 @@ export type BattleAcceptedSubjectReplayEvidence = {
   readonly acceptedHeroicInspirationRerolls?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
   /** The rolls of this subject that spent a use of a failed saving throw reroll. */
   readonly acceptedFailedSavingThrowRerolls?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
+  /** The saving throws of this subject that spent a use of a trait to succeed on a failure. */
+  readonly acceptedFailedSavingThrowSuccesses?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
   /**
    * The rolls of this subject that expended their roller's Bardic Inspiration
    * die, with the die's size, which the roller no longer holds.
@@ -6311,11 +6348,23 @@ export type BattleCheckOrSaveAddedDieHoleOptions =
     readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
   };
 /**
+ * The choice a saving throw hole offers a creature whose trait lets it succeed
+ * on a save that stands failed.
+ */
+export type BattleFailedSavingThrowSuccessHoleOptions = {
+  readonly failedSavingThrowSuccesses?: readonly [
+    BattleFailedSavingThrowSuccessOption,
+  ];
+};
+/**
  * What a saving throw hole offers its roller after the roll: its rerolls,
- * then the dice it can add to a save that stands failed.
+ * then the dice it can add to a save that stands failed, then the choice to
+ * succeed on it instead.
  */
 export type BattleSavingThrowAfterRollHoleOptions =
-  BattleSavingThrowRerollHoleOptions & BattleCheckOrSaveAddedDieHoleOptions;
+  BattleSavingThrowRerollHoleOptions &
+    BattleCheckOrSaveAddedDieHoleOptions &
+    BattleFailedSavingThrowSuccessHoleOptions;
 export type BattleObjectContactSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -7009,6 +7058,22 @@ export type BattleFailedSavingThrowRerollDecision =
   BattleD20TestOutcomeRerollDecision<
     typeof FAILED_SAVING_THROW_REROLL_EFFECT_KIND
   >;
+export const FAILED_SAVING_THROW_SUCCESS_EFFECT_KIND =
+  "failed_saving_throw_success";
+/**
+ * A creature's choice to succeed on a saving throw that stands failed
+ * (Legendary Resistance). The hole offers it to one creature at a time.
+ */
+export type BattleFailedSavingThrowSuccessOption = {
+  readonly effectKind: typeof FAILED_SAVING_THROW_SUCCESS_EFFECT_KIND;
+  readonly label: string;
+  /** The creature that failed the saving throw. */
+  readonly rollerId: CombatantId;
+};
+/** Whether a creature spends a use to succeed on the saving throw it failed. */
+export type BattleFailedSavingThrowSuccessDecision = {
+  readonly kind: "decline" | "succeed";
+};
 export const BARDIC_INSPIRATION_DIE_EFFECT_KIND = "bardic_inspiration_die";
 /**
  * The Bardic Inspiration die a creature holds, offered on its D20 Test that
@@ -7626,11 +7691,11 @@ export type BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole = {
     readonly areaId: BattleAreaId;
     readonly trigger: BattleStationaryPersistentAreaSaveDamageTrigger;
     readonly save: {
-      readonly ability: Extract<Ability, "con">;
+      readonly ability: Extract<Ability, "con" | "str">;
       readonly dc: DcSource;
     };
   };
-  readonly ability: Extract<Ability, "con">;
+  readonly ability: Extract<Ability, "con" | "str">;
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
@@ -7676,7 +7741,7 @@ export type BattleStationaryPersistentAreaSaveDamageRollHole = Extract<
     readonly trigger: BattleStationaryPersistentAreaSaveDamageTrigger;
     readonly damage: {
       readonly expr: DiceExpr;
-      readonly damageType: Extract<DamageType, "piercing">;
+      readonly damageType: Extract<DamageType, "piercing" | "bludgeoning">;
     };
   };
   readonly critical: false;
@@ -8199,6 +8264,8 @@ export type BattleD20TestRolledOutcome = {
   readonly d20TestRerolls?: BattleRolledOutcomeD20TestRerollDecisions;
   /** The dice added to the roll the rerolls leave, while it stands failed. */
   readonly d20TestAddedDice?: BattleRolledOutcomeAddedDieDecisions;
+  /** The creature's choice on the failure its rerolls and added dice leave. */
+  readonly failedSavingThrowSuccess?: BattleFailedSavingThrowSuccessDecision;
 };
 export type BattleD20TestWithoutRollOutcome = {
   readonly succeeded: boolean;
@@ -8206,6 +8273,8 @@ export type BattleD20TestWithoutRollOutcome = {
   readonly d20TestRoll?: never;
   readonly d20TestRerolls?: never;
   readonly d20TestAddedDice?: never;
+  /** The creature's choice on a save it fails without a roll. */
+  readonly failedSavingThrowSuccess?: BattleFailedSavingThrowSuccessDecision;
 };
 export type BattleD20TestOutcome =
   | BattleD20TestRolledOutcome
@@ -8495,6 +8564,9 @@ export type BattleSpellSavingThrowOutcomeHole = {
   readonly failedSavingThrowRerolls?: readonly [
     BattleFailedSavingThrowRerollOption,
   ];
+  readonly failedSavingThrowSuccesses?: readonly [
+    BattleFailedSavingThrowSuccessOption,
+  ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
   readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
   readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
@@ -8555,6 +8627,9 @@ export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
   readonly failedSavingThrowRerolls?: readonly [
     BattleFailedSavingThrowRerollOption,
   ];
+  readonly failedSavingThrowSuccesses?: readonly [
+    BattleFailedSavingThrowSuccessOption,
+  ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
   readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
   readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
@@ -8583,6 +8658,9 @@ export type BattleGlyphExplosiveRuneSavingThrowOutcomeHole = {
   readonly failedSavingThrowRerolls?: readonly [
     BattleFailedSavingThrowRerollOption,
   ];
+  readonly failedSavingThrowSuccesses?: readonly [
+    BattleFailedSavingThrowSuccessOption,
+  ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
   readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
 };
@@ -8603,6 +8681,9 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
   ];
   readonly failedSavingThrowRerolls?: readonly [
     BattleFailedSavingThrowRerollOption,
+  ];
+  readonly failedSavingThrowSuccesses?: readonly [
+    BattleFailedSavingThrowSuccessOption,
   ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
   readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
@@ -8671,6 +8752,7 @@ export type BattleEmanationAuraMeleeHitSavingThrowOutcomeHole = {
   | "d20TestNaturalOneRerolls"
   | "heroicInspirationRerolls"
   | "failedSavingThrowRerolls"
+  | "failedSavingThrowSuccesses"
   | "bardicInspirationDice"
   | "d20TestFeatureDice"
 >;
@@ -8795,6 +8877,9 @@ export type BattleConcentrationSavingThrowHole = {
   ];
   readonly failedSavingThrowRerolls?: readonly [
     BattleFailedSavingThrowRerollOption,
+  ];
+  readonly failedSavingThrowSuccesses?: readonly [
+    BattleFailedSavingThrowSuccessOption,
   ];
   readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
   readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
