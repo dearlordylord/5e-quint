@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "2bbc91231a8a1da04d01ce26a8ba2b6afbac9676",
+    "registryCommit": "e8b30e61c9169baa856520f8acb60f3a9d1bc3ce",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "82dc7473e4393c327de090805013cafbc88e599af4415fc3c2f7170c416ae266"
+        "sha256": "dd4d4870fc7847cbc841a8e7a56436243a890bd07572e33ecfcd3584afee951a"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "fc416fd4cc677b7047ad7f3a47ba7be28efde1ff4cf5af050ab4c4bf0f9db844"
+        "sha256": "14e370ab802899ec11a8c5ed31b9708fd4803d410340ece561a04d84731ea106"
       }
     ]
   },
@@ -93,7 +93,8 @@
     "BATTLE.SPELL.MAXIMIZED_HEALING",
     "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
     "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
-    "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+    "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+    "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"
   ],
   "obligationGroups": {
     "directMigratedAdapters": [
@@ -150,7 +151,8 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"
     ],
     "ongoingPersistentAndActiveEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -206,7 +208,8 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"
     ],
     "activeEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -262,7 +265,8 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"
     ],
     "spatialHazards": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -352,7 +356,8 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"
     ]
   },
   "sourceOrPurePaths": [
@@ -530,6 +535,8 @@
     "packages/battle-runtime/src/battle-reducer/ready-trigger.ts",
     "packages/battle-runtime/src/battle-reducer/ready.ts",
     "packages/battle-runtime/src/battle-reducer/replay-continuation.ts",
+    "packages/battle-runtime/src/battle-reducer/rolled-turn-behavior-suppression.ts",
+    "packages/battle-runtime/src/battle-reducer/rolled-turn-behavior.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-facts.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-runtime.ts",
     "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts",
@@ -563,6 +570,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-composite.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-armor-effect.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/roll-modifier.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
@@ -615,6 +623,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
@@ -689,6 +698,7 @@
     "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts",
     "packages/battle-runtime/src/roll-modifier-active-effects.mbt.test.ts",
+    "packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts",
     "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
     "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
     "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
@@ -709,6 +719,7 @@
     "packages/battle-runtime/src/unit-profile-admission-blur.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-cloudkill-area-hazard.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-confusion.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-darkness.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts",
@@ -787,6 +798,7 @@
     "packages/battle-runtime/battle-runtime-warding-bond-damage-sharing.mbt.qnt",
     "packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
     "packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt",
+    "packages/battle-runtime/rolled-turn-behavior.mbt.qnt",
     "packages/battle-runtime/rule-core-reactions.mbt.qnt",
     "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
     "packages/battle-runtime/spell-damage-zero-hit-point-protection.mbt.qnt",
@@ -795,13 +807,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 138,
+      "semanticCore": 139,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 157
+      "totalResolvedOwnerPaths": 158
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -936,6 +948,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
@@ -1016,10 +1029,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 63,
-    "sourceOrPure": 267,
-    "parityOrFixture": 115,
-    "qntFixtureSpec": 49,
+    "obligationCount": 64,
+    "sourceOrPure": 271,
+    "parityOrFixture": 117,
+    "qntFixtureSpec": 50,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {
