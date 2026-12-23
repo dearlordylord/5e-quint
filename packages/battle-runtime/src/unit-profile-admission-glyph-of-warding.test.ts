@@ -1620,7 +1620,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     });
     if (released.tag === "needsHoles" && released.frontier.kind === "holes")
       throw Error(
-        `Expected final damage Reaction, received ${released.frontier.holes.map((hole) => `${hole.kind}:${"label" in hole ? hole.label : hole.holeId}`).join(", ")}; target HP ${released.state.combatants.get(spellTargetId)?.hp}`,
+        `Expected final damage Reaction, received ${released.frontier.holes.map((hole) => `${hole.kind}:${hole.label}`).join(", ")}; target HP ${released.state.combatants.get(spellTargetId)?.hp}`,
       );
     expect(released).toMatchObject({
       tag: "needsHoles",

@@ -1494,6 +1494,11 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       subject: act.subject,
       fills: settledAttackFills,
     });
+    if (needsBurstSave.tag !== "needsHoles") {
+      throw new Error(
+        "Expected the burst save after settling the hit's Concentration save.",
+      );
+    }
     // Warding Bond halves this hit's 4 damage and shares its 2 damage before
     // the separately rolled explosion asks for its own saving throw.
     expect(requireCombatant(needsBurstSave.state, spellTargetId).hp).toBe(10);

@@ -1199,7 +1199,7 @@ export function releaseGlyphStoredSpell(input: {
 /** The stored burst has discharged before its last damage's Reactions finish. */
 function stateAfterStoredAttackBurstCompletion(
   state: BattleState,
-  effect: GlyphDurableOccurrenceActiveEffect,
+  effect: StoredGlyphDurableOccurrenceEffect,
 ): BattleState {
   const checkpoint = state.interruptStack.at(-1);
   if (checkpoint?.kind !== "interruptCheckpoint") return state;

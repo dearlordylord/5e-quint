@@ -715,6 +715,8 @@ describe("Ice Knife attack-burst boundaries", () => {
       subject,
       fills: [targetChoice, attackRoll, attackDamageRoll],
     });
+    if (afterHit.tag !== "needsHoles")
+      throw new Error("Expected the hit's after-damage Reaction");
     expect(afterHit).toMatchObject({
       tag: "needsHoles",
       frontier: {
@@ -755,12 +757,16 @@ describe("Ice Knife attack-burst boundaries", () => {
       subject: requireOrdinaryFrontier(beforeBurst).replaySubject,
       fills: [saveFill],
     });
+    if (awaitingBurstDamage.tag !== "needsHoles")
+      throw new Error("Expected the explosion's damage roll");
     const burst = requireHole(awaitingBurstDamage, "rolledDice");
     const awaitingReaction = resolveBattleSubject({
       state: awaitingBurstDamage.state,
       subject: requireOrdinaryFrontier(awaitingBurstDamage).replaySubject,
       fills: [saveFill, damageRollFillWithGroups(burst, [[4, 4]])],
     });
+    if (awaitingReaction.tag !== "needsHoles")
+      throw new Error("Expected the explosion's after-damage Reaction");
     expect(
       Number(awaitingReaction.state.combatants.get(primaryTargetId)?.hp),
     ).toBe(17);
