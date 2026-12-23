@@ -24,6 +24,7 @@ import {
   traceLocationSenseEffectAtom,
 } from "./tracer-effect-composite-countermagic.ts";
 import { isIlluminationEffectAtom } from "./tracer-effect-illumination.ts";
+import { traceUnhinderedMovementEffectAtom } from "./tracer-effect-unhindered-movement.ts";
 
 const byKind = Match.discriminator("kind");
 const protectionByKind = Match.discriminator("kind");
@@ -60,6 +61,29 @@ export function traceEffectAtom(
           `requires ${e.requirements.join(", ")}`,
           `disappears when ${e.disappearsWhen.join(", ")}`,
           `re-evoke: ${e.reEvoke.cost.kind}; requires ${e.reEvoke.requirements.join(", ")}`,
+        ].join("\n"),
+      });
+      return id;
+    }),
+    byKind(
+      "ignore_difficult_terrain",
+      "block_magical_speed_reduction",
+      "block_magical_condition",
+      "escape_nonmagical_restraints",
+      (e) => traceUnhinderedMovementEffectAtom(e, nodes, ids),
+    ),
+    byKind("compelled_dash_away_each_turn", (e) => {
+      const id = ids("eff");
+      nodes.push({
+        id,
+        category: "effect",
+        atomKind: "compelled_dash_away_each_turn",
+        label: [
+          "compelled_dash_away_each_turn",
+          `while: ${e.whileCondition}`,
+          `${e.action} ${e.direction}`,
+          `route: ${e.route}`,
+          `unavailable: ${e.unavailable}`,
         ].join("\n"),
       });
       return id;

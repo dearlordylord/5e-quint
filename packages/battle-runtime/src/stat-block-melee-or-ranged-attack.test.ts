@@ -2,9 +2,11 @@
 import { statBlockId } from "@dnd/shared/game-facts";
 import {
   movementFeet,
+  PositiveInteger,
   resourceCount,
   type MovementFeet,
 } from "@dnd/shared/types";
+import { StatBlockProcedureResourceOrdinalSchema } from "@dnd/surface/surface/schema";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
@@ -63,8 +65,11 @@ const statBlockNamed = (slug: string) =>
   assertStatBlockForTest(statBlockCatalog, statBlockId(`stat_block_${slug}`));
 
 /** A monster with a "Melee or Ranged" attack, and a fighter it can target. */
-const monsterBattle = (slug: string, monsterInitiative = 20) => {
-  const statBlock = statBlockNamed(slug);
+const monsterBattle = (
+  slug: string,
+  monsterInitiative = 20,
+  statBlock = statBlockNamed(slug),
+) => {
   return {
     battleId: battleId(`battle-melee-or-ranged-${slug}`),
     combatants: [
@@ -318,6 +323,17 @@ describe("battle runtime: Stat Block Melee or Ranged attacks", () => {
     expect(rollModeAt(ranged, 125)).toBe("invalid");
   });
 
+  // SRD "Thrown": a thrown Melee weapon keeps its melee attack's ability
+  // modifier (ASSUMPTIONS A113). The Guard's Spear fits Strength and Dexterity.
+  test("a thrown Spear uses Strength, as it does in melee", () => {
+    const state = startBattleRight(monsterBattle("guard"));
+    const abilities = (["melee", "ranged"] as const).map(
+      (attackType) =>
+        attackNamed(state, "Spear", attackType).option.attack.attackAbility,
+    );
+    expect(abilities).toEqual(["str", "str"]);
+  });
+
   test("a throw uses up one weapon from the Gear entry, hit or miss, and a melee attack none", () => {
     const state = startBattleRight(monsterBattle("ogre"));
     expect(thrownWeaponPools(state)).toEqual(weaponsLeft(3, 3));
@@ -412,7 +428,8 @@ describe("battle runtime: Stat Block Melee or Ranged attacks", () => {
       }),
     ).state;
     expect(thrownWeaponPools(damaged)).toEqual(weaponsLeft(0, 1));
-    expect(fighterHp(damaged)).toBeLessThan(fighterHp(state));
+    // 1d6 + 1, with a 3 on the die.
+    expect(fighterHp(damaged)).toBe(fighterHp(state) - 4);
   });
 
   test("a readied throw of the last weapon still deals its damage on a hit", () => {
@@ -497,7 +514,8 @@ describe("battle runtime: Stat Block Melee or Ranged attacks", () => {
       }),
     ).state;
     expect(thrownWeaponPools(damaged)).toEqual(weaponsLeft(0, 1));
-    expect(fighterHp(damaged)).toBeLessThan(fighterHp(state));
+    // 1d6 + 1, with a 3 on the die.
+    expect(fighterHp(damaged)).toBe(fighterHp(state) - 4);
   });
 
   test.each([
@@ -660,5 +678,57 @@ describe("battle runtime: Stat Block Melee or Ranged attacks", () => {
       expect(changed).not.toEqual(encoded);
       expect(Result.isFailure(decode(changed))).toBe(true);
     }
+  });
+
+  test("a snapshot keeps a legendary attack with daily uses and a thrown weapon", () => {
+    const ogre = statBlockNamed("ogre");
+    const javelin = ogre.statBlock.actions?.find(
+      (entry) =>
+        entry.kind === "executable" && entry.procedure.name === "Javelin",
+    );
+    if (
+      javelin?.kind !== "executable" ||
+      javelin.procedure.kind !== "attack_roll"
+    ) {
+      throw new Error("Expected the Ogre's Javelin.");
+    }
+    const daily = Schema.decodeSync(StatBlockProcedureResourceOrdinalSchema)(1);
+    // No SRD legendary action throws a weapon from the Gear.
+    const legendaryThrower: typeof ogre = {
+      ...ogre,
+      statBlock: {
+        ...ogre.statBlock,
+        resources: [
+          {
+            ordinal: daily,
+            ownership: "each",
+            limit: { kind: "daily", uses: PositiveInteger(1) },
+          },
+        ],
+        legendaryActions: {
+          uses: { kind: "fixed", uses: PositiveInteger(1) },
+          entries: [
+            {
+              kind: "executable",
+              procedureOrdinal: javelin.procedureOrdinal,
+              procedure: javelin.procedure,
+              resourceRefs: {
+                kind: "some",
+                ordinals: [daily],
+              },
+            },
+          ],
+        },
+      },
+    };
+    const snapshot = snapshotBattle(
+      startBattleRight(monsterBattle("ogre", 20, legendaryThrower)),
+    );
+    const encoded = Schema.encodeSync(BattleSnapshotSchema)(snapshot);
+    expect(
+      Result.getOrThrow(
+        Schema.decodeUnknownResult(BattleSnapshotSchema)(encoded),
+      ),
+    ).toEqual(snapshot);
   });
 });

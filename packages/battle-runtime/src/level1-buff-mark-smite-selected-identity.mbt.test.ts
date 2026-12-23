@@ -1,3 +1,4 @@
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import type { BattleSpellSpeedModifierEffect } from "./active-effect/types.ts";
 import { givesCondition } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -1465,32 +1466,32 @@ function advanceMarkedDamageRoundToCasterTurnWithRoute(state: BattleState): {
   readonly state: BattleState;
   readonly routeEvents: readonly BattleReducerRouteEvent[];
 } {
-  const targetTurn = endTurn({ state, actorId: casterId });
-  const transferTargetTurn = endTurn({
-    state: requireResolvedResult(
-      targetTurn,
-      "Expected marked damage caster turn to end.",
-    ).state,
-    actorId: targetId,
-  });
-  const casterTurn = endTurn({
-    state: requireResolvedResult(
-      transferTargetTurn,
-      "Expected marked damage target turn to end.",
-    ).state,
-    actorId: markedDamageTransferTargetId,
-  });
-  return {
-    state: requireResolvedResult(
-      casterTurn,
-      "Expected marked damage transfer target turn to end.",
-    ).state,
-    routeEvents: markedDamageRiderRouteEvents(
-      targetTurn,
-      transferTargetTurn,
-      casterTurn,
-    ),
-  };
+  if (currentActorId(state) !== casterId) {
+    throw new Error(
+      "Expected the marked damage caster's turn before advancing a round.",
+    );
+  }
+  const turns: Extract<BattleResolutionResult, { readonly tag: "resolved" }>[] =
+    [];
+  let current = state;
+  for (let count = 0; count < state.combatants.size; count++) {
+    const actorId = currentActorId(current);
+    const ended = requireResolvedResult(
+      endTurn({ state: current, actorId }),
+      "Expected the current marked damage combatant's turn to end.",
+    );
+    turns.push(ended);
+    current = ended.state;
+    if (currentActorId(current) === casterId) {
+      return {
+        state: current,
+        routeEvents: markedDamageRiderRouteEvents(...turns),
+      };
+    }
+  }
+  throw new Error(
+    "Expected the marked damage caster's next turn within one round.",
+  );
 }
 
 function withFrightenedCaster(state: BattleState): BattleState {
@@ -3205,21 +3206,7 @@ function requireHole<K extends BattleHole["kind"]>(
 }
 
 function advanceMarkedDamageRoundToCasterTurn(state: BattleState): BattleState {
-  const targetTurn = requireResolvedResult(
-    endTurn({ state, actorId: casterId }),
-    "Expected marked damage rider caster turn to end.",
-  ).state;
-  const transferTargetTurn = requireResolvedResult(
-    endTurn({ state: targetTurn, actorId: targetId }),
-    "Expected marked damage rider target turn to end.",
-  ).state;
-  return requireResolvedResult(
-    endTurn({
-      state: transferTargetTurn,
-      actorId: markedDamageTransferTargetId,
-    }),
-    "Expected marked damage transfer target turn to end.",
-  ).state;
+  return advanceMarkedDamageRoundToCasterTurnWithRoute(state).state;
 }
 
 function requireResolvedResult(
@@ -3474,10 +3461,8 @@ function searingSmiteTurnStartSaveProjection(
   if (save.ability !== "con") {
     throw new Error(`Unexpected Searing Smite save ability ${save.ability}.`);
   }
-  if (save.successEnds !== "spell") {
-    throw new Error(
-      `Unexpected Searing Smite save success end ${save.successEnds}.`,
-    );
+  if (!("successEnds" in save)) {
+    throw new Error("Searing Smite's save must end the spell on a success.");
   }
   return {
     sourceProcedureRef: battleProcedureExecutionRefForTest(

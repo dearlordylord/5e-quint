@@ -35,6 +35,7 @@ import {
   fighterId,
   fighterVsGoblinBattle,
   goblinId,
+  heavyArmorClassState,
   movementFeet,
   requireElapsedHours,
   requireHole,
@@ -224,6 +225,54 @@ function expectEveryRouteAgrees(state: BattleState, expected: number) {
 }
 
 describe("armor class collector: one rule on every route", () => {
+  test("a +2 suit of armor and a +1 Shield each add their own bonus", () => {
+    const base = fighterVsGoblinBattle();
+    const goblin = requireCombatant(base, goblinId);
+    const shieldBonus = {
+      kind: "shield",
+      handUse: "shield",
+      trainingRequired: "shield",
+    } as const;
+    const state: BattleState = {
+      ...base,
+      combatants: new Map(base.combatants).set(goblinId, {
+        ...goblin,
+        armorClass: {
+          ...heavyArmorClassState(),
+          armorTraining: new Set(["heavy", "shield"]),
+          leftHandUse: "shield",
+          bonuses: [
+            {
+              kind: "wearing_armor",
+              bonus: armorClassDelta(2),
+              categories: ["heavy"],
+              sourceUnitId: "synthetic_magic_armor",
+            },
+            {
+              ...shieldBonus,
+              bonus: armorClassDelta(2),
+              sourceUnitId: "synthetic_shield",
+            },
+            {
+              ...shieldBonus,
+              bonus: armorClassDelta(1),
+              sourceUnitId: "synthetic_magic_shield",
+            },
+          ],
+        },
+      }),
+    };
+    expect(
+      armorClassContributions(state, requireCombatant(state, goblinId), null),
+    ).toEqual([
+      { role: "baseCalculation", source: "wornArmor", armorClass: 16 },
+      { role: "modifier", source: "wornArmorBonus", delta: 2 },
+      { role: "modifier", source: "wieldedShield", delta: 2 },
+      { role: "modifier", source: "wieldedShield", delta: 1 },
+    ]);
+    expectEveryRouteAgrees(state, 21);
+  });
+
   test("Mage Armor doesn't lower a higher base calculation", () => {
     const state = withMageArmor(
       goblinWithUnarmoredBase(fighterVsGoblinBattle(), "classFeature"),
