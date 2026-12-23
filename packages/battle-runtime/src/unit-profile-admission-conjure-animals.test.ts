@@ -241,6 +241,11 @@ function packMoved(
   });
 }
 
+/** The pack on its caster's turn, once the caster has moved it. */
+function withMovedPack(session: BattleRuntimeSession = battle()): BattleState {
+  return resolved(packMoved(walked(withPack(session), 5), 30));
+}
+
 function saveSubject(
   state: BattleState,
   kind: SaveTrigger,
@@ -451,12 +456,12 @@ describe("Conjure Animals cast", () => {
 });
 
 describe("Conjure Animals' saves", () => {
-  test.each<SaveTrigger>([
-    "areaMovesIntoSpace",
-    "firstEntryOnTurn",
-    "turnEndInArea",
-  ])("%s: a Dexterity save against 3d10 Slashing damage", (trigger) => {
-    const state = nextTurn(withPack());
+  test.each<[SaveTrigger, () => BattleState]>([
+    ["areaMovesIntoSpace", withMovedPack],
+    ["firstEntryOnTurn", () => nextTurn(withPack())],
+    ["turnEndInArea", () => nextTurn(withPack())],
+  ])("%s: a Dexterity save against 3d10 Slashing damage", (trigger, at) => {
+    const state = at();
     const subject = saveSubject(state, trigger);
     const save = requireResultHole(
       resolveBattleSubject({ state, subject, fills: [] }),
@@ -502,7 +507,7 @@ describe("Conjure Animals' saves", () => {
   });
 
   test("once per turn over all three triggers, and again on the next turn", () => {
-    const first = failedSave(withPack(), "areaMovesIntoSpace", [1, 1, 1]);
+    const first = failedSave(withMovedPack(), "areaMovesIntoSpace", [1, 1, 1]);
     for (const trigger of ["areaMovesIntoSpace", "firstEntryOnTurn"] as const) {
       expect(
         resolveBattleSubject({
@@ -523,7 +528,7 @@ describe("Conjure Animals' saves", () => {
 
   test("one creature's save leaves another's", () => {
     const state = failedSave(
-      withPack(battle({ extraTargetIds: [bystanderId] })),
+      withMovedPack(battle({ extraTargetIds: [bystanderId] })),
       "areaMovesIntoSpace",
       [1, 1, 1],
     );
@@ -540,7 +545,7 @@ describe("Conjure Animals' saves", () => {
     ["the caster is Blinded", spellCasterId, "blinded"],
     ["the creature is Invisible", spellTargetId, "invisible"],
   ] as const)("none is forced when %s", (_name, creatureId, condition) => {
-    const seen = withPack();
+    const seen = withMovedPack();
     const creature = requireCombatant(seen, creatureId);
     if (creature.positiveHpUnconscious !== null) {
       throw new Error("Expected a creature that is awake.");
@@ -568,7 +573,7 @@ describe("Conjure Animals' saves", () => {
   });
 
   test("reads the caster's view of the creature from the table", () => {
-    const state = withPack();
+    const state = withMovedPack();
     const save = (casterSightFacts: ObserverSightSpatialFacts) =>
       resolveBattleSubject({
         state,
@@ -587,6 +592,21 @@ describe("Conjure Animals' saves", () => {
     expect(save({ ...POINT_IN_PLAIN_VIEW, hasSightLine: false })).toBe(
       "invalid",
     );
+  });
+
+  test("only a pack moved this turn has moved near a creature", () => {
+    const refusal = (state: BattleState) =>
+      resolveBattleSubject({
+        state,
+        subject: saveSubject(state, "areaMovesIntoSpace"),
+        fills: [],
+      });
+    for (const state of [walked(withPack(), 5), nextTurn(withMovedPack())]) {
+      expect(refusal(state)).toMatchObject({
+        tag: "invalid",
+        message: expect.stringContaining("hasn't moved this turn"),
+      });
+    }
   });
 
   test("the pack appearing near a creature gives no save", () => {
@@ -741,7 +761,8 @@ describe("moving the pack", () => {
     expect(pack(first).movedFeetThisTurn).toBe(20);
     expect(packMoved(first, 11)).toMatchObject({
       tag: "invalid",
-      message: "The pack can't move that far on this turn.",
+      message:
+        "Movable zone reposition movement distance exceeds the spell's maximum.",
     });
     const second = resolved(packMoved(first, 10));
     expect(packMoveActs(second)).toEqual([]);
@@ -784,13 +805,13 @@ describe("moving the pack", () => {
       "farther than 30 feet",
       31,
       POINT_IN_PLAIN_VIEW,
-      "The pack can't move that far on this turn.",
+      "Movable zone reposition movement distance exceeds the spell's maximum.",
     ],
     [
       "nowhere",
       0,
       POINT_IN_PLAIN_VIEW,
-      "The distance the pack moves must be a positive whole number of feet.",
+      "Movable zone reposition movement distance must be a positive integer.",
     ],
     [
       "without the caster's view of the space",
@@ -839,7 +860,8 @@ describe("moving the pack", () => {
       resolveBattleSubject({ state: moved, subject, fills: [move] }),
     ).toMatchObject({
       tag: "invalid",
-      message: "Moving the pack received a fill for an unrelated hole.",
+      message:
+        "Movable zone reposition movement must use the selected movement hole.",
     });
   });
 });
@@ -866,7 +888,7 @@ describe("a Confused caster's pack", () => {
 
 describe("the pack's part of the protocol", () => {
   test("its holes, fills and snapshot survive their codecs", () => {
-    const state = walked(withPack(), 5);
+    const state = resolved(packMoved(walked(withPack(), 5), 10));
     const encodedSnapshot = Schema.encodeSync(BattleSnapshotSchema)(
       snapshotBattle(state),
     );

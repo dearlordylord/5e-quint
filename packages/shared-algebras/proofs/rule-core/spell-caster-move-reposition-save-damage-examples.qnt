@@ -43,19 +43,30 @@ module spellCasterMoveRepositionSaveDamageExamples {
       | Moved(moved) => moved
     }
 
+  pure val MOVED_PACK = afterMove(PACK, FULL_MOVE)
+
+  // Creature 1 is on the way as the caster moves the pack.
+  pure val REACHED: Occurrence =
+    { ...ENTERS, moment: PackMovesNear, currentActor: CASTER }
+
   run test_caster_moved_pack_saves_at_three_moments =
     all {
       assert(damageOf(saveAgainst(PACK, ENTERS)) == 16),
-      assert(damageOf(saveAgainst(PACK, { ...ENTERS, moment: PackMovesNear })) == 16),
+      assert(damageOf(saveAgainst(MOVED_PACK, REACHED)) == 16),
       assert(damageOf(saveAgainst(PACK, { ...ENTERS, moment: CreatureEndsTurn })) == 16),
       assert(saveAgainst(PACK, { ...ENTERS, moment: PackAppears }) == NoSave),
       assert(saveAgainst(Ended, ENTERS) == NoSave),
     }
 
-  run test_caster_moved_pack_passes_on_the_casters_turn = {
+  run test_caster_moved_pack_reaches_a_creature_only_by_moving =
+    all {
+      assert(saveAgainst(PACK, REACHED) == NoSave),
+      assert(saveAgainst(onNextTurn(MOVED_PACK), REACHED) == NoSave),
+    }
+
+  run test_caster_moved_pack_on_the_casters_turn = {
     val onCastersTurn = { ...ENTERS, currentActor: CASTER }
     all {
-      assert(damageOf(saveAgainst(PACK, { ...onCastersTurn, moment: PackMovesNear })) == 16),
       assert(damageOf(saveAgainst(PACK, onCastersTurn)) == 16),
       assert(saveAgainst(PACK, { ...onCastersTurn, moment: CreatureEndsTurn }) == NoSave),
     }
@@ -65,7 +76,7 @@ module spellCasterMoveRepositionSaveDamageExamples {
     assert(saveAgainst(PACK, { ...ENTERS, casterSeesCreature: false }) == NoSave)
 
   run test_caster_moved_pack_one_save_a_turn_whichever_trigger = {
-    val passed = afterSave(PACK, { ...ENTERS, moment: PackMovesNear })
+    val passed = afterSave(MOVED_PACK, REACHED)
     all {
       assert(saveAgainst(passed, ENTERS) == NoSave),
       assert(saveAgainst(passed, { ...ENTERS, moment: CreatureEndsTurn }) == NoSave),

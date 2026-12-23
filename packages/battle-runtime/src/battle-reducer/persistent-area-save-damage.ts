@@ -1244,7 +1244,8 @@ function parsePersistentAreaSaveDamageProcedure(
 
 // Why a located candidate can't save for this occurrence: an appearance save
 // outside the area's cast occurrence, an Emanation's origin or a creature its
-// caster left unaffected, or a manifestation's own caster. Null when it can.
+// caster left unaffected, a pack that hasn't moved, or a manifestation's own
+// caster. Null when it can.
 function persistentAreaCandidateKindIssue(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
 ): string | null {
@@ -1269,10 +1270,15 @@ function persistentAreaCandidateKindIssue(
           ? "leaves this creature unaffected."
           : null,
     ),
-    // "a creature you can see" leaves nobody out but by sight.
+    // "a creature you can see" leaves nobody out but by sight. The pack comes
+    // near a creature only on a turn its caster moved it.
     byPersistentAreaProcedureKind(
       "casterMoveRepositionPersistentArea",
-      () => null,
+      ({ locatedEffect, trigger }) =>
+        trigger === "movesIntoSpace" &&
+        Number(locatedEffect?.effect.movedFeetThisTurn) === 0
+          ? "hasn't moved this turn."
+          : null,
     ),
     byPersistentAreaProcedureKind(
       "spatialManifestationPersistentArea",

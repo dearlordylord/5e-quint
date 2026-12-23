@@ -3089,15 +3089,24 @@ function resetAllSingleSaveAreaEffectsForTurn(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
   matchesLifecycle: (effect: SingleSaveAreaActiveEffect) => boolean,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
+  return combatantsWithUpdatedEffects(combatants, (effect) =>
+    isSingleSaveAreaActiveEffect(effect) &&
+    matchesLifecycle(effect) &&
+    effect.savedThisTurn.length > 0
+      ? { ...effect, savedThisTurn: [] as readonly CombatantId[] }
+      : effect,
+  );
+}
+
+// Every creature's effects updated. A creature none of whose effects changed
+// stays the object it was.
+function combatantsWithUpdatedEffects(
+  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+  update: (effect: BattleActiveEffect) => BattleActiveEffect,
+): ReadonlyMap<CombatantId, BattleCreatureState> {
   const next = new Map(combatants);
   for (const [id, combatant] of next) {
-    const activeEffects = combatant.activeEffects.map((effect) =>
-      isSingleSaveAreaActiveEffect(effect) &&
-      matchesLifecycle(effect) &&
-      effect.savedThisTurn.length > 0
-        ? { ...effect, savedThisTurn: [] as readonly CombatantId[] }
-        : effect,
-    );
+    const activeEffects = combatant.activeEffects.map(update);
     if (activeEffects.some((e, i) => e !== combatant.activeEffects[i])) {
       next.set(id, { ...combatant, activeEffects });
     }
@@ -3119,28 +3128,17 @@ export function resetAllMovablePersistentAreaSavedThisTurn(
 export function resetAllPersistentAreaSaveConditionEscapeSavedThisTurn(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
-  const next = new Map(combatants);
-  for (const [id, combatant] of next) {
-    const activeEffects = combatant.activeEffects.map((effect) =>
-      effect.kind === "persistentAreaSaveConditionEscape" &&
-      (effect.entrySavedThisTurn.length > 0 ||
-        effect.startTurnSavedThisTurn.length > 0)
-        ? {
-            ...effect,
-            entrySavedThisTurn: [] as readonly CombatantId[],
-            startTurnSavedThisTurn: [] as readonly CombatantId[],
-          }
-        : effect,
-    );
-    if (
-      activeEffects.some(
-        (effect, index) => effect !== combatant.activeEffects[index],
-      )
-    ) {
-      next.set(id, { ...combatant, activeEffects });
-    }
-  }
-  return next;
+  return combatantsWithUpdatedEffects(combatants, (effect) =>
+    effect.kind === "persistentAreaSaveConditionEscape" &&
+    (effect.entrySavedThisTurn.length > 0 ||
+      effect.startTurnSavedThisTurn.length > 0)
+      ? {
+          ...effect,
+          entrySavedThisTurn: [] as readonly CombatantId[],
+          startTurnSavedThisTurn: [] as readonly CombatantId[],
+        }
+      : effect,
+  );
 }
 
 export function resetAllPersistentAreaSaveCompositeSavedThisTurn(
@@ -3200,19 +3198,13 @@ export function resetAllSpatialManifestationPersistentAreaSavedThisTurn(
 export function resetAllCasterMoveRepositionPersistentAreasForTurn(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
-  const next = new Map(combatants);
-  for (const [id, combatant] of next) {
-    const activeEffects = combatant.activeEffects.map((effect) =>
-      effect.kind === "persistentAreaSaveDamage" &&
-      effect.lifecycle === "casterMoveReposition"
-        ? { ...effect, savedThisTurn: [], movedFeetThisTurn: movementFeet(0) }
-        : effect,
-    );
-    if (activeEffects.some((e, i) => e !== combatant.activeEffects[i])) {
-      next.set(id, { ...combatant, activeEffects });
-    }
-  }
-  return next;
+  return combatantsWithUpdatedEffects(combatants, (effect) =>
+    effect.kind === "persistentAreaSaveDamage" &&
+    effect.lifecycle === "casterMoveReposition" &&
+    (effect.savedThisTurn.length > 0 || Number(effect.movedFeetThisTurn) > 0)
+      ? { ...effect, savedThisTurn: [], movedFeetThisTurn: movementFeet(0) }
+      : effect,
+  );
 }
 
 export function markMovablePersistentAreaSavedThisTurn(

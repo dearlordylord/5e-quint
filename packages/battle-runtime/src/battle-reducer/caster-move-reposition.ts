@@ -17,7 +17,6 @@ import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 
 import type {
   BattleActDiscoveryCandidate,
-  BattleFill,
   BattleMovableZoneRepositionMovementHole,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
@@ -32,6 +31,10 @@ import {
   boundPersistentAreaSaveDamageEffect,
   type BoundPersistentAreaSaveDamageEffect,
 } from "./persistent-area-save-damage-binding.ts";
+import {
+  repositionMovementFillIssue,
+  type MovableZoneRepositionFill,
+} from "./reposition-movement-fill.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { stateAfterCasterMovesPersistentArea } from "./spells-active-effects.ts";
 
@@ -42,11 +45,6 @@ type MovableZoneRepositionSubject = Extract<
     readonly tag: "runtimeCommand";
     readonly command: "movableZoneReposition";
   }
->;
-
-type MovableZoneRepositionFill = Extract<
-  BattleFill,
-  { readonly kind: "movableZoneRepositionMovement" }
 >;
 
 /** A pack its caster moves, with the facts of the casting that put it there. */
@@ -61,8 +59,9 @@ function remainingMoveFeet({ effect, facts }: CasterMovedPack): MovementFeet {
   );
 }
 
-// The packs the creature can move now: its own, on its turn, once it has moved
-// and while the pack has some of the turn's distance left.
+// The packs the creature can move now: its own, on its turn, once it has spent
+// some movement (standing up counts, ASSUMPTIONS.md A150) and while the pack has
+// some of the turn's distance left.
 function movablePacks(
   state: BattleState,
   actorId: CombatantId,
@@ -124,43 +123,22 @@ export function casterMovedPackRepositionActs(
   }));
 }
 
-/** Why a move's sight facts don't fit where its area must end, or null. */
-export function repositionSightFactsIssue(
-  fill: MovableZoneRepositionFill,
-  hole: BattleMovableZoneRepositionMovementHole,
-): string | null {
-  const required = hole.movableZone.destination !== undefined;
-  if ((fill.value.casterSightFacts !== undefined) === required) return null;
-  return required
-    ? "The space the area moves to must be one its caster sees: supply casterSightFacts."
-    : "Caster sight facts apply only to an area that moves to a space its caster must see.";
-}
-
+// Why the pack can't make this move, or null.
 function packMoveIssue(
   input: BattleResolutionInputForSubject<MovableZoneRepositionSubject>,
   fill: MovableZoneRepositionFill,
   hole: BattleMovableZoneRepositionMovementHole,
 ): string | null {
-  const moveFeet = Number(fill.value.moveFeet);
-  if (fill.holeId !== hole.holeId) {
-    return "Moving the pack received a fill for an unrelated hole.";
-  }
-  if (!Number.isInteger(moveFeet) || moveFeet <= 0) {
-    return "The distance the pack moves must be a positive whole number of feet.";
-  }
-  if (moveFeet > Number(hole.movableZone.maxMoveFeet)) {
-    return "The pack can't move that far on this turn.";
-  }
+  const issue = repositionMovementFillIssue(fill, hole);
+  if (issue !== null) return issue;
   const { casterSightFacts } = fill.value;
-  if (casterSightFacts === undefined) {
-    return repositionSightFactsIssue(fill, hole);
-  }
-  return casterSeesPoint({
-    state: input.state,
-    casterId: input.subject.actorId,
-    battleObserverSenses: input.battleObserverSenses,
-    sightFacts: casterSightFacts,
-  })
+  return casterSightFacts !== undefined &&
+    casterSeesPoint({
+      state: input.state,
+      casterId: input.subject.actorId,
+      battleObserverSenses: input.battleObserverSenses,
+      sightFacts: casterSightFacts,
+    })
     ? null
     : "The caster must see the unoccupied space the pack moves to.";
 }

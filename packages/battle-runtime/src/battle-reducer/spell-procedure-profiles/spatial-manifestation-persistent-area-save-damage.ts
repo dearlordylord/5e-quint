@@ -22,20 +22,18 @@ import {
   PositiveInteger,
   movementFeet,
   type MovementFeet as MovementFeetType,
-  type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import { DamageTypeSchema } from "@dnd/surface/surface/schema";
 import {
   spellDurationEndingPath,
   spellDurationValuePath,
-  spellMechanicsHeaderPath,
   spellOngoingAttachmentPath,
   spellOngoingOperationEffectPath,
   spellOngoingOperationPath,
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
 import type { SpellMechanics } from "@dnd/surface/surface/types";
-import { Match, Result, Schema } from "effect";
+import { Result, Schema } from "effect";
 
 import type {
   BattleResolutionResult,
@@ -56,7 +54,6 @@ import {
   PositiveIntegerSchema,
 } from "../codec-building-blocks.ts";
 import { ongoingAreaSpellDurationTicks } from "../ongoing-concentration-area-spell.ts";
-import { invalidResult } from "../result-helpers.ts";
 import { discoverActionSpellAreaCastAct } from "../spell-area-cast-discovery.ts";
 import { resolveSpatialManifestationPersistentAreaSpellAct } from "../spells-resolve-area-effects.ts";
 import {
@@ -67,11 +64,18 @@ import {
   type SpellProcedureDeclaration,
   type SpellProcedureProfileResolveInput,
 } from "./profile.ts";
+import {
+  isLargeManifestation,
+  manifestationConsumedPaths,
+  manifestationFacts,
+  manifestationFailed,
+  manifestationRangeCheck,
+  type ManifestationCheck,
+  type ManifestationMechanics,
+} from "./spatial-manifestation-admission.ts";
 import { sharedOncePerTurnLimitGroup } from "./usage-limit-admission.ts";
 import {
-  spellConsumedMaterialEvidencePaths,
   spellProcedureHasRedundantSignature,
-  spellProcedureMapNonEmpty,
   type SpellMechanicsAdmissionSource,
   type SpellProcedureAdmissionIssue,
   type SpellProcedureMechanicsFacts,
@@ -85,12 +89,8 @@ type SpatialManifestationSpellInvocation = Extract<
     readonly lifecycle: { readonly kind: "spatialManifestation" };
   }
 >;
-type SpatialManifestationMechanics = Extract<
-  SpellMechanics,
-  { readonly family: "ongoing_effect" }
->;
 type SpatialManifestationOperation =
-  SpatialManifestationMechanics["operations"][number];
+  ManifestationMechanics["operations"][number];
 
 // The operations in the order the record lists them.
 const SPATIAL_MANIFESTATION_SAVE_ROLES = ["enter", "startTurn"] as const;
@@ -122,10 +122,6 @@ type SpatialManifestationAdmissionIssue = SpellProcedureAdmissionIssue<
   SpatialManifestationFailedFact,
   SpellMechanicsBranchPath
 >;
-type SpatialManifestationFailure = {
-  readonly failedFact: SpatialManifestationFailedFact;
-  readonly mechanicsPath: SpellMechanicsBranchPath;
-};
 
 // The save a trigger gives: how near the manifestation reaches and the damage.
 type SpatialManifestationSave = {
@@ -139,38 +135,10 @@ type SpatialManifestationMechanicsFacts = SpellProcedureMechanicsFacts &
     readonly lifecycle: SpatialManifestationPersistentAreaLifecycle;
   };
 
-type SpatialManifestationCheck<Value> =
-  | { readonly tag: "held"; readonly value: Value }
-  | {
-      readonly tag: "failed";
-      readonly failures: ReadonlyNonEmptyArray<SpatialManifestationFailure>;
-    };
-
-function spatialManifestationFailed(
-  failedFact: SpatialManifestationFailedFact,
-  mechanicsPath: SpellMechanicsBranchPath,
-): Extract<SpatialManifestationCheck<never>, { readonly tag: "failed" }> {
-  return { tag: "failed", failures: [{ failedFact, mechanicsPath }] };
-}
-
-// Whether the attachment is an invulnerable Large guardian that occupies the
-// unoccupied space its caster sees and picks.
-function isSpectralGuardianAttachment(
-  attachment: SpatialManifestationMechanics["attachment"],
-): boolean {
-  if (
-    attachment.kind !== "hole" ||
-    attachment.value.kind !== "spell_spatial_manifestation"
-  ) {
-    return false;
-  }
-  const { manifestation, placement } = attachment.value;
-  return (
-    manifestation.appearance === "spectral_guardian" &&
-    manifestation.creatureSize === "large" &&
-    placement.kind === "visible_unoccupied_space_within_range"
-  );
-}
+type SpatialManifestationCheck<Value> = ManifestationCheck<
+  SpatialManifestationFailedFact,
+  Value
+>;
 
 function spatialManifestationSaveRole(
   operation: SpatialManifestationOperation,
@@ -291,20 +259,20 @@ function spatialManifestationOperationsCheck(
 ): SpatialManifestationCheck<SpatialManifestationSave> {
   const enter = spatialManifestationRoleSave(operations[0], "enter");
   if (enter === null) {
-    return spatialManifestationFailed(
+    return manifestationFailed(
       "enterOperation",
       spellOngoingOperationEffectPath(PositiveInteger(1)),
     );
   }
   const startTurn = spatialManifestationRoleSave(operations[1], "startTurn");
   if (startTurn === null || !sameSpatialManifestationSave(startTurn, enter)) {
-    return spatialManifestationFailed(
+    return manifestationFailed(
       "startTurnOperation",
       spellOngoingOperationEffectPath(PositiveInteger(2)),
     );
   }
   if (operations.length > SPATIAL_MANIFESTATION_SAVE_ROLES.length) {
-    return spatialManifestationFailed(
+    return manifestationFailed(
       "operationCount",
       spellOngoingOperationPath(
         PositiveInteger(SPATIAL_MANIFESTATION_SAVE_ROLES.length + 1),
@@ -316,7 +284,7 @@ function spatialManifestationOperationsCheck(
   return sharedOncePerTurnLimitGroup(
     operations.map(({ usageLimit }) => usageLimit),
   ) === null
-    ? spatialManifestationFailed(
+    ? manifestationFailed(
         "oncePerTurnLimitGroup",
         spellOngoingOperationPath(PositiveInteger(1)),
       )
@@ -326,7 +294,7 @@ function spatialManifestationOperationsCheck(
 // A timed duration that ends early only once the spell has dealt a total of
 // damage.
 function spatialManifestationLifecycle(
-  duration: SpatialManifestationMechanics["duration"],
+  duration: ManifestationMechanics["duration"],
 ): SpatialManifestationPersistentAreaLifecycle | null {
   if (duration.kind !== "timed" || duration.permanentAfter !== undefined) {
     return null;
@@ -347,31 +315,17 @@ type SpatialManifestationHeader = Pick<
 >;
 
 function spatialManifestationHeaderCheck(
-  mechanics: SpatialManifestationMechanics,
+  mechanics: ManifestationMechanics,
 ): SpatialManifestationCheck<SpatialManifestationHeader> {
-  const { range } = mechanics;
-  if (mechanics.castingTime.kind !== "action") {
-    return spatialManifestationFailed(
-      "castingTime",
-      spellMechanicsHeaderPath("castingTime"),
-    );
-  }
-  if (range.kind !== "point" || typeof range.feet !== "number") {
-    return spatialManifestationFailed(
-      "range",
-      spellMechanicsHeaderPath("range"),
-    );
-  }
+  const range = manifestationRangeCheck(mechanics);
+  if (range.tag === "failed") return range;
   const lifecycle = spatialManifestationLifecycle(mechanics.duration);
   if (lifecycle === null) {
-    return spatialManifestationFailed("duration", spellDurationValuePath());
+    return manifestationFailed("duration", spellDurationValuePath());
   }
-  return isSpectralGuardianAttachment(mechanics.attachment)
-    ? {
-        tag: "held",
-        value: { lifecycle, rangeFeet: movementFeet(range.feet) },
-      }
-    : spatialManifestationFailed("attachment", spellOngoingAttachmentPath());
+  return isLargeManifestation(mechanics.attachment, "spectral_guardian")
+    ? { tag: "held", value: { lifecycle, ...range.value } }
+    : manifestationFailed("attachment", spellOngoingAttachmentPath());
 }
 
 // The guardian itself, both of its triggers, and the total of damage it
@@ -379,7 +333,7 @@ function spatialManifestationHeaderCheck(
 // a profile of its own.
 function isSpatialManifestationRepresentation(
   mechanics: SpellMechanics,
-): mechanics is SpatialManifestationMechanics {
+): mechanics is ManifestationMechanics {
   if (mechanics.family !== "ongoing_effect") return false;
   const roles = mechanics.operations.map(spatialManifestationSaveRole);
   return spellProcedureHasRedundantSignature({
@@ -387,7 +341,10 @@ function isSpatialManifestationRepresentation(
     witnesses: [
       {
         name: "attachment",
-        present: isSpectralGuardianAttachment(mechanics.attachment),
+        present: isLargeManifestation(
+          mechanics.attachment,
+          "spectral_guardian",
+        ),
       },
       {
         name: "saveOperations",
@@ -401,18 +358,6 @@ function isSpatialManifestationRepresentation(
       },
     ],
   });
-}
-
-function spatialManifestationAdmissionIssue(
-  failure: SpatialManifestationFailure,
-): SpatialManifestationAdmissionIssue {
-  return {
-    tag: "spellProcedureAdmissionIssue",
-    procedure: "persistentAreaSaveDamage",
-    failedFact: failure.failedFact,
-    mechanicsPath: failure.mechanicsPath,
-    message: `Unsupported spatial-manifestation persistent-area mechanics fact: ${failure.failedFact}.`,
-  };
 }
 
 function admitSpatialManifestationPersistentArea(
@@ -448,28 +393,6 @@ function admitSpatialManifestationPersistentArea(
   );
 }
 
-function spatialManifestationConsumedPaths(
-  mechanics: SpatialManifestationMechanics,
-): ReadonlyNonEmptyArray<SpellMechanicsBranchPath> {
-  return [
-    spellMechanicsHeaderPath("level"),
-    spellMechanicsHeaderPath("school"),
-    spellMechanicsHeaderPath("range"),
-    spellMechanicsHeaderPath("components"),
-    spellMechanicsHeaderPath("duration"),
-    spellMechanicsHeaderPath("castingTime"),
-    spellMechanicsHeaderPath("family"),
-    spellDurationValuePath(),
-    spellDurationEndingPath(PositiveInteger(1)),
-    spellOngoingAttachmentPath(),
-    ...SPATIAL_MANIFESTATION_SAVE_ROLES.flatMap((_, index) => [
-      spellOngoingOperationPath(PositiveInteger(index + 1)),
-      spellOngoingOperationEffectPath(PositiveInteger(index + 1)),
-    ]),
-    ...spellConsumedMaterialEvidencePaths(mechanics.components),
-  ];
-}
-
 function spatialManifestationMechanicsAdmission(
   source: SpellMechanicsAdmissionSource,
 ): SpellProcedureMechanicsInspection<
@@ -482,32 +405,14 @@ function spatialManifestationMechanicsAdmission(
   if (!isSpatialManifestationRepresentation(mechanics)) {
     return { tag: "notRepresented" };
   }
-  const header = spatialManifestationHeaderCheck(mechanics);
-  const save = spatialManifestationOperationsCheck(mechanics.operations);
-  if (header.tag === "failed") {
-    const [first, ...rest] = header.failures;
-    return {
-      tag: "unsupported",
-      issues: spellProcedureMapNonEmpty(
-        [first, ...rest, ...(save.tag === "failed" ? save.failures : [])],
-        spatialManifestationAdmissionIssue,
-      ),
-    };
-  }
-  if (save.tag === "failed") {
-    return {
-      tag: "unsupported",
-      issues: spellProcedureMapNonEmpty(
-        save.failures,
-        spatialManifestationAdmissionIssue,
-      ),
-    };
-  }
-  const facts = {
-    ...source.spellDefinitionRuleFacts,
-    ...header.value,
-    ...save.value,
-  } satisfies SpatialManifestationMechanicsFacts;
+  const checked = manifestationFacts({
+    source,
+    header: spatialManifestationHeaderCheck(mechanics),
+    operations: spatialManifestationOperationsCheck(mechanics.operations),
+    areaName: "spatial-manifestation",
+  });
+  if (checked.tag === "unsupported") return checked;
+  const { facts } = checked;
   return {
     tag: "supported",
     admitted: {
@@ -515,7 +420,10 @@ function spatialManifestationMechanicsAdmission(
       procedure: "persistentAreaSaveDamage",
       facts,
       evidence: {
-        consumed: spatialManifestationConsumedPaths(mechanics),
+        consumed: [
+          ...manifestationConsumedPaths(mechanics),
+          spellDurationEndingPath(PositiveInteger(1)),
+        ],
         unowned: [],
       },
       admit: (executionSource, ctx) =>
@@ -527,26 +435,13 @@ function spatialManifestationMechanicsAdmission(
 export function resolveSpatialManifestationPersistentArea(
   input: SpellProcedureProfileResolveInput<SpatialManifestationSpellInvocation>,
 ): BattleResolutionResult {
-  return Match.value(input.invocation).pipe(
-    Match.when(
-      { lifecycle: { kind: "spatialManifestation" } },
-      (invocation): BattleResolutionResult =>
-        resolveSpatialManifestationPersistentAreaSpellAct({
-          input: input.input,
-          actorId: input.actorId,
-          invocation:
-            invocation as BattleSpatialManifestationPersistentAreaSaveDamageInvocation,
-          fillSet: input.fillSet,
-        }),
-    ),
-    Match.orElse(() =>
-      invalidResult(
-        input.input.state,
-        "unsupportedSubject",
-        "Stored procedure does not match the spatial-manifestation persistent-area profile.",
-      ),
-    ),
-  );
+  return resolveSpatialManifestationPersistentAreaSpellAct({
+    input: input.input,
+    actorId: input.actorId,
+    invocation:
+      input.invocation as BattleSpatialManifestationPersistentAreaSaveDamageInvocation,
+    fillSet: input.fillSet,
+  });
 }
 
 const SpatialManifestationInvocationSchema = spellProcedureExecutionSchema(

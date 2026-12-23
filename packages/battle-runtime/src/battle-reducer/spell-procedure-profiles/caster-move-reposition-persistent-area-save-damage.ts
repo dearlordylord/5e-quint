@@ -29,19 +29,17 @@ import {
   type Ability,
   type DamageType,
   type MovementFeet as MovementFeetType,
-  type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import { AbilitySchema, DamageTypeSchema } from "@dnd/surface/surface/schema";
 import {
   spellDurationValuePath,
-  spellMechanicsHeaderPath,
   spellOngoingAttachmentPath,
   spellOngoingOperationEffectPath,
   spellOngoingOperationPath,
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
 import type { AbilityFilter, SpellMechanics } from "@dnd/surface/surface/types";
-import { Match, Result, Schema } from "effect";
+import { Result, Schema } from "effect";
 
 import type {
   BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation,
@@ -59,7 +57,6 @@ import {
   MovementFeet,
 } from "../codec-building-blocks.ts";
 import { ongoingAreaSpellDurationTicks } from "../ongoing-concentration-area-spell.ts";
-import { invalidResult } from "../result-helpers.ts";
 import { discoverActionSpellAreaCastAct } from "../spell-area-cast-discovery.ts";
 import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
 import { resolveSpatialManifestationPersistentAreaSpellAct } from "../spells-resolve-area-effects.ts";
@@ -77,14 +74,21 @@ import {
   type SlotScaledDiceAmount,
 } from "./slot-scaled-whole-dice.ts";
 import {
-  spellConsumedMaterialEvidencePaths,
   spellProcedureHasRedundantSignature,
-  spellProcedureMapNonEmpty,
   type SpellMechanicsAdmissionSource,
   type SpellProcedureAdmissionIssue,
   type SpellProcedureMechanicsFacts,
   type SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
+import {
+  isLargeManifestation,
+  manifestationConsumedPaths,
+  manifestationFacts,
+  manifestationFailed,
+  manifestationRangeCheck,
+  type ManifestationCheck,
+  type ManifestationMechanics,
+} from "./spatial-manifestation-admission.ts";
 import { sharedOncePerTurnLimitGroup } from "./usage-limit-admission.ts";
 
 type CasterMovedPackSpellInvocation = Extract<
@@ -94,11 +98,7 @@ type CasterMovedPackSpellInvocation = Extract<
     readonly lifecycle: { readonly kind: "casterMoveReposition" };
   }
 >;
-type CasterMovedPackMechanics = Extract<
-  SpellMechanics,
-  { readonly family: "ongoing_effect" }
->;
-type CasterMovedPackOperation = CasterMovedPackMechanics["operations"][number];
+type CasterMovedPackOperation = ManifestationMechanics["operations"][number];
 
 // The operations in the order the record lists them: the caster's Advantage,
 // the pack's move, then the three saves.
@@ -146,10 +146,6 @@ type CasterMovedPackAdmissionIssue = SpellProcedureAdmissionIssue<
   CasterMovedPackFailedFact,
   SpellMechanicsBranchPath
 >;
-type CasterMovedPackFailure = {
-  readonly failedFact: CasterMovedPackFailedFact;
-  readonly mechanicsPath: SpellMechanicsBranchPath;
-};
 
 // The save a trigger lets the caster force: how near the pack reaches and the
 // damage.
@@ -165,38 +161,10 @@ type CasterMovedPackMechanicsFacts = SpellProcedureMechanicsFacts &
     readonly lifecycle: CasterMoveRepositionPersistentAreaLifecycle;
   };
 
-type CasterMovedPackCheck<Value> =
-  | { readonly tag: "held"; readonly value: Value }
-  | {
-      readonly tag: "failed";
-      readonly failures: ReadonlyNonEmptyArray<CasterMovedPackFailure>;
-    };
-
-function casterMovedPackFailed(
-  failedFact: CasterMovedPackFailedFact,
-  mechanicsPath: SpellMechanicsBranchPath,
-): Extract<CasterMovedPackCheck<never>, { readonly tag: "failed" }> {
-  return { tag: "failed", failures: [{ failedFact, mechanicsPath }] };
-}
-
-// Whether the attachment is a Large, intangible pack in the unoccupied space
-// its caster sees and picks.
-function isSpectralPackAttachment(
-  attachment: CasterMovedPackMechanics["attachment"],
-): boolean {
-  if (
-    attachment.kind !== "hole" ||
-    attachment.value.kind !== "spell_spatial_manifestation"
-  ) {
-    return false;
-  }
-  const { manifestation, placement } = attachment.value;
-  return (
-    manifestation.appearance === "spectral_animals_pack" &&
-    manifestation.creatureSize === "large" &&
-    placement.kind === "visible_unoccupied_space_within_range"
-  );
-}
+type CasterMovedPackCheck<Value> = ManifestationCheck<
+  CasterMovedPackFailedFact,
+  Value
+>;
 
 function casterMovedPackRoles(
   operations: readonly CasterMovedPackOperation[],
@@ -370,7 +338,7 @@ function sameCasterMovedPackSave(
 function casterMovedPackRoleFailed(
   role: CasterMovedPackRole,
 ): Extract<CasterMovedPackCheck<never>, { readonly tag: "failed" }> {
-  return casterMovedPackFailed(
+  return manifestationFailed(
     `${role}Operation`,
     spellOngoingOperationEffectPath(
       PositiveInteger(CASTER_MOVED_PACK_ROLES.indexOf(role) + 1),
@@ -419,7 +387,7 @@ function casterMovedPackOperationsCheck(
   const save = casterMovedPackSaveCheck(operations, level);
   if (save.tag === "failed") return save;
   if (operations.length > CASTER_MOVED_PACK_ROLES.length) {
-    return casterMovedPackFailed(
+    return manifestationFailed(
       "operationCount",
       spellOngoingOperationPath(
         PositiveInteger(CASTER_MOVED_PACK_ROLES.length + 1),
@@ -430,7 +398,7 @@ function casterMovedPackOperationsCheck(
   return sharedOncePerTurnLimitGroup(
     saveOperations.map(({ usageLimit }) => usageLimit),
   ) === null
-    ? casterMovedPackFailed(
+    ? manifestationFailed(
         "oncePerTurnLimitGroup",
         spellOngoingOperationPath(
           PositiveInteger(
@@ -453,31 +421,23 @@ function casterMovedPackOperationsCheck(
 }
 
 function casterMovedPackHeaderCheck(
-  mechanics: CasterMovedPackMechanics,
+  mechanics: ManifestationMechanics,
 ): CasterMovedPackCheck<Pick<CasterMovedPackMechanicsFacts, "rangeFeet">> {
-  const { range } = mechanics;
-  if (mechanics.castingTime.kind !== "action") {
-    return casterMovedPackFailed(
-      "castingTime",
-      spellMechanicsHeaderPath("castingTime"),
-    );
-  }
-  if (range.kind !== "point" || typeof range.feet !== "number") {
-    return casterMovedPackFailed("range", spellMechanicsHeaderPath("range"));
-  }
+  const range = manifestationRangeCheck(mechanics);
+  if (range.tag === "failed") return range;
   if (mechanics.duration.kind !== "concentration") {
-    return casterMovedPackFailed("duration", spellDurationValuePath());
+    return manifestationFailed("duration", spellDurationValuePath());
   }
-  return isSpectralPackAttachment(mechanics.attachment)
-    ? { tag: "held", value: { rangeFeet: movementFeet(range.feet) } }
-    : casterMovedPackFailed("attachment", spellOngoingAttachmentPath());
+  return isLargeManifestation(mechanics.attachment, "spectral_animals_pack")
+    ? range
+    : manifestationFailed("attachment", spellOngoingAttachmentPath());
 }
 
 // The pack itself, its move with its caster, and the save on its coming near a
 // creature: any two of the three own the record.
 function isCasterMovedPackRepresentation(
   mechanics: SpellMechanics,
-): mechanics is CasterMovedPackMechanics {
+): mechanics is ManifestationMechanics {
   if (mechanics.family !== "ongoing_effect") return false;
   const roles = casterMovedPackRoles(mechanics.operations);
   return spellProcedureHasRedundantSignature({
@@ -485,7 +445,10 @@ function isCasterMovedPackRepresentation(
     witnesses: [
       {
         name: "attachment",
-        present: isSpectralPackAttachment(mechanics.attachment),
+        present: isLargeManifestation(
+          mechanics.attachment,
+          "spectral_animals_pack",
+        ),
       },
       { name: "packMoveOperation", present: roles.includes("packMove") },
       {
@@ -494,18 +457,6 @@ function isCasterMovedPackRepresentation(
       },
     ],
   });
-}
-
-function casterMovedPackAdmissionIssue(
-  failure: CasterMovedPackFailure,
-): CasterMovedPackAdmissionIssue {
-  return {
-    tag: "spellProcedureAdmissionIssue",
-    procedure: "persistentAreaSaveDamage",
-    failedFact: failure.failedFact,
-    mechanicsPath: failure.mechanicsPath,
-    message: `Unsupported caster-moved persistent-area mechanics fact: ${failure.failedFact}.`,
-  };
 }
 
 function admitCasterMovedPack(
@@ -547,27 +498,6 @@ function admitCasterMovedPack(
   );
 }
 
-function casterMovedPackConsumedPaths(
-  mechanics: CasterMovedPackMechanics,
-): ReadonlyNonEmptyArray<SpellMechanicsBranchPath> {
-  return [
-    spellMechanicsHeaderPath("level"),
-    spellMechanicsHeaderPath("school"),
-    spellMechanicsHeaderPath("range"),
-    spellMechanicsHeaderPath("components"),
-    spellMechanicsHeaderPath("duration"),
-    spellMechanicsHeaderPath("castingTime"),
-    spellMechanicsHeaderPath("family"),
-    spellDurationValuePath(),
-    spellOngoingAttachmentPath(),
-    ...CASTER_MOVED_PACK_ROLES.flatMap((_, index) => [
-      spellOngoingOperationPath(PositiveInteger(index + 1)),
-      spellOngoingOperationEffectPath(PositiveInteger(index + 1)),
-    ]),
-    ...spellConsumedMaterialEvidencePaths(mechanics.components),
-  ];
-}
-
 function casterMovedPackMechanicsAdmission(
   source: SpellMechanicsAdmissionSource,
 ): SpellProcedureMechanicsInspection<
@@ -580,39 +510,17 @@ function casterMovedPackMechanicsAdmission(
   if (!isCasterMovedPackRepresentation(mechanics)) {
     return { tag: "notRepresented" };
   }
-  const header = casterMovedPackHeaderCheck(mechanics);
-  const operations = casterMovedPackOperationsCheck(
-    mechanics.operations,
-    mechanics.level,
-  );
-  if (header.tag === "failed") {
-    const [first, ...rest] = header.failures;
-    return {
-      tag: "unsupported",
-      issues: spellProcedureMapNonEmpty(
-        [
-          first,
-          ...rest,
-          ...(operations.tag === "failed" ? operations.failures : []),
-        ],
-        casterMovedPackAdmissionIssue,
-      ),
-    };
-  }
-  if (operations.tag === "failed") {
-    return {
-      tag: "unsupported",
-      issues: spellProcedureMapNonEmpty(
-        operations.failures,
-        casterMovedPackAdmissionIssue,
-      ),
-    };
-  }
-  const facts = {
-    ...source.spellDefinitionRuleFacts,
-    ...header.value,
-    ...operations.value,
-  } satisfies CasterMovedPackMechanicsFacts;
+  const checked = manifestationFacts({
+    source,
+    header: casterMovedPackHeaderCheck(mechanics),
+    operations: casterMovedPackOperationsCheck(
+      mechanics.operations,
+      mechanics.level,
+    ),
+    areaName: "caster-moved",
+  });
+  if (checked.tag === "unsupported") return checked;
+  const { facts } = checked;
   return {
     tag: "supported",
     admitted: {
@@ -620,7 +528,7 @@ function casterMovedPackMechanicsAdmission(
       procedure: "persistentAreaSaveDamage",
       facts,
       evidence: {
-        consumed: casterMovedPackConsumedPaths(mechanics),
+        consumed: manifestationConsumedPaths(mechanics),
         unowned: [],
       },
       admit: (executionSource, ctx) =>
@@ -632,26 +540,13 @@ function casterMovedPackMechanicsAdmission(
 export function resolveCasterMovedPackPersistentArea(
   input: SpellProcedureProfileResolveInput<CasterMovedPackSpellInvocation>,
 ): BattleResolutionResult {
-  return Match.value(input.invocation).pipe(
-    Match.when(
-      { lifecycle: { kind: "casterMoveReposition" } },
-      (invocation): BattleResolutionResult =>
-        resolveSpatialManifestationPersistentAreaSpellAct({
-          input: input.input,
-          actorId: input.actorId,
-          invocation:
-            invocation as BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation,
-          fillSet: input.fillSet,
-        }),
-    ),
-    Match.orElse(() =>
-      invalidResult(
-        input.input.state,
-        "unsupportedSubject",
-        "Stored procedure does not match the caster-moved persistent-area profile.",
-      ),
-    ),
-  );
+  return resolveSpatialManifestationPersistentAreaSpellAct({
+    input: input.input,
+    actorId: input.actorId,
+    invocation:
+      input.invocation as BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation,
+    fillSet: input.fillSet,
+  });
 }
 
 const CasterMovedPackInvocationSchema = spellProcedureExecutionSchema(

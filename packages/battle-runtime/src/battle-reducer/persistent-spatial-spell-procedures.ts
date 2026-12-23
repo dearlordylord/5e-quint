@@ -48,7 +48,6 @@ import type {
   BattleOrdinaryNeedsHolesResult,
   BattleDirectedRepositionPersistentAreaSaveDamageRollHole,
   BattleDirectedRepositionPersistentAreaSaveDamageTrigger,
-  BattleMovableZoneRepositionMovementHole,
   BattleResolutionInput,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
@@ -82,14 +81,9 @@ import {
   ramMovablePersistentAreaDamageAfterSave,
   ramMovablePersistentAreaMoveDistanceAccepted,
 } from "./collision-reposition-area-hazard.ts";
-import {
-  movablePersistentAreaDamageAfterSave,
-  movablePersistentAreaMoveDistanceAccepted,
-} from "./directed-reposition-area.ts";
-import {
-  repositionSightFactsIssue,
-  resolveCasterMovedPackReposition,
-} from "./caster-move-reposition.ts";
+import { movablePersistentAreaDamageAfterSave } from "./directed-reposition-area.ts";
+import { resolveCasterMovedPackReposition } from "./caster-move-reposition.ts";
+import { repositionMovementFillIssue } from "./reposition-movement-fill.ts";
 import {
   resolveCasterMoveRepositionPersistentAreaSaveDamage,
   resolveOriginAttachedPersistentAreaAreaSaveDamage,
@@ -1733,31 +1727,6 @@ function validateRamMovablePersistentAreaRamMovement(
     : "Movable zone ram movement distance exceeds the spell's maximum.";
 }
 
-/* v8 ignore start -- @preserve -- Malformed ram-movable persistent area reposition fill: discovery fixes the movement hole and offers positive whole-foot movement no greater than the active spell maximum. */
-function validateRamMovablePersistentAreaRepositionMovement(
-  fill: Extract<BattleFill, { readonly kind: "movableZoneRepositionMovement" }>,
-  hole: BattleMovableZoneRepositionMovementHole,
-): string | null {
-  if (fill.holeId !== hole.holeId) {
-    return "Movable zone reposition movement must use the selected sphere movement hole.";
-  }
-  if (
-    Number(fill.value.moveFeet) <= 0 ||
-    !Number.isInteger(fill.value.moveFeet)
-  ) {
-    return "Movable zone reposition movement distance must be a positive integer.";
-  }
-  const sightFactsIssue = repositionSightFactsIssue(fill, hole);
-  if (sightFactsIssue !== null) return sightFactsIssue;
-  return ramMovablePersistentAreaMoveDistanceAccepted({
-    moveFeet: Number(fill.value.moveFeet),
-    maxMoveFeet: Number(hole.movableZone.maxMoveFeet),
-  })
-    ? null
-    : "Movable zone reposition movement distance exceeds the spell's maximum.";
-}
-/* v8 ignore stop -- @preserve */
-
 function ramMovablePersistentAreaAdjustedDamage(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
@@ -2198,7 +2167,7 @@ function resolveRamMovablePersistentAreaRepositionCommand(
   if (movementFill === undefined) {
     return needsHolesResult(input.state, input.subject, [movementHole]);
   }
-  const movementValidation = validateRamMovablePersistentAreaRepositionMovement(
+  const movementValidation = repositionMovementFillIssue(
     movementFill,
     movementHole,
   );
@@ -2797,30 +2766,6 @@ function validateMovablePersistentAreaSavingThrowOutcome(
   return "Movable zone saving throw outcome must match the triggering target.";
 }
 
-/* v8 ignore start -- @preserve -- Malformed MovablePersistentArea reposition fill: discovery fixes the movement hole and offers positive whole-foot movement no greater than the active spell maximum. */
-function validateMovablePersistentAreaRepositionMovement(
-  fill: Extract<BattleFill, { readonly kind: "movableZoneRepositionMovement" }>,
-  hole: BattleMovableZoneRepositionMovementHole,
-): string | null {
-  if (fill.holeId !== hole.holeId) {
-    return "Movable zone reposition movement must use the selected movement hole.";
-  }
-  if (!Number.isInteger(fill.value.moveFeet)) {
-    return "Movable zone reposition movement distance must be a positive integer.";
-  }
-  const sightFactsIssue = repositionSightFactsIssue(fill, hole);
-  if (sightFactsIssue !== null) return sightFactsIssue;
-  return movablePersistentAreaMoveDistanceAccepted({
-    moveFeet: Number(fill.value.moveFeet),
-    maxMoveFeet: Number(hole.movableZone.maxMoveFeet),
-  })
-    ? null
-    : Number(fill.value.moveFeet) > 0
-      ? "Movable zone reposition movement distance exceeds the spell's maximum."
-      : "Movable zone reposition movement distance must be a positive integer.";
-}
-/* v8 ignore stop -- @preserve */
-
 function movablePersistentAreaAdjustedDamage(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
@@ -3392,7 +3337,7 @@ function resolveMovablePersistentAreaRepositionCommand(
   if (movementFill === undefined) {
     return needsHolesResult(input.state, input.subject, [movementHole]);
   }
-  const movementValidation = validateMovablePersistentAreaRepositionMovement(
+  const movementValidation = repositionMovementFillIssue(
     movementFill,
     movementHole,
   );

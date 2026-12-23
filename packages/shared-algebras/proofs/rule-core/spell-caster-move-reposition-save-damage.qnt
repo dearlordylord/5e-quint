@@ -17,7 +17,8 @@
 // creature comes within 10 feet of the other.
 // ASSUMPTIONS.md A150: the pack moves only once its caster has spent movement
 // this turn, and up to 30 feet over the turn, in as many parts as the caster
-// likes; a creature makes one save on a turn at most, whichever trigger comes
+// likes; only a pack moved on this turn has moved near a creature; a creature
+// makes one save on a turn at most, whichever trigger comes
 // first; the pack's appearance gives none.
 
 module spellCasterMoveRepositionSaveDamage {
@@ -99,11 +100,12 @@ module spellCasterMoveRepositionSaveDamage {
           else CannotMove
     }
 
-  // A creature ends its turn only on its own turn. The others come on any: the
-  // pack may be moved past a creature, and a creature may be pushed in.
-  pure def momentGivesSave(occurrence: Occurrence): bool =
+  // The pack comes near a creature only on a turn its caster moved it, and a
+  // creature ends its turn only on its own. A creature may enter on any turn: it
+  // may be pushed in.
+  pure def momentGivesSave(movedFeet: int, occurrence: Occurrence): bool =
     match occurrence.moment {
-      | PackMovesNear => true
+      | PackMovesNear => movedFeet > 0
       | CreatureEnters => true
       | CreatureEndsTurn => occurrence.creature == occurrence.currentActor
       | PackAppears => false
@@ -115,7 +117,7 @@ module spellCasterMoveRepositionSaveDamage {
       | Present(present) =>
           if (
             occurrence.casterSeesCreature and
-              momentGivesSave(occurrence) and
+              momentGivesSave(present.movedFeet, occurrence) and
               not(present.savedThisTurn.contains(occurrence.creature))
           )
             Saved({
