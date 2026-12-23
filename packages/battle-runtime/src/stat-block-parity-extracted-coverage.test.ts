@@ -158,7 +158,24 @@ describe("extracted Stat Block parity branches", () => {
     ).toBe(true);
   });
 
-  test("closes a trait that lets a form succeed on a failed saving throw", () => {
+  test.each([
+    {
+      effect: {
+        kind: "choose_success_on_failed_saving_throw",
+        uses: { kind: "fixed", uses: PositiveInteger(1) },
+      },
+      category: "traitDerivedFailedSavingThrowSuccess",
+      owner: "battle-runtime Stat Block trait failed-saving-throw success",
+    },
+    {
+      effect: {
+        kind: "emanation_attack_roll_and_saving_throw_advantage",
+        radiusFeet: PositiveInteger(10),
+      },
+      category: "traitDerivedEmanationAura",
+      owner: "battle-runtime Stat Block trait Emanation aura",
+    },
+  ] as const)("closes a form's $effect.kind trait", (closed) => {
     const rat = assertStatBlockForTest(
       statBlockCatalog,
       statBlockId("stat_block_rat"),
@@ -171,12 +188,9 @@ describe("extracted Stat Block parity branches", () => {
             ...rat.statBlock,
             traits: [
               {
-                name: "Synthetic Defiance",
+                name: "Synthetic Trait",
                 description: "A synthetic trait description.",
-                effect: {
-                  kind: "choose_success_on_failed_saving_throw",
-                  uses: { kind: "fixed", uses: PositiveInteger(1) },
-                },
+                effect: closed.effect,
               },
             ],
           },
@@ -187,10 +201,8 @@ describe("extracted Stat Block parity branches", () => {
 
     expect(inventory).toContainEqual(
       expect.objectContaining({
-        category: "traitDerivedFailedSavingThrowSuccess",
-        closedBoundary: expect.objectContaining({
-          owner: "battle-runtime Stat Block trait failed-saving-throw success",
-        }),
+        category: closed.category,
+        closedBoundary: expect.objectContaining({ owner: closed.owner }),
       }),
     );
   });

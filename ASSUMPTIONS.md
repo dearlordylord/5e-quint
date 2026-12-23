@@ -2248,7 +2248,8 @@ Cloaker's Light Sensitivity). The table reports whether such a creature is in
 the light its trait names, and reports again when that changes:
 
 - until the table reports it, a creature is in neither light, so a battle that
-  starts in sunlight needs the report before the first roll;
+  starts in sunlight needs the report before the first roll, and so does a
+  Druid that takes a new Wild Shape form with such a trait;
 - sunlight and Bright Light are reported separately, and neither one implies
   the other;
 - whether a creature that is only partly in the light counts as in it is the

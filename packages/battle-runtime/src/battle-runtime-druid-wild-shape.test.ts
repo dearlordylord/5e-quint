@@ -3994,6 +3994,63 @@ test("a form's Bloodied trait reads the druid's Hit Points while it is in the fo
   ]);
 });
 
+test("a new form is in no light until the table reports it", () => {
+  const form = syntheticCoordinatedShape([
+    {
+      name: "Sunlight Weakness",
+      description: "While in sunlight, the form has Disadvantage on D20 Tests.",
+      effect: { kind: "d20_test_disadvantage_in_sunlight" },
+    },
+  ]);
+  const initial = druidWildShapeSession({
+    knownForms: druidWildShapeKnownFormsReplacingRidingHorse(form),
+  }).state;
+  const assume = (state: BattleState) =>
+    requireResolved(
+      resolveDruidWildShapeWithoutLoadoutEquipment(
+        state,
+        wildShapeSubject(state, {
+          action: "assumeForm",
+          formStatBlockId: syntheticCoordinatedShapeId,
+        }),
+      ),
+    ).state;
+  const saveModes = (state: BattleState) =>
+    savingThrowContributions(state, requireCharacter(state, druidId), {
+      ability: "wis",
+      against: { kind: "spell" },
+    });
+  const assumed = assume(initial);
+  const inSunlight = requireResolved(
+    resolveBattleSubject({
+      state: assumed,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: druidId,
+        command: "reportLightExposure",
+        creatureId: druidId,
+        light: "sunlight",
+        inLight: true,
+      },
+      fills: [],
+    }),
+  ).state;
+  const dismissTurn = restoreBonusAction(inSunlight);
+  const dismissed = requireResolved(
+    resolveDruidWildShape(
+      dismissTurn,
+      wildShapeSubject(dismissTurn, { action: "dismiss" }),
+    ),
+  ).state;
+
+  expect(saveModes(assumed)).toEqual([]);
+  expect(saveModes(inSunlight)).toEqual([
+    { role: "rollMode", source: "statBlockTrait", mode: "disadvantage" },
+  ]);
+  expect(saveModes(dismissed)).toEqual([]);
+  expect(saveModes(assume(restoreBonusAction(dismissed)))).toEqual([]);
+});
+
 test("threads typed trait-derived attack-roll advantage through caller spatial witnesses", () => {
   const form = syntheticCoordinatedShape();
   const initialSession = druidWildShapeSession({

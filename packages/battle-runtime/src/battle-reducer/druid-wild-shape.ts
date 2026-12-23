@@ -484,13 +484,16 @@ export function assumeDruidWildShapeForm(input: {
       expiresAt: { kind: "duration", durationTicks: durationTicks.success },
     },
   });
+  // A light reported for an earlier form says nothing about this one: the
+  // table can't correct it while no trait names that light.
+  const { inLights: _earlierFormLights, ...owner } = allocation.owner;
   const nextActor: CharacterBattleCreatureState = {
-    ...allocation.owner,
+    ...owner,
     tempHp: Hp(
       Math.max(Number(input.actor.tempHp), Number(input.profile.classLevel)),
     ),
     activeEffects: activeEffectsWithShapeShiftOwnerReplaced(
-      allocation.owner.activeEffects,
+      owner.activeEffects,
       allocation.effect,
     ),
   };

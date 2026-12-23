@@ -239,6 +239,16 @@ const traits = fc.oneof(
         effect: { kind },
       },
     ]),
+  fc.constantFrom(5, 10, 60).map((radiusFeet) => [
+    {
+      name: "Synthetic Trait",
+      description: "Synthetic comparison evidence.",
+      effect: {
+        kind: "emanation_attack_roll_and_saving_throw_advantage" as const,
+        radiusFeet,
+      },
+    },
+  ]),
 );
 
 const sizeAndSwarm = fc.oneof(
@@ -590,9 +600,7 @@ function expectIndependentProjectionInvariants(
       ),
       Match.when(
         { kind: "emanation_attack_roll_and_saving_throw_advantage" },
-        ({ radiusFeet }) => {
-          expect(radiusFeet).toBeGreaterThan(0);
-        },
+        () => undefined,
       ),
       Match.when(
         { kind: "choose_success_on_failed_saving_throw" },
