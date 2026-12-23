@@ -126,7 +126,10 @@ import {
   type MeleeHitOnCreature,
 } from "./melee-hit-on-creature.ts";
 import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import {
+  maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
+} from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
@@ -2925,7 +2928,7 @@ function resolveSpellActInternal(
   const spellCastReactionWindow =
     !siphoningCastCommitAlreadyApplied &&
     spellInvocationIsSpellcasting(invocationForResolution)
-      ? maybeOpenInterruptWindow(
+      ? maybeOpenSpellCastInterruptWindow(
           spellAttackCastingState,
           spellCastInterruptFrame({
             casterId: subject.actorId,
@@ -2952,7 +2955,7 @@ function resolveSpellActInternal(
             ),
             continuation: spellReplayContinuation(input),
           }),
-          input.handledInterruptTrigger,
+          input,
         )
       : null;
   if (spellCastReactionWindow !== null) {

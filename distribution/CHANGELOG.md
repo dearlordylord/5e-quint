@@ -169,6 +169,14 @@
   was refused as an invalid fill, as was Cutting Words doing so on a Scorching
   Ray. A Fire Bolt or Ice Knife whose roll Cutting Words lowered but that still
   hits no longer asks for the duplicates' roll a second time.
+- A spell no longer asks for the Reactions to its casting again after the
+  Reactions to its hit or to a failed save. When a creature could react to the
+  casting (with Counterspell, or a spell readied for it) and one could react
+  later (with Shield, or a spell readied for a failed save), the two windows
+  opened in turn without end, even when every Reaction was declined, so the
+  spell never finished. Releasing a Readied spell that calls for a save
+  (Sacred Flame) no longer opens the window for a casting: the spell was cast,
+  and its Reactions offered, when it was Readied.
 
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll

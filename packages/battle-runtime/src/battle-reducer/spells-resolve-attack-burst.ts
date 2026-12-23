@@ -47,6 +47,7 @@ import {
 } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -647,7 +648,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
 
   if (input.release.kind === "ordinaryCast") {
-    const spellCastReactionWindow = maybeOpenInterruptWindow(
+    const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
       input.input.state,
       spellCastInterruptFrame({
         casterId: input.actorId,
@@ -660,7 +661,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         }),
         continuation: spellReplayContinuation(input.input),
       }),
-      input.input.handledInterruptTrigger,
+      input.input,
     );
     if (spellCastReactionWindow !== null) {
       return spellCastReactionWindow;

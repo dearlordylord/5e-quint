@@ -706,6 +706,29 @@ export function maybeOpenInterruptWindow(
   return progress.tag === "windowOpened" ? progress.result : null;
 }
 
+/**
+ * Opens the window for the Reactions to a spell's casting, the first step of
+ * its procedure. A replay of the procedure follows a window it opened, so the
+ * casting's own has closed by then, whichever window the replay follows (the
+ * hit's or the failed save's). A trigger handled outside a replay can be
+ * another procedure's, and closes only a window of its own kind.
+ */
+export function maybeOpenSpellCastInterruptWindow(
+  state: BattleState,
+  frame: Extract<
+    BattleInterruptCheckpointInput,
+    { readonly trigger: "spellCast" }
+  >,
+  route: {
+    readonly replayingInterruptedProcedure?: true;
+    readonly handledInterruptTrigger?: BattleInterruptTrigger;
+  },
+): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
+  return route.replayingInterruptedProcedure === true
+    ? null
+    : maybeOpenInterruptWindow(state, frame, route.handledInterruptTrigger);
+}
+
 export function maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,

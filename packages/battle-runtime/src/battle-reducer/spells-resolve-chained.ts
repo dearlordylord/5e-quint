@@ -43,6 +43,7 @@ import {
 import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -491,7 +492,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
     }
 
     if (stepIndex === 0 && input.opensSpellCastReactionWindow !== false) {
-      const spellCastReactionWindow = maybeOpenInterruptWindow(
+      const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
         replayState,
         spellCastInterruptFrame({
           casterId: input.actorId,
@@ -504,7 +505,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
           }),
           continuation: spellReplayContinuation(input.input),
         }),
-        input.input.handledInterruptTrigger,
+        input.input,
       );
       if (spellCastReactionWindow !== null) {
         return spellCastReactionWindow;
