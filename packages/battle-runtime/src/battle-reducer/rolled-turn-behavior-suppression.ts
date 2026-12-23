@@ -80,6 +80,9 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   startSpellCasting: "action",
   continueSpellCasting: "action",
   move: "move",
+  escapeGrappleWithMovement: "move",
+  executeDirectedMove: "move",
+  designateDirectedMove: "action",
   standFromProne: "move",
   // ASSUMPTIONS.md A52: "doesn't move" also rules out Dropping Prone.
   dropProne: "action",
@@ -89,7 +92,7 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   pickUpHeldWeapon: "action",
   pickUpWeaponToCarry: "action",
   changeWeaponAfterAttack: "weaponChange",
-  consumeHeldHealingPotion: "action",
+  consumeHeldPotion: "action",
   activateHeldItemCharge: "action",
   // Changing grip is neither a move nor an action (ASSUMPTIONS.md A65).
   changeWeaponGrip: "neither",

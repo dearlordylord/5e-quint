@@ -762,7 +762,7 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "resolveReleaseReadiedSpellCommand",
     "resolveReleaseReadiedMovementCommand",
     "resolveReportReadyTriggerCommand",
-    "resolveDispersePersistentAreaTraitCommand",
+    "resolveDispersePersistentAreaCommand",
     "resolveDisperseTranslatingPersistentAreaCommand",
     "resolveLinkedDefenseResistanceDamageShareSeparationCommand",
     "resolveReleaseSpellCreatedHeldObjectCommand",

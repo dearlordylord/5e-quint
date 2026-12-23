@@ -71,6 +71,7 @@ import { participantTakesNoTurns } from "./battle-reducer/turn-order-advance.ts"
 import { advancePastActorWithoutTurns } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
 import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
+import { battleStateWithReconciledActionBar } from "./battle-reducer/turn-action-bar.ts";
 
 const BATTLE_ATTACK_ROUTE_RESOLVERS = {
   ...ATTACK_RESOLVERS,
@@ -526,11 +527,13 @@ export function completeBattleResolution(
 
 /** Any procedure can end a grapple, by leaving its grappler Incapacitated. */
 function stateAfterCompletedProcedure(state: BattleState): BattleState {
-  return normalizeBattleGrapples(
-    state.interruptStack.length > 0 ||
-      state.subjectResolutionPhase.kind === "subjectContinuation"
-      ? state
-      : battleStateWithRecordedDeaths(advancePastActorWithoutTurns(state)),
+  return battleStateWithReconciledActionBar(
+    normalizeBattleGrapples(
+      state.interruptStack.length > 0 ||
+        state.subjectResolutionPhase.kind === "subjectContinuation"
+        ? state
+        : battleStateWithRecordedDeaths(advancePastActorWithoutTurns(state)),
+    ),
   );
 }
 

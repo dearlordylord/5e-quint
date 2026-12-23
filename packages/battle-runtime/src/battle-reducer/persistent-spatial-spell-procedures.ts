@@ -5,7 +5,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE
 
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
-import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import {
+  savingThrowTargetModifiers,
+  type SavingThrowContext,
+} from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { Result, Match } from "effect";
 import {
@@ -100,6 +103,7 @@ import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
 import {
   applyPersistentAreaSaveConditionProneToTarget,
   applyPersistentAreaSaveCompositeFailedSaveEffect,
+  applyPoisonedWithoutActionsEffect,
   applyPersistentAreaSaveConditionEscapeRestrainedCondition,
   markPersistentAreaSaveCompositeSavedThisTurn,
   markMovablePersistentAreaSavedThisTurn,
@@ -830,7 +834,7 @@ export function persistentAreaSaveCompositeSavingThrowOutcomeHole(
     kind: "savingThrowOutcome",
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
-    label: `${trigger === "entersArea" ? "Entry" : "Start-turn"} DEX save`,
+    label: `${trigger === "entersArea" ? "Entry" : "Start-turn"} ${effect.save.ability.toUpperCase()} save`,
     persistentAreaSaveComposite: {
       targetId,
       effectRef: effect.effectRef,
@@ -845,10 +849,28 @@ export function persistentAreaSaveCompositeSavingThrowOutcomeHole(
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,
-      { ability: effect.save.ability, against: SPELL_MAGICAL_EFFECT_SOURCE },
+      persistentAreaSaveCompositeSavingThrowContext(effect),
       [targetId],
     ),
   };
+}
+
+function persistentAreaSaveCompositeSavingThrowContext({
+  hazard,
+  save: { ability },
+}: ResolvedPersistentAreaSaveCompositeEffect): SavingThrowContext {
+  return Match.value(hazard).pipe(
+    Match.when({ kind: "proneAndConcentrationLoss" }, () => ({
+      ability,
+      against: SPELL_MAGICAL_EFFECT_SOURCE,
+    })),
+    Match.when({ kind: "poisonedWithoutActions" }, () => ({
+      ability,
+      against: SPELL_MAGICAL_EFFECT_SOURCE,
+      avoidsConditions: ["poisoned"] as const,
+    })),
+    Match.exhaustive,
+  );
 }
 
 function validatePersistentAreaSaveCompositeSavingThrowOutcome(
@@ -874,14 +896,23 @@ function persistentAreaSaveCompositeSaveAlreadyResolved(
 
 function applyPersistentAreaSaveCompositeOutcome(input: {
   readonly state: BattleState;
+  readonly effect: ResolvedPersistentAreaSaveCompositeEffect;
   readonly targetId: CombatantId;
   readonly succeeded: boolean;
 }): BattleState {
   return input.succeeded
     ? input.state
-    : applyPersistentAreaSaveCompositeFailedSaveEffect(
-        input.state,
-        input.targetId,
+    : Match.value(input.effect.hazard).pipe(
+        Match.when({ kind: "proneAndConcentrationLoss" }, () =>
+          applyPersistentAreaSaveCompositeFailedSaveEffect(
+            input.state,
+            input.targetId,
+          ),
+        ),
+        Match.when({ kind: "poisonedWithoutActions" }, () =>
+          applyPoisonedWithoutActionsEffect(input),
+        ),
+        Match.exhaustive,
       );
 }
 
@@ -916,6 +947,7 @@ function resolvePersistentAreaSaveCompositeOutcome(input: {
   );
   const nextState = applyPersistentAreaSaveCompositeOutcome({
     state: marked,
+    effect: input.effect,
     targetId: input.resolution.subject.actorId,
     succeeded: input.outcome.succeeded,
   });
@@ -924,6 +956,22 @@ function resolvePersistentAreaSaveCompositeOutcome(input: {
     state: nextState,
     snapshot: snapshotBattle(nextState),
   };
+}
+
+function persistentAreaSaveCompositeSaveNotDueReason(
+  effect: ResolvedPersistentAreaSaveCompositeEffect,
+  actorId: CombatantId,
+  trigger: BattlePersistentAreaSaveCompositeTrigger,
+): string | null {
+  if (
+    effect.hazard.kind === "poisonedWithoutActions" &&
+    trigger !== "startsTurnInArea"
+  ) {
+    return "This area asks for a save only from a creature that starts its turn there.";
+  }
+  return persistentAreaSaveCompositeSaveAlreadyResolved(effect, actorId)
+    ? "persistent-area save-composite save was already resolved for this target this turn."
+    : null;
 }
 
 function resolvePersistentAreaSaveCompositeSaveCommand(
@@ -960,17 +1008,13 @@ function resolvePersistentAreaSaveCompositeSaveCommand(
   const trigger = persistentAreaSaveCompositeTriggerFromMembershipFact(
     input.subject.areaMembershipTrigger,
   );
-  if (
-    persistentAreaSaveCompositeSaveAlreadyResolved(
-      effect,
-      input.subject.actorId,
-    )
-  ) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "persistent-area save-composite save was already resolved for this target this turn.",
-    );
+  const notDue = persistentAreaSaveCompositeSaveNotDueReason(
+    effect,
+    input.subject.actorId,
+    trigger,
+  );
+  if (notDue !== null) {
+    return invalidResult(input.state, "staleSubject", notDue);
   }
   const hole = persistentAreaSaveCompositeSavingThrowOutcomeHole(
     input.state,

@@ -6,6 +6,9 @@ import {
   canSpendBonusAction,
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { describe, expect, test } from "vitest";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { statBlockCatalog } from "./battle-runtime.test-support.ts";
 
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -51,6 +54,35 @@ import {
   turnWithRolls,
   withState,
 } from "./confusion.test-support.ts";
+
+test("Magic Resistance applies to Confusion's initial and repeat saves", () => {
+  const input = {
+    targetStatBlock: assertStatBlockForTest(
+      statBlockCatalog,
+      statBlockId("stat_block_satyr"),
+    ),
+  };
+  const initial = confusionAct(confusionBattle(input));
+  expect(
+    requireHole(initial.initialHoles, "savingThrowOutcome").targetRollModes,
+  ).toContainEqual(
+    expect.objectContaining({
+      targetId: spellTargetId,
+      rollMode: "advantage",
+    }),
+  );
+  const turn = confusedTargetTurn(input, [9]);
+  const repeat = requireResultHole(
+    endTurn({ state: turn.state, actorId: spellTargetId }),
+    "savingThrowOutcome",
+  );
+  expect(repeat.targetRollModes).toContainEqual(
+    expect.objectContaining({
+      targetId: spellTargetId,
+      rollMode: "advantage",
+    }),
+  );
+});
 import {
   counterspellSeesCasterFact,
   counterspellTargetSpellcasting,

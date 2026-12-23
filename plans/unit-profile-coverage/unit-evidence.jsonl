@@ -1481,3 +1481,4 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-compulsion.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-COMPULSION"},"unitId":"compulsion"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-confusion.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L4-CONFUSION"},"unitId":"confusion"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts","tag":"selected-identity-replay","taskId":"SPELLS-L4-CONFUSION"},"unitId":"confusion"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts","tag":"deterministic-admission-projection","taskId":"SPELLS-L3-STINKING-CLOUD"},"unitId":"stinking_cloud"}

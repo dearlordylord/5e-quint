@@ -35,6 +35,7 @@ import {
   knownWillingSpellTargetFill,
   knownWillingSpellTargetListFill,
   savingThrowOutcomeFill,
+  insectPlagueAreaFill,
   sleetStormAreaFill,
   spellConditionChoiceFill,
   spellObjectLightTargetFill,
@@ -342,7 +343,9 @@ function catalogFrontierFills(input: {
                 battleAreaId("catalog-fog-cloud-area"),
               )
             : input.procedure === "persistentAreaSaveComposite"
-              ? sleetStormAreaFill(hole)
+              ? hole.area.kind === "pointOriginSphere"
+                ? insectPlagueAreaFill(hole)
+                : sleetStormAreaFill(hole)
               : input.procedure === "persistentAreaSaveConditionEscape"
                 ? webAreaFill(hole)
                 : undefined;

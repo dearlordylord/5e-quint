@@ -498,6 +498,16 @@
   `bonusActionsBarred` and `rolledTurnBehavior`; saved battles and Play Session
   continuations must add `bonusActionsBarred: false` and
   `rolledTurnBehavior: null` by hand.
+- Stinking Cloud runs in battle, through `persistentAreaSaveComposite`. Its
+  invocations now carry a `hazard`: `proneAndConcentrationLoss` for Sleet
+  Storm, `poisonedWithoutActions` for Stinking Cloud, whose area is a Sphere
+  (`anchoredPointOriginSphereArea`). A creature that starts its turn in the
+  cloud makes a Constitution save with `persistentAreaSaveCompositeSave`. If it
+  fails, it is Poisoned until that turn ends and can take no action or Bonus
+  Action while it is (ASSUMPTIONS A139). `endPersistentAreaTraitForEnvironment`
+  disperses the cloud in a strong wind. A saved battle needs two new
+  fields: `actionAndBonusActionBarred` in its turn resources, and the `hazard`
+  of a prepared Sleet Storm.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to

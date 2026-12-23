@@ -5689,7 +5689,7 @@ type SeededEndTurnResolution = {
   readonly countedRepeatSaves: readonly ConditionCountedEndTurnSaveEffect[];
   readonly turnConstraintRepeatSaves: readonly TurnConstraintRepeatSaveEffect[];
   readonly abilityD20RollModeRepeatSaves: readonly D20RollModeEndTurnSaveEffect[];
-  readonly damageEffects: readonly SpellTurnEndDamageEffect[];
+  readonly damageEffects: readonly SpellTurnEndDamageOnceEffect[];
 };
 
 function seededSelfRestorationChoice(

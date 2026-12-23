@@ -42,6 +42,7 @@ export const INITIAL_TURN_RESOURCES = resetTurnActionEconomy({
   actionTakenThisTurn: false,
   currentHasBonusAction: false,
   bonusActionsBarred: false,
+  actionAndBonusActionBarred: false,
   actionOrBonusActionExclusion: { kind: "notRestricted" },
   movementActionBonusActionExclusion: { kind: "notRestricted" },
   objectInteraction: "available",

@@ -2163,3 +2163,18 @@ blocked. Both need the map, which Battle doesn't have.
 
 [Turn behavior](packages/battle-runtime/src/battle-reducer/rolled-turn-behavior.ts) ·
 [What each result rules out](packages/battle-runtime/src/battle-reducer/rolled-turn-behavior-suppression.ts).
+
+## A139: Stinking Cloud's Poisoned condition outlasts the cloud until the turn ends
+
+**Assumption:** A creature that failed its save against Stinking Cloud keeps
+the Poisoned condition, and can take no action or Bonus Action, until the end
+of that turn, even if the cloud ends first (the caster loses Concentration, or
+a strong wind disperses it).
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Stinking Cloud,"
+gives the condition its own duration, "until the end of the current turn," and
+the wind disperses "the cloud". It doesn't say what the end of the spell does
+to a condition already given. Spells that tie the two together say so, such as
+Hold Person's "for the duration".
+
+[Ruling](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).

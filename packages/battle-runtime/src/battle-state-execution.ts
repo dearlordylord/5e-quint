@@ -383,6 +383,7 @@ import type {
   OriginAttachedPersistentAreaCasterBonusAction,
   OriginAttachedPersistentAreaDamage,
   OriginAttachedPersistentAreaLifecycle,
+  PersistentAreaSaveCompositeHazard,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -4617,20 +4618,15 @@ type SupportedSpellInvocationShape =
       readonly durationTicks: ElapsedTimeTicks;
       readonly rangeFeet: MovementFeet;
     }
-  | {
+  | ({
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "persistentAreaSaveComposite";
       readonly spell: BattleSpellAdmissionSource;
-      readonly ability: Extract<Ability, "dex">;
       readonly dc: DcSource;
-      readonly targeting: Extract<
-        SpellTargeting,
-        { readonly kind: "pointOriginCylinder" }
-      >;
       readonly durationTicks: ElapsedTimeTicks;
       readonly rangeFeet: MovementFeet;
-    }
+    } & PersistentAreaSaveCompositeHazard)
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
@@ -7588,11 +7584,11 @@ export type BattlePersistentAreaSaveCompositeSavingThrowOutcomeHole = {
     readonly areaId: BattleAreaId;
     readonly trigger: BattlePersistentAreaSaveCompositeTrigger;
     readonly save: {
-      readonly ability: Extract<Ability, "dex">;
+      readonly ability: PersistentAreaSaveCompositeHazard["ability"];
       readonly dc: DcSource;
     };
   };
-  readonly ability: Extract<Ability, "dex">;
+  readonly ability: PersistentAreaSaveCompositeHazard["ability"];
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
