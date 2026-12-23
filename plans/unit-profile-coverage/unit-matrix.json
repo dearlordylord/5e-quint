@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 582,
-      "numerator": 479,
-      "percent": "82.3%"
+      "numerator": 483,
+      "percent": "83%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 670,
-      "numerator": 566,
-      "percent": "84.5%"
+      "numerator": 570,
+      "percent": "85.1%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 567
+      "value": 571
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 303,
@@ -143,8 +143,8 @@
       "percent": "86.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 567,
-      "numerator": 567,
+      "denominator": 571,
+      "numerator": 571,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -188,9 +188,9 @@
       "percent": "81.9%"
     },
     "supportedProfileCoverage": {
-      "denominator": 480,
+      "denominator": 484,
       "numerator": 303,
-      "percent": "63.1%"
+      "percent": "62.6%"
     }
   },
   "profiles": [
@@ -30159,18 +30159,18 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 249,
-        "installedUnitDenominator": 249,
+        "executableUnitDenominator": 253,
+        "installedUnitDenominator": 253,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 238,
-        "profileSubsetSupportedUnits": 76,
+        "profileFactDenominator": 240,
+        "profileSubsetSupportedUnits": 78,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 71
+        "unsupportedOrOtherUnits": 73
       },
       {
         "executableUnitDenominator": 150,
@@ -68929,6 +68929,244 @@
       "unitId": "black_tentacles"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime moving-Emanation owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the once-per-turn save ledger, save-for-half damage, the Bonus Action Disengage and Concentration cleanup. Where creatures are, which ones the Emanation enters or that enter it, and whether the caster forces each save remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters."
+            },
+            "mechanic": "automatic Emanation geometry and trigger derivation as the caster and other creatures move"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-conjure-woodland-beings-moving-emanation"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Conjure Woodland Beings admission owner",
+          "reason": "Conjure Woodland Beings support is a spell-slot battle procedure with table-supplied area and trigger facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Conjure Woodland Beings Unit",
+          "caster-owned Concentration up to 10 minutes",
+          "a 10-foot Emanation that originates from the caster and moves with it, with the caster outside it",
+          "caller-supplied Emanation-enters-space, first-entry-on-a-turn and end-turn trigger facts are accepted as Wisdom Saving Throw command subjects with one once-per-turn save ledger; the caster forces a save by running it, and a trigger it declines leaves the creature's save for the turn unspent",
+          "failed saves take 5d8 Force damage and successful saves half",
+          "the damage increases by 1d8 for each slot level above 4",
+          "the caster can take the Disengage action as a Bonus Action on each of its turns, the casting turn included, while the spell lasts",
+          "Concentration and duration cleanup remove the Emanation and the Bonus Action Disengage"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CONJURE-WOODLAND-BEINGS"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-conjure-woodland-beings-moving-emanation",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/resolution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a Concentration Spell Slot casting whose self-origin 10-foot Emanation moves with its caster and leaves no creature unaffected, and a Wisdom save for full or half Force damage the caster can force when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn, plus the caster's Bonus Action Disengage while the spell lasts. The table supplies the area identity, each save's trigger, and whether the caster forces the save by running it; battle doesn't measure the Emanation.",
+          "taskRefs": [
+            "GH695-SPIRIT-GUARDIANS-QNT",
+            "GH695-CONJURE-WOODLAND-BEINGS"
+          ],
+          "title": "Spell invocation creates a Conjure Woodland Beings Emanation that moves with its caster, resolves the once-per-turn Wisdom saves for Force damage the caster forces on table-triggered creatures, and grants the caster Disengage as a Bonus Action while it lasts",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
+      "unitId": "conjure_woodland_beings"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell-aura owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the extra damage and its damage type choice at the caster's hits, and Concentration cleanup. Where creatures are remains a table-reported fact."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership."
+            },
+            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial movement-cost owner",
+              "reason": "Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain."
+            },
+            "mechanic": "the ground in the Emanation is Difficult Terrain for the caster's enemies"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-conjure-minor-elementals-emanation-aura"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Conjure Minor Elementals admission owner",
+          "reason": "Conjure Minor Elementals support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4 Spell Slot casting from the authored SRD Conjure Minor Elementals Unit, higher slots too",
+          "caster-owned Concentration up to 10 minutes",
+          "a 15-foot Emanation that originates from the caster and moves with it",
+          "any attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) that hits a creature the table reports in the Emanation deals an extra 2d8 damage, 1d8 more for each slot level above 4",
+          "the caster picks Acid, Cold, Fire, or Lightning for that damage at the hit, before the damage roll; another type is refused",
+          "Concentration and duration cleanup remove the Emanation and its extra damage"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CONJURE-MINOR-ELEMENTALS"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-conjure-minor-elementals-emanation-aura",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/hit-damage-type-decisions.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+            "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 15-foot Emanation moves with its caster and whose attack-hit trigger on a creature adds slot-scaled d8 damage of a damage type chosen from the record's choices. The table reports the creatures in the Emanation, the caster only if it decides to be in it. Every attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) asks the damage type at a hit on a reported creature, before the damage roll.",
+          "taskRefs": [
+            "GH695-CONJURE-MINOR-ELEMENTALS-QNT",
+            "GH695-CONJURE-MINOR-ELEMENTALS"
+          ],
+          "title": "Spell invocation creates a Conjure Minor Elementals Emanation that moves with its caster and makes the caster's attack hits on the creatures the table reports in it deal extra slot-scaled d8 damage of the Acid, Cold, Fire, or Lightning type the caster picks for the attack",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json",
+      "unitId": "conjure_minor_elementals"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "future remote visual sensor Spell Effect plus table/spatial sight and movement owner",
+          "reason": "A future owner must carry the sensor occurrence, caster ownership, Concentration duration, Invisible/invulnerable presentation, remote visual feed, Darkvision range, Bonus Action movement, solid-barrier blocking, and one-inch opening passage. Table/spatial ownership must supply map openings, barriers, movement path, line of sight, and what the eye can see without duplicating map or perception state inside generic spell reducers."
+        },
+        "reason": "Arcane Eye is an SRD level-4 Spell Definition whose local SRD text creates an Invisible invulnerable remote eye, grants remote visual information and Darkvision, and moves the eye with later Bonus Actions. No promoted profile is claimed until a remote-sensor Spell Effect owner exists.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/arcane_eye.json",
+      "unitId": "arcane_eye"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "runtime-detached crafting, inventory, and object-material owner",
+          "reason": "A future owner must consume raw material identity, quantity, visibility, material type, object dimensions, quality, item recipe, Artisan's Tools proficiency, and resulting inventory/object placement. These facts belong to crafting/inventory/table owners and must not be represented as generic battle spell state."
+        },
+        "reason": "Fabricate is an SRD level-4 Spell Definition whose local SRD text converts visible raw materials into objects of the same material with size limits, quality inherited from materials, no creatures or magic items, and Artisan's Tools proficiency for high-skill items. No promoted profile is claimed because it is object/inventory crafting outside battle Spell Invocation owners.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/fabricate.json",
+      "unitId": "fabricate"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -69038,34 +69276,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/animal_shapes.json",
       "unitId": "animal_shapes"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future remote visual sensor Spell Effect plus table/spatial sight and movement owner",
-          "reason": "A future owner must carry the sensor occurrence, caster ownership, Concentration duration, Invisible/invulnerable presentation, remote visual feed, Darkvision range, Bonus Action movement, solid-barrier blocking, and one-inch opening passage. Table/spatial ownership must supply map openings, barriers, movement path, line of sight, and what the eye can see without duplicating map or perception state inside generic spell reducers."
-        },
-        "reason": "Arcane Eye is an SRD level-4 Spell Definition whose local SRD text creates an Invisible invulnerable remote eye, grants remote visual information and Darkvision, and moves the eye with later Bonus Actions. No promoted profile is claimed until a remote-sensor Spell Effect owner exists.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/arcane_eye.json",
-      "unitId": "arcane_eye"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -69320,208 +69530,6 @@
         "expectedCollectionId": "srd-5.2.1",
         "status": "not-in-unit-catalog"
       },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "battle-runtime spell-aura owner plus table/spatial owners",
-          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the extra damage and its damage type choice at the caster's hits, and Concentration cleanup. Where creatures are remains a table-reported fact."
-        },
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "shared table/spatial area geometry owner",
-              "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership."
-            },
-            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "shared table/spatial movement-cost owner",
-              "reason": "Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain."
-            },
-            "mechanic": "the ground in the Emanation is Difficult Terrain for the caster's enemies"
-          }
-        ],
-        "profileIds": [
-          "spell.invocation-conjure-minor-elementals-emanation-aura"
-        ],
-        "rawRequirementIds": [
-          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
-        ],
-        "selectedIdentityEvidenceDisposition": {
-          "owner": "battle-runtime deterministic Conjure Minor Elementals admission owner",
-          "reason": "Conjure Minor Elementals support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
-          "tag": "not-applicable"
-        },
-        "supportedMechanics": [
-          "Magic Action level-4 Spell Slot casting from the authored SRD Conjure Minor Elementals Unit, higher slots too",
-          "caster-owned Concentration up to 10 minutes",
-          "a 15-foot Emanation that originates from the caster and moves with it",
-          "any attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) that hits a creature the table reports in the Emanation deals an extra 2d8 damage, 1d8 more for each slot level above 4",
-          "the caster picks Acid, Cold, Fire, or Lightning for that damage at the hit, before the damage roll; another type is refused",
-          "Concentration and duration cleanup remove the Emanation and its extra damage"
-        ],
-        "tag": "profile-subset-supported"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [
-        {
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts",
-          "tag": "deterministic-admission-projection",
-          "taskId": "GH695-CONJURE-MINOR-ELEMENTALS"
-        }
-      ],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [
-        {
-          "id": "spell.invocation-conjure-minor-elementals-emanation-aura",
-          "profileKind": "spell-invocation",
-          "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
-          ],
-          "runtimeOwners": [
-            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
-            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
-            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
-            "packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts",
-            "packages/battle-runtime/src/battle-reducer/hit-damage-type-decisions.ts",
-            "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-            "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
-            "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts"
-          ],
-          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 15-foot Emanation moves with its caster and whose attack-hit trigger on a creature adds slot-scaled d8 damage of a damage type chosen from the record's choices. The table reports the creatures in the Emanation, the caster only if it decides to be in it. Every attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) asks the damage type at a hit on a reported creature, before the damage roll.",
-          "taskRefs": [
-            "GH695-CONJURE-MINOR-ELEMENTALS-QNT",
-            "GH695-CONJURE-MINOR-ELEMENTALS"
-          ],
-          "title": "Spell invocation creates a Conjure Minor Elementals Emanation that moves with its caster and makes the caster's attack hits on the creatures the table reports in it deal extra slot-scaled d8 damage of the Acid, Cold, Fire, or Lightning type the caster picks for the attack",
-          "verificationOwners": [
-            {
-              "kind": "qnt-proof",
-              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"
-            }
-          ]
-        }
-      ],
-      "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json",
-      "unitId": "conjure_minor_elementals"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "battle-runtime moving-Emanation owner plus table/spatial owners",
-          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the once-per-turn save ledger, save-for-half damage, the Bonus Action Disengage and Concentration cleanup. Where creatures are, which ones the Emanation enters or that enter it, and whether the caster forces each save remain table-reported facts."
-        },
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "shared table/spatial area geometry owner",
-              "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters."
-            },
-            "mechanic": "automatic Emanation geometry and trigger derivation as the caster and other creatures move"
-          }
-        ],
-        "profileIds": [
-          "spell.invocation-conjure-woodland-beings-moving-emanation"
-        ],
-        "rawRequirementIds": [
-          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
-        ],
-        "selectedIdentityEvidenceDisposition": {
-          "owner": "battle-runtime deterministic Conjure Woodland Beings admission owner",
-          "reason": "Conjure Woodland Beings support is a spell-slot battle procedure with table-supplied area and trigger facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
-          "tag": "not-applicable"
-        },
-        "supportedMechanics": [
-          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Conjure Woodland Beings Unit",
-          "caster-owned Concentration up to 10 minutes",
-          "a 10-foot Emanation that originates from the caster and moves with it, with the caster outside it",
-          "caller-supplied Emanation-enters-space, first-entry-on-a-turn and end-turn trigger facts are accepted as Wisdom Saving Throw command subjects with one once-per-turn save ledger; the caster forces a save by running it, and a trigger it declines leaves the creature's save for the turn unspent",
-          "failed saves take 5d8 Force damage and successful saves half",
-          "the damage increases by 1d8 for each slot level above 4",
-          "the caster can take the Disengage action as a Bonus Action on each of its turns, the casting turn included, while the spell lasts",
-          "Concentration and duration cleanup remove the Emanation and the Bonus Action Disengage"
-        ],
-        "tag": "profile-subset-supported"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [
-        {
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts",
-          "tag": "deterministic-admission-projection",
-          "taskId": "GH695-CONJURE-WOODLAND-BEINGS"
-        }
-      ],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [
-        {
-          "id": "spell.invocation-conjure-woodland-beings-moving-emanation",
-          "profileKind": "spell-invocation",
-          "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
-          ],
-          "runtimeOwners": [
-            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
-            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
-            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
-            "packages/battle-runtime/src/battle-reducer/resolution-admission.ts",
-            "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
-          ],
-          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a Concentration Spell Slot casting whose self-origin 10-foot Emanation moves with its caster and leaves no creature unaffected, and a Wisdom save for full or half Force damage the caster can force when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn, plus the caster's Bonus Action Disengage while the spell lasts. The table supplies the area identity, each save's trigger, and whether the caster forces the save by running it; battle doesn't measure the Emanation.",
-          "taskRefs": [
-            "GH695-SPIRIT-GUARDIANS-QNT",
-            "GH695-CONJURE-WOODLAND-BEINGS"
-          ],
-          "title": "Spell invocation creates a Conjure Woodland Beings Emanation that moves with its caster, resolves the once-per-turn Wisdom saves for Force damage the caster forces on table-triggered creatures, and grants the caster Disengage as a Bonus Action while it lasts",
-          "verificationOwners": [
-            {
-              "kind": "qnt-proof",
-              "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts"
-            }
-          ]
-        }
-      ],
-      "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
-      "unitId": "conjure_woodland_beings"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
       "evidence": [],
       "executableMechanics": true,
       "kind": "spell",
@@ -69592,34 +69600,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/earthquake.json",
       "unitId": "earthquake"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached crafting, inventory, and object-material owner",
-          "reason": "A future owner must consume raw material identity, quantity, visibility, material type, object dimensions, quality, item recipe, Artisan's Tools proficiency, and resulting inventory/object placement. These facts belong to crafting/inventory/table owners and must not be represented as generic battle spell state."
-        },
-        "reason": "Fabricate is an SRD level-4 Spell Definition whose local SRD text converts visible raw materials into objects of the same material with size limits, quality inherited from materials, no creatures or magic items, and Artisan's Tools proficiency for high-skill items. No promoted profile is claimed because it is object/inventory crafting outside battle Spell Invocation owners.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/fabricate.json",
-      "unitId": "fabricate"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

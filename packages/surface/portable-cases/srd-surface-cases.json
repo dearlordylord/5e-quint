@@ -857,6 +857,110 @@
                   {
                     "spellId": "tongues",
                     "spellLevel": 3
+                  },
+                  {
+                    "spellId": "charm_monster",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "compulsion",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "confusion",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "dimension_door",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "freedom_of_movement",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "greater_invisibility",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "locate_creature",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "phantasmal_killer",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "polymorph",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "animate_objects",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "awaken",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "dominate_person",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "dream",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "geas",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "greater_restoration",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "hold_monster",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "legend_lore",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "mass_cure_wounds",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "mislead",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "modify_memory",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "planar_binding",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "raise_dead",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "scrying",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "seeming",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "telepathic_bond",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "teleportation_circle",
+                    "spellLevel": 5
                   }
                 ],
                 "changeOn": {
@@ -2127,6 +2231,130 @@
                   {
                     "spellId": "wind_wall",
                     "spellLevel": 3
+                  },
+                  {
+                    "spellId": "blight",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "charm_monster",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "confusion",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "conjure_minor_elementals",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "conjure_woodland_beings",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "control_water",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "divination",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "dominate_beast",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "fire_shield",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "freedom_of_movement",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "ice_storm",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "locate_creature",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "polymorph",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "stone_shape",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "stoneskin",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "wall_of_fire",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "antilife_shell",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "awaken",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "commune_with_nature",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "cone_of_cold",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "conjure_elemental",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "contagion",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "geas",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "greater_restoration",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "insect_plague",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "mass_cure_wounds",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "planar_binding",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "reincarnate",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "scrying",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "tree_stride",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "wall_of_stone",
+                    "spellLevel": 5
                   }
                 ],
                 "changeOn": {
@@ -3597,6 +3825,10 @@
                     "spellLevel": 4
                   },
                   {
+                    "spellId": "locate_creature",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "stoneskin",
                     "spellLevel": 4
                   }
@@ -4486,6 +4718,106 @@
                   {
                     "spellId": "water_walk",
                     "spellLevel": 3
+                  },
+                  {
+                    "spellId": "banishment",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "blight",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "charm_monster",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "confusion",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "dimension_door",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "dominate_beast",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "fire_shield",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "greater_invisibility",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "ice_storm",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "polymorph",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "stoneskin",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "vitriolic_sphere",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "wall_of_fire",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "animate_objects",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "arcane_hand",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "cloudkill",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "cone_of_cold",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "creation",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "dominate_person",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "hold_monster",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "insect_plague",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "seeming",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "telekinesis",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "teleportation_circle",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "wall_of_stone",
+                    "spellLevel": 5
                   }
                 ],
                 "changeOn": {
@@ -4988,11 +5320,47 @@
                     "spellLevel": 3
                   },
                   {
+                    "spellId": "banishment",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "blight",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "charm_monster",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "dimension_door",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "contact_other_plane",
                     "spellLevel": 5
                   },
                   {
+                    "spellId": "dream",
+                    "spellLevel": 5
+                  },
+                  {
                     "spellId": "hold_monster",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "mislead",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "planar_binding",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "scrying",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "teleportation_circle",
                     "spellLevel": 5
                   }
                 ],
@@ -5687,7 +6055,31 @@
                     "spellLevel": 3
                   },
                   {
+                    "spellId": "arcane_eye",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "banishment",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "black_tentacles",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "blight",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "charm_monster",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "confusion",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "conjure_minor_elementals",
                     "spellLevel": 4
                   },
                   {
@@ -5699,11 +6091,43 @@
                     "spellLevel": 4
                   },
                   {
+                    "spellId": "divination",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "fabricate",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "fire_shield",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "greater_invisibility",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "ice_storm",
                     "spellLevel": 4
                   },
                   {
+                    "spellId": "locate_creature",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "phantasmal_killer",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "polymorph",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "stone_shape",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "stoneskin",
                     "spellLevel": 4
                   },
                   {
@@ -5911,11 +6335,25 @@
                   "tongues",
                   "vampiric_touch",
                   "water_breathing",
+                  "arcane_eye",
+                  "banishment",
+                  "black_tentacles",
+                  "blight",
+                  "charm_monster",
                   "confusion",
+                  "conjure_minor_elementals",
                   "control_water",
                   "dimension_door",
+                  "divination",
+                  "fabricate",
+                  "fire_shield",
+                  "greater_invisibility",
                   "ice_storm",
+                  "locate_creature",
                   "phantasmal_killer",
+                  "polymorph",
+                  "stone_shape",
+                  "stoneskin",
                   "vitriolic_sphere",
                   "wall_of_fire",
                   "animate_objects",
@@ -40615,6 +41053,405 @@
               "section": "spells.md#Black Tentacles"
             },
             "rulesExcerpt": "## Spell Descriptions\n#### Black Tentacles\n\n_Level 4 Conjuration (Wizard)_\n\n**Casting Time:** Action\n**Range:** 90 feet\n**Components:** V, S, M (a tentacle)\n**Duration:** Concentration, up to 1 minute\n\nSquirming, ebony tentacles fill a 20-foot square on ground that you can see within range. For the duration, these tentacles turn the ground in that area into Difficult Terrain.\n\nEach creature in that area makes a Strength saving throw. On a failed save, it takes 3d6 Bludgeoning damage, and it has the Restrained condition until the spell ends. A creature also makes that save if it enters the area or ends it turn there. A creature makes that save only once per turn.\n\nA Restrained creature can take an action to make a Strength (Athletics) check against your spell save DC, ending the condition on itself on a success."
+          },
+          {
+            "id": "conjure_woodland_beings",
+            "name": "Conjure Woodland Beings",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "conjuration",
+              "range": {
+                "kind": "self"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 10
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "area",
+                "shape": {
+                  "kind": "emanation",
+                  "radiusFeet": 10
+                },
+                "origin": {
+                  "kind": "self"
+                }
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "on_area_moves_into_creature_space"
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "wis",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "damage",
+                      "damageType": "force",
+                      "amount": {
+                        "kind": "linear_per_level",
+                        "axis": "slot",
+                        "base": {
+                          "dice": 5,
+                          "dieSize": 8
+                        },
+                        "perLevel": {
+                          "dice": 1
+                        },
+                        "startingAtLevel": 5
+                      }
+                    },
+                    "onSuccess": {
+                      "kind": "half_damage"
+                    },
+                    "targetVisibility": "caster_can_see",
+                    "saveApplication": {
+                      "kind": "caster_may_force_target_save"
+                    }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "conjure_woodland_beings_save_per_turn"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_creature_enters_area"
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "wis",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "damage",
+                      "damageType": "force",
+                      "amount": {
+                        "kind": "linear_per_level",
+                        "axis": "slot",
+                        "base": {
+                          "dice": 5,
+                          "dieSize": 8
+                        },
+                        "perLevel": {
+                          "dice": 1
+                        },
+                        "startingAtLevel": 5
+                      }
+                    },
+                    "onSuccess": {
+                      "kind": "half_damage"
+                    },
+                    "targetVisibility": "caster_can_see",
+                    "saveApplication": {
+                      "kind": "caster_may_force_target_save"
+                    }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "conjure_woodland_beings_save_per_turn"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_creature_ends_turn_in_area"
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "wis",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "damage",
+                      "damageType": "force",
+                      "amount": {
+                        "kind": "linear_per_level",
+                        "axis": "slot",
+                        "base": {
+                          "dice": 5,
+                          "dieSize": 8
+                        },
+                        "perLevel": {
+                          "dice": 1
+                        },
+                        "startingAtLevel": 5
+                      }
+                    },
+                    "onSuccess": {
+                      "kind": "half_damage"
+                    },
+                    "targetVisibility": "caster_can_see",
+                    "saveApplication": {
+                      "kind": "caster_may_force_target_save"
+                    }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "conjure_woodland_beings_save_per_turn"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_caster_spends_action",
+                    "cost": {
+                      "kind": "bonus_action"
+                    }
+                  },
+                  "effect": {
+                    "kind": "take_standard_action",
+                    "action": "disengage",
+                    "cost": "included_in_effect"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Conjure Woodland Beings"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Conjure Woodland Beings\n\n_Level 4 Conjuration (Druid, Ranger)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V, S\n**Duration:** Concentration, up to 10 minutes\n\nYou conjure nature spirits that flit around you in a 10-foot Emanation for the duration. Whenever the Emanation enters the space of a creature you can\nsee and whenever a creature you can see enters the Emanation or ends its turn there, you can force that creature to make a Wisdom saving throw. The creature takes 5d8 Force damage on a failed save or half as much damage on a successful one. A creature makes this save only once per turn.\n\nIn addition, you can take the Disengage action as a Bonus Action for the spell's duration.\n\n_Using a Higher-Level Spell Slot._ The damage increases by 1d8 for each spell slot level above 4."
+          },
+          {
+            "id": "conjure_minor_elementals",
+            "name": "Conjure Minor Elementals",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "conjuration",
+              "range": {
+                "kind": "self"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 10
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "area",
+                "shape": {
+                  "kind": "emanation",
+                  "radiusFeet": 15
+                },
+                "origin": {
+                  "kind": "self"
+                }
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "attack_outcome",
+                    "on": "attack_hit",
+                    "filter": {
+                      "anyOf": [
+                        {
+                          "target": "creature"
+                        }
+                      ]
+                    }
+                  },
+                  "effect": {
+                    "kind": "damage",
+                    "damageType": {
+                      "kind": "hole",
+                      "holeId": "conjure_minor_elementals_damage_type",
+                      "value": {
+                        "kind": "choice",
+                        "label": "elemental damage type (chosen per attack)",
+                        "options": [
+                          "acid",
+                          "cold",
+                          "fire",
+                          "lightning"
+                        ]
+                      },
+                      "label": "elemental damage type (chosen per attack)"
+                    },
+                    "amount": {
+                      "kind": "linear_per_level",
+                      "axis": "slot",
+                      "base": {
+                        "dice": 2,
+                        "dieSize": 8
+                      },
+                      "perLevel": {
+                        "dice": 1
+                      },
+                      "startingAtLevel": 4
+                    }
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Conjure Minor Elementals"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Conjure Minor Elementals\n\n_Level 4 Conjuration (Druid, Wizard)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V, S\n**Duration:** Concentration, up to 10 minutes\n\nYou conjure spirits from the Elemental Planes that flit around you in a 15-foot Emanation for the duration. Until the spell ends, any attack you make deals an extra 2d8 damage when you hit a creature in the Emanation. This damage is Acid, Cold, Fire, or Lightning (your choice when you make the attack).\n\nIn addition, the ground in the Emanation is Difficult Terrain for your enemies.\n\n_Using a Higher-Level Spell Slot._ The damage increases by 1d8 for each spell slot level above 4."
+          },
+          {
+            "id": "arcane_eye",
+            "name": "Arcane Eye",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "divination",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a bit of bat fur"
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "arcane_eye_location",
+                "value": {
+                  "kind": "location",
+                  "description": "within range"
+                },
+                "label": "eye location"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "create_sensor",
+                    "visibility": "invisible",
+                    "durability": "invulnerable",
+                    "sensorSenses": [
+                      {
+                        "kind": "darkvision",
+                        "rangeFeet": 30
+                      }
+                    ]
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "remote_perception",
+                    "senses": [
+                      "seeing"
+                    ]
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_caster_spends_action",
+                    "cost": {
+                      "kind": "bonus_action"
+                    }
+                  },
+                  "effect": {
+                    "kind": "reposition_attachment",
+                    "maxMoveFeet": 30
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Arcane Eye"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Arcane Eye\n\n_Level 4 Divination (Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S, M (a bit of bat fur)\n**Duration:** Concentration, up to 1 hour\n\nYou create an Invisible, invulnerable eye within range that hovers for the duration. You mentally receive visual information from the eye, which can see in every direction. It also has Darkvision with a range of 30 feet.\n\nAs a Bonus Action, you can move the eye up to 30 feet in any direction. A solid barrier blocks the eye's movement, but the eye can pass through an opening as small as 1 inch in diameter."
+          },
+          {
+            "id": "fabricate",
+            "name": "Fabricate",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "transmutation",
+              "range": {
+                "kind": "point",
+                "feet": 120
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "instantaneous"
+              },
+              "castingTime": {
+                "kind": "minutes",
+                "amount": 10,
+                "ritual": false
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "fabricate_object",
+                    "value": {
+                      "kind": "object",
+                      "count": 1
+                    },
+                    "label": "target object"
+                  },
+                  "effects": [
+                    {
+                      "kind": "create_object",
+                      "maxSize": "large"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Fabricate"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Fabricate\n\n_Level 4 Transmutation (Wizard)_\n\n**Casting Time:** 10 minutes\n**Range:** 120 feet\n**Components:** V, S\n**Duration:** Instantaneous\n\nYou convert raw materials into products of the same material. For example, you can fabricate a wooden bridge from a clump of trees, a rope from a patch of hemp, or clothes from flax or wool.\n\nChoose raw materials that you can see within range. You can fabricate a Large or smaller object (contained within a 10-foot Cube or eight connected 5-foot Cubes) given a sufficient quantity of material. If you're working with metal, stone, or another mineral substance, however, the fabricated object can be no larger than Medium (contained within a 5-foot Cube). The quality of any fabricated objects is based on the quality of the raw materials.\n\nCreatures and magic items can't be created by this spell. You also can't use it to create items that require a high degree of skill—such as weapons and armor—unless you have proficiency with the type of Artisan's Tools used to craft such objects."
           }
         ],
         "statBlocks": [
@@ -113473,6 +114310,110 @@
                   {
                     "spellId": "tongues",
                     "spellLevel": 3
+                  },
+                  {
+                    "spellId": "charm_monster",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "compulsion",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "confusion",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "dimension_door",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "freedom_of_movement",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "greater_invisibility",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "locate_creature",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "phantasmal_killer",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "polymorph",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "animate_objects",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "awaken",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "dominate_person",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "dream",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "geas",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "greater_restoration",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "hold_monster",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "legend_lore",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "mass_cure_wounds",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "mislead",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "modify_memory",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "planar_binding",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "raise_dead",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "scrying",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "seeming",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "telepathic_bond",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "teleportation_circle",
+                    "spellLevel": 5
                   }
                 ],
                 "changeOn": {
@@ -114743,6 +115684,130 @@
                   {
                     "spellId": "wind_wall",
                     "spellLevel": 3
+                  },
+                  {
+                    "spellId": "blight",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "charm_monster",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "confusion",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "conjure_minor_elementals",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "conjure_woodland_beings",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "control_water",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "divination",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "dominate_beast",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "fire_shield",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "freedom_of_movement",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "ice_storm",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "locate_creature",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "polymorph",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "stone_shape",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "stoneskin",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "wall_of_fire",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "antilife_shell",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "awaken",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "commune_with_nature",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "cone_of_cold",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "conjure_elemental",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "contagion",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "geas",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "greater_restoration",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "insect_plague",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "mass_cure_wounds",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "planar_binding",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "reincarnate",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "scrying",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "tree_stride",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "wall_of_stone",
+                    "spellLevel": 5
                   }
                 ],
                 "changeOn": {
@@ -116213,6 +117278,10 @@
                     "spellLevel": 4
                   },
                   {
+                    "spellId": "locate_creature",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "stoneskin",
                     "spellLevel": 4
                   }
@@ -117102,6 +118171,106 @@
                   {
                     "spellId": "water_walk",
                     "spellLevel": 3
+                  },
+                  {
+                    "spellId": "banishment",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "blight",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "charm_monster",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "confusion",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "dimension_door",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "dominate_beast",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "fire_shield",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "greater_invisibility",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "ice_storm",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "polymorph",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "stoneskin",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "vitriolic_sphere",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "wall_of_fire",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "animate_objects",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "arcane_hand",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "cloudkill",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "cone_of_cold",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "creation",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "dominate_person",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "hold_monster",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "insect_plague",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "seeming",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "telekinesis",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "teleportation_circle",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "wall_of_stone",
+                    "spellLevel": 5
                   }
                 ],
                 "changeOn": {
@@ -117604,11 +118773,47 @@
                     "spellLevel": 3
                   },
                   {
+                    "spellId": "banishment",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "blight",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "charm_monster",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "dimension_door",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "contact_other_plane",
                     "spellLevel": 5
                   },
                   {
+                    "spellId": "dream",
+                    "spellLevel": 5
+                  },
+                  {
                     "spellId": "hold_monster",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "mislead",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "planar_binding",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "scrying",
+                    "spellLevel": 5
+                  },
+                  {
+                    "spellId": "teleportation_circle",
                     "spellLevel": 5
                   }
                 ],
@@ -118303,7 +119508,31 @@
                     "spellLevel": 3
                   },
                   {
+                    "spellId": "arcane_eye",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "banishment",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "black_tentacles",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "blight",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "charm_monster",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "confusion",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "conjure_minor_elementals",
                     "spellLevel": 4
                   },
                   {
@@ -118315,11 +119544,43 @@
                     "spellLevel": 4
                   },
                   {
+                    "spellId": "divination",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "fabricate",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "fire_shield",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "greater_invisibility",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "ice_storm",
                     "spellLevel": 4
                   },
                   {
+                    "spellId": "locate_creature",
+                    "spellLevel": 4
+                  },
+                  {
                     "spellId": "phantasmal_killer",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "polymorph",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "stone_shape",
+                    "spellLevel": 4
+                  },
+                  {
+                    "spellId": "stoneskin",
                     "spellLevel": 4
                   },
                   {
@@ -118527,11 +119788,25 @@
                   "tongues",
                   "vampiric_touch",
                   "water_breathing",
+                  "arcane_eye",
+                  "banishment",
+                  "black_tentacles",
+                  "blight",
+                  "charm_monster",
                   "confusion",
+                  "conjure_minor_elementals",
                   "control_water",
                   "dimension_door",
+                  "divination",
+                  "fabricate",
+                  "fire_shield",
+                  "greater_invisibility",
                   "ice_storm",
+                  "locate_creature",
                   "phantasmal_killer",
+                  "polymorph",
+                  "stone_shape",
+                  "stoneskin",
                   "vitriolic_sphere",
                   "wall_of_fire",
                   "animate_objects",

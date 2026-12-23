@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
+  level 4 and 5 spells, the Wizard's its missing level 4 spells and the
+  Ranger's Locate Creature, so creation and level-ups offer them. Conjure
+  Minor Elementals, Conjure Woodland Beings, Arcane Eye and Fabricate join the
+  SRD unit catalog. Still missing, with no record yet: Faithful Hound, Giant
+  Insect, Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret
+  Chest.
+- A character with Dimension Door prepared can enter battle. The spell has no
+  battle procedure, so it isn't offered there; until now it was taken for an
+  unsupported form of Misty Step and stopped the battle from starting.
 - Breaking: Black Tentacles joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage`. Its cast takes the table's 20-foot square of
   ground with the caster's view of it (`unanchoredPointOriginGroundSquareArea`,

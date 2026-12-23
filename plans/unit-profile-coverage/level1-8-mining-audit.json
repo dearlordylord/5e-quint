@@ -17,8 +17,8 @@
       "spell-level-4": 81
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 36,
-      "catalog-only/dead-for-now": 33,
+      "catalog-installed-owner-evidence-present": 38,
+      "catalog-only/dead-for-now": 31,
       "missing-authored-runtime-closed": 7
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -32,14 +32,13 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 606,
+      "accepted": 609,
       "accepted-no-battle-effect": 316,
-      "owner-evidence-required": 2,
-      "partial-battle-runtime": 3
+      "owner-evidence-required": 2
     },
     "rowsByCatalogAdmission": {
-      "installed": 881,
-      "not-installed": 46
+      "installed": 886,
+      "not-installed": 41
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 184,
@@ -53,9 +52,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 610,
+      "catalog-installed-owner-evidence-present": 613,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 209,
+      "catalog-only/dead-for-now": 206,
       "missing-authored-runtime-closed": 10,
       "non-runtime": 96
     },
@@ -43381,7 +43380,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -43391,10 +43390,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_minor_elementals"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -43436,7 +43435,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -43446,10 +43445,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_woodland_beings"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -45200,7 +45199,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "arcane_eye"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -45520,7 +45519,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -45530,10 +45529,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_minor_elementals"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -45750,7 +45749,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "fabricate"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -49516,7 +49515,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "arcane_eye"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -50030,7 +50029,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -50040,10 +50039,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_minor_elementals"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -50078,7 +50077,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -50088,10 +50087,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_woodland_beings"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -50456,7 +50455,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "fabricate"
         },
         "finalDisposition": "catalog-only/dead-for-now",

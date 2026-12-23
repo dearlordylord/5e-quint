@@ -345,7 +345,7 @@
     "levelThreeSpellPressureRows": 128,
     "levelThreeInstalledSpellPressureRows": 125,
     "levelFourSpellPressureRows": 90,
-    "levelFourInstalledSpellPressureRows": 74,
+    "levelFourInstalledSpellPressureRows": 80,
     "levelFiveSpellPressureRows": 95,
     "levelFiveInstalledSpellPressureRows": 95,
     "levelSixSpellPressureRows": 63,
@@ -418,12 +418,11 @@
     },
     "levelFourSpellBattleReadiness": {
       "denominator": 90,
-      "numerator": 86,
-      "percent": "95.6%",
+      "numerator": 90,
+      "percent": "100%",
       "rowsByStatus": {
-        "accepted": 48,
-        "accepted-no-battle-effect": 38,
-        "partial-battle-runtime": 4
+        "accepted": 52,
+        "accepted-no-battle-effect": 38
       }
     },
     "levelFiveSpellBattleReadiness": {
@@ -550,11 +549,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 752,
+      "catalog-installed-owner-evidence-present": 756,
       "non-runtime": 240,
       "class-progression-follow-up-required": 79,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 281,
+      "catalog-only/dead-for-now": 277,
       "missing-authored-runtime-closed": 10,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
@@ -572,13 +571,13 @@
       "catalog-only/dead-for-now": 65
     },
     "levelFourSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 48,
-      "catalog-only/dead-for-now": 32,
+      "catalog-installed-owner-evidence-present": 52,
+      "catalog-only/dead-for-now": 28,
       "missing-authored-runtime-closed": 10
     },
     "levelFourInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 48,
-      "catalog-only/dead-for-now": 26
+      "catalog-installed-owner-evidence-present": 52,
+      "catalog-only/dead-for-now": 28
     },
     "levelFiveSpellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 95
@@ -62618,19 +62617,30 @@
         "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "conjure_minor_elementals"
       },
       "unitProfileDisposition": "profile-subset-supported",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "shared table/spatial area geometry owner; shared table/spatial movement-cost owner",
         "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "partial-battle-runtime"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit conjure_minor_elementals is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH695-CONJURE-MINOR-ELEMENTALS at packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_conjure_woodland_beings",
@@ -62663,19 +62673,30 @@
         "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "conjure_woodland_beings"
       },
       "unitProfileDisposition": "profile-subset-supported",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "shared table/spatial area geometry owner",
         "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "partial-battle-runtime"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit conjure_woodland_beings is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH695-CONJURE-WOODLAND-BEINGS at packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_control_water",
@@ -63634,19 +63655,30 @@
         "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "conjure_woodland_beings"
       },
       "unitProfileDisposition": "profile-subset-supported",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "shared table/spatial area geometry owner",
         "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "partial-battle-runtime"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit conjure_woodland_beings is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH695-CONJURE-WOODLAND-BEINGS at packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:ranger_spell_list_dominate_beast",
@@ -64898,7 +64930,7 @@
         "sourceRecordPath": "packages/surface/content/arcane_eye.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "arcane_eye"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -64909,7 +64941,18 @@
         "owner": "future remote visual sensor Spell Effect plus table/spatial sight and movement owner",
         "reason": "A future owner must carry the sensor occurrence, caster ownership, Concentration duration, Invisible/invulnerable presentation, remote visual feed, Darkvision range, Bonus Action movement, solid-barrier blocking, and one-inch opening passage. Table/spatial ownership must supply map openings, barriers, movement path, line of sight, and what the eye can see without duplicating map or perception state inside generic spell reducers."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit arcane_eye is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future remote visual sensor Spell Effect plus table/spatial sight and movement owner",
+          "evidence": "A future owner must carry the sensor occurrence, caster ownership, Concentration duration, Invisible/invulnerable presentation, remote visual feed, Darkvision range, Bonus Action movement, solid-barrier blocking, and one-inch opening passage. Table/spatial ownership must supply map openings, barriers, movement path, line of sight, and what the eye can see without duplicating map or perception state inside generic spell reducers.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {
@@ -65223,19 +65266,30 @@
         "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "conjure_minor_elementals"
       },
       "unitProfileDisposition": "profile-subset-supported",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "shared table/spatial area geometry owner; shared table/spatial movement-cost owner",
         "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "partial-battle-runtime"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit conjure_minor_elementals is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH695-CONJURE-MINOR-ELEMENTALS at packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_control_water",
@@ -65436,7 +65490,7 @@
         "sourceRecordPath": "packages/surface/content/fabricate.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "fabricate"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -65447,7 +65501,18 @@
         "owner": "runtime-detached crafting, inventory, and object-material owner",
         "reason": "A future owner must consume raw material identity, quantity, visibility, material type, object dimensions, quality, item recipe, Artisan's Tools proficiency, and resulting inventory/object placement. These facts belong to crafting/inventory/table owners and must not be represented as generic battle spell state."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit fabricate is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "runtime-detached crafting, inventory, and object-material owner",
+          "evidence": "A future owner must consume raw material identity, quantity, visibility, material type, object dimensions, quality, item recipe, Artisan's Tools proficiency, and resulting inventory/object placement. These facts belong to crafting/inventory/table owners and must not be represented as generic battle spell state.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {

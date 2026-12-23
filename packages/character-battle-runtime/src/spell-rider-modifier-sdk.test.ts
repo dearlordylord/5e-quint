@@ -1,6 +1,4 @@
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import conjureMinorElementalsInput from "../../surface/content/conjure_minor_elementals.json";
-import { decodeSpellRecordForTest } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { Option } from "effect";
 import { expect, test } from "vitest";
@@ -61,30 +59,15 @@ const extended = decodeUnitRecordSync({
     },
   },
 });
-const elementals = decodeSpellRecordForTest(conjureMinorElementalsInput);
 const unitLibrary: UnitCatalog = {
   getUnit: (id) =>
-    id === extended.id
-      ? Option.some(extended)
-      : id === elementals.id
-        ? Option.some(elementals)
-        : canonicalLibrary.getUnit(id),
+    id === extended.id ? Option.some(extended) : canonicalLibrary.getUnit(id),
   requireUnit: (id) =>
-    id === extended.id
-      ? extended
-      : id === elementals.id
-        ? elementals
-        : canonicalLibrary.requireUnit(id),
+    id === extended.id ? extended : canonicalLibrary.requireUnit(id),
   listUnits: () =>
     canonicalLibrary
       .listUnits()
-      .map((unit) =>
-        unit.id === extended.id
-          ? extended
-          : unit.id === elementals.id
-            ? elementals
-            : unit,
-      ),
+      .map((unit) => (unit.id === extended.id ? extended : unit)),
 };
 test("a created Sorcerer with synthetic authored spell access carries separate spell rider modifiers through the SDK", () => {
   const progression = testProgression(unitLibrary, unitId("class_sorcerer"), 8);

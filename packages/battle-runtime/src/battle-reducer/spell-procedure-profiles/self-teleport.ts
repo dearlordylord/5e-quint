@@ -141,10 +141,23 @@ function selfTeleportMechanicsIssue(
   };
 }
 
+/**
+ * Dimension Door's header: a teleport cast as an action, to a point at range.
+ * It has no battle procedure, so this one doesn't claim it.
+ */
+function isActionCastAtPoint(
+  mechanics: Extract<SpellMechanics, { readonly family: "activation" }>,
+): boolean {
+  return (
+    mechanics.castingTime.kind === "action" && mechanics.range.kind === "point"
+  );
+}
+
 function selfTeleportMechanicsRepresentation(
   mechanics: SpellMechanics,
 ): mechanics is Extract<SpellMechanics, { readonly family: "activation" }> {
   if (mechanics.family !== "activation") return false;
+  if (isActionCastAtPoint(mechanics)) return false;
   const hasDistinctiveHeaders =
     mechanics.level === 2 &&
     mechanics.school === "conjuration" &&

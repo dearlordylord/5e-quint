@@ -188,12 +188,7 @@
       "unitId": "animate_dead"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "outside-runtime-presentation-exploration"
@@ -210,7 +205,7 @@
       "sourceRows": [
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Arcane Eye",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -1426,12 +1421,7 @@
       "unitId": "conjure_animals"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
+      "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
         "table-spatial-derivation"
@@ -1448,11 +1438,11 @@
       "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "partial-battle-runtime",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Conjure Minor Elementals",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_conjure_minor_elementals",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -1464,11 +1454,11 @@
           "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "partial-battle-runtime",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Conjure Minor Elementals",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_conjure_minor_elementals",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -1485,12 +1475,7 @@
       "unitId": "conjure_minor_elementals"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
+      "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
         "table-spatial-derivation"
@@ -1507,11 +1492,11 @@
       "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "partial-battle-runtime",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Conjure Woodland Beings",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_conjure_woodland_beings",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -1523,11 +1508,11 @@
           "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "partial-battle-runtime",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Ranger spell list Conjure Woodland Beings",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:ranger_spell_list_conjure_woodland_beings",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3198,12 +3183,7 @@
       "unitId": "enthrall"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "outside-runtime-presentation-exploration"
@@ -3220,7 +3200,7 @@
       "sourceRows": [
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Fabricate",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -8334,13 +8314,12 @@
   "metrics": {
     "productReadiness": {
       "denominator": 930,
-      "numerator": 924,
-      "percent": "99.4%",
+      "numerator": 928,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 605,
+        "accepted": 609,
         "accepted-no-battle-effect": 319,
-        "owner-evidence-required": 2,
-        "partial-battle-runtime": 4
+        "owner-evidence-required": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {

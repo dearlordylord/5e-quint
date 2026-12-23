@@ -35,8 +35,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 28,
-      "catalog-installed-owner-evidence-present": 77,
-      "catalog-only/dead-for-now": 48,
+      "catalog-installed-owner-evidence-present": 79,
+      "catalog-only/dead-for-now": 46,
       "missing-authored-record": 38,
       "missing-authored-runtime-closed": 7
     },
@@ -56,15 +56,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 748,
+      "accepted": 752,
       "accepted-no-battle-effect": 531,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 146,
-      "partial-battle-runtime": 4
+      "owner-evidence-required": 146
     },
     "rowsByCatalogAdmission": {
-      "installed": 1229,
-      "not-installed": 282
+      "installed": 1235,
+      "not-installed": 276
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 328,
@@ -79,9 +78,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 63,
-      "catalog-installed-owner-evidence-present": 752,
+      "catalog-installed-owner-evidence-present": 756,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 281,
+      "catalog-only/dead-for-now": 277,
       "class-progression-follow-up-required": 79,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 10,
@@ -60966,7 +60965,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -60976,10 +60975,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_minor_elementals"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -61021,7 +61020,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -61031,10 +61030,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_woodland_beings"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -62007,7 +62006,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -62017,10 +62016,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_woodland_beings"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -63280,7 +63279,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "arcane_eye"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -63600,7 +63599,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -63610,10 +63609,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_minor_elementals"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -63830,7 +63829,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "fabricate"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -82822,7 +82821,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "arcane_eye"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -83356,7 +83355,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -83366,10 +83365,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_minor_elementals"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -83414,7 +83413,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "partial-battle-runtime"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -83424,10 +83423,10 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "conjure_woodland_beings"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -83812,7 +83811,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "fabricate"
         },
         "finalDisposition": "catalog-only/dead-for-now",

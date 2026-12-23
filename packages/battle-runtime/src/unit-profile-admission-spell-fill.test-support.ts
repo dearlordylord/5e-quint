@@ -1419,6 +1419,16 @@ export function persistentAreaSaveDamageAreaFill(
       areaId,
       originAnchor,
     })),
+    Match.when("pointOriginGroundSquare", () => ({
+      kind: "unanchoredPointOriginGroundSquareArea" as const,
+      areaId,
+      casterSightFacts: {
+        distanceFeet: movementFeet(30),
+        cover: "none" as const,
+        hasSightLine: true,
+        illumination: "brightLight" as const,
+      },
+    })),
     Match.orElse(() => {
       throw new Error(
         `Unsupported persistent-area save-damage targeting: ${hole.area.kind}.`,
