@@ -95,6 +95,7 @@ import type {
   BattleGlyphExplosiveRuneDamageRollHole,
   BattleGlyphExplosiveRuneSavingThrowOutcomeHole,
   BattleHoleId,
+  BattleInterruptedProcedure,
   BattleSaveGatedConditionRepeatSavingThrowOutcomeHole,
   BattleSpellDamageReductionRollHole,
   BattleSpellTargetListSpatialFact,
@@ -1153,7 +1154,7 @@ export function releaseGlyphStoredSpell(input: {
       (pending) =>
         ({
           tag: "needsHoles",
-          state: pending.state,
+          state: stateAfterStoredAttackBurstCompletion(pending.state, effect),
           sourceEffectId,
           frontier: pending.frontier,
           ...optionalProperty("checkpointBoundary", pending.checkpointBoundary),
@@ -1192,6 +1193,40 @@ export function releaseGlyphStoredSpell(input: {
       } satisfies ReleaseGlyphStoredSpellResult;
     }),
     Match.exhaustive,
+  );
+}
+
+/** The stored burst has discharged before its last damage's Reactions finish. */
+function stateAfterStoredAttackBurstCompletion(
+  state: BattleState,
+  effect: GlyphDurableOccurrenceActiveEffect,
+): BattleState {
+  const checkpoint = state.interruptStack.at(-1);
+  if (checkpoint?.kind !== "interruptCheckpoint") return state;
+  return storedAttackBurstCompletedForGlyph(
+    state,
+    effect,
+    checkpoint.frame.continuation,
+  )
+    ? battleStateWithoutGlyphOccurrence(state, effect.effectRef)
+    : state;
+}
+
+function storedAttackBurstCompletedForGlyph(
+  state: BattleState,
+  effect: GlyphDurableOccurrenceActiveEffect,
+  continuation: BattleInterruptedProcedure,
+): boolean {
+  if (
+    continuation.kind !== "afterDamageSequence" ||
+    continuation.resumeSpellFills !== undefined
+  )
+    return false;
+  const progress = continuation.acceptedAttackBurstAttack;
+  return (
+    progress?.castResourcesSpent === false &&
+    progress.actorId === effect.sourceCombatantId &&
+    progress.sourceProcedureRef === glyphStoredSpellProcedureRef(state, effect)
   );
 }
 

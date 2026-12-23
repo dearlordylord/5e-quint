@@ -545,7 +545,7 @@ function resolveGlyphStoredSpellReplayContinuationFromState(
       interruptStack: [
         ...result.state.interruptStack,
         replayContinuationFrame(
-          input.continuation,
+          { ...input.continuation, fills: input.fills },
           input.handledInterruptOccurrence,
         ),
       ],

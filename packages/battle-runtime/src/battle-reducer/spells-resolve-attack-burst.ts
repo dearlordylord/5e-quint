@@ -1997,7 +1997,8 @@ function finishAttackBurstDamage(
     objectDamages: [],
     objectIgnitions: [],
     droppedObjects: [],
-    handledInterruptTrigger: input.input.handledInterruptTrigger,
+    // The explosion is a new damage occurrence after the hit's Reactions.
+    handledInterruptTrigger: undefined,
   });
   if (afterDamageReactionWindow.tag === "needsHoles") {
     return afterDamageReactionWindow;
