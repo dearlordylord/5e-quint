@@ -12,8 +12,12 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { classSpellListForClassName } from "@dnd/surface/surface/unit-catalog-core";
-import { buildFor } from "./repeated-feat-grants.test-support.ts";
-import { unpreparedSorcererSpells } from "./sorcerer-prepared-spells.test-support.ts";
+import {
+  buildFor,
+  listPreparedSpellGainForNextLevel,
+  preparedSpellsFor,
+  unpreparedListSpellsForNextLevel,
+} from "./repeated-feat-grants.test-support.ts";
 
 import {
   advanceCharacterBuildClassLevel,
@@ -155,13 +159,11 @@ describe("Level 10 character support", () => {
           tag: "classLevelGainWithListPreparedSpellcasting",
           classUnitId: sorcerer,
           hitPointRule: { tag: "fixedHigherLevelGain" },
-          preparedSpellcasting: {
-            gainedPreparedSpells: unpreparedSorcererSpells({
-              build: levelEight,
-              unitLibrary,
-              count: 2,
-            }),
-          },
+          preparedSpellcasting: listPreparedSpellGainForNextLevel({
+            build: levelEight,
+            unitLibrary,
+            classUnitId: sorcerer,
+          }),
         },
       }),
     );
@@ -181,18 +183,15 @@ describe("Level 10 character support", () => {
       throw new Error(
         "The Sorcerer fixture needs two unknown Metamagic options.",
       );
-    const levelNineSpells = sorcererPreparedSpells(levelNine);
-    const [gainedSpell] = unpreparedSorcererSpells({
+    const sorcererSpells = (build: CharacterBuild) =>
+      preparedSpellsFor({ build, unitLibrary, classUnitId: sorcerer });
+    const levelNineSpells = sorcererSpells(levelNine);
+    const [gainedSpell, selectedSpellId] = unpreparedListSpellsForNextLevel({
       build: levelNine,
       unitLibrary,
-      count: 1,
+      classUnitId: sorcerer,
     });
     const [replaceSpellId] = levelNineSpells;
-    const [selectedSpellId] = unpreparedSorcererSpells({
-      build: levelNine,
-      unitLibrary,
-      count: 2,
-    }).slice(1);
     if (
       gainedSpell === undefined ||
       replaceSpellId === undefined ||
@@ -235,13 +234,13 @@ describe("Level 10 character support", () => {
       newOption,
       otherNewOption,
     ]);
-    expect(sorcererPreparedSpells(levelTen)).toEqual([
+    expect(sorcererSpells(levelTen)).toEqual([
       ...levelNineSpells.map((spellId) =>
         spellId === replaceSpellId ? selectedSpellId : spellId,
       ),
       gainedSpell,
     ]);
-    expect(sorcererPreparedSpells(levelTen)).toHaveLength(15);
+    expect(sorcererSpells(levelTen)).toHaveLength(15);
     expect(levelTen.spellcasting?.slotPools.spellcasting?.slots).toEqual([
       { spellLevel: 1, count: 4 },
       { spellLevel: 2, count: 3 },
@@ -487,15 +486,6 @@ function bardLevelNineBuild() {
   );
   expect(restored).toEqual(next);
   return restored;
-}
-
-function sorcererPreparedSpells(build: CharacterBuild) {
-  const source = build.spellcasting?.sources.find(
-    ({ sourceUnitId }) => sourceUnitId === "class_sorcerer",
-  );
-  if (source === undefined)
-    throw new Error("The Sorcerer fixture needs a Spellcasting source.");
-  return source.preparedSpells;
 }
 
 function sorcererMetamagicOptionIds(build: CharacterBuild) {

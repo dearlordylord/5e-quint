@@ -272,7 +272,7 @@ export type CharacterBuildSorcererMetamagicLevelGain = {
   readonly tag: "sorcererLevelGain";
   readonly classUnitId: SorcererClassUnitId;
   readonly hitPointRule: HigherLevelClassHitPointRule;
-  readonly preparedSpellcasting?: CharacterBuildListPreparedSpellcastingLevelGain;
+  readonly preparedSpellcasting: CharacterBuildListPreparedSpellcastingLevelGain;
   readonly metamagic: {
     readonly gainedOptions: readonly SorcererMetamagicOptionId[];
     readonly replacement?: {
@@ -1274,9 +1274,9 @@ export function sorcererLevelGain(input: {
     tag: "sorcererLevelGain",
     classUnitId: classUnitId.success,
     hitPointRule: input.hitPointRule,
-    ...(input.preparedSpellcasting === undefined
-      ? {}
-      : { preparedSpellcasting: input.preparedSpellcasting }),
+    preparedSpellcasting: input.preparedSpellcasting ?? {
+      gainedPreparedSpells: [],
+    },
     metamagic: {
       gainedOptions: gainedOptions.success,
       ...(replacement === undefined
@@ -1579,23 +1579,6 @@ function characterBuildWithSpellcasting(
     : { ...buildWithoutSpellcasting, spellcasting };
 }
 
-function updateSorcererSpellcasting(
-  input: SpellcastingLevelGainInput & {
-    readonly levelGain: CharacterBuildSorcererMetamagicLevelGain;
-  },
-): Result.Result<
-  CharacterBuildProjection["spellcasting"],
-  CharacterBuildAdvancementIssue
-> {
-  return updateListPreparedSpellcasting({
-    ...input,
-    classUnitId: input.levelGain.classUnitId,
-    preparedSpellcasting: input.levelGain.preparedSpellcasting ?? {
-      gainedPreparedSpells: [],
-    },
-  });
-}
-
 function updateSpellcastingForClassLevelGain(
   input: SpellcastingLevelGainInput,
 ): Result.Result<
@@ -1618,16 +1601,15 @@ function updateSpellcastingForClassLevelGain(
     });
   }
 
-  if (input.levelGain.tag === "classLevelGainWithListPreparedSpellcasting") {
+  if (
+    input.levelGain.tag === "classLevelGainWithListPreparedSpellcasting" ||
+    input.levelGain.tag === "sorcererLevelGain"
+  ) {
     return updateListPreparedSpellcasting({
       ...input,
       classUnitId: input.levelGain.classUnitId,
       preparedSpellcasting: input.levelGain.preparedSpellcasting,
     });
-  }
-
-  if (input.levelGain.tag === "sorcererLevelGain") {
-    return updateSorcererSpellcasting({ ...input, levelGain: input.levelGain });
   }
 
   if (input.levelGain.tag !== "classLevelGain") {
