@@ -206,6 +206,11 @@ import {
   resolveCompelledBehaviorFollowUp,
 } from "./compelled-behavior-procedures.ts";
 import { compelledHaltSuppressionIssue } from "./compelled-behavior-halt.ts";
+import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
+import {
+  isDirectedMoveSubject,
+  resolveDirectedMoveSubject,
+} from "./directed-move-procedures.ts";
 import {
   isMovementProcedureSubject,
   resolveMovementProcedure,
@@ -1010,6 +1015,38 @@ function pendingTurnStartIssue(
     : null;
 }
 
+type DirectedMoveSubject = Parameters<
+  typeof resolveDirectedMoveSubject
+>[0]["subject"];
+type MovementProcedureInput = Parameters<typeof resolveMovementProcedure>[0];
+type MovementSubject = DirectedMoveSubject | MovementProcedureInput["subject"];
+
+function isMovementSubject(subject: BattleSubject): subject is MovementSubject {
+  return isDirectedMoveSubject(subject) || isMovementProcedureSubject(subject);
+}
+
+function resolveMovementSubject(
+  input: Omit<MovementProcedureInput, "subject"> & {
+    readonly subject: MovementSubject;
+  },
+): BattleResolutionResult {
+  const { subject } = input;
+  return isDirectedMoveSubject(subject)
+    ? resolveDirectedMoveSubject({ ...input, subject })
+    : resolveMovementProcedure({ ...input, subject });
+}
+
+/** Why a directed move that is owed, or a Halt, keeps this subject back. */
+function compelledTurnSuppressionIssue({
+  state,
+  subject,
+}: AdmittedBattleResolutionInput): string | null {
+  return (
+    pendingDirectedMoveObligationIssue(state, subject) ??
+    compelledHaltSuppressionIssue(state, subject)
+  );
+}
+
 function battleSubjectObligationAdmissionResult(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
@@ -1029,12 +1066,9 @@ function battleSubjectObligationAdmissionResult(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const compelledHaltIssue = compelledHaltSuppressionIssue(
-    input.state,
-    input.subject,
-  );
-  if (compelledHaltIssue !== null) {
-    return invalidResult(input.state, "staleSubject", compelledHaltIssue);
+  const compelledTurnIssue = compelledTurnSuppressionIssue(input);
+  if (compelledTurnIssue !== null) {
+    return invalidResult(input.state, "staleSubject", compelledTurnIssue);
   }
   if (statBlockMultiattackObligationBlocksSubject(input, options)) {
     return invalidResult(
@@ -1473,8 +1507,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
         ...replayObjectOutcomesOption,
       });
     }
-    if (isMovementProcedureSubject(subject)) {
-      return resolveMovementProcedure({
+    if (isMovementSubject(subject)) {
+      return resolveMovementSubject({
         ...input,
         subject,
         ...handledInterruptRouteOption,

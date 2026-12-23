@@ -90,6 +90,7 @@ import {
   conditionApplicationPreventedByFeatureImmunity,
   removeConditionEffect,
 } from "./spell-condition-effects-helpers.ts";
+import type { CombatantOwnedSpellEffectHeightenedRepeatSaveRider } from "../active-effect/types.ts";
 import {
   type BattleActiveEffect,
   type ConditionActiveEffect,
@@ -1838,29 +1839,14 @@ export function applyFailedSaveSpellConditionEffects(
       return {
         ...base,
         turnStartDamage: null,
-        end: isCountedSpellConditionRepeatSave(appliedEffect.repeatSave)
-          ? {
-              kind: "countedEndTurnSave" as const,
-              save: appliedEffect.repeatSave.save,
-              successes: 0,
-              failures: 0,
-              successThreshold: appliedEffect.repeatSave.successThreshold,
-              failureThreshold: appliedEffect.repeatSave.failureThreshold,
-              savingThrowDisadvantageAbility:
-                savingThrowDisadvantageAbilityChoice ??
-                appliedEffect.repeatSave.savingThrowDisadvantageAbilities[0],
-              lockedIn: false,
-            }
-          : {
-              kind: "endTurnSave" as const,
-              heightenedSpellTargetDisadvantage:
-                conditionEndTurnSaveHeightenedRollMode(
-                  targetId,
-                  heightenedSpellTargetId,
-                ),
-              save: appliedEffect.repeatSave,
-              damageSave: null,
-            },
+        end: conditionRepeatSaveEnd({
+          repeatSave: appliedEffect.repeatSave,
+          savingThrowDisadvantageAbilityChoice,
+          heightenedSpellTargetDisadvantage: conditionRepeatSaveHeightenedRider(
+            targetId,
+            heightenedSpellTargetId,
+          ),
+        }),
       };
     })();
     const selectedEffect = allocateBattleEffectOccurrenceForCreature({
@@ -1897,13 +1883,55 @@ export function applyFailedSaveSpellConditionEffects(
   );
 }
 
-function conditionEndTurnSaveHeightenedRollMode(
+function conditionRepeatSaveEnd(input: {
+  readonly repeatSave: NonNullable<
+    SpellSelectedFailedSaveConditionEffect["repeatSave"]
+  >;
+  readonly savingThrowDisadvantageAbilityChoice: Ability | undefined;
+  readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
+}): Extract<
+  ConditionEffectEnd,
+  {
+    readonly kind: "endTurnSave" | "countedEndTurnSave" | "directedMoveSave";
+  }
+> {
+  const { repeatSave, heightenedSpellTargetDisadvantage } = input;
+  if (!("kind" in repeatSave)) {
+    return {
+      kind: "endTurnSave",
+      heightenedSpellTargetDisadvantage,
+      save: repeatSave,
+      damageSave: null,
+    };
+  }
+  return Match.value(repeatSave).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      afterDirectedMove: ({ save }) => ({
+        kind: "directedMoveSave" as const,
+        save,
+        heightenedSpellTargetDisadvantage,
+        designatedMove: null,
+      }),
+      counted: (counted) => ({
+        kind: "countedEndTurnSave" as const,
+        save: counted.save,
+        successes: 0,
+        failures: 0,
+        successThreshold: counted.successThreshold,
+        failureThreshold: counted.failureThreshold,
+        savingThrowDisadvantageAbility:
+          input.savingThrowDisadvantageAbilityChoice ??
+          counted.savingThrowDisadvantageAbilities[0],
+        lockedIn: false,
+      }),
+    }),
+  );
+}
+
+function conditionRepeatSaveHeightenedRider(
   targetId: CombatantId,
   heightenedSpellTargetId: CombatantId | undefined,
-): Extract<
-  ConditionEffectEnd,
-  { readonly kind: "endTurnSave" }
->["heightenedSpellTargetDisadvantage"] {
+): CombatantOwnedSpellEffectHeightenedRepeatSaveRider {
   return targetId === heightenedSpellTargetId
     ? { kind: "heightenedSpellTargetDisadvantage" }
     : null;

@@ -94,6 +94,7 @@ function classifyWeaponAttackOverrideFill(
       objectDropResolution: ordinaryFillIsInvalid,
       spellAreaChoice: ordinaryFillIsInvalid,
       directionalPersistentAreaDirectionChoice: ordinaryFillIsInvalid,
+      directedMoveDirectionChoice: ordinaryFillIsInvalid,
       movableZoneRamMovement: ordinaryFillIsInvalid,
       movableZoneRepositionMovement: ordinaryFillIsInvalid,
       persistentAreaSourceTurnTranslation: ordinaryFillIsInvalid,

@@ -4955,6 +4955,7 @@ describe("battle runtime: class action features", () => {
           _controlledVerticalSuspensionMovement,
         compelledApproach: _executeCompelledApproach,
         compelledFlee: _executeCompelledFlee,
+        directedMove: _executeDirectedMove,
         carriedCreaturePlacement: _carriedCreaturePlacement,
         brutalStrikeForcefulBlow: _brutalStrikeForcefulBlow,
         ...movementValue

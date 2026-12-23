@@ -369,6 +369,7 @@ function applyForcefulBlowMovement(input: {
     controlledVerticalSuspensionMovement: _controlledVerticalSuspensionMovement,
     compelledApproach: _compelledApproach,
     compelledFlee: _compelledFlee,
+    directedMove: _directedMove,
     ...firstSegment
   } = input.movementFill.value;
   /* v8 ignore start -- @preserve -- Malformed movement fill: the Forceful Blow hole fixes the attack's target. */

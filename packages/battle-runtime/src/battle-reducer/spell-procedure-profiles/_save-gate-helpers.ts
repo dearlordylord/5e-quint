@@ -128,6 +128,7 @@ export type SaveGateConditionTargetingFacts =
       readonly kind: "targetList";
       readonly count: SaveGateTargetCountFacts;
     }
+  | { readonly kind: "anyNumberOfTargets" }
   | Exclude<SaveGatedConditionSpellTargeting, { readonly kind: "targetList" }>;
 
 export type SaveGateConditionSpell = {
@@ -141,7 +142,10 @@ export type SaveGateConditionSpell = {
 type SaveGatedConditionEffectExpirationFact =
   | "spellDuration"
   | "endOfCasterNextTurn";
-type SaveGatedConditionEffectRepeatFact = "endOfTargetTurn" | null;
+type SaveGatedConditionEffectRepeatFact =
+  | "endOfTargetTurn"
+  | "afterDirectedMove"
+  | null;
 type SaveGatedConditionEffectFacts =
   | {
       readonly kind: "fixed";
@@ -205,6 +209,13 @@ export function saveGatedConditionTargetingFromFacts(
   facts: SaveGateConditionTargetingFacts,
   slotLevel: SpellSlotLevel,
 ): SaveGatedConditionSpellTargeting {
+  if (facts.kind === "anyNumberOfTargets") {
+    return {
+      kind: "targetList",
+      minTargets: 1,
+      maxTargets: "allLegalTargets",
+    };
+  }
   if (facts.kind !== "targetList") {
     return facts;
   }
@@ -301,6 +312,10 @@ function saveGatedConditionEffectFromFacts(
           repeatSave: null,
         };
   }
+  const repeatSave =
+    repeatFact === "afterDirectedMove"
+      ? { kind: repeatFact, save: { ability, dc } }
+      : { ability, dc };
   return effect.kind === "fixed"
     ? {
         kind: "fixed",
@@ -308,7 +323,7 @@ function saveGatedConditionEffectFromFacts(
         expiresAt,
         escape: null,
         turnStartDamage: null,
-        repeatSave: { ability, dc },
+        repeatSave,
       }
     : {
         kind: "choice",
@@ -316,7 +331,7 @@ function saveGatedConditionEffectFromFacts(
         expiresAt,
         escape: null,
         turnStartDamage: null,
-        repeatSave: { ability, dc },
+        repeatSave,
       };
 }
 
@@ -1111,6 +1126,10 @@ const SAVE_GATED_CONDITION_ROOT_CONDITIONS = [
   "paralyzed",
   "restrained",
 ] as const satisfies readonly [Condition, ...Condition[]];
+const DIRECTED_MOVEMENT_BASE_SPELL_LEVEL = 4;
+const DIRECTED_MOVEMENT_RANGE_FEET = 30;
+const DIRECTED_MOVEMENT_FAILED_SAVE_CONDITION =
+  "charmed" as const satisfies Condition;
 const HUMANOID_PARALYSIS_BASE_SPELL_LEVEL = 2;
 const HUMANOID_PARALYSIS_RANGE_FEET = 60;
 const PARALYSIS_FAILED_SAVE_CONDITION =
@@ -1560,6 +1579,7 @@ const SAVE_GATED_CONDITION_VARIANTS = [
   "sensory",
   "blinded",
   "restrained",
+  "directedMovement",
 ] as const;
 type SaveGatedConditionVariant = (typeof SAVE_GATED_CONDITION_VARIANTS)[number];
 
@@ -1869,6 +1889,17 @@ function saveGatedConditionEffectFacts(
         repeatSave: null,
       }),
     ),
+    Match.when(
+      "directedMovement",
+      (): SaveGatedConditionEffectFacts => ({
+        kind: "fixed" as const,
+        condition: DIRECTED_MOVEMENT_FAILED_SAVE_CONDITION,
+        expiration: "spellDuration" as const,
+        escape: null,
+        turnStartDamage: null,
+        repeatSave: "afterDirectedMove" as const,
+      }),
+    ),
     Match.exhaustive,
   );
 }
@@ -1891,6 +1922,9 @@ function saveGatedConditionAttachmentParse(
         target.creatureType,
         spellLevel,
       ),
+    ),
+    Match.when({ kind: "anyNumberOfTargets" }, () =>
+      saveGatedConditionAnyNumberOfTargetsAttachmentParse(phase),
     ),
     Match.exhaustive,
   );
@@ -1994,6 +2028,29 @@ function saveGatedConditionTargetListAttachmentParse(
       };
 }
 
+function saveGatedConditionAnyNumberOfTargetsAttachmentParse(
+  phase: SaveGatePhase,
+): SaveGatedConditionAttachmentParse {
+  const attachment = phase.attachment;
+  if (attachment.kind !== "hole" || attachment.value.kind !== "target") {
+    return invalidSaveGatedConditionAttachment();
+  }
+  const selection = attachment.value.selection;
+  return allAdmissionFactsHold(
+    selection.mode === "any_number",
+    isCreatureOnlyTargetSelection(selection),
+    targetSelectionTypeFilter(selection) === undefined,
+  )
+    ? {
+        tag: "supported",
+        value: {
+          targeting: { kind: "anyNumberOfTargets" },
+          targetCreatureTypes: null,
+        },
+      }
+    : invalidSaveGatedConditionAttachment();
+}
+
 function saveGatedConditionTargetCreatureTypes(
   selection: TargetSelection,
   expectedCreatureType: CreatureType | null,
@@ -2011,6 +2068,13 @@ function saveGatedConditionVariant(
   spell: ActivationSpellMechanicsSource,
   phase: SaveGatedConditionRootPhase,
 ): SaveGatedConditionVariant {
+  if (
+    saveGateFailedEffects(phase).some(
+      (effect) => effect.kind === "caster_directed_movement",
+    )
+  ) {
+    return "directedMovement";
+  }
   const failedCondition = saveGatedConditionFailedCondition(phase);
   return Match.value(phase.onFail).pipe(
     Match.when({ kind: "apply_condition" }, (effect) =>
@@ -2021,6 +2085,14 @@ function saveGatedConditionVariant(
     ),
     Match.exhaustive,
   );
+}
+
+function saveGateFailedEffects(
+  phase: SaveGatePhase,
+): readonly SaveGateFailedEffect[] {
+  return phase.onFail.kind === "composite"
+    ? phase.onFail.effects
+    : [phase.onFail];
 }
 
 function saveGatedConditionVariantFromCondition(
@@ -2122,6 +2194,7 @@ type SaveGatedConditionVariantFacts = {
       };
   readonly target:
     | { readonly kind: "target"; readonly creatureType: CreatureType | null }
+    | { readonly kind: "anyNumberOfTargets" }
     | { readonly kind: "selfCone" }
     | { readonly kind: "pointCube" };
   readonly repeatCount: 0 | 1;
@@ -2213,6 +2286,17 @@ function saveGatedConditionVariantFacts(
         repeatCount: 0,
       }),
     ),
+    Match.when(
+      "directedMovement",
+      (): SaveGatedConditionVariantFacts => ({
+        level: DIRECTED_MOVEMENT_BASE_SPELL_LEVEL,
+        rangeFeet: DIRECTED_MOVEMENT_RANGE_FEET,
+        ability: "wis",
+        duration: { kind: "concentration", amount: 1 },
+        target: { kind: "anyNumberOfTargets" },
+        repeatCount: 1,
+      }),
+    ),
     Match.exhaustive,
   );
 }
@@ -2301,8 +2385,10 @@ function saveGatedConditionFailureEffectFailures(
   phase: SaveGatePhase,
   variant: SaveGatedConditionVariant,
 ): readonly SaveGatedConditionFailure[] {
-  const effects =
-    phase.onFail.kind === "composite" ? phase.onFail.effects : [phase.onFail];
+  const effects = saveGateFailedEffects(phase);
+  if (variant === "directedMovement") {
+    return directedMovementFailureEffectFailures(effects);
+  }
   if (effects.length !== 1 || effects[0]?.kind !== "apply_condition") {
     return effects.map((_, index) => ({
       failedFact: "failedSaveEffect" as const,
@@ -2325,9 +2411,47 @@ function saveGatedConditionFailureEffectFailures(
       ];
 }
 
+const DIRECTED_MOVEMENT_FAILED_SAVE_EFFECT_MATCHERS: readonly ((
+  effect: SaveGateFailedEffect,
+) => boolean)[] = [
+  (effect) =>
+    effect.kind === "apply_condition" &&
+    effect.condition === DIRECTED_MOVEMENT_FAILED_SAVE_CONDITION,
+  (effect) =>
+    effect.kind === "caster_directed_movement" &&
+    effect.whileCondition === DIRECTED_MOVEMENT_FAILED_SAVE_CONDITION,
+];
+
+/** The failed save charms, and the caster directs the charmed creature. */
+function directedMovementFailureEffectFailures(
+  effects: readonly SaveGateFailedEffect[],
+): readonly SaveGatedConditionFailure[] {
+  const checked = Math.max(
+    effects.length,
+    DIRECTED_MOVEMENT_FAILED_SAVE_EFFECT_MATCHERS.length,
+  );
+  return Array.from({ length: checked }, (_, index) => index).flatMap(
+    (index) => {
+      const effect = effects[index];
+      return effect !== undefined &&
+        DIRECTED_MOVEMENT_FAILED_SAVE_EFFECT_MATCHERS[index]?.(effect) === true
+        ? []
+        : [
+            {
+              failedFact: "failedSaveEffect" as const,
+              mechanicsPath: spellActivationEffectPath(
+                PositiveInteger(1),
+                PositiveInteger(index + 1),
+              ),
+            },
+          ];
+    },
+  );
+}
+
 function saveGatedConditionMatchesVariant(
   condition: ApplyCondition,
-  variant: SaveGatedConditionVariant,
+  variant: Exclude<SaveGatedConditionVariant, "directedMovement">,
 ): boolean {
   if (variant === "sensory") return isSensoryConditionChoiceRoot(condition);
   const expectedCondition = Match.value(variant).pipe(
@@ -2340,14 +2464,15 @@ function saveGatedConditionMatchesVariant(
   return condition === expectedCondition;
 }
 
+const SAVE_GATED_CONDITION_REPEAT_VARIANTS: readonly SaveGatedConditionVariant[] =
+  ["paralysis", "sensory", "directedMovement"];
+
 function saveGatedConditionRepeatFailures(
   phase: SaveGatePhase,
   variant: SaveGatedConditionVariant,
 ): readonly SaveGatedConditionFailure[] {
   const repeats = phase.repeatSaves ?? [];
-  const expectedCount =
-    variant === "paralysis" || variant === "sensory" ? 1 : 0;
-  if (expectedCount === 0) {
+  if (!SAVE_GATED_CONDITION_REPEAT_VARIANTS.includes(variant)) {
     return saveGatedConditionExtraRepeatFailures(repeats, 0);
   }
   const firstRepeat = repeats[0];
@@ -2363,7 +2488,12 @@ function saveGatedConditionRepeatFailures(
     ];
   }
   return [
-    ...(isSimpleEndOfTargetTurnRepeatSave(firstRepeat)
+    ...(isSimpleRepeatSaveAt(
+      firstRepeat,
+      variant === "directedMovement"
+        ? "after_caster_directed_movement"
+        : "end_of_target_turn",
+    )
       ? []
       : [
           {
@@ -2394,8 +2524,15 @@ function saveGatedConditionExtraRepeatFailures(
 function isSimpleEndOfTargetTurnRepeatSave(
   repeatSave: SaveGateRepeatSave,
 ): boolean {
+  return isSimpleRepeatSaveAt(repeatSave, "end_of_target_turn");
+}
+
+function isSimpleRepeatSaveAt(
+  repeatSave: SaveGateRepeatSave,
+  cadence: SaveGateRepeatSave["cadence"],
+): boolean {
   return allAdmissionFactsHold(
-    repeatSave.cadence === "end_of_target_turn",
+    repeatSave.cadence === cadence,
     repeatSave.rollMode === undefined,
     repeatSave.onSuccess === "ends_on_target",
     repeatSave.onFailAgain === undefined,

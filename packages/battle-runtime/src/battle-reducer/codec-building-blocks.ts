@@ -636,6 +636,11 @@ const TargetListSpellTargetingSchema = Schema.Struct({
   minTargets: Schema.Literal(1),
   maxTargets: Schema.Finite,
 });
+const AnyNumberOfTargetsSpellTargetingSchema = Schema.Struct({
+  kind: Schema.Literal("targetList"),
+  minTargets: Schema.Literal(1),
+  maxTargets: Schema.Literal("allLegalTargets"),
+});
 const PointOriginSphereSpellTargetingSchema = Schema.Struct({
   kind: Schema.Literal("pointOriginSphere"),
   radiusFeet: MovementFeet,
@@ -667,6 +672,7 @@ const SaveGatedConditionAreaSpellTargetingSchema = Schema.Union([
 
 export const SaveGatedConditionSpellTargetingSchema = Schema.Union([
   TargetListSpellTargetingSchema,
+  AnyNumberOfTargetsSpellTargetingSchema,
   SaveGatedConditionAreaSpellTargetingSchema,
 ]);
 
@@ -774,6 +780,11 @@ export const SpellConditionCountedRepeatSaveSchema = Schema.Struct({
   savingThrowDisadvantageAbilities: Schema.NonEmptyArray(AbilitySchema),
 });
 
+export const SpellConditionDirectedMoveSaveSchema = Schema.Struct({
+  kind: Schema.Literal("afterDirectedMove"),
+  save: SpellConditionRepeatSaveSchema,
+});
+
 const SpellFailedSaveFixedConditionEffectSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("fixed"),
@@ -792,6 +803,7 @@ const SpellFailedSaveFixedConditionEffectSchema = Schema.Union([
     repeatSave: Schema.Union([
       SpellConditionRepeatSaveSchema,
       SpellConditionCountedRepeatSaveSchema,
+      SpellConditionDirectedMoveSaveSchema,
     ]),
   }),
 ]);
@@ -814,6 +826,7 @@ const SpellFailedSaveConditionChoiceEffectSchema = Schema.Union([
     repeatSave: Schema.Union([
       SpellConditionRepeatSaveSchema,
       SpellConditionCountedRepeatSaveSchema,
+      SpellConditionDirectedMoveSaveSchema,
     ]),
   }),
 ]);

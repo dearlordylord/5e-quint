@@ -223,6 +223,12 @@ export type SpellConditionCountedRepeatSave = {
   readonly savingThrowDisadvantageAbilities: readonly [Ability, ...Ability[]];
 };
 
+/** The save comes after the target moves the way the caster directed it. */
+export type SpellConditionDirectedMoveSave = {
+  readonly kind: "afterDirectedMove";
+  readonly save: SpellConditionRepeatSave;
+};
+
 export type SpellFailedSaveConditionEffectBase = {
   readonly expiresAt: SpellFailedSaveConditionExpiration;
 };
@@ -233,19 +239,20 @@ export type SpellFailedSaveConditionNoRepeatLifecycle = {
   readonly repeatSave: null;
 };
 
-export type SpellFailedSaveConditionEndTurnSaveLifecycle = {
+export type SpellFailedSaveConditionRepeatSaveLifecycle = {
   readonly escape: null;
   readonly turnStartDamage: null;
   readonly repeatSave:
     | SpellConditionRepeatSave
-    | SpellConditionCountedRepeatSave;
+    | SpellConditionCountedRepeatSave
+    | SpellConditionDirectedMoveSave;
 };
 
 export type SpellFailedSaveFixedConditionEffect =
   SpellFailedSaveConditionEffectBase &
     (
       | SpellFailedSaveConditionNoRepeatLifecycle
-      | SpellFailedSaveConditionEndTurnSaveLifecycle
+      | SpellFailedSaveConditionRepeatSaveLifecycle
     ) & {
       readonly kind: "fixed";
       readonly condition: Condition;
@@ -255,7 +262,7 @@ export type SpellFailedSaveConditionChoiceEffect =
   SpellFailedSaveConditionEffectBase &
     (
       | SpellFailedSaveConditionNoRepeatLifecycle
-      | SpellFailedSaveConditionEndTurnSaveLifecycle
+      | SpellFailedSaveConditionRepeatSaveLifecycle
     ) & {
       readonly kind: "choice";
       readonly choices: readonly [Condition, ...Condition[]];
@@ -288,7 +295,7 @@ export type SpellTargetListTargeting = {
   readonly maxTargets: number;
 };
 
-/** "Choose any number of creatures within range" (Beacon of Hope). */
+/** "Choose any number of creatures within range" (Beacon of Hope, Compulsion). */
 export type SpellAnyNumberOfTargetsTargeting = {
   readonly kind: "targetList";
   readonly minTargets: 1;

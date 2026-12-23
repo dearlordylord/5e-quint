@@ -1580,32 +1580,28 @@
       "unitId": "comprehend_languages"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry selected targets, Concentration, Charmed state, caster Bonus Action direction selection, target-turn forced movement using as much movement as possible, after-movement repeat saves, and per-target cleanup. Table/spatial ownership must supply horizontal direction, route safety, movement availability, obstacles, and legal path facts without duplicating map or turn-movement state.",
+      "reason": "That owner stores a Concentration save-or-condition spell only when it targets one creature, so this spell isn't stored.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.; That owner combines overlapping damage areas and sized effects, not conditions. Two casters' castings each ask for their own move, and the second gets the movement the first left.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Compulsion admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/compulsion.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Compulsion",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_compulsion",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -1614,7 +1610,7 @@
             "lineStart": 1370,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -10544,8 +10540,8 @@
       "numerator": 1089,
       "percent": "99.5%",
       "rowsByStatus": {
-        "accepted": 687,
-        "accepted-no-battle-effect": 402,
+        "accepted": 688,
+        "accepted-no-battle-effect": 401,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
@@ -22085,17 +22081,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 300,
-      "numerator": 300,
+      "denominator": 301,
+      "numerator": 301,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 53,
+      "not-applicable": 54,
       "witness-present": 247
     },
     "rowsByStatus": {
-      "not-applicable": 53,
-      "not-required": 82,
+      "not-applicable": 54,
+      "not-required": 81,
       "witness-present": 247
     }
   },
@@ -24055,9 +24051,9 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
-      "profile-subset-supported": 72,
+      "profile-subset-supported": 73,
       "supported-profile": 228,
-      "unsupported-profile": 82
+      "unsupported-profile": 81
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,

@@ -73,6 +73,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
       ),
     )
     .pipe(
+      byBattleFillKind(
+        "directedMoveDirectionChoice",
+        () => "directedMoveDirectionChoice" as const,
+      ),
       byBattleFillKind("heldObjectFacts", () => "heldObjectFacts" as const),
       byBattleFillKind(
         "helpAttackAllyDecision",
@@ -474,6 +478,7 @@ function runtimeCommandSubjectKind(
         "directionalPersistentAreaDirectionChange",
         () => "runtimeEffectControl" as const,
       ),
+      byCommand("designateDirectedMove", () => "runtimeEffectControl" as const),
     )
     .pipe(
       byCommand("startTurn", () => "runtimeTurnBoundary" as const),
@@ -524,6 +529,8 @@ function runtimeCommandSubjectKind(
         "replaceSelfTransformationMode",
         () => "runtimeTransformationMode" as const,
       ),
+    )
+    .pipe(
       byCommand(
         "executeCompelledGrovel",
         () => "runtimeCompelledAction" as const,
@@ -540,6 +547,7 @@ function runtimeCommandSubjectKind(
         "executeCompelledFlee",
         () => "runtimeCompelledAction" as const,
       ),
+      byCommand("executeDirectedMove", () => "runtimeCompelledAction" as const),
       byCommand("endConcentration", () => "runtimeEffectCleanup" as const),
     )
     .pipe(

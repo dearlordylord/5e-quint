@@ -149,6 +149,8 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   executeCompelledDrop: false,
   executeCompelledApproach: false,
   executeCompelledFlee: false,
+  designateDirectedMove: true,
+  executeDirectedMove: true,
   controlledVerticalSuspensionAltitudeControl: true,
   resolveFallDamageLanding: false,
   resolveGrantedFlightEnd: false,

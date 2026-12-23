@@ -2,6 +2,20 @@
 
 ## 0.2.0 — unreleased
 
+- Compulsion joins the SRD unit catalog and runs in battle, through
+  `saveGatedCondition` on any number of creatures within 30 feet
+  (`spellTargetList`). While the caster concentrates, its Bonus Action
+  `designateDirectedMove` asks for a direction (`directedMoveDirectionChoice`,
+  filled with a `directionId` the table names) for every creature the spell
+  still Charms. On its next turn each of them must make that move with
+  `executeDirectedMove` before it can `move` or end its turn; the movement fill
+  carries `directedMove` with the same `directionId`, and a call without a
+  movement fill says that it has nowhere to go. After the move it repeats its
+  save in a `savingThrowOutcome` hole that carries `conditionDirectedMoveSave`.
+  The rest of the turn is its own (ASSUMPTIONS A133). The Surface has the
+  effect `caster_directed_movement` and the repeat save cadence
+  `after_caster_directed_movement`.
+
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
@@ -47,7 +61,6 @@
   `spatialMeleeSpellAttackProxyTargetWithinReach`, which measures from the
   force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
   its roll.
-
 
 - Beacon of Hope joins the SRD unit catalog and runs in battle, as the new
   spell procedure `savingThrowAdvantageAndMaximizedHealing`. The caster picks

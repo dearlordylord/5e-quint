@@ -64,6 +64,22 @@ export function traceEffectAtom(
       });
       return id;
     }),
+    byKind("caster_directed_movement", (e) => {
+      const id = ids("eff");
+      nodes.push({
+        id,
+        category: "effect",
+        atomKind: "caster_directed_movement",
+        label: [
+          "caster_directed_movement",
+          `while: ${e.whileCondition}`,
+          `designate: ${e.designationCost}, ${e.direction} direction`,
+          `move: ${e.timing}, ${e.distance}`,
+          `route: ${e.route}`,
+        ].join("\n"),
+      });
+      return id;
+    }),
     byKind("shape_stone", (e) => traceStoneShapingEffectAtom(e, nodes, ids)),
     byKind("half_initial_damage_only", () => {
       const id = ids("eff");

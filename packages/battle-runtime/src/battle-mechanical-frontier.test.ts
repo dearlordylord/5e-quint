@@ -348,6 +348,12 @@ const projectionHoles = [
       },
     ],
   }),
+  projectionHole("directedMoveDirectionChoice", {
+    sourceCombatantId: "projection-actor",
+    sourceProcedureRef: projectionProcedureRef,
+    targetIds: ["projection-target"],
+    requiresTableSpatialFact: true,
+  }),
   projectionHole("directionalPersistentAreaDirectionChoice", {
     sourceCombatantId: "projection-actor",
     sourceProcedureRef: projectionProcedureRef,

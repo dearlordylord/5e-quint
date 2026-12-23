@@ -38,6 +38,7 @@ import type {
   BattleCompelledFleeMovementFact,
   BattleCreatureSpaceTraversalMovementFact,
   BattleCreatureState,
+  BattleDirectedMoveMovementFact,
   BattleFill,
   BattleFixedCostMovementReplacementFact,
   BattleMovementFillValue,
@@ -57,7 +58,11 @@ import {
   type BattleSubject,
 } from "../battle-subjects.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-queries.ts";
-import { CombatantId, type BattleEffectExecutionRef } from "../identity.ts";
+import {
+  CombatantId,
+  type BattleEffectExecutionRef,
+  type BattleLineDirectionId,
+} from "../identity.ts";
 import {
   attackActionOptionsForActor,
   damageDispositionFillFor,
@@ -576,6 +581,10 @@ type BattleMovementParseMode =
   | { readonly kind: "compelledApproach" }
   | { readonly kind: "compelledFlee" }
   | {
+      readonly kind: "directedMove";
+      readonly directionId: BattleLineDirectionId;
+    }
+  | {
       readonly kind: "brutalStrikeForcefulBlow";
       readonly targetId: CombatantId;
       readonly movementBudgetFeet: MovementFeet;
@@ -691,15 +700,15 @@ export function parseBattleMovement(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const compelledFleeValidation = validateCompelledFleeMovementFact(
-    fill.value.compelledFlee,
-    mode.kind === "compelledFlee",
+  const compelledRouteValidation = validateCompelledRouteMovementFacts(
+    fill.value,
+    mode,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (compelledFleeValidation !== null) {
+  if (compelledRouteValidation !== null) {
     return {
       tag: "invalid",
-      message: compelledFleeValidation,
+      message: compelledRouteValidation,
     };
   }
   /* v8 ignore stop -- @preserve */
@@ -1887,6 +1896,33 @@ function validateCompelledFleeMovementFact(
   }
   /* v8 ignore stop -- @preserve */
   return null;
+}
+
+/** The route facts of the moves a creature is compelled to make. */
+function validateCompelledRouteMovementFacts(
+  value: BattleMovementFillValue,
+  mode: BattleMovementParseMode,
+): string | null {
+  return (
+    validateCompelledFleeMovementFact(
+      value.compelledFlee,
+      mode.kind === "compelledFlee",
+    ) ?? validateDirectedMoveMovementFact(value.directedMove, mode)
+  );
+}
+
+function validateDirectedMoveMovementFact(
+  fact: BattleDirectedMoveMovementFact | undefined,
+  mode: BattleMovementParseMode,
+): string | null {
+  if (mode.kind !== "directedMove") {
+    return fact === undefined
+      ? null
+      : "Directed movement route facts cannot be supplied for other Movement.";
+  }
+  return fact?.directionId === mode.directionId
+    ? null
+    : "A directed move requires the table's route in the designated direction.";
 }
 
 function validateBrutalStrikeForcefulBlowMovementFact(

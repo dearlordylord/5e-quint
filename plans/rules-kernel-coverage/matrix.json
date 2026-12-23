@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 236,
-    "covered": 220,
+    "total": 237,
+    "covered": 221,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 191,
+      "battle": 192,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 220,
+      "covered": 221,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 238,
+    "total": 241,
     "bySubject": {
-      "battle-hole-family": 119,
-      "battle-fill-kind": 73,
+      "battle-hole-family": 121,
+      "battle-fill-kind": 74,
       "battle-subject-kind": 46
     },
     "byClassification": {
-      "semantic-frontier": 176,
+      "semantic-frontier": 179,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 62,
       "unsupported-dead-branch": 0
@@ -8724,6 +8724,33 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell on its caster grants Resistance to one damage type and, once an attack is over, deals damage of the paired type back to a creature whose melee attack roll hit the caster from within the spell's distance, once per attack roll"
+    },
+    {
+      "id": "BATTLE.SPELL.DIRECTED_MOVEMENT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-compulsion.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-directed-movement"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts",
+        "packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Compulsion",
+        ".references/srd-5.2.1/rules-glossary.md#Charmed [Condition]",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's failed save gives a creature the Charmed condition; the caster's Bonus Action designates a direction it must move in on its next turn before it moves in another way or ends that turn, unless it can't, and it repeats the save after that move"
     }
   ],
   "battleHoleFrontier": [
@@ -10229,6 +10256,39 @@
       "id": "directionalPersistentAreaDirectionChoice",
       "reason": "Gust of Wind Line direction-choice fills supply a typed table direction identity and update reducer-owned active Line direction state without introducing automatic geometry or pathfinding.",
       "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.DIRECTED_MOVEMENT"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "directedMoveDirectionChoice",
+      "id": "BattleDirectedMoveDirectionChoiceHole",
+      "reason": "Compulsion's direction is a table-supplied direction identity that every creature the spell still Charms must move in on its next turn, without deriving map geometry in the reducer.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.DIRECTED_MOVEMENT"
+      ],
+      "fillKind": "directedMoveDirectionChoice",
+      "followUpTaskIds": [],
+      "id": "directedMoveDirectionChoice",
+      "reason": "Compulsion's direction-choice fills supply a typed table direction identity that the later directed move's route must name.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.SPELL.DIRECTED_MOVEMENT"],
+      "followUpTaskIds": [],
+      "holeKind": "savingThrowOutcome",
+      "id": "BattleConditionDirectedMoveSavingThrowOutcomeHole",
+      "reason": "Compulsion's Saving Throw outcome after a directed move decides whether the spell ends on the creature that moved.",
+      "subject": "battle-hole-family"
     },
     {
       "classification": "semantic-frontier",
@@ -12472,6 +12532,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"],
       "profileId": "spell.invocation-melee-hit-retaliatory-damage"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.DIRECTED_MOVEMENT"],
+      "profileId": "spell.invocation-directed-movement"
     }
   ],
   "qntOwnerRoles": [
@@ -17107,6 +17171,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models one casting on one creature: the condition of a failed save, the direction given to its next turn, the move that turn owes with its route or nowhere to go, and the save after a move.",
+      "obligationIds": ["BATTLE.SPELL.DIRECTED_MOVEMENT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for both outcomes of the cast's save, which turn a direction is for, which routes fit, the movement left, when the move is no longer pending, and the save after a move and after none.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-directed-move-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -19140,6 +19216,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-direct-damage-projection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-directed-move-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt",
       "role": "semantic-core"
     },
     {
@@ -26600,6 +26686,30 @@
         "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.DIRECTED_MOVEMENT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-directed-move-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26874,6 +26984,7 @@
     "spell.invocation-dancing-lights-movable-dim-light",
     "spell.invocation-direct-condition",
     "spell.invocation-direct-condition-removal",
+    "spell.invocation-directed-movement",
     "spell.invocation-dragons-breath-granted-action",
     "spell.invocation-dragons-breath-initial",
     "spell.invocation-expeditious-retreat-dash",

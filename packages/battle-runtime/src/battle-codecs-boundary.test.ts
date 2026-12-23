@@ -1145,6 +1145,15 @@ const savingThrowCases: readonly CodecCase[] = [
     }),
   ),
   successCase(
+    "conditionDirectedMoveSave",
+    saving("conditionDirectedMoveSave", "conditionDirectedMoveSave", "wis", {
+      ...source,
+      effectRef: fixture.saveGatedConditionWithRepeatEffectRef,
+      conditions: ["charmed"],
+      save: save("wis"),
+    }),
+  ),
+  successCase(
     "protectionRelevantEffectSave",
     saving(
       "protectionRelevantEffectSave",
@@ -1472,6 +1481,13 @@ const sourceOwningHoleCases: readonly EncodedHole[] = [
     sourceProcedureRef: invalidSource,
     mode: "cast",
     maxDistanceFeet: 60,
+    requiresTableSpatialFact: true,
+  }),
+  hole("directedMoveDirectionChoice", {
+    kind: "directedMoveDirectionChoice",
+    sourceCombatantId: wizardId,
+    sourceProcedureRef: invalidSource,
+    targetIds: [skeletonId],
     requiresTableSpatialFact: true,
   }),
   hole("directionalPersistentAreaDirectionChoice", {
@@ -2108,6 +2124,35 @@ describe("battle codec execution-reference boundaries", () => {
       }),
     );
     expectEnvelopeDecodeFailure(envelope);
+  });
+
+  test("binds a directed move to its movement hole", () => {
+    const otherHole = savingThrowCases.find(
+      (entry) => entry.name === "directionalPersistentAreaSave",
+    )?.hole;
+    if (otherHole === undefined) {
+      throw new Error("Expected the directional persistent-area hole.");
+    }
+    expectEnvelopeDecodeFailure(
+      replaceActSubject(
+        fixture.envelope,
+        (act) =>
+          act.subject.tag === "actionSpell" &&
+          act.subject.mode.tag === "cast" &&
+          act.subject.procedureRef === fixture.sourceProcedureRef,
+        (act) => ({
+          ...act,
+          subject: {
+            tag: "runtimeCommand" as const,
+            actorId: wizardId,
+            command: "executeDirectedMove" as const,
+            effectRef: fixture.effectRef,
+            directionId: battleLineDirectionId("direction:codec-directed"),
+          },
+          initialHoles: [otherHole],
+        }),
+      ),
+    );
   });
 
   test("binds a directional selected occurrence to its line-shaped hole", () => {

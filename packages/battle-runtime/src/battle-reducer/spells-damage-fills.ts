@@ -1,5 +1,8 @@
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
-import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
+import type {
+  HitPointMaximumDecrease,
+  SpellAnyNumberOfTargetsTargeting,
+} from "../procedure-execution/spell-execution-vocabulary.ts";
 import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // Spell hole construction, fill validation, and damage application extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-self-transformation-mode
@@ -1693,6 +1696,11 @@ export function spellSavingThrowAbility(
   return invocation.ability;
 }
 
+/** Whom a spell's Saving Throws are asked of. */
+export type SpellSavingThrowTargeting =
+  | SpellTargeting
+  | SpellAnyNumberOfTargetsTargeting;
+
 export function spellSavingThrowTargeting(
   invocation: Extract<
     RuntimeSpellProcedure,
@@ -1718,7 +1726,7 @@ export function spellSavingThrowTargeting(
         | "saveGatedTurnConstraintBundle";
     }
   >,
-): SpellTargeting {
+): SpellSavingThrowTargeting {
   return invocation.procedure === "spellCastInterruptionReaction"
     ? { kind: "singleCombatant" }
     : invocation.procedure === "attackBurstSaveDamage"
@@ -1728,7 +1736,7 @@ export function spellSavingThrowTargeting(
 
 export function spellAreaTargetingLabel(
   targeting: Exclude<
-    SpellTargeting,
+    SpellSavingThrowTargeting,
     { readonly kind: "singleCombatant" | "singleCreatureOrObject" }
   >,
 ): string {

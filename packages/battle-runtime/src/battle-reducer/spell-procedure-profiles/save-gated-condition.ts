@@ -9,6 +9,8 @@ import {
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-condition-save
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-directed-movement
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DIRECTED_MOVEMENT
 import {
   AbilitySchema,
   CreatureTypeSchema,
@@ -24,8 +26,8 @@ import {
 //
 // RAW anchors:
 //   - SRD 5.2.1 Spells: Animal Friendship, Blindness/Deafness, Charm Person,
-//     Color Spray, Entangle, and Hold Person each use a Saving Throw to gate a
-//     condition.
+//     Color Spray, Compulsion, Entangle, and Hold Person each use a Saving
+//     Throw to gate a condition.
 //   - UBIQUITOUS_LANGUAGE.md: Saving Throw, Condition, Magic Action, and Spell
 //     Invocation.
 
@@ -68,6 +70,7 @@ import {
   LeveledSpellAccessSchema,
   SaveGatedConditionSpellTargetingSchema,
   SpellConditionCountedRepeatSaveSchema,
+  SpellConditionDirectedMoveSaveSchema,
   SpellConditionEscapeSchema,
   SpellConditionRepeatSaveSchema,
   SpellSavingThrowRollModeRuleSchema,
@@ -105,6 +108,7 @@ const SpellFailedSaveConditionRepeatFields = {
   repeatSave: Schema.Union([
     SpellConditionRepeatSaveSchema,
     SpellConditionCountedRepeatSaveSchema,
+    SpellConditionDirectedMoveSaveSchema,
   ]),
 };
 

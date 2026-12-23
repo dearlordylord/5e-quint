@@ -2335,6 +2335,17 @@ const DirectionalPersistentAreaDirectionChoiceHolePayloadMember = Schema.Struct(
   },
 );
 
+/** The direction creatures must move in on their next turns. */
+const DirectedMoveDirectionChoiceHolePayloadMember = Schema.Struct({
+  ...BattleHoleBaseSchema,
+  kind: Schema.Literal("directedMoveDirectionChoice"),
+  label: Schema.String,
+  sourceCombatantId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  targetIds: Schema.NonEmptyArray(CombatantId),
+  requiresTableSpatialFact: Schema.Literal(true),
+});
+
 /** Saving Throw holes: each a D20 Test that declares its reroll options. */
 const GenericSavingThrowHoleBaseMembers = [
   Schema.Struct({
@@ -2584,6 +2595,25 @@ const GenericSavingThrowHoleBaseMembers = [
     ...BattleHoleBaseSchema,
     kind: Schema.Literal("savingThrowOutcome"),
     label: Schema.String,
+    conditionDirectedMoveSave: Schema.Struct({
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
+      save: SpellConditionRepeatSaveSchema,
+    }),
+    ability: AbilitySchema,
+    dc: DcSourceSchema,
+    areaChoices: EmptySpellAreaChoicesSchema,
+    targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+    targetAutomaticFailures: Schema.Array(
+      BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+  }),
+  Schema.Struct({
+    ...BattleHoleBaseSchema,
+    kind: Schema.Literal("savingThrowOutcome"),
+    label: Schema.String,
     conditionEndTurnSave: Schema.Struct({
       ...BattleProcedureSourceSchema,
       conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
@@ -2703,6 +2733,9 @@ const GenericSavingThrowHolePayloadMembers = [
   withSavingThrowAfterRollLabeledHoleOptions(
     GenericSavingThrowHoleBaseMembers[13],
   ),
+  withSavingThrowAfterRollLabeledHoleOptions(
+    GenericSavingThrowHoleBaseMembers[14],
+  ),
 ] as const satisfies {
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
 };
@@ -2749,6 +2782,9 @@ const GenericSavingThrowMechanicalHolePayloadMembers = [
   ),
   withSavingThrowAfterRollMechanicalHoleOptions(
     GenericSavingThrowHoleBaseMembers[13],
+  ),
+  withSavingThrowAfterRollMechanicalHoleOptions(
+    GenericSavingThrowHoleBaseMembers[14],
   ),
 ] as const satisfies {
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
@@ -4002,6 +4038,35 @@ const BattleHolePayloadMembers = [
     directionId: BattleLineDirectionId,
     requiresTableSpatialFact: Schema.Literal(true),
   }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("directedMoveDirectionChoice"),
+    sourceCombatantId: CombatantId,
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    targetIds: Schema.NonEmptyArray(CombatantId),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("savingThrowOutcome"),
+      conditionDirectedMoveSave: Schema.Struct({
+        ...BattleProcedureSourceSchema,
+        effectRef: BattleEffectExecutionRef,
+        conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
+        save: SpellConditionRepeatSaveSchema,
+      }),
+      ability: AbilitySchema,
+      dc: DcSourceSchema,
+      areaChoices: EmptySpellAreaChoicesSchema,
+      targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+      targetAutomaticFailures: Schema.Array(
+        BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+    },
+    SavingThrowAfterRollHoleOptionsFields,
+  ),
   pairedBattleHoleMemberWithFields(
     {
       ...BattleHoleBaseFieldsSchema,
@@ -4575,6 +4640,7 @@ const BattleHolePayloadUnionSchema = Schema.Union([
   ...RemainingBattleHolePayloadMembers.map(({ labeled }) => labeled),
   ...GenericSavingThrowHolePayloadMembers,
   DirectionalPersistentAreaDirectionChoiceHolePayloadMember,
+  DirectedMoveDirectionChoiceHolePayloadMember,
   ...AdditionalStructuralHolePayloadMembers.map(({ labeled }) => labeled),
 ]);
 
@@ -4597,6 +4663,7 @@ const BattleOrdinaryHolePayloadUnionSchema = Schema.Union([
   ...RemainingBattleHolePayloadMembers.map(({ labeled }) => labeled),
   ...GenericSavingThrowHolePayloadMembers,
   DirectionalPersistentAreaDirectionChoiceHolePayloadMember,
+  DirectedMoveDirectionChoiceHolePayloadMember,
   ...AdditionalStructuralHolePayloadMembers.map(({ labeled }) => labeled),
 ]);
 export const BattleOrdinaryHoleSchema: Schema.Codec<
@@ -4625,6 +4692,9 @@ const BattleMechanicalOrdinaryHoleCodecSchema = Schema.Union([
   ...GenericSavingThrowMechanicalHolePayloadMembers,
   mechanicalBattleHoleSchemaFromLabeled(
     DirectionalPersistentAreaDirectionChoiceHolePayloadMember,
+  ),
+  mechanicalBattleHoleSchemaFromLabeled(
+    DirectedMoveDirectionChoiceHolePayloadMember,
   ),
   ...AdditionalStructuralHolePayloadMembers.map(({ mechanical }) => mechanical),
 ]);
@@ -5054,6 +5124,10 @@ type BattleOrdinaryMovementFillValueEncoded =
     readonly compelledFlee?: {
       readonly kind: "compelledFleeFastestAvailableRouteAwayFromSource";
     };
+    readonly directedMove?: {
+      readonly kind: "directedMoveSafestRouteInDirection";
+      readonly directionId: string;
+    };
     readonly fixedCostMovementReplacement?: {
       readonly kind: "fixedCostMovementReplacement";
       readonly landing:
@@ -5088,6 +5162,7 @@ type BattleBrutalStrikeForcefulBlowMovementValueEncoded =
   BattleMovementFillValueCommonEncoded & {
     readonly compelledApproach?: never;
     readonly compelledFlee?: never;
+    readonly directedMove?: never;
     readonly fixedCostMovementReplacement?: never;
     readonly controlledVerticalSuspensionMovement?: never;
     readonly brutalStrikeForcefulBlow: {
@@ -5560,6 +5635,13 @@ type BattleFillEncoded =
     }
   | {
       readonly kind: "directionalPersistentAreaDirectionChoice";
+      readonly holeId: string;
+      readonly value: {
+        readonly directionId: string;
+      };
+    }
+  | {
+      readonly kind: "directedMoveDirectionChoice";
       readonly holeId: string;
       readonly value: {
         readonly directionId: string;
@@ -6363,6 +6445,12 @@ const BattleOrdinaryMovementFillValueSchema = Schema.Struct({
       kind: Schema.Literal("compelledFleeFastestAvailableRouteAwayFromSource"),
     }),
   ),
+  directedMove: Schema.optionalKey(
+    Schema.Struct({
+      kind: Schema.Literal("directedMoveSafestRouteInDirection"),
+      directionId: BattleLineDirectionId,
+    }),
+  ),
   fixedCostMovementReplacement: Schema.optionalKey(
     Schema.Struct({
       kind: Schema.Literal("fixedCostMovementReplacement"),
@@ -6406,6 +6494,7 @@ const BattleBrutalStrikeForcefulBlowMovementValueSchema = Schema.Struct({
   ...BattleMovementFillValueCommonSchemaFields,
   compelledApproach: Schema.optionalKey(Schema.Never),
   compelledFlee: Schema.optionalKey(Schema.Never),
+  directedMove: Schema.optionalKey(Schema.Never),
   fixedCostMovementReplacement: Schema.optionalKey(Schema.Never),
   controlledVerticalSuspensionMovement: Schema.optionalKey(Schema.Never),
   brutalStrikeForcefulBlow: BattleBrutalStrikeForcefulBlowMovementFactSchema,
@@ -6954,6 +7043,13 @@ export const BattleFillSchema: Schema.Codec<
     }),
     Schema.Struct({
       kind: Schema.Literal("directionalPersistentAreaDirectionChoice"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        directionId: BattleLineDirectionId,
+      }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("directedMoveDirectionChoice"),
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
         directionId: BattleLineDirectionId,
@@ -9705,6 +9801,7 @@ function serializedBattleHoleExecutionReferences(
         { spellTurnStartSave: Match.any },
         { saveGatedConditionRepeatSave: Match.any },
         { stagedConditionRepeatSave: Match.any },
+        { conditionDirectedMoveSave: Match.any },
         { conditionEndTurnSave: Match.any },
         { conditionCountedEndTurnSave: Match.any },
         { turnConstraintEndTurnSave: Match.any },
@@ -9738,6 +9835,13 @@ function serializedBattleHoleExecutionReferences(
             ),
             Match.when({ stagedConditionRepeatSave: Match.any }, (matched) =>
               procedureSource(matched.stagedConditionRepeatSave),
+            ),
+            Match.when({ conditionDirectedMoveSave: Match.any }, (matched) =>
+              occurrenceSource(
+                matched.conditionDirectedMoveSave,
+                matched.conditionDirectedMoveSave.targetId,
+                activeEffect("condition"),
+              ),
             ),
             Match.when({ conditionEndTurnSave: Match.any }, (matched) =>
               procedureSource(matched.conditionEndTurnSave),
@@ -10266,6 +10370,9 @@ function serializedBattleHoleExecutionReferences(
           value.sourceCombatantId,
         ),
       ],
+      directedMoveDirectionChoice: (value) => [
+        source(value.sourceProcedureRef, value.sourceCombatantId),
+      ],
       movableZoneRepositionMovement: (value) => [
         source(
           value.movableZone.sourceProcedureRef,
@@ -10494,6 +10601,8 @@ function serializedRuntimeCommandReferencePolicy(
       executeCompelledDrop: actorOwned,
       executeCompelledFlee: actorOwned,
       executeCompelledGrovel: actorOwned,
+      designateDirectedMove: actorOwned,
+      executeDirectedMove: actorOwned,
       resolveFallDamageLanding: actorOwned,
       resolveGrantedFlightEnd: actorOwned,
       resolveMeleeHitRetaliatoryDamage: actorOwned,
@@ -11283,6 +11392,10 @@ function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
       ({ actorId }) =>
         (holes.length === 1 && holes[0]?.kind === "movement") ||
         compelledEndTurnSaveHoleMatchesActor(holes, actorId, pendingProcedure),
+    ),
+    Match.when(
+      { tag: "runtimeCommand", command: "executeDirectedMove" },
+      () => holes.length === 1 && holes[0]?.kind === "movement",
     ),
     Match.orElse(() => false),
   );

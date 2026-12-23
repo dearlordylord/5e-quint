@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 449,
-      "percent": "77.8%"
+      "numerator": 450,
+      "percent": "78%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 536,
-      "percent": "80.6%"
+      "numerator": 537,
+      "percent": "80.8%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 537
+      "value": 538
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 281,
@@ -143,28 +143,28 @@
       "percent": "93.2%"
     },
     "profileClassificationCoverage": {
-      "denominator": 537,
-      "numerator": 537,
+      "denominator": 538,
+      "numerator": 538,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 210,
-      "numerator": 205,
+      "denominator": 211,
+      "numerator": 206,
       "percent": "97.6%"
     },
     "qntProofCoverage": {
-      "denominator": 210,
-      "numerator": 199,
+      "denominator": 211,
+      "numerator": 200,
       "percent": "94.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 256,
-      "numerator": 231,
-      "percent": "90.2%"
+      "denominator": 257,
+      "numerator": 232,
+      "percent": "90.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 256,
-      "numerator": 254,
+      "denominator": 257,
+      "numerator": 255,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "82.4%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 210,
-      "numerator": 205,
+      "denominator": 211,
+      "numerator": 206,
       "percent": "97.6%"
     },
     "runtimeParityCoverage": {
-      "denominator": 210,
-      "numerator": 205,
+      "denominator": 211,
+      "numerator": 206,
       "percent": "97.6%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "89.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 450,
+      "denominator": 451,
       "numerator": 281,
-      "percent": "62.4%"
+      "percent": "62.3%"
     }
   },
   "profiles": [
@@ -9746,18 +9746,46 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-directed-movement",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts",
+        "packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits a save-gated condition spell with Concentration by shape: a level-4 30-foot spell on any number of creatures whose failed-save composite applies Charmed and lets the caster direct the creature's movement with a Bonus Action, with one repeat save after that movement. The runtime owns the save, the caster's Bonus Action, the turn each direction is for, the move's budget and Opportunity Attacks, and the repeat save. The table supplies the creatures the caster can see within range, what the direction is, and the safest route in it or that there is none (ASSUMPTIONS A133).",
+      "taskRefs": [
+        "SPELLS-L4-COMPULSION-QNT",
+        "SPELLS-L4-COMPULSION"
+      ],
+      "title": "Spell invocation's failed save gives any number of chosen creatures the Charmed condition; the caster's Bonus Action designates a direction each must move in on its next turn, and a creature that moves that way repeats the save",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-directed-move-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-compulsion.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 256,
-        "numerator": 231,
-        "percent": "90.2%"
+        "denominator": 257,
+        "numerator": 232,
+        "percent": "90.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 256,
-        "numerator": 254,
+        "denominator": 257,
+        "numerator": 255,
         "percent": "99.2%"
       }
     },
@@ -14229,6 +14257,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.DIRECTED_MOVEMENT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's failed save gives a creature the Charmed condition; the caster's Bonus Action designates a direction it must move in on its next turn before it moves in another way or ends that turn, unless it can't, and it repeats the save after that move"
+          }
+        ],
+        "profileId": "spell.invocation-directed-movement",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt"
         ]
       }
     ],
@@ -27842,6 +27886,22 @@
         "spell.invocation-melee-hit-retaliatory-damage"
       ],
       "taskId": "SPELLS-L4-FIRE-SHIELD"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model charms a creature that fails the save without a direction, gives a direction to its next turn only, replaces an earlier one, asks for the move once and only from a creature that can move, bounds the route by the movement left, and repeats the save only after a move.",
+      "profileIds": [
+        "spell.invocation-directed-movement"
+      ],
+      "taskId": "SPELLS-L4-COMPULSION-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Compulsion from its Surface record, charm the creatures that fail, spend the Bonus Action on a direction for all of them, hold back other movement and the end of the turn until the move is made, run it with a full route, a short one, no route, after standing up, beside Command and through an Opportunity Attack, make the repeat save, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-directed-movement"
+      ],
+      "taskId": "SPELLS-L4-COMPULSION"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27888,12 +27948,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 241,
-        "installedUnitDenominator": 241,
+        "executableUnitDenominator": 242,
+        "installedUnitDenominator": 242,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 223,
-        "profileSubsetSupportedUnits": 61,
+        "profileFactDenominator": 224,
+        "profileSubsetSupportedUnits": 62,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 152,
         "selectedIdentityReplayGapUnits": 1,
@@ -61198,6 +61258,108 @@
         "status": "installed"
       },
       "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime directed movement owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active effect, the caster's Bonus Action, the pending move with its budget and Opportunity Attacks, and the saves. Which creatures the caster sees within range, the direction itself, and the safest route in it remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime Glyph of Warding stored spell owner",
+              "reason": "That owner stores a Concentration save-or-condition spell only when it targets one creature, so this spell isn't stored."
+            },
+            "mechanic": "Glyph of Warding storing the spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+              "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both."
+            },
+            "mechanic": "Dispel Magic ending the spell and Antimagic Field suppressing it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime same-spell overlap owner",
+              "reason": "That owner combines overlapping damage areas and sized effects, not conditions. Two casters' castings each ask for their own move, and the second gets the movement the first left."
+            },
+            "mechanic": "Two castings of the spell on one creature counting as one effect"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-directed-movement"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Compulsion admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Compulsion Unit with Concentration up to 1 minute, on any number of creatures the caster chooses within 30 feet",
+          "Wisdom save against the cast: each creature that fails has the Charmed condition until the spell ends",
+          "the caster's Bonus Action, from the turn it casts the spell, designates one direction for every creature the spell still Charms, for that creature's next turn",
+          "on that turn the creature moves in the direction by the table's safest route before it moves in another way or ends its turn, unless it can't move or has nowhere to go, and the rest of the turn is its own (ASSUMPTIONS A133)",
+          "a Wisdom save after that movement, ending the spell on that creature on a success",
+          "the spell ends with the caster's Concentration, or after 1 minute"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-compulsion.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-COMPULSION"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-directed-movement",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+            "packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts",
+            "packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits a save-gated condition spell with Concentration by shape: a level-4 30-foot spell on any number of creatures whose failed-save composite applies Charmed and lets the caster direct the creature's movement with a Bonus Action, with one repeat save after that movement. The runtime owns the save, the caster's Bonus Action, the turn each direction is for, the move's budget and Opportunity Attacks, and the repeat save. The table supplies the creatures the caster can see within range, what the direction is, and the safest route in it or that there is none (ASSUMPTIONS A133).",
+          "taskRefs": [
+            "SPELLS-L4-COMPULSION-QNT",
+            "SPELLS-L4-COMPULSION"
+          ],
+          "title": "Spell invocation's failed save gives any number of chosen creatures the Charmed condition; the caster's Bonus Action designates a direction each must move in on its next turn, and a creature that moves that way repeats the save",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-directed-move-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-compulsion.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/compulsion.json",
+      "unitId": "compulsion"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "profileIds": [
           "spell.reaction-hellish-rebuke",
           "spell.invocation-damage-save-or-attack"
@@ -64297,34 +64459,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/comprehend_languages.json",
       "unitId": "comprehend_languages"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active compelled-movement Spell Effect plus table/spatial safest-route owner",
-          "reason": "A future owner must carry selected targets, Concentration, Charmed state, caster Bonus Action direction selection, target-turn forced movement using as much movement as possible, after-movement repeat saves, and per-target cleanup. Table/spatial ownership must supply horizontal direction, route safety, movement availability, obstacles, and legal path facts without duplicating map or turn-movement state."
-        },
-        "reason": "Compulsion is an SRD level-4 Spell Definition whose local SRD text applies Charmed on failed Wisdom saves, then lets the caster use Bonus Actions to choose a horizontal direction that affected targets must move toward by the safest route before repeating the save. No promoted profile is claimed until a compelled-movement control owner exists.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/compulsion.json",
-      "unitId": "compulsion"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

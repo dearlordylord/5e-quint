@@ -553,6 +553,7 @@ type RuntimeSpellCommandPresentation =
   | { readonly kind: "leaveArea" }
   | { readonly kind: "removeArea" }
   | { readonly kind: "changeDirection" }
+  | { readonly kind: "chooseDirection" }
   | { readonly kind: "moveArea" }
   | { readonly kind: "ram" }
   | { readonly kind: "endEffect" }
@@ -592,6 +593,11 @@ const RUNTIME_SPELL_COMMAND_PRESENTATIONS = new Map<
     { kind: "suffixOperation", operation: "Approach" },
   ],
   ["executeCompelledFlee", { kind: "suffixOperation", operation: "Flee" }],
+  ["designateDirectedMove", { kind: "chooseDirection" }],
+  [
+    "executeDirectedMove",
+    { kind: "suffixOperation", operation: "Directed Move" },
+  ],
   [
     "controlledVerticalSuspensionAltitudeControl",
     { kind: "suffixOperation", operation: "Altitude Control" },
@@ -619,6 +625,7 @@ function runtimeSpellCommandPresentationText(
       leaveArea: () => `Leave ${spellName} Area`,
       removeArea: () => `Remove ${spellName} Area`,
       changeDirection: () => `Change ${spellName} Direction`,
+      chooseDirection: () => `Direct ${spellName}`,
       moveArea: () => `Move ${spellName}`,
       ram: () => `Ram with ${spellName}`,
       endEffect: () => `End ${spellName}`,
@@ -857,6 +864,8 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   executeCompelledDrop: "Drop",
   executeCompelledApproach: "Approach",
   executeCompelledFlee: "Flee",
+  designateDirectedMove: "Choose Movement Direction",
+  executeDirectedMove: "Directed Move",
   controlledVerticalSuspensionAltitudeControl: "Altitude Control",
   resolveFallDamageLanding: "Resolve the fall landing",
   resolveGrantedFlightEnd: "Resolve the end of a granted Fly Speed",

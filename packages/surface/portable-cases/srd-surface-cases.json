@@ -35197,6 +35197,90 @@
             "rulesExcerpt": "## Spell Descriptions\n#### Charm Person\n\n_Level 1 Enchantment (Bard, Druid, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** 1 hour\n\nOne Humanoid you can see within range makes a Wisdom saving throw. It does so with Advantage if you or your allies are fighting it. On a failed save, the target has the Charmed condition until the spell ends or until you or your allies damage it. The Charmed creature is Friendly to you. When the spell ends, the target knows it was Charmed by you.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 1."
           },
           {
+            "id": "compulsion",
+            "name": "Compulsion",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "enchantment",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "compulsion_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "any_number",
+                        "targetKinds": [
+                          "creature"
+                        ]
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "apply_condition",
+                        "condition": "charmed"
+                      },
+                      {
+                        "kind": "caster_directed_movement",
+                        "whileCondition": "charmed",
+                        "designationCost": "bonus_action",
+                        "direction": "horizontal",
+                        "timing": "target_next_turn",
+                        "distance": "as_far_as_possible",
+                        "route": "safest_available"
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  },
+                  "repeatSaves": [
+                    {
+                      "cadence": "after_caster_directed_movement",
+                      "onSuccess": "ends_on_target"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Compulsion"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Compulsion\n\n_Level 4 Enchantment (Bard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nEach creature of your choice that you can see within range must succeed on a Wisdom saving throw or have the Charmed condition until the spell ends.\n\nFor the duration, you can take a Bonus Action to designate a direction that is horizontal to you. Each Charmed target must use as much of its movement as possible to move in that direction on its next turn, taking the safest route. After moving in this way, a target repeats the save, ending the spell on itself on a success."
+          },
+          {
             "id": "hellish_rebuke",
             "name": "Hellish Rebuke",
             "kind": "spell",
