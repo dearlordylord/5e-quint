@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- The shared sight decision answers each question a rule asks.
+  `resolveObserverSightBy` says whether the observer sees the target by
+  certain means (Blur asks about Blindsight and Truesight), and
+  `resolveObserverLineOfSight` whether the target is within the observer's
+  line of sight, which Blinded and an Invisible target don't break. An
+  Unconscious observer perceives nothing, by any sense;
+  `combatantCanSeeWithBlindsight` agrees. The decision also covers sight
+  that is normal in Darkness of both kinds (a `normalSightInTheDark` sense)
+  and a target on the Ethereal Plane, for callers that build the facts
+  themselves; no battle route supplies either yet. Breaking: a sighting's
+  `means` is a list of every means that succeeds instead of the first one,
+  in `ObserverSightDecision`, `ObserverLocationDecision` and so
+  `combatantSightOfTarget`; and `ObserverSightFacts` requires
+  `observerUnconscious` and `targetEthereal`, with `observerSeesInvisible`
+  renamed `observerSeesInvisibleAndEthereal`.
+
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
