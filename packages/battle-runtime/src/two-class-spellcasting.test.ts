@@ -12,12 +12,16 @@ import {
   characterBattleFeatureInitForTest,
   characterSeed,
   discoverBattleActs,
+  endTurn,
   fighterId,
+  goblinId,
   innateSorceryResource,
   rangerFavoredEnemyResource,
   requireCharacterUnitProcedureRefForTest,
+  requireHole,
   requireResolved,
   resolveBattleSubject,
+  resolveReadySpellForTest,
   spellRecord,
   spellSaveDcForCaster,
   startBattle,
@@ -27,7 +31,12 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import type { CharacterBattleClassSpellcastingInit } from "./character-battle-resources.ts";
-import type { BattleState } from "./index.ts";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+  type BattleState,
+} from "./index.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 
 type Seed = Parameters<typeof characterSeed>[0];
 type ClassName = CharacterBattleClassSpellcastingInit["className"];
@@ -138,6 +147,71 @@ test("a spell prepared through both classes is offered once for each", () => {
     },
   ]);
   expect(saveDcsOf(session, "charm_person")).toEqual([11, 13]);
+});
+
+test("a readied spell keeps its class through a saved battle until its release", () => {
+  const spells = { preparedSpells: [spellRecord("burning_hands")] };
+  const session = startBattleSessionRight(
+    twoClassCaster(
+      casterClass("sorcerer", 1, spells),
+      casterClass("wizard", 3, spells),
+    ),
+  );
+  const wizardCast = castsOf(session, "burning_hands").find(
+    ({ invocation }) =>
+      invocation.tag === "spellSlot" &&
+      invocation.source.tag === "classSpellcasting" &&
+      invocation.source.className === "wizard",
+  );
+  if (wizardCast === undefined) throw new Error("Expected the Wizard's cast.");
+  const readied = requireResolved(
+    resolveReadySpellForTest({
+      state: session.state,
+      actorId: fighterId,
+      procedureRef: wizardCast.procedureRef,
+      trigger: "attackHit",
+    }),
+  );
+  const restored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(
+      Result.getOrThrow(
+        retainBattleRuntimeContinuation(
+          battleRuntimeSessionForTest({
+            state: readied.state,
+            context: session.context,
+          }),
+          null,
+        ),
+      ),
+    ),
+  ).session;
+  const { state } = requireResolved(
+    endTurn({ state: restored.state, actorId: fighterId }),
+  );
+  const release = {
+    tag: "runtimeCommand",
+    actorId: goblinId,
+    command: "releaseReadiedSpell",
+    readiedSpellCasterId: fighterId,
+    procedureRef: wizardCast.procedureRef,
+  } as const;
+
+  const save = requireHole(
+    resolveBattleSubject({ state, subject: release, fills: [] }),
+    "savingThrowOutcome",
+  );
+  expect(save).toMatchObject({
+    dc: { kind: "caster_spell_save_dc" },
+    sourceProcedureRef: wizardCast.procedureRef,
+  });
+  expect(spellSaveDcForCaster(state, fighterId, wizardCast.procedureRef)).toBe(
+    13,
+  );
+  const caster = state.combatants.get(fighterId);
+  expect(
+    caster?.origin.kind === "character" &&
+      caster.origin.spellcasting?.spellSlots,
+  ).toEqual([{ spellLevel: 1, count: 2, expended: 1 }]);
 });
 
 test("a spell a class feature prepares belongs to that feature's class", () => {
