@@ -1,12 +1,14 @@
 // A battle where two casters each have Conjure Woodland Beings, Spirit
-// Guardians and Insect Plague prepared, for the same-spell overlap tests: the first caster acts
-// first, the target second and the second caster third, so the second
+// Guardians, Insect Plague and Black Tentacles prepared, for the same-spell
+// overlap tests: the first caster acts first, the target second and the second caster third, so the second
 // caster's castings are always the more recent.
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import conjureWoodlandBeingsInput from "../../surface/content/conjure_woodland_beings.json";
 import spiritGuardiansInput from "../../surface/content/spirit_guardians.json";
 import insectPlagueInput from "../../surface/content/insect_plague.json";
+import blackTentaclesInput from "../../surface/content/black_tentacles.json";
+import { POINT_IN_PLAIN_VIEW } from "./call-lightning.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { wizardSpellcasting } from "./battle-runtime.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -47,7 +49,8 @@ export { spellCasterId as firstCasterId, spellTargetId as saverId };
 export type OverlapSpell =
   | "conjure_woodland_beings"
   | "spirit_guardians"
-  | "insect_plague";
+  | "insect_plague"
+  | "black_tentacles";
 export type OverlapSlotLevel = 4 | 5 | 6;
 export type AreaEffect = Extract<
   BattleActiveEffect,
@@ -67,6 +70,7 @@ const SPELLS = [
   spellRecord(conjureWoodlandBeingsInput),
   spellRecord(spiritGuardiansInput),
   spellRecord(insectPlagueInput),
+  spellRecord(blackTentaclesInput),
 ];
 const SLOTS = [
   { spellLevel: 4, count: 2 },
@@ -143,7 +147,13 @@ export function cast(input: {
                   areaId,
                   unaffectedCreatureIds: [],
                 }
-              : { kind: "selfEmanationArea" as const, areaId },
+              : input.spell === "black_tentacles"
+                ? {
+                    kind: "unanchoredPointOriginGroundSquareArea" as const,
+                    areaId,
+                    casterSightFacts: POINT_IN_PLAIN_VIEW,
+                  }
+                : { kind: "selfEmanationArea" as const, areaId },
         };
   const first = resolveBattleSubject({
     state: input.state,
@@ -170,7 +180,7 @@ export function cast(input: {
   return cast.state;
 }
 
-/** The caster's damage area: its Emanation or its Insect Plague. */
+/** The caster's damage area: its Emanation, or its spell that stays put. */
 export function areaOf(state: BattleState, casterId: CombatantId): AreaEffect {
   const effect = requireCombatant(state, casterId).activeEffects.find(
     (candidate): candidate is AreaEffect =>
