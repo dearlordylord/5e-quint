@@ -100,7 +100,7 @@ type PersistentAreaSaveCompositeInvocation = Extract<
   SupportedSpellInvocation,
   { readonly procedure: "persistentAreaSaveComposite" }
 >;
-type PersistentAreaSaveCompositeSpellInvocation = Extract<
+type ProneAndConcentrationLossAreaInvocation = Extract<
   PersistentAreaSaveCompositeInvocation,
   { readonly hazard: { readonly kind: "proneAndConcentrationLoss" } }
 >;
@@ -126,8 +126,8 @@ type PersistentAreaSaveCompositeProfileShape = {
   readonly heightFeet: MovementFeetType;
 };
 type PersistentAreaSaveCompositeExecutionBoundary = Readonly<{
-  durationTicks: PersistentAreaSaveCompositeSpellInvocation["durationTicks"];
-  rangeFeet: PersistentAreaSaveCompositeSpellInvocation["rangeFeet"];
+  durationTicks: ProneAndConcentrationLossAreaInvocation["durationTicks"];
+  rangeFeet: ProneAndConcentrationLossAreaInvocation["rangeFeet"];
 }>;
 type OngoingPersistentAreaSaveCompositeFacts = NonNullable<
   ReturnType<typeof ongoingAreaSpellFacts>
@@ -704,7 +704,7 @@ function persistentAreaSaveCompositeMechanicsAdmission(
 ): SpellProcedureMechanicsInspection<
   "persistentAreaSaveComposite",
   PersistentAreaSaveCompositeMechanicsFacts,
-  PersistentAreaSaveCompositeSpellInvocation,
+  ProneAndConcentrationLossAreaInvocation,
   PersistentAreaSaveCompositeAdmissionIssue
 > {
   if (!isPersistentAreaSaveCompositeRepresentation(source.mechanics)) {
@@ -772,9 +772,9 @@ function admitPersistentAreaSaveComposite(
   ctx: SpellAdmissionContext,
   facts: PersistentAreaSaveCompositeMechanicsFacts,
   executionBoundary: PersistentAreaSaveCompositeExecutionBoundary,
-): readonly PersistentAreaSaveCompositeSpellInvocation[] {
+): readonly ProneAndConcentrationLossAreaInvocation[] {
   return leveledSpellInvocationOptions(spell, ctx).flatMap(
-    (slot): readonly PersistentAreaSaveCompositeSpellInvocation[] => {
+    (slot): readonly ProneAndConcentrationLossAreaInvocation[] => {
       if (Number(slot.spellLevel) < PERSISTENT_AREA_SAVE_COMPOSITE_LEVEL) {
         return [];
       }

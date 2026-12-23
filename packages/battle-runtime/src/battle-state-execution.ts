@@ -375,8 +375,6 @@ import type {
   OriginAttachedPersistentAreaDamage,
   OriginAttachedPersistentAreaLifecycle,
   PersistentAreaSaveCompositeHazard,
-  PoisonedWithoutActionsAreaHazard,
-  ProneAndConcentrationLossAreaHazard,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -4432,36 +4430,15 @@ type SupportedSpellInvocationShape =
       readonly durationTicks: ElapsedTimeTicks;
       readonly rangeFeet: MovementFeet;
     }
-  | {
+  | ({
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "persistentAreaSaveComposite";
-      readonly hazard: ProneAndConcentrationLossAreaHazard["hazard"];
       readonly spell: BattleSpellAdmissionSource;
-      readonly ability: ProneAndConcentrationLossAreaHazard["ability"];
       readonly dc: DcSource;
-      readonly targeting: Extract<
-        SpellTargeting,
-        { readonly kind: "pointOriginCylinder" }
-      >;
       readonly durationTicks: ElapsedTimeTicks;
       readonly rangeFeet: MovementFeet;
-    }
-  | {
-      readonly access: LeveledSpellAccess;
-      readonly resource: LeveledSpellInvocationResource;
-      readonly procedure: "persistentAreaSaveComposite";
-      readonly hazard: PoisonedWithoutActionsAreaHazard["hazard"];
-      readonly spell: BattleSpellAdmissionSource;
-      readonly ability: PoisonedWithoutActionsAreaHazard["ability"];
-      readonly dc: DcSource;
-      readonly targeting: Extract<
-        SpellTargeting,
-        { readonly kind: "pointOriginSphere" }
-      >;
-      readonly durationTicks: ElapsedTimeTicks;
-      readonly rangeFeet: MovementFeet;
-    }
+    } & PersistentAreaSaveCompositeHazard)
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;

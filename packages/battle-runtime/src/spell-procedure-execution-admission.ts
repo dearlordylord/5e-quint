@@ -744,6 +744,7 @@ export function spellProcedureExecution(
           rangeFeet: value.rangeFeet,
           ...projectCastingFacts(value),
         };
+        // One arm per hazard keeps its ability and targeting types with it.
         return Match.value(value).pipe(
           Match.when(
             { hazard: { kind: "proneAndConcentrationLoss" } },

@@ -133,7 +133,7 @@ import {
 } from "./active-spell-control-procedures.ts";
 import {
   resolveDisperseTranslatingPersistentAreaCommand,
-  resolveDispersePersistentAreaTraitCommand,
+  resolveDispersePersistentAreaCommand,
   resolveLinkedDefenseResistanceDamageShareSeparationCommand,
 } from "./spell-effect-cleanup-procedures.ts";
 import {
@@ -1528,7 +1528,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
         });
       }
       if (subject.command === "endPersistentAreaTraitForEnvironment") {
-        return resolveDispersePersistentAreaTraitCommand({ ...input, subject });
+        return resolveDispersePersistentAreaCommand({ ...input, subject });
       }
       if (subject.command === "endPersistentAreaSaveDamageForEnvironment") {
         return resolveDisperseTranslatingPersistentAreaCommand({

@@ -404,8 +404,6 @@ function matchingActionResourceIndex(
   return index === -1 ? null : index;
 }
 
-// The action resources the creature can spend now: none while it is barred
-// from actions.
 function spendableActionResources(
   state: ActionEconomyState,
 ): readonly RuntimeActionResource[] {

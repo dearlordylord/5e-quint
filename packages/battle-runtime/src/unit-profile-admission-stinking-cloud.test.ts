@@ -17,10 +17,12 @@ import {
   battleResolutionHolesForTest,
   characterBattleFeatureInitForTest,
   statBlockCatalog,
+  testMovementPath,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import { battleAreaId } from "./identity.ts";
 import type {
+  BattleActiveEffect,
   BattleResolutionResult,
   BattleRuntimeSession,
   BattleState,
@@ -110,7 +112,12 @@ function targetTurnInCloud(session: BattleRuntimeSession = battle()) {
 
 function cloudEffect(state: BattleState) {
   const effect = requireCombatant(state, spellCasterId).activeEffects.find(
-    ({ kind }) => kind === "persistentAreaSaveComposite",
+    (
+      candidate,
+    ): candidate is Extract<
+      BattleActiveEffect,
+      { readonly kind: "persistentAreaSaveComposite" }
+    > => candidate.kind === "persistentAreaSaveComposite",
   );
   if (effect === undefined) throw new Error("Expected an active cloud.");
   return effect;
@@ -362,6 +369,47 @@ describe("Stinking Cloud start-of-turn save", () => {
         fills: [],
       }),
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+  });
+
+  test("the cloud isn't Difficult Terrain", () => {
+    const state = targetTurnInCloud();
+    const move: BattleSubject = {
+      tag: "runtimeCommand",
+      actorId: spellTargetId,
+      command: "move",
+    };
+    const movement = requireResultHole(
+      resolveBattleSubject({ state, subject: move, fills: [] }),
+      "movement",
+    );
+    const { effectRef, sourceProcedureRef } = cloudEffect(state);
+    expect(
+      resolveBattleSubject({
+        state,
+        subject: move,
+        fills: [
+          movementFill(movement, {
+            path: testMovementPath({
+              distanceFeet: 5,
+              difficultTerrain: "areaDifficultTerrain",
+            }),
+            provokedOpportunityAttacks: [],
+            areaDifficultTerrain: {
+              kind: "areaDifficultTerrain",
+              sources: [
+                {
+                  kind: "persistentAreaSaveComposite",
+                  effectRef,
+                  sourceCombatantId: spellCasterId,
+                  sourceProcedureRef,
+                  areaId: cloudAreaId,
+                },
+              ],
+            },
+          }),
+        ],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
   });
 
   test("a creature immune to the Poisoned condition keeps its actions", () => {

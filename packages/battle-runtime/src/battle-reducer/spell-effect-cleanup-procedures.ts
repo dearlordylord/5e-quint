@@ -38,7 +38,7 @@ export function strongWindEndsPersistentArea(
   );
 }
 
-export function resolveDispersePersistentAreaTraitCommand(
+export function resolveDispersePersistentAreaCommand(
   input: BattleResolutionInput & {
     readonly subject: Extract<
       BattleSubject,

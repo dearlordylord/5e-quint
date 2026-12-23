@@ -780,7 +780,7 @@ export const OPERATION_ACCOUNTING = {
       "runtimeCommand.endPersistentAreaTraitForEnvironment",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-effect-cleanup-procedures.ts",
-        "resolveDispersePersistentAreaTraitCommand",
+        "resolveDispersePersistentAreaCommand",
       ),
       REASONS.admittedSubject,
     ),
