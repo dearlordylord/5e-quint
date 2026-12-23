@@ -893,7 +893,6 @@ function settleBattleCombatantIntoCharacterSheet<
     hitPoints: hitPoints.success,
     exhaustionLevel: input.combatant.exhaustionLevel,
     conditions: characterSheetConditionsFromBattle(input.combatant),
-    exhaustionLevel: input.combatant.exhaustionLevel,
     resourceExpenditures: resourceExpenditures.success,
     heroicInspiration: input.combatant.origin.heroicInspiration,
   };
