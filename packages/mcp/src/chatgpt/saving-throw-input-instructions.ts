@@ -1,6 +1,7 @@
 // Instructions for the facts a saving throw fill reports: the cover on its
 // outcomes, the targets that fail without rolling, an elf the effect spares,
-// whether a failure was by 5 or more, and a Grapple or Shove target's choice of save.
+// whether a failure was by 5 or more, a failed save its creature can choose to
+// succeed on, and a Grapple or Shove target's choice of save.
 import { savingThrowCoverRuling, type BattleHole } from "@dnd/battle-runtime";
 import { coverBonus } from "@dnd/shared-algebras/cover-algebra";
 import { Match } from "effect";
@@ -15,7 +16,24 @@ export function savingThrowInputInstructions(
     ...savingThrowAutomaticSuccessInstructions(hole),
     ...unaffectedElfInstructions(hole),
     ...failureByFiveOrMoreInstructions(hole),
+    ...failedSavingThrowSuccessInstructions(hole),
     ...strengthOrDexteritySaveInstructions(hole),
+  ];
+}
+
+// SRD 5.2.1 Legendary Resistance: "If the [monster] fails a saving throw, it
+// can choose to succeed instead."
+function failedSavingThrowSuccessInstructions(
+  hole: BattleHole,
+): readonly string[] {
+  if (
+    !("failedSavingThrowSuccesses" in hole) ||
+    hole.failedSavingThrowSuccesses === undefined
+  ) {
+    return [];
+  }
+  return [
+    "The creature with the rollerId in failedSavingThrowSuccesses failed this saving throw and can choose to succeed instead, which spends one of its uses. Ask whoever plays it, then give the same fill again with failedSavingThrowSuccess on that creature's outcome: kind succeed or kind decline. Keep the rest of that outcome as it was accepted, succeeded included.",
   ];
 }
 
