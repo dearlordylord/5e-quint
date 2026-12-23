@@ -2,12 +2,17 @@
 // between those owners.
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
 
 import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import type { ArmorMagic } from "@dnd/shared-algebras/armor-magic-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 export { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
@@ -64,10 +69,13 @@ export function combatantCanSee(
   viewerId: CombatantId,
   seenId: CombatantId,
 ): boolean {
+  const viewer = state.combatants.get(viewerId);
+  const seen = state.combatants.get(seenId);
+  if ([viewer, seen].some(combatantIsAwayFromBattlefield)) return false;
   const facts = gatherObserverSightFacts({
     state,
-    observer: state.combatants.get(viewerId),
-    target: state.combatants.get(seenId),
+    observer: viewer,
+    target: seen,
     senses: [],
     spatial: undefined,
   });
@@ -126,6 +134,21 @@ export function combatantWearingArmor(
     combatantArmorWearIsEffective(state, combatant) &&
     combatant.armorClass.base.kind === "armor"
   );
+}
+
+/**
+ * The magic of the armor the combatant has on now. Armor on the ground or
+ * merged into a Wild Shape form does nothing. Nothing suppresses magic armor
+ * yet; Antimagic Field's suppression of magic items would.
+ */
+export function combatantArmorMagicInEffect(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): ArmorMagic | undefined {
+  return combatant.origin.kind === "character" &&
+    combatantWearingArmor(state, combatant)
+    ? combatant.origin.selectedLoadout.armor?.magic
+    : undefined;
 }
 
 function combatantArmorWearIsEffective(
@@ -378,6 +401,10 @@ export function endGrapplesAfterStraightAwayPush(
     : { ...state, grapples };
 }
 
+/**
+ * Drops the grapples that no longer hold: one whose ending cause has come, or
+ * whose grappler or target left the battle or the battlefield.
+ */
 export function normalizeBattleGrapples(state: BattleState): BattleState {
   const grapples = state.grapples.filter((grapple) => {
     const grappler = state.combatants.get(grapple.grapplerId);
@@ -385,6 +412,8 @@ export function normalizeBattleGrapples(state: BattleState): BattleState {
     return (
       grappler !== undefined &&
       target !== undefined &&
+      !combatantIsAwayFromBattlefield(grappler) &&
+      !combatantIsAwayFromBattlefield(target) &&
       grappleEndingCause(state, grappler, target) === null
     );
   });
@@ -422,7 +451,8 @@ export function combatantCanTakeActions(
   return (
     combatant != null &&
     !isIncapacitated(combatantConditions(state, combatant)) &&
-    !zeroHpLifecycleIsTerminal(combatant)
+    !zeroHpLifecycleIsTerminal(combatant) &&
+    !combatantIsAwayFromBattlefield(combatant)
   );
 }
 

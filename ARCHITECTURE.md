@@ -2,6 +2,34 @@
 
 [CONTEXT-MAP.md](CONTEXT-MAP.md) routes domain and package authorities.
 
+## Reading And Formalizing Rules
+
+These principles apply whenever we read rules: during domain discussion,
+content authoring, formal modeling, implementation, testing, and review.
+They are not an exhaustive list of valid reasoning methods.
+
+The local SRD 5.2.1 text is the rules authority. Read the relevant passages
+together, including general rules, defined terms, and specific exceptions;
+neither existing code nor a passing formal model establishes the intended
+meaning of the source. A missing implementation is not evidence that the
+rule itself is ambiguous.
+
+Use proof by contradiction when comparing readings: assume the competing
+reading, derive its consequences, and check whether they contradict an
+applicable rule or explicit exception. State the premise, the conflicting
+passage, and the conclusion. Explicit return, resource-creation, or exemption
+clauses can expose what a proposed general reading would imply. If the only
+consequence is that a clause becomes redundant, record that as supporting
+evidence rather than a conclusive contradiction: the clause may be explanatory.
+Search for counterexamples to the preferred reading as well.
+
+Distinguish what the text states, what follows from the reasoning, and what
+the model must choose. Record a concrete ruling and its evidence in
+`ASSUMPTIONS.md` when the SRD leaves a choice open. Other editions and non-SRD
+sources may inform rules discussion, with their revision and publication
+status identified; they do not override SRD 5.2.1 or expand the shipped content
+boundary. Keep protected examples and non-public source evidence private.
+
 ## Content Scope And Licensing
 
 Public shipped content is SRD 5.2.1. A future non-SRD collection needs its own

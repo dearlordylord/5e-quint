@@ -22,6 +22,10 @@ import type {
   ConditionActiveEffectEndingBy,
   ConditionEffectEnd,
 } from "./types.ts";
+import {
+  unhinderedMovementBlocksCondition,
+  unhinderedMovementEffect,
+} from "./unhindered-movement.ts";
 
 /** Whether this active effect gives its creature conditions. */
 export function isConditionActiveEffect(
@@ -99,6 +103,14 @@ function effectAndAuraConditionImmunities(
   ];
 }
 
+function statBlockConditionImmunities({
+  origin,
+}: ConditionLedgerCreature): readonly (Condition | "exhaustion")[] {
+  return origin?.kind === "statBlock"
+    ? origin.mechanics.immunities.conditions
+    : [];
+}
+
 /**
  * Whether this effect's Charmed also gives the creature the Incapacitated
  * condition and a Speed of 0: it does unless the creature is immune to
@@ -116,43 +128,57 @@ export function conditionEffectHasCharmedConsequences(
     !effectAndAuraConditionImmunities(creature, auraImmunities).includes(
       "charmed",
     ) &&
-    !(
-      creature.origin?.kind === "statBlock" &&
-      creature.origin.mechanics.immunities.conditions.includes("charmed")
-    )
+    !statBlockConditionImmunities(creature).includes("charmed")
   );
 }
 
 /**
  * A creature's conditions: its standalone conditions and the conditions its
  * active effects give, less those an effect or an aura makes it immune to
- * while that effect or aura lasts. RAW: rules-glossary.md, "Immunity": "If
+ * while that effect or aura lasts, and those its Stat Block makes it immune to. RAW: rules-glossary.md, "Immunity": "If
  * you have Immunity to a damage type or a condition, it doesn't affect you in
  * any way." `auraImmunities` are the conditions the auras the creature
  * benefits from make it immune to (Aura of Courage, Aura of Devotion): facts
  * of the battle, not of the creature, so the caller reads them from it.
+ * An effect that keeps the creature's movement free also stops magical
+ * effects' Paralyzed and Restrained while it lasts (Freedom of Movement).
  */
 export function combatantConditionsUnderAuras(
   creature: ConditionLedgerCreature,
   auraImmunities: readonly Condition[],
 ): ConditionState {
   const immunities = effectAndAuraConditionImmunities(creature, auraImmunities);
-  const immuneToProne =
-    immunities.includes("prone") ||
-    (creature.origin?.kind === "statBlock" &&
-      creature.origin.mechanics.immunities.conditions.includes("prone"));
+  const statBlockImmunities = statBlockConditionImmunities(creature);
+  const immuneToProne = [...immunities, ...statBlockImmunities].includes(
+    "prone",
+  );
   const standalone = immunities.reduce(
     (conditions, immunity) => removeCondition(conditions, immunity),
     creature.standaloneConditions,
   );
+  const movementIsFree = unhinderedMovementEffect(creature) !== undefined;
   const conditions = creature.activeEffects
     .filter(isConditionActiveEffect)
-    .flatMap((effect): readonly Condition[] =>
-      conditionEffectHasCharmedConsequences(creature, auraImmunities, effect)
+    .flatMap((effect): readonly Condition[] => {
+      const given: readonly Condition[] = conditionEffectHasCharmedConsequences(
+        creature,
+        auraImmunities,
+        effect,
+      )
         ? [...effect.conditions, "incapacitated"]
-        : effect.conditions,
+        : effect.conditions;
+      return movementIsFree
+        ? given.filter(
+            (condition) =>
+              !unhinderedMovementBlocksCondition(effect, condition),
+          )
+        : given;
+    })
+    .filter(
+      (condition) =>
+        !immunities.includes(condition) &&
+        !statBlockImmunities.includes(condition),
     )
-    .filter((condition) => !immunities.includes(condition))
     .reduce(applyCondition, standalone);
   return immuneToProne ? { ...conditions, prone: false } : conditions;
 }

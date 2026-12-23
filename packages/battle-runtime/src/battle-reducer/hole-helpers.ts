@@ -7,6 +7,10 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
+import {
+  combatantIdsOnBattlefield,
+  combatantsOnBattlefield,
+} from "./away-from-battlefield.ts";
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
 import type { SpellBonusActionStandardAction } from "../active-effect/types.ts";
 import {
@@ -204,7 +208,10 @@ function skillCheck(
     readonly requiresTableSpatialFact?: true;
   },
 ): BattleSkillCheck {
-  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, check);
+  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, {
+    ...check,
+    frightenedRollHoleId: hole.holeId,
+  });
   return {
     hole: {
       holeInstanceKey: hole.holeInstanceKey,
@@ -678,6 +685,7 @@ export function escapeGrappleCheck(
     ability,
     skill,
     endingCondition: "grappled",
+    frightenedRollHoleId: ESCAPE_GRAPPLE_OUTCOME_HOLE_ID,
   });
   return {
     hole: {
@@ -708,16 +716,14 @@ export function attackTargetChoices(
   state: BattleState,
   actorId: CombatantId,
 ): readonly CombatantId[] {
-  return [...state.combatants.keys()].filter(
-    (id) => id !== actorId && state.combatants.has(id),
-  );
+  return combatantIdsOnBattlefield(state).filter((id) => id !== actorId);
 }
 
 export function hiddenSearchTargetChoices(
   state: BattleState,
   actorId: CombatantId,
 ): readonly CombatantId[] {
-  return [...state.combatants.values()]
+  return combatantsOnBattlefield(state)
     .filter(
       (combatant) =>
         combatant.combatantId !== actorId && combatant.hidden !== null,
@@ -1053,7 +1059,7 @@ export function grappleTargetChoices(
   ) {
     return [];
   }
-  return [...state.combatants.keys()].filter((targetId) => {
+  return combatantIdsOnBattlefield(state).filter((targetId) => {
     const link = grappleLinkForTarget(state, actorId, targetId, [
       {
         kind: "grappleTargetWithinReach",
@@ -1076,7 +1082,7 @@ export function shoveTargetChoices(
   ) {
     return [];
   }
-  return [...state.combatants.keys()].filter((targetId) => {
+  return combatantIdsOnBattlefield(state).filter((targetId) => {
     const shove = shoveForTarget(state, actorId, targetId, [
       {
         kind: "shoveTargetWithinReach",

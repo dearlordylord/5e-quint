@@ -241,14 +241,10 @@ export function targetSpatialConstraints(
       }
       const request = hole.spellTargetSpatialFactRequest;
       if (request !== undefined) {
-        const spell = fact("spellTarget", {
-          kind: "spellTarget",
-          casterId: request.casterId,
-          sourceProcedureRef: request.sourceProcedureRef,
-          targetId,
-        });
+        const { casterId, sourceProcedureRef } = request;
+        const aboutTarget = { casterId, sourceProcedureRef, targetId };
         requiredFacts.push({
-          ...spell,
+          ...fact("spellTarget", { kind: "spellTarget", ...aboutTarget }),
           allOf: [
             {
               ...(request.requiresExactDistance === true
@@ -258,18 +254,8 @@ export function targetSpatialConstraints(
             },
           ],
         });
-        if (
-          request.requiresKnownWillingTarget === true &&
-          targetId !== request.casterId
-        )
-          requiredFacts.push(
-            fact("spellTargetKnownWilling", {
-              kind: "spellTargetKnownWilling",
-              casterId: request.casterId,
-              sourceProcedureRef: request.sourceProcedureRef,
-              targetId,
-            }),
-          );
+        for (const kind of targetAnswerKinds(request, targetId))
+          requiredFacts.push(fact(kind, { kind, ...aboutTarget }));
         const leap = hole.spellLeapTargetSpatialFactRequest;
         if (leap !== undefined)
           requiredFacts.push(
@@ -300,6 +286,24 @@ export function targetSpatialConstraints(
       };
     }),
   };
+}
+
+type TargetChoiceHole = Extract<BattleHole, { readonly kind: "targetChoice" }>;
+
+/** What the table must answer for the target itself. */
+function targetAnswerKinds(
+  request: NonNullable<TargetChoiceHole["spellTargetSpatialFactRequest"]>,
+  targetId: TargetChoiceHole["choices"][number],
+) {
+  return [
+    ...(request.requiresKnownWillingTarget === true &&
+    targetId !== request.casterId
+      ? ["spellTargetKnownWilling"]
+      : []),
+    ...(request.requiresSpiritDecision === true
+      ? ["spellTargetSpiritDecision"]
+      : []),
+  ];
 }
 
 function rangedSpellFactKinds(hole: RangedTargetHole) {

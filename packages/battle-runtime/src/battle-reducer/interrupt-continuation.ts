@@ -30,7 +30,11 @@ import {
   damageRelationshipFillBelongsToEvent,
 } from "./damage-relationship-decisions.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
-import { stateForSubjectContinuation } from "./subject-continuation-phase.ts";
+import {
+  stateForSubjectContinuation,
+  acceptedSubjectReplayEvidence,
+  subjectContinuationPhaseFor,
+} from "./subject-continuation-phase.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 import { Match } from "effect";
 import type { DamageAmount } from "@dnd/shared/types";
@@ -126,6 +130,11 @@ export function resumeInterruptedProcedure(
     return openAfterDamageSequenceInterruptWindow({
       state,
       subject: continuation.subject,
+      ...optionalProperty("resumeSpellFills", continuation.resumeSpellFills),
+      ...optionalProperty(
+        "resumeGlyphStoredSpellReleaseReplay",
+        continuation.resumeGlyphStoredSpellReleaseReplay,
+      ),
       events: continuation.events,
       ...optionalProperty(
         "deferredMarkedSecondary",
@@ -610,6 +619,29 @@ export class InterruptContinuationExecution {
     readonly continuation: BattleInterruptedProcedure;
     readonly handledInterruptOccurrence: BattleHandledInterruptOccurrence;
   }): BattleResolutionResult {
+    if (
+      input.continuation.kind === "afterDamageSequence" &&
+      input.continuation.resumeSpellFills !== undefined
+    ) {
+      const result = resumeInterruptedProcedure(
+        input.state,
+        input.continuation,
+        input.handledInterruptOccurrence.trigger,
+        this.attackResolvers,
+      );
+      if (result.tag !== "resolved") return result;
+      const continuation = resumedAfterDamageSpellContinuation(
+        input.continuation,
+        result.state,
+      );
+      return resolveReplayContinuationFromState({
+        state: result.state,
+        continuation,
+        handledInterruptOccurrence: input.handledInterruptOccurrence,
+        fills: continuation.fills,
+        execution: this.replayExecution,
+      });
+    }
     return input.continuation.kind === "replay"
       ? resolveReplayContinuationFromState({
           state: input.state,
@@ -828,6 +860,7 @@ export function resolveActiveInterruptContinuation(
     input.frame.kind === "interruptCheckpoint" ||
     input.frame.kind === "grantedFlightEndFallCleanup" ||
     input.frame.kind === "fallDamageLandingMitigation" ||
+    input.frame.kind === "meleeHitRetaliatoryDamage" ||
     input.frame.objectOutcomes === undefined
   ) {
     return resolveActiveInterruptContinuationWork(input);
@@ -988,6 +1021,9 @@ function resolveActiveInterruptContinuationWork(
     byInterruptFrameKind("fallDamageLandingMitigation", (frame) =>
       notActiveContinuation(frame),
     ),
+    byInterruptFrameKind("meleeHitRetaliatoryDamage", (frame) =>
+      notActiveContinuation(frame),
+    ),
     Match.exhaustive,
   );
 }
@@ -1005,7 +1041,8 @@ function notActiveContinuation(
       readonly kind:
         | "interruptCheckpoint"
         | "grantedFlightEndFallCleanup"
-        | "fallDamageLandingMitigation";
+        | "fallDamageLandingMitigation"
+        | "meleeHitRetaliatoryDamage";
     }
   >,
 ): ActiveInterruptContinuationResolution {
@@ -1742,4 +1779,34 @@ function attackDamageContinuationCunningStrikeFillSet(
     toolPossession = fill;
   }
   return { tag: "ok", savingThrow, movement, toolPossession, endTurnCover };
+}
+
+function resumedAfterDamageSpellContinuation(
+  continuation: Extract<
+    BattleInterruptedProcedure,
+    { kind: "afterDamageSequence" }
+  >,
+  state: BattleState,
+): Extract<BattleInterruptedProcedure, { kind: "replay" }> {
+  const evidence = acceptedSubjectReplayEvidence(
+    subjectContinuationPhaseFor(state, continuation.subject),
+  );
+  const fills = continuation.resumeSpellFills ?? [];
+  if (
+    continuation.resumeGlyphStoredSpellReleaseReplay !== undefined &&
+    continuation.subject.tag === "actionSpell"
+  ) {
+    return {
+      kind: "replay",
+      subject: continuation.subject,
+      // Glyph release derives its target from the retained trigger witness.
+      // Its accepted hit prefix also contains that synthesized target answer;
+      // return only caller answers so release does not prepend it twice.
+      fills: fills.filter((fill) => fill.kind !== "targetChoice"),
+      glyphStoredSpellReleaseReplay:
+        continuation.resumeGlyphStoredSpellReleaseReplay,
+      ...evidence,
+    };
+  }
+  return { kind: "replay", subject: continuation.subject, fills, ...evidence };
 }

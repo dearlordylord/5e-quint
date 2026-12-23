@@ -3,12 +3,14 @@ import { optionalCombatantConditions } from "./condition-ledger.test-support.ts"
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV30C animal_friendship
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV37 charm_person
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L4-CHARM-MONSTER charm_monster
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.creature-type-protection-and-charm
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import type { BattleState } from "./index.ts";
 import { describe, expect, test } from "vitest";
 import {
   animalFriendshipUnitId,
+  charmMonsterUnitId,
   charmPersonUnitId,
   sacredFlameUnitId,
   spellCasterId,
@@ -834,6 +836,179 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       expect.arrayContaining([spellTargetId, secondHumanoidId]),
     );
   });
+  test("charm monster charms any creature for an hour, one more for each slot level above 4", () => {
+    const beastId = combatantId("unit-profile-charm-monster-beast");
+    const dragonId = combatantId("unit-profile-charm-monster-dragon");
+    const session = spellBattle({
+      preparedSpells: [spellRecord(charmMonsterUnitId)],
+      spellSlots: [
+        { spellLevel: 4, count: 1 },
+        { spellLevel: 5, count: 1 },
+      ],
+      statBlockTargets: [
+        {
+          combatantId: beastId,
+          statBlock: statBlockWithCreatureType("beast"),
+          initiative: 9,
+        },
+        {
+          combatantId: dragonId,
+          statBlock: statBlockWithCreatureType("dragon"),
+          initiative: 8,
+        },
+      ],
+    });
+    expect(
+      requireHole(
+        spellAct({ session, spellId: charmMonsterUnitId, slotLevel: 4 })
+          .initialHoles,
+        "spellTargetList",
+      ),
+    ).toMatchObject({ minTargets: 1, maxTargets: 1 });
+
+    const act = spellAct({
+      session,
+      spellId: charmMonsterUnitId,
+      slotLevel: 5,
+    });
+    const targetHole = requireHole(act.initialHoles, "spellTargetList");
+    expect(targetHole).toMatchObject({ minTargets: 1, maxTargets: 2 });
+    expect(targetHole.choices).toEqual(
+      expect.arrayContaining([spellTargetId, beastId, dragonId]),
+    );
+
+    const hostility = (
+      targetId: typeof dragonId,
+      targetIsHostileToCaster: boolean,
+    ) => ({
+      kind: "spellTargetIsHostileToCaster" as const,
+      casterId: spellCasterId,
+      targetId,
+      sourceProcedureRef: spellProcedureRef(act),
+      targetIsHostileToCaster,
+    });
+    const targetFill = spellTargetListFill(
+      targetHole,
+      spellCasterId,
+      charmMonsterUnitId,
+      [spellTargetId, dragonId],
+      [hostility(spellTargetId, false), hostility(dragonId, true)],
+    );
+    const resolve = (
+      ...fills: Parameters<typeof resolveBattleSubject>[0]["fills"]
+    ) =>
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [targetFill, ...fills],
+      });
+    const saveHole = requireResultHole(resolve(), "savingThrowOutcome");
+    expect(saveHole).toMatchObject({
+      ability: "wis",
+      targetRollModes: [{ targetId: dragonId, rollMode: "advantage" }],
+    });
+    const charmed = resolve(
+      savingThrowOutcomeFill(saveHole, [
+        { targetId: spellTargetId, succeeded: true, withoutRoll: true },
+        { targetId: dragonId, succeeded: false, withoutRoll: true },
+      ]),
+    );
+    if (charmed.tag !== "resolved") {
+      throw new Error("Expected Charm Monster to resolve.");
+    }
+
+    expect(
+      requireCombatant(charmed.state, spellTargetId).activeEffects,
+    ).toEqual([]);
+    expect(requireCombatant(charmed.state, dragonId).activeEffects).toEqual([
+      expect.objectContaining({
+        kind: "condition",
+        sourceCombatantId: spellCasterId,
+        conditions: ["charmed"],
+        end: {
+          kind: "escape",
+          escape: { kind: "targetDamagedByCasterOrAlly" },
+        },
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
+      }),
+    ]);
+    expect(
+      requireCombatant(charmed.state, spellCasterId).concentration,
+    ).toBeNull();
+  });
+  test.each([true, false])(
+    "charm monster ends when the caster's ally damages the target: %s",
+    (sourceIsAlly) => {
+      const dragonId = combatantId("unit-profile-charm-monster-damaged");
+      const allyId = combatantId("unit-profile-charm-monster-ally");
+      const session = spellBattle({
+        preparedSpells: [spellRecord(charmMonsterUnitId)],
+        spellSlots: [{ spellLevel: 4, count: 1 }],
+        statBlockTargets: [
+          {
+            combatantId: dragonId,
+            statBlock: statBlockWithCreatureType("dragon"),
+            initiative: 9,
+          },
+          {
+            combatantId: allyId,
+            statBlock: statBlockWithCreatureType("humanoid"),
+            initiative: 8,
+          },
+        ],
+      });
+      const act = spellAct({
+        session,
+        spellId: charmMonsterUnitId,
+        slotLevel: 4,
+      });
+      const targetFill = spellTargetListFill(
+        requireHole(act.initialHoles, "spellTargetList"),
+        spellCasterId,
+        charmMonsterUnitId,
+        [dragonId],
+      );
+      const saveHole = requireResultHole(
+        resolveBattleSubject({
+          state: session.state,
+          subject: act.subject,
+          fills: [targetFill],
+        }),
+        "savingThrowOutcome",
+      );
+      const charmed = resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          targetFill,
+          savingThrowOutcomeFill(saveHole, [
+            { targetId: dragonId, succeeded: false, withoutRoll: true },
+          ]),
+        ],
+      });
+      if (charmed.tag !== "resolved") {
+        throw new Error("Expected Charm Monster to resolve.");
+      }
+      const damaged = applyPreparedSlotSpellDamage(charmed.state, dragonId, 4, {
+        saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+        damageSourceId: allyId,
+        spatialFacts: [],
+        relationshipDecisions: [
+          {
+            kind: "targetDamagedByCasterOrAlly",
+            targetId: dragonId,
+            effectSourceId: spellCasterId,
+            sourceIsAlly,
+          },
+        ],
+      });
+
+      expect(
+        optionalCombatantConditions(damaged.combatants.get(dragonId))
+          ?.charmed === true,
+      ).toBe(!sourceIsAlly);
+    },
+  );
 });
 
 function spellProcedureRef(act: ReturnType<typeof spellAct>) {
