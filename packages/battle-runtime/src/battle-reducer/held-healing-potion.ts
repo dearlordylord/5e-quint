@@ -5,7 +5,7 @@ import {
   canSpendBonusAction,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
+import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   holeId,
   holeInstanceKey,
@@ -39,6 +39,7 @@ import {
   currentActorId,
 } from "./creature-state-leaves.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
+import { healingDiceTotal } from "./healing-dice.ts";
 import { applyHpHealing } from "./damage-apply.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import {
@@ -121,7 +122,7 @@ function heldHealingPotionRecipientHole(
     label:
       "Drink the potion or administer it to another creature that swallows it",
     actorId: available.actor.combatantId,
-    choices: [...state.combatants.values()]
+    choices: combatantsOnBattlefield(state)
       .filter(
         (combatant) =>
           !zeroHpLifecycleIsTerminal(combatant) &&
@@ -235,7 +236,12 @@ export function resolveHeldHealingPotion(input: {
   if (rollFill === undefined)
     return needsHolesResult(state, subject, [rollHole]);
 
-  const healing = rolledPotionHealing(rollFill, rollHole, available.consumable);
+  const healing = rolledPotionHealing(
+    rollFill,
+    rollHole,
+    available.consumable,
+    recipient,
+  );
   if (Result.isFailure(healing))
     return invalidResult(state, "invalidFill", healing.failure);
   return settleHeldHealingPotion(state, available, recipient, healing.success);
@@ -256,6 +262,7 @@ function rolledPotionHealing(
   fill: BattleFill,
   hole: BattleUnitFeatureRollHole,
   consumable: HeldConsumableHealing,
+  recipient: BattleCreatureState,
 ): Result.Result<number, string> {
   if (
     fill.kind !== "rolledDice" ||
@@ -266,7 +273,7 @@ function rolledPotionHealing(
   const expr = consumable.mechanics.amount.expr;
   const issue = validateRolledDiceFillForDiceExpr(fill, expr);
   return issue === null
-    ? Result.succeed(rolledDiceTotal(fill.value) + (expr.flat ?? 0))
+    ? Result.succeed(healingDiceTotal(recipient, fill, expr) + (expr.flat ?? 0))
     : Result.fail(issue);
 }
 

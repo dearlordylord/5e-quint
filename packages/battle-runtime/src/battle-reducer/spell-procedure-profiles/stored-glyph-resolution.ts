@@ -70,7 +70,6 @@ export function executeStoredGlyphSpellProcedure(
         actorId,
         invocation: release.invocation,
         fillSet,
-        opensSpellCastReactionWindow: false,
         startsOrdinaryConcentration: false,
       }),
     ),

@@ -60,12 +60,17 @@ import {
   spellSlotInvocationRef,
   cuttingWordsDamageOnlyUnit,
   cuttingWordsResource,
+  longbowWeaponMasterySelections,
   testDaggerAttack,
+  testRangedCleaveLongbowAttack,
+  testRangedCleaveLongbowUnitRef,
   testShortswordAttack,
   uncannyDodgeUnit,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import { optionalProperty } from "./optional-property.ts";
+import { battleAmmunitionStock } from "./battle-ammunition.ts";
 import { attackFillsForAttackHitReplay } from "./battle-reducer/attack-damage-events.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -158,6 +163,7 @@ function targetSpatialFactsFill(
 function readyAttack(
   driver: ReturnType<typeof transactionDriver>,
   turnsToEnd: readonly CombatantId[],
+  ammunitionMagicBonus?: 1 | 2 | 3,
 ) {
   const ready = { tag: "action", actorId: fighterId, action: "ready" } as const;
   const declarationFrontier = pendingFrontier(driver.subject(ready));
@@ -168,7 +174,10 @@ function readyAttack(
   if (declaration?.kind !== "readyDeclaration")
     throw new Error("Expected Ready declaration");
   const response = declaration.responseChoices.find(
-    (choice) => choice.kind === "attack",
+    (choice) =>
+      choice.kind === "attack" &&
+      choice.selection.statBlockDamageSelection === undefined &&
+      choice.selection.ammunitionMagicBonus === ammunitionMagicBonus,
   );
   if (response?.kind !== "attack") throw new Error("Expected attack response");
   driver.subject(ready, [
@@ -431,6 +440,102 @@ test("readied attack transaction retains spatial evidence exactly once across at
   );
   expect(session.state.readiedResponses.has(fighterId)).toBe(false);
 });
+
+test.each([
+  ["without a weapon change", undefined],
+  [
+    "then stows the bow",
+    {
+      timing: "afterAttack",
+      change: { kind: "stow", objectId: battleObjectId("main:weapon_longbow") },
+    },
+  ],
+] as const)(
+  "a readied shot fires the last +1 arrow, %s",
+  (_label, weaponChange) => {
+    const driver = transactionDriver(
+      startBattleSessionRight({
+        battleId: battleId("readied-magic-arrow"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            characterUnitRefs: [testRangedCleaveLongbowUnitRef()],
+            attack: testRangedCleaveLongbowAttack(),
+            weaponMasteries: longbowWeaponMasterySelections(),
+            ammunitionStocks: [
+              battleAmmunitionStock("arrow", 20),
+              battleAmmunitionStock("arrow", 1, {
+                kind: "bonusTemplate",
+                templateUnitId: unitId("magic_item_ammunition_1_2_or_3"),
+                variantId: "magic_item_ammunition_plus_1",
+                bonus: 1,
+              }),
+            ],
+            selectedLoadout: {
+              weapon: {
+                itemId: battleObjectId("main:weapon_longbow"),
+                unitId: unitId("weapon_longbow"),
+                grip: "two_handed",
+              },
+            },
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      }),
+    );
+    const arrowsLeft = () =>
+      driver
+        .session()
+        .state.combatants.get(fighterId)
+        ?.ammunitionStocks.map(({ remaining }) => Number(remaining));
+    const response = readyAttack(driver, [fighterId], 1);
+    const readied = reportReadyAttackTrigger(driver, goblinId, response);
+    expect(arrowsLeft()).toEqual([20, 1]);
+    const spatial = targetSpatialFactsFill(goblinId, response.selection, 30);
+    const attack = releaseReadiedAttack(
+      driver,
+      readied,
+      goblinId,
+      {
+        ...spatial,
+        spatialFacts: [
+          ...spatial.spatialFacts,
+          {
+            kind: "rangedAttackEnemyProximity",
+            attackerId: fighterId,
+            procedureRef: response.selection.procedureRef,
+            enemies: [],
+          },
+        ],
+      },
+      weaponChange,
+    );
+    const roll = findHole(attack.holes, "attackRoll");
+    const damage = pendingFrontier(
+      driver.subject(attack.replaySubject, [
+        attackRollFill(roll, {
+          total: 20,
+          naturalD20: 15,
+          ...optionalProperty("rollMode", roll.rollMode),
+        }),
+      ]),
+    );
+    if (damage.kind !== "holes") throw new Error("Expected damage roll");
+    expect(arrowsLeft()).toEqual([20, 0]);
+    const hpBefore = driver.session().state.combatants.get(goblinId)?.hp;
+    expect(
+      driver.subject(damage.replaySubject, [
+        damageRollFill(findHole(damage.holes, "rolledDice"), 1),
+      ]).tag,
+    ).toBe("settled");
+    // 1 on the bow's die, Dexterity +3 and the arrow's +1.
+    expect(
+      Number(hpBefore) -
+        Number(driver.session().state.combatants.get(goblinId)?.hp),
+    ).toBe(5);
+    expect(arrowsLeft()).toEqual([20, 0]);
+  },
+);
 
 test("direct readied attack continuation accepts reordered facts but rejects replacements and duplicates", () => {
   const driver = transactionDriver(

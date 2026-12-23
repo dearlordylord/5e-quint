@@ -26,6 +26,7 @@ import {
   type TableD20TestCircumstanceDecision,
   type TableD20TestCircumstanceSource,
 } from "./d20-test-circumstance.ts";
+import { withMaximizedHealing } from "./beacon-of-hope.test-support.ts";
 import { castFlyAndAdvanceToCasterTurnForTest } from "./spell-effect-fixture.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.rogue-steady-aim
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.brutal-strike
@@ -608,6 +609,39 @@ describe("battle runtime: class action features", () => {
           battleActUnitPresentation(act)?.unitId === "fighter_second_wind",
       ),
     ).toBe(false);
+  });
+
+  test("Second Wind heals the most its die can roll, with no reroll to offer, while the Fighter's healing is maximized", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-second-wind-maximized-healing"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevel: 2,
+          currentHp: 4,
+          maxHp: 30,
+          resources: [resource()],
+          heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const state = withMaximizedHealing(session.state, fighterId);
+    const act = discoverBattleActs(
+      battleRuntimeSessionForTest({ ...session, state }),
+    ).find((candidate) => candidate.label === "Second Wind");
+    if (act === undefined) throw new Error("Expected Second Wind act.");
+    const healed = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [damageRollFill(findHole(act.initialHoles, "rolledDice"), 1)],
+      }),
+    );
+    expect(healed.state.combatants.get(fighterId)).toMatchObject({
+      hp: 4 + 10 + 2,
+      origin: { heroicInspiration: { tag: "available" } },
+    });
   });
 
   test.each([

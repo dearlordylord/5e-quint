@@ -63,6 +63,10 @@ export function readyResponseChoices(
                   attackAbility: subject.attackAbility,
                   attackDamageType: subject.attackDamageType,
                   ...optionalProperty("weaponDelivery", subject.weaponDelivery),
+                  ...optionalProperty(
+                    "ammunitionMagicBonus",
+                    subject.ammunitionMagicBonus,
+                  ),
                 },
         },
       ];

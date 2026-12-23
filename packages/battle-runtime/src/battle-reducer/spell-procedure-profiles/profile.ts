@@ -82,6 +82,7 @@ import {
   type ClassCantripModifier,
 } from "../../character-execution-queries.ts";
 import { scoreModifier } from "../domain-helpers.ts";
+import { spellDefinitionRuleFactsAtSlotLevel } from "../../procedure-execution/spell-rule-facts.ts";
 import { findCharacterClassLevel } from "../../character-class-level.ts";
 import type { SpellProcedureExecutionDeclaration } from "./execution-profile.ts";
 import type {
@@ -349,7 +350,14 @@ export function leveledSpellInvocationOptions<
     }[] => {
       const resource = spellInvocationResourceForCastOption(option);
       const candidate = {
-        spell: { ...spell, castingSource: ctx.castingSource },
+        spell: {
+          ...spell,
+          castingSource: ctx.castingSource,
+          spellDefinitionRuleFacts: spellDefinitionRuleFactsAtSlotLevel(
+            spell.spellDefinitionRuleFacts,
+            option.spellLevel,
+          ),
+        },
         access: leveledSpellAccessForCastingSource(ctx.castingSource),
         resource,
       };

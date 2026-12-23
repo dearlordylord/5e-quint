@@ -121,6 +121,7 @@ import {
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
+import { grappleMovementEscape } from "./grapple-movement-escape.ts";
 import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -135,6 +136,7 @@ const MOVEMENT_PROCEDURE_COMMANDS = [
   "fixedCostMovementReplacement",
   "standFromProne",
   "dropProne",
+  "escapeGrappleWithMovement",
 ] as const satisfies ReadonlyArray<BattleRuntimeCommand>;
 
 type MovementProcedureSubject = Extract<
@@ -175,6 +177,9 @@ export function resolveMovementProcedure(
     ),
     Match.when({ command: "dropProne" }, (subject) =>
       resolveDropProneCommand({ ...input, subject }),
+    ),
+    Match.when({ command: "escapeGrappleWithMovement" }, (subject) =>
+      resolveEscapeGrappleWithMovement({ ...input, subject }),
     ),
     Match.exhaustive,
   );
@@ -554,6 +559,48 @@ function resolveDropProneCommand(
         applyCondition(actor.standaloneConditions, "prone"),
       ),
     ),
+  };
+  return {
+    tag: "resolved",
+    state: nextState,
+    snapshot: snapshotBattle(nextState),
+  };
+}
+
+function resolveEscapeGrappleWithMovement(
+  input: BattleResolutionInput,
+): BattleResolutionResult {
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (input.fills.length > 0) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Escaping a grapple with movement accepts no fills.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const { actorId } = input.subject;
+  const actor = input.state.combatants.get(actorId);
+  const escape = grappleMovementEscape(input.state, actorId);
+  if (actor === undefined || escape === null) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "Escaping a grapple with movement is no longer available.",
+    );
+  }
+  const nextState = {
+    ...escape.state,
+    currentTurnResources:
+      markMovementSpentForMovementActionBonusActionExclusion(
+        escape.state.currentTurnResources,
+      ),
+    combatants: new Map(escape.state.combatants).set(actorId, {
+      ...actor,
+      movementSpentFeet: movementFeet(
+        Number(actor.movementSpentFeet) + Number(escape.costFeet),
+      ),
+    }),
   };
   return {
     tag: "resolved",

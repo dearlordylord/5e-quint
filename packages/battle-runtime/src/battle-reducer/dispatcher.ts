@@ -1,7 +1,14 @@
+import { paidAttackBurstCast } from "./attack-burst-progress.ts";
+import { resolveWithFrightenedRollQualification } from "./frightened-roll-qualification.ts";
 import {
   continueWithObjectOutcomes,
   stateWithCurrentInterruptFrame,
 } from "./retained-object-outcomes.ts";
+import {
+  awayFromBattlefieldFillIssue,
+  awayFromBattlefieldSubjectIssue,
+  combatantIsAwayFromBattlefield,
+} from "./away-from-battlefield.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
 import { resolveHeldHealingPotion } from "./held-healing-potion.ts";
@@ -53,6 +60,7 @@ import {
   resolveGrantedFlightEndSubject,
 } from "./environmental-fall-procedures.ts";
 import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
+import { resolveMeleeHitRetaliatoryDamage } from "./melee-hit-retaliatory-damage.ts";
 import { withEndedOngoingFeatureFlightFallCleanup } from "./ended-ongoing-feature-flight-fall-cleanup.ts";
 export {
   attackDamageContinuationConcentrationFrame,
@@ -256,6 +264,7 @@ import type {
   BattleInterruptRouteOptions,
   BattleFill,
   BattleResolutionResult,
+  BattleMeleeHitRetaliatoryDamageFrame,
   BattleState,
 } from "../battle-state-execution.ts";
 import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helpers.ts";
@@ -480,9 +489,17 @@ function resolveBattleSubjectInternal(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): BattleResolutionResult {
-  return withEndedOngoingFeatureFlightFallCleanup(
-    input.state,
-    resolveNormalizedBattleSubject(input, options),
+  if (interruptSubjectRequiresCheckpoint(input, options)) {
+    return withEndedOngoingFeatureFlightFallCleanup(
+      input.state,
+      resolveNormalizedBattleSubject(input, options),
+    );
+  }
+  return resolveWithFrightenedRollQualification(input, (qualified) =>
+    withEndedOngoingFeatureFlightFallCleanup(
+      qualified.state,
+      resolveNormalizedBattleSubject(qualified, options),
+    ),
   );
 }
 
@@ -686,7 +703,10 @@ function resolvePendingInterruptSubject(input: {
     }
     const nonContinuationFrame = activeContinuation.frame;
     if (nonContinuationFrame.kind !== "interruptCheckpoint") {
-      return resolveFallInterruptCheckpoint(input.input, nonContinuationFrame);
+      return resolveStandaloneFrameCheckpoint(
+        input.input,
+        nonContinuationFrame,
+      );
     }
     if (nonContinuationFrame.frame.activeInterrupt !== undefined) {
       return resolveActiveInterruptProcedure({
@@ -704,6 +724,26 @@ function resolvePendingInterruptSubject(input: {
     "staleSubject",
     "A pending interrupt checkpoint must be resolved before the interrupted procedure can continue.",
   );
+}
+
+function resolveStandaloneFrameCheckpoint(
+  input: AdmittedBattleResolutionInput,
+  frame:
+    | BattleMeleeHitRetaliatoryDamageFrame
+    | Parameters<typeof resolveFallInterruptCheckpoint>[1],
+): BattleResolutionResult {
+  if (frame.kind !== "meleeHitRetaliatoryDamage") {
+    return resolveFallInterruptCheckpoint(input, frame);
+  }
+  const { state, subject, fills } = input;
+  return subject.tag === "runtimeCommand" &&
+    subject.command === "resolveMeleeHitRetaliatoryDamage"
+    ? resolveMeleeHitRetaliatoryDamage({ state, subject, fills, frame })
+    : invalidResult(
+        state,
+        "staleSubject",
+        "The damage dealt back for a melee hit must be resolved before other battle subjects.",
+      );
 }
 
 function resolveFallInterruptCheckpoint(
@@ -985,6 +1025,22 @@ function pendingTurnStartIssue(
     : null;
 }
 
+function awayFromBattlefieldAdmissionResult(
+  input: AdmittedBattleResolutionInput,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const subjectIssue = awayFromBattlefieldSubjectIssue(
+    input.state,
+    input.subject,
+  );
+  if (subjectIssue !== null) {
+    return invalidResult(input.state, "staleSubject", subjectIssue);
+  }
+  const fillIssue = awayFromBattlefieldFillIssue(input);
+  return fillIssue === null
+    ? null
+    : invalidResult(input.state, "invalidFill", fillIssue);
+}
+
 function battleSubjectObligationAdmissionResult(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
@@ -993,6 +1049,25 @@ function battleSubjectObligationAdmissionResult(
   if (turnStartIssue !== null) {
     return invalidResult(input.state, "staleSubject", turnStartIssue);
   }
+  const awayFromBattlefieldIssue = awayFromBattlefieldAdmissionResult(input);
+  if (awayFromBattlefieldIssue !== null) return awayFromBattlefieldIssue;
+  // What a creature can still do off the battlefield waits for no obligation
+  // it had there.
+  if (
+    combatantIsAwayFromBattlefield(
+      input.state.combatants.get(battleSubjectActorId(input.subject)),
+    )
+  ) {
+    return null;
+  }
+  return battlefieldObligationAdmissionResult(input, options);
+}
+
+/** What a creature on the battlefield must do before this subject. */
+function battlefieldObligationAdmissionResult(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
   const compelledBehaviorObligationIssue =
     pendingCompelledBehaviorObligationIssue(input.state, input.subject);
   /* v8 ignore start -- @preserve -- Defensive stale-subject rejection: rediscovery exposes only the pending compelled follow-up and the side subjects it leaves free. */
@@ -1065,6 +1140,7 @@ function committedBattleSubjectContinuationMatchesSubject(
       options,
     ) ||
     siphoningSpellCastCommitCheckpointMatchesSubject(input, options) ||
+    paidAttackBurstCast(input.state, input.subject) !== undefined ||
     settledAttackHitContinuationMatchesSubject(input, options)
   );
 }
@@ -1197,6 +1273,16 @@ function routeImmediateBattleSubject(
           input.state,
           "staleSubject",
           "There is no current granted flight end to resolve.",
+        ),
+      } as const;
+    }
+    if (subject.command === "resolveMeleeHitRetaliatoryDamage") {
+      return {
+        kind: "immediate",
+        result: invalidResult(
+          input.state,
+          "staleSubject",
+          "There is no damage dealt back for a melee hit to resolve.",
         ),
       } as const;
     }

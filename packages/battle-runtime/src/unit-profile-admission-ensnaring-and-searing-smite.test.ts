@@ -1,3 +1,4 @@
+import { withUnhinderedMovement } from "./freedom-of-movement.test-support.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -178,6 +179,19 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
     ).toMatchObject({
       conditions: expect.objectContaining({ restrained: true }),
     });
+    // Under Freedom of Movement the vines neither restrain nor hurt it.
+    const freed = withUnhinderedMovement(
+      afterWeaponDamage.state,
+      spellTargetId,
+    );
+    expect(
+      withDerivedConditions(requireCombatant(freed, spellTargetId)),
+    ).toMatchObject({
+      conditions: expect.objectContaining({ restrained: false }),
+    });
+    expect(endTurn({ state: freed, actorId: spellCasterId }).tag).toBe(
+      "resolved",
+    );
 
     const awaitingTurnStartDamage = endTurn({
       state: afterWeaponDamage.state,

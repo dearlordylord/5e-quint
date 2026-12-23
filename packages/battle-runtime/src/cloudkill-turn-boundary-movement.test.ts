@@ -1,3 +1,9 @@
+import { d20TestResolutionId } from "./d20-test-circumstance.ts";
+import {
+  endBattleRuntimeTurn,
+  resolveBattleRuntimeSubject,
+  endBattleRuntimeTurnWithTableD20TestCircumstances,
+} from "./battle-session-execution.ts";
 import { sourceTurnTranslationPersistentAreaSaveDamageProfile } from "./battle-reducer/spell-procedure-profiles/source-turn-translation-persistent-area-save-damage.ts";
 import { persistentAreaSaveConditionProfile } from "./battle-reducer/spell-procedure-profiles/persistent-area-save-condition.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -66,6 +72,7 @@ import {
   damageRollFillWithGroups,
   interruptDecisionFill,
   requireHole,
+  requireCombatant,
   requireResultHole,
   zeroAbilityWeaponAttack,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -2907,6 +2914,45 @@ describe("Cloudkill source-turn movement", () => {
     );
   });
 
+  test("refuses a creature that isn't on the battlefield among those the cloud reaches", () => {
+    const targetTurn = endTurn({
+      state: castCloudkill().state,
+      actorId: spellCasterId,
+    });
+    if (targetTurn.tag !== "resolved") {
+      throw new Error("Expected the target turn to start.");
+    }
+    const target = requireCombatant(targetTurn.state, spellTargetId);
+    const state = {
+      ...targetTurn.state,
+      combatants: new Map(targetTurn.state.combatants).set(spellTargetId, {
+        ...target,
+        onAnotherPlane: true as const,
+      }),
+    };
+    const movementHole = requireResultHole(
+      endTurn({ state, actorId: spellTargetId }),
+      "persistentAreaSourceTurnTranslation",
+    );
+
+    expect(
+      endTurn({
+        state,
+        actorId: spellTargetId,
+        fills: [
+          persistentAreaSourceTurnTranslationFill(movementHole, [
+            spellTargetId,
+          ]),
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "A creature that isn't on the battlefield can't be targeted or affected.",
+    });
+  });
+
   test("keeps turn advancement suspended while movement-affected creatures resolve their saves", () => {
     const cast = castCloudkill().state;
     const targetTurn = endTurn({ state: cast, actorId: spellCasterId });
@@ -4880,6 +4926,51 @@ describe("Cloudkill source-turn movement", () => {
       false,
     );
 
+    const retryInput = {
+      session: initial.resolution.session,
+      actorId: endTurnSubject.actorId,
+      fills: [orderFill, movementFill, movementFill],
+    };
+    const expectedRetry = resolveBattleRuntimeSubject({
+      ...retryInput,
+      subject: endTurnSubject,
+    });
+    expect(expectedRetry.envelope).toEqual(
+      requireTransactionEnvelope(saveFrontier),
+    );
+    for (const result of [
+      endBattleRuntimeTurn(retryInput),
+      endBattleRuntimeTurnWithTableD20TestCircumstances({
+        ...retryInput,
+        d20TestResolutionId: d20TestResolutionId("cloudkill-retry"),
+        tableD20TestCircumstanceDecisions: [],
+      }),
+    ]) {
+      expect(result).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      expect(result.session).toBe(retryInput.session);
+      expect(result.envelope).toEqual(expectedRetry.envelope);
+    }
+
+    const cleanSave = resolveBattleRuntimeSubject({
+      ...retryInput,
+      subject: endTurnSubject,
+      fills: [orderFill, movementFill, saveFill],
+    });
+    for (const retry of [
+      endBattleRuntimeTurn({
+        ...retryInput,
+        fills: [orderFill, movementFill, saveFill],
+      }),
+      endBattleRuntimeTurnWithTableD20TestCircumstances({
+        ...retryInput,
+        fills: [orderFill, movementFill, saveFill],
+        d20TestResolutionId: d20TestResolutionId("cloudkill-retry"),
+        tableD20TestCircumstanceDecisions: [],
+      }),
+    ]) {
+      expect(retry.envelope).toEqual(cleanSave.envelope);
+      expect(retry.session.state).toEqual(cleanSave.session.state);
+    }
     const interrupted = requireTransactionNeedsHoles(
       settleBattleRuntimeTransaction({
         session: saveFrontier.resolution.session,

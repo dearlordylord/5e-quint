@@ -5,6 +5,10 @@ import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
+import {
+  combatantIdsOnBattlefield,
+  combatantsOnBattlefield,
+} from "./away-from-battlefield.ts";
 import { Match } from "effect";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
@@ -697,14 +701,14 @@ export function bardicInspirationGrantTargetChoices(
   state: BattleState,
   actorId: CombatantId,
 ): readonly CombatantId[] {
-  return [...state.combatants]
+  return combatantsOnBattlefield(state)
     .filter(
-      ([id, combatant]) =>
-        id !== actorId &&
+      (combatant) =>
+        combatant.combatantId !== actorId &&
         !combatantHasBardicInspirationDie(combatant) &&
         bardicInspirationTargetCanPerceiveSurroundings(state, combatant),
     )
-    .map(([id]) => id);
+    .map(({ combatantId }) => combatantId);
 }
 
 export function bardicInspirationTargetCanPerceiveSurroundings(
@@ -802,7 +806,7 @@ function magicActionHealingPoolDistributionProtocolId(
 function magicActionHealingPoolTargetChoices(
   state: BattleState,
 ): readonly CombatantId[] {
-  return [...state.combatants.values()]
+  return combatantsOnBattlefield(state)
     .filter(combatantIsBloodied)
     .filter(
       (combatant) =>
@@ -903,7 +907,7 @@ export function attackActionAreaSaveDamageReplacementSavingThrowHole(
       kind: "fixed",
       dc: attackActionAreaSaveDamageReplacementDc(actor, unitFeature),
     },
-    targetIds: [...state.combatants.keys()].filter(
+    targetIds: combatantIdsOnBattlefield(state).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state,
@@ -1054,7 +1058,7 @@ export function magicActionSaveGatedConditionTargetChoices(
   unitFeature: MagicActionSaveGatedConditionProfile,
 ): readonly CombatantId[] {
   const selection = unitFeature.condition.targetSelection;
-  return [...state.combatants].flatMap(([targetId, target]) =>
+  return combatantsOnBattlefield(state).flatMap((target) =>
     !zeroHpLifecycleIsTerminal(target) &&
     magicActionSaveGatedConditionTargetQualifies(
       state,
@@ -1065,9 +1069,9 @@ export function magicActionSaveGatedConditionTargetChoices(
     magicalEffectTargetsInterdictionMessage({
       state,
       source: OTHER_MAGICAL_EFFECT_SOURCE,
-      targetIds: [targetId],
+      targetIds: [target.combatantId],
     }) === null
-      ? [targetId]
+      ? [target.combatantId]
       : [],
   );
 }
@@ -1174,7 +1178,7 @@ export function magicActionAreaSaveDamageHealingSavingThrowHole(
       : {}),
     ability: unitFeature.damageHealing.save.ability,
     dc: { kind: "fixed", dc: spellSaveDc },
-    targetIds: [...state.combatants.keys()].filter(
+    targetIds: combatantIdsOnBattlefield(state).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state,
@@ -1202,7 +1206,7 @@ export function magicActionAreaSaveDamageHealingHealingTargetHole(
         procedureRef,
       ),
     label: "Magic Action damage and healing target",
-    choices: [...state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(state).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state,

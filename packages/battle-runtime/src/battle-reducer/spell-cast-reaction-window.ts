@@ -10,7 +10,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { maybeOpenSpellCastInterruptWindow } from "./interrupt-execution.ts";
 import {
   spellCastInterruptFrame,
   spellCastMetamagicApplicationsInput,
@@ -23,6 +23,7 @@ type SpellCastReactionResolutionContext = {
     readonly state: BattleState;
     readonly subject: BattleSubject;
     readonly fills: readonly BattleFill[];
+    readonly replayingInterruptedProcedure?: true;
     readonly handledInterruptTrigger?: BattleInterruptTrigger;
     readonly reactionContinuation?: {
       readonly subject: BattleSubject;
@@ -53,7 +54,7 @@ export function maybeOpenSpellCastReactionWindow(
           invocation: resolution.invocation,
         })
       : castingResource;
-  return maybeOpenInterruptWindow(
+  return maybeOpenSpellCastInterruptWindow(
     resolution.input.state,
     spellCastInterruptFrame({
       casterId: resolution.actorId,
@@ -64,6 +65,6 @@ export function maybeOpenSpellCastReactionWindow(
       ...spellCastMetamagicApplicationsInput(metamagicApplications ?? []),
       continuation: spellReplayContinuation(resolution.input),
     }),
-    resolution.input.handledInterruptTrigger,
+    resolution.input,
   );
 }

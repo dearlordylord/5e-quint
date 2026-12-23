@@ -2,6 +2,7 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import type { DiceExpr } from "@dnd/surface/surface/types";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
 import type { BoundCharacterUnarmedStrikeActionOption } from "../battle-action-options.ts";
@@ -241,7 +242,7 @@ export function heightenedStepOfTheWindCarryHole(
     holeInstanceKey: holeInstanceKey(protocolId),
     label: "Step of the Wind carried creature",
     requiresTableSpatialFact: true,
-    choices: [...state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(state).filter(
       (combatantId) => combatantId !== focus.actor.combatantId,
     ),
   };
