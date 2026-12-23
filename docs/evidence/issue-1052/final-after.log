@@ -1,9 +1,0 @@
-
- RUN  v4.1.11 /workspace/typescript/dnd-1052
-
-
- Test Files  3 passed (3)
-      Tests  48 passed (48)
-   Start at  19:42:53
-   Duration  56.84s (transform 26.63s, setup 0ms, import 40.62s, tests 15.41s, environment 0ms)
-

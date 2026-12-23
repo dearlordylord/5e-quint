@@ -1,4 +1,0 @@
-
-> @dnd/battle-runtime@0.0.0 typecheck /workspace/typescript/dnd-1052/packages/battle-runtime
-> tsc --noEmit --singleThreaded
-
