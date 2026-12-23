@@ -4,14 +4,18 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
+import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Array, Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   advanceCharacterBuildClassLevel,
+  classLevelGainWithFightingStyleCantripReplacement,
   creationChoiceOptionId,
   restoreCharacterBuild,
   retainCharacterBuild,
+  type CharacterBuild,
 } from "./index.ts";
+import { advanceWithRequiredClassChoices } from "./class-level-gain-required-choices.test-support.ts";
 import { WIZARD_SPELLBOOK_CHOICE_KEY } from "./phase1-manifest.ts";
 import {
   advancedTwoCasterBuild,
@@ -34,6 +38,23 @@ const spellcastingPool = (...counts: readonly number[]) => ({
   slots: counts.map((count, index) => ({ spellLevel: index + 1, count })),
 });
 const LEVEL_ONE_PACT_MAGIC = { kind: "pactMagic", slotLevel: 1, count: 1 };
+
+function withPaladinCantrips(
+  build: CharacterBuild,
+  cantrips: readonly UnitRecord["id"][],
+): CharacterBuild {
+  if (build.spellcasting === undefined) {
+    throw new Error("Expected a build with spellcasting.");
+  }
+  const [first, ...rest] = build.spellcasting.sources;
+  return {
+    ...build,
+    spellcasting: {
+      ...build.spellcasting,
+      sources: [{ ...first, cantrips }, ...rest],
+    },
+  };
+}
 
 describe("spell slots of a character with two casting classes", () => {
   test.each(casterPairs)(
@@ -128,6 +149,66 @@ describe("spell slots of a character with two casting classes", () => {
         },
       }).spellcasting?.slotPools,
     ).toEqual({ spellcasting: spellcastingPool(4, 2) });
+  });
+
+  test("a Paladin level that swaps a Blessed Warrior cantrip raises the shared slots", () => {
+    const paladin = casterClassId("paladin");
+    const build = twoCasterBuild("paladin", "cleric");
+    const prepared = build.spellcasting?.sources[0]?.preparedSpells ?? [];
+    const [secondLevelSpell, thirdLevelSpell] = [
+      "bless",
+      "command",
+      "cure_wounds",
+      "heroism",
+    ]
+      .map(unitId)
+      .filter((spell) => !prepared.includes(spell));
+    if (secondLevelSpell === undefined || thirdLevelSpell === undefined) {
+      throw new Error("Expected two Paladin spells the build lacks.");
+    }
+
+    const paladinTwo = advancedTwoCasterBuild(build, {
+      tag: "classLevelGainWithListPreparedSpellcasting",
+      classUnitId: paladin,
+      hitPointRule: { tag: "fixedHigherLevelGain" },
+      preparedSpellcasting: { gainedPreparedSpells: [secondLevelSpell] },
+    });
+    // A level gain doesn't offer the Fighting Style choice, so the cantrips of
+    // Blessed Warrior go in by hand.
+    const blessedWarrior = withPaladinCantrips(
+      paladinTwo,
+      ["guidance", "sacred_flame"].map(unitId),
+    );
+    const paladinThree = Result.getOrThrow(
+      advanceWithRequiredClassChoices({
+        build: blessedWarrior,
+        unitLibrary,
+        supportProfile: twoCasterSupportProfile,
+        levelGain: Result.getOrThrow(
+          classLevelGainWithFightingStyleCantripReplacement({
+            unitLibrary,
+            classUnitId: paladin,
+            hitPointRule: { tag: "fixedHigherLevelGain" },
+            replaceCantripId: unitId("guidance"),
+            selectedCantripId: unitId("thaumaturgy"),
+            preparedSpellcasting: { gainedPreparedSpells: [thirdLevelSpell] },
+          }),
+        ),
+      }),
+    );
+
+    // Paladin 2 counts one level and Paladin 3 two; a Paladin's own table gives
+    // two and three level 1 slots.
+    expect(paladinTwo.spellcasting?.slotPools).toEqual({
+      spellcasting: spellcastingPool(3),
+    });
+    expect(paladinThree.spellcasting?.sources[0]?.cantrips).toEqual([
+      "thaumaturgy",
+      "sacred_flame",
+    ]);
+    expect(paladinThree.spellcasting?.slotPools).toEqual({
+      spellcasting: spellcastingPool(4, 2),
+    });
   });
 
   test("a level in Wizard keeps the Warlock's Pact Magic slot apart", () => {
