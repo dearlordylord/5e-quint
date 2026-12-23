@@ -860,7 +860,7 @@
               "numerator": 78
             },
             "witnessKinds": {
-              "contract-test": 22,
+              "contract-test": 23,
               "deterministic-qnt-replay": 14,
               "focused-mbt": 83,
               "runtime-test": 49
@@ -1108,7 +1108,7 @@
               "numerator": 79
             },
             "witnessKinds": {
-              "contract-test": 22,
+              "contract-test": 23,
               "deterministic-qnt-replay": 15,
               "focused-mbt": 83,
               "runtime-test": 51
@@ -1357,7 +1357,7 @@
               "numerator": 89
             },
             "witnessKinds": {
-              "contract-test": 24,
+              "contract-test": 25,
               "deterministic-qnt-replay": 18,
               "focused-mbt": 86,
               "runtime-test": 60
@@ -1616,7 +1616,7 @@
               "numerator": 95
             },
             "witnessKinds": {
-              "contract-test": 31,
+              "contract-test": 32,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 62
@@ -1881,7 +1881,7 @@
               "numerator": 99
             },
             "witnessKinds": {
-              "contract-test": 34,
+              "contract-test": 35,
               "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
               "runtime-test": 64
@@ -2150,7 +2150,7 @@
               "numerator": 99
             },
             "witnessKinds": {
-              "contract-test": 34,
+              "contract-test": 35,
               "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
               "runtime-test": 64
@@ -2419,7 +2419,7 @@
               "numerator": 99
             },
             "witnessKinds": {
-              "contract-test": 34,
+              "contract-test": 35,
               "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
               "runtime-test": 64
@@ -2676,7 +2676,7 @@
               "numerator": 100
             },
             "witnessKinds": {
-              "contract-test": 34,
+              "contract-test": 35,
               "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
               "runtime-test": 66
