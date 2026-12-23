@@ -952,6 +952,47 @@ describe("Stat Block projection boundary coverage", () => {
     }
   });
 
+  test("reports a Wild Shape form whose damage type choice is open", () => {
+    const source = assertStatBlockForTest(
+      statBlockCatalog,
+      statBlockId("stat_block_rat"),
+    );
+    const openChoiceForm: StatBlockRecord = {
+      ...source,
+      id: statBlockId("synthetic_open_damage_type_form"),
+      name: "Synthetic Open Damage Type Form",
+      provenance: {
+        kind: "synthetic-test",
+        section: "stat-block-projection-boundary-coverage",
+      },
+      statBlock: {
+        ...source.statBlock,
+        resistances: { kind: "choose_one_from", options: ["acid", "cold"] },
+      },
+    };
+    const result = battleAvailableDruidWildShapeKnownForms({
+      profile: druidWildShapeKnownFormProfile(),
+      forms: [openChoiceForm],
+    });
+    expect(result).toEqual(
+      Result.fail({
+        tag: "battleDruidWildShapeKnownFormsIssue",
+        issues: [
+          {
+            tag: "battleDruidWildShapeKnownFormIssue",
+            statBlockId: openChoiceForm.id,
+            reason: "unresolvedDamageTypeChoice",
+          },
+        ],
+      }),
+    );
+    if (Result.isFailure(result)) {
+      expect(wildShapeKnownFormsIssueMessage(result.failure.issues)).toBe(
+        "Druid Wild Shape battle forms require settled Resistances.",
+      );
+    }
+  });
+
   test("accumulates independent Wild Shape resource failures across forms", () => {
     const source = monsterResourceStatBlock();
     const resources = source.statBlock.resources;

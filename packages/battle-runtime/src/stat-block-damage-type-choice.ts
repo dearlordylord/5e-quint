@@ -17,10 +17,14 @@ type ExecutableProcedure = Extract<
   StatBlockProcedureEntry,
   { readonly kind: "executable" }
 >["procedure"];
-type AttackHitEffect = Extract<
+type AttackProcedure = Extract<
   ExecutableProcedure,
   { readonly kind: "attack_roll" }
->["onHit"][number];
+>;
+type AttackHitEffect = AttackProcedure["onHit"][number];
+type StatBlockReactionEntry = NonNullable<
+  StandaloneStatBlock["reactions"]
+>[number];
 
 const hitEffectWithChosenDamageType = (
   effect: AttackHitEffect,
@@ -30,23 +34,37 @@ const hitEffectWithChosenDamageType = (
     ? { kind: "damage", damageType, amount: effect.amount }
     : effect;
 
-function procedureEntryWithChosenDamageType(
+const attackWithChosenDamageType = (
+  attack: AttackProcedure,
+  damageType: DamageType,
+): AttackProcedure => ({
+  ...attack,
+  onHit: mapReadonlyNonEmptyArray(attack.onHit, (effect) =>
+    hitEffectWithChosenDamageType(effect, damageType),
+  ),
+});
+
+const procedureEntryWithChosenDamageType = (
   entry: StatBlockProcedureEntry,
   damageType: DamageType,
-): StatBlockProcedureEntry {
-  if (entry.kind !== "executable") return entry;
-  const { procedure } = entry;
-  if (procedure.kind !== "attack_roll") return entry;
-  return {
-    ...entry,
-    procedure: {
-      ...procedure,
-      onHit: mapReadonlyNonEmptyArray(procedure.onHit, (effect) =>
-        hitEffectWithChosenDamageType(effect, damageType),
-      ),
-    },
-  };
-}
+): StatBlockProcedureEntry =>
+  entry.kind === "executable" && entry.procedure.kind === "attack_roll"
+    ? {
+        ...entry,
+        procedure: attackWithChosenDamageType(entry.procedure, damageType),
+      }
+    : entry;
+
+const reactionEntryWithChosenDamageType = (
+  entry: StatBlockReactionEntry,
+  damageType: DamageType,
+): StatBlockReactionEntry =>
+  entry.kind === "executable" && entry.procedure.kind === "attack_roll"
+    ? {
+        ...entry,
+        procedure: attackWithChosenDamageType(entry.procedure, damageType),
+      }
+    : entry;
 
 /** The Stat Block once its Resistance choice is this damage type. */
 function statBlockWithChosenDamageType(
@@ -68,6 +86,13 @@ function statBlockWithChosenDamageType(
     ...(source.bonusActions === undefined
       ? {}
       : { bonusActions: resolved(source.bonusActions) }),
+    ...(source.reactions === undefined
+      ? {}
+      : {
+          reactions: mapReadonlyNonEmptyArray(source.reactions, (entry) =>
+            reactionEntryWithChosenDamageType(entry, damageType),
+          ),
+        }),
     ...(source.legendaryActions === undefined
       ? {}
       : {

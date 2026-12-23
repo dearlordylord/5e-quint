@@ -1033,7 +1033,10 @@ export type SelectedStatBlockAttackHitEffects = {
   readonly limitRider?: StatBlockAttackLimitRider;
   readonly burningRider?: StatBlockAttackBurningRider;
   readonly savingThrowRider?: StatBlockAttackSavingThrowRider;
-  /** The hit drains the target's Hit Point maximum by the damage it takes. */
+  /**
+   * The hit drains the target's Hit Point maximum by the damage it takes, or
+   * by the damage of the `damageType` alone when it names one.
+   */
   readonly hitPointMaximumDecrease?: StatBlockAttackHitPointMaximumDecrease;
 };
 

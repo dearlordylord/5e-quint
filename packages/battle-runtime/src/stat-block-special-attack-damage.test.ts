@@ -9,7 +9,7 @@
 // Piercing damage plus 7 (2d6) Fire damage. Being underwater doesn't grant
 // Resistance to this Fire damage."
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import type { DamageType } from "@dnd/shared/types";
+import { PositiveInteger, type DamageType } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -53,6 +53,7 @@ import {
   rolledAttack,
   snapshotRoundTrip,
 } from "./stat-block-attack-rider.test-support.ts";
+import { resolveAuthoredStatBlockDamageType } from "./stat-block-damage-type-choice.ts";
 import {
   statBlockAttackMechanicsSupport,
   statBlockProcedureEffectIsSupported,
@@ -443,6 +444,47 @@ describe("Half-Dragon's Claw", () => {
 
     expect(Result.isSuccess(restored("poison"))).toBe(true);
     expect(Result.isFailure(restored("cold"))).toBe(true);
+  });
+
+  test("the choice reaches the attacks of every section", () => {
+    const { statBlock: record } = monster("half_dragon", goblinId, 20);
+    const claw = record.statBlock.actions?.find(
+      (entry) =>
+        entry.kind === "executable" &&
+        entry.procedure.kind === "attack_roll" &&
+        entry.procedure.name === "Claw",
+    );
+    if (claw?.kind !== "executable" || claw.procedure.kind !== "attack_roll") {
+      throw new Error("Expected the Claw.");
+    }
+    const resolved = resolveAuthoredStatBlockDamageType(
+      {
+        ...record,
+        statBlock: {
+          ...record.statBlock,
+          bonusActions: [claw],
+          reactions: [{ ...claw, trigger: { kind: "hit_by_attack_roll" } }],
+          legendaryActions: {
+            uses: { kind: "fixed", uses: PositiveInteger(3) },
+            entries: [claw],
+          },
+        },
+      },
+      "cold",
+    );
+    if (Result.isFailure(resolved)) throw new Error("Expected a Stat Block.");
+
+    const { bonusActions, reactions, legendaryActions } =
+      resolved.success.statBlock;
+    for (const entry of [
+      bonusActions?.[0],
+      reactions?.[0],
+      legendaryActions?.entries[0],
+    ]) {
+      expect(entry).toMatchObject({
+        procedure: { onHit: [{}, { kind: "damage", damageType: "cold" }] },
+      });
+    }
   });
 
   test("its damage has no type to deal until the choice is made", () => {
