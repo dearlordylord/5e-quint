@@ -735,15 +735,16 @@ function discoverAdditionalClassGrantedHoles(
   }
   /* v8 ignore stop -- @preserve */
 
+  const classFeatureGrantHoles = discoverClassFeatureGrantHolesInLevelOrder(
+    projection.value.facts.featureGrants,
+    classLevel,
+    draft,
+    unitLibrary,
+    false,
+    supportProfile,
+  );
   return [
-    ...discoverClassFeatureGrantHolesInLevelOrder(
-      projection.value.facts.featureGrants,
-      classLevel,
-      draft,
-      unitLibrary,
-      false,
-      supportProfile,
-    ),
+    ...classFeatureGrantHoles,
     ...proficiencyGrantChoiceHoles(
       classUnitId,
       projection.value.facts.multiclassProficiencies,
@@ -755,6 +756,15 @@ function discoverAdditionalClassGrantedHoles(
       classLevel,
       unitLibrary,
     }).flatMap((hole) => unselectedUnitChoiceHole(draft, hole, supportProfile)),
+    ...discoverClassSpellcastingHoles(
+      classUnitId,
+      classLevel,
+      projection.value.facts,
+      draft,
+      supportProfile,
+      unitLibrary,
+      classFeatureGrantHoles,
+    ),
   ];
 }
 

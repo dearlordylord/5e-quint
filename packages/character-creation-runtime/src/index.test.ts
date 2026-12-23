@@ -5388,7 +5388,7 @@ describe("character creation finalization", () => {
         [testUnitChoiceSourceKey(
           authoredUnitId("cleric_divine_order"),
           CLASS_CANTRIP_CHOICE_KEY,
-        )]: [creationChoiceOptionId("light")],
+        )]: [creationChoiceOptionId("sacred_flame")],
       },
     });
     const druidMagician = completeSupportedProgressionDraft({
@@ -5406,7 +5406,7 @@ describe("character creation finalization", () => {
         [testUnitChoiceSourceKey(
           authoredUnitId("druid_primal_order"),
           CLASS_CANTRIP_CHOICE_KEY,
-        )]: [creationChoiceOptionId("guidance")],
+        )]: [creationChoiceOptionId("mending")],
       },
     });
 
@@ -5416,14 +5416,14 @@ describe("character creation finalization", () => {
         authoredUnitId("cleric_divine_order"),
         CLASS_CANTRIP_CHOICE_KEY,
       ),
-    ).toEqual(["light"]);
+    ).toEqual(["sacred_flame"]);
     expect(
       selectedChoiceOptionIds(
         druidMagician,
         authoredUnitId("druid_primal_order"),
         CLASS_CANTRIP_CHOICE_KEY,
       ),
-    ).toEqual(["guidance"]);
+    ).toEqual(["mending"]);
 
     const clericBuild = finalizeCharacterDraft({
       draft: clericThaumaturge,
@@ -5445,13 +5445,13 @@ describe("character creation finalization", () => {
         clericBuild.build,
         authoredUnitId("class_cleric"),
       ),
-    ).toEqual(expect.arrayContaining(["light"]));
+    ).toEqual(["guidance", "light", "mending", "sacred_flame"]);
     expect(
       spellcastingSourceCantrips(
         druidBuild.build,
         authoredUnitId("class_druid"),
       ),
-    ).toEqual(expect.arrayContaining(["guidance"]));
+    ).toEqual(["druidcraft", "elementalism", "mending"]);
   });
 
   test("rejects Rogue Expertise choices that are not already skill proficiencies", () => {

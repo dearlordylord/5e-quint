@@ -29,7 +29,6 @@ import {
   finalizedSelections,
   parseCharacterBuildSpeciesChoiceFacts,
   isSupportedBackgroundAbilityScoreIncrease,
-  selectedPreparedSpellsAreInSelectedSpellbook,
 } from "./finalization.ts";
 import { unitSource } from "./hole-factories.ts";
 import {
@@ -447,25 +446,6 @@ describe("character finalization boundaries", () => {
         message: expected,
       }),
     );
-  });
-
-  test("rejects unknown spellbook owners while accepting non-Wizard owners", () => {
-    expect(
-      selectedPreparedSpellsAreInSelectedSpellbook(
-        selectionsWithStartingClass(
-          classUnitId(authoredUnitId("synthetic_unknown_class")),
-        ),
-        unitLibrary,
-      ),
-    ).toBe(false);
-    expect(
-      selectedPreparedSpellsAreInSelectedSpellbook(
-        selectionsWithStartingClass(
-          classUnitId(authoredUnitId("class_fighter")),
-        ),
-        unitLibrary,
-      ),
-    ).toBe(true);
   });
 
   test("checks background score increases against readable installed facts", () => {

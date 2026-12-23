@@ -629,8 +629,7 @@
     "packages/character-creation-runtime/src/finalization.ts": {
       "module/binding:classFeatureAcquisitionAbilityCheckBonusFeature": 11,
       "module/binding:decodedUnitProficiencySubjects": 16,
-      "module/binding:executableSupportIssues": 12,
-      "module/binding:finalizedBuildSpellcastingSource": 16,
+      "module/binding:executableSupportIssues": 11,
       "module/binding:finalizedClassFeatureAcquisitionAbilityCheckBonusFeatures": 9,
       "module/binding:finalizedSelections": 11
     },

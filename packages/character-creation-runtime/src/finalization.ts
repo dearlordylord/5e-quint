@@ -72,6 +72,7 @@ import type {
   PassiveMechanics,
   DragonbornSpeciesRecord,
   UnitRecord,
+  WizardSpellcastingCreation,
 } from "@dnd/surface/surface/types";
 import {
   discoverCreationHoles,
@@ -316,10 +317,6 @@ type BackgroundAbilityScoreIncreaseDelta = {
 
 type ClassCreationFacts = CharacterDefinitionClassFacts;
 type SpeciesCreationFacts = CharacterDefinitionSpeciesFacts;
-type WizardClassCreationFacts = Extract<
-  CharacterDefinitionClassFacts,
-  { readonly className: "wizard" }
->;
 
 type ClassFactsByUnitId = ReadonlyMap<UnitRecord["id"], ClassCreationFacts>;
 type FinalizationIssues = NonEmptyReadonlyArray<CreationFinalizationIssue>;
@@ -809,14 +806,13 @@ export function executableSupportIssues(
       ),
       { tag: "missingSpellcastingFacts" },
     ),
-    ...(dependencies.classFactsByUnitId.value.has(
-      startingClassUnitId(selections.progression),
-    )
-      ? expectedValueIssue(
-          selectedPreparedSpellsAreInSelectedSpellbook(selections, unitLibrary),
-          { tag: "preparedSpellSelectionMismatch" },
-        )
-      : []),
+    ...expectedValueIssue(
+      selectedPreparedSpellsAreInSelectedSpellbook(
+        selections,
+        dependencies.classFactsByUnitId.value,
+      ),
+      { tag: "preparedSpellSelectionMismatch" },
+    ),
     ...expectedValueIssue(
       finalizedWizardSpellbookSelectionsAreDistinct(selections),
       { tag: "duplicateWizardSpellbookSelection" },
@@ -1224,35 +1220,27 @@ function spellcastingFactsAuthoredForSelectedClassLevels(
   });
 }
 
-export function selectedPreparedSpellsAreInSelectedSpellbook(
+function selectedPreparedSpellsAreInSelectedSpellbook(
   selections: FinalizedCharacterSelections,
-  unitLibrary: UnitCatalog,
+  classFactsByUnitId: ClassFactsByUnitId,
 ): boolean {
-  const classUnit = unitLibrary.getUnit(
-    startingClassUnitId(selections.progression),
-  );
-  if (Option.isNone(classUnit)) return false;
-  const classProjection = projectCharacterDefinition(classUnit.value);
-  if (
-    classProjection.tag !== "readable" ||
-    classProjection.value.kind !== "class" ||
-    !isWizardClassCreationFacts(classProjection.value.facts)
-  ) {
-    return true;
-  }
+  return [...classFactsByUnitId].every(([classUnitId, classFacts]) => {
+    const spellcasting = classSpellcastingCreation(
+      classFacts,
+      classLevelForUnit(selections.progression, classUnitId),
+    );
+    return (
+      spellcasting === undefined ||
+      !isWizardSpellcastingCreation(spellcasting) ||
+      preparedSpellsAreInSpellbook(selections, spellcasting)
+    );
+  });
+}
 
-  const spellcasting = classSpellcastingCreationAtLevel(
-    classProjection.value.facts.spellcasting,
-    classLevelForUnit(
-      selections.progression,
-      startingClassUnitId(selections.progression),
-    ),
-  );
-  /* v8 ignore start -- @preserve -- Admitted Wizard class facts project Wizard spellcasting at every supported character-creation level. */
-  if (spellcasting == null || !isWizardSpellcastingCreation(spellcasting)) {
-    return false;
-  }
-  /* v8 ignore stop -- @preserve */
+function preparedSpellsAreInSpellbook(
+  selections: FinalizedCharacterSelections,
+  spellcasting: WizardSpellcastingCreation,
+): boolean {
   const unitChoices = unitChoiceSelections(selections);
   const selectedSpellbook = new Set(
     selectedWizardSpellbookUnitRefs(unitChoices),
@@ -4120,15 +4108,15 @@ function supportedFinalizationChoiceHoles(
     speciesSelectedOriginFeatGrantChoiceHolesForFinalization(input).flatMap(
       (hole) => compact([requireUnitChoiceCreationHole(hole)]),
     );
-  const spellcastingHoles = classSpellcastingChoiceHoles(
-    startingClassUnitId(input.selections.progression),
-    input.classFacts,
-    classLevelForUnit(
-      input.selections.progression,
-      startingClassUnitId(input.selections.progression),
-    ),
-    input.unitLibrary,
-  ).flatMap((hole) => compact([requireUnitChoiceCreationHole(hole)]));
+  const spellcastingHoles = [...input.classFactsByUnitId].flatMap(
+    ([classUnitId, facts]) =>
+      classSpellcastingChoiceHoles(
+        classUnitId,
+        facts,
+        classLevelForUnit(input.selections.progression, classUnitId),
+        input.unitLibrary,
+      ).flatMap((hole) => compact([requireUnitChoiceCreationHole(hole)])),
+  );
   const selectedClassFeatureAcquisitionGrantHoles = [
     ...input.classFactsByUnitId,
   ].flatMap(([classUnitId, facts]) =>
@@ -5610,7 +5598,6 @@ export function finalizedBuildSpellcasting(input: {
   readonly supportedSelections: ExecutableSupportSelections;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterBuildSpellcasting | undefined, FinalizationIssues> {
-  const startingUnitId = startingClassUnitId(input.selections.progression);
   const projections = [...input.classFactsByUnitId].flatMap(
     ([classUnitId, classFacts]) => {
       const projection = finalizedBuildSpellcastingSource({
@@ -5620,7 +5607,6 @@ export function finalizedBuildSpellcasting(input: {
           input.selections.progression,
           classUnitId,
         ),
-        includeEmptySource: classUnitId === startingUnitId,
         selections: input.selections,
         supportedSelections: input.supportedSelections,
         unitLibrary: input.unitLibrary,
@@ -5663,7 +5649,6 @@ function finalizedBuildSpellcastingSource(input: {
   readonly classUnitId: UnitRecord["id"];
   readonly classFacts: ClassCreationFacts;
   readonly classLevel: number;
-  readonly includeEmptySource: boolean;
   readonly selections: FinalizedCharacterSelections;
   readonly supportedSelections: ExecutableSupportSelections;
   readonly unitLibrary: UnitCatalog;
@@ -5688,13 +5673,6 @@ function finalizedBuildSpellcastingSource(input: {
       supportedSelections.unitChoices,
       unitSource(classUnitId, CLASS_PREPARED_SPELL_CHOICE_KEY),
     );
-    if (
-      !input.includeEmptySource &&
-      cantrips.length === 0 &&
-      preparedSpells.length === 0
-    ) {
-      return undefined;
-    }
 
     return {
       source: {
@@ -5721,13 +5699,6 @@ function finalizedBuildSpellcastingSource(input: {
       supportedSelections.unitChoices,
       unitSource(classUnitId, CLASS_PREPARED_SPELL_CHOICE_KEY),
     );
-    if (
-      !input.includeEmptySource &&
-      cantrips.length === 0 &&
-      preparedSpells.length === 0
-    ) {
-      return undefined;
-    }
 
     return {
       source: {
@@ -5765,14 +5736,6 @@ function finalizedBuildSpellcastingSource(input: {
     supportedSelections.unitChoices,
     unitSource(classUnitId, WIZARD_PREPARED_SPELL_CHOICE_KEY),
   );
-  if (
-    !input.includeEmptySource &&
-    cantrips.length === 0 &&
-    spellbook.length === 0 &&
-    preparedSpells.length === 0
-  ) {
-    return undefined;
-  }
 
   return {
     source: {
@@ -5877,12 +5840,6 @@ function ownedEquipmentDefaultSlot(
   }
 
   return "main";
-}
-
-function isWizardClassCreationFacts(
-  facts: ClassCreationFacts,
-): facts is WizardClassCreationFacts {
-  return facts.className === "wizard";
 }
 
 function classSpellcastingCreation(
