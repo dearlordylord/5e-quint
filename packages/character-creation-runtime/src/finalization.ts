@@ -107,7 +107,9 @@ import { spellcastingSlotPoolForProgression } from "./multiclass-spell-slots.ts"
 import {
   backgroundToolChoiceSpec,
   classFeatureGrantChoiceHoles,
+  classFeatureOccurrenceLevels,
   classSpellcastingChoiceHoles,
+  isClassFeatureProficiencySelectionForGrant,
   choiceOptionIdsFitHole,
   choiceSelectionOptionIds,
   choiceSelectionMatchesHole,
@@ -3976,23 +3978,29 @@ function supportedFinalizationChoiceHoles(
         )
         .map((grant) => ({
           classUnitId,
+          featureGrants: facts.featureGrants,
           grant,
         })),
     )
-    .flatMap(({ classUnitId, grant }) =>
+    .flatMap(({ classUnitId, featureGrants, grant }) =>
       classFeatureGrantChoiceHoles(grant.unitId, input.unitLibrary, {
         grantLevel: grant.level,
-        classLevel: classLevelForUnit(
-          input.selections.progression,
-          classUnitId,
+        ...classFeatureOccurrenceLevels(
+          featureGrants,
+          grant,
+          classLevelForUnit(input.selections.progression, classUnitId),
+          input.unitLibrary,
         ),
         ownedSkillExpertise: skillExpertiseFromChoiceSelections(
           input.selections.choices,
           input.unitLibrary,
           (selection) =>
-            selection.kind === "unitChoice" &&
-            selection.source.unitId === grant.unitId &&
-            selection.source.choiceKey === CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
+            isClassFeatureProficiencySelectionForGrant(
+              selection,
+              grant.unitId,
+              grant.level,
+              input.unitLibrary,
+            ),
         ),
         ownedSkillProficiencies: selectedSkillProficiencies(
           input.selections,
