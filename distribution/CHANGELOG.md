@@ -48,7 +48,6 @@
   force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
   its roll.
 
-
 - Beacon of Hope joins the SRD unit catalog and runs in battle, as the new
   spell procedure `savingThrowAdvantageAndMaximizedHealing`. The caster picks
   any number of creatures within 30 feet (`spellTargetList`); while it
@@ -95,6 +94,10 @@
   installed Unit. The three spells have no battle procedure yet:
   `spellBattleSupport` answers `notBattleOwned` for them, and battle doesn't
   offer them.
+
+- After a failed save against Ray of Enfeeblement, a Stat Block creature's
+  Strength attacks now have Disadvantage, as a Character's already did; before,
+  a Stat Block attack never counted as using Strength (#1031).
 
 - Horde Breaker's second attack with an Ammunition weapon spends its own piece
   of ammunition, on a hit or a miss. The battle offers it only while the

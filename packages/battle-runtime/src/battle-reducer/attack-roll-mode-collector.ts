@@ -10,12 +10,13 @@ import {
 } from "./combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { Ability, MovementFeet } from "@dnd/shared/types";
+import type { MovementFeet } from "@dnd/shared/types";
 import { creatureTypeProtectionGrantsAttackDisadvantage } from "../active-effect/creature-type-protection.ts";
-import type {
-  CharacterUnarmedStrikeActionOption,
-  CharacterWeaponAttackActionOption,
-  SupportedAttackActionOption,
+import {
+  attackExecutionAbility,
+  type CharacterUnarmedStrikeActionOption,
+  type CharacterWeaponAttackActionOption,
+  type SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import type {
   BattleCreatureState,
@@ -781,7 +782,8 @@ function attackerEffectsGrantAttackRollMode(
       (effect) =>
         (effect.kind === "nextAttackRollBySelf" ||
           (effect.kind === "abilityD20TestRollModeEndTurnSave" &&
-            attackUsesAbility(attack, effect.ability)) ||
+            attack !== undefined &&
+            attackExecutionAbility(attack) === effect.ability) ||
           (effect.kind === "selfAttackRollAndAbilityCheckRollMode" &&
             !ongoingSpellEffectSuppressedByMagicSuppressionEmanation(state, {
               kind: "spellActiveEffect",
@@ -869,19 +871,6 @@ function attackerPerceivesPerceptionGatedAttackRollDefenseTargetWithBypassSense(
       fact.attackerId === attackerId &&
       fact.targetId === targetId,
   );
-}
-
-function attackUsesAbility(
-  attack: SupportedAttackActionOption | undefined,
-  ability: Ability,
-): boolean {
-  if (attack?.kind === "weapon") {
-    return attack.ability === ability;
-  }
-  if (attack?.kind === "unarmedStrike") {
-    return attack.attackAbility === ability;
-  }
-  return false;
 }
 
 export function attackAbilityMatchesModifier(
