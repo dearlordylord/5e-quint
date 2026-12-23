@@ -1359,7 +1359,7 @@ export function finishAttackDamageApplication(
 
 /**
  * The hit's damage and its conditions or limit are one step, so a Reaction to
- * the damage dealt finds the target with them (ASSUMPTIONS A112).
+ * the damage dealt finds the target with them (ASSUMPTIONS A129).
  */
 function battleAfterHitRidersWithDamage(
   input: AttackDamageApplication,
