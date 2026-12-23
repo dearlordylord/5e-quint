@@ -308,6 +308,26 @@ describe("a class level gain in a class the character doesn't have", () => {
   });
 });
 
+describe("a gained class's languages", () => {
+  test("a Rogue who chose Druidic learns nothing new from Druid", () => {
+    const rogue = created(["rogue"], ["rogue", "druid"], {
+      [testUnitChoiceSourceKey(
+        unitId("rogue_thieves_cant"),
+        "class_feature_language_choice",
+      )]: [creationChoiceOptionId("Druidic")],
+    });
+    const druid = advanced(
+      rogue,
+      newClassLevelGain("druid", newClassChoices(rogue, "druid")),
+    );
+
+    expect(
+      rogue.classFeatureLanguages.map(({ language }) => language),
+    ).toContain("Druidic");
+    expect(druid.classFeatureLanguages).toEqual(rogue.classFeatureLanguages);
+  });
+});
+
 describe("a refused first level in a class", () => {
   const fighter = created(["fighter"], ["fighter", "wizard"]);
   const wizardChoices = newClassChoices(fighter, "wizard");
@@ -321,6 +341,22 @@ describe("a refused first level in a class", () => {
     const message = Result.isFailure(result) ? result.failure.message : "";
     for (const key of choiceKeys(newClassHoles(fighter, "wizard")))
       expect(message).toContain(key);
+  });
+
+  test("names a missing Fighting Style feat", () => {
+    const wizard = created(["wizard"], ["wizard", "fighter"]);
+    const withoutFeat = newClassChoices(wizard, "fighter").filter(
+      ({ kind }) => kind !== "feat",
+    );
+
+    expect(
+      advance(wizard, newClassLevelGain("fighter", withoutFeat)),
+    ).toMatchObject({
+      failure: {
+        code: "invalidClassLevelChoices",
+        message: expect.stringContaining("fighter_fighting_style"),
+      },
+    });
   });
 
   test.each([

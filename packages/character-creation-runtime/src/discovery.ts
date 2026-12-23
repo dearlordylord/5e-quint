@@ -452,8 +452,16 @@ function wizardPreparedSpellHoleForSelectedSpellbook(
         : [],
     ),
   );
+  return preparedSpellHoleFromSpellbook(hole, selectedSpellbookOptionIds);
+}
+
+/** The prepared-spell hole with only spellbook spells, unless the spellbook holds too few. */
+export function preparedSpellHoleFromSpellbook(
+  hole: ChoiceCreationHole,
+  spellbookOptionIds: ReadonlySet<CreationChoiceOptionId>,
+): ChoiceCreationHole {
   const options = hole.options.filter((option) =>
-    selectedSpellbookOptionIds.has(option.optionId),
+    spellbookOptionIds.has(option.optionId),
   );
   return options.length >= choiceCardinalityMax(hole.cardinality)
     ? { ...hole, options }

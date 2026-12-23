@@ -3459,13 +3459,35 @@ function finalizedClassFeatureLanguages(
   readonly CharacterBuildClassFeatureLanguage[],
   ProjectionIssues
 > {
+  return classFeatureLanguagesOfFeatures({
+    featureUnitIds: characterBuildFeatureUnitIds(input, input.unitLibrary),
+    ownedLanguages: input.originLanguages,
+    ownedGrantedLanguage: "issue",
+    unitChoices: input.unitChoices,
+    unitLibrary: input.unitLibrary,
+  });
+}
+
+/**
+ * The languages these features give. A character who gains a class later may
+ * already know the language it grants, such as a Rogue who chose Druidic:
+ * `ownedGrantedLanguage` says whether that is an issue or adds nothing.
+ */
+export function classFeatureLanguagesOfFeatures(input: {
+  readonly featureUnitIds: readonly UnitRecord["id"][];
+  readonly ownedLanguages: readonly CharacterBuildClassFeatureLanguage["language"][];
+  readonly ownedGrantedLanguage: "issue" | "skip";
+  readonly unitChoices: readonly UnitChoiceSelection[];
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  readonly CharacterBuildClassFeatureLanguage[],
+  ProjectionIssues
+> {
   const issues: CharacterBuildProjectionIssue[] = [];
   const classFeatureLanguages: CharacterBuildClassFeatureLanguage[] = [];
-  const knownLanguages = new Set<
-    CharacterBuildClassFeatureLanguage["language"]
-  >(input.originLanguages);
+  const knownLanguages = new Set(input.ownedLanguages);
 
-  for (const unitId of characterBuildFeatureUnitIds(input, input.unitLibrary)) {
+  for (const unitId of input.featureUnitIds) {
     collectFinalizedClassFeatureLanguages({
       ...input,
       unitId,
@@ -3481,7 +3503,10 @@ function finalizedClassFeatureLanguages(
     : Result.fail(nonEmptyIssues);
 }
 
-type ClassFeatureLanguageCollection = FinalizedClassFeatureLanguagesInput & {
+type ClassFeatureLanguageCollection = Pick<
+  Parameters<typeof classFeatureLanguagesOfFeatures>[0],
+  "ownedGrantedLanguage" | "unitChoices" | "unitLibrary"
+> & {
   readonly unitId: UnitRecord["id"];
   readonly issues: CharacterBuildProjectionIssue[];
   readonly classFeatureLanguages: CharacterBuildClassFeatureLanguage[];
@@ -3521,6 +3546,7 @@ function collectFixedClassFeatureLanguage(
     return;
   }
   if (input.knownLanguages.has(language.success)) {
+    if (input.ownedGrantedLanguage === "skip") return;
     input.issues.push(
       characterBuildProjectionIssue({
         tag: "duplicateClassFeatureLanguage",
@@ -6608,11 +6634,7 @@ export function classFeatureAcquisitionFixedProficiencySubjects(
     selection.source,
     unitLibrary,
   );
-  /* v8 ignore start -- @preserve -- The caller invokes this projection only after matching the selection to acquisition-choice mechanics. */
-  if (mechanics === undefined) {
-    return [];
-  }
-  /* v8 ignore stop -- @preserve */
+  if (mechanics === undefined) return [];
   const optionIds = new Set(choiceSelectionOptionIds(selection));
   return mechanics.options
     .filter((option) => optionIds.has(creationChoiceOptionId(option.id)))

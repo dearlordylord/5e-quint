@@ -9,12 +9,12 @@ import type {
   CharacterBuildClassLevelGain,
 } from "./character-build-advancement.ts";
 import { projectClassDefinitionFacts } from "./character-definition-projection.ts";
-import { projectCharacterCreationClassFeatureSources } from "./character-feature-projection.ts";
 import type { CharacterBuildProgression } from "./character-progression-types.ts";
 import { decodeProficiencyGrantSubjectOptionId } from "./choice-option-codecs.ts";
 import {
   choiceOptionIdsFitHole,
   classFeatureGrantChoiceHoles,
+  preparedSpellHoleFromSpellbook,
   classSpellcastingChoiceHoles,
   grantExpertiseSkillSourceForSelection,
   proficiencyGrantChoiceHoles,
@@ -25,6 +25,7 @@ import {
   characterBuildProficiencies,
   classFeatureAcquisitionFixedProficiencySubjects,
   classFeatureAcquisitionOptionFeatures,
+  classFeatureLanguagesOfFeatures,
   finalizedBuildSpellcastingSource,
   finalizedClassChoiceFeaturesForSupportedChoices,
   finalizedClassFeatureAcquisitionAbilityCheckBonusFeatures,
@@ -32,14 +33,9 @@ import {
   uniqueValues,
 } from "./finalization.ts";
 import { selectedChoiceOption, unitSource } from "./hole-factories.ts";
-import {
-  languageFromCreationChoiceOptionId,
-  languageFromSurfaceLanguageId,
-} from "./language-codecs.ts";
 import { spellcastingSlotPoolForProgression } from "./multiclass-spell-slots.ts";
 import {
   CLASS_FEATURE_FEAT_CHOICE_KEY,
-  CLASS_FEATURE_LANGUAGE_CHOICE_KEY,
   CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
   WIZARD_PREPARED_SPELL_CHOICE_KEY,
   WIZARD_SPELLBOOK_CHOICE_KEY,
@@ -63,7 +59,6 @@ type UnitChoiceGain = Extract<
   CharacterBuildChoiceGain,
   { readonly kind: "unitChoice" }
 >;
-type ClassFeatureLanguages = CharacterBuildProjection["classFeatureLanguages"];
 
 /** A gained choice as the selection it makes, or undefined unless exactly one gain fits the hole. */
 export function gainedSelectionForHole(
@@ -174,8 +169,8 @@ export function applyNewClassChoices(input: {
       gainedChoices: levelGain.gainedChoices ?? [],
     });
     const choices = yield* gainedSelections(
-      holes.filter((hole) => !isFeatHole(hole)),
-      unitChoiceGains(levelGain.gainedChoices),
+      holes,
+      levelGain.gainedChoices ?? [],
       classUnit.id,
     );
     const proficiencies = yield* gainedProficiencySubjects(
@@ -189,6 +184,18 @@ export function applyNewClassChoices(input: {
       ),
       () => choicesIssue("A gained ability check bonus isn't supported."),
     );
+    const languages = yield* Result.mapError(
+      classFeatureLanguagesOfFeatures({
+        featureUnitIds: firstLevelFeatureUnitIds(
+          projectClassDefinitionFacts(classUnit),
+        ),
+        ownedLanguages: knownLanguages(build),
+        ownedGrantedLanguage: "skip",
+        unitChoices: choices,
+        unitLibrary,
+      }),
+      () => choicesIssue("A gained language isn't supported."),
+    );
     return {
       ...withNewClassSpellcasting(input, choices),
       features: [
@@ -198,10 +205,7 @@ export function applyNewClassChoices(input: {
         ...abilityCheckBonuses,
       ],
       proficiencyChoices: [...build.proficiencyChoices, ...proficiencies],
-      classFeatureLanguages: [
-        ...build.classFeatureLanguages,
-        ...gainedLanguages(input, choices),
-      ],
+      classFeatureLanguages: [...build.classFeatureLanguages, ...languages],
     };
   });
 }
@@ -260,17 +264,23 @@ function choiceProficiencySubjects(
   );
 }
 
+/** The choices made for every hole but the feats, which only have to be there. */
 function gainedSelections(
   holes: readonly ChoiceCreationHole[],
-  gains: readonly UnitChoiceGain[],
+  gainedChoices: readonly CharacterBuildChoiceGain[],
   classUnitId: ClassRecord["id"],
 ): Result.Result<
   readonly UnitChoiceSelection[],
   CharacterBuildAdvancementIssue
 > {
+  const gains = unitChoiceGains(gainedChoices);
   const selections: UnitChoiceSelection[] = [];
   const unmet: string[] = [];
   for (const hole of holes) {
+    if (isFeatHole(hole)) {
+      if (!hasFeatGain(hole, gainedChoices)) unmet.push(choiceLabel(hole));
+      continue;
+    }
     const selection = gainedSelectionForHole(hole, gains);
     if (selection === undefined) unmet.push(choiceLabel(hole));
     else selections.push(selection);
@@ -332,56 +342,6 @@ function withNewClassSpellcasting(
   };
 }
 
-/** A language the character already knows, such as a Druid's Druidic chosen earlier by a Rogue, adds nothing. */
-function gainedLanguages(
-  input: Pick<
-    Parameters<typeof applyNewClassChoices>[0],
-    "build" | "unitLibrary" | "classUnit"
-  >,
-  choices: readonly UnitChoiceSelection[],
-): ClassFeatureLanguages {
-  const known = new Set(knownLanguages(input.build));
-  const fixed = projectCharacterCreationClassFeatureSources(
-    firstLevelFeatureUnitIds(projectClassDefinitionFacts(input.classUnit)),
-    input.unitLibrary,
-  ).flatMap(({ unitId, facts: { mechanics } }) =>
-    (mechanics.family === "passive" ? mechanics.grants : []).flatMap(
-      (grant) => {
-        if (grant.kind !== "grant_language") return [];
-        const language = languageFromSurfaceLanguageId(grant.languageId);
-        return Result.isSuccess(language) && !known.has(language.success)
-          ? [
-              {
-                kind: "classFeatureLanguageGrant" as const,
-                sourceUnitId: unitId,
-                language: language.success,
-              },
-            ]
-          : [];
-      },
-    ),
-  );
-  const chosen = choices
-    .filter(
-      ({ source }) => source.choiceKey === CLASS_FEATURE_LANGUAGE_CHOICE_KEY,
-    )
-    .flatMap(({ source, options }) =>
-      options.flatMap(({ optionId }) => {
-        const language = languageFromCreationChoiceOptionId(optionId);
-        return Result.isSuccess(language)
-          ? [
-              {
-                kind: "classFeatureLanguageChoice" as const,
-                sourceUnitId: source.unitId,
-                language: language.success,
-              },
-            ]
-          : [];
-      }),
-    );
-  return [...fixed, ...chosen];
-}
-
 function knownLanguages(build: CharacterBuildProjection) {
   return [
     ...build.originLanguages,
@@ -407,15 +367,18 @@ function preparedFromSpellbook(
     hole.source.choiceKey !== WIZARD_PREPARED_SPELL_CHOICE_KEY
   )
     return hole;
+  const { unitId } = hole.source;
   const spellbook = choices.find(
-    ({ source }) => source.choiceKey === WIZARD_SPELLBOOK_CHOICE_KEY,
+    ({ source }) =>
+      source.unitId === unitId &&
+      source.choiceKey === WIZARD_SPELLBOOK_CHOICE_KEY,
   );
-  if (spellbook === undefined) return hole;
-  const optionIds = new Set(spellbook.options.map(({ optionId }) => optionId));
-  return {
-    ...hole,
-    options: hole.options.filter(({ optionId }) => optionIds.has(optionId)),
-  };
+  return spellbook === undefined
+    ? hole
+    : preparedSpellHoleFromSpellbook(
+        hole,
+        new Set(spellbook.options.map(({ optionId }) => optionId)),
+      );
 }
 
 /** A feat that can be taken only once isn't offered again. */
@@ -444,6 +407,18 @@ function isFeatHole({ source }: ChoiceCreationHole): boolean {
   return (
     source.tag === "unitChoice" &&
     source.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY
+  );
+}
+
+function hasFeatGain(
+  { source }: ChoiceCreationHole,
+  gains: readonly CharacterBuildChoiceGain[],
+): boolean {
+  return gains.some(
+    (gain) =>
+      gain.kind === "feat" &&
+      source.tag === "unitChoice" &&
+      gain.featureUnitId === source.unitId,
   );
 }
 
