@@ -2,6 +2,21 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block attacks whose hit has a short-lived effect run. 5 SRD attacks become
+  executable. The Worg's Bite gives the next attack roll against its target
+  Advantage, until the start of the worg's next turn. The Pirate Captain's Rapier
+  gives the pirate Advantage on its own next attack roll this turn, also after a
+  hit on an object. The Balor's Lightning Blade keeps its target from taking
+  Reactions until the start of the balor's next turn. The Frost Giant's Great Bow
+  and the Merfolk Skirmisher's Ocean Spear decrease their target's Speed by 10
+  feet until the end of its next turn, on each hit (ASSUMPTIONS A137). The Frost
+  Giant's, the Balor's and the Pirate Captain's Multiattacks run too. Breaking: an
+  authored attack's `onHit` can hold a `next_attack_roll_advantage`,
+  `prevent_reactions` or `decrease_speed`; the attack option's
+  `nextAttackRollRider` says whose rolls it affects in `rolls`, and its `mode` can
+  be `advantage`; the attack option can have a `limitRider`; an active effect's
+  `kind` can be `reactionsDenied`; and a Speed modifier's `overlap.feature` can be
+  `statBlockAttack`.
 - Stat Block attacks whose roll has Advantage in a printed circumstance run. 9
   SRD attacks become executable: those with Advantage against a target the
   attacker is grappling (the Ankheg's and the Mimic's Bites, the Bugbear

@@ -65,6 +65,7 @@ export const SPEED_DELTA_SOURCES = [
   "spellEffect",
   "weaponMasterySlow",
   "hamstringBlow",
+  "statBlockAttack",
   "heavyArmorStrength",
   "exhaustion",
 ] as const;
@@ -335,7 +336,8 @@ function cappedReductionContributions(
 
 // A feature's modifiers overlap as its text states: only the most recent
 // applies, or together they reduce Speed by no more than a cap. Each
-// modifier of a feature whose text states neither applies (Stunning Strike).
+// modifier of a feature whose text states neither applies (Stunning Strike, a
+// Stat Block attack).
 function featureModifierContributions(
   modifiers: readonly FeatureSpeedModifierEffect[],
 ): readonly SpeedContribution[] {

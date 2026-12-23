@@ -318,6 +318,8 @@ let Effect : Type =
       , escapeCheckRollMode : Optional Text
       , direction : Optional Text
       , distance : Optional ForcedMovementDistance
+      , appliesTo : Optional Text
+      , feet : Optional Natural
       , ability : Optional Text
       , dc : Optional Natural
       , unaffectedCreatureTypes : Optional (List Text)
@@ -346,6 +348,8 @@ let defaultEffect : Effect =
       , escapeCheckRollMode = None Text
       , direction = None Text
       , distance = None ForcedMovementDistance
+      , appliesTo = None Text
+      , feet = None Natural
       , ability = None Text
       , dc = None Natural
       , unaffectedCreatureTypes = None (List Text)
@@ -660,6 +664,34 @@ let pushTarget : ForcedMovementInput -> Effect =
 
 let pullTarget : ForcedMovementInput -> Effect =
       forcedMovement "straight_toward_source"
+
+let nextAttackRollAgainstTargetAdvantage : Effect =
+          defaultEffect
+      //  { kind = "next_attack_roll_advantage"
+          , appliesTo = Some "rolls_against_target"
+          , expiresAt = Some { kind = "source_next_turn_start" }
+          }
+
+let nextAttackRollBySourceAdvantage : Effect =
+          defaultEffect
+      //  { kind = "next_attack_roll_advantage"
+          , appliesTo = Some "rolls_by_source"
+          , expiresAt = Some { kind = "current_turn_end" }
+          }
+
+let preventReactions : Effect =
+          defaultEffect
+      //  { kind = "prevent_reactions"
+          , expiresAt = Some { kind = "source_next_turn_start" }
+          }
+
+let decreaseSpeed : { feet : Natural } -> Effect =
+      λ(input : { feet : Natural }) ->
+        defaultEffect
+        //  { kind = "decrease_speed"
+            , feet = Some input.feet
+            , expiresAt = Some { kind = "target_next_turn_end" }
+            }
 
 let nextAttackRollDisadvantage : { expiresAt : ConditionExpiration } -> Effect =
       λ(input : { expiresAt : ConditionExpiration }) ->
@@ -1620,6 +1652,10 @@ in  { Effect
     , pushTarget
     , pullTarget
     , nextAttackRollDisadvantage
+    , nextAttackRollAgainstTargetAdvantage
+    , nextAttackRollBySourceAdvantage
+    , preventReactions
+    , decreaseSpeed
     , targetSavingThrow
     , SavingThrowFailure
     , conditionUntil

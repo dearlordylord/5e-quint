@@ -351,6 +351,39 @@ type StatBlockProcedureEffect =
       readonly expiresAt: { readonly kind: "target_next_turn_end" };
     }
   /**
+   * "The next attack roll made against the target before the start of the
+   * worg's next turn has Advantage."
+   */
+  | {
+      readonly kind: "next_attack_roll_advantage";
+      readonly appliesTo: "rolls_against_target";
+      readonly expiresAt: { readonly kind: "source_next_turn_start" };
+    }
+  /**
+   * "The pirate has Advantage on the next attack roll it makes before the end
+   * of this turn."
+   */
+  | {
+      readonly kind: "next_attack_roll_advantage";
+      readonly appliesTo: "rolls_by_source";
+      readonly expiresAt: { readonly kind: "current_turn_end" };
+    }
+  /**
+   * "The target can't take Reactions until the start of the balor's next turn."
+   */
+  | {
+      readonly kind: "prevent_reactions";
+      readonly expiresAt: { readonly kind: "source_next_turn_start" };
+    }
+  /**
+   * "The target's Speed decreases by 10 feet until the end of its next turn."
+   */
+  | {
+      readonly kind: "decrease_speed";
+      readonly feet: PositiveInteger;
+      readonly expiresAt: { readonly kind: "target_next_turn_end" };
+    }
+  /**
    * "If the target is a creature that isn't an Undead or elf, it is subjected
    * to the following effect. Constitution Saving Throw: DC 10. Failure: The
    * target has the Paralyzed condition until the end of its next turn."

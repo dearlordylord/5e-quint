@@ -5910,6 +5910,41 @@ const StatBlockNextAttackRollDisadvantageEffectSchema = Schema.Struct({
   expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
 });
 
+/**
+ * "The next attack roll made against the target before the start of the worg's
+ * next turn has Advantage", or "the pirate has Advantage on the next attack
+ * roll it makes before the end of this turn."
+ */
+const StatBlockNextAttackRollAdvantageEffectSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("next_attack_roll_advantage"),
+    appliesTo: Schema.Literal("rolls_against_target"),
+    expiresAt: Schema.Struct({
+      kind: Schema.Literal("source_next_turn_start"),
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("next_attack_roll_advantage"),
+    appliesTo: Schema.Literal("rolls_by_source"),
+    expiresAt: Schema.Struct({ kind: Schema.Literal("current_turn_end") }),
+  }),
+]);
+
+/** "The target can't take Reactions until the start of the balor's next turn." */
+const StatBlockPreventReactionsEffectSchema = Schema.Struct({
+  kind: Schema.Literal("prevent_reactions"),
+  expiresAt: Schema.Struct({
+    kind: Schema.Literal("source_next_turn_start"),
+  }),
+});
+
+/** "The target's Speed decreases by 10 feet until the end of its next turn." */
+const statBlockDecreaseSpeedFields = <Feet extends Schema.Top>(feet: Feet) => ({
+  kind: Schema.Literal("decrease_speed"),
+  feet,
+  expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
+});
+
 const StatBlockConditionExpirationSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("source_next_turn_start") }),
   Schema.Struct({ kind: Schema.Literal("source_next_turn_end") }),
@@ -6119,7 +6154,7 @@ const statBlockTargetSavingThrowFields = <
   ),
 });
 
-const CreatureAttackEffectAtomSchema = Schema.Union([
+const creatureAttackEffectAtomUnionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("damage"),
     damageType: DamageTypeRefSchema,
@@ -6182,9 +6217,19 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
     ),
   ),
   StatBlockNextAttackRollDisadvantageEffectSchema,
+  StatBlockNextAttackRollAdvantageEffectSchema,
+  StatBlockPreventReactionsEffectSchema,
+  Schema.Struct(statBlockDecreaseSpeedFields(Schema.Finite)),
   StatBlockApplyConditionEffectSchema,
   EffectAtomSchema,
 ]);
+
+/** Named so emitted declarations refer to this union instead of repeating it. */
+export interface CreatureAttackEffectAtomSchema extends Readonly<
+  typeof creatureAttackEffectAtomUnionSchema
+> {}
+const CreatureAttackEffectAtomSchema: CreatureAttackEffectAtomSchema =
+  creatureAttackEffectAtomUnionSchema;
 
 /** "+5 (with Advantage if the target is Grappled by the mimic)". */
 const StatBlockAttackAdvantageFields = {
@@ -6483,7 +6528,7 @@ const StatBlockProcedureDamageAmountSchema = Schema.Union([
   }),
 ]);
 
-const AuthoredProcedureEffectAtomSchema = Schema.Union([
+const authoredProcedureEffectAtomUnionSchema = Schema.Union([
   StatBlockApplyConditionEffectSchema,
   ApplyConditionEffectSchema,
   Schema.Struct({
@@ -6547,7 +6592,19 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
     ),
   ),
   StatBlockNextAttackRollDisadvantageEffectSchema,
+  StatBlockNextAttackRollAdvantageEffectSchema,
+  StatBlockPreventReactionsEffectSchema,
+  Schema.Struct(
+    statBlockDecreaseSpeedFields(StatBlockProcedurePositiveIntegerSchema),
+  ),
 ]);
+
+/** Named so emitted declarations refer to this union instead of repeating it. */
+export interface AuthoredProcedureEffectAtomSchema extends Readonly<
+  typeof authoredProcedureEffectAtomUnionSchema
+> {}
+const AuthoredProcedureEffectAtomSchema: AuthoredProcedureEffectAtomSchema =
+  authoredProcedureEffectAtomUnionSchema;
 
 const AuthoredSaveSuccessOutcomeSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("half_damage") }),

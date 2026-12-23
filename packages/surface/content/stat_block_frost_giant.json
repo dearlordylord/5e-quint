@@ -24,11 +24,24 @@
     },
     "actions": [
       {
-        "description": "The giant makes two attacks, using Frost Axe or Great Bow in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinals": [
+                2,
+                3
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -79,11 +92,56 @@
         }
       },
       {
-        "description": "Ranged Attack Roll: +9, range 150/600 ft. Hit: 17 (2d10 + 6) Piercing damage plus 7 (2d6) Cold damage, and the target's Speed decreases by 10 feet until the end of its next turn.",
-        "kind": "textOnly",
-        "name": "Great Bow",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 9
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Great Bow",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 10,
+                  "flat": 6
+                },
+                "kind": "fixed",
+                "static": 17
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 6
+                },
+                "kind": "fixed",
+                "static": 7
+              },
+              "damageType": "cold",
+              "kind": "damage"
+            },
+            {
+              "expiresAt": {
+                "kind": "target_next_turn_end"
+              },
+              "feet": 10,
+              "kind": "decrease_speed"
+            }
+          ],
+          "rangeFeet": {
+            "long": 600,
+            "normal": 150
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

@@ -10,9 +10,9 @@ in { challengeRating = 19
         { cha = 22, con = 22, dex = 15, int = 20, str = 26, wis = 16 }
       , ac.value = { kind = "literal", value = 19 }
       , actions =
-    [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The balor makes one Flame Whip attack and one Lightning Blade attack.", reason = "unsupported_action_shape" }
+    [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +1 } }, rest = [ { procedureOrdinal = 3, count = { kind = "literal", value = +1 } } ] } } }
     , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Flame Whip", attackAbility = "str", attackBonus = +14, reachFeet = 30, onHit = { first = T.damage { damageType = "force", dice = 3, dieSize = 6, flat = Some +8, static = 18 }, rest = [ T.damage { damageType = "fire", dice = 5, dieSize = 6, flat = None Integer, static = 17 }, T.pullTarget { distance = T.upToFeet 25, maxCreatureSize = Some "huge" }, T.conditionIfSize { condition = "prone", maxCreatureSize = "huge" } ] } } }
-    , T.textOnly { procedureOrdinal = 3, name = "Lightning Blade", description = "Melee Attack Roll: +14, reach 10 ft. Hit: 21 (3d8 + 8) Force damage plus 22 (4d10) Lightning damage, and the target can't take Reactions until the start of the balor's next turn.", reason = "unsupported_action_shape" }
+    , T.executable { procedureOrdinal = 3, procedure = T.meleeAttack { name = "Lightning Blade", attackAbility = "str", attackBonus = +14, reachFeet = 10, onHit = { first = T.damage { damageType = "force", dice = 3, dieSize = 8, flat = Some +8, static = 21 }, rest = [ T.damage { damageType = "lightning", dice = 4, dieSize = 10, flat = None Integer, static = 22 }, T.preventReactions ] } } }
     ]
   , alignment = { morality = "evil", order = "chaotic" }
       , bonusActions =

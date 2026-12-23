@@ -28,6 +28,16 @@ const nextAttackRoll: HitEffect = {
   kind: "next_attack_roll_disadvantage",
   expiresAt: { kind: "target_next_turn_end" },
 };
+const advantageAgainstTarget: HitEffect = {
+  kind: "next_attack_roll_advantage",
+  appliesTo: "rolls_against_target",
+  expiresAt: { kind: "source_next_turn_start" },
+};
+const advantageForAttacker: HitEffect = {
+  kind: "next_attack_roll_advantage",
+  appliesTo: "rolls_by_source",
+  expiresAt: { kind: "current_turn_end" },
+};
 const prone: HitEffect = {
   kind: "apply_condition_if_target_size_at_most",
   condition: "prone",
@@ -58,6 +68,7 @@ const PULL_RIDER = {
 };
 const NEXT_ATTACK_ROLL_RIDER = {
   mode: "disadvantage",
+  rolls: "byTarget",
   expiresAt: "target_next_turn_end",
 };
 
@@ -94,6 +105,28 @@ describe("Stat Block push, pull and next-attack-roll support", () => {
       { nextAttackRollRider: NEXT_ATTACK_ROLL_RIDER },
     ],
     [
+      "Advantage against the target",
+      [damage, advantageAgainstTarget],
+      {
+        nextAttackRollRider: {
+          mode: "advantage",
+          rolls: "againstTarget",
+          expiresAt: "source_next_turn_start",
+        },
+      },
+    ],
+    [
+      "Advantage for the attacker",
+      [damage, advantageForAttacker],
+      {
+        nextAttackRollRider: {
+          mode: "advantage",
+          rolls: "byAttacker",
+          expiresAt: "current_turn_end",
+        },
+      },
+    ],
+    [
       "a pull, then Prone",
       [damage, pull, prone],
       { forcedMovementRider: PULL_RIDER },
@@ -114,6 +147,7 @@ describe("Stat Block push, pull and next-attack-roll support", () => {
     ["after the Disadvantage", [damage, nextAttackRoll, push]],
     ["beside a drain", [damage, drain, push]],
     ["after alternative damage", [alternative, push]],
+    ["before Advantage", [damage, push, advantageAgainstTarget]],
   ])("refuses a push or pull %s", (_place, onHit) => {
     expect(
       supportedStatBlockAttackMovementAndNextAttackRiders(attackWith(onHit)),

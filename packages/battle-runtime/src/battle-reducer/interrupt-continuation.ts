@@ -3,6 +3,7 @@ import {
   stateWithCurrentInterruptFrame,
 } from "./retained-object-outcomes.ts";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
+import { attackLimit } from "../statblock-attack-limit-support.ts";
 import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
 import { attackGrantForHostSubject } from "./statblock-attacks.ts";
 import {
@@ -1246,12 +1247,13 @@ function attackDamageContinuationHitRiders(
   >,
 ): Pick<
   AttackDamageApplication,
-  "hitPointMaximumDecrease" | "timedConditions"
+  "hitPointMaximumDecrease" | "timedConditions" | "limit"
 > {
   return Match.value(continuation.continuation).pipe(
     Match.when({ kind: "primaryAttackDamage" }, ({ attack }) => ({
       hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
       timedConditions: attackTimedConditions(attack),
+      limit: attackLimit(attack),
     })),
     Match.when({ kind: "damageOnly" }, () => ({})),
     Match.exhaustive,

@@ -1,6 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT
-// A stat block attack's push or pull of its target, and the Disadvantage it
-// gives the target's next attack roll.
+// A stat block attack's push or pull of its target.
 import { movementFeet } from "@dnd/shared/types";
 import type {
   StatBlockAttackActionOption,
@@ -18,11 +17,6 @@ import { creatureSizeIsAtMost } from "../statblock-attack-hit-condition-support.
 import { attackTargetDistanceFeet } from "./attack-spatial.ts";
 import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
-import { battleWithNextAttackRollDisadvantage } from "./next-attack-roll-disadvantage.ts";
-import {
-  END_OF_NEXT_TURN_DURING_TURN,
-  endOfNextTurnExpiration,
-} from "./spell-end-target-state.ts";
 
 type StatBlockAttackHit = {
   readonly state: BattleState;
@@ -141,28 +135,4 @@ function stateAfterForcedMovement(
     target.combatantId,
     movementFeet(distanceBeforeFeet + disposition.distanceFeet),
   );
-}
-
-/** The battle with the Disadvantage the hit gives its target's next attack roll. */
-export function battleWithStatBlockAttackNextAttackRollRider(input: {
-  readonly state: BattleState;
-  readonly attackerId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly attack: StatBlockAttackActionOption;
-}): BattleState {
-  const { state, attackerId, targetId, attack } = input;
-  const rider = attack.attack.onHit.nextAttackRollRider;
-  const target = state.combatants.get(targetId);
-  if (rider === undefined || target === undefined) return state;
-  return battleWithNextAttackRollDisadvantage({
-    state,
-    target,
-    sourceProcedureRef: attack.procedureRef,
-    sourceCombatantId: attackerId,
-    expiresAt: endOfNextTurnExpiration(
-      state,
-      targetId,
-      END_OF_NEXT_TURN_DURING_TURN,
-    ),
-  });
 }

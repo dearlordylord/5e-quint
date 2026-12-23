@@ -1,5 +1,6 @@
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
+import { attackLimit } from "../statblock-attack-limit-support.ts";
 import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
 import { hitDamageDecisions } from "./hit-damage-type-decisions.ts";
 import { SINGLE_ATTACK_KEY } from "./spell-emanation-target-damage.ts";
@@ -1882,6 +1883,7 @@ function resolveReactionAttackDamageTransaction(input: {
     deathFailuresAtZeroHp: critical ? 2 : 1,
     hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
     timedConditions: attackTimedConditions(attack),
+    limit: attackLimit(attack),
     damageDisposition: fillSet.damageDisposition,
     ...pathDamageApplication,
     concentrationSavingThrow: primaryConcentrationSavingThrow,

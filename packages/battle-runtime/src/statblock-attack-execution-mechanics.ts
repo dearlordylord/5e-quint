@@ -14,6 +14,7 @@ import {
 } from "./statblock-attack-hit-condition-support.ts";
 import { supportedStatBlockAttackHitPointMaximumDecreases } from "./statblock-attack-hit-point-maximum-support.ts";
 import { supportedStatBlockAttackGrappleRiders } from "./statblock-attack-grapple-support.ts";
+import { supportedStatBlockAttackLimitRiders } from "./statblock-attack-limit-support.ts";
 import { supportedStatBlockAttackMovementAndNextAttackRiders } from "./statblock-attack-forced-movement-support.ts";
 import { supportedStatBlockAttackSavingThrowRiders } from "./statblock-attack-saving-throw-support.ts";
 import { supportedStatBlockAttackTimedConditionRiders } from "./statblock-attack-timed-condition-support.ts";
@@ -47,8 +48,9 @@ export function statBlockProcedureEffectIsSupported(
 /**
  * An attack roll's hit effect the battle applies: its damage or a rider after
  * it. A drain, a straight-movement rider, a grapple, a condition for a time,
- * a push or pull and Disadvantage on the next attack roll are hit riders only:
- * no save or support runtime applies one.
+ * a push or pull, Advantage or Disadvantage on a next attack roll and a limit
+ * on Reactions or Speed are hit riders only: no save or support runtime
+ * applies one.
  */
 function statBlockAttackHitEffectIsSupported(
   effect: CreatureAttackRollMechanics["onHit"][number],
@@ -62,7 +64,8 @@ function statBlockAttackHitEffectIsSupported(
 /**
  * The hit's riders after its damage: a size-gated condition, a drain, a
  * straight-movement rider, a grapple, conditions for a time, a push or pull,
- * Disadvantage on the next attack roll, or a saving throw.
+ * Advantage or Disadvantage on a next attack roll, a saving throw, or a limit on
+ * Reactions or Speed.
  */
 function statBlockAttackHitRidersAreSupported(
   attack: CreatureAttackRollMechanics,
@@ -74,7 +77,8 @@ function statBlockAttackHitRidersAreSupported(
     supportedStatBlockAttackGrappleRiders(attack) !== null &&
     supportedStatBlockAttackTimedConditionRiders(attack) !== null &&
     supportedStatBlockAttackMovementAndNextAttackRiders(attack) !== null &&
-    supportedStatBlockAttackSavingThrowRiders(attack) !== null
+    supportedStatBlockAttackSavingThrowRiders(attack) !== null &&
+    supportedStatBlockAttackLimitRiders(attack) !== null
   );
 }
 

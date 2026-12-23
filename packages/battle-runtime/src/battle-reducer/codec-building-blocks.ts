@@ -450,10 +450,35 @@ export const StatBlockAttackForcedMovementRiderSchema = Schema.Struct({
   ),
 });
 
-const StatBlockAttackNextAttackRollRiderSchema = Schema.Struct({
-  mode: Schema.Literal("disadvantage"),
-  expiresAt: Schema.Literal("target_next_turn_end"),
-});
+const StatBlockAttackNextAttackRollRiderSchema = Schema.Union([
+  Schema.Struct({
+    mode: Schema.Literal("disadvantage"),
+    rolls: Schema.Literal("byTarget"),
+    expiresAt: Schema.Literal("target_next_turn_end"),
+  }),
+  Schema.Struct({
+    mode: Schema.Literal("advantage"),
+    rolls: Schema.Literal("againstTarget"),
+    expiresAt: Schema.Literal("source_next_turn_start"),
+  }),
+  Schema.Struct({
+    mode: Schema.Literal("advantage"),
+    rolls: Schema.Literal("byAttacker"),
+    expiresAt: Schema.Literal("current_turn_end"),
+  }),
+]);
+
+const StatBlockAttackLimitRiderSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("reactionsPrevented"),
+    expiresAt: Schema.Literal("source_next_turn_start"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("speedDecreased"),
+    feet: MovementFeet,
+    expiresAt: Schema.Literal("target_next_turn_end"),
+  }),
+]);
 
 const StatBlockAttackSavingThrowFailureSchema = Schema.Union([
   Schema.Struct({
@@ -530,6 +555,7 @@ const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
     StatBlockAttackNextAttackRollRiderSchema,
   ),
   savingThrowRider: Schema.optionalKey(StatBlockAttackSavingThrowRiderSchema),
+  limitRider: Schema.optionalKey(StatBlockAttackLimitRiderSchema),
   hitPointMaximumDecrease: Schema.optionalKey(HitPointMaximumDecreaseSchema),
 });
 

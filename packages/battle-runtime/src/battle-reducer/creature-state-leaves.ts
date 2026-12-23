@@ -471,7 +471,9 @@ export function combatantCanTakeReactions(
     combatantCanTakeActions(state, combatant) &&
     combatant.reactionAvailable &&
     !combatant.activeEffects.some(
-      (effect) => effect.kind === "saveGatedTurnConstraintBundle",
+      (effect) =>
+        effect.kind === "saveGatedTurnConstraintBundle" ||
+        effect.kind === "reactionsDenied",
     )
   );
 }

@@ -258,9 +258,32 @@ export type StatBlockAttackForcedMovementEffect = Extract<
 >;
 
 /** Disadvantage the hit gives its target's next attack roll (Morningstar). */
-export type StatBlockAttackNextAttackRollEffect = Extract<
+export type StatBlockAttackNextAttackRollDisadvantageEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "next_attack_roll_disadvantage" }
+>;
+
+/**
+ * Advantage the hit gives the next attack roll against its target (the Worg's
+ * Bite) or by its attacker (the Pirate Captain's Rapier).
+ */
+export type StatBlockAttackNextAttackRollAdvantageEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "next_attack_roll_advantage" }
+>;
+
+/** What the hit gives a later attack roll. */
+export type StatBlockAttackNextAttackRollEffect =
+  | StatBlockAttackNextAttackRollDisadvantageEffect
+  | StatBlockAttackNextAttackRollAdvantageEffect;
+
+/**
+ * What the hit limits for a time: its target's Reactions (Lightning Blade) or
+ * Speed (Great Bow).
+ */
+export type StatBlockAttackLimitEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "prevent_reactions" | "decrease_speed" }
 >;
 
 /** A saving throw the hit calls for from its target (the Ghoul's Claw). */
@@ -365,13 +388,14 @@ type SupportedStatBlockAttackEffectList =
         | StatBlockAttackForcedMovementEffect
         | StatBlockAttackNextAttackRollEffect
         | StatBlockAttackSavingThrowEffect
+        | StatBlockAttackLimitEffect
       ),
     ]
   | readonly [
       ...SupportedStatBlockBaseDamageEffectList,
       StatBlockAttackForcedMovementEffect,
       (
-        | StatBlockAttackNextAttackRollEffect
+        | StatBlockAttackNextAttackRollDisadvantageEffect
         | SupportedStatBlockAttackHitTargetSizeConditionEffect
       ),
     ];
@@ -546,12 +570,41 @@ export type StatBlockAttackForcedMovementRider = {
 
 /**
  * "The target has Disadvantage on the next attack roll it makes before the end
- * of its next turn."
+ * of its next turn", "the next attack roll made against the target before the
+ * start of the worg's next turn has Advantage", or "the pirate has Advantage on
+ * the next attack roll it makes before the end of this turn."
  */
-export type StatBlockAttackNextAttackRollRider = {
-  readonly mode: "disadvantage";
-  readonly expiresAt: StatBlockAttackNextAttackRollEffect["expiresAt"]["kind"];
-};
+export type StatBlockAttackNextAttackRollRider =
+  | {
+      readonly mode: "disadvantage";
+      readonly rolls: "byTarget";
+      readonly expiresAt: "target_next_turn_end";
+    }
+  | {
+      readonly mode: "advantage";
+      readonly rolls: "againstTarget";
+      readonly expiresAt: "source_next_turn_start";
+    }
+  | {
+      readonly mode: "advantage";
+      readonly rolls: "byAttacker";
+      readonly expiresAt: "current_turn_end";
+    };
+
+/**
+ * "The target can't take Reactions until the start of the balor's next turn",
+ * or "its Speed decreases by 10 feet until the end of its next turn."
+ */
+export type StatBlockAttackLimitRider =
+  | {
+      readonly kind: "reactionsPrevented";
+      readonly expiresAt: "source_next_turn_start";
+    }
+  | {
+      readonly kind: "speedDecreased";
+      readonly feet: MovementFeet;
+      readonly expiresAt: "target_next_turn_end";
+    };
 
 /**
  * "First Failure: The target has the Restrained condition. The target repeats
@@ -640,6 +693,12 @@ export type StatBlockAttackSavingThrowRider = {
 export type StatBlockAttackTimedConditions = {
   readonly procedureRef: BattleStatBlockProcedureExecutionRef;
   readonly riders: ReadonlyNonEmptyArray<StatBlockAttackTimedConditionRider>;
+};
+
+/** The limit a hit puts on its target, and the attack that puts it there. */
+export type StatBlockAttackLimit = {
+  readonly procedureRef: BattleStatBlockProcedureExecutionRef;
+  readonly rider: StatBlockAttackLimitRider;
 };
 
 export const STAT_BLOCK_ATTACK_ROLL_ADVANTAGE_PREDICATES = [
@@ -948,6 +1007,7 @@ export type SelectedStatBlockAttackHitEffects = {
   readonly timedConditionRiders?: ReadonlyNonEmptyArray<StatBlockAttackTimedConditionRider>;
   readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
   readonly nextAttackRollRider?: StatBlockAttackNextAttackRollRider;
+  readonly limitRider?: StatBlockAttackLimitRider;
   readonly savingThrowRider?: StatBlockAttackSavingThrowRider;
   /** The hit drains the target's Hit Point maximum by the damage it takes. */
   readonly hitPointMaximumDecrease?: HitPointMaximumDecrease;

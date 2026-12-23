@@ -1703,3 +1703,19 @@ Rest".
 
 [Giving the condition](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt).
+
+## A137: Each hit's Speed decrease applies
+
+**Assumption:** An attack whose hit decreases a creature's Speed by 10 feet
+"until the end of its next turn" (the Frost Giant's Great Bow, the Merfolk
+Skirmisher's Ocean Spear) decreases it again on every hit. A creature hit by both
+Great Bow attacks of the Frost Giant's Multiattack has 20 feet less Speed.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` states no overlap
+for these attacks, and the SRD has no general rule for two uses of one feature on
+the same creature (A82). Where the SRD wants a limit it prints one:
+`.references/srd-5.2.1/equipment.md`, "Slow," says "the Speed reduction doesn't
+exceed 10 feet" when a creature is hit more than once.
+
+[Decreasing Speed](packages/battle-runtime/src/battle-reducer/stat-block-attack-limit.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit.qnt).

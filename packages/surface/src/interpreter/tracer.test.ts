@@ -834,6 +834,20 @@ describe("Surface trace interpreter", () => {
                       expiresAt: { kind: "target_next_turn_end" },
                     },
                     {
+                      kind: "next_attack_roll_advantage",
+                      appliesTo: "rolls_against_target",
+                      expiresAt: { kind: "source_next_turn_start" },
+                    },
+                    {
+                      kind: "prevent_reactions",
+                      expiresAt: { kind: "source_next_turn_start" },
+                    },
+                    {
+                      kind: "decrease_speed",
+                      feet: 10,
+                      expiresAt: { kind: "target_next_turn_end" },
+                    },
+                    {
                       kind: "target_saving_throw",
                       ability: "con",
                       dc: 10,
@@ -1151,6 +1165,9 @@ describe("Surface trace interpreter", () => {
       "forced_movement\nup_to 15 feet straight_away_from_source",
       "forced_movement\nexactly 5 feet straight_toward_source\ntarget size <= medium",
       "next_attack_roll_disadvantage\nuntil target_next_turn_end",
+      "next_attack_roll_advantage\nrolls_against_target\nuntil source_next_turn_start",
+      "prevent_reactions\nuntil source_next_turn_start",
+      "decrease_speed\n-10 feet\nuntil target_next_turn_end",
       "target_saving_throw\ncon DC 10\nnot affected: undead/elf\non failure paralyzed until target_next_turn_end",
       "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
       "target_saving_throw\ncon DC 21\non failure poisoned until a save at target_each_turn_end, at most 1 minute, with no Hit Point regain and poison damage at each turn's start",
@@ -1355,6 +1372,22 @@ describe("Surface trace interpreter", () => {
         category: "effect",
         atomKind: "next_attack_roll_disadvantage",
         label: "next_attack_roll_disadvantage\nuntil target_next_turn_end",
+      },
+      {
+        category: "effect",
+        atomKind: "next_attack_roll_advantage",
+        label:
+          "next_attack_roll_advantage\nrolls_against_target\nuntil source_next_turn_start",
+      },
+      {
+        category: "effect",
+        atomKind: "prevent_reactions",
+        label: "prevent_reactions\nuntil source_next_turn_start",
+      },
+      {
+        category: "effect",
+        atomKind: "decrease_speed",
+        label: "decrease_speed\n-10 feet\nuntil target_next_turn_end",
       },
       {
         category: "effect",

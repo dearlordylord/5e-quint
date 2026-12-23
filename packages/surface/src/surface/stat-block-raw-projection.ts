@@ -530,6 +530,29 @@ const AttackEffectProjectionSchema = Schema.Union([
     expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
   }),
   Schema.Struct({
+    kind: Schema.Literal("next_attack_roll_advantage"),
+    appliesTo: Schema.Literal("rolls_against_target"),
+    expiresAt: Schema.Struct({
+      kind: Schema.Literal("source_next_turn_start"),
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("next_attack_roll_advantage"),
+    appliesTo: Schema.Literal("rolls_by_source"),
+    expiresAt: Schema.Struct({ kind: Schema.Literal("current_turn_end") }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("prevent_reactions"),
+    expiresAt: Schema.Struct({
+      kind: Schema.Literal("source_next_turn_start"),
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("decrease_speed"),
+    feet: PositiveIntegerSchema,
+    expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("apply_condition"),
     condition: ConditionSchema,
     expiresAt: TurnConditionExpirationSchema,
@@ -4139,6 +4162,73 @@ const nextAttackRollDisadvantageEffect = (
       ]
     : [];
 
+const NEXT_ATTACK_ROLL_ADVANTAGE_TEXT =
+  /, and (?:(?<againstTarget>the next attack roll made against the target before the start of the [a-z]+(?: [a-z]+)*'s next turn has Advantage)|the [a-z]+(?: [a-z]+)* has Advantage on the next attack roll it makes before the end of this turn)$/;
+
+/** The Advantage a hit gives the next attack roll against its target, or the attacker's. */
+const nextAttackRollAdvantageEffect = (
+  hit: string,
+): readonly AttackEffectProjection[] => {
+  const match = hit.match(NEXT_ATTACK_ROLL_ADVANTAGE_TEXT);
+  if (match === null) return [];
+  return match.groups?.againstTarget === undefined
+    ? [
+        {
+          kind: "next_attack_roll_advantage",
+          appliesTo: "rolls_by_source",
+          expiresAt: { kind: "current_turn_end" },
+        },
+      ]
+    : [
+        {
+          kind: "next_attack_roll_advantage",
+          appliesTo: "rolls_against_target",
+          expiresAt: { kind: "source_next_turn_start" },
+        },
+      ];
+};
+
+const PREVENTED_REACTIONS_TEXT =
+  /, and the target can't take Reactions until the start of the [a-z]+(?: [a-z]+)*'s next turn$/;
+
+/** The hit's end to its target's Reactions for a time. */
+const preventedReactionsEffect = (
+  hit: string,
+): readonly AttackEffectProjection[] =>
+  PREVENTED_REACTIONS_TEXT.test(hit)
+    ? [
+        {
+          kind: "prevent_reactions",
+          expiresAt: { kind: "source_next_turn_start" },
+        },
+      ]
+    : [];
+
+const SPEED_DECREASE_TEXT =
+  /(?:, and the target's|If the target is a creature, its) Speed decreases by (?<feet>\d+) feet until the end of its next turn\.?$/;
+
+/** The hit's decrease of its target's Speed for a time. */
+const speedDecreaseEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const groups = hit.match(SPEED_DECREASE_TEXT)?.groups;
+  return groups === undefined
+    ? []
+    : [
+        {
+          kind: "decrease_speed",
+          feet: positiveIntegerEvidence(
+            issueContext,
+            groups.feet ?? "",
+            `procedures.${entryName}.speedDecrease.feet`,
+          ),
+          expiresAt: { kind: "target_next_turn_end" },
+        },
+      ];
+};
+
 const HIT_POINT_MAXIMUM_DECREASE_TEXT =
   /If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken/;
 
@@ -4486,6 +4576,9 @@ const attackConditionEffects = (
   ...sizedForcedMovementAttackEffects(issueContext, hit, entryName),
   ...pushedTargetAttackEffect(issueContext, hit, entryName),
   ...nextAttackRollDisadvantageEffect(hit),
+  ...nextAttackRollAdvantageEffect(hit),
+  ...preventedReactionsEffect(hit),
+  ...speedDecreaseEffect(issueContext, hit, entryName),
   ...targetSavingThrowAttackEffect(issueContext, hit, entryName),
   ...longRestSaveAttackEffect(issueContext, hit, entryName),
 ];
@@ -4511,6 +4604,9 @@ const attackHitResidual = (hit: string): string =>
     .replace(SIZED_FORCED_MOVEMENT_TEXT, "")
     .replace(PUSHED_TARGET_TEXT, "")
     .replace(NEXT_ATTACK_ROLL_DISADVANTAGE_TEXT, "")
+    .replace(NEXT_ATTACK_ROLL_ADVANTAGE_TEXT, "")
+    .replace(PREVENTED_REACTIONS_TEXT, "")
+    .replace(SPEED_DECREASE_TEXT, "")
     .replace(
       /if (?:the attack roll|the [A-Za-z ]+) had Advantage(?: on the attack roll)?/i,
       "",
@@ -6095,6 +6191,12 @@ const projectAttackEffect = (
       { kind: "next_attack_roll_disadvantage" },
       (disadvantage) => disadvantage,
     ),
+    Match.when(
+      { kind: "next_attack_roll_advantage" },
+      (advantage) => advantage,
+    ),
+    Match.when({ kind: "prevent_reactions" }, (prevented) => prevented),
+    Match.when({ kind: "decrease_speed" }, (decrease) => decrease),
     Match.when({ kind: "target_saving_throw" }, ({ onFail, ...save }) => ({
       ...save,
       onFail: projectSavingThrowFailure(
@@ -6409,6 +6511,9 @@ const projectExecutableProcedure = (
           { kind: "grapple_target" },
           { kind: "forced_movement" },
           { kind: "next_attack_roll_disadvantage" },
+          { kind: "next_attack_roll_advantage" },
+          { kind: "prevent_reactions" },
+          { kind: "decrease_speed" },
           { kind: "target_saving_throw" },
           { kind: "apply_condition_until_long_rest_save" },
           { kind: "apply_condition" },
@@ -6428,6 +6533,9 @@ const projectExecutableProcedure = (
           { kind: "grapple_target" },
           { kind: "forced_movement" },
           { kind: "next_attack_roll_disadvantage" },
+          { kind: "next_attack_roll_advantage" },
+          { kind: "prevent_reactions" },
+          { kind: "decrease_speed" },
           { kind: "target_saving_throw" },
           { kind: "apply_condition_until_long_rest_save" },
           { kind: "apply_condition" },

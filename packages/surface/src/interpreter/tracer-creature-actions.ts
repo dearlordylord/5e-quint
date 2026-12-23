@@ -358,7 +358,8 @@ function traceDamageMovementOrScalingEffect(
     | Parameters<typeof traceDamageWithAlternative>[0]
     | Parameters<typeof traceCreatureAttackDamage>[0]
     | Parameters<typeof traceConditionalBonusDamage>[0]
-    | Parameters<typeof traceForcedMovementOrDisadvantage>[0]
+    | Parameters<typeof traceForcedMovement>[0]
+    | Parameters<typeof traceShortLivedEffect>[0]
     | Parameters<typeof traceTargetSavingThrow>[0]
     | Parameters<typeof traceScalingAttackEffect>[0],
   nodes: TraceNode[],
@@ -374,11 +375,11 @@ function traceDamageMovementOrScalingEffect(
   if (effect.kind === "conditional_bonus_damage") {
     return traceConditionalBonusDamage(effect, nodes, edges, ids);
   }
-  if (
-    effect.kind === "forced_movement" ||
-    effect.kind === "next_attack_roll_disadvantage"
-  ) {
-    return traceForcedMovementOrDisadvantage(effect, nodes, ids);
+  if (isShortLivedEffect(effect)) {
+    return traceShortLivedEffect(effect, nodes, ids);
+  }
+  if (effect.kind === "forced_movement") {
+    return traceForcedMovement(effect, nodes, ids);
   }
   if (effect.kind === "target_saving_throw") {
     return traceTargetSavingThrow(effect, nodes, ids);
@@ -558,29 +559,69 @@ function traceGrappleTarget(
   return { effectId, scalingEffect: null };
 }
 
-function traceForcedMovementOrDisadvantage(
-  effect: Extract<
-    CreatureAttackEffect,
-    { readonly kind: "forced_movement" | "next_attack_roll_disadvantage" }
-  >,
+function traceForcedMovement(
+  effect: Extract<CreatureAttackEffect, { readonly kind: "forced_movement" }>,
   nodes: TraceNode[],
   ids: IdGen,
 ): AttackEffectEntry {
   const effectId = ids("eff");
-  const facts =
-    effect.kind === "forced_movement"
-      ? [
-          `${effect.distance.kind} ${effect.distance.feet} feet ${effect.direction}`,
-          ...(effect.maxCreatureSize === undefined
-            ? []
-            : [`target size <= ${effect.maxCreatureSize}`]),
-        ]
-      : [`until ${effect.expiresAt.kind}`];
+  const facts = [
+    `${effect.distance.kind} ${effect.distance.feet} feet ${effect.direction}`,
+    ...(effect.maxCreatureSize === undefined
+      ? []
+      : [`target size <= ${effect.maxCreatureSize}`]),
+  ];
   nodes.push({
     id: effectId,
     category: "effect",
     atomKind: effect.kind,
     label: [effect.kind, ...facts].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+/** What a hit does to later rolls, Reactions or Speed until a turn. */
+type ShortLivedEffect = Extract<
+  CreatureAttackEffect,
+  {
+    readonly kind:
+      | "next_attack_roll_disadvantage"
+      | "next_attack_roll_advantage"
+      | "prevent_reactions"
+      | "decrease_speed";
+  }
+>;
+
+function isShortLivedEffect<Effect extends { readonly kind: string }>(
+  effect: Effect,
+): effect is Extract<Effect, { readonly kind: ShortLivedEffect["kind"] }> {
+  return (
+    effect.kind === "next_attack_roll_disadvantage" ||
+    effect.kind === "next_attack_roll_advantage" ||
+    effect.kind === "prevent_reactions" ||
+    effect.kind === "decrease_speed"
+  );
+}
+
+function traceShortLivedEffect(
+  effect: ShortLivedEffect,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const facts = Match.value(effect).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      next_attack_roll_disadvantage: () => [],
+      next_attack_roll_advantage: ({ appliesTo }) => [appliesTo],
+      prevent_reactions: () => [],
+      decrease_speed: ({ feet }) => [`-${feet} feet`],
+    }),
+  );
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [effect.kind, ...facts, `until ${effect.expiresAt.kind}`].join("\n"),
   });
   return { effectId, scalingEffect: null };
 }

@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 244,
-    "covered": 228,
+    "total": 245,
+    "covered": 229,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 199,
+      "battle": 200,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 228,
+      "covered": 229,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -7032,6 +7032,43 @@
         ".references/srd-5.2.1/rules-glossary.md#Concentration"
       ],
       "title": "Stat Block source concentration"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.SHORT_LIVED_EFFECT_ON_HIT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-short-lived-effect-on-hit.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/statblock-attack-limit-support.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit.qnt"
+      ],
+      "reason": "The QNT owner covers that only a hit gives the effect, that an object hit gives only the attacker's Advantage, which attack rolls have the Advantage and use it up, the turn boundary that ends each effect, that a Reaction to the hit's damage roll comes before the target loses its Reactions and a Reaction to the damage dealt after, and that two hits' Speed decreases add up. statblock-attack-limit-support reads the authored limits, stat-block-next-attack-roll gives the Advantage, stat-block-attack-limit gives the limits, and damage-apply applies them with the hit's damage. The runtime contract covers the SRD's attacks, misses, the turn each effect ends, object hits, Opportunity Attacks made and refused, readied attacks, Reactions to the damage roll and the damage, Multiattacks and the snapshot; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/stat-block-attack-limit.ts",
+        "packages/battle-runtime/src/battle-reducer/stat-block-next-attack-roll.ts",
+        "packages/battle-runtime/src/statblock-attack-limit-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Worg",
+        ".references/srd-5.2.1/monsters-A-Z.md#Pirate Captain",
+        ".references/srd-5.2.1/monsters-A-Z.md#Balor",
+        ".references/srd-5.2.1/monsters-A-Z.md#Frost Giant",
+        ".references/srd-5.2.1/monsters-A-Z.md#Merfolk Skirmisher",
+        "ASSUMPTIONS.md#A112",
+        "ASSUMPTIONS.md#A137"
+      ],
+      "title": "A Stat Block attack that hits gives the next attack roll against its target or by its attacker Advantage, keeps its target from taking Reactions, or decreases its target's Speed, until the turn its text names"
     },
     {
       "id": "BATTLE.ATTACK.THROWN_WEAPON_ATTACK",
@@ -17101,6 +17138,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns the short-lived effects of a Stat Block attack's hit: Advantage on a next attack roll, no Reactions, and a Speed decrease, with what each reaches, what uses it up and the turn that ends it.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.SHORT_LIVED_EFFECT_ON_HIT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for a miss, an object hit, both next attack rolls, each ending, a hit during the target's own turn, Reactions before and after the damage, and two Speed decreases.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Models earned ownership, matching outgoing actor and turn, one election, decline, and exact eligible-condition removal.",
       "obligationIds": ["BATTLE.FEATURE.SELF_RESTORATION_END_TURN"],
       "ownerPath": "packages/battle-runtime/battle-runtime-self-restoration.qnt",
@@ -19779,6 +19828,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit.qnt",
       "role": "semantic-core"
     },
     {
@@ -26396,6 +26450,29 @@
         "packages/shared-algebras/proofs/rule-core/stat-block-self-only-at-will-condition.qnt"
       ],
       "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "arithmetic",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.SHORT_LIVED_EFFECT_ON_HIT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit.qnt"
+      ],
+      "status": "generation-subset-clean"
     },
     {
       "blockedBy": [],

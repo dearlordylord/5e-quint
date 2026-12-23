@@ -1,4 +1,6 @@
-{ challengeRating = 0.5
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 0.5
 , id = "stat_block_worg"
 , kind = "statBlock"
 , name = "Worg"
@@ -8,14 +10,27 @@
   { abilityScores = { cha = 8, con = 13, dex = 13, int = 7, str = 16, wis = 11 }
   , ac.value = { kind = "literal", value = 13 }
   , actions =
-    [ { description =
-          "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage, and the next attack roll made against the target before the start of the worg's next turn has Advantage."
-      , kind = "textOnly"
-      , name = "Bite"
-      , procedureOrdinal = 1
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
+    [ T.executable
+        { procedureOrdinal = 1
+        , procedure =
+            T.meleeAttack
+              { name = "Bite"
+              , attackAbility = "str"
+              , attackBonus = +5
+              , reachFeet = 5
+              , onHit =
+                { first =
+                    T.damage
+                      { damageType = "piercing"
+                      , dice = 1
+                      , dieSize = 8
+                      , flat = Some +3
+                      , static = 7
+                      }
+                , rest = [ T.nextAttackRollAgainstTargetAdvantage ]
+                }
+              }
+        }
     ]
   , alignment = { morality = "evil", order = "neutral" }
   , communication =

@@ -2,9 +2,13 @@
 // RAW: .references/srd-5.2.1/monsters-A-Z.md, Fire Giant, "Hammer Throw": "the
 // target is pushed up to 15 feet straight away from the giant and has
 // Disadvantage on the next attack roll it makes before the end of its next
+// turn." Worg, "Bite": "the next attack roll made against the target before the
+// start of the worg's next turn has Advantage." Pirate Captain, "Rapier": "the
+// pirate has Advantage on the next attack roll it makes before the end of this
 // turn."
 import { movementFeet } from "@dnd/shared/types";
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
+import { Match } from "effect";
 import type {
   StatBlockAttackForcedMovementEffect,
   StatBlockAttackForcedMovementRider,
@@ -17,19 +21,20 @@ import { optionalProperty } from "./optional-property.ts";
 type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
 type CreatureAttackHitEffects = Pick<CreatureAttackRollMechanics, "onHit">;
 
-/** What a hit does to where its target is and how it attacks next. */
+/** What a hit does to where its target is and to a next attack roll. */
 type StatBlockAttackMovementAndNextAttackRiders = {
   readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
   readonly nextAttackRollRider?: StatBlockAttackNextAttackRollRider;
 };
 
-/** The riders a push, a pull or the Disadvantage can stand in, after damage. */
+/** The riders a push, a pull or a next attack roll can stand in, after damage. */
 const SUPPORTED_RIDER_SEQUENCES: readonly (readonly CreatureAttackHitEffect["kind"][])[] =
   [
     ["forced_movement"],
     ["forced_movement", "next_attack_roll_disadvantage"],
     ["forced_movement", "apply_condition_if_target_size_at_most"],
     ["next_attack_roll_disadvantage"],
+    ["next_attack_roll_advantage"],
   ];
 
 const isForcedMovement = (
@@ -37,22 +42,23 @@ const isForcedMovement = (
 ): effect is StatBlockAttackForcedMovementEffect =>
   effect.kind === "forced_movement";
 
-const isNextAttackRollDisadvantage = (
+const isNextAttackRollEffect = (
   effect: CreatureAttackHitEffect,
 ): effect is StatBlockAttackNextAttackRollEffect =>
-  effect.kind === "next_attack_roll_disadvantage";
+  effect.kind === "next_attack_roll_disadvantage" ||
+  effect.kind === "next_attack_roll_advantage";
 
 export function statBlockAttackHitEffectIsMovementOrNextAttackRider(
   effect: CreatureAttackHitEffect,
 ): effect is
   | StatBlockAttackForcedMovementEffect
   | StatBlockAttackNextAttackRollEffect {
-  return isForcedMovement(effect) || isNextAttackRollDisadvantage(effect);
+  return isForcedMovement(effect) || isNextAttackRollEffect(effect);
 }
 
 /**
- * The push or pull of an attack's hit and the Disadvantage it gives, after base
- * damage alone. A hit with neither has no riders; `null` is one the battle
+ * The push or pull of an attack's hit and what it gives a next attack roll,
+ * after base damage alone. A hit with neither has no riders; `null` is one the battle
  * can't place.
  */
 export function supportedStatBlockAttackMovementAndNextAttackRiders(
@@ -75,7 +81,7 @@ export function supportedStatBlockAttackMovementAndNextAttackRiders(
     ),
     ...optionalProperty(
       "nextAttackRollRider",
-      effects.filter(isNextAttackRollDisadvantage).map(nextAttackRollRider)[0],
+      effects.filter(isNextAttackRollEffect).map(nextAttackRollRider)[0],
     ),
   };
 }
@@ -120,5 +126,22 @@ function forcedMovementRider(
 function nextAttackRollRider(
   effect: StatBlockAttackNextAttackRollEffect,
 ): StatBlockAttackNextAttackRollRider {
-  return { mode: "disadvantage", expiresAt: effect.expiresAt.kind };
+  return Match.value(effect).pipe(
+    Match.when({ kind: "next_attack_roll_disadvantage" }, ({ expiresAt }) => ({
+      mode: "disadvantage" as const,
+      rolls: "byTarget" as const,
+      expiresAt: expiresAt.kind,
+    })),
+    Match.when({ appliesTo: "rolls_against_target" }, ({ expiresAt }) => ({
+      mode: "advantage" as const,
+      rolls: "againstTarget" as const,
+      expiresAt: expiresAt.kind,
+    })),
+    Match.when({ appliesTo: "rolls_by_source" }, ({ expiresAt }) => ({
+      mode: "advantage" as const,
+      rolls: "byAttacker" as const,
+      expiresAt: expiresAt.kind,
+    })),
+    Match.exhaustive,
+  );
 }

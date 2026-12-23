@@ -382,6 +382,23 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
       expect(expiresAt).toEqual({ kind: "target_next_turn_end" });
     }),
     Match.when(
+      { kind: "next_attack_roll_advantage" },
+      ({ appliesTo, expiresAt }) => {
+        expect(expiresAt.kind).toBe(
+          appliesTo === "rolls_against_target"
+            ? "source_next_turn_start"
+            : "current_turn_end",
+        );
+      },
+    ),
+    Match.when({ kind: "prevent_reactions" }, ({ expiresAt }) => {
+      expect(expiresAt).toEqual({ kind: "source_next_turn_start" });
+    }),
+    Match.when({ kind: "decrease_speed" }, ({ feet, expiresAt }) => {
+      expect(feet).toBeGreaterThan(0);
+      expect(expiresAt).toEqual({ kind: "target_next_turn_end" });
+    }),
+    Match.when(
       { kind: "apply_condition_until_long_rest_save" },
       ({ condition, dc, onFail }) => {
         expect(condition).not.toBe("");

@@ -53471,11 +53471,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The balor makes one Flame Whip attack and one Lightning Blade attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -53540,11 +53557,52 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Lightning Blade",
-                  "description": "Melee Attack Roll: +14, reach 10 ft. Hit: 21 (3d8 + 8) Force damage plus 22 (4d10) Lightning damage, and the target can't take Reactions until the start of the balor's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 8,
+                            "flat": 8
+                          },
+                          "static": 21
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "prevent_reactions",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Lightning Blade"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -69624,11 +69682,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Frost Axe or Great Bow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -69679,11 +69750,56 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Great Bow",
-                  "description": "Ranged Attack Roll: +9, range 150/600 ft. Hit: 17 (2d10 + 6) Piercing damage plus 7 (2d6) Cold damage, and the target's Speed decreases by 10 feet until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 600
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "decrease_speed",
+                        "feet": 10,
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Great Bow"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -83834,11 +83950,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ocean Spear",
-                  "description": "Melee or Ranged Attack Roll: +2, reach 5 ft. or range 20/60 ft. Hit: 3 (1d6) Piercing damage plus 2 (1d4) Cold damage. If the target is a creature, its Speed decreases by 10 feet until the end of its next turn. Hit or Miss: The spear magically returns to the merfolk's hand immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4
+                          },
+                          "static": 2
+                        }
+                      },
+                      {
+                        "kind": "decrease_speed",
+                        "feet": 10,
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand"
+                    },
+                    "name": "Ocean Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -87549,21 +87714,64 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The pirate makes three attacks, using Rapier or Pistol in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Rapier",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Piercing damage, and the pirate has Advantage on the next attack roll it makes before the end of this turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_advantage",
+                        "appliesTo": "rolls_by_source",
+                        "expiresAt": {
+                          "kind": "current_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rapier"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -104149,11 +104357,41 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage, and the next attack roll made against the target before the start of the worg's next turn has Advantage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_advantage",
+                        "appliesTo": "rolls_against_target",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -142174,11 +142412,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The balor makes one Flame Whip attack and one Lightning Blade attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -142243,11 +142498,52 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Lightning Blade",
-                  "description": "Melee Attack Roll: +14, reach 10 ft. Hit: 21 (3d8 + 8) Force damage plus 22 (4d10) Lightning damage, and the target can't take Reactions until the start of the balor's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 8,
+                            "flat": 8
+                          },
+                          "static": 21
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "prevent_reactions",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Lightning Blade"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -158327,11 +158623,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Frost Axe or Great Bow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -158382,11 +158691,56 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Great Bow",
-                  "description": "Ranged Attack Roll: +9, range 150/600 ft. Hit: 17 (2d10 + 6) Piercing damage plus 7 (2d6) Cold damage, and the target's Speed decreases by 10 feet until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 600
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "decrease_speed",
+                        "feet": 10,
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Great Bow"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -172537,11 +172891,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ocean Spear",
-                  "description": "Melee or Ranged Attack Roll: +2, reach 5 ft. or range 20/60 ft. Hit: 3 (1d6) Piercing damage plus 2 (1d4) Cold damage. If the target is a creature, its Speed decreases by 10 feet until the end of its next turn. Hit or Miss: The spear magically returns to the merfolk's hand immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4
+                          },
+                          "static": 2
+                        }
+                      },
+                      {
+                        "kind": "decrease_speed",
+                        "feet": 10,
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand"
+                    },
+                    "name": "Ocean Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -176252,21 +176655,64 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The pirate makes three attacks, using Rapier or Pistol in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Rapier",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Piercing damage, and the pirate has Advantage on the next attack roll it makes before the end of this turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_advantage",
+                        "appliesTo": "rolls_by_source",
+                        "expiresAt": {
+                          "kind": "current_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rapier"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -192852,11 +193298,41 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage, and the next attack roll made against the target before the start of the worg's next turn has Advantage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_advantage",
+                        "appliesTo": "rolls_against_target",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -209999,11 +210475,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The balor makes one Flame Whip attack and one Lightning Blade attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -210068,11 +210561,52 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Lightning Blade",
-                  "description": "Melee Attack Roll: +14, reach 10 ft. Hit: 21 (3d8 + 8) Force damage plus 22 (4d10) Lightning damage, and the target can't take Reactions until the start of the balor's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 8,
+                            "flat": 8
+                          },
+                          "static": 21
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "prevent_reactions",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Lightning Blade"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -226152,11 +226686,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Frost Axe or Great Bow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -226207,11 +226754,56 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Great Bow",
-                  "description": "Ranged Attack Roll: +9, range 150/600 ft. Hit: 17 (2d10 + 6) Piercing damage plus 7 (2d6) Cold damage, and the target's Speed decreases by 10 feet until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 600
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "decrease_speed",
+                        "feet": 10,
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Great Bow"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -240362,11 +240954,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ocean Spear",
-                  "description": "Melee or Ranged Attack Roll: +2, reach 5 ft. or range 20/60 ft. Hit: 3 (1d6) Piercing damage plus 2 (1d4) Cold damage. If the target is a creature, its Speed decreases by 10 feet until the end of its next turn. Hit or Miss: The spear magically returns to the merfolk's hand immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4
+                          },
+                          "static": 2
+                        }
+                      },
+                      {
+                        "kind": "decrease_speed",
+                        "feet": 10,
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand"
+                    },
+                    "name": "Ocean Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -244077,21 +244718,64 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The pirate makes three attacks, using Rapier or Pistol in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Rapier",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Piercing damage, and the pirate has Advantage on the next attack roll it makes before the end of this turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_advantage",
+                        "appliesTo": "rolls_by_source",
+                        "expiresAt": {
+                          "kind": "current_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rapier"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -260677,11 +261361,41 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage, and the next attack roll made against the target before the start of the worg's next turn has Advantage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_advantage",
+                        "appliesTo": "rolls_against_target",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -278682,11 +279396,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The balor makes one Flame Whip attack and one Lightning Blade attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -278751,11 +279482,52 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Lightning Blade",
-                  "description": "Melee Attack Roll: +14, reach 10 ft. Hit: 21 (3d8 + 8) Force damage plus 22 (4d10) Lightning damage, and the target can't take Reactions until the start of the balor's next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 14
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 8,
+                            "flat": 8
+                          },
+                          "static": 21
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "lightning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "static": 22
+                        }
+                      },
+                      {
+                        "kind": "prevent_reactions",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Lightning Blade"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -294835,11 +295607,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Frost Axe or Great Bow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -294890,11 +295675,56 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Great Bow",
-                  "description": "Ranged Attack Roll: +9, range 150/600 ft. Hit: 17 (2d10 + 6) Piercing damage plus 7 (2d6) Cold damage, and the target's Speed decreases by 10 feet until the end of its next turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 600
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "decrease_speed",
+                        "feet": 10,
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Great Bow"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -309045,11 +309875,60 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Ocean Spear",
-                  "description": "Melee or Ranged Attack Roll: +2, reach 5 ft. or range 20/60 ft. Hit: 3 (1d6) Piercing damage plus 2 (1d4) Cold damage. If the target is a creature, its Speed decreases by 10 feet until the end of its next turn. Hit or Miss: The spear magically returns to the merfolk's hand immediately after a ranged attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 5,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "cold",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4
+                          },
+                          "static": 2
+                        }
+                      },
+                      {
+                        "kind": "decrease_speed",
+                        "feet": 10,
+                        "expiresAt": {
+                          "kind": "target_next_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "returns",
+                      "to": "hand"
+                    },
+                    "name": "Ocean Spear"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -312760,21 +313639,64 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The pirate makes three attacks, using Rapier or Pistol in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Rapier",
-                  "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Piercing damage, and the pirate has Advantage on the next attack roll it makes before the end of this turn.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 7
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_advantage",
+                        "appliesTo": "rolls_by_source",
+                        "expiresAt": {
+                          "kind": "current_turn_end"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rapier"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -329172,11 +330094,41 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage, and the next attack roll made against the target before the start of the worg's next turn has Advantage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        }
+                      },
+                      {
+                        "kind": "next_attack_roll_advantage",
+                        "appliesTo": "rolls_against_target",
+                        "expiresAt": {
+                          "kind": "source_next_turn_start"
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

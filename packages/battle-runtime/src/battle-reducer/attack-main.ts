@@ -302,7 +302,9 @@ import {
 import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
+import { battleWithAttackersNextAttackRollRider } from "./stat-block-next-attack-roll.ts";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
+import { attackLimit } from "../statblock-attack-limit-support.ts";
 import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
 import type {
   BrutalStrikeEligibleAttack,
@@ -1186,7 +1188,14 @@ function resolveOrdinaryObjectAttackHit<
     subjectContinuationPhaseFor(input.attackRolledState, input.input.subject);
   const spent = input.spendAttackProcedure(
     recordAttackDamageUnitsUsed(
-      { ...input.attackRolledState, subjectResolutionPhase: remainingPhase },
+      battleWithAttackersNextAttackRollRider({
+        state: {
+          ...input.attackRolledState,
+          subjectResolutionPhase: remainingPhase,
+        },
+        attackerId: input.attackerId,
+        attack: input.attack,
+      }),
       attackDamageRiders,
     ),
     input.attackerId,
@@ -3105,6 +3114,7 @@ function resolveSelectedAttackBeforeDamage<
         deathFailuresAtZeroHp: critical ? 2 : 1,
         hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
         timedConditions: attackTimedConditions(attack),
+        limit: attackLimit(attack),
         damageDisposition: fillSet.damageDisposition,
         attackDamageRiders: [],
         concentrationSavingThrow: primaryConcentrationSavingThrow,
@@ -3682,6 +3692,7 @@ function resolveSelectedAttackBeforeDamage<
         deathFailuresAtZeroHp: critical ? 2 : 1,
         hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
         timedConditions: attackTimedConditions(attack),
+        limit: attackLimit(attack),
         damageDisposition: fillSet.damageDisposition,
         attackDamageRiders: hitDamageRiders,
         weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,

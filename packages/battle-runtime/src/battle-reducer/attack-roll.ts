@@ -60,7 +60,7 @@ import type {
   CombatantId,
 } from "../identity.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
-import { battleWithNextAttackRollDisadvantage } from "./next-attack-roll-disadvantage.ts";
+import { battleWithSourceProcedureEffect } from "./source-procedure-effect.ts";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
   characterUnitProcedure,
@@ -652,12 +652,16 @@ export function applyWeaponMasterySapOnHit(input: {
   if (selectedMastery === null) {
     return state;
   }
-  return battleWithNextAttackRollDisadvantage({
+  return battleWithSourceProcedureEffect({
     state,
-    target,
-    sourceProcedureRef: selectedMastery.procedureRef,
-    sourceCombatantId: attackerId,
-    expiresAt: { kind: "startOfTurn", combatantId: attackerId },
+    combatantId: target.combatantId,
+    effect: {
+      kind: "nextAttackRollBySelf",
+      sourceProcedureRef: selectedMastery.procedureRef,
+      sourceCombatantId: attackerId,
+      mode: "disadvantage",
+      expiresAt: { kind: "startOfTurn", combatantId: attackerId },
+    },
   });
 }
 

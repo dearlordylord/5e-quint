@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.HIT_POINTS.MAXIMUM_DECREASE
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SHORT_LIVED_EFFECT_ON_HIT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION
@@ -40,7 +41,11 @@ import {
   isConditionActiveEffect,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
-import type { StatBlockAttackTimedConditions } from "../battle-action-options.ts";
+import type {
+  StatBlockAttackLimit,
+  StatBlockAttackTimedConditions,
+} from "../battle-action-options.ts";
+import { battleWithStatBlockAttackLimit } from "./stat-block-attack-limit.ts";
 import { battleWithStatBlockAttackTimedConditions } from "./stat-block-timed-condition.ts";
 import {
   combatantConditions,
@@ -1274,6 +1279,8 @@ export type AttackDamageApplication = {
   readonly hitPointMaximumDecrease?: HitPointMaximumDecrease | undefined;
   /** The conditions the hit gives until a turn, once its damage is dealt. */
   readonly timedConditions?: StatBlockAttackTimedConditions | undefined;
+  /** The limit the hit puts on its target, once its damage is dealt. */
+  readonly limit?: StatBlockAttackLimit | undefined;
   readonly weaponDamageDiceRollChoice?:
     | WeaponDamageDiceRollChoiceFill
     | undefined;
@@ -1329,7 +1336,7 @@ export function finishAttackDamageApplication(
 ): BattleState {
   return normalizeBattleGrapples(
     recordAttackDamageUnitsUsed(
-      battleAfterHitTimedConditions(input, afterDamage),
+      battleAfterHitRidersWithDamage(input, afterDamage),
       input.attackDamageRiders.map((rider) => ({
         ...rider,
         attackerId: input.attackerId,
@@ -1347,20 +1354,30 @@ export function finishAttackDamageApplication(
 }
 
 /**
- * The hit's damage and its conditions are one step, so a Reaction to the
- * damage dealt finds the target with them (ASSUMPTIONS A112).
+ * The hit's damage and its conditions or limit are one step, so a Reaction to
+ * the damage dealt finds the target with them (ASSUMPTIONS A112).
  */
-function battleAfterHitTimedConditions(
+function battleAfterHitRidersWithDamage(
   input: AttackDamageApplication,
   afterDamage: BattleState,
 ): BattleState {
-  return input.timedConditions === undefined
-    ? afterDamage
-    : battleAfterStatBlockAttackTimedConditions({
-        state: afterDamage,
-        attackerId: input.attackerId,
-        targetId: input.targetId,
-        timedConditions: input.timedConditions,
+  const { attackerId, targetId, timedConditions, limit } = input;
+  const afterConditions =
+    timedConditions === undefined
+      ? afterDamage
+      : battleAfterStatBlockAttackTimedConditions({
+          state: afterDamage,
+          attackerId,
+          targetId,
+          timedConditions,
+        });
+  return limit === undefined
+    ? afterConditions
+    : battleWithStatBlockAttackLimit({
+        state: afterConditions,
+        attackerId,
+        targetId,
+        limit,
       });
 }
 
