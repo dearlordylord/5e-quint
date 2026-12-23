@@ -720,6 +720,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.designateDirectedMove": account(
+      "operation",
+      "runtimeCommand.designateDirectedMove",
+      at(
+        "packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts",
+        "resolveDirectedMoveDesignation",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.directionalPersistentAreaDirectionChange": account(
       "operation",
       "runtimeCommand.directionalPersistentAreaDirectionChange",
@@ -789,7 +798,7 @@ export const OPERATION_ACCOUNTING = {
       "runtimeCommand.endPersistentAreaTraitForEnvironment",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-effect-cleanup-procedures.ts",
-        "resolveDispersePersistentAreaTraitCommand",
+        "resolveDispersePersistentAreaCommand",
       ),
       REASONS.admittedSubject,
     ),
@@ -835,6 +844,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts",
         "resolveCompelledBehaviorFollowUp",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.executeDirectedMove": account(
+      "operation",
+      "runtimeCommand.executeDirectedMove",
+      at(
+        "packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts",
+        "resolveDirectedMoveExecution",
       ),
       REASONS.admittedSubject,
     ),
@@ -1144,12 +1162,12 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
-    "runtimeCommand.consumeHeldHealingPotion": account(
+    "runtimeCommand.consumeHeldPotion": account(
       "operation",
-      "runtimeCommand.consumeHeldHealingPotion",
+      "runtimeCommand.consumeHeldPotion",
       at(
-        "packages/battle-runtime/src/battle-reducer/held-healing-potion.ts",
-        "resolveHeldHealingPotion",
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "resolveHeldPotion",
       ),
       REASONS.admittedSubject,
     ),
@@ -1638,6 +1656,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    directedMoveDirectionChoice: account(
+      "continuation",
+      "directedMoveDirectionChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     directionalPersistentAreaDirectionChoice: account(
       "continuation",
       "directionalPersistentAreaDirectionChoice",
@@ -2034,9 +2061,9 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
-    consumableHealingRecipient: account(
+    consumableRecipient: account(
       "continuation",
-      "consumableHealingRecipient",
+      "consumableRecipient",
       at(
         "packages/battle-runtime/src/battle-runtime-transaction.ts",
         "settleBattleRuntimeTransaction",
@@ -3099,6 +3126,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    saveGatedRolledTurnBehavior: account(
+      "dispatch",
+      "saveGatedRolledTurnBehavior",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     saveGatedTurnConstraintBundle: account(
       "dispatch",
       "saveGatedTurnConstraintBundle",
@@ -3866,6 +3902,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    saveGatedRolledTurnBehavior: account(
+      "operation",
+      "cast:saveGatedRolledTurnBehavior",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     saveGatedTurnConstraintBundle: account(
       "operation",
       "cast:saveGatedTurnConstraintBundle",
@@ -4092,6 +4137,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/effect-execution-ref.ts",
         "allocateBattleEffectOccurrenceForCreature",
+      ),
+      REASONS.binding,
+    ),
+    heldConsumable: account(
+      "internal",
+      "heldConsumable",
+      at(
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "resolveHeldPotion",
       ),
       REASONS.binding,
     ),

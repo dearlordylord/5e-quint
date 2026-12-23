@@ -1,3 +1,4 @@
+import { retainedAttunementIssue } from "./attunement-end.ts";
 import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
@@ -11,7 +12,7 @@ import type {
   BattleObjectCustody,
   CharacterBattleCreatureState,
 } from "./battle-state-execution.ts";
-import { heldConsumableHealingIssue } from "./held-consumable-healing.ts";
+import { heldConsumableIssue } from "./held-consumable.ts";
 import { heldItemChargePoolIssue } from "./held-item-charge-pool.ts";
 import {
   canonicalStructuralKey,
@@ -29,6 +30,7 @@ import {
   markedSecondaryWorkMatchesOwner,
 } from "./battle-reducer/marked-secondary-damage.ts";
 import { validateRetainedSpellScopedClassFeatures } from "./character-execution-admission.ts";
+import { characterHeldConsumableProcedureRef } from "./character-execution-queries.ts";
 import { damageRelationshipFillBelongsToEvent } from "./battle-reducer/damage-relationship-decisions.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
@@ -67,7 +69,7 @@ import {
   resolveBattleSubject,
   resolveBattleRuntimeSubject,
   resolveBattleRuntimeSubjectForReplay,
-  battleCheckpointFrontierEnvelope,
+  currentBattleCheckpointFrontierEnvelope,
   type BattleCheckpointFrontierEnvelope,
   type BattleRuntimeResolutionResult,
 } from "./battle-session-execution.ts";
@@ -650,6 +652,24 @@ function validateRetainedCombatants(
   return Result.succeed(undefined);
 }
 
+function validateRetainedAttunements(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const [id, creature] of retained.state.combatants) {
+    if (creature.origin.kind !== "character") continue;
+    if (
+      retained.characters.get(id)
+        ?.attunementEndSpellcastingPresentationSource !== undefined
+    )
+      return Result.fail(
+        "Saved character retains unfinished Attunement spell admission.",
+      );
+    const issue = retainedAttunementIssue(creature.origin);
+    if (issue !== null) return Result.fail(issue);
+  }
+  return Result.succeed(undefined);
+}
+
 function retainedHeldItemIssue(
   state: BattleRuntimeSessionContinuation["state"],
   id: CombatantId,
@@ -660,14 +680,22 @@ function retainedHeldItemIssue(
   const poolIssue = heldItemChargePoolIssue(held, pool);
   const itemIssue =
     poolIssue ??
-    heldConsumableHealingIssue(
-      held,
-      pool,
-      origin.heldConsumableHealing,
-      "retained",
-    );
+    heldConsumableIssue(held, pool, origin.heldConsumable, "retained");
   if (itemIssue !== null || held === undefined) return itemIssue;
-  return retainedHeldItemCustodyIssue(state, id, origin, held);
+  return (
+    retainedHeldConsumableProcedureIssue(origin, held) ??
+    retainedHeldItemCustodyIssue(state, id, origin, held)
+  );
+}
+
+function retainedHeldConsumableProcedureIssue(
+  { execution, heldConsumable }: CharacterBattleCreatureState["origin"],
+  { instanceId }: HeldOwnedItem,
+): string | null {
+  return heldConsumable === undefined ||
+    characterHeldConsumableProcedureRef(execution, instanceId) !== undefined
+    ? null
+    : "Saved Battle held consumable has no procedure of its own.";
 }
 
 function retainedHeldItemCustodyIssue(
@@ -681,7 +709,7 @@ function retainedHeldItemCustodyIssue(
     held.instanceId,
   );
   const custody = state.objectCustody.get(id)?.get(objectId);
-  const consumable = origin.heldConsumableHealing?.disposition;
+  const consumable = origin.heldConsumable?.disposition;
   if (consumable?.kind === "consumed")
     return retainedDestructionCustodyIssue(
       custody !== undefined,
@@ -1669,6 +1697,7 @@ function validateRetainedSession(
 ): Result.Result<void, string> {
   return Result.gen(function* () {
     yield* validateRetainedCombatants(retained);
+    yield* validateRetainedAttunements(retained);
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);
@@ -1877,7 +1906,7 @@ export function restoreBattleRuntimeContinuation(
       baseSession: BattleRuntimeSession,
       currentSession: BattleRuntimeSession,
     ): Result.Result<BattlePendingTransactionFrontier, string> {
-      const envelope = battleCheckpointFrontierEnvelope(currentSession.state);
+      const envelope = currentBattleCheckpointFrontierEnvelope(currentSession);
       const resolved =
         retained.frontier.kind === "interruptDecision"
           ? envelope.frontier.kind === "interruptDecision"
@@ -2565,7 +2594,7 @@ export function battlePendingTransactionEnvelopeForSession(
   return Match.value(transactionData.frontier).pipe(
     Match.when({ kind: "interruptDecision" }, () => ({
       tag: "valid" as const,
-      envelope: battleCheckpointFrontierEnvelope(session.state),
+      envelope: currentBattleCheckpointFrontierEnvelope(session),
     })),
     Match.when({ kind: "ordinaryHoles" }, (frontier) => ({
       tag: "valid" as const,
@@ -4199,7 +4228,7 @@ function invalidTransactionResolution(
     session,
     reason: "staleSubject",
     message,
-    envelope: battleCheckpointFrontierEnvelope(session.state),
+    envelope: currentBattleCheckpointFrontierEnvelope(session),
   };
 }
 
@@ -4220,7 +4249,7 @@ function invalidTransactionRetryResolution(
     envelope:
       pending !== null && pending.tag === "valid"
         ? pending.envelope
-        : battleCheckpointFrontierEnvelope(session.state),
+        : currentBattleCheckpointFrontierEnvelope(session),
   };
 }
 

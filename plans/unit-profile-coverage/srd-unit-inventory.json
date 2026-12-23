@@ -345,7 +345,7 @@
     "levelThreeSpellPressureRows": 128,
     "levelThreeInstalledSpellPressureRows": 125,
     "levelFourSpellPressureRows": 90,
-    "levelFourInstalledSpellPressureRows": 65,
+    "levelFourInstalledSpellPressureRows": 73,
     "levelFiveSpellPressureRows": 95,
     "levelFiveInstalledSpellPressureRows": 95,
     "levelSixSpellPressureRows": 63,
@@ -412,8 +412,8 @@
       "numerator": 128,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 57,
-        "accepted-no-battle-effect": 71
+        "accepted": 60,
+        "accepted-no-battle-effect": 68
       }
     },
     "levelFourSpellBattleReadiness": {
@@ -421,8 +421,8 @@
       "numerator": 86,
       "percent": "95.6%",
       "rowsByStatus": {
-        "accepted": 35,
-        "accepted-no-battle-effect": 51,
+        "accepted": 47,
+        "accepted-no-battle-effect": 39,
         "partial-battle-runtime": 4
       }
     },
@@ -550,11 +550,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 736,
+      "catalog-installed-owner-evidence-present": 751,
       "non-runtime": 240,
       "class-progression-follow-up-required": 79,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 296,
+      "catalog-only/dead-for-now": 281,
       "missing-authored-runtime-closed": 11,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
@@ -564,21 +564,21 @@
       "catalog-only/dead-for-now": 121
     },
     "levelThreeSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 57,
-      "catalog-only/dead-for-now": 71
-    },
-    "levelThreeInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 57,
+      "catalog-installed-owner-evidence-present": 60,
       "catalog-only/dead-for-now": 68
     },
+    "levelThreeInstalledSpellPressureRowsByDisposition": {
+      "catalog-installed-owner-evidence-present": 60,
+      "catalog-only/dead-for-now": 65
+    },
     "levelFourSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 35,
-      "catalog-only/dead-for-now": 44,
+      "catalog-installed-owner-evidence-present": 47,
+      "catalog-only/dead-for-now": 32,
       "missing-authored-runtime-closed": 11
     },
     "levelFourInstalledSpellPressureRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 35,
-      "catalog-only/dead-for-now": 30
+      "catalog-installed-owner-evidence-present": 47,
+      "catalog-only/dead-for-now": 26
     },
     "levelFiveSpellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 95
@@ -54363,8 +54363,8 @@
       "battleReadinessClosure": {
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
-        "owner": "future caster-damage rider owner across attack and spell damage; future curse and spell effect removal owner",
-        "reason": "Every place that rolls attack or spell damage against the target would have to ask for the extra dice. The caster isn't offered this curse, so a battle never holds one whose damage is missing.; Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration."
+        "owner": "future curse and spell effect removal owner",
+        "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration."
       },
       "ownerEvidence": [
         {
@@ -55125,7 +55125,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -55136,13 +55136,13 @@
         "state": "installed",
         "unitId": "stinking_cloud"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-        "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+        "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them."
       },
       "ownerEvidence": [
         {
@@ -55151,12 +55151,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "evidence": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-STINKING-CLOUD at packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_tiny_hut",
@@ -55415,8 +55415,8 @@
       "battleReadinessClosure": {
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
-        "owner": "future caster-damage rider owner across attack and spell damage; future curse and spell effect removal owner",
-        "reason": "Every place that rolls attack or spell damage against the target would have to ask for the extra dice. The caster isn't offered this curse, so a battle never holds one whose damage is missing.; Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration."
+        "owner": "future curse and spell effect removal owner",
+        "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration."
       },
       "ownerEvidence": [
         {
@@ -58919,7 +58919,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -58930,13 +58930,13 @@
         "state": "installed",
         "unitId": "stinking_cloud"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-        "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+        "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them."
       },
       "ownerEvidence": [
         {
@@ -58945,12 +58945,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "evidence": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-STINKING-CLOUD at packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_tongues",
@@ -59881,8 +59881,8 @@
       "battleReadinessClosure": {
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
-        "owner": "future caster-damage rider owner across attack and spell damage; future curse and spell effect removal owner",
-        "reason": "Every place that rolls attack or spell damage against the target would have to ask for the extra dice. The caster isn't offered this curse, so a battle never holds one whose damage is missing.; Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration."
+        "owner": "future curse and spell effect removal owner",
+        "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration."
       },
       "ownerEvidence": [
         {
@@ -61124,7 +61124,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -61135,13 +61135,13 @@
         "state": "installed",
         "unitId": "stinking_cloud"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-        "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+        "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them."
       },
       "ownerEvidence": [
         {
@@ -61150,12 +61150,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "evidence": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L3-STINKING-CLOUD at packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_tiny_hut",
@@ -61460,7 +61460,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -61468,19 +61468,30 @@
         "sourceRecordPath": "packages/surface/content/compulsion.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "compulsion"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future active compelled-movement Spell Effect plus table/spatial safest-route owner",
-        "reason": "A future owner must carry selected targets, Concentration, Charmed state, caster Bonus Action direction selection, target-turn forced movement using as much movement as possible, after-movement repeat saves, and per-target cleanup. Table/spatial ownership must supply horizontal direction, route safety, movement availability, obstacles, and legal path facts without duplicating map or turn-movement state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "battle-runtime Glyph of Warding stored spell owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field; battle-runtime same-spell overlap owner",
+        "reason": "That owner stores a Concentration save-or-condition spell only when it targets one creature, so this spell isn't stored.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.; That owner combines overlapping damage areas and sized effects, not conditions. Two casters' castings each ask for their own move, and the second gets the movement the first left."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit compulsion is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-COMPULSION at packages/battle-runtime/src/unit-profile-admission-compulsion.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_confusion",
@@ -61505,7 +61516,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -61516,13 +61527,13 @@
         "state": "installed",
         "unitId": "confusion"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "table-spatial-derivation",
-        "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-        "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+        "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them."
       },
       "ownerEvidence": [
         {
@@ -61531,12 +61542,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "evidence": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-CONFUSION at packages/battle-runtime/src/unit-profile-admission-confusion.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_dimension_door",
@@ -61673,7 +61684,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -61681,19 +61692,30 @@
         "sourceRecordPath": "packages/surface/content/greater_invisibility.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "greater_invisibility"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future spell-granted Invisible condition active-effect owner plus sight/table visibility owner",
-        "reason": "A future owner must carry touched target admission, Concentration cleanup, source-owned Invisible condition application, and interaction with independent condition sources. Sight, detection, Hidden state, and observer-specific visibility must remain with existing condition and table visibility owners rather than a Greater Invisibility identity check."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared sight decision plus table visibility owner",
+        "reason": "Attack rolls take the Invisible benefit unless the table reports that the other creature can see the target; the spell doesn't derive sight lines or special senses itself."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit greater_invisibility is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-GREATER-INVISIBILITY at packages/battle-runtime/src/unit-profile-admission-greater-invisibility.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_hallucinatory_terrain",
@@ -62532,7 +62554,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -62543,13 +62565,13 @@
         "state": "installed",
         "unitId": "confusion"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "table-spatial-derivation",
-        "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-        "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+        "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them."
       },
       "ownerEvidence": [
         {
@@ -62558,12 +62580,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "evidence": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-CONFUSION at packages/battle-runtime/src/unit-profile-admission-confusion.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_conjure_minor_elementals",
@@ -63268,7 +63290,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -63276,19 +63298,30 @@
         "sourceRecordPath": "packages/surface/content/stoneskin.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "stoneskin"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future spell-granted damage Resistance active-effect owner plus component legality owner",
-        "reason": "A future owner must carry target admission, Concentration duration, source-owned B/P/S Resistance projection through the shared damage adjustment boundary, cleanup, and costly consumed Material component legality. It must not duplicate damage adjustment state or equipment/component inventory inside the spell."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "character inventory/equipment spell-component legality owner",
+        "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit stoneskin is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-STONESKIN at packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_wall_of_fire",
@@ -63806,7 +63839,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -63814,19 +63847,30 @@
         "sourceRecordPath": "packages/surface/content/stoneskin.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "stoneskin"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future spell-granted damage Resistance active-effect owner plus component legality owner",
-        "reason": "A future owner must carry target admission, Concentration duration, source-owned B/P/S Resistance projection through the shared damage adjustment boundary, cleanup, and costly consumed Material component legality. It must not duplicate damage adjustment state or equipment/component inventory inside the spell."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "character inventory/equipment spell-component legality owner",
+        "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit stoneskin is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-STONESKIN at packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_banishment",
@@ -64019,7 +64063,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -64030,13 +64074,13 @@
         "state": "installed",
         "unitId": "confusion"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "table-spatial-derivation",
-        "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-        "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+        "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them."
       },
       "ownerEvidence": [
         {
@@ -64045,12 +64089,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "evidence": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-CONFUSION at packages/battle-runtime/src/unit-profile-admission-confusion.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_dimension_door",
@@ -64243,7 +64287,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -64251,19 +64295,30 @@
         "sourceRecordPath": "packages/surface/content/greater_invisibility.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "greater_invisibility"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future spell-granted Invisible condition active-effect owner plus sight/table visibility owner",
-        "reason": "A future owner must carry touched target admission, Concentration cleanup, source-owned Invisible condition application, and interaction with independent condition sources. Sight, detection, Hidden state, and observer-specific visibility must remain with existing condition and table visibility owners rather than a Greater Invisibility identity check."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared sight decision plus table visibility owner",
+        "reason": "Attack rolls take the Invisible benefit unless the table reports that the other creature can see the target; the spell doesn't derive sight lines or special senses itself."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit greater_invisibility is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-GREATER-INVISIBILITY at packages/battle-runtime/src/unit-profile-admission-greater-invisibility.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_ice_storm",
@@ -64400,7 +64455,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -64408,19 +64463,30 @@
         "sourceRecordPath": "packages/surface/content/stoneskin.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "stoneskin"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future spell-granted damage Resistance active-effect owner plus component legality owner",
-        "reason": "A future owner must carry target admission, Concentration duration, source-owned B/P/S Resistance projection through the shared damage adjustment boundary, cleanup, and costly consumed Material component legality. It must not duplicate damage adjustment state or equipment/component inventory inside the spell."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "character inventory/equipment spell-component legality owner",
+        "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit stoneskin is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-STONESKIN at packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_vitriolic_sphere",
@@ -65080,7 +65146,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -65091,13 +65157,13 @@
         "state": "installed",
         "unitId": "confusion"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "table-spatial-derivation",
-        "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-        "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+        "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them."
       },
       "ownerEvidence": [
         {
@@ -65106,12 +65172,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "evidence": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-CONFUSION at packages/battle-runtime/src/unit-profile-admission-confusion.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_conjure_minor_elementals",
@@ -65493,7 +65559,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -65501,19 +65567,30 @@
         "sourceRecordPath": "packages/surface/content/greater_invisibility.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "greater_invisibility"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future spell-granted Invisible condition active-effect owner plus sight/table visibility owner",
-        "reason": "A future owner must carry touched target admission, Concentration cleanup, source-owned Invisible condition application, and interaction with independent condition sources. Sight, detection, Hidden state, and observer-specific visibility must remain with existing condition and table visibility owners rather than a Greater Invisibility identity check."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared sight decision plus table visibility owner",
+        "reason": "Attack rolls take the Invisible benefit unless the table reports that the other creature can see the target; the spell doesn't derive sight lines or special senses itself."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit greater_invisibility is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-GREATER-INVISIBILITY at packages/battle-runtime/src/unit-profile-admission-greater-invisibility.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_hallucinatory_terrain",
@@ -65990,7 +66067,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -65998,19 +66075,30 @@
         "sourceRecordPath": "packages/surface/content/stoneskin.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "stoneskin"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future spell-granted damage Resistance active-effect owner plus component legality owner",
-        "reason": "A future owner must carry target admission, Concentration duration, source-owned B/P/S Resistance projection through the shared damage adjustment boundary, cleanup, and costly consumed Material component legality. It must not duplicate damage adjustment state or equipment/component inventory inside the spell."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "character inventory/equipment spell-component legality owner",
+        "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit stoneskin is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-STONESKIN at packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_vitriolic_sphere",

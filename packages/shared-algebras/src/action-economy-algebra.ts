@@ -181,6 +181,17 @@ export type ActionEconomyState = {
   readonly actionResources: ReadonlyArray<RuntimeActionResource>;
   readonly actionTakenThisTurn: boolean;
   readonly currentHasBonusAction: boolean;
+  /**
+   * An effect says the creature can't take Bonus Actions. The quota above is
+   * kept apart from it, so an unspent Bonus Action is back once the effect ends.
+   */
+  readonly bonusActionsBarred: boolean;
+  /**
+   * An effect says the creature can take neither an action nor a Bonus Action.
+   * The resources above are kept apart from it, so an unspent action is back
+   * if the effect ends during the turn.
+   */
+  readonly actionAndBonusActionBarred: boolean;
   readonly actionOrBonusActionExclusion: ActionOrBonusActionExclusion;
   readonly movementActionBonusActionExclusion: MovementActionBonusActionExclusion;
   readonly objectInteraction: ObjectInteractionState;
@@ -398,6 +409,12 @@ function matchingActionResourceIndex(
   return index === -1 ? null : index;
 }
 
+function spendableActionResources(
+  state: ActionEconomyState,
+): readonly RuntimeActionResource[] {
+  return state.actionAndBonusActionBarred ? [] : state.actionResources;
+}
+
 function actionOrBonusActionExclusionAllowsAction(
   state: ActionEconomyState,
 ): boolean {
@@ -565,6 +582,24 @@ export function disableActionOrBonusActionExclusion<
       };
 }
 
+export function withBonusActionsBarred<T extends ActionEconomyState>(
+  state: T,
+  bonusActionsBarred: boolean,
+): T {
+  return state.bonusActionsBarred === bonusActionsBarred
+    ? state
+    : { ...state, bonusActionsBarred };
+}
+
+export function withActionAndBonusActionBarred<T extends ActionEconomyState>(
+  state: T,
+  actionAndBonusActionBarred: boolean,
+): T {
+  return state.actionAndBonusActionBarred === actionAndBonusActionBarred
+    ? state
+    : { ...state, actionAndBonusActionBarred };
+}
+
 export function enableMovementActionBonusActionExclusion<
   T extends ActionEconomyState,
 >(state: T, movementSpent: boolean): T {
@@ -657,7 +692,8 @@ export function canSpendAction(
   return (
     actionOrBonusActionExclusionAllowsAction(state) &&
     movementActionBonusActionExclusionAllowsAction(state) &&
-    compatibleActionResourceIndex(state.actionResources, action) !== null
+    compatibleActionResourceIndex(spendableActionResources(state), action) !==
+      null
   );
 }
 
@@ -667,13 +703,17 @@ export function canSpendUnarmedStrikeActionResource(
   return (
     actionOrBonusActionExclusionAllowsAction(state) &&
     movementActionBonusActionExclusionAllowsAction(state) &&
-    compatibleUnarmedStrikeActionResourceIndex(state.actionResources) !== null
+    compatibleUnarmedStrikeActionResourceIndex(
+      spendableActionResources(state),
+    ) !== null
   );
 }
 
 export function canSpendBonusAction(state: ActionEconomyState): boolean {
   return (
     state.currentHasBonusAction &&
+    !state.bonusActionsBarred &&
+    !state.actionAndBonusActionBarred &&
     actionOrBonusActionExclusionAllowsBonusAction(state) &&
     movementActionBonusActionExclusionAllowsBonusAction(state)
   );
@@ -687,6 +727,8 @@ export function resetTurnActionEconomy<T extends ActionEconomyState>(
     actionResources: [{ kind: "action", source: "turn" }],
     actionTakenThisTurn: false,
     currentHasBonusAction: true,
+    bonusActionsBarred: false,
+    actionAndBonusActionBarred: false,
     actionOrBonusActionExclusion: { kind: "notRestricted" },
     movementActionBonusActionExclusion: { kind: "notRestricted" },
     objectInteraction: "available",
@@ -732,7 +774,7 @@ export function spendAction<T extends ActionEconomyState>(
   action: StandardActionKind,
 ): Result.Result<T, ActionEconomySpendError> {
   const actionResourceIndex = compatibleActionResourceIndex(
-    state.actionResources,
+    spendableActionResources(state),
     action,
   );
   if (actionResourceIndex === null) {
@@ -757,7 +799,7 @@ export function spendUnarmedStrikeActionResource<T extends ActionEconomyState>(
   ActionEconomySpendError
 > {
   const actionResourceIndex = compatibleUnarmedStrikeActionResourceIndex(
-    state.actionResources,
+    spendableActionResources(state),
   );
   const spentResource =
     actionResourceIndex === null
@@ -779,7 +821,7 @@ export function spendMatchingActionResource<T extends ActionEconomyState>(
   resourceMatches: (resource: RuntimeActionResource) => boolean,
 ): Result.Result<T, ActionEconomySpendError> {
   const actionResourceIndex = matchingActionResourceIndex(
-    state.actionResources,
+    spendableActionResources(state),
     action,
     resourceMatches,
   );

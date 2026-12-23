@@ -33,6 +33,7 @@ import {
   battleObjectId,
   characterBattleCreatureInitWeaponAttack,
   type CharacterWeaponMagic,
+  type WeaponBonusTemplateMagic,
 } from "@dnd/battle-runtime/consumer-protocol";
 import {
   admitWeaponDefinition,
@@ -46,14 +47,22 @@ import type { CharacterBuildProficiencies } from "@dnd/character-creation-runtim
 
 import {
   ARMOR_OF_SHADOWS_INVOCATION_OPTION,
+  DEVILS_SIGHT_INVOCATION_OPTION,
   characterBuildArmorTraining,
+  characterBuildCastsSpells,
   characterBuildEquipmentLoadoutIssueMessage,
   characterBuildHeldItemLoadoutIssue,
+  characterBuildWornItemIssueMessage,
+  characterBuildWornItems,
   characterBuildProficiencies,
   characterCreationIssueMessage,
   characterBuildFeatureUnitIds,
   characterBuildSpellcastingSlotCapacity,
   characterBuildSpeciesTraitSpellAccesses,
+  equipmentIsAttunedToItem,
+  loadoutItemIsAttuned,
+  spareWeaponIsAttuned,
+  unattunedTemplateMagic,
   parseCharacterBuildMagicInitiateSpellAccesses,
   classUnitIdToClassName,
   computeTotalLevel,
@@ -75,7 +84,6 @@ import {
   characterSheetSelectedEquipmentFacts,
   characterSheetUnarmoredArmorClassBase,
   characterSheetSpellbookRitualAccessesForBuild,
-  characterSheetSpellAccessesForBuild,
   type CharacterSheetArmorClassBaseChoice,
   type CharacterSheetResourceExpenditure,
 } from "@dnd/character-sheet-runtime/battle-init-protocol";
@@ -595,16 +603,14 @@ export type CharacterBattleWeaponAttackInitProjection = {
 
 export const CHARACTER_WEAPON_ATTACK_SLOTS = ["main", "offHand"] as const;
 
-type CharacterWeaponLoadoutRequest =
-  | {
-      readonly slot: "main";
-      readonly itemId: CharacterEquipmentItemId;
-      readonly grip: WeaponGrip;
-    }
-  | {
-      readonly slot: "offHand";
-      readonly itemId: CharacterEquipmentItemId;
-    };
+type CharacterWeaponLoadoutRequest = {
+  readonly itemId: CharacterEquipmentItemId;
+  /** Whether this copy of the item is the one the character is attuned to. */
+  readonly attuned: boolean;
+} & (
+  | { readonly slot: "main"; readonly grip: WeaponGrip }
+  | { readonly slot: "offHand" }
+);
 
 type CharacterWeaponLoadoutProjection =
   | {
@@ -628,12 +634,19 @@ function characterWeaponLoadoutRequests(
           {
             slot: "main" as const,
             itemId: loadoutWeapon.itemId,
+            attuned: loadoutItemIsAttuned(build.equipment, "weapon"),
             grip: loadoutWeapon.grip,
           },
         ]),
     ...(offHandLoadoutWeapon === undefined
       ? []
-      : [{ slot: "offHand" as const, itemId: offHandLoadoutWeapon.itemId }]),
+      : [
+          {
+            slot: "offHand" as const,
+            itemId: offHandLoadoutWeapon.itemId,
+            attuned: loadoutItemIsAttuned(build.equipment, "offHandWeapon"),
+          },
+        ]),
   ];
 }
 
@@ -812,6 +825,7 @@ function ownedWeaponSpareCopies(
   const request = {
     slot: "main",
     itemId: stock.itemId,
+    attuned: spareWeaponIsAttuned(input.build.equipment, stock.itemId),
     grip: "one_handed",
   } as const satisfies CharacterWeaponLoadoutRequest;
   const unit = getRequiredUnit(
@@ -843,6 +857,7 @@ function ownedWeaponSpareCopies(
  * The attacks for an item's spare copies. A Pact of the Blade bond names an
  * item, and the bonded weapon is that item's first copy: held by the loadout
  * when it names the item, otherwise the first spare. No other copy is bonded.
+ * Attunement names one copy the same way.
  */
 function ownedWeaponCopyAttacks(
   input: CharacterWeaponAttackProjectionInput,
@@ -856,10 +871,10 @@ function ownedWeaponCopyAttacks(
   BattleCreatureInitIssue
 > {
   const { pactBladeBondedWeaponItemId: _bond, ...unbondedInput } = input;
-  const otherCopies = projectCharacterWeaponLoadoutRequest(
-    unbondedInput,
-    request,
-  );
+  const otherCopies = projectCharacterWeaponLoadoutRequest(unbondedInput, {
+    ...request,
+    attuned: false,
+  });
   if (Result.isFailure(otherCopies)) return Result.fail(otherCopies.failure);
   const firstCopy = firstCopyIsSpare
     ? projectCharacterWeaponLoadoutRequest(input, request)
@@ -885,16 +900,9 @@ export function characterBattleLoadoutFromBuild(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterBattleLoadoutRef, BattleCreatureInitLeafIssue> {
-  const { build } = input;
-  const heldItemIssue = characterBuildHeldItemLoadoutIssue(build.equipment);
-  if (heldItemIssue !== undefined) {
-    return battleCreatureInitIssue(
-      characterBuildEquipmentLoadoutIssueMessage(heldItemIssue),
-    );
-  }
-  const { loadout } = build.equipment;
-  const { heldItem } = loadout;
-  const heldItemLoadout = heldItem === undefined ? {} : { heldItem };
+  const { loadout } = input.build.equipment;
+  const ownedItems = ownedItemLoadoutFromBuild(input);
+  if (Result.isFailure(ownedItems)) return Result.fail(ownedItems.failure);
   const armorUnitId = characterBuildEquipmentItemUnitId(loadout.armor);
   const shieldUnitId = characterBuildEquipmentItemUnitId(loadout.shield);
   const weaponUnitId = characterBuildEquipmentItemUnitId(
@@ -908,7 +916,7 @@ export function characterBattleLoadoutFromBuild(input: {
     onFailure: ({ message }) => battleCreatureInitIssue(message),
     onSuccess: ({ armor: armorFacts, shield: shieldFacts }) =>
       Result.succeed({
-        ...heldItemLoadout,
+        ...ownedItems.success,
         ...(loadout.armor == null || armorUnitId == null
           ? {}
           : {
@@ -945,6 +953,38 @@ export function characterBattleLoadoutFromBuild(input: {
               },
             }),
       }),
+  });
+}
+
+/** The held item and the worn magic items, which are owned item instances. */
+function ownedItemLoadoutFromBuild(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  Pick<CharacterBattleLoadoutRef, "heldItem" | "wornItems">,
+  BattleCreatureInitLeafIssue
+> {
+  const { equipment } = input.build;
+  const heldItemIssue = characterBuildHeldItemLoadoutIssue(equipment);
+  if (heldItemIssue !== undefined)
+    return battleCreatureInitIssue(
+      characterBuildEquipmentLoadoutIssueMessage(heldItemIssue),
+    );
+  const wornItems = characterBuildWornItems({
+    equipment,
+    unitLibrary: input.unitLibrary,
+  });
+  if (Result.isFailure(wornItems))
+    return battleCreatureInitIssue(
+      characterBuildWornItemIssueMessage(wornItems.failure[0]),
+    );
+  const { heldItem } = equipment.loadout;
+  const [firstWorn, ...otherWorn] = wornItems.success;
+  return Result.succeed({
+    ...(heldItem === undefined ? {} : { heldItem }),
+    ...(firstWorn === undefined
+      ? {}
+      : { wornItems: [firstWorn, ...otherWorn] }),
   });
 }
 
@@ -1259,6 +1299,7 @@ function characterWeaponDefinitionForBattle(input: {
   const magic = characterWeaponMagicForBattle({
     weapon,
     magicVariantId: source.magicVariantId,
+    attuned: input.request.attuned,
     unitLibrary: input.unitLibrary,
   });
   if (Result.isFailure(magic)) return Result.fail(magic.failure);
@@ -1291,18 +1332,21 @@ function characterWeaponDefinitionForBattle(input: {
 function characterWeaponMagicForBattle(input: {
   readonly weapon: WeaponRecord;
   readonly magicVariantId: string | undefined;
+  readonly attuned: boolean;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterWeaponMagic | undefined, BattleCreatureInitIssue> {
   if (input.magicVariantId === undefined) return Result.succeed(undefined);
+  const resolved = resolveMagicTemplateVariant({
+    item: input.weapon,
+    variantId: input.magicVariantId,
+    unitCatalog: input.unitLibrary,
+  });
+  const unattuned = Result.isSuccess(resolved)
+    ? unattunedTemplateMagic(resolved.success, input.attuned)
+    : undefined;
+  if (unattuned !== undefined) return Result.succeed(unattuned);
   return magicTemplateVariantForBattle(
-    Result.mapError(
-      resolveMagicTemplateVariant({
-        item: input.weapon,
-        variantId: input.magicVariantId,
-        unitCatalog: input.unitLibrary,
-      }),
-      magicTemplateVariantIssueMessage,
-    ),
+    Result.mapError(resolved, magicTemplateVariantIssueMessage),
     admitWeaponMagicTemplateVariant,
     () => input.weapon.id,
   );
@@ -1312,7 +1356,10 @@ function characterWeaponMagicForBattle(input: {
 export function ammunitionMagicForBattle(
   variantId: string | undefined,
   unitCatalog: UnitCatalog,
-): Result.Result<CharacterWeaponMagic | undefined, BattleCreatureInitIssue> {
+): Result.Result<
+  WeaponBonusTemplateMagic | undefined,
+  BattleCreatureInitIssue
+> {
   if (variantId === undefined) return Result.succeed(undefined);
   return magicTemplateVariantForBattle(
     Result.mapError(
@@ -1330,7 +1377,7 @@ function magicTemplateVariantForBattle(
   refusedUnitId: (
     resolution: MagicTemplateVariantResolution,
   ) => UnitRecord["id"],
-): Result.Result<CharacterWeaponMagic, BattleCreatureInitIssue> {
+): Result.Result<WeaponBonusTemplateMagic, BattleCreatureInitIssue> {
   if (Result.isFailure(resolved))
     return battleCreatureInitIssue(resolved.failure);
   const admitted = admit(resolved.success);
@@ -1451,7 +1498,14 @@ export function characterBuildEquippedWeaponBattleBlockers(input: {
             const candidate = characterEquipmentItemSourceFromId(item.itemId);
             if (candidate.slot !== source.slot) return [];
             const alternative = characterWeaponBattleUse({
-              request: { ...request, itemId: item.itemId },
+              request: {
+                ...request,
+                itemId: item.itemId,
+                attuned: equipmentIsAttunedToItem(input.build.equipment, {
+                  kind: "catalogItem",
+                  itemId: item.itemId,
+                }),
+              },
               unitLibrary: input.unitLibrary,
               weaponMasteries: weaponMasteries.success,
             });
@@ -1636,9 +1690,23 @@ function hasPactOfTheBlade(build: CharacterBuildProjection): boolean {
 export function characterInvocationFeatures(
   build: CharacterBuildProjection,
 ): readonly CharacterBattleInvocationFeature[] {
-  return hasSelectedEldritchInvocation(build, ELDRITCH_MIND_INVOCATION_ID)
-    ? [{ tag: "eldritchMind" }]
-    : [];
+  return [
+    ...(hasSelectedEldritchInvocation(build, ELDRITCH_MIND_INVOCATION_ID)
+      ? [{ tag: "eldritchMind" as const }]
+      : []),
+    ...(hasSelectedEldritchInvocation(
+      build,
+      DEVILS_SIGHT_INVOCATION_OPTION.invocationId,
+    )
+      ? [
+          {
+            tag: "normalSightInTheDark" as const,
+            rangeFeet:
+              DEVILS_SIGHT_INVOCATION_OPTION.normalSightInTheDarkRangeFeet,
+          },
+        ]
+      : []),
+  ];
 }
 
 function hasSelectedEldritchInvocation(
@@ -2004,14 +2072,10 @@ export function characterBattleBuildCastsSpells(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<boolean, BattleCreatureInitIssue> {
-  if (input.build.spellcasting !== undefined) return Result.succeed(true);
-  const accesses = characterSheetSpellAccessesForBuild(input);
-  if (Result.isFailure(accesses)) {
-    return battleCreatureInitIssue(accesses.failure.message);
-  }
-  return Result.succeed(
-    accesses.success.some((access) => access.source !== "classFeature"),
-  );
+  const castsSpells = characterBuildCastsSpells(input);
+  return Result.isFailure(castsSpells)
+    ? battleCreatureInitIssue(castsSpells.failure.message)
+    : Result.succeed(castsSpells.success);
 }
 
 function characterBattleSpellcastingCanCast(

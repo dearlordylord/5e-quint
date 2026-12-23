@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import {
   battleResolutionHolesForTest,
   simultaneousEffectOrderFill,
@@ -804,19 +805,27 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       speedKinds: [{ kind: "walk", movementBudgetFeet: movementFeet(15) }],
     });
 
+    const fills = [
+      prefix.target,
+      critical,
+      order,
+      remarkableAthleteDecisionFill(decision, "use"),
+      movementFill(movement, {
+        distanceFeet: 10,
+        provokedOpportunityAttacks: [],
+      }),
+    ];
     const moved = resolveBattleSubject({
       state,
       subject: prefix.subject,
-      fills: [
-        prefix.target,
-        critical,
-        order,
-        remarkableAthleteDecisionFill(decision, "use"),
-        movementFill(movement, {
-          distanceFeet: 10,
-          provokedOpportunityAttacks: [],
-        }),
-      ],
+      fills,
+    });
+    expectRouteKeepsFromFrightenedSource({
+      state,
+      subject: prefix.subject,
+      fills,
+      moverId: remarkableAthleteActorId,
+      sourceId: remarkableAthleteTargetId,
     });
     expect(moved.tag).not.toBe("invalid");
     if (moved.tag === "resolved") {

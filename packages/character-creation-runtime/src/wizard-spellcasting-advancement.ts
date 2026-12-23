@@ -9,9 +9,13 @@ import type {
   UnitRecord,
   WizardSpellcastingCreation,
 } from "@dnd/surface/surface/types";
-import { classLevelForUnit } from "./character-progression-types.ts";
+import {
+  classLevelForUnit,
+  type CharacterProgression,
+} from "./character-progression-types.ts";
 import { characterBuildFeatureUnitIds } from "./finalization.ts";
 import { classSpellcastingCreationAtLevel } from "./class-spellcasting.ts";
+import { spellcastingSlotPoolForProgression } from "./multiclass-spell-slots.ts";
 import type {
   CharacterBuildProjection,
   UnitCatalog,
@@ -40,6 +44,7 @@ type WizardSpellcastingGainInput = {
   readonly classUnit: ClassRecord;
   readonly spellcastingFacts: WizardSpellcastingCreation;
   readonly levelGain: CharacterBuildClassLevelGain;
+  readonly gainedProgression: CharacterProgression;
 };
 
 export function updateWizardSpellcastingForClassLevelGain(
@@ -138,10 +143,10 @@ export function updateWizardSpellcastingForClassLevelGain(
     ),
     slotPools: {
       ...spellcasting.slotPools,
-      spellcasting: {
-        kind: "spellcasting",
-        slots: next.spellSlotProjection.slots,
-      },
+      ...spellcastingSlotPoolForProgression({
+        progression: input.gainedProgression,
+        unitLibrary: input.unitLibrary,
+      }),
     },
   });
 }

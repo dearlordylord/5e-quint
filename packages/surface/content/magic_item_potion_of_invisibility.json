@@ -26,30 +26,17 @@
         "unit": "hour"
       }
     },
-    "family": "activation",
-    "phases": [
+    "effects": [
       {
-        "attachment": {
-          "kind": "self"
-        },
-        "effects": [
-          {
-            "condition": "invisible",
-            "kind": "apply_condition"
-          }
-        ],
-        "kind": "direct"
+        "condition": "invisible",
+        "kind": "apply_condition"
       }
     ],
-    "resetCadence": {
-      "kind": "never"
-    },
-    "resource": {
-      "cap": {
-        "kind": "fixed",
-        "uses": 1
-      },
-      "kind": "use_count"
+    "family": "consumable_effects",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
     }
   },
   "name": "Potion of Invisibility",

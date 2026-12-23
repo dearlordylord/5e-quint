@@ -79,7 +79,7 @@ describe("spell damage fill projections", () => {
     const damageHole = spellDamageHole(invocation);
     const damageRoll = damageRollFillWithGroups(damageHole, [[1, 2, 3]]);
     const damageByType = spellDamageByTypeForTarget(
-      requireCombatant(session.state, spellTargetId),
+      session.state,
       invocation,
       damageRoll,
     );
@@ -101,22 +101,35 @@ describe("spell damage fill projections", () => {
       [1, 1, 1, 1, 1],
       [2, 2, 2, 2, 2],
     ]);
-    const target = requireCombatant(session.state, spellTargetId);
-
     expect([
-      ...spellDamageByTypeForTarget(target, invocation, damageRoll, "full"),
+      ...spellDamageByTypeForTarget(
+        session.state,
+        invocation,
+        damageRoll,
+        "full",
+      ),
     ]).toEqual([
       ["fire", 5],
       ["radiant", 10],
     ]);
     expect([
-      ...spellDamageByTypeForTarget(target, invocation, damageRoll, "half"),
+      ...spellDamageByTypeForTarget(
+        session.state,
+        invocation,
+        damageRoll,
+        "half",
+      ),
     ]).toEqual([
       ["fire", 2],
       ["radiant", 5],
     ]);
     expect([
-      ...spellDamageByTypeForTarget(target, invocation, damageRoll, "none"),
+      ...spellDamageByTypeForTarget(
+        session.state,
+        invocation,
+        damageRoll,
+        "none",
+      ),
     ]).toEqual([
       ["fire", 0],
       ["radiant", 0],

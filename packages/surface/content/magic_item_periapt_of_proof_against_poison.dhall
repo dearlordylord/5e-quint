@@ -11,6 +11,7 @@ let periapt =
 
       , mechanics =
           { family = "passive"
+          , condition = { kind = "wearing_item" }
           , grants =
               [ { kind = "grant_condition_immunity"
                 , condition = Some "poisoned"

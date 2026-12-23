@@ -406,18 +406,6 @@ describe("ChatGPT newcomer battle recovery", () => {
         attackerId: request.casterId,
         targetId: spellTargetId,
       },
-      {
-        kind: "attackerPerceivesObscuredTargetWithSense",
-        attackerId: request.casterId,
-        targetId: spellTargetId,
-        sense: "blindsight",
-      },
-      {
-        kind: "attackerUnaffectedByDuplicateHitInterceptionWithSense",
-        attackerId: request.casterId,
-        targetId: spellTargetId,
-        sense: "truesight",
-      },
     ];
     expect(
       validate({

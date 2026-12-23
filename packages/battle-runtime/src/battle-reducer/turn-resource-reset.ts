@@ -13,6 +13,7 @@ export function resetBattleTurnResources(
   return {
     ...base,
     compelledHalt: null,
+    rolledTurnBehavior: null,
     jumpDistanceMultiplier: null,
     heightenedStepOfTheWindCarriedCreatures: [],
     spellSlotUsesThisTurn: [],

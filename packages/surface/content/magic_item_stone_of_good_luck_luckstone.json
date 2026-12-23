@@ -5,6 +5,9 @@
   "id": "magic_item_stone_of_good_luck_luckstone",
   "kind": "magic_item",
   "mechanics": {
+    "condition": {
+      "kind": "item_on_person"
+    },
     "family": "passive",
     "grants": [
       {

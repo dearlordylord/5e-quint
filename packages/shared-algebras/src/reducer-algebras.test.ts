@@ -45,8 +45,10 @@ import {
   spendMatchingActionResource,
   spendUnarmedStrikeActionResource,
   unarmedStrikeActionResourceAllows,
+  withActionAndBonusActionBarred,
   type ActionEconomyState,
   type RuntimeActionResource,
+  withBonusActionsBarred,
 } from "./action-economy-algebra.ts";
 import {
   EMPTY_CONDITION_STATE,
@@ -178,6 +180,47 @@ const actionResourceConsumptionCases = [
   readonly takesAction: boolean;
 }>;
 describe("action-economy-algebra", () => {
+  it("keeps each independent bar and never restores a spent Bonus Action", () => {
+    const open = resetTurnActionEconomy(emptyActionEconomyState());
+    const confused = withBonusActionsBarred(open, true);
+    const both = withActionAndBonusActionBarred(confused, true);
+    const cloudEnded = withActionAndBonusActionBarred(both, false);
+    expect(canSpendAction(cloudEnded, "attack")).toBe(true);
+    expect(canSpendBonusAction(cloudEnded)).toBe(false);
+    const confusionEnded = withBonusActionsBarred(both, false);
+    expect(canSpendAction(confusionEnded, "attack")).toBe(false);
+    expect(canSpendBonusAction(confusionEnded)).toBe(false);
+    const spent = Result.getOrThrow(
+      spendActivationResource(open, { kind: "bonusAction" }),
+    );
+    expect(
+      canSpendBonusAction(
+        withBonusActionsBarred(withBonusActionsBarred(spent, true), false),
+      ),
+    ).toBe(false);
+    expect(resetTurnActionEconomy(both)).toEqual(open);
+  });
+  it("keeps the turn's resources while a bar on actions and Bonus Actions lasts", () => {
+    const open = resetTurnActionEconomy(emptyActionEconomyState());
+    const barred = withActionAndBonusActionBarred(open, true);
+
+    expect(canSpendAction(barred, "attack")).toBe(false);
+    expect(canSpendUnarmedStrikeActionResource(barred)).toBe(false);
+    expect(canSpendBonusAction(barred)).toBe(false);
+    expect(Result.isFailure(spendAction(barred, "attack"))).toBe(true);
+    expect(Result.isFailure(spendUnarmedStrikeActionResource(barred))).toBe(
+      true,
+    );
+    expect(
+      Result.isFailure(
+        spendActivationResource(barred, { kind: "bonusAction" }),
+      ),
+    ).toBe(true);
+
+    expect(withActionAndBonusActionBarred(barred, false)).toEqual(open);
+    expect(resetTurnActionEconomy(barred)).toEqual(open);
+  });
+
   it("parses supported Surface activation resource costs", () => {
     expect(isSupportedSurfaceCastingTimeKind("action")).toBe(true);
     expect(isSupportedSurfaceCastingTimeKind("bonus_action")).toBe(true);
@@ -506,6 +549,21 @@ describe("action-economy-algebra", () => {
     });
     expect(canSpendAction(restricted, "attack")).toBe(false);
     expect(canSpendBonusAction(restricted)).toBe(false);
+  });
+
+  it("keeps an unspent Bonus Action while an effect bars it", () => {
+    const turn = resetTurnActionEconomy(emptyActionEconomyState());
+    const barred = withBonusActionsBarred(turn, true);
+
+    expect(canSpendBonusAction(barred)).toBe(false);
+    expect(
+      Result.isFailure(
+        spendActivationResource(barred, { kind: "bonusAction" }),
+      ),
+    ).toBe(true);
+    expect(canSpendAction(barred, "attack")).toBe(true);
+    expect(withBonusActionsBarred(barred, false)).toEqual(turn);
+    expect(canSpendBonusAction(resetTurnActionEconomy(barred))).toBe(true);
   });
 
   it("reconciles a prior Action independently of which compatible action resource was consumed", () => {
@@ -1095,6 +1153,8 @@ function emptyActionEconomyState(): ActionEconomyState {
     actionResources: [],
     actionTakenThisTurn: false,
     currentHasBonusAction: false,
+    bonusActionsBarred: false,
+    actionAndBonusActionBarred: false,
     actionOrBonusActionExclusion: { kind: "notRestricted" },
     movementActionBonusActionExclusion: { kind: "notRestricted" },
     objectInteraction: "available",

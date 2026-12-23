@@ -14,7 +14,7 @@ import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrenc
 import { combatantHasDamageResistance } from "./battle-reducer/damage-helpers.ts";
 import {
   conditionApplicationPreventedByConditionImmunity,
-  conditionApplicationPreventedByFeatureImmunity,
+  conditionApplicationPreventedByFeatureOrItemImmunity,
 } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
   fighterId,
@@ -109,7 +109,7 @@ describe("battle runtime: a Petrified creature's defenses", () => {
 
   test.each([
     conditionApplicationPreventedByConditionImmunity,
-    conditionApplicationPreventedByFeatureImmunity,
+    conditionApplicationPreventedByFeatureOrItemImmunity,
   ])("Immunity to Poisoned, and to no other condition", (prevents) => {
     const prevented = (state: BattleState, condition: Condition) =>
       prevents(state, target(state), condition);

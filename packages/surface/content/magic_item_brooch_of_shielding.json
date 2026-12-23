@@ -5,6 +5,9 @@
   "id": "magic_item_brooch_of_shielding",
   "kind": "magic_item",
   "mechanics": {
+    "condition": {
+      "kind": "wearing_item"
+    },
     "family": "passive",
     "grants": [
       {

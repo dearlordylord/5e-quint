@@ -849,7 +849,56 @@ describe("Fear beside other compulsions", () => {
       "executeCompelledFlee",
     ]);
 
-    const fled = resolved(flee(both, ROUTE_FEET)).state;
+    const act = fleeAct(both);
+    const hole = requireHole(act.initialHoles, "movement");
+    expect(hole.frightenedSourceIds).toEqual([secondCasterId]);
+    const route = executeCompelledFleeMovementFill(hole, {
+      distanceFeet: ROUTE_FEET,
+      provokedOpportunityAttacks: [],
+    });
+    expect(
+      resolveBattleSubject({
+        state: both,
+        subject: act.subject,
+        fills: [route],
+      }).tag,
+    ).toBe("invalid");
+    expect(
+      resolveBattleSubject({
+        state: both,
+        subject: act.subject,
+        fills: [
+          {
+            ...route,
+            value: {
+              ...route.value,
+              frightenedSourceApproaches: [
+                { sourceId: secondCasterId, movesCloser: true },
+              ],
+            },
+          },
+        ],
+      }).tag,
+    ).toBe("invalid");
+    // This route goes away from the selected caster and comes no closer to
+    // the other source; that separate whole-route fact is explicitly supplied.
+    const fled = resolved(
+      resolveBattleSubject({
+        state: both,
+        subject: act.subject,
+        fills: [
+          {
+            ...route,
+            value: {
+              ...route.value,
+              frightenedSourceApproaches: (hole.frightenedSourceIds ?? []).map(
+                (sourceId) => ({ sourceId, movesCloser: false }),
+              ),
+            },
+          },
+        ],
+      }),
+    ).state;
     expect(runtimeCommands(fled)).not.toContain("executeCompelledFlee");
   });
 

@@ -88,6 +88,7 @@ export function isRepeatSaveConditionEffectHole(hole: BattleHole): boolean {
   return (
     "stagedConditionRepeatSave" in hole ||
     "conditionEndTurnSave" in hole ||
+    "conditionDirectedMoveSave" in hole ||
     "saveGatedConditionRepeatSave" in hole
   );
 }

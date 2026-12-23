@@ -27,6 +27,7 @@ import {
 import type {
   Attachment,
   AreaDirectEffectAtom,
+  DamageType,
   DiceAmount,
   DiceExpr,
   DiceExprDelta,
@@ -46,6 +47,7 @@ import {
   Hp,
   type NonNegativeInteger as NonNegativeIntegerType,
   type PositiveInteger as PositiveIntegerType,
+  type ReadonlyNonEmptyArray,
   type SpellSlotLevel,
   type HP as HPType,
 } from "@dnd/shared/types";
@@ -53,6 +55,7 @@ import { BATTLE_SPECIAL_SPEED_KINDS } from "../../battle-subjects.ts";
 import {
   type BattleActDiscoveryCandidate,
   type BattleActiveEffectExpiration,
+  type BattleCreatureState,
   type BattleExecutableSpellInvocation,
   type BattleHole,
   type BattleTemporaryHitPointChoiceHole,
@@ -65,10 +68,16 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { CombatantId } from "../../identity.ts";
+import {
+  CombatantId,
+  type BattleProcedureExecutionRef,
+} from "../../identity.ts";
 import { BattleActiveEffectExpirationSchema } from "../../active-effect/codecs.ts";
 import { battleCreatureWithSpellActiveEffects } from "../../active-effect/lifecycle.ts";
-import { allocateBattleEffectOccurrenceForCreature } from "../../effect-execution-ref.ts";
+import {
+  allocateBattleEffectOccurrenceForCreature,
+  allocateBattleEffectOccurrencesForCreature,
+} from "../../effect-execution-ref.ts";
 import { applyHitPointMaximumIncrease } from "../damage-apply.ts";
 import {
   battleStateWithFlySpeedGrantEndFallCleanupFrames,
@@ -115,6 +124,7 @@ import {
   spellProcedureExecutionSchema,
 } from "./profile.ts";
 import {
+  DamageTypeSchema,
   MovementDeltaFeet,
   MovementFeet,
   LeveledSpellAccessSchema,
@@ -226,6 +236,13 @@ const ScalarBuffActiveEffectTemplateSchema = Schema.Union([
   }),
 ]);
 
+const DamageResistanceTemplateSchema = Schema.Struct({
+  sourceCombatantId: CombatantId,
+  kind: Schema.Literal("damageResistance"),
+  damageType: DamageTypeSchema,
+  expiresAt: BattleActiveEffectExpirationSchema,
+  ...BattleEffectOccurrenceTemplateSchemaFields,
+});
 const HitPointMaximumIncreaseTemplateSchema = Schema.Struct({
   sourceCombatantId: CombatantId,
   kind: Schema.Literal("hitPointMaximumIncrease"),
@@ -234,24 +251,42 @@ const HitPointMaximumIncreaseTemplateSchema = Schema.Struct({
   expiresAt: BattleActiveEffectExpirationSchema,
   ...BattleEffectOccurrenceTemplateSchemaFields,
 });
+type ScalarBuffActiveEffectTemplate =
+  | Extract<
+      ScalarBuffInvocation["effect"],
+      { readonly kind: "activeEffect" }
+    >["activeEffect"]
+  | Extract<
+      ScalarBuffInvocation["effect"],
+      { readonly kind: "damageResistances" }
+    >["activeEffects"][number];
 type ScalarBuffResolveInput =
   SpellProcedureProfileResolveInput<ScalarBuffInvocation>;
 
 type ScalarBuffMechanics =
   | Extract<SpellMechanics, { readonly family: "activation" }>
   | Extract<SpellMechanics, { readonly family: "ongoing_effect" }>;
-type ScalarBuffSurfaceEffect = Extract<
-  EffectAtom | OngoingEffect,
-  {
-    readonly kind:
-      | "grant_temp_hp"
-      | "grant_speed"
-      | "modify_speed"
-      | "modify_ac"
-      | "modify_ac_set_floor"
-      | "modify_max_hp";
-  }
->;
+type ScalarBuffSurfaceEffect =
+  | Extract<
+      EffectAtom | OngoingEffect,
+      {
+        readonly kind:
+          | "grant_temp_hp"
+          | "grant_speed"
+          | "modify_speed"
+          | "modify_ac"
+          | "modify_ac_set_floor"
+          | "modify_max_hp";
+      }
+    >
+  | ScalarBuffDamageResistances;
+/** Resistance to several damage types, authored as one composite effect. */
+type ScalarBuffDamageResistances = {
+  readonly kind: "composite";
+  readonly effects: ReadonlyNonEmptyArray<
+    Extract<EffectAtom, { readonly kind: "grant_resistance" }>
+  >;
+};
 type ScalarBuffDuration =
   | { readonly kind: "instantaneous" }
   | (Extract<
@@ -316,6 +351,10 @@ type ScalarBuffEffectProjection =
   | {
       readonly kind: "armorClassFloor";
       readonly floor: ReturnType<typeof armorClass>;
+    }
+  | {
+      readonly kind: "damageResistances";
+      readonly damageTypes: ReadonlyNonEmptyArray<DamageType>;
     }
   | {
       readonly kind: "hitPointMaximumIncrease";
@@ -452,7 +491,17 @@ function isScalarBuffEffectKind(
     effect.kind === "modify_speed" ||
     effect.kind === "modify_ac" ||
     effect.kind === "modify_ac_set_floor" ||
-    effect.kind === "modify_max_hp"
+    effect.kind === "modify_max_hp" ||
+    isScalarBuffDamageResistances(effect)
+  );
+}
+
+function isScalarBuffDamageResistances(
+  effect: ScalarBuffEffectInput,
+): effect is ScalarBuffDamageResistances {
+  return (
+    effect.kind === "composite" &&
+    effect.effects.every(({ kind }) => kind === "grant_resistance")
   );
 }
 
@@ -822,6 +871,7 @@ function scalarBuffEffectProjection(
     Match.when({ kind: "modify_max_hp" }, (candidate) =>
       scalarBuffMaxHitPointEffectProjection(candidate, spellLevel),
     ),
+    Match.when({ kind: "composite" }, scalarBuffDamageResistancesProjection),
     Match.exhaustive,
   );
 }
@@ -906,6 +956,20 @@ function scalarBuffMaxHitPointEffectProjection(
   return amount === undefined
     ? undefined
     : { kind: "hitPointMaximumIncrease", amount };
+}
+
+function scalarBuffDamageResistancesProjection(
+  effect: ScalarBuffDamageResistances,
+): ScalarBuffEffectProjection | undefined {
+  const damageTypes = effect.effects.flatMap(({ damageType, sourceFilter }) =>
+    typeof damageType === "string" && sourceFilter === undefined
+      ? [damageType]
+      : [],
+  );
+  const nonEmpty = spellProcedureNonEmpty(damageTypes);
+  return nonEmpty?.length === effect.effects.length
+    ? { kind: "damageResistances", damageTypes: nonEmpty }
+    : undefined;
 }
 
 function scalarBuffOngoingCharacteristicOperationIsProjectable(
@@ -1834,6 +1898,15 @@ function scalarBuffNonInstantEffectForCast(
         expiresAt: scalarBuffExpirationForEffect(actorId, duration, false),
       },
     })),
+    Match.when({ kind: "damageResistances" }, ({ damageTypes }) => ({
+      kind: "damageResistances" as const,
+      activeEffects: spellProcedureMapNonEmpty(damageTypes, (damageType) => ({
+        kind: "damageResistance" as const,
+        sourceCombatantId: actorId,
+        damageType,
+        expiresAt: scalarBuffExpirationForEffect(actorId, duration, true),
+      })),
+    })),
     Match.when({ kind: "hitPointMaximumIncrease" }, ({ amount }) => ({
       kind: "hitPointMaximumIncrease" as const,
       activeEffect: {
@@ -2091,6 +2164,28 @@ function scalarBuffTemporaryHitPointSettlement(
       };
 }
 
+function scalarBuffTargetWithActiveEffects(
+  target: BattleCreatureState,
+  actorId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  templates: ReadonlyNonEmptyArray<ScalarBuffActiveEffectTemplate>,
+): BattleCreatureState {
+  const [first, ...rest] = templates;
+  const sourced = (template: ScalarBuffActiveEffectTemplate) => ({
+    ...template,
+    sourceProcedureRef,
+    sourceCombatantId: actorId,
+  });
+  const allocation = allocateBattleEffectOccurrencesForCreature({
+    owner: target,
+    effects: [sourced(first), ...rest.map(sourced)],
+  });
+  return battleCreatureWithSpellActiveEffects(allocation.owner, [
+    ...allocation.owner.activeEffects,
+    ...allocation.effects,
+  ]);
+}
+
 function applyScalarBuffEffect(
   state: BattleState,
   actorId: CombatantId,
@@ -2116,15 +2211,15 @@ function applyScalarBuffEffect(
             }),
           };
     }
-    const allocation = allocateBattleEffectOccurrenceForCreature({
-      owner: target,
-      effect: {
-        ...scalarEffect.activeEffect,
-        sourceProcedureRef: invocation.sourceProcedureRef,
-        sourceCombatantId: actorId,
-      },
-    });
-    if (allocation.effect.kind === "hitPointMaximumIncrease") {
+    if (scalarEffect.kind === "hitPointMaximumIncrease") {
+      const allocation = allocateBattleEffectOccurrenceForCreature({
+        owner: target,
+        effect: {
+          ...scalarEffect.activeEffect,
+          sourceProcedureRef: invocation.sourceProcedureRef,
+          sourceCombatantId: actorId,
+        },
+      });
       const nextTarget = applyHitPointMaximumIncrease(
         allocation.owner,
         allocation.effect,
@@ -2134,24 +2229,37 @@ function applyScalarBuffEffect(
         combatants: new Map(nextState.combatants).set(targetId, nextTarget),
       };
     }
+    const templates =
+      scalarEffect.kind === "damageResistances"
+        ? scalarEffect.activeEffects
+        : ([scalarEffect.activeEffect] as const);
     const replacing = target.activeEffects.filter(
       (effect) =>
-        effect.kind === scalarEffect.activeEffect.kind &&
+        effect.kind === templates[0].kind &&
         effect.sourceProcedureRef === invocation.sourceProcedureRef,
     );
-    const nextTarget = battleCreatureWithSpellActiveEffects(allocation.owner, [
-      ...allocation.owner.activeEffects.filter(
-        (effect) => !replacing.includes(effect),
-      ),
-      allocation.effect,
-    ]);
+    const nextTarget = scalarBuffTargetWithActiveEffects(
+      {
+        ...target,
+        activeEffects: target.activeEffects.filter(
+          (effect) => !replacing.includes(effect),
+        ),
+      },
+      actorId,
+      invocation.sourceProcedureRef,
+      templates,
+    );
     const applied = {
       ...nextState,
       combatants: new Map(nextState.combatants).set(targetId, nextTarget),
     };
     return battleStateWithFlySpeedGrantEndFallCleanupFrames(
       applied,
-      grantedFlightEndFallCleanupFramesForExpiredEffects(targetId, replacing),
+      grantedFlightEndFallCleanupFramesForExpiredEffects(
+        targetId,
+        replacing,
+        nextTarget.activeEffects,
+      ),
     );
   }, state);
 }
@@ -2293,6 +2401,10 @@ const ScalarBuffInvocationSchema = spellProcedureExecutionSchema(
       Schema.Struct({
         kind: Schema.Literal("activeEffect"),
         activeEffect: ScalarBuffActiveEffectTemplateSchema,
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("damageResistances"),
+        activeEffects: Schema.NonEmptyArray(DamageResistanceTemplateSchema),
       }),
       Schema.Struct({
         kind: Schema.Literal("hitPointMaximumIncrease"),
