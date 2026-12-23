@@ -19,11 +19,9 @@ import { d20TestRollsEqual } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { opportunityAttackThreatEqual } from "./opportunity-attack-equality.ts";
 
 /**
- * The fill kinds a continuation can compare with a resubmitted answer
- * ({@link battleContinuationFillEquals}): a replay keeps one of each answer it
- * already recorded, and a completed start-turn prefix may hold only these.
- * Every kind a replayed procedure takes before a Reaction window belongs here,
- * since a host sends only its new answers after the window.
+ * The fill kinds with an equality of their own
+ * ({@link battleContinuationFillEquals}), such as a list whose order doesn't
+ * matter. A completed start-turn prefix may hold only these.
  */
 export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "targetChoice",
