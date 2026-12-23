@@ -10,7 +10,9 @@ import type {
   BattleState,
   BattleCreatureState,
   BattleTargetSpatialFact,
+  SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
+import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import {
   boundAttackExecutionSelectionMatchesOption,
   type SupportedAttackActionOption,
@@ -27,6 +29,10 @@ import {
 import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
 
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
+
+export type RuntimeSpellProcedure =
+  | SupportedSpellInvocation
+  | RuntimeSpellProcedureExecution;
 
 export function attackExecutionSelectionMatchesOption(
   selection: BattleAttackExecutionSelection,
@@ -249,4 +255,27 @@ export function attackTargetStatedCover(
   attack: SupportedAttackActionOption,
 ): CoverType | undefined {
   return attackTargetDistanceFact(facts, actorId, targetId, attack)?.cover;
+}
+
+/** The caster-to-target distance the table stated for a spell attack, or null. */
+export function spellAttackTargetDistanceFeet(
+  targetSpatialFacts: readonly BattleTargetSpatialFact[],
+  attackerId: CombatantId,
+  targetId: CombatantId,
+  invocation: RuntimeSpellProcedure,
+): MovementFeet | null {
+  if (!("sourceProcedureRef" in invocation)) return null;
+  const spellTarget = targetSpatialFacts.find(
+    (
+      fact,
+    ): fact is Extract<
+      BattleTargetSpatialFact,
+      { readonly kind: "spellTarget" }
+    > =>
+      fact.kind === "spellTarget" &&
+      fact.casterId === attackerId &&
+      fact.targetId === targetId &&
+      fact.sourceProcedureRef === invocation.sourceProcedureRef,
+  );
+  return spellTarget?.distanceFeet ?? null;
 }

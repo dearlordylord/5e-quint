@@ -21,9 +21,7 @@ import type {
   BattleCreatureState,
   BattleState,
   BattleTargetSpatialFact,
-  SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
-import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import {
   D20TestRollModeSourcesMonoid,
   attackerConditionAttackRollModeSources,
@@ -41,6 +39,8 @@ import { attackRollDefenseGrantsDisadvantage } from "./attack-roll-defense.ts";
 import {
   attackTargetDistanceFeet,
   attackTargetRangeBand,
+  spellAttackTargetDistanceFeet,
+  type RuntimeSpellProcedure,
 } from "./attack-spatial.ts";
 import {
   combatantHasSeeInvisibleAndEtherealEffect,
@@ -77,10 +77,6 @@ import {
   attackTargetConstraint,
   targetHasAdjacentNonIncapacitatedAlly,
 } from "./statblock-attacks.ts";
-
-type RuntimeSpellProcedure =
-  | SupportedSpellInvocation
-  | RuntimeSpellProcedureExecution;
 
 /**
  * Every source that can give an attack roll Advantage or Disadvantage. Each is
@@ -691,28 +687,6 @@ function hasAttackSightFact(
       fact.attackerId === attackerId &&
       fact.targetId === targetId,
   );
-}
-
-function spellAttackTargetDistanceFeet(
-  targetSpatialFacts: readonly BattleTargetSpatialFact[],
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  invocation: RuntimeSpellProcedure,
-): MovementFeet | null {
-  if (!("sourceProcedureRef" in invocation)) return null;
-  const spellTarget = targetSpatialFacts.find(
-    (
-      fact,
-    ): fact is Extract<
-      BattleTargetSpatialFact,
-      { readonly kind: "spellTarget" }
-    > =>
-      fact.kind === "spellTarget" &&
-      fact.casterId === attackerId &&
-      fact.targetId === targetId &&
-      fact.sourceProcedureRef === invocation.sourceProcedureRef,
-  );
-  return spellTarget?.distanceFeet ?? null;
 }
 
 function activeEffectSources(facts: CollectorFacts): D20TestRollModeSources {
