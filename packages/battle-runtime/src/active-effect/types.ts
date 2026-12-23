@@ -476,6 +476,8 @@ export type ConditionEffectExpiryEnd = { readonly kind: "expiry" };
 /** A condition effect the creature, or another, can escape. */
 export type ConditionEffectEscapeEnd = {
   readonly kind: "escape";
+  /** The exact area whose failed save gave this hold. Other escapes have no area. */
+  readonly sourceAreaEffectRef?: BattleEffectExecutionRef;
   readonly escape: SpellConditionEscape;
 };
 /**

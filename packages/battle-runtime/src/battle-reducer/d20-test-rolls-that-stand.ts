@@ -39,8 +39,26 @@ export type D20TestAbilityCheckValue = Extract<
   { readonly kind: "abilityCheck" }
 >["value"];
 
-/** A rolled saving throw's outcome after its reroll decisions and added dice. */
+/** A saving throw's outcome after its creature chose whether to succeed on a failure. */
+export function outcomeAfterFailedSavingThrowSuccess<
+  T extends BattleD20TestOutcome,
+>(outcome: T): T {
+  return outcome.failedSavingThrowSuccess?.kind === "succeed"
+    ? { ...outcome, succeeded: true }
+    : outcome;
+}
+
+/**
+ * A saving throw's outcome after its reroll decisions, its added dice and its
+ * creature's choice to succeed on a failure.
+ */
 export function d20TestOutcomeThatStands<T extends BattleD20TestOutcome>(
+  outcome: T,
+): T {
+  return outcomeAfterFailedSavingThrowSuccess(rolledOutcomeThatStands(outcome));
+}
+
+function rolledOutcomeThatStands<T extends BattleD20TestOutcome>(
   outcome: T,
 ): T {
   if (outcome.withoutRoll === true) return outcome;

@@ -23,7 +23,7 @@ in  { challengeRating = 10
         , traits =
             [ T.trait { name = "Amphibious", description = "The aboleth can breathe air and water.", effectKind = None Text }
             , T.trait { name = "Eldritch Restoration", description = "If destroyed, the aboleth gains a new body in 5d10 days, reviving with all its Hit Points in the Far Realm or another location chosen by the GM.", effectKind = None Text }
-            , T.trait { name = "Legendary Resistance (3/Day, or 4/Day in Lair)", description = "If the aboleth fails a saving throw, it can choose to succeed instead.", effectKind = None Text }
+            , T.succeedOnFailedSave { name = "Legendary Resistance (3/Day, or 4/Day in Lair)", description = "If the aboleth fails a saving throw, it can choose to succeed instead.", uses = T.lairBonusUses { usesOutsideLair = 3, additionalUsesInLair = 1 } }
             , T.trait { name = "Mucus Cloud", description = "While underwater, the aboleth is surrounded by mucus. Constitution Saving Throw: DC 14, each creature in a 5-foot Emanation originating from the aboleth at the end of the aboleth's turn. Failure: The target is cursed. Until the curse ends, the target's skin becomes slimy, the target can breathe air and water, and it can't regain Hit Points unless it is underwater. While the cursed creature is outside a body of water, the creature takes 6 (1d12) Acid damage at the end of every 10 minutes unless moisture is applied to its skin before those minutes have passed.", effectKind = None Text }
             , T.trait { name = "Probing Telepathy", description = "If a creature the aboleth can see communicates telepathically with the aboleth, the aboleth learns the creature's greatest desires.", effectKind = None Text }
             ]
