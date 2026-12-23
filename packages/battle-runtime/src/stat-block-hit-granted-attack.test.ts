@@ -4,9 +4,11 @@
 // toward it immediately before the hit, the target has the Prone condition,
 // and the allosaurus can make one Bite attack against it."
 import { movementFeet } from "@dnd/shared/types";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
+import { BattleSnapshotSchema } from "./battle-reducer/battle-codecs.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import {
   attackDamageDispositionFill,
@@ -415,5 +417,34 @@ describe("battle runtime: an attack a Stat Block hit grants", () => {
     const clawed = afterClaws(allosaurus());
 
     expect(snapshotRoundTrip(clawed)).toEqual(snapshotBattle(clawed));
+  });
+
+  test.each([
+    ["the Claws as the attack granted", { attackProcedureRef: "Claws" }],
+    ["the Bite as the attack that hit", { sourceProcedureRef: "Bite" }],
+    ["a target that isn't in the battle", { targetId: "nobody" }],
+  ])("a snapshot with %s is refused", (_case, change) => {
+    const clawed = afterClaws(allosaurus());
+    const encoded = Schema.encodeSync(BattleSnapshotSchema)(
+      snapshotBattle(clawed),
+    );
+    const changed = Object.fromEntries(
+      Object.entries(change).map(([key, value]) => [
+        key,
+        key === "targetId" ? value : attackSubject(clawed, value).procedureRef,
+      ]),
+    );
+    const decoded = Schema.decodeUnknownResult(BattleSnapshotSchema)({
+      ...encoded,
+      turn: {
+        ...encoded.turn,
+        actionResources: encoded.turn.actionResources.map((resource) => ({
+          ...resource,
+          ...changed,
+        })),
+      },
+    });
+
+    expect(Result.isFailure(decoded)).toBe(true);
   });
 });

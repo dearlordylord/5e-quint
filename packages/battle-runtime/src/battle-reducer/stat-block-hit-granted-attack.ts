@@ -5,10 +5,7 @@ import {
   canSpendAction,
   type RuntimeActionResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import type {
-  StatBlockAttackActionOption,
-  SupportedAttackActionOption,
-} from "../battle-action-options.ts";
+import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleState,
   BattleTurnResources,
@@ -21,8 +18,9 @@ import {
 } from "../identity.ts";
 import {
   statBlockProcedureBinding,
-  type StatBlockExecutionState,
+  type StatBlockExecutionSnapshot,
 } from "../stat-block-execution-state.ts";
+import { supportedStatBlockAttackStraightMovementRiderEffects } from "../statblock-attack-straight-movement-support.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { combatantHasSaveGatedTurnConstraintAttackCap } from "./save-gated-turn-constraint-turn-resources.ts";
@@ -55,10 +53,9 @@ export function battleWithHitGrantedAttack(input: {
     return state;
   }
   const attacker = state.combatants.get(attackerId);
-  const attackProcedureRef = grantedAttackProcedureRef(
-    statBlockExecutionForActor(state, attacker),
-    attack,
-  );
+  const execution = statBlockExecutionForActor(state, attacker);
+  const attackProcedureRef =
+    execution && grantedAttackProcedureRef(execution, attack.procedureRef);
   if (
     attackProcedureRef === undefined ||
     combatantHasSaveGatedTurnConstraintAttackCap(state, attacker)
@@ -85,21 +82,22 @@ export function battleWithHitGrantedAttack(input: {
   };
 }
 
-function grantedAttackProcedureRef(
-  execution: StatBlockExecutionState | undefined,
-  { procedureRef, attack }: StatBlockAttackActionOption,
+/** The attack that a hit with the procedure grants, if its rider names one. */
+export function grantedAttackProcedureRef(
+  execution: Pick<StatBlockExecutionSnapshot, "procedureBindings">,
+  procedureRef: BattleStatBlockProcedureExecutionRef,
 ): BattleStatBlockProcedureExecutionRef | undefined {
-  if (execution === undefined) return undefined;
   const hitting = statBlockProcedureBinding(execution, procedureRef)?.procedure;
-  const ordinal =
-    attack.onHit.straightMovementRider?.grantedAttackProcedureOrdinal;
+  if (hitting?.kind !== "attack") return undefined;
+  const [rider] = supportedStatBlockAttackStraightMovementRiderEffects(
+    hitting.attack,
+  );
   // A stat block numbers each section's procedures on their own.
   return execution.procedureBindings.find(
     ({ procedure }) =>
-      hitting?.kind === "attack" &&
       procedure.kind === "attack" &&
       procedure.section === hitting.section &&
-      procedure.procedureOrdinal === ordinal,
+      procedure.procedureOrdinal === rider?.grantedAttackProcedureOrdinal,
   )?.procedureRef;
 }
 
