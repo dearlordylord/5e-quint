@@ -70,8 +70,10 @@ const nonBlankText = Schema.NonEmptyString.pipe(
 function characterEquipmentItemIdSchema<
   const Slot extends CharacterEquipmentItemSlot,
 >(...slots: readonly Slot[]) {
+  // Accepts what parseCharacterEquipmentItemId parses: a Unit id without "+",
+  // then an optional "+" and magic variant id, neither blank nor padded.
   const itemIdPattern = new RegExp(
-    `^(?:${slots.join("|")}):(?=\\S)[\\s\\S]*\\S$`,
+    `^(?:${slots.join("|")}):(?=\\S)[^+]*[^\\s+](?:\\+(?=\\S)[\\s\\S]*\\S)?$`,
   );
   return Schema.String.pipe(
     Schema.refine(

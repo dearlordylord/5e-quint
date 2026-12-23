@@ -24,11 +24,33 @@
     },
     "actions": [
       {
-        "description": "Melee Attack Roll: +2, reach 5 ft. Hit: 2 (1d4) Poison damage.",
-        "kind": "textOnly",
-        "name": "Vile Slime",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 2
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Vile Slime",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 4
+                },
+                "kind": "fixed",
+                "static": 2
+              },
+              "damageType": "poison",
+              "kind": "damage"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
