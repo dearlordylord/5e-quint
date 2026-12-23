@@ -1,14 +1,11 @@
 // Chromatic Orb deals each hit's damage before it leaps, and each answer after
 // a Reaction window resumes the cast. However many Reactions open on the way,
 // each hit deals its damage once and no window opens twice.
-import { Match, Result } from "effect";
+import { Match } from "effect";
 import { describe, expect, test } from "vitest";
 import { movementFeet } from "@dnd/shared/types";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import {
-  restoreBattleRuntimeContinuation,
-  retainBattleRuntimeContinuation,
-} from "./battle-runtime-transaction.ts";
+import { restoreBattleRuntimeContinuation } from "./battle-runtime-transaction.ts";
 import {
   attackRollFill,
   battleFrontierInterruptDecisionForState,
@@ -37,7 +34,9 @@ import {
 } from "./index.ts";
 import {
   castThroughReactions,
-  type PendingCast,
+  restoredCast,
+  savedCast,
+  type SavedCast,
 } from "./spell-cast-reactions.test-support.ts";
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
@@ -514,7 +513,7 @@ describe("a saved Chromatic Orb", () => {
       castOrb({
         session,
         chain,
-        reopen: (pending) => restored(saved(pending)),
+        reopen: (pending) => restoredCast(savedCast(pending)),
       }),
     ).toEqual(castOrb({ session, chain }));
   });
@@ -523,12 +522,12 @@ describe("a saved Chromatic Orb", () => {
     { name: "a step past its slot's leaps", forged: { partIndex: 3 } },
     { name: "no damage before its leap", forged: { afterDamageEvents: [] } },
   ])("is refused with $name", ({ forged }) => {
-    const archives: Archive[] = [];
+    const archives: SavedCast[] = [];
     castOrb({
       session,
       chain,
       reopen: (pending) => {
-        archives.push(saved(pending));
+        archives.push(savedCast(pending));
         return pending;
       },
     });
@@ -554,7 +553,7 @@ describe("a saved Chromatic Orb", () => {
         session,
         chain,
         reopen: (pending) => {
-          const reopened = restored(saved(pending));
+          const reopened = restoredCast(savedCast(pending));
           for (const progress of openWindowProgress([reopened.session]))
             Object.assign(progress, { partIndex: 3 });
           return reopened;
@@ -563,25 +562,6 @@ describe("a saved Chromatic Orb", () => {
     ).toThrow("Chained spell continuation does not match this cast.");
   });
 });
-
-type Archive = Parameters<typeof restoreBattleRuntimeContinuation>[0];
-
-function saved(pending: PendingCast): Archive {
-  const retained = retainBattleRuntimeContinuation(
-    pending.session,
-    pending.transaction,
-  );
-  if (Result.isFailure(retained)) throw new Error(retained.failure);
-  return structuredClone(retained.success);
-}
-
-function restored(archive: Archive): PendingCast {
-  const result = restoreBattleRuntimeContinuation(archive);
-  if (Result.isFailure(result)) throw new Error(result.failure);
-  const { session, transaction } = result.success;
-  if (transaction === null) throw new Error("Expected the orb's transaction.");
-  return { session, transaction };
-}
 
 function openWindowProgress(
   sessions: readonly Pick<BattleRuntimeSession, "state">[],

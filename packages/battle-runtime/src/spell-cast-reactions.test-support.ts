@@ -1,4 +1,7 @@
+import { Result } from "effect";
 import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
   type BattleRuntimeTransactionOperation,
   type BattleRuntimeTransactionResult,
@@ -29,18 +32,22 @@ const QUESTION_LIMIT = 24;
 
 /**
  * Casts a spell through battle transactions, one answer at a time, and decides
- * each Reaction window on the way. `reopen` can save and restore the battle
+ * each Reaction window on the way. A spell cast in a window asks `answer` too.
+ * `reopen` can save and restore the battle
  * before each answer.
  */
 export function castThroughReactions({
   session,
   subject,
+  firstFills = [],
   answer,
   decide = (responderId) => ({ kind: "decline", responderId }),
   reopen = (pending) => pending,
 }: {
   readonly session: BattleRuntimeSession;
   readonly subject: BattleSubject;
+  /** Fills the cast starts with, before it asks for any. */
+  readonly firstFills?: readonly BattleFill[];
   readonly answer: (hole: BattleHole) => BattleFill;
   readonly decide?: (
     responderId: CombatantId,
@@ -52,7 +59,7 @@ export function castThroughReactions({
   let latest: BattleRuntimeTransactionResult = settleBattleRuntimeTransaction({
     session,
     transaction: null,
-    operation: { kind: "ordinarySubject", subject, fills: [] },
+    operation: { kind: "ordinarySubject", subject, fills: firstFills },
   });
   for (
     let asked = 0;
@@ -81,7 +88,7 @@ export function castThroughReactions({
           }
         : {
             kind: "ordinarySubject",
-            subject,
+            subject: frontier.replaySubject,
             fills: [answer(frontier.holes[0])],
           };
     latest = settleBattleRuntimeTransaction({ ...pending, operation });
@@ -92,4 +99,23 @@ export function castThroughReactions({
     windows,
     state: latest.resolution.session.state,
   };
+}
+
+export type SavedCast = Parameters<typeof restoreBattleRuntimeContinuation>[0];
+
+export function savedCast(pending: PendingCast): SavedCast {
+  const retained = retainBattleRuntimeContinuation(
+    pending.session,
+    pending.transaction,
+  );
+  if (Result.isFailure(retained)) throw new Error(retained.failure);
+  return structuredClone(retained.success);
+}
+
+export function restoredCast(saved: SavedCast): PendingCast {
+  const result = restoreBattleRuntimeContinuation(saved);
+  if (Result.isFailure(result)) throw new Error(result.failure);
+  const { session, transaction } = result.success;
+  if (transaction === null) throw new Error("Expected the cast's transaction.");
+  return { session, transaction };
 }

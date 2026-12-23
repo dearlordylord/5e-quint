@@ -393,19 +393,26 @@ export function resolveReplayContinuationFromState(
 
 /**
  * The battle a replay's question waits on. A weapon attack's hit replays its
- * order from the step a window stopped it at, so the things after that step
- * run again with each answer (a spell's casting, a use's effect): its question
- * waits on the battle as the window left it, not with those things done,
- * which the next answer would otherwise do a second time.
+ * order from the step a window stopped it at, and a spell's cast replays from
+ * its start, unless its attacks report how far they got. The things after that
+ * point run again with each answer (a spell's cost, a use's effect): the
+ * question waits on the battle as the window left it, not with those things
+ * done, which the next answer would otherwise do a second time.
  */
 function replayQuestionState(
   input: ReplayContinuationResolutionInput,
   replayState: BattleState,
   result: Extract<BattleResolutionResult, { tag: "needsHoles" }>,
 ): BattleState {
-  return input.continuation.attackHitOrderProgress === undefined
-    ? result.state
-    : replayState;
+  const { subject, attackHitOrderProgress } = input.continuation;
+  const castReplaysFromItsStart =
+    (subject.tag === "actionSpell" ||
+      subject.tag === "bonusActionSpell" ||
+      subject.tag === "spawnedCompanionTouchSpellProxy") &&
+    result.spellAttackSequenceProgress === undefined;
+  return attackHitOrderProgress !== undefined || castReplaysFromItsStart
+    ? replayState
+    : result.state;
 }
 
 function replayContinuationAfterSequencePart(
