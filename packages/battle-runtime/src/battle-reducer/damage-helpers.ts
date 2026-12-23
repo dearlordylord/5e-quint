@@ -1112,7 +1112,7 @@ export function damageAmountByTypeAfterTargetAdjustments(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
 ): number {
-  return adjustedDamageAmounts(state, target, damageByType).total;
+  return damageTakenByTarget(state, target, damageByType).damageAmount;
 }
 
 /**
@@ -1151,41 +1151,44 @@ export function damageTakenByTarget(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
 ): DamageTaken {
-  const taken = [...damageByType].flatMap(([damageType, amount]) => {
-    const adjusted = damageAmountAfterTargetAdjustments(
-      state,
-      target,
-      amount,
-      damageType,
-    );
-    return adjusted > 0 ? [{ damageType, adjusted }] : [];
-  });
-  return {
-    damageAmount: taken.reduce((total, { adjusted }) => total + adjusted, 0),
-    damageTypes: taken.map(({ damageType }) => damageType),
-  };
+  return damageTaken(adjustedDamageByType(state, target, damageByType));
 }
 
 /** The same adjusted components supply both HP damage and a hit's linked effects. */
-export function adjustedDamageAmounts(
+export function damageTakenWithLinkedAmount(
   state: BattleState,
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
-  linkedType?: DamageType,
-): { readonly total: number; readonly linked: number } {
-  let total = 0;
-  let linked = 0;
-  for (const [damageType, amount] of damageByType) {
-    const adjusted = damageAmountAfterTargetAdjustments(
-      state,
-      target,
-      amount,
+  linkedType: DamageType,
+): { readonly taken: DamageTaken; readonly linked: number } {
+  const adjusted = adjustedDamageByType(state, target, damageByType);
+  return {
+    taken: damageTaken(adjusted),
+    linked: adjusted.get(linkedType) ?? 0,
+  };
+}
+
+function adjustedDamageByType(
+  state: BattleState,
+  target: BattleCreatureState,
+  damageByType: ReadonlyMap<DamageType, number>,
+): ReadonlyMap<DamageType, number> {
+  return new Map(
+    [...damageByType].map(([damageType, amount]) => [
       damageType,
-    );
-    total += adjusted;
-    if (damageType === linkedType) linked = adjusted;
-  }
-  return { total, linked };
+      damageAmountAfterTargetAdjustments(state, target, amount, damageType),
+    ]),
+  );
+}
+
+function damageTaken(
+  adjustedByType: ReadonlyMap<DamageType, number>,
+): DamageTaken {
+  const taken = [...adjustedByType].filter(([, amount]) => amount > 0);
+  return {
+    damageAmount: taken.reduce((total, [, amount]) => total + amount, 0),
+    damageTypes: taken.map(([damageType]) => damageType),
+  };
 }
 
 export function damageAmountAfterTargetAdjustments(

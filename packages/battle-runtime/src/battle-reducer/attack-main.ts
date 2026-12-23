@@ -184,7 +184,7 @@ import {
   attackDamageEventAfterPendingReductions,
   attackDamageEventAmountBeforeTargetAdjustments,
   attackDamageEventAmountForTarget,
-  attackDamageEventTypesForTarget,
+  attackDamageEventTakenByTarget,
   attackDamageEventEntries,
   attackDamageEventWithEntries,
   attackDamageInterruptionFrame,
@@ -2818,7 +2818,10 @@ function resolveSelectedAttackBeforeDamage<
         spellReduction.target,
       ),
     };
-    const reducedFixedDamageAmount = attackDamageEventAmountForTarget(
+    const {
+      damageAmount: reducedFixedDamageAmount,
+      damageTypes: reducedFixedDamageTypes,
+    } = attackDamageEventTakenByTarget(
       spellReducedState,
       spellReduction.target,
       reducedDamageEventAfterSpellReduction,
@@ -2999,11 +3002,7 @@ function resolveSelectedAttackBeforeDamage<
         attackerId,
         targetId: target.combatantId,
         damageAmount: toDamageAmount(reducedFixedDamageAmount),
-        damageTypes: attackDamageEventTypesForTarget(
-          sapRedirectState,
-          spellReduction.target,
-          reducedDamageEventAfterSpellReduction,
-        ),
+        damageTypes: reducedFixedDamageTypes,
         deathFailuresAtZeroHp: critical ? 2 : 1,
         hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
         damageDisposition: fillSet.damageDisposition,
@@ -3332,7 +3331,10 @@ function resolveSelectedAttackBeforeDamage<
         spellReduction.target,
       ),
     };
-    const reducedDamageAmount = attackDamageEventAmountForTarget(
+    const {
+      damageAmount: reducedDamageAmount,
+      damageTypes: reducedDamageTypes,
+    } = attackDamageEventTakenByTarget(
       spellReducedState,
       spellReduction.target,
       reducedDamageEventAfterSpellReduction,
@@ -3583,11 +3585,7 @@ function resolveSelectedAttackBeforeDamage<
         attackerId,
         targetId: target.combatantId,
         damageAmount: toDamageAmount(reducedDamageAmount),
-        damageTypes: attackDamageEventTypesForTarget(
-          sapRedirectState,
-          spellReduction.target,
-          reducedDamageEventAfterSpellReduction,
-        ),
+        damageTypes: reducedDamageTypes,
         deathFailuresAtZeroHp: critical ? 2 : 1,
         hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
         damageDisposition: fillSet.damageDisposition,

@@ -2314,7 +2314,8 @@ Hydra):
   starts a new total. Damage that Temporary Hit Points take in its place counts;
   damage that Immunity or Resistance removes doesn't.
 - When its last head dies the creature dies, whatever Hit Points it had. The
-  battle records it at 0 Hit Points and treats it as dropped to 0.
+  battle records it at 0 Hit Points and treats it as dropped to 0. Returned to
+  life, it has that head again, and the others stay dead until they grow back.
 - "Since its last turn" runs from the end of its previous turn, or from the start
   of the battle, to the end of the turn it is ending. Heads that Fire damage
   kept from growing back don't grow back on a later turn. Fire damage counts
@@ -2337,11 +2338,12 @@ died since its last turn, unless it has taken Fire damage since its last turn.
 The hydra regains 20 Hit Points when it grows new heads"; "For each head the hydra
 has beyond one, it gets an extra Reaction that can be used only for Opportunity
 Attacks"; "The hydra makes as many Bite attacks as it has heads." The trait
-doesn't say whether 50 damage kills two heads, and names one. The rules don't
-rank its death against Hit Points left over. The official Sage Advice Compendium,
-written for the 2014 rules with the same trait, answers that a hydra can use
-Reactive Heads to make multiple Opportunity Attacks against one creature that
-provokes them.
+doesn't say whether 50 damage kills two heads, and names one. No spell that
+returns a creature to life says what becomes of its heads, but the hydra can't
+live without one. The rules don't rank its death against Hit Points left over.
+The official Sage Advice Compendium, written for the 2014 rules with the same
+trait, answers that a hydra can use Reactive Heads to make multiple Opportunity
+Attacks against one creature that provokes them.
 
 [Heads](packages/battle-runtime/src/battle-reducer/multiple-heads.ts) ·
 [Damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·

@@ -124,6 +124,25 @@ export function creatureHeadsAfterOwnTurn(creature: BattleCreatureState): {
 }
 
 /**
+ * The creature returned to life: one that died with its last head has that head
+ * again, which no longer counts as died (ASSUMPTIONS.md A157).
+ */
+export function creatureHeadsAfterRevival(
+  creature: BattleCreatureState,
+): BattleCreatureState {
+  const headed = creatureWithHeads(creature);
+  return headed === null || headed.heads.livingHeads > 0
+    ? creature
+    : withHeads(headed.creature, {
+        ...headed.heads,
+        livingHeads: NonNegativeInteger(1),
+        headsDiedSinceLastTurn: NonNegativeInteger(
+          Math.max(0, headed.heads.headsDiedSinceLastTurn - 1),
+        ),
+      });
+}
+
+/**
  * The creature as any turn starts: the damage of "a single turn" is counted
  * anew, and at the start of its own turn it has its extra Reactions again.
  */

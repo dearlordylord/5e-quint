@@ -16,12 +16,14 @@ import { NonNegativeInteger } from "@dnd/shared/types";
 import type { DamageType } from "@dnd/surface/surface/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { describe, expect, test } from "vitest";
+import { statBlockMultiattackContinuationActionResourcesAreValid } from "./battle-reducer/action-resource-kinds.ts";
 import {
   applyBattleHitPointDamage,
   resolveHpDamage,
 } from "./battle-reducer/damage-apply.ts";
 import { damageTakenByTarget } from "./battle-reducer/damage-helpers.ts";
 import type {
+  BattleCreatureState,
   BattleFill,
   BattleResolutionResult,
   BattleState,
@@ -60,14 +62,36 @@ import {
   statBlockCreatureInit,
 } from "./battle-runtime.test-support.ts";
 import { combatantId } from "./identity.ts";
-import { statBlockExecutionWithMultipleHeads } from "./stat-block-execution-state.ts";
+import {
+  statBlockExecutionSnapshot,
+  statBlockExecutionWithMultipleHeads,
+  type StatBlockMultipleHeadsState,
+} from "./stat-block-execution-state.ts";
 import { battleStateWithStatBlockMechanicsForTest } from "./magic-resistance.test-support.ts";
+import {
+  castRevivify,
+  revivifyBattle,
+  withCreature,
+  withKilledCreature,
+} from "./revivify.test-support.ts";
 import { rollAttack, spellAttack } from "./spell-attack-routes.test-support.ts";
 import {
+  burningHandsUnitId,
   fireBoltUnitId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
-import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  damageRollFillWithGroups,
+  requireCombatant,
+  requireHole as requireInitialHole,
+  requireResultHole,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  savingThrowOutcomeFill,
+  spellAct,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const hydraId = combatantId("combatant:hydra");
 const hydraStatBlock = assertStatBlockForTest(
@@ -103,6 +127,30 @@ function headsOf(state: BattleState, creatureId = hydraId) {
     origin.kind === "statBlock" ? origin.execution.multipleHeads : undefined;
   if (heads === undefined) throw new Error("Expected a creature with heads.");
   return heads;
+}
+
+/** The creature with some of its heads' counts set. */
+function withHeadCounts(
+  creature: BattleCreatureState,
+  counts: Partial<StatBlockMultipleHeadsState>,
+): BattleCreatureState {
+  const { origin } = creature;
+  if (
+    origin.kind !== "statBlock" ||
+    origin.execution.multipleHeads === undefined
+  ) {
+    throw new Error("Expected a creature with heads.");
+  }
+  return {
+    ...creature,
+    origin: {
+      ...origin,
+      execution: statBlockExecutionWithMultipleHeads(origin.execution, {
+        ...origin.execution.multipleHeads,
+        ...counts,
+      }),
+    },
+  };
 }
 const livingHeads = (state: BattleState) => headsOf(state).livingHeads;
 const hitPoints = (state: BattleState) =>
@@ -217,6 +265,36 @@ describe("a head dies", () => {
     // What it takes afterwards changes nothing.
     expect(headsOf(takeDamage(killed, 25))).toEqual(headsOf(killed));
   });
+
+  test("a hydra that died with its last head has it again when it revives", () => {
+    const session = revivifyBattle({ targetStatBlock: hydraStatBlock });
+    const revivedWith = (heads: {
+      readonly livingHeads: number;
+      readonly headsDiedSinceLastTurn: number;
+    }) => {
+      const dead = withCreature(
+        withKilledCreature(session, spellTargetId),
+        spellTargetId,
+        (creature) =>
+          withHeadCounts(creature, {
+            livingHeads: NonNegativeInteger(heads.livingHeads),
+            headsDiedSinceLastTurn: NonNegativeInteger(
+              heads.headsDiedSinceLastTurn,
+            ),
+          }),
+      );
+      const { state } = castRevivify(dead, spellTargetId);
+      expect(Number(requireCombatant(state, spellTargetId).hp)).toBe(1);
+      return headsOf(state, spellTargetId);
+    };
+    expect(
+      revivedWith({ livingHeads: 0, headsDiedSinceLastTurn: 2 }),
+    ).toMatchObject({ livingHeads: 1, headsDiedSinceLastTurn: 1 });
+    // Its Hit Points killed it, and its heads are as they were.
+    expect(
+      revivedWith({ livingHeads: 3, headsDiedSinceLastTurn: 2 }),
+    ).toMatchObject({ livingHeads: 3, headsDiedSinceLastTurn: 2 });
+  });
 });
 
 describe("heads grow back at the end of its turn", () => {
@@ -314,6 +392,83 @@ describe("heads grow back at the end of its turn", () => {
       growthPrevented: true,
     });
   });
+
+  test.each([
+    { outcome: "success", succeeded: true, damage: 6 },
+    { outcome: "failure", succeeded: false, damage: 12 },
+  ])(
+    "Burning Hands' Fire damage is noted on a $outcome",
+    ({ succeeded, damage }) => {
+      const session = spellBattle({
+        preparedSpells: [spellRecord(burningHandsUnitId)],
+        spellSlots: [{ spellLevel: 1, count: 1 }],
+        targetStatBlock: hydraStatBlock,
+      });
+      const { subject, initialHoles } = spellAct({
+        session,
+        spellId: burningHandsUnitId,
+        slotLevel: 1,
+      });
+      const save = savingThrowOutcomeFill(
+        requireInitialHole(initialHoles, "savingThrowOutcome"),
+        [{ targetId: spellTargetId, succeeded, withoutRoll: true }],
+      );
+      const { state } = session;
+      const damageRoll = requireResultHole(
+        resolveBattleSubject({ state, subject, fills: [save] }),
+        "rolledDice",
+      );
+      const burned = requireResolved(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [save, damageRollFillWithGroups(damageRoll, [[4, 4, 4]])],
+        }),
+      ).state;
+      expect(headsOf(burned, spellTargetId)).toMatchObject({
+        damageTakenThisTurn: damage,
+        growthPrevented: true,
+      });
+    },
+  );
+
+  test("the Fire part of a weapon's damage is noted", () => {
+    const state = startBattleRight({
+      battleId: battleId("battle:hydra-and-azer"),
+      combatants: [
+        statBlockCreatureInit({
+          statBlock: assertStatBlockForTest(
+            statBlockCatalog,
+            statBlockId("stat_block_azer_sentinel"),
+          ),
+          initiative: 20,
+        }),
+        hydraInit(1),
+      ],
+    });
+    const subject = statBlockAttackSubjectForTest(
+      state,
+      goblinId,
+      "Burning Hammer",
+      "actions",
+    );
+    const hit = rollAttack({
+      state,
+      subject,
+      targetId: hydraId,
+      distanceFeet: 5,
+      attackRoll: { total: 25, naturalD20: 15 },
+    });
+    const damageRoll = requireResultHole(hit.result, "rolledDice");
+    const burned = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...hit.fills, damageRollFillWithGroups(damageRoll, [[5], [3]])],
+      }),
+    ).state;
+    expect(headsOf(burned)).toMatchObject({ growthPrevented: true });
+  });
 });
 
 describe("Multiattack", () => {
@@ -374,6 +529,31 @@ describe("Multiattack", () => {
     expect(bites(grown)).toBe(6);
   });
 
+  test("a saved battle can't have a Bite for a head that died before it", () => {
+    const pendingBitesAreValid = (state: BattleState, extraBites: number) => {
+      const { origin } = requireCombatant(state, hydraId);
+      if (origin.kind !== "statBlock") throw new Error("Expected a hydra.");
+      const { actionResources } = state.currentTurnResources;
+      const pending = actionResources.filter(
+        (resource) => resource.source === "statBlockMultiattack",
+      );
+      return statBlockMultiattackContinuationActionResourcesAreValid(
+        [...actionResources, ...pending.slice(0, extraBites)],
+        hydraId,
+        statBlockExecutionSnapshot(origin.execution),
+      );
+    };
+    const lostOne = afterTurnOf(
+      takeDamage(battle("fighterFirst"), 25),
+      fighterId,
+    );
+    const taken = takeMultiattack(lostOne);
+    expect(pendingBitesAreValid(taken, 0)).toBe(true);
+    expect(pendingBitesAreValid(taken, 1)).toBe(false);
+    // The head that dies now had its Bite when the Multiattack was taken.
+    expect(pendingBitesAreValid(takeDamage(taken, 25), 0)).toBe(true);
+  });
+
   test("a head that dies during it doesn't take a Bite away", () => {
     expect(bites(battle("hydraFirst"), (state) => takeDamage(state, 25))).toBe(
       5,
@@ -392,24 +572,15 @@ describe("Reactive Heads", () => {
         hydraInit(1),
       ],
     });
-  const withHeads = (state: BattleState, heads: number): BattleState => {
-    const hydra = requireCombatant(state, hydraId);
-    if (hydra.origin.kind !== "statBlock") throw new Error("Expected a hydra.");
-    const current = headsOf(state);
-    return {
-      ...state,
-      combatants: new Map(state.combatants).set(hydraId, {
-        ...hydra,
-        origin: {
-          ...hydra.origin,
-          execution: statBlockExecutionWithMultipleHeads(
-            hydra.origin.execution,
-            { ...current, livingHeads: NonNegativeInteger(heads) },
-          ),
-        },
+  const withHeads = (state: BattleState, heads: number): BattleState => ({
+    ...state,
+    combatants: new Map(state.combatants).set(
+      hydraId,
+      withHeadCounts(requireCombatant(state, hydraId), {
+        livingHeads: NonNegativeInteger(heads),
       }),
-    };
-  };
+    ),
+  });
 
   function movePast(
     state: BattleState,

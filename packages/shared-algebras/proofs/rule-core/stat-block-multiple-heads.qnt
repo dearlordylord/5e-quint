@@ -88,6 +88,18 @@ module statBlockMultipleHeads {
   pure def hitPointsRegained(trait: HeadsTrait, heads: Heads): int =
     if (headsGrown(trait, heads) > 0) trait.hitPointsRegainedOnGrowth else 0
 
+  /// Returned to life, a creature that died with its last head has it again.
+  pure def afterRevival(heads: Heads): Heads =
+    if (heads.livingHeads > 0) heads
+    else {
+      livingHeads: 1,
+      headsDiedSinceLastTurn:
+        if (heads.headsDiedSinceLastTurn > 0) heads.headsDiedSinceLastTurn - 1 else 0,
+      damageTakenThisTurn: heads.damageTakenThisTurn,
+      growthPrevented: heads.growthPrevented,
+      opportunityAttackReactionsSpent: heads.opportunityAttackReactionsSpent,
+    }
+
   pure def atTurnStart(heads: Heads, itsTurn: bool): Heads = {
     livingHeads: heads.livingHeads,
     headsDiedSinceLastTurn: heads.headsDiedSinceLastTurn,

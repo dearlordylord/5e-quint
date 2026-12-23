@@ -52,6 +52,7 @@ import { optionalProperty } from "../optional-property.ts";
 import {
   creatureHeadsAfterDamage,
   creatureHeadsAfterOwnTurn,
+  creatureHeadsAfterRevival,
 } from "./multiple-heads.ts";
 import {
   applyCondition,
@@ -1827,7 +1828,7 @@ export function revivedCreature(
 ): BattleCreatureState {
   return {
     ...battleCreatureStateAfterHitPointIncrease(
-      creature,
+      creatureHeadsAfterRevival(creature),
       Hp(
         Math.min(
           Number(effectiveHitPointMaximum(creature)),

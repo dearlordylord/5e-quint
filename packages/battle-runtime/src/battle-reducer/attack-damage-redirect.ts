@@ -63,7 +63,6 @@ export {
   attackDamageEventAfterPendingReductions,
   attackDamageEventAmountBeforeTargetAdjustments,
   attackDamageEventAmountForTarget,
-  attackDamageEventTypesForTarget,
   attackDamageEventEntries,
   attackDamageEventWithEntries,
   attackFillsForAttackHitReplay,

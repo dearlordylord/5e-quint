@@ -40,6 +40,16 @@ module statBlockMultipleHeadsTests {
     }
   }
 
+  run aRevivedCreatureHasItsLastHeadAgain = {
+    pure val died = allItsHeads(2).hit(25).atTurnStart(false).hit(25)
+    all {
+      assert(died.livingHeads == 0),
+      assert(afterRevival(died).livingHeads == 1),
+      assert(afterOwnTurn(hydra, afterRevival(died)).livingHeads == 3),
+      assert(afterRevival(fiveHeads.hit(25)) == fiveHeads.hit(25)),
+    }
+  }
+
   run twoHeadsGrowForEachThatDiedAndHitPointsComeBackOnce = {
     pure val twoDied = fiveHeads.hit(25).atTurnStart(false).hit(25)
     all {
