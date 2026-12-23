@@ -162,6 +162,7 @@ export {
   ongoingFeatureProfileForSourceKey,
   statBlockLegendaryActionWindowIsOpen,
 } from "./creature-state-execution.ts";
+import { deathTimeOnEntry } from "./creature-death.ts";
 import { applyInitialZeroHpLifecycle } from "./damage-apply.ts";
 import { statBlockExecutionAdmissionCohort } from "../stat-block-execution.ts";
 import type { StatBlockExecutionAdmission } from "../stat-block-execution-state.ts";
@@ -579,6 +580,10 @@ export function battleCreatureStateAdmissionFromInit(
     dodging: false,
     hidden: null,
     zeroHpLifecycle,
+    deathTime: deathTimeOnEntry({
+      hp: creatureInit.currentHp,
+      zeroHpLifecycle,
+    }),
     exhaustionLevel: startingExhaustionLevel(creatureInit.exhaustionLevel),
     reactionAvailable: true,
     movementSpentFeet: movementFeet(0),

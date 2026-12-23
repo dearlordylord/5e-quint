@@ -75,6 +75,7 @@ import {
 import { combatantStateSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
+  gatherObserverFacts,
   gatherObserverSightFacts,
   truesightSeesInvisibleAt,
   type BattleObserverSense,
@@ -7306,6 +7307,7 @@ function prepareWeaponMasteryCleaveAttack(input: {
     secondTarget,
     cleaveAttack,
     cleaveTargetFacts,
+    WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
   );
   if (typeof cleaveRollMode === "object")
     return {
@@ -7617,6 +7619,7 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
     secondTarget,
     hordeBreakerAttack,
     targetFacts,
+    HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
   );
   if (typeof hordeBreakerRollMode === "object")
     return {
@@ -7719,9 +7722,17 @@ function attackObserverUsesBlindsight(
   observerId: CombatantId,
   spatial: { readonly cover: CoverType; readonly distanceFeet: MovementFeet },
 ): boolean {
-  return blindsightPerceivesAt(
-    attackObserverSenses(input, observerId),
-    spatial,
+  const observer = input.state.combatants.get(observerId);
+  return (
+    observer !== undefined &&
+    blindsightPerceivesAt(
+      gatherObserverFacts(
+        input.state,
+        observer,
+        attackObserverSenses(input, observerId),
+      ),
+      spatial,
+    )
   );
 }
 

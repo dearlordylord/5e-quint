@@ -112,6 +112,7 @@ function battleCreatureWithSpellEndTargetStatePromotion(
     owner: combatant,
     effect: {
       kind: "condition",
+      magical: true,
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
       conditions: [effect.condition],

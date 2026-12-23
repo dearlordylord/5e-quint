@@ -78,6 +78,7 @@ import {
   DcSourceSchema,
   LeveledSpellAccessSchema,
   LeveledSpellInvocationResourceSchema,
+  PositiveIntegerSchema,
 } from "../codec-building-blocks.ts";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
 import {
@@ -112,11 +113,6 @@ import {
 } from "@dnd/surface/surface/spell-mechanics-path";
 import type { UnitMechanicsPath } from "@dnd/surface/surface/mechanics-graph-path";
 
-const PositiveIntegerSchema = Schema.Number.pipe(
-  Schema.check(Schema.isInt(), Schema.isGreaterThan(0)),
-  Schema.brand("Integer"),
-  Schema.brand("PositiveInteger"),
-);
 const GrantedAreaSaveDamageConeLengthFeetSchema = Schema.Literal(
   GRANTED_AREA_SAVE_DAMAGE_CONE_LENGTH_FEET,
 ).pipe(Schema.brand("MovementFeet"));

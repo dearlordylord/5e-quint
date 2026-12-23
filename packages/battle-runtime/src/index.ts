@@ -365,10 +365,13 @@ export {
   type BattleStatBlockCommunicationText,
 } from "./creature-perception-communication.ts";
 export {
+  resolveObserverLineOfSight,
   resolveObserverLocation,
   resolveObserverSight,
+  resolveObserverSightBy,
   type BattleObserverSense,
   type BattleObserverSenses,
+  type ObserverLineOfSightDecision,
   type ObserverLocationDecision,
   type ObserverSightDecision,
   type ObserverSightFacts,
@@ -558,6 +561,7 @@ export {
   type BattleMagicSuppressionTransitWitness,
   type BattlePossessionAttemptDisposition,
   type BattleInterruptDecision,
+  type BattleReactionCommand,
   type BattleInterruptDecisionFrontier,
   type BattleInterruptDecisionHole,
   type BattleInterruptCheckpoint,

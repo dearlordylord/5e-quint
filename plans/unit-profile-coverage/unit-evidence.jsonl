@@ -715,6 +715,7 @@
 {"unitId":"paladin_aura_of_courage","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-PALADIN-AURA-COURAGE-DEVOTION","ownerPath":"packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"}}
 {"unitId":"paladin_aura_of_devotion","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-PALADIN-AURA-COURAGE-DEVOTION","ownerPath":"packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"}}
 {"unitId":"spirit_guardians","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-SPIRIT-GUARDIANS","ownerPath":"packages/battle-runtime/src/unit-profile-admission-spirit-guardians.test.ts"}}
+{"unitId":"call_lightning","evidence":{"tag":"deterministic-admission-projection","taskId":"GH1002-CALL-LIGHTNING","ownerPath":"packages/battle-runtime/src/unit-profile-admission-call-lightning.test.ts"}}
 {"unitId":"conjure_woodland_beings","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-CONJURE-WOODLAND-BEINGS","ownerPath":"packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts"}}
 {"unitId":"cleric_turn_undead","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-CLERIC-TURN-UNDEAD","ownerPath":"packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"}}
 {"unitId":"cleric_sear_undead","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-CLERIC-SEAR-UNDEAD","ownerPath":"packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"}}
@@ -723,6 +724,15 @@
 {"unitId":"conjure_minor_elementals","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-CONJURE-MINOR-ELEMENTALS","ownerPath":"packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"}}
 {"unitId":"harm","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-HIT-POINT-MAXIMUM-DECREASE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-harm.test.ts"}}
 {"unitId":"druid_wild_resurgence","evidence":{"tag":"deterministic-admission-projection","taskId":"GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE","ownerPath":"packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"}}
+{"unitId":"revivify","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-REVIVIFY","ownerPath":"packages/battle-runtime/src/unit-profile-admission-revivify.test.ts"}}
+{"unitId":"freedom_of_movement","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-FREEDOM-OF-MOVEMENT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts"}}
+{"unitId":"charm_monster","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-CHARM-MONSTER","ownerPath":"packages/battle-runtime/src/unit-profile-admission-creature-charm-spells.test.ts"}}
+{"unitId":"phantasmal_killer","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-PHANTASMAL-KILLER","ownerPath":"packages/battle-runtime/src/unit-profile-admission-phantasmal-killer.test.ts"}}
+{"unitId":"fear","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-FEAR","ownerPath":"packages/battle-runtime/src/unit-profile-admission-fear.test.ts"}}
+{"unitId":"banishment","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-BANISHMENT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-banishment.test.ts"}}
+{"unitId":"bestow_curse","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-BESTOW-CURSE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts"}}
+{"unitId":"bestow_curse","evidence":{"tag":"selected-identity-replay","taskId":"SPELLS-L3-BESTOW-CURSE","ownerPath":"packages/battle-runtime/src/spell-curse.mbt.test.ts"}}
+{"unitId":"dominate_beast","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-DOMINATE-BEAST","ownerPath":"packages/battle-runtime/src/unit-profile-admission-dominate-beast.test.ts"}}
 {"unitId":"blight","evidence":{"tag":"deterministic-admission-projection","taskId":"GH970-BLIGHT","ownerPath":"packages/battle-runtime/src/unit-profile-admission-blight.test.ts"}}
 {"unitId":"ice_storm","evidence":{"tag":"deterministic-admission-projection","taskId":"GH970-ICE-STORM","ownerPath":"packages/battle-runtime/src/unit-profile-admission-ice-storm.test.ts"}}
 {"unitId":"vitriolic_sphere","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-VITRIOLIC-SPHERE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-vitriolic-sphere.test.ts"}}

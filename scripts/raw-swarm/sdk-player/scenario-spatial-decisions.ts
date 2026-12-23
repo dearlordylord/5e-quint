@@ -22,6 +22,7 @@ import {
   isBattleProcedureExecutionRef,
   isBattleStatBlockProcedureExecutionRef,
 } from "@dnd/battle-runtime/consumer-protocol";
+import { StatBlockChosenAttackTypeSchema } from "../../../packages/battle-runtime/src/battle-subjects.ts";
 import { StatBlockAttackDamageSelection } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
 import {
   ABILITIES,
@@ -1222,6 +1223,7 @@ function parseOpportunityAttackThreatInput(
       "attackDamageType",
       "attackName",
       "statBlockDamageSelection",
+      "statBlockAttackType",
     ]) ||
     !isNonEmptyTrimmedString(value.reactorId) ||
     !isFiniteNonNegativeInteger(value.distanceFeet) ||
@@ -1245,7 +1247,11 @@ function parseOpportunityAttackThreatInput(
     return undefined;
   }
   if (selection.attackName !== undefined) return undefined;
-  if (hasAttackAbility && selection.statBlockDamageSelection !== undefined) {
+  if (
+    hasAttackAbility &&
+    (selection.statBlockDamageSelection !== undefined ||
+      selection.statBlockAttackType !== undefined)
+  ) {
     return undefined;
   }
   if (!hasAttackAbility && selection.statBlockDamageSelection === undefined) {
@@ -1272,11 +1278,19 @@ function parseOpportunityAttackThreatInput(
     StatBlockAttackDamageSelection,
   )(selection.statBlockDamageSelection);
   if (Result.isFailure(statBlockDamageSelection)) return undefined;
+  const { statBlockAttackType } = selection;
+  if (
+    statBlockAttackType !== undefined &&
+    !Schema.is(StatBlockChosenAttackTypeSchema)(statBlockAttackType)
+  ) {
+    return undefined;
+  }
   return {
     reactorId,
     distanceFeet,
     procedureRef: value.procedureRef,
     statBlockDamageSelection: statBlockDamageSelection.success,
+    ...(statBlockAttackType !== undefined ? { statBlockAttackType } : {}),
   };
 }
 

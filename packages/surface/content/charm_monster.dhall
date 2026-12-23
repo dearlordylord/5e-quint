@@ -3,7 +3,7 @@
 -- Parallel structure to Charm Person except (a) no Humanoid-only
 -- target restriction (Charm Monster targets any creature) and
 -- (b) base level 4 instead of 1. The save-advantage "if fighting it"
--- clause is DM agenda (situational). The damage-triggered early
+-- clause is a table fact the battle asks for, as for Charm Person. The damage-triggered early
 -- expiry is now modeled via Duration.timed.earlyEnd =
 -- [ target_damaged_by_caster_or_ally ], same as Charm Person.
 
@@ -13,7 +13,7 @@ let charmMonster =
       , name = "Charm Monster"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-A-D#Charm Monster"
+          , section = "spells.md#Charm Monster"
           }
 
       , mechanics =

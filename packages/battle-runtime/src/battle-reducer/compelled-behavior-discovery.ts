@@ -6,6 +6,13 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { type BattleSubject } from "../battle-subjects.ts";
 import { type BattleObjectId, CombatantId } from "../identity.ts";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { combatantConditions } from "./combatant-conditions.ts";
+import {
+  dashAwayIsPending,
+  isDashAwayConditionEffect,
+  type DashAwayConditionEffect,
+} from "./dash-away-condition.ts";
 import {
   effectiveHeldOwnedItem,
   heldItemBattleObjectId,
@@ -42,20 +49,22 @@ export function compelledNextTurnBehaviorEffectsForActor(
 }
 
 /**
- * A condition effect that makes its creature move as far from the effect's
- * source as it can on each of its turns (Turn Undead).
+ * A condition effect that makes its creature move away from the effect's
+ * source on each of its turns: as far as it can, which ends the turn (Turn
+ * Undead), or with a Dash, after which its turn goes on (Fear).
  */
-export type MoveAwayConditionEffect = Extract<
+export type MoveAwayConditionEffect =
+  | MoveAwayAndEndTurnConditionEffect
+  | DashAwayConditionEffect;
+
+export type MoveAwayAndEndTurnConditionEffect = Extract<
   BattleActiveEffect,
   { readonly kind: "condition" }
 > & {
   readonly turnRestriction: { readonly kind: "moveAwayFromSource" };
 };
 
-/**
- * The actor's move-away condition effects, while it is the creature whose
- * turn it is: each asks it to flee before it does anything else.
- */
+/** The actor's move-away condition effects, while it is taking its turn. */
 export function moveAwayConditionEffectsForActor(
   state: BattleState,
   actorId: CombatantId,
@@ -64,10 +73,38 @@ export function moveAwayConditionEffectsForActor(
   if (actor === undefined || currentActorId(state) !== actorId) {
     return [];
   }
+  const frightened = hasCondition(
+    combatantConditions(state, actor),
+    "frightened",
+  );
   return actor.activeEffects.filter(
     (effect): effect is MoveAwayConditionEffect =>
-      effect.kind === "condition" &&
-      effect.turnRestriction?.kind === "moveAwayFromSource",
+      isMoveAwayAndEndTurnConditionEffect(effect) ||
+      (frightened && isDashAwayConditionEffect(effect)),
+  );
+}
+
+function isMoveAwayAndEndTurnConditionEffect(
+  effect: BattleActiveEffect,
+): effect is MoveAwayAndEndTurnConditionEffect {
+  return (
+    effect.kind === "condition" &&
+    effect.turnRestriction?.kind === "moveAwayFromSource"
+  );
+}
+
+/**
+ * The move-away condition effects the actor still has to follow this turn,
+ * before it does anything else.
+ */
+export function pendingMoveAwayConditionEffectsForActor(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly MoveAwayConditionEffect[] {
+  return moveAwayConditionEffectsForActor(state, actorId).filter(
+    (effect) =>
+      !isDashAwayConditionEffect(effect) ||
+      dashAwayIsPending(state, actorId, effect),
   );
 }
 

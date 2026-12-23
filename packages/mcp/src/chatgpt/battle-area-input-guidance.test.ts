@@ -387,6 +387,26 @@ describe("Battle area input guidance", () => {
     ).toBe(true);
   });
 
+  it("asks for the caster's view of a point it must see", () => {
+    const validate = validateArea("visiblePointSphereArea");
+    const area = { ...areaBase, kind: "visiblePointSphereArea" };
+    expect(validate(area).valid).toBe(false);
+    expect(
+      validate({
+        ...area,
+        casterSightFacts: {
+          distanceFeet: 30,
+          cover: "none",
+          hasSightLine: true,
+          illumination: "brightLight",
+        },
+      }).valid,
+    ).toBe(true);
+    expect(
+      battleAreaInputInstructions(areaHole("visiblePointSphereArea")).join(" "),
+    ).toContain("casterSightFacts");
+  });
+
   it("keeps the complete fill contract specific to the requested area membership", () => {
     const fill = {
       kind: "savingThrowOutcome",

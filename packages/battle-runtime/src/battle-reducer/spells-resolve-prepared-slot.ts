@@ -23,7 +23,7 @@ import {
   type BattleExecutableSpellInvocation,
 } from "../battle-state-execution.ts";
 import {
-  maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -306,7 +306,7 @@ export function resolvePreparedSlotSpellAct(input: {
   }
 
   if (input.opensSpellCastReactionWindow !== false) {
-    const spellCastReactionWindow = maybeOpenInterruptWindow(
+    const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
       input.input.state,
       spellCastInterruptFrame({
         casterId: input.actorId,
@@ -320,7 +320,7 @@ export function resolvePreparedSlotSpellAct(input: {
         }),
         continuation: spellReplayContinuation(input.input),
       }),
-      input.input.handledInterruptTrigger,
+      input.input,
     );
     if (spellCastReactionWindow !== null) {
       return spellCastReactionWindow;

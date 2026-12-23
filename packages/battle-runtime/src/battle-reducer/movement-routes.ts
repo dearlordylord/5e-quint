@@ -1,3 +1,4 @@
+import { subjectAnswersDashAwayCondition } from "./dash-away-condition.ts";
 import type {
   AdmittedBattleResolutionInput,
   BattleActDiscoveryCandidate,
@@ -248,12 +249,14 @@ function compelledFleeCompelledMovementRoute(
   ) {
     return undefined;
   }
-  return compelledMovementResolvedRoute(
+  const owners = [
     "battleActionEconomy",
     "battleInterruptStack",
     "battleActiveEffect",
-    "battleTurnBoundary",
-  );
+  ] as const;
+  return subjectAnswersDashAwayCondition(input.state, input.subject)
+    ? compelledMovementResolvedRoute(...owners)
+    : compelledMovementResolvedRoute(...owners, "battleTurnBoundary");
 }
 
 function compelledMovementResolvedRoute(

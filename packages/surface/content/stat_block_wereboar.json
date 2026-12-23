@@ -44,11 +44,42 @@
         }
       },
       {
-        "description": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 30/120 ft. Hit: 13 (3d6 + 3) Piercing damage.",
-        "kind": "textOnly",
-        "name": "Javelin (Humanoid or Hybrid Form Only)",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "melee_or_ranged",
+          "kind": "attack_roll",
+          "name": "Javelin (Humanoid or Hybrid Form Only)",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 3,
+                  "dieSize": 6,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 13
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 120,
+            "normal": 30
+          },
+          "reachFeet": 5,
+          "thrownWeapon": {
+            "gearOrdinal": 1,
+            "kind": "gear"
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
