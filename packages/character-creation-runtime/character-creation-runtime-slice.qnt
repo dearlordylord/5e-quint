@@ -628,7 +628,11 @@ module characterCreationRuntimeSlice {
 
   // One Wizard level more than creation supports, beside a Fighter level.
   pure val mixedClassPathPastWizardFrontier: List[ProgressionClassUnit] =
-    1.to(10).fold([FighterClassUnit], (path, _) => path.append(WizardClassUnit))
+    [
+      FighterClassUnit,
+      WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit,
+      WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit,
+    ]
 
   pure def fillIssue(fill: Fill, fillIndex: int, open: Set[HoleId], previousFills: List[Fill]): Set[FillIssue] = {
     val hole = fillHole(fill)
