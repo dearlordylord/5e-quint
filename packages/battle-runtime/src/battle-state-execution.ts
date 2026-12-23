@@ -5518,6 +5518,7 @@ type BattleCreatureStateCommon = {
         // Authored identity retained for settlement / catalog reference. The
         // reducer never dispatches on characterId.
         readonly characterId: CharacterId;
+        readonly attunement?: import("./attunement-end.ts").BattleAttunement;
         readonly execution: CharacterExecutionState;
         readonly classLevels: CharacterBattleClassLevels;
         readonly knownLanguages: ReadonlyNonEmptyArray<Language>;
@@ -10952,6 +10953,7 @@ export type BattleCreatureOriginSnapshot =
       // Authored identity retained for settlement / catalog reference. Not an
       // execution or replay key.
       readonly characterId: CharacterId;
+      readonly attunement?: { readonly kind: "available" | "ended" };
       readonly execution: {
         readonly scopeRef: BattleCharacterExecutionScopeRef;
         readonly procedureBindings: readonly CharacterProcedureBindingSnapshot[];

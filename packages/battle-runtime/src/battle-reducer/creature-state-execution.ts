@@ -481,6 +481,9 @@ export function combatantOriginSnapshot(
     Match.when({ kind: "character" }, (origin) => ({
       kind: "character" as const,
       characterId: origin.characterId,
+      ...(origin.attunement === undefined
+        ? {}
+        : { attunement: { kind: origin.attunement.kind } }),
       execution: {
         scopeRef: origin.execution.scopeRef,
         procedureBindings: characterProcedureBindingSnapshots(

@@ -35419,6 +35419,90 @@
             "rulesExcerpt": "## Spell Descriptions\n#### Charm Person\n\n_Level 1 Enchantment (Bard, Druid, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** 1 hour\n\nOne Humanoid you can see within range makes a Wisdom saving throw. It does so with Advantage if you or your allies are fighting it. On a failed save, the target has the Charmed condition until the spell ends or until you or your allies damage it. The Charmed creature is Friendly to you. When the spell ends, the target knows it was Charmed by you.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 1."
           },
           {
+            "id": "compulsion",
+            "name": "Compulsion",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "enchantment",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "compulsion_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "any_number",
+                        "targetKinds": [
+                          "creature"
+                        ]
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "apply_condition",
+                        "condition": "charmed"
+                      },
+                      {
+                        "kind": "caster_directed_movement",
+                        "whileCondition": "charmed",
+                        "designationCost": "bonus_action",
+                        "direction": "horizontal",
+                        "timing": "target_next_turn",
+                        "distance": "as_far_as_possible",
+                        "route": "safest_available"
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  },
+                  "repeatSaves": [
+                    {
+                      "cadence": "after_caster_directed_movement",
+                      "onSuccess": "ends_on_target"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Compulsion"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Compulsion\n\n_Level 4 Enchantment (Bard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nEach creature of your choice that you can see within range must succeed on a Wisdom saving throw or have the Charmed condition until the spell ends.\n\nFor the duration, you can take a Bonus Action to designate a direction that is horizontal to you. Each Charmed target must use as much of its movement as possible to move in that direction on its next turn, taking the safest route. After moving in this way, a target repeats the save, ending the spell on itself on a success."
+          },
+          {
             "id": "dominate_beast",
             "name": "Dominate Beast",
             "kind": "spell",
@@ -40189,6 +40273,135 @@
               "section": "spells.md#Banishment"
             },
             "rulesExcerpt": "## Spell Descriptions\n#### Banishment\n\n_Level 4 Abjuration (Cleric, Paladin, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S, M (a pentacle)\n**Duration:** Concentration, up to 1 minute\n\nOne creature that you can see within range must succeed on a Charisma saving throw or be transported to a harmless demiplane for the duration. While there, the target has the Incapacitated condition. When the spell ends, the target reappears in the space it left or in the nearest unoccupied space if that space is occupied.\n\nIf the target is an Aberration, a Celestial, an Elemental, a Fey, or a Fiend, the target doesn't return if the spell lasts for 1 minute. The target is instead transported to a random location on a plane (GM's choice) associated with its creature type.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 4."
+          },
+          {
+            "id": "stoneskin",
+            "name": "Stoneskin",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "transmutation",
+              "range": {
+                "kind": "touch"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "diamond dust",
+                "materialCostGp": 100,
+                "materialConsumed": true
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "stoneskin_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one",
+                        "targetKinds": [
+                          "creature"
+                        ],
+                        "disposition": "willing"
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "effects": [
+                    {
+                      "kind": "composite",
+                      "effects": [
+                        {
+                          "kind": "grant_resistance",
+                          "damageType": "bludgeoning"
+                        },
+                        {
+                          "kind": "grant_resistance",
+                          "damageType": "piercing"
+                        },
+                        {
+                          "kind": "grant_resistance",
+                          "damageType": "slashing"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Stoneskin"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Stoneskin\n\n_Level 4 Transmutation (Druid, Ranger, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S, M (diamond dust worth 100+ GP, which the spell consumes)\n**Duration:** Concentration, up to 1 hour\n\nUntil the spell ends, one willing creature you touch has Resistance to Bludgeoning, Piercing, and Slashing damage."
+          },
+          {
+            "id": "greater_invisibility",
+            "name": "Greater Invisibility",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "illusion",
+              "range": {
+                "kind": "touch"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "greater_invisibility_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one"
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "effects": [
+                    {
+                      "kind": "apply_condition",
+                      "condition": "invisible"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Greater Invisibility"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Greater Invisibility\n\n_Level 4 Illusion (Bard, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nA creature you touch has the Invisible condition until the spell ends."
           }
         ],
         "statBlocks": [
@@ -123851,20 +124064,6 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[72].mechanics.effects[1].spellId",
-              "targetKind": "unit",
-              "targetId": "bless",
-              "relation": "spell-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[71].mechanics.grants[1].spellId",
-              "targetKind": "unit",
-              "targetId": "magic_missile",
-              "relation": "spell-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
               "path": "$.units[8].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "rogue_expertise",
@@ -125157,6 +125356,20 @@
               "targetKind": "unit",
               "targetId": "weapon_shortbow",
               "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[71].mechanics.grants[1].spellId",
+              "targetKind": "unit",
+              "targetId": "magic_missile",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[72].mechanics.effects[1].spellId",
+              "targetKind": "unit",
+              "targetId": "bless",
+              "relation": "spell-reference"
             }
           ]
         }

@@ -335,6 +335,17 @@ function characterBuildInitIssueRoute(
     : rejectCharacterBattleInitProjectionRoute();
 }
 
+function characterSheetWithBattleAttunement<History extends BattleSheetHistory>(
+  sheet: CharacterSheet<History>,
+  combatant: CharacterBattleCreatureState,
+  unitLibrary: UnitCatalog,
+) {
+  if (combatant.origin.attunement?.kind !== "ended")
+    return Result.succeed(sheet);
+  const { attunements: _ended, ...equipment } = sheet.build.equipment;
+  return characterSheetAfterEquipmentChange({ sheet, unitLibrary, equipment });
+}
+
 export function settleCharacterSheetFromBattle<
   History extends BattleSheetHistory,
 >(input: {
@@ -369,11 +380,20 @@ export function settleCharacterSheetFromBattle<
       "Battle handoff character has no authored runtime ownership context.",
     );
   }
-  const settledCharacter = settleBattleCombatantIntoCharacterSheet({
-    ...input,
-    combatant,
-    runtimeContext,
-  });
+  const settledCharacter = Result.flatMap(
+    characterSheetWithBattleAttunement(
+      input.sheet,
+      combatant,
+      input.unitLibrary,
+    ),
+    (sheet) =>
+      settleBattleCombatantIntoCharacterSheet({
+        ...input,
+        sheet,
+        combatant,
+        runtimeContext,
+      }),
+  );
   if (Result.isFailure(settledCharacter)) return settledCharacter;
   const settledItems = Result.flatMap(
     settleHeldItemFromBattle({

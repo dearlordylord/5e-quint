@@ -8918,6 +8918,9 @@ const HeroicInspirationSchema = Schema.Union([
 const CharacterBattleCreatureOriginSnapshotSchema = Schema.Struct({
   kind: Schema.Literal("character"),
   characterId: CharacterIdSchema,
+  attunement: Schema.optionalKey(
+    Schema.Struct({ kind: Schema.Literals(["available", "ended"]) }),
+  ),
   execution: Schema.Struct({
     scopeRef: BattleCharacterExecutionScopeRef,
     // Procedure allocation is runtime state, never part of a durable
@@ -12459,6 +12462,7 @@ const battleSnapshotInvariantAnnotations = {
 type EncodedCharacterBattleCreatureOriginSnapshot = {
   readonly kind: "character";
   readonly characterId: typeof CharacterIdSchema.Encoded;
+  readonly attunement?: { readonly kind: "available" | "ended" };
   readonly execution: {
     readonly scopeRef: typeof BattleCharacterExecutionScopeRef.Encoded;
     readonly nextProcedureOrdinal?: never;

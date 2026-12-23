@@ -12,6 +12,7 @@ import {
   heldItemBattleObjectId,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
+import { withKilledCreature } from "../../battle-runtime/src/revivify.test-support.ts";
 import { expect, test } from "vitest";
 import { SHARED_HOST_TEST_TIMEOUT_MILLISECONDS } from "../../../scripts/shared-host-test-policy.mjs";
 import { Option, Result, Schema } from "effect";
@@ -1043,6 +1044,100 @@ test("worn items are chosen by loadout and must match the saved Battle", () => {
         "Battle worn items do not match the Character Sheet loadout.",
       ),
     });
+  assert(battle.selectionId === null);
+  const available = origin.attunement;
+  assert(available?.kind === "available");
+  const throughJson = (continuation: typeof stored) => {
+    const graph = Result.getOrThrow(
+      encodeContinuationGraph(root, continuation),
+    );
+    const parsed = Result.getOrThrow(
+      parseContinuationGraph(JSON.parse(JSON.stringify(graph))),
+    );
+    return decodePlaySessionContinuation(root, seed.success, parsed);
+  };
+  expect(throughJson(stored)).toMatchObject({ _tag: "Success" });
+  const unchanged = Result.getOrThrow(encodePlaySessionContinuation(root));
+  const replacement = available.end.wornItems[0];
+  assert(replacement !== undefined);
+  const foreignId = Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+    "cloak:foreign-replacement",
+  );
+  for (const end of [
+    { ...available.end, unknownEndFact: true },
+    {
+      ...available.end,
+      wornItems: [{ ...replacement, instanceId: foreignId }],
+    },
+  ]) {
+    expect(
+      throughJson({
+        ...stored,
+        battle: {
+          ...battle,
+          battle: {
+            ...battle.battle,
+            sessions: battle.battle.sessions.map((checkpoint) => ({
+              ...checkpoint,
+              state: {
+                ...checkpoint.state,
+                combatants: new Map(checkpoint.state.combatants).set(
+                  wearer.combatantId,
+                  {
+                    ...wearer,
+                    origin: {
+                      ...origin,
+                      attunement: { kind: "available", end },
+                    },
+                  },
+                ),
+              },
+            })),
+          },
+        },
+      }),
+    ).toMatchObject({ _tag: "Failure" });
+    expect(Result.getOrThrow(encodePlaySessionContinuation(root))).toEqual(
+      unchanged,
+    );
+  }
+  // Canonical SDK/core death bridge; this is not an MCP death command.
+  const session = root.sessionStore.battleSession;
+  assert(session !== null);
+  const dead = withKilledCreature(session, wearer.combatantId);
+  expect(dead.state.combatants.get(wearer.combatantId)?.origin).toMatchObject({
+    attunement: { kind: "ended" },
+  });
+  expect(root.sessionStore.storeActiveBattle(dead)).toMatchObject({
+    _tag: "Success",
+  });
+  const restoredDead = Result.getOrThrow(
+    throughJson(Result.getOrThrow(retainPlaySessionContinuation(root))),
+  );
+  expect(
+    restoredDead.sessionStore.battleSession?.state.combatants.get(
+      wearer.combatantId,
+    )?.origin,
+  ).toMatchObject({ attunement: { kind: "ended" } });
+  expect(handleToolCall(restoredDead, "end_battle", {})).not.toHaveProperty(
+    "isError",
+    true,
+  );
+  const returned = restoredDead.sessionStore.characters.get(characterId);
+  assert(returned?.tag === "available");
+  expect(returned.build.equipment.attunements).toBeUndefined();
+  expect(returned.build.equipment.loadout.wornItems).toEqual(wornItems);
+  expect(returned.build.equipment.owned).toEqual(
+    withItems.success.build.equipment.owned,
+  );
+  expect(
+    jsonContentPayload(
+      handleToolCall(restoredDead, "query_character_session", {
+        characterId,
+        query: { kind: "armorClass" },
+      }),
+    ),
+  ).toMatchObject({ query: { projection: { state: { bonuses: [] } } } });
 });
 
 test("taking off the Amulet of Health brings Hit Points down to the new maximum", () => {

@@ -55,6 +55,8 @@ export type CharacterBattleRuntimeContext = {
   readonly displayName?: string;
   readonly resourceOwnership: readonly CharacterBattleResourceOwnership[];
   readonly spellcastingPresentationSource?: CharacterBattleSpellcastingState;
+  /** Consumed by initial spell admission; never retained by a started session. */
+  readonly attunementEndSpellcastingPresentationSource?: CharacterBattleSpellcastingState;
   readonly spellPresentationSources: readonly SpellPresentationSource[];
   readonly unitProcedureOwnership: readonly CharacterUnitProcedureOwnership[];
   readonly unitPresentationSources: readonly BattleUnitRef[];
