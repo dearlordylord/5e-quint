@@ -2339,6 +2339,8 @@ export type BattleTargetSpatialFact =
           };
       readonly attackerCanSeeObject: boolean;
       readonly cover: CoverType;
+      /** As for a creature target (`attackTargetDistance`). */
+      readonly projectileDeflectedBy?: BattleEffectExecutionRef;
       readonly armorClass: ArmorClass;
       readonly damageDisposition: BattleObjectDamageDisposition;
     }
@@ -2372,6 +2374,12 @@ export type BattleTargetSpatialFact =
        * `attackAttackerCannotSeeTarget` fact closes it.
        */
       readonly targetSightFacts?: ObserverSightLineFacts;
+      /**
+       * The active wall of wind that deflects this ranged attack: the table
+       * rules that the target is behind it and that the attack launches an
+       * ordinary projectile. The attack then misses, whatever its roll.
+       */
+      readonly projectileDeflectedBy?: BattleEffectExecutionRef;
     } & BattleAttackExecutionSelection)
   | {
       readonly kind: "attackAttackerCannotSeeTarget";
@@ -3226,8 +3234,8 @@ export type BattleSpellAreaIdentityChoice =
       readonly originAnchor: BattleSpellAreaOriginAnchor;
     }
   | {
-      // A straight or ringed wall. The table keeps its shape, its place and
-      // the side its caster chose.
+      // A wall, straight, ringed or along a path. The table keeps its shape,
+      // its place and the side its caster chose, if it has one.
       readonly kind: "anchoredPointOriginWallArea";
       readonly areaId: BattleAreaId;
       readonly originAnchor: BattleSpellAreaOriginAnchor;
@@ -4706,6 +4714,26 @@ type SupportedSpellInvocationShape =
       readonly damage: {
         readonly expr: DiceExpr;
         readonly damageType: Extract<DamageType, "fire">;
+      };
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: { readonly kind: "stationary" };
+      readonly hazard: { readonly kind: "deflectingWindAfterAppearance" };
+      readonly spell: BattleSpellAdmissionSource;
+      readonly ability: Extract<Ability, "str">;
+      readonly dc: DcSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOriginDeflectingWall" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "bludgeoning">;
       };
     }
   | {
@@ -6547,6 +6575,7 @@ export type BattleSpellAreaChoiceHole = {
         | "pointOriginCube"
         | "pointOriginGroundSquare"
         | "pointOriginWall"
+        | "pointOriginDeflectingWall"
         | "selfOriginEmanation";
     }
   >;

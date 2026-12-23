@@ -33,8 +33,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 28,
-      "catalog-installed-owner-evidence-present": 78,
-      "catalog-only/dead-for-now": 47,
+      "catalog-installed-owner-evidence-present": 79,
+      "catalog-only/dead-for-now": 46,
       "missing-authored-record": 38,
       "missing-authored-runtime-closed": 7
     },
@@ -54,15 +54,15 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 751,
-      "accepted-no-battle-effect": 495,
+      "accepted": 753,
+      "accepted-no-battle-effect": 493,
       "battle-runtime-required": 82,
       "owner-evidence-required": 131,
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1204,
-      "not-installed": 259
+      "installed": 1206,
+      "not-installed": 257
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 304,
@@ -77,9 +77,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 63,
-      "catalog-installed-owner-evidence-present": 755,
+      "catalog-installed-owner-evidence-present": 757,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 269,
+      "catalog-only/dead-for-now": 267,
       "class-progression-follow-up-required": 65,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 10,
@@ -131,9 +131,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 221,
-      "profile-subset-supported": 222,
+      "profile-subset-supported": 224,
       "supported-profile": 406,
-      "unsupported-profile": 614
+      "unsupported-profile": 612
     }
   },
   "rows": [
@@ -52377,22 +52377,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area Spell Effect and table/spatial/environment projectile owner",
-          "reason": "Wind Wall's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned wall occurrence, resolve the appearance-time Strength Saving Throw and Bludgeoning damage for creatures in the wall's area, project ordinary projectile deflection against targets behind the wall while preserving giant-hurled and siege-engine exceptions, keep fog, smoke, and other gases at bay, block creatures in gaseous form, and block Small-or-smaller flying creatures or objects from passing through. Table/spatial/environment ownership must supply the shaped continuous line geometry, height and thickness placement, area-membership witnesses, behind-wall target relation, projectile ordinariness/source classification, gas or fog overlap, gaseous-form movement attempt, object size and flight facts, and loose lightweight material movement rather than duplicating map, projectile, object, or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table projectile fact owner; table movement and environment owners",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the wall is one continuous path along the ground within range.; The table names the wall on the attack's target facts only for a projectile that it rules ordinary (ASSUMPTIONS A155).; The cast's area states what the wall stops. Whether a move or a cloud crosses it is a matter of positions, which the table owns.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "wind_wall"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -53363,22 +53363,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area Spell Effect and table/spatial/environment projectile owner",
-          "reason": "Wind Wall's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned wall occurrence, resolve the appearance-time Strength Saving Throw and Bludgeoning damage for creatures in the wall's area, project ordinary projectile deflection against targets behind the wall while preserving giant-hurled and siege-engine exceptions, keep fog, smoke, and other gases at bay, block creatures in gaseous form, and block Small-or-smaller flying creatures or objects from passing through. Table/spatial/environment ownership must supply the shaped continuous line geometry, height and thickness placement, area-membership witnesses, behind-wall target relation, projectile ordinariness/source classification, gas or fog overlap, gaseous-form movement attempt, object size and flight facts, and loose lightweight material movement rather than duplicating map, projectile, object, or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table projectile fact owner; table movement and environment owners",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the wall is one continuous path along the ground within range.; The table names the wall on the attack's target facts only for a projectile that it rules ordinary (ASSUMPTIONS A155).; The cast's area states what the wall stops. Whether a move or a cloud crosses it is a matter of positions, which the table owns.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "wind_wall"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -79747,22 +79747,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area Spell Effect and table/spatial/environment projectile owner",
-          "reason": "Wind Wall's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned wall occurrence, resolve the appearance-time Strength Saving Throw and Bludgeoning damage for creatures in the wall's area, project ordinary projectile deflection against targets behind the wall while preserving giant-hurled and siege-engine exceptions, keep fog, smoke, and other gases at bay, block creatures in gaseous form, and block Small-or-smaller flying creatures or objects from passing through. Table/spatial/environment ownership must supply the shaped continuous line geometry, height and thickness placement, area-membership witnesses, behind-wall target relation, projectile ordinariness/source classification, gas or fog overlap, gaseous-form movement attempt, object size and flight facts, and loose lightweight material movement rather than duplicating map, projectile, object, or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table projectile fact owner; table movement and environment owners",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the wall is one continuous path along the ground within range.; The table names the wall on the attack's target facts only for a projectile that it rules ordinary (ASSUMPTIONS A155).; The cast's area states what the wall stops. Whether a move or a cloud crosses it is a matter of positions, which the table owns.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "wind_wall"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

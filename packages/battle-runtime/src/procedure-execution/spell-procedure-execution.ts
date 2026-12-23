@@ -94,6 +94,7 @@ import type {
   NoSpellInvocationResource,
   LeveledSpellAccess,
   PointOriginWallTargeting,
+  PointOriginDeflectingWallTargeting,
   RollModifierSpellSaveGate,
   SaveGatedConditionSpellTargeting,
   SaveGatedDamageSpellTargeting,
@@ -925,7 +926,8 @@ export type SaveGatedAreaControlSpellProcedureExecution =
  * Black Tentacles' square of ground damages and restrains a creature that
  * fails, and does nothing to one that succeeds. Wall of Fire asks for a save
  * that halves its damage only as it appears: a creature that enters it, or
- * ends its turn by it, takes the damage without one.
+ * ends its turn by it, takes the damage without one. Wind Wall harms a creature
+ * only as it appears; the wall that stays deflects projectiles.
  */
 type StationaryPersistentAreaHazardFacts =
   | {
@@ -959,6 +961,15 @@ type StationaryPersistentAreaHazardFacts =
       readonly damage: {
         readonly expr: DiceExpr;
         readonly damageType: Extract<DamageType, "fire">;
+      };
+    }
+  | {
+      readonly hazard: { readonly kind: "deflectingWindAfterAppearance" };
+      readonly ability: "str";
+      readonly targeting: PointOriginDeflectingWallTargeting;
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "bludgeoning">;
       };
     };
 

@@ -1366,6 +1366,7 @@ export function huntersPreyHordeBreakerTargetAdmission(input: {
   )
     return null;
   const admission = creatureAttackTargetAdmission(
+    input.state,
     input.attackerId,
     secondTarget,
     input.attack,
@@ -1509,6 +1510,7 @@ function negativeOnlyAbilityModifier(
 }
 
 export function weaponMasteryCleaveTargetAdmission(input: {
+  readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly firstTargetId: CombatantId;
   readonly secondTarget: BattleCreatureState | undefined;
@@ -1529,6 +1531,7 @@ export function weaponMasteryCleaveTargetAdmission(input: {
   )
     return null;
   const admission = creatureAttackTargetAdmission(
+    input.state,
     input.attackerId,
     secondTarget,
     input.attack,

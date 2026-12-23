@@ -1,4 +1,4 @@
-import type { MovementFeet, SpellSlotLevel } from "@dnd/shared/types";
+import type { MovementFeet, Size, SpellSlotLevel } from "@dnd/shared/types";
 import type { Ability, DcSource } from "@dnd/surface/surface/types";
 import type {
   BattleResourcePoolExecutionRef,
@@ -115,6 +115,23 @@ export type PointOriginWallTargeting = {
   readonly damagingSideReachFeet: MovementFeet;
 };
 
+/**
+ * A wall of wind at a point, in any shape that follows one continuous path
+ * along the ground, up to its length. The table keeps its shape and what it
+ * stops there: gases, creatures in gaseous form, and flying creatures and
+ * objects up to a size. It also rules which shots at a target behind the wall
+ * are ordinary projectiles, which the wall deflects.
+ */
+export type PointOriginDeflectingWallTargeting = {
+  readonly kind: "pointOriginDeflectingWall";
+  readonly maxLengthFeet: MovementFeet;
+  readonly maxHeightFeet: MovementFeet;
+  readonly thicknessFeet: MovementFeet;
+  readonly deflectsOrdinaryProjectiles: true;
+  readonly stopsGasesAndGaseousCreatures: true;
+  readonly stopsFlyersUpToSize: Extract<Size, "small">;
+};
+
 /** Authored-identity-free target shape retained for spell execution. */
 export type SpellTargeting =
   | { readonly kind: "singleCombatant" }
@@ -144,6 +161,7 @@ export type SpellTargeting =
       readonly sideFeet: MovementFeet;
     }
   | PointOriginWallTargeting
+  | PointOriginDeflectingWallTargeting
   | { readonly kind: "selfOriginCube"; readonly sideFeet: MovementFeet }
   | { readonly kind: "selfOriginCone"; readonly lengthFeet: MovementFeet }
   | {

@@ -256,6 +256,7 @@ import {
   SpellSlotLevel,
   SupportedAttackActionOptionSchema,
   PointOriginWallTargetingSchema,
+  PointOriginDeflectingWallTargetingSchema,
 } from "./codec-building-blocks.ts";
 import { BattleSpellEffectLevel } from "./spells-effective-level.ts";
 import {
@@ -888,6 +889,7 @@ const BattleAttackObjectTargetSpatialFactSchema = Schema.Struct({
   ]),
   attackerCanSeeObject: Schema.Boolean,
   cover: Schema.Literals(COVER_TYPES),
+  projectileDeflectedBy: Schema.optionalKey(BattleEffectExecutionRef),
   armorClass: BattleArmorClassSchema,
   damageDisposition: BattleObjectDamageDispositionSchema,
 });
@@ -1023,6 +1025,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
       attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
       targetSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
+      projectileDeflectedBy: Schema.optionalKey(BattleEffectExecutionRef),
     }),
     Schema.Struct({
       kind: Schema.Literal("attackTargetDistance"),
@@ -1038,6 +1041,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
       attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
       targetSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
+      projectileDeflectedBy: Schema.optionalKey(BattleEffectExecutionRef),
     }),
   ]),
   Schema.Struct({
@@ -4108,6 +4112,7 @@ const BattleHolePayloadMembers = [
         sideFeet: MovementFeet,
       }),
       PointOriginWallTargetingSchema,
+      PointOriginDeflectingWallTargetingSchema,
       Schema.Struct({
         kind: Schema.Literal("selfOriginEmanation"),
         radiusFeet: MovementFeet,

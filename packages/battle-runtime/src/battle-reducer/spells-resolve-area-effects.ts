@@ -868,7 +868,10 @@ function stationaryPersistentAreaChoiceIssue(input: {
   if (input.invocation.targeting.kind === "pointOriginGroundSquare") {
     return visibleGroundSquareChoiceIssue(input);
   }
-  if (input.invocation.targeting.kind === "pointOriginWall") {
+  if (
+    input.invocation.targeting.kind === "pointOriginWall" ||
+    input.invocation.targeting.kind === "pointOriginDeflectingWall"
+  ) {
     return areaChoice.kind === "anchoredPointOriginWallArea"
       ? invalidStoredGlyphAreaCenterResult({
           state,

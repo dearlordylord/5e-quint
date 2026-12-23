@@ -35,9 +35,11 @@ import {
   TARGET_HP,
   afterFailedSave,
   areaOf,
+  cast,
   failedSave,
   firstCasterId,
   membership,
+  overlapBattle,
   saveSubject,
   saverHp,
   saverId,
@@ -382,6 +384,25 @@ describe("castings of one damage-area spell holding a creature don't combine", (
       tag: "invalid",
       message: expect.stringMatching(OUTRANKED),
     });
+  });
+
+  test("a wall of wind over an earlier one still asks for its save as it appears", () => {
+    const session = overlapBattle();
+    const wind = { session, spell: "wind_wall", slotLevel: 4 } as const;
+    // A higher slot adds no damage, so the earlier wall is no more potent.
+    const earlier = cast({ ...wind, state: session.state, slotLevel: 5 });
+    const state = cast({ ...wind, state: turnOf(earlier, secondCasterId) });
+    const saved = failedSave(
+      state,
+      saveSubject(
+        state,
+        secondCasterId,
+        membership(state, [[firstCasterId, true]]),
+        "appearsInArea",
+      ),
+    );
+    if (saved.tag !== "resolved") throw new Error(saved.tag);
+    expect(saverHp(saved.state)).toBe(TARGET_HP - 4);
   });
 
   test("without the table's membership facts, no casting is assumed to hold the creature", () => {

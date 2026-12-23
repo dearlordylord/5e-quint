@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 582,
-      "numerator": 479,
-      "percent": "82.3%"
+      "numerator": 480,
+      "percent": "82.5%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 670,
-      "numerator": 566,
-      "percent": "84.5%"
+      "numerator": 567,
+      "percent": "84.6%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 567
+      "value": 568
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 303,
@@ -143,28 +143,28 @@
       "percent": "86.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 567,
-      "numerator": 567,
+      "denominator": 568,
+      "numerator": 568,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 231,
-      "numerator": 226,
+      "denominator": 232,
+      "numerator": 227,
       "percent": "97.8%"
     },
     "qntProofCoverage": {
-      "denominator": 231,
-      "numerator": 220,
-      "percent": "95.2%"
+      "denominator": 232,
+      "numerator": 221,
+      "percent": "95.3%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 277,
-      "numerator": 252,
+      "denominator": 278,
+      "numerator": 253,
       "percent": "91%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 277,
-      "numerator": 275,
+      "denominator": 278,
+      "numerator": 276,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "83.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 231,
-      "numerator": 226,
+      "denominator": 232,
+      "numerator": 227,
       "percent": "97.8%"
     },
     "runtimeParityCoverage": {
-      "denominator": 231,
-      "numerator": 226,
+      "denominator": 232,
+      "numerator": 227,
       "percent": "97.8%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "81.9%"
     },
     "supportedProfileCoverage": {
-      "denominator": 480,
+      "denominator": 481,
       "numerator": 303,
-      "percent": "63.1%"
+      "percent": "63%"
     }
   },
   "profiles": [
@@ -10445,18 +10445,44 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-wind-wall",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/deflecting-wall-persistent-area-save-damage.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Concentration spell with a 120-foot range and a wall up to 50 feet long, 15 feet high and 1 foot thick, that asks for a Strength save against 4d8 Bludgeoning damage as it appears, deflects ordinary projectiles, and stops gases, gaseous creatures and Small or smaller flyers. The runtime owns the cast, the active area, the save, its damage, and the miss of an attack whose projectile the table says the standing wall deflects. The table gives the wall's place and shape, who is in it as it appears and who is behind it, which projectiles are ordinary, and what the wind stops (ASSUMPTIONS A107, A155).",
+      "taskRefs": [
+        "SPELLS-L3-WIND-WALL-QNT",
+        "SPELLS-L3-WIND-WALL"
+      ],
+      "title": "Spell invocation raises a wall of wind along the ground; a creature in it as it appears makes a save against damage, and ordinary projectiles launched at targets behind it miss",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wind-wall-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 277,
-        "numerator": 252,
+        "denominator": 278,
+        "numerator": 253,
         "percent": "91%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 277,
-        "numerator": 275,
+        "denominator": 278,
+        "numerator": 276,
         "percent": "99.3%"
       }
     },
@@ -15267,6 +15293,28 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ATTACK.PROJECTILE_DEFLECTION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "An ordinary projectile launched at a target behind a standing wall of wind misses, whatever its attack roll shows"
+          },
+          {
+            "obligationId": "BATTLE.SPELL.WIND_WALL",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's wall of wind asks a creature in it for a save against damage as it appears, and harms nobody after that"
+          }
+        ],
+        "profileId": "spell.invocation-wind-wall",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
         ]
       }
     ],
@@ -30171,6 +30219,22 @@
         "spell.invocation-wall-area-save-damage"
       ],
       "taskId": "SPELLS-L4-WALL-OF-FIRE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model asks for a save only as the wall appears and only inside it, halves the damage on a success, deals the same dice at every slot level, makes an ordinary projectile launched at a target behind the standing wall miss on every natural roll with no added die offered, leaves other attacks alone, and lets a feature turn the miss into a hit.",
+      "profileIds": [
+        "spell.invocation-wind-wall"
+      ],
+      "taskId": "SPELLS-L3-WIND-WALL-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Wind Wall from its Surface record, cast it at two slot levels, make the save as it appears with both outcomes, refuse later harm, end it with Concentration, center a glyph's wall on the triggering creature, and refuse records of another shape. A Longbow's arrow, Horde Breaker's second arrow, a Stat Block's Shortbow and a shot at an object miss when the table says the wall deflects them, and a melee attack, a wall that is gone and another kind of wall can't be named for it.",
+      "profileIds": [
+        "spell.invocation-wind-wall"
+      ],
+      "taskId": "SPELLS-L3-WIND-WALL"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -30217,12 +30281,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 249,
-        "installedUnitDenominator": 249,
+        "executableUnitDenominator": 250,
+        "installedUnitDenominator": 250,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 239,
-        "profileSubsetSupportedUnits": 77,
+        "profileFactDenominator": 240,
+        "profileSubsetSupportedUnits": 78,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
@@ -69049,6 +69113,105 @@
       "unitId": "black_tentacles"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime wall of wind owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active area, the save, the damage and the miss of a deflected projectile. The wall's path on the ground, which creatures are in it as it appears, which targets are behind it and which projectiles are ordinary remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the wall is one continuous path along the ground within range."
+            },
+            "mechanic": "automatic derivation of the wall's geometry, of which creatures it reaches and of which targets are behind it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table projectile fact owner",
+              "reason": "The table names the wall on the attack's target facts only for a projectile that it rules ordinary (ASSUMPTIONS A155)."
+            },
+            "mechanic": "telling an ordinary projectile from a boulder hurled by a Giant or a siege engine, or from a thrown weapon"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table movement and environment owners",
+              "reason": "The cast's area states what the wall stops. Whether a move or a cloud crosses it is a matter of positions, which the table owns."
+            },
+            "mechanic": "keeping fog, smoke, other gases and creatures in gaseous form out, stopping Small or smaller flying creatures and objects, and lifting loose, lightweight materials"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-wind-wall"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Wind Wall admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Wind Wall Unit with Concentration up to 1 minute, within 120 feet",
+          "a Strength save for each creature that the table says is in the wall as it appears, for 4d8 Bludgeoning damage or half as much on a success, the same at every slot level",
+          "an attack with a ranged weapon or a Stat Block's ranged attack misses a creature or object, whatever its roll shows, when the table says that the standing wall deflects its projectile",
+          "the wall ends with the caster's Concentration or after 1 minute",
+          "a Glyph of Warding that stores the spell centers the wall on the triggering creature"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-WIND-WALL"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-wind-wall",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/deflecting-wall-persistent-area-save-damage.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Concentration spell with a 120-foot range and a wall up to 50 feet long, 15 feet high and 1 foot thick, that asks for a Strength save against 4d8 Bludgeoning damage as it appears, deflects ordinary projectiles, and stops gases, gaseous creatures and Small or smaller flyers. The runtime owns the cast, the active area, the save, its damage, and the miss of an attack whose projectile the table says the standing wall deflects. The table gives the wall's place and shape, who is in it as it appears and who is behind it, which projectiles are ordinary, and what the wind stops (ASSUMPTIONS A107, A155).",
+          "taskRefs": [
+            "SPELLS-L3-WIND-WALL-QNT",
+            "SPELLS-L3-WIND-WALL"
+          ],
+          "title": "Spell invocation raises a wall of wind along the ground; a creature in it as it appears makes a save against damage, and ordinary projectiles launched at targets behind it miss",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wind-wall-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/wind_wall.json",
+      "unitId": "wind_wall"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -71350,34 +71513,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/weird.json",
       "unitId": "weird"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area Spell Effect and table/spatial/environment projectile owner",
-          "reason": "Wind Wall's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned wall occurrence, resolve the appearance-time Strength Saving Throw and Bludgeoning damage for creatures in the wall's area, project ordinary projectile deflection against targets behind the wall while preserving giant-hurled and siege-engine exceptions, keep fog, smoke, and other gases at bay, block creatures in gaseous form, and block Small-or-smaller flying creatures or objects from passing through. Table/spatial/environment ownership must supply the shaped continuous line geometry, height and thickness placement, area-membership witnesses, behind-wall target relation, projectile ordinariness/source classification, gas or fog overlap, gaseous-form movement attempt, object size and flight facts, and loose lightweight material movement rather than duplicating map, projectile, object, or weather state inside generic Spell Invocation reducers."
-        },
-        "reason": "Wind Wall is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, 120-foot point range, V/S/M fan-and-feather components, Concentration up to 1 minute, a point-origin shaped line wall up to 50 feet long, 15 feet high, and 1 foot thick, an initial Strength Saving Throw for creatures in the wall's area, 4d8 Bludgeoning damage with half damage on success, passive ordinary-projectile deflection with giant-hurled and siege-engine projectile exceptions, gas and gaseous-creature blocking, and Small-or-smaller flying creature/object passage blocking. No promoted battle-runtime profile is claimed because full support needs an active wall-area Spell Effect that carries the wall occurrence, Concentration expiry, caller-supplied continuous ground path identity, appearance-time area membership, initial save-damage resolution, behind-wall ordinary-projectile auto-miss projection, gas/fog boundary projection, gaseous-form passage denial, Small-or-smaller flying passage denial, and loose lightweight material movement without authored-identity dispatch.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/wind_wall.json",
-      "unitId": "wind_wall"
     }
   ]
 }

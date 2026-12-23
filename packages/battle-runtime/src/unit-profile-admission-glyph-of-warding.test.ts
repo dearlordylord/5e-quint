@@ -340,6 +340,7 @@ const glyphStoredBlackTentaclesAreaId = battleAreaId(
   "glyph-stored-black-tentacles-area",
 );
 const glyphStoredWallAreaId = battleAreaId("glyph-stored-wall-area");
+const glyphStoredWindWallAreaId = battleAreaId("glyph-stored-wind-wall-area");
 const glyphStoredGustOfWindAreaId = battleAreaId(
   "glyph-stored-gust-of-wind-area",
 );
@@ -495,6 +496,21 @@ const GLYPH_STORED_AREA_ONGOING_RELEASE_CASES = [
       glyphStoredAreaChoiceFill(requireReleaseHole(holes, "spellAreaChoice"), {
         kind: "anchoredPointOriginWallArea",
         areaId: glyphStoredWallAreaId,
+        originAnchor,
+      }),
+    ],
+  },
+  {
+    label: "Wind Wall",
+    spellId: "wind_wall",
+    slotLevel: 3,
+    procedure: "persistentAreaSaveDamage",
+    effectKind: "persistentAreaSaveDamage",
+    areaId: glyphStoredWindWallAreaId,
+    fillsFromHoles: (holes, originAnchor = glyphStoredAreaOriginAnchor) => [
+      glyphStoredAreaChoiceFill(requireReleaseHole(holes, "spellAreaChoice"), {
+        kind: "anchoredPointOriginWallArea",
+        areaId: glyphStoredWindWallAreaId,
         originAnchor,
       }),
     ],

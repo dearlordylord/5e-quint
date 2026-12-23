@@ -2273,3 +2273,38 @@ make a Dexterity saving throw to take only half damage". "Glyph of Warding":
 [Damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Limit](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).
+
+## A155: The table says which shots Wind Wall deflects, and a deflected shot rolls to hit and misses
+
+**Assumption:** The table decides whether an attack's target is behind the wall
+and whether its projectile is ordinary, and names the wall in the attack's
+target facts when both are true. The runtime then checks that the wall still
+stands and that the attack is a ranged one. The attacker still makes the attack
+roll: it misses even on a natural 20, its ammunition is spent, and no die is
+offered to add to it. A feature that turns a miss into a hit, such as the Boon
+of Combat Prowess, still does. Boulders hurled by Giants or siege engines are
+the table's to leave alone, and so are thrown weapons and magic ammunition if
+it doesn't count them as ordinary projectiles. Spells aren't ordinary
+projectiles, so a spell attack can't name the wall.
+
+The wall harms a creature only as it appears; entering it later or ending a
+turn in it does nothing. A higher slot adds nothing. The table lays out the
+wall, in whatever shape its path along the ground takes. It also says what the
+wind stops: gases, creatures in gaseous form, and Small or smaller flyers and
+objects. A Glyph of Warding that stores the spell centers the wall on the
+creature that set it off.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Wind Wall": "When
+the wall appears, each creature in its area makes a Strength saving throw";
+"Arrows, bolts, and other ordinary projectiles launched at targets behind the
+wall are deflected upward and miss automatically. Boulders hurled by Giants or
+siege engines, and similar projectiles, are unaffected." The entry doesn't
+define an ordinary projectile, say whether a thrown weapon or a +1 arrow is
+one, or say whether the attack roll is still made. "Boon of Combat Prowess"
+works "When you miss with an attack roll", with no exception for a miss that is
+automatic. "Glyph of Warding": "If the spell affects an area, the area is
+centered on that creature."
+
+[Deflection](packages/battle-runtime/src/battle-reducer/projectile-deflection.ts) ·
+[Save](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).

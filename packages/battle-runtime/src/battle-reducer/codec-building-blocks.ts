@@ -123,6 +123,16 @@ export const PointOriginWallTargetingSchema = Schema.Struct({
   damagingSideReachFeet: MovementFeet,
 });
 
+export const PointOriginDeflectingWallTargetingSchema = Schema.Struct({
+  kind: Schema.Literal("pointOriginDeflectingWall"),
+  maxLengthFeet: MovementFeet,
+  maxHeightFeet: MovementFeet,
+  thicknessFeet: MovementFeet,
+  deflectsOrdinaryProjectiles: Schema.Literal(true),
+  stopsGasesAndGaseousCreatures: Schema.Literal(true),
+  stopsFlyersUpToSize: Schema.Literal("small"),
+});
+
 export const BattleConditionSchema = Schema.Literals(ALL_CONDITIONS);
 
 export const BattleAudibleBoomSchema = Schema.Struct({

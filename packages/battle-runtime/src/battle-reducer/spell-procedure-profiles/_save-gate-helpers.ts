@@ -6075,6 +6075,9 @@ export function areaSaveGateSpellRangeFeet(
       fixedPointRangeFeet(range),
     ),
     Match.when({ kind: "pointOriginWall" }, () => fixedPointRangeFeet(range)),
+    Match.when({ kind: "pointOriginDeflectingWall" }, () =>
+      fixedPointRangeFeet(range),
+    ),
     Match.when({ kind: "selfOriginCube" }, () =>
       range.kind === "self" ? movementFeet(0) : null,
     ),

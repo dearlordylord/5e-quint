@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 257,
-    "covered": 241,
+    "total": 259,
+    "covered": 243,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 209,
+      "battle": 211,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 241,
+      "covered": 243,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -9453,6 +9453,54 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell's opaque burning wall asks a creature in it for a save against damage as it appears, then deals the same damage without a save, once a turn, to a creature that enters the wall or ends its turn inside it or near its burning side"
+    },
+    {
+      "id": "BATTLE.SPELL.WIND_WALL",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-wind-wall"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/deflecting-wall-persistent-area-save-damage.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Wind Wall",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's wall of wind asks a creature in it for a save against damage as it appears, and harms nobody after that"
+    },
+    {
+      "id": "BATTLE.ATTACK.PROJECTILE_DEFLECTION",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/projectile-deflection.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-wind-wall"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/projectile-deflection.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Wind Wall",
+        ".references/srd-5.2.1/rules-glossary.md#Attack Roll"
+      ],
+      "title": "An ordinary projectile launched at a target behind a standing wall of wind misses, whatever its attack roll shows"
     }
   ],
   "battleHoleFrontier": [
@@ -9490,12 +9538,13 @@
         "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
         "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
         "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
-        "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"
+        "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
+        "BATTLE.SPELL.WIND_WALL"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole",
-      "reason": "Insect Plague Saving Throw outcomes consume table-triggered appearance, entry, or end-turn area membership witnesses and drive generic save-for-half damage sequencing. Black Tentacles' decide its Bludgeoning damage and its Restrained condition instead. Wall of Fire asks for one only as the wall appears. Automatic geometry, pathfinding, area membership derivation, visibility obstruction, and area placement remain table/environment-owned boundary facts; the focused Insect Plague lifecycle owner covers reducer-owned trigger timing and effect consequences.",
+      "reason": "Insect Plague Saving Throw outcomes consume table-triggered appearance, entry, or end-turn area membership witnesses and drive generic save-for-half damage sequencing. Black Tentacles' decide its Bludgeoning damage and its Restrained condition instead. Wall of Fire and Wind Wall ask for one only as the wall appears. Automatic geometry, pathfinding, area membership derivation, visibility obstruction, and area placement remain table/environment-owned boundary facts; the focused Insect Plague lifecycle owner covers reducer-owned trigger timing and effect consequences.",
       "subject": "battle-hole-family"
     },
     {
@@ -9505,12 +9554,13 @@
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
         "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
         "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
-        "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"
+        "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
+        "BATTLE.SPELL.WIND_WALL"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleStationaryPersistentAreaSaveDamageRollHole",
-      "reason": "Insect Plague damage rolls provide the Piercing damage total after table-triggered active-area membership and Constitution save outcome are known. Black Tentacles' provide the Bludgeoning total after a failed Strength save only. Wall of Fire's provide the Fire total after its Dexterity save as it appears, and later without a save. Shared HP damage and generic damage disposition own damage application; the focused Insect Plague lifecycle owner covers hazard-trigger sequencing.",
+      "reason": "Insect Plague damage rolls provide the Piercing damage total after table-triggered active-area membership and Constitution save outcome are known. Black Tentacles' provide the Bludgeoning total after a failed Strength save only. Wall of Fire's provide the Fire total after its Dexterity save as it appears, and later without a save. Wind Wall's provide the Bludgeoning total after its Strength save as it appears. Shared HP damage and generic damage disposition own damage application; the focused Insect Plague lifecycle owner covers hazard-trigger sequencing.",
       "subject": "battle-hole-family"
     },
     {
@@ -13380,6 +13430,13 @@
     {
       "obligationIds": ["BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"],
       "profileId": "spell.invocation-wall-area-save-damage"
+    },
+    {
+      "obligationIds": [
+        "BATTLE.SPELL.WIND_WALL",
+        "BATTLE.ATTACK.PROJECTILE_DEFLECTION"
+      ],
+      "profileId": "spell.invocation-wind-wall"
     }
   ],
   "qntOwnerRoles": [
@@ -18289,6 +18346,21 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models one wall, one creature and one attack roll: when the save is due and its damage, which attacks the wall deflects, that a deflected attack misses whatever its roll shows and is offered no added die, and that a feature can still turn that miss into a hit.",
+      "obligationIds": [
+        "BATTLE.ATTACK.PROJECTILE_DEFLECTION",
+        "BATTLE.SPELL.WIND_WALL"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the one moment and place of the save, its halved damage, dice that don't grow with the slot, every natural roll of a deflected arrow, the attacks the wall leaves alone, the added die that isn't offered, and the miss turned into a hit.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wind-wall-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -20706,6 +20778,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wind-wall-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt",
       "role": "semantic-core"
     },
     {
@@ -28507,6 +28589,50 @@
         "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.WIND_WALL",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-wind-wall-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.ATTACK.PROJECTILE_DEFLECTION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-wind-wall-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -28864,6 +28990,7 @@
     "spell.invocation-weapon-attack-override",
     "spell.invocation-weapon-damage-rider",
     "spell.invocation-web-restraint-hazard",
+    "spell.invocation-wind-wall",
     "spell.reaction-counterspell",
     "spell.reaction-hellish-rebuke",
     "spell.reaction-shield",

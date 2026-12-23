@@ -1,6 +1,7 @@
 // Admission checks shared by the profiles of a lingering area that is cast as
 // an action at a point and lasts with Concentration (Black Tentacles, Wall of
-// Fire). Each profile names its own level, range, duration and operations.
+// Fire, Wind Wall). Each profile names its own level, range, duration and
+// operations.
 import { PositiveInteger } from "@dnd/shared/types";
 import {
   spellDurationValuePath,
@@ -91,9 +92,13 @@ export function concentrationMinutesFailures(
   ];
 }
 
-/** One operation a profile expects, found by its trigger. */
+/**
+ * One operation a profile expects, found by its trigger, and by its effect too
+ * where several share that trigger.
+ */
 export type LingeringAreaOperationRole = {
   readonly trigger: OngoingOperation["trigger"]["kind"];
+  readonly effect?: OngoingOperation["effect"]["kind"];
   readonly failedFact: string;
   readonly supports: (operation: OngoingOperation | undefined) => boolean;
 };
@@ -113,7 +118,9 @@ export function lingeringAreaOperations<
 ): readonly LingeringAreaOperation<Role>[] {
   return roles.map((role, index) => {
     const occurrence = occurrences.find(
-      ({ operation }) => operation.trigger.kind === role.trigger,
+      ({ operation }) =>
+        operation.trigger.kind === role.trigger &&
+        (role.effect === undefined || operation.effect.kind === role.effect),
     );
     return {
       role,
