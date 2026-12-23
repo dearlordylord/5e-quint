@@ -40,6 +40,7 @@ import {
 } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import {
@@ -500,11 +501,10 @@ function hasUnindexedSpellAttackSequenceFill(
 }
 
 function openSpellAttackSequenceCastWindow(input: SpellAttackSequenceActInput) {
-  if (input.input.spellAttackSequenceProgress !== undefined) return null;
   const targetIds = input.fillSet.attackSequencePartFills.flatMap((partFill) =>
     partFill.target?.kind === "combatant" ? [partFill.target.targetId] : [],
   );
-  return maybeOpenInterruptWindow(
+  return maybeOpenSpellCastInterruptWindow(
     input.input.state,
     spellCastInterruptFrame({
       casterId: input.actorId,
@@ -518,7 +518,7 @@ function openSpellAttackSequenceCastWindow(input: SpellAttackSequenceActInput) {
       ...spellCastMetamagicApplicationsInput(input.metamagicApplications ?? []),
       continuation: spellReplayContinuation(input.input),
     }),
-    input.input.handledInterruptTrigger,
+    input.input,
   );
 }
 
@@ -701,6 +701,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     input.target.spatialFacts,
     input.target.enemyProximity,
     input.input.battleObserverSenses,
+    spellAttackSequencePartAttackRollHoleId(input.invocation, input.partIndex),
   );
   if (typeof requiredRollMode === "object")
     return invalidResult(
@@ -1627,6 +1628,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
     input.target.objectId,
     sightFact,
     input.target.enemyProximity,
+    spellAttackSequencePartAttackRollHoleId(input.invocation, input.partIndex),
   );
   const rollInput = prepareAttackRollInput({
     errorState: input.input.state,

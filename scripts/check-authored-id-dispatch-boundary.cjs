@@ -2837,10 +2837,80 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
   ),
 );
 
+EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
+  ...exactCollisionsAt(
+    "command",
+    "packages/battle-runtime/src/active-effect/types.ts",
+    [{ identifier: "commandReactionCost", roles: ["declaration-identifier"] }],
+    "Reaction control and its resource cost are domain mechanics, not the Command spell",
+  ),
+  ...exactCollisionsAt(
+    "fear",
+    "packages/battle-runtime/src/battle-reducer/frightened-source-sight.ts",
+    [
+      {
+        identifier:
+          "Line of sight from this roller to each source of fear before the roll",
+        roles: ["execution-diagnostic"],
+      },
+      {
+        identifier: "Source-of-fear sight answer is not for the current roll.",
+        roles: ["execution-diagnostic"],
+      },
+      {
+        identifier:
+          "Source-of-fear sight facts must name each current source exactly once.",
+        roles: ["execution-diagnostic"],
+      },
+    ],
+    "Source of fear describes the Frightened condition, not the Fear spell",
+  ),
+  ...exactCollisionsAt(
+    "command",
+    "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
+    [
+      { identifier: "reactionCommandIssue", roles: ["declaration-identifier"] },
+      { identifier: "commandIssue", roles: ["declaration-identifier"] },
+    ],
+    "Reaction control and its resource cost are domain mechanics, not the Command spell",
+  ),
+  ...exactCollisionsAt(
+    "command",
+    "packages/battle-runtime/src/battle-reducer/reaction-command.ts",
+    [
+      { identifier: "reaction-command", roles: ["execution-filename"] },
+      {
+        identifier: "BattleReactionCommand",
+        roles: ["declaration-identifier"],
+      },
+      { identifier: "reactionCommandIssue", roles: ["declaration-identifier"] },
+    ],
+    "Reaction control and its resource cost are domain mechanics, not the Command spell",
+  ),
+  ...exactCollisionsAt(
+    "command",
+    "packages/battle-runtime/src/battle-state-execution.ts",
+    [
+      {
+        identifier: "BattleReactionCommand",
+        roles: ["declaration-identifier"],
+      },
+      { identifier: "reactionCommand", roles: ["declaration-identifier"] },
+    ],
+    "Reaction control and its resource cost are domain mechanics, not the Command spell",
+  ),
+  ...exactCollisionsAt(
+    "command",
+    "packages/battle-runtime/src/procedure-execution/spell-execution-vocabulary.ts",
+    [{ identifier: "commandReactionCost", roles: ["declaration-identifier"] }],
+    "Reaction control and its resource cost are domain mechanics, not the Command spell",
+  ),
+);
+
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "b12c2940909da09772803c97718ec3baa4b6d69f5310ed358d8b1d8f98df8e29",
-  siteCount: 1794,
-  violationCount: 1937,
+  sha256: "1596715f6cf6b49c19364576fe819dafa5355c860d1bf04bf971840ec0effc97",
+  siteCount: 1815,
+  violationCount: 1960,
 };
 
 function escapeForRegExp(text) {

@@ -1,3 +1,4 @@
+import { frightenedRollHasDisadvantage } from "./frightened-source-sight.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
 // KERNEL-COVERAGE: runtime-owner BATTLE.HELP.ABILITY_CHECK_ASSIST
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE
@@ -55,16 +56,19 @@ import {
   activeCreatureSizeChangeEffect,
   creatureSizeChangeStrengthRollMode,
 } from "./creature-size-change-effects.ts";
+import { abilityIsCursed } from "./spell-curse.ts";
 import { TEMPORARY_ABILITY_CHECK_ROLL_MODE_SKILL } from "./domain-constants.ts";
 import { activeOngoingFeatureAbilityCheckRollModes } from "./creature-state-queries.ts";
 
 /** Where an ability check's Advantage or Disadvantage comes from. */
 export const ABILITY_CHECK_ROLL_MODE_SOURCES = [
   "rollerCondition",
+  "frightenedSource",
   "wornArmor",
   "sizeChangeEffect",
   "ongoingFeature",
   "activeEffect",
+  "spellCurse",
   "markingCreatureRider",
   "markedTargetFinding",
   "temporaryRollModeEffect",
@@ -82,6 +86,7 @@ export type AbilityCheckRollModeContribution = {
 };
 
 type AbilityCheckContextBase = {
+  readonly frightenedRollHoleId?: import("../battle-state-execution.ts").BattleFrightenedSourceSightWitness["rollHoleId"];
   readonly ability: Ability;
   /** The condition the check is made to end, when it is made to end one. */
   readonly endingCondition?: Condition;
@@ -182,6 +187,9 @@ function activeEffectContributions(
           "activeEffect",
           effect.mode,
         );
+      }
+      if (effect.kind === "attackAndAbilityCheckRollModeEndTurnSave") {
+        return contributionsWhen(true, "activeEffect", effect.mode);
       }
       return effect.kind === "selfAttackRollAndAbilityCheckRollMode"
         ? contributionsWhen(
@@ -356,9 +364,24 @@ export function abilityCheckRollModeContributions(
   if (roller === undefined) return [];
   return [
     ...rollerConditionContributions(state, roller),
+    ...contributionsWhen(
+      context.frightenedRollHoleId !== undefined &&
+        frightenedRollHasDisadvantage(
+          state,
+          rollerId,
+          context.frightenedRollHoleId,
+        ),
+      "frightenedSource",
+      "disadvantage",
+    ),
     ...sizeChangeContributions(roller, context.ability),
     ...ongoingFeatureContributions(state, roller, context.ability),
     ...activeEffectContributions(state, roller, context.ability),
+    ...contributionsWhen(
+      abilityIsCursed(roller, context.ability),
+      "spellCurse",
+      "disadvantage",
+    ),
     ...markingCreatureRiderContributions(state, rollerId, context.ability),
     ...skillContributions(state, roller, rollerId, context),
     ...conditionEndFeatureContributions(roller, context.endingCondition),

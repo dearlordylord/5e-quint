@@ -23,6 +23,9 @@ function areaInputInstructions(
       'Set area.kind to pointOriginSphereObjectDamageArea. Supply originAnchor, affectedTargetIds, and nonmagicalUnattendedObjectDamageFacts. Use originAnchor: { kind: "tableSelectedPoint" } for the table-computed point, or { kind: "combatant", combatantId } for an existing combatant.',
       "Report each affected nonmagical unattended object once with its objectId and damage disposition. Use an explicit [] only when the table confirms there are no such affected objects.",
     ]),
+    Match.when("visiblePointSphereArea", () => [
+      "Set area.kind to visiblePointSphereArea. Supply originAnchorId, affectedTargetIds, and casterSightFacts: the table's facts about the acting creature's view of the point it picks (distanceFeet, cover, hasSightLine, illumination at the point, and obscuredBy when something there stops sight). The creature must see the point, so a Blinded one needs Blindsight that reaches it.",
+    ]),
     Match.when("selfOriginCubePushArea", () => [
       "Set area.kind to selfOriginCubePushArea. Supply originAnchorId, affectedTargetIds, creaturePushes, unsecuredObjectPushes, and audibleBoom as required by the complete fillSchema.",
       "Report a creature push disposition for each failed-save target and each unsecured object entirely within the area. An empty object list is an explicit table confirmation that there are no such objects.",

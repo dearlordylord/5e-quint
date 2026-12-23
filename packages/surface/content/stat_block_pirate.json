@@ -34,11 +34,42 @@
         }
       },
       {
-        "description": "Melee or Ranged Attack Roll: +5, reach 5 ft. or range 20/60 ft. Hit: 5 (1d4 + 3) Piercing damage.",
-        "kind": "textOnly",
-        "name": "Dagger",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "dex",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "melee_or_ranged",
+          "kind": "attack_roll",
+          "name": "Dagger",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 4,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 5
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 60,
+            "normal": 20
+          },
+          "reachFeet": 5,
+          "thrownWeapon": {
+            "gearOrdinal": 1,
+            "kind": "gear"
+          }
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

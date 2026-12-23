@@ -75,6 +75,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
     .pipe(
       byBattleFillKind("heldObjectFacts", () => "heldObjectFacts" as const),
       byBattleFillKind(
+        "frightenedSourceSight",
+        () => "frightenedSourceSight" as const,
+      ),
+      byBattleFillKind(
         "helpAttackAllyDecision",
         () => "helpAttackAllyDecision" as const,
       ),
@@ -176,6 +180,7 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "spellTargetAllocation" as const,
       ),
       byBattleFillKind("spellTargetList", () => "spellTargetList" as const),
+      byBattleFillKind("spellCurseChoice", () => "spellCurseChoice" as const),
       byBattleFillKind(
         "spatialMeleeSpellAttackProxyPosition",
         () => "spatialMeleeSpellAttackProxyPosition" as const,
@@ -567,8 +572,11 @@ function runtimeCommandSubjectKind(
         "resolveMeleeHitRetaliatoryDamage",
         () => "runtimeTableDecision" as const,
       ),
+    )
+    .pipe(
       byCommand("creatureFalls", () => "runtimeMovement" as const),
       byCommand("dropProne", () => "runtimeMovement" as const),
+      byCommand("escapeGrappleWithMovement", () => "runtimeMovement" as const),
       byCommand(
         "interactWithObject",
         () => "runtimeObjectInteraction" as const,

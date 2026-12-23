@@ -1,6 +1,9 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
-import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
+import type {
+  HitPointMaximumDecrease,
+  SpellFailedSavePostDamageRider,
+} from "../procedure-execution/spell-execution-vocabulary.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import {
   admitSpellAreaOrigin,
@@ -22,7 +25,11 @@ import type { SpellProcedureResolutionInput } from "./spell-procedure-profiles/r
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMMAND.OPTION_AND_NEXT_TURN BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE BATTLE.SPELL.SAVE_GATED_ATTACK_ROLL_ADVANTAGE BATTLE.SPELL.SLEEP_REPEAT_SAVE_LIFECYCLE BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_DAMAGE_PENALTY BATTLE.FEATURE.METAMAGIC_CAREFUL_SAVE_PROTECTION BATTLE.FEATURE.METAMAGIC_HEIGHTENED_SAVE_DISADVANTAGE BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.ANTIMAGIC_FIELD_MAGICAL_EFFECT_INTERDICTION BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION
 import { fromNullishOr } from "effect/Array";
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
+import { resolveSpellForcedDrop } from "./spell-forced-drop.ts";
 import { elapsedTimeTicksFromTimeSpanDuration } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   damageAmount as toDamageAmount,
@@ -162,6 +169,7 @@ import {
   type SpellTargeting,
   type BonusActionSpellBattleResolutionInput,
   type SaveDamageResult,
+  type SpellSelectedFailedSaveConditionEffect,
   type SpellPostSaveAreaEffect,
 } from "../battle-state-execution.ts";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
@@ -169,6 +177,7 @@ import { ATTACK_TARGET_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isTargetListSpellInvocation } from "./spells-invocation-guards.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
   spendReaction,
 } from "./interrupt-execution.ts";
@@ -212,7 +221,7 @@ type PersistentAreaSaveConditionSavingThrowOutcomeValue =
     >;
   };
 
-function maybeOpenSpellSaveFailedInterruptWindow(
+export function maybeOpenSpellSaveFailedInterruptWindow(
   input: SaveGatedSpellResolutionInput,
   sourceProcedureRef: BattleProcedureExecutionRef,
   failedTargetIds: readonly CombatantId[],
@@ -1208,11 +1217,12 @@ export function resolveSaveGateDamageSpellRelease(input: {
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
   readonly selfOriginAreaAnchorId?: CombatantId;
-  readonly opensSpellCastReactionWindow?: boolean;
   readonly startsOrdinaryConcentration?: boolean;
 }): BattleResolutionResult {
   const beforeSpend = resolveSaveGateDamageSpellAct({
     ...input,
+    // The spell was cast when it was Readied or stored.
+    opensSpellCastReactionWindow: false,
     spendsCastResources: false,
     startsOrdinaryConcentration: input.startsOrdinaryConcentration ?? true,
   });
@@ -1230,6 +1240,22 @@ export function resolveSaveGateDamageSpellRelease(input: {
       currentTurnResources: input.input.state.currentTurnResources,
     }),
   };
+}
+
+/**
+ * Whether the caster's own active effect times the spell. A rider that lasts
+ * with Concentration carries the spell's duration itself, on its target.
+ */
+function casterCarriesSpellDuration(
+  spellLasts: boolean,
+  riders: readonly SpellFailedSavePostDamageRider[],
+): boolean {
+  return (
+    spellLasts &&
+    !riders.some(
+      (rider) => rider.kind === "attackAndAbilityCheckRollModeEndTurnSave",
+    )
+  );
 }
 
 export function resolveSaveGateDamageSpellAct(input: {
@@ -1450,7 +1476,7 @@ export function resolveSaveGateDamageSpellAct(input: {
     ]);
   }
   if (input.opensSpellCastReactionWindow !== false) {
-    const spellCastReactionWindow = maybeOpenInterruptWindow(
+    const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
       input.input.state,
       spellCastInterruptFrame({
         casterId: input.actorId,
@@ -1467,7 +1493,7 @@ export function resolveSaveGateDamageSpellAct(input: {
         ),
         continuation: spellReplayContinuation(input.input),
       }),
-      input.input.handledInterruptTrigger,
+      input.input,
     );
     if (spellCastReactionWindow !== null) {
       return spellCastReactionWindow;
@@ -1522,14 +1548,18 @@ export function resolveSaveGateDamageSpellAct(input: {
     saveGatedDamageSpellRequiresConcentration && failedTargets.length > 0;
   const startFailedSaveConcentration =
     startsOrdinaryConcentration && shouldCreateDurationEffect;
-  const failedSaveConcentrationDuration = shouldCreateDurationEffect
+  const durationOnCaster = casterCarriesSpellDuration(
+    shouldCreateDurationEffect,
+    input.invocation.failedSavePostDamageRiders,
+  );
+  const failedSaveConcentrationDuration = durationOnCaster
     ? failedSaveConcentrationDurationEffect({
         actorId: input.actorId,
         invocation: input.invocation,
       })
     : null;
   /* v8 ignore start -- @preserve -- Save-gate admission validates Concentration up-to durations as supported TimeSpan values; when a failed target requires the effect, this null result is only a defensive guard for a future profile-contract drift. */
-  if (shouldCreateDurationEffect && failedSaveConcentrationDuration === null) {
+  if (durationOnCaster && failedSaveConcentrationDuration === null) {
     return invalidResult(
       input.input.state,
       "unsupportedSubject",
@@ -2817,25 +2847,73 @@ export function resolveSaveGateConditionSpellAct(input: {
   if (resourced.tag === "invalid") {
     return resourced;
   }
-  const effected = applyFailedSaveSpellConditionEffects(
-    resourced.state,
-    input.actorId,
+  return resolveFailedSaveConditionEffects({
+    cast: input,
+    state: resourced.state,
     failedTargets,
-    input.invocation,
-    selectedEffect.effect,
+    selectedTargetIds,
+    effect: selectedEffect.effect,
+    heightenedSpellTargetId: metamagicSelections.heightenedSpellTargetId,
+  });
+}
+
+/** What the failed saves do, once the casting has spent its resources. */
+function resolveFailedSaveConditionEffects(input: {
+  readonly cast: Parameters<typeof resolveSaveGateConditionSpellAct>[0];
+  readonly state: BattleState;
+  readonly failedTargets: readonly CombatantId[];
+  readonly selectedTargetIds: readonly CombatantId[];
+  readonly effect: SpellSelectedFailedSaveConditionEffect;
+  readonly heightenedSpellTargetId: CombatantId | undefined;
+}): BattleResolutionResult {
+  const { cast, state, failedTargets } = input;
+  const dropped =
+    cast.invocation.effect.kind === "dropHeldAndDashAway"
+      ? resolveSpellForcedDrop({
+          state,
+          source: {
+            kind: "spell",
+            sourceCombatantId: cast.actorId,
+            sourceProcedureRef: cast.invocation.sourceProcedureRef,
+          },
+          targetIds: failedTargets,
+          fills: cast.input.fills,
+        })
+      : ({
+          tag: "resolved",
+          state,
+          droppedObjects: [],
+        } as const);
+  if (dropped.tag === "needsHoles") {
+    return needsHolesResult(
+      cast.input.state,
+      cast.input.subject,
+      dropped.holes,
+    );
+  }
+  if (dropped.tag === "invalid") {
+    return invalidResult(cast.input.state, "invalidFill", dropped.message);
+  }
+  const effected = applyFailedSaveSpellConditionEffects(
+    dropped.state,
+    cast.actorId,
+    failedTargets,
+    cast.invocation,
+    input.effect,
     undefined,
-    metamagicSelections.heightenedSpellTargetId,
+    input.heightenedSpellTargetId,
   );
   const nextState = extendSavingThrowOngoingFeatures(
     effected,
-    input.actorId,
-    selectedTargetIds,
-    input.fillSet.savingThrowRelationshipFacts,
+    cast.actorId,
+    input.selectedTargetIds,
+    cast.fillSet.savingThrowRelationshipFacts,
   );
   return {
     tag: "resolved",
     state: nextState,
     snapshot: snapshotBattle(nextState),
+    ...nonEmptyArrayProperty("droppedObjects", dropped.droppedObjects),
   };
 }
 

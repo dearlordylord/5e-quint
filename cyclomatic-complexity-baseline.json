@@ -82,7 +82,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/battle-discovery.ts": {
       "module/binding:companionAttackActs": 9,
-      "module/binding:discoverBattleActsWithoutRouteEvents": 47
+      "module/binding:discoverBattleActsWithoutRouteEvents": 46
     },
     "packages/battle-runtime/src/battle-reducer/battle-movement.ts": {
       "module/binding:applyBattleMovement": 11
@@ -349,7 +349,7 @@
       "module/binding:resolveTemporaryAbilityCheckRollMode": 9
     },
     "packages/battle-runtime/src/battle-reducer/spell-target-prerequisites.ts": {
-      "module/binding:spellTargetHasNonSpatialPrerequisites": 17
+      "module/binding:spellTargetHasNonSpatialPrerequisites": 16
     },
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
       "module/binding:saveDamageReplacementForInvocation": 11,
@@ -383,7 +383,7 @@
       "module/binding:resolveDirectionalPersistentAreaSpellAct": 31
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts": {
-      "module/binding:resolveAttackBurstSaveDamageSpellAct": 111
+      "module/binding:resolveAttackBurstSaveDamageSpellAct": 78
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
       "module/binding:resolveSpellAttackSequenceAct": 20,
@@ -396,7 +396,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts": {
       "module/binding:spellAttackSequencePartIndexForHole": 12,
-      "module/binding:spellFillSet": 224,
+      "module/binding:spellFillSet": 219,
       "module/binding:spellFillSetSavingThrowTargeting": 19
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts": {
@@ -536,7 +536,7 @@
       "module/binding:countUnrestrictedStatBlockSpellReferenceDefinitions": 9
     },
     "packages/battle-runtime/src/statblock-attack-execution-mechanics.ts": {
-      "module/binding:statBlockAttackMechanicsSupport": 12
+      "module/binding:statBlockAttackMechanicsSupport": 9
     },
     "packages/battle-runtime/src/unit-feature-support.ts": {
       "module/binding:attackActionAreaSaveDamageReplacementProfileForUnit": 22,

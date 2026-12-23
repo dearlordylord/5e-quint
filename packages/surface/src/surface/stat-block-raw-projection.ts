@@ -81,7 +81,11 @@ import type {
   StatBlockCommunication,
   StatBlockProcedureEntry,
 } from "./stat-block-types.ts";
-import { multiattackDispatchProcedureOrdinals } from "./stat-block-types.ts";
+import {
+  multiattackDispatchProcedureOrdinals,
+  STAT_BLOCK_THROWN_WEAPON_RETURNS,
+  statBlockThrownWeaponProperty,
+} from "./stat-block-types.ts";
 
 /**
  * Identity-free projector for comparing parser-bounded local SRD spans with
@@ -522,6 +526,18 @@ const RangedAttackRangeSchema = Schema.Struct({
   ),
 );
 
+const ThrownWeaponProjectionSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("gear"),
+    item: NonEmptyStringSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("returns"),
+    to: Schema.Literals(STAT_BLOCK_THROWN_WEAPON_RETURNS),
+  }),
+]);
+type ThrownWeaponProjection = typeof ThrownWeaponProjectionSchema.Type;
+
 const ProcedureProjectionSchema = Schema.Union([
   Schema.Struct({
     ...ProcedureBaseFields,
@@ -551,6 +567,19 @@ const ProcedureProjectionSchema = Schema.Union([
     rangeFeet: RangedAttackRangeSchema,
     ammunition: exactOptional(NonEmptyStringSchema),
     reachFeet: exactOptional(ForbiddenValueSchema),
+    onHit: nonEmpty(AttackEffectProjectionSchema),
+  }),
+  Schema.Struct({
+    ...ProcedureBaseFields,
+    kind: Schema.Literal("attack_roll"),
+    attackType: Schema.Literal("melee_or_ranged"),
+    attackBonus: SignedIntegerSchema,
+    attackAbilityEvidence: AttackAbilityEvidenceSchema,
+    multiattackCount: exactOptional(PositiveIntegerSchema),
+    reachFeet: PositiveIntegerSchema,
+    rangeFeet: RangedAttackRangeSchema,
+    thrownWeapon: exactOptional(ThrownWeaponProjectionSchema),
+    ammunition: exactOptional(ForbiddenValueSchema),
     onHit: nonEmpty(AttackEffectProjectionSchema),
   }),
   Schema.Struct({
@@ -815,18 +844,24 @@ const rawAttackAbilityCandidates = (
       attackBonus,
   );
 
+type AuthoredAttackType = Extract<
+  ProcedureProjection,
+  { readonly kind: "attack_roll" }
+>["attackType"];
+
 /**
  * The ability a Stat Block attack uses when its printed bonus fits two or more
- * abilities (ASSUMPTIONS.md A113): a melee attack uses Strength, else Dexterity; a
- * ranged attack uses Dexterity, else the one fitting ability other than Strength (in
- * the SRD, always the spellcasting ability). Undefined when that picks none.
+ * abilities (ASSUMPTIONS.md A113): a melee attack, or a "Melee or Ranged" one,
+ * uses Strength, else Dexterity; a ranged attack uses Dexterity, else the one
+ * fitting ability other than Strength (in the SRD, always the spellcasting
+ * ability). Undefined when that picks none.
  */
 const tiedAttackAbility = (
-  attackType: "melee" | "ranged",
+  attackType: AuthoredAttackType,
   candidates: readonly AttackAbility[],
 ): AttackAbility | undefined => {
   const fits = (ability: AttackAbility) => candidates.includes(ability);
-  if (attackType === "melee") {
+  if (attackType !== "ranged") {
     return fits("str") ? "str" : fits("dex") ? "dex" : undefined;
   }
   if (fits("dex")) return "dex";
@@ -3695,10 +3730,39 @@ const attackHitResidual = (hit: string): string =>
 
 const parsedAttackType = (
   match: RegExpMatchArray,
-): "melee" | "ranged" | undefined => {
+): AuthoredAttackType | undefined => {
   const attackType = matchCapture(match, 1).toLowerCase();
   if (attackType === "melee" || attackType === "ranged") return attackType;
-  return undefined;
+  return attackType === "melee or ranged" ? "melee_or_ranged" : undefined;
+};
+
+const THROWN_WEAPON_RETURN_TEXT =
+  / Hit or Miss: The [a-z]+ magically returns to the [a-z]+'s hand( or hovers within 5 feet of the [a-z]+)? immediately after a ranged attack$/;
+
+/**
+ * The weapon a "Melee or Ranged" attack throws: one its "Hit or Miss" sentence
+ * returns, else the Gear item it is named for (Javelin). An attack with neither
+ * throws no weapon (Arcane Burst).
+ */
+const parsedThrownWeapon = (
+  description: string,
+  procedureName: string,
+  gear: ScopedGeneralFacts["gear"],
+): { readonly thrownWeapon?: ThrownWeaponProjection } => {
+  const returns = description.match(THROWN_WEAPON_RETURN_TEXT);
+  if (returns !== null) {
+    return {
+      thrownWeapon: {
+        kind: "returns",
+        to:
+          returns[1] === undefined ? "hand" : "hand_or_hovering_within_5_feet",
+      },
+    };
+  }
+  const item = procedureName.replace(/ \([A-Za-z ]+ Form Only\)$/, "");
+  return gear.some((entry) => entry.item === item)
+    ? { thrownWeapon: { kind: "gear", item } }
+    : {};
 };
 
 const rangedAttackRange = (
@@ -3743,6 +3807,28 @@ const attackAmmunition = (
   return ammunitionByWeapon.get(procedureName);
 };
 
+/**
+ * The printed attack roll, its reach and range, and its hit text: `hit` is what
+ * `hitText` says without the sentence that returns a thrown weapon.
+ */
+const matchedSimpleAttack = (description: string) => {
+  const match =
+    description.match(
+      /^(Melee|Ranged) Attack Roll: ([+−-]\d+)(?: to hit)?, (?:(?:reach (\d+) (?:ft|feet)\.)|(?:range (\d+)(?:\/(\d+))? (?:ft|feet)\.)) Hit: (.+)\.$/,
+    ) ??
+    description.match(
+      /^(Melee or Ranged) Attack Roll: ([+−-]\d+), reach (\d+) ft\.? or range (\d+)(?:\/(\d+))? ft\. Hit: (.+)\.$/,
+    );
+  const attackType = match === null ? undefined : parsedAttackType(match);
+  if (match === null || attackType === undefined) return undefined;
+  const hitText = matchCapture(match, 6);
+  const hit =
+    attackType === "melee_or_ranged"
+      ? hitText.replace(THROWN_WEAPON_RETURN_TEXT, "")
+      : hitText;
+  return { match, attackType, hitText, hit };
+};
+
 const parseSimpleAttack = (
   issueContext: ProjectionIssueContext,
   entry: RawEntry,
@@ -3755,11 +3841,9 @@ const parseSimpleAttack = (
   const section = procedureSection(entry.section);
   /* v8 ignore next -- @preserve -- parseRawProcedure establishes a procedure section before calling this parser */
   if (section === undefined) return undefined;
-  const match = entry.description.match(
-    /^(Melee|Ranged) Attack Roll: ([+−-]\d+)(?: to hit)?, (?:(?:reach (\d+) (?:ft|feet)\.)|(?:range (\d+)(?:\/(\d+))? (?:ft|feet)\.)) Hit: (.+)\.$/,
-  );
-  if (match === null) return undefined;
-  const hit = matchCapture(match, 6);
+  const attack = matchedSimpleAttack(entry.description);
+  if (attack === undefined) return undefined;
+  const { match, attackType, hitText, hit } = attack;
   const parsedDamages = parsedAttackDamages(issueContext, hit, entry.name);
   if (parsedDamages === undefined) return undefined;
   const projectedOnHit = projectedAttackOnHit(hit, parsedDamages);
@@ -3769,8 +3853,6 @@ const parseSimpleAttack = (
     ...attackConditionEffects(issueContext, hit, entry.name),
   ];
   if (attackHitResidual(hit) !== "") return undefined;
-  const attackType = parsedAttackType(match);
-  if (attackType === undefined) return undefined;
   const attackAbility = attackAbilityEvidence(
     rawAttackAbilityCandidates(
       generalFacts.abilityScores,
@@ -3814,6 +3896,17 @@ const parseSimpleAttack = (
       attackType,
       rangeFeet: rangedAttackRange(issueContext, match, entry.name),
       ...(ammunition === undefined ? {} : { ammunition }),
+    })),
+    Match.when("melee_or_ranged", (attackType) => ({
+      ...commonAttack,
+      attackType,
+      reachFeet: positiveIntegerEvidence(
+        issueContext,
+        matchCapture(match, 3),
+        `procedures.${entry.name}.reachFeet`,
+      ),
+      rangeFeet: rangedAttackRange(issueContext, match, entry.name),
+      ...parsedThrownWeapon(hitText, procedureName, generalFacts.gear),
     })),
     Match.exhaustive,
   );
@@ -3934,7 +4027,7 @@ const parseSingleMultiattack = (
   section: ProcedureSection,
 ): ProcedureProjection | undefined => {
   const match = entry.description.match(
-    /^The .+ makes (one|two|three) (.+) attacks\.$/,
+    /^The .+ makes (one|two|three|four) (.+) attacks\.$/,
   );
   if (match === null || match[2]?.includes(" or ") === true) return undefined;
   const count = numberWordValue(match[1]);
@@ -5283,6 +5376,20 @@ const projectExecutableProcedure = (
           rangeFeet,
           ...(ammunition === undefined ? {} : { ammunition }),
         })),
+        Match.when(
+          { attackType: "melee_or_ranged" },
+          ({ reachFeet, rangeFeet, thrownWeapon }) => ({
+            ...commonAttack,
+            attackType: "melee_or_ranged" as const,
+            reachFeet,
+            rangeFeet,
+            ...statBlockThrownWeaponProperty(
+              record.statBlock.gear,
+              thrownWeapon,
+              ({ kind, item }): ThrownWeaponProjection => ({ kind, item }),
+            ),
+          }),
+        ),
         Match.exhaustive,
       );
     }),

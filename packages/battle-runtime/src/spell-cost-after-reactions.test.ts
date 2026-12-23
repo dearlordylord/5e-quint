@@ -10,6 +10,7 @@ import {
   endTurn,
   requireCharacterSpellProcedureRefForTest,
   requireResolved,
+  requireHole,
   resolveBattleSubject,
   resolveReadySpellForTest,
   wizardSpellcasting,
@@ -17,6 +18,7 @@ import {
 import {
   cantripSpellInvocationRef,
   combatantId,
+  discoverBattleActCandidates,
   type BattleFill,
   type BattleHole,
   type BattleInterruptDecision,
@@ -25,6 +27,7 @@ import {
   type BattleSubject,
   type CombatantId,
 } from "./index.ts";
+import { movementFeet } from "@dnd/shared/types";
 import { optionalProperty } from "./optional-property.ts";
 import {
   castThroughReactions,
@@ -45,6 +48,7 @@ import { requireCombatant } from "./unit-profile-admission-creature-fixture.test
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   bonusSpellAct,
+  executeCompelledFleeMovementFill,
   savingThrowOutcomeFill,
   spatialMeleeSpellAttackProxyPositionFill,
   spatialMeleeSpellAttackProxyTargetFill,
@@ -65,14 +69,25 @@ const SPIRITUAL_WEAPON_DAMAGE = DIE + 3;
 function watchedBattle({
   duplicates = false,
   helped = false,
+  frightened = false,
+  frightenedWatcher = false,
 }: {
   readonly duplicates?: boolean;
+  readonly frightened?: boolean;
+  readonly frightenedWatcher?: boolean;
   /** Whether the helper gives the attacker Advantage against the defender. */
   readonly helped?: boolean;
 } = {}): BattleRuntimeSession {
   const session = spellBattle({
-    preparedSpells: [spellRecord(mirrorImageUnitId)],
-    spellSlots: [{ spellLevel: 2, count: 1 }],
+    preparedSpells: [
+      spellRecord(mirrorImageUnitId),
+      ...(frightened ? [spellRecord("fear")] : []),
+    ],
+    spellSlots: [
+      { spellLevel: 2, count: 1 },
+      ...(frightened ? [{ spellLevel: 3 as const, count: 1 }] : []),
+    ],
+    ...(frightened ? { targetAttack: null } : {}),
     casterHp: 30,
     casterMaxHp: 30,
     targetSpellcasting: wizardSpellcasting({
@@ -90,11 +105,54 @@ function watchedBattle({
     extraTargetIds: [watcherId, helperId],
     extraTargetSpellcasting: wizardSpellcasting({
       cantrips: [spellRecord(rayOfFrostUnitId)],
-      preparedSpells: [],
+      preparedSpells:
+        frightened || frightenedWatcher ? [spellRecord("fear")] : [],
+      ...(frightened || frightenedWatcher
+        ? { spellSlots: [{ spellLevel: 3 as const, count: 1 }] }
+        : {}),
     }),
   });
-  const pass = (state: BattleState, actorId: CombatantId) =>
-    requireResolved(endTurn({ state, actorId })).state;
+  const flee = (state: BattleState): BattleState => {
+    const act = discoverBattleActCandidates(state).find(
+      (candidate) =>
+        candidate.subject.tag === "runtimeCommand" &&
+        candidate.subject.command === "executeCompelledFlee",
+    );
+    if (act === undefined) return state;
+    const hole = act.initialHoles.find((hole) => hole.kind === "movement");
+    if (hole === undefined) throw Error("Expected flight movement");
+    return requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [
+          executeCompelledFleeMovementFill(hole, {
+            distanceFeet: 25,
+            provokedOpportunityAttacks: [],
+          }),
+        ],
+      }),
+    ).state;
+  };
+  const pass = (state: BattleState, actorId: CombatantId): BattleState => {
+    const ready = frightened && actorId === attackerId ? flee(state) : state;
+    const result = endTurn({ state: ready, actorId });
+    if (result.tag !== "needsHoles") return requireResolved(result).state;
+    const save = requireHole(result, "savingThrowOutcome");
+    return requireResolved(
+      endTurn({
+        state: ready,
+        actorId,
+        fills: [
+          {
+            kind: "savingThrowOutcome",
+            holeId: save.holeId,
+            value: { outcomes: [], lineOfSightToSource: "withinLineOfSight" },
+          },
+        ],
+      }),
+    ).state;
+  };
   const defended = duplicates
     ? requireResolved(
         resolveBattleSubject({
@@ -104,9 +162,44 @@ function watchedBattle({
         }),
       ).state
     : session.state;
+  let watcherTurn = pass(pass(defended, defenderId), attackerId);
+  if (frightened) {
+    const helperTurn = pass(watcherTurn, watcherId);
+    const acting = battleRuntimeSessionForTest({
+      ...session,
+      state: helperTurn,
+    });
+    const act = spellAct({ session: acting, spellId: "fear", slotLevel: 3 });
+    const save = act.initialHoles.find(
+      (hole) => hole.kind === "savingThrowOutcome",
+    );
+    if (save === undefined) throw Error("Expected Fear save");
+    const fearSave = savingThrowOutcomeFill(save, [
+      { targetId: attackerId, succeeded: false, withoutRoll: true },
+    ]);
+    const feared = requireResolved(
+      resolveBattleSubject({
+        state: helperTurn,
+        subject: act.subject,
+        fills: [
+          {
+            ...fearSave,
+            value: {
+              ...fearSave.value,
+              area: {
+                originAnchorId: helperId,
+                affectedTargetIds: [attackerId],
+              },
+            },
+          },
+        ],
+      }),
+    ).state;
+    watcherTurn = pass(pass(pass(feared, helperId), defenderId), attackerId);
+  }
   const watched = requireResolved(
     resolveReadySpellForTest({
-      state: pass(pass(defended, defenderId), attackerId),
+      state: watcherTurn,
       actorId: watcherId,
       procedureRef: requireCharacterSpellProcedureRefForTest(
         session,
@@ -116,10 +209,39 @@ function watchedBattle({
       trigger: "spellCast",
     }),
   ).state;
-  const attackersTurn = pass(
-    pass(pass(watched, watcherId), helperId),
-    defenderId,
-  );
+  const afterHelper = frightenedWatcher
+    ? (() => {
+        const helperTurn = pass(watched, watcherId);
+        const acting = battleRuntimeSessionForTest({
+          ...session,
+          state: helperTurn,
+        });
+        return castThroughReactions({
+          session: acting,
+          subject: spellAct({ session: acting, spellId: "fear", slotLevel: 3 })
+            .subject,
+          answer: (hole) => {
+            if (hole.kind !== "savingThrowOutcome")
+              throw Error(`Unexpected Fear question ${hole.kind}`);
+            const fill = savingThrowOutcomeFill(hole, [
+              { targetId: watcherId, succeeded: false, withoutRoll: true },
+            ]);
+            return {
+              ...fill,
+              value: {
+                ...fill.value,
+                area: {
+                  originAnchorId: helperId,
+                  affectedTargetIds: [watcherId],
+                },
+              },
+            };
+          },
+        }).state;
+      })()
+    : pass(watched, watcherId);
+  const beforeFlight = pass(pass(afterHelper, helperId), defenderId);
+  const attackersTurn = frightened ? flee(beforeFlight) : beforeFlight;
   return battleRuntimeSessionForTest({
     ...session,
     state: helped
@@ -317,3 +439,100 @@ test("Ice Knife's hit deals its damage once after a Reaction to its casting", ()
     damage: DIE + 2 * DIE,
   });
 });
+
+/** JSON transport of the retained graph, keeping its Map-valued runtime owners. */
+function jsonRestoredCast(pending: PendingCast): PendingCast {
+  const encoded = JSON.stringify(savedCast(pending), (_key, value: unknown) =>
+    value instanceof Map ? { testMapEntries: [...value] } : value,
+  );
+  const decoded: ReturnType<typeof savedCast> = JSON.parse(
+    encoded,
+    (_key, value: unknown) =>
+      typeof value === "object" &&
+      value !== null &&
+      "testMapEntries" in value &&
+      Array.isArray(value.testMapEntries)
+        ? new Map(value.testMapEntries)
+        : value,
+  );
+  return restoredCast(decoded);
+}
+
+test.each([
+  { hasSightLine: true, frightenedRoller: "parent" },
+  { hasSightLine: false, frightenedRoller: "parent" },
+  { hasSightLine: true, frightenedRoller: "watcher" },
+  { hasSightLine: false, frightenedRoller: "watcher" },
+] as const)(
+  "a Frightened spell caster keeps its qualified roll after a casting Reaction and JSON restore: $frightenedRoller sight=$hasSightLine",
+  ({ hasSightLine, frightenedRoller }) => {
+    const session = watchedBattle({
+      frightened: frightenedRoller === "parent",
+      frightenedWatcher: frightenedRoller === "watcher",
+    });
+    const asked: string[] = [];
+    const modes: string[] = [];
+    const ordinaryAnswer = hitDefender([1, 1]);
+    const { state, ...finished } = castThroughReactions({
+      session,
+      subject: bonusSpellAct({ session, spellId: spiritualWeaponUnitId })
+        .subject,
+      decide: releaseRay,
+      reopen: jsonRestoredCast,
+      answer: (hole) => {
+        asked.push(hole.kind);
+        if (hole.kind === "frightenedSourceSight") {
+          expect(hole.rollerId).toBe(
+            frightenedRoller === "parent" ? attackerId : watcherId,
+          );
+          return {
+            kind: "frightenedSourceSight",
+            holeId: hole.holeId,
+            value: {
+              sourceFacts: hole.sourceIds.map((sourceId) => ({
+                sourceId,
+                spatial: {
+                  distanceFeet: movementFeet(30),
+                  cover: "none",
+                  illumination: "brightLight",
+                  hasSightLine,
+                },
+              })),
+            },
+          };
+        }
+        if (hole.kind === "attackRoll") {
+          modes.push(hole.rollMode ?? "normal");
+          if (hole.rollMode === "disadvantage")
+            return attackRollFill(hole, {
+              total: 14,
+              naturalD20: 10,
+              rollMode: "disadvantage",
+              rolledD20s: { first: 10, second: 15 },
+            });
+        }
+        return ordinaryAnswer(hole);
+      },
+    });
+    expect(finished).toEqual({ outcome: "settled", windows: [watcherId] });
+    expect(
+      asked.filter((kind) => kind === "frightenedSourceSight"),
+    ).toHaveLength(1);
+    expect(modes).toEqual(
+      frightenedRoller === "parent"
+        ? ["normal", hasSightLine ? "disadvantage" : "normal"]
+        : [hasSightLine ? "disadvantage" : "normal", "normal"],
+    );
+    expect(
+      asked.indexOf("frightenedSourceSight") > asked.indexOf("attackRoll"),
+    ).toBe(frightenedRoller === "parent");
+    const attacker = requireCombatant(state, attackerId);
+    if (attacker.origin.kind !== "character") throw Error("Expected caster.");
+    expect(
+      attacker.origin.spellcasting?.spellSlots.find(
+        (slot) => slot.spellLevel === 2,
+      )?.expended,
+    ).toBe(1);
+    expect(state.currentTurnResources.currentHasBonusAction).toBe(false);
+  },
+);

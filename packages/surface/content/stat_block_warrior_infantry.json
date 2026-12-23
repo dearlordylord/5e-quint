@@ -24,11 +24,42 @@
     },
     "actions": [
       {
-        "description": "Melee or Ranged Attack Roll: +3, reach 5 ft. or range 20/60 ft. Hit: 4 (1d6 + 1) Piercing damage.",
-        "kind": "textOnly",
-        "name": "Spear",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 3
+          },
+          "attackType": "melee_or_ranged",
+          "kind": "attack_roll",
+          "name": "Spear",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 6,
+                  "flat": 1
+                },
+                "kind": "fixed",
+                "static": 4
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 60,
+            "normal": 20
+          },
+          "reachFeet": 5,
+          "thrownWeapon": {
+            "gearOrdinal": 2,
+            "kind": "gear"
+          }
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

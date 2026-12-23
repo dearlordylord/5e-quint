@@ -16,6 +16,7 @@ import type {
   TriggeredUseChoice,
   BattleTargetSpatialFact,
 } from "./battle-state-execution.ts";
+import { optionalProperty } from "./optional-property.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import { ATTACK_DAMAGE_USE_LABEL } from "./battle-reducer/attack-damage-use-label.ts";
 import { ATTACK_HIT_EFFECT_SPELL_USE_LABEL } from "./battle-reducer/attack-hit-effect-spells.ts";
@@ -1927,6 +1928,7 @@ export function attackExecutionSelectionForSubjectForTest(
     ? {
         procedureRef: subject.procedureRef,
         statBlockDamageSelection: subject.statBlockDamageSelection,
+        ...optionalProperty("statBlockAttackType", subject.statBlockAttackType),
       }
     : {
         procedureRef: subject.procedureRef,
