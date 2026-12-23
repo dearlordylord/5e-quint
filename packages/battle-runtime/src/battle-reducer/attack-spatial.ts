@@ -192,6 +192,22 @@ function sameAttackTargetDistance(
   );
 }
 
+/** Why the table's report that an area deflects this attack can't stand. */
+export function attackDeflectionIssue(
+  state: BattleState,
+  attackerId: CombatantId,
+  targetId: CombatantId,
+  attack: SupportedAttackActionOption,
+  facts: readonly BattleTargetSpatialFact[],
+): string | null {
+  return projectileDeflectionIssue(
+    state,
+    attack,
+    attackTargetDistanceFact(facts, attackerId, targetId, attack)
+      ?.projectileDeflectedBy,
+  );
+}
+
 /**
  * The table's target facts must qualify a ranged attack's enemy proximity,
  * give a thrown weapon its landing, and place the target inside the attack's
@@ -208,11 +224,12 @@ export function qualifyAttackTargetFacts(
   | (CreatureAttackTargetAdmission & {
       readonly enemyProximity: RangedAttackEnemyProximityEvidence | null;
     }) {
-  const deflectionIssue = projectileDeflectionIssue(
+  const deflectionIssue = attackDeflectionIssue(
     state,
+    attackerId,
+    targetId,
     attack,
-    attackTargetDistanceFact(targetSpatialFacts, attackerId, targetId, attack)
-      ?.projectileDeflectedBy,
+    targetSpatialFacts,
   );
   if (deflectionIssue !== null) {
     return { tag: "invalid", message: deflectionIssue };

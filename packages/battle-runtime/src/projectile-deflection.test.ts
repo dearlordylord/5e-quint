@@ -8,10 +8,12 @@ import { unitId } from "@dnd/shared/game-facts";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { battleAmmunitionStock } from "./battle-ammunition.ts";
+import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { BattleFillSchema } from "./battle-reducer/battle-codecs.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
   attackTargetSpatialFact,
+  battleFrontierInterruptDecisionForState,
   battleId,
   battleProcedureExecutionRefForSpellHoleForTest,
   battleResolutionHolesForTest,
@@ -24,9 +26,13 @@ import {
   goblinAttackSubject,
   goblinId,
   huntersPreyUnitRef,
+  interruptDecisionFill,
   rangedAttackEnemyProximityFactsForTest,
+  readyTriggerDescriptionForTest,
   requireHole,
+  requireNeedsHoles,
   requireResolved,
+  resolveBattleInterrupt,
   resolveBattleSubject,
   skeletonId,
   startBattleSessionRight,
@@ -149,6 +155,110 @@ function shot(
   };
 }
 
+function withoutTheWall(state: BattleState): BattleState {
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(windCasterId, {
+      ...requireCombatant(state, windCasterId),
+      activeEffects: [],
+    }),
+  };
+}
+
+/** The Ranger has readied a shot at the goblin, whose turn sets it off. */
+function readiedShotTriggered(state: BattleState) {
+  const attack = fighterAttackSubject(state, "Longbow");
+  const selection = attackExecutionSelectionForSubjectForTest(attack);
+  const goblinsTurn = requireResolved(
+    endTurn({
+      state: {
+        ...state,
+        readiedResponses: new Map(state.readiedResponses).set(fighterId, {
+          trigger: readyTriggerDescriptionForTest("the goblin moves"),
+          response: { kind: "attack", selection },
+          expiresAt: { kind: "startOfTurn", combatantId: fighterId },
+        }),
+      },
+      actorId: fighterId,
+    }),
+  ).state;
+  const awaiting = requireNeedsHoles(
+    resolveBattleSubject({
+      state: goblinsTurn,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: goblinId,
+        command: "reportReadyTrigger",
+        readiedActorId: fighterId,
+      },
+      fills: [],
+    }),
+  );
+  const choice = battleFrontierInterruptDecisionForState(
+    awaiting.state,
+  )?.choices.find(
+    (candidate) =>
+      candidate.kind === "nestedProcedure" &&
+      candidate.subject.command === "releaseReadiedAttack" &&
+      candidate.subject.targetId === goblinId,
+  );
+  if (choice?.kind !== "nestedProcedure") {
+    throw new Error("Expected the readied shot.");
+  }
+  const { subject } = choice;
+  const facts = (
+    projectileDeflectedBy?: BattleEffectExecutionRef,
+  ): BattleFill => ({
+    kind: "targetSpatialFacts",
+    holeId: ATTACK_TARGET_HOLE_ID,
+    spatialFacts: [
+      {
+        ...attackTargetSpatialFact(fighterId, goblinId, selection),
+        ...(projectileDeflectedBy === undefined
+          ? {}
+          : { projectileDeflectedBy }),
+      },
+      {
+        kind: "rangedAttackEnemyProximity",
+        attackerId: fighterId,
+        procedureRef: attack.procedureRef,
+        enemies: [],
+      },
+    ],
+  });
+  const begin = (projectileDeflectedBy?: BattleEffectExecutionRef) =>
+    resolveBattleInterrupt({
+      state: awaiting.state,
+      fill: interruptDecisionFill(requireHole(awaiting, "interruptDecision"), {
+        kind: "resolve",
+        responderId: fighterId,
+        choice: {
+          kind: "releaseReadiedAttack",
+          targetId: goblinId,
+          procedureRef: attack.procedureRef,
+          fills: [facts(projectileDeflectedBy)],
+        },
+      }),
+    });
+  return {
+    begin,
+    release: (
+      roll: Parameters<typeof attackRollFill>[1],
+      projectileDeflectedBy?: BattleEffectExecutionRef,
+    ) => {
+      const started = requireNeedsHoles(begin(projectileDeflectedBy));
+      return resolveBattleSubject({
+        state: started.state,
+        subject,
+        fills: [
+          facts(projectileDeflectedBy),
+          attackRollFill(requireHole(started, "attackRoll"), roll),
+        ],
+      });
+    },
+  };
+}
+
 function hp(state: BattleState, id: typeof goblinId): number {
   return Number(requireCombatant(state, id).hp);
 }
@@ -255,7 +365,10 @@ describe("an arrow that a wall of wind deflects", () => {
     expect(arrowsLeft(after)).toEqual([3]);
   });
 
-  test("still hits when Peerless Aim turns the miss into a hit", () => {
+  test.each([
+    ["a hit", HIT, "1d8"],
+    ["a Critical Hit, on a natural 20", NATURAL_20, "2d8"],
+  ])("becomes %s with Peerless Aim", (_name, roll, dice) => {
     const unit = unitLibrary.requireUnit(boonOfCombatProwessUnitId);
     const { state, wall } = behindTheWall({
       characterUnitRefs: [
@@ -272,14 +385,31 @@ describe("an arrow that a wall of wind deflects", () => {
     const [replacement] =
       requireHole(attack.aim(), "attackRoll").missToHitReplacements ?? [];
     if (replacement === undefined) throw new Error("Expected Peerless Aim.");
-    expect(
-      holeKinds(
-        attack.rolled({
-          ...HIT,
-          missToHitReplacementProcedureRef: replacement.procedureRef,
-        }).result,
-      ),
-    ).toEqual(["rolledDice"]);
+    const { result } = attack.rolled({
+      ...roll,
+      missToHitReplacementProcedureRef: replacement.procedureRef,
+    });
+    expect(requireHole(result, "rolledDice").label).toContain(dice);
+  });
+
+  test("can be a readied shot", () => {
+    const { state, wall } = behindTheWall();
+    const inspired = withBardicInspirationDie(state, fighterId);
+    const reported = readiedShotTriggered(inspired);
+    expect(holeKinds(reported.release(HIT))).toEqual(["rolledDice"]);
+    const missed = { total: 5, naturalD20: 2 };
+    expect(holeKinds(reported.release(missed))).toEqual(["attackRoll"]);
+    for (const roll of [NATURAL_20, missed]) {
+      const after = requireResolved(reported.release(roll, wall)).state;
+      expect(hp(after, goblinId)).toBe(hp(state, goblinId));
+      expect(arrowsLeft(after)).toEqual([4]);
+    }
+    const ended = readiedShotTriggered(withoutTheWall(state));
+    expect(ended.begin(wall)).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: NO_SUCH_WALL,
+    });
   });
 
   test("can be a Stat Block's", () => {
@@ -363,13 +493,7 @@ describe("the table's report of a deflected projectile", () => {
 
   test("is refused once the wall is gone", () => {
     const { state, wall } = behindTheWall();
-    const ended = {
-      ...state,
-      combatants: new Map(state.combatants).set(windCasterId, {
-        ...requireCombatant(state, windCasterId),
-        activeEffects: [],
-      }),
-    };
+    const ended = withoutTheWall(state);
     const subject = fighterAttackSubject(ended, "Longbow");
     expect(shot(ended, subject, goblinId, wall).aim()).toMatchObject({
       tag: "invalid",

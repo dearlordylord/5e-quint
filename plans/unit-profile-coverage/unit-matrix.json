@@ -30230,7 +30230,7 @@
     },
     {
       "claimKind": "runtime-evidence",
-      "note": "Battle tests admit Wind Wall from its Surface record, cast it at two slot levels, make the save as it appears with both outcomes, refuse later harm, end it with Concentration, center a glyph's wall on the triggering creature, and refuse records of another shape. A Longbow's arrow, Horde Breaker's second arrow, a Stat Block's Shortbow and a shot at an object miss when the table says the wall deflects them, and a melee attack, a wall that is gone and another kind of wall can't be named for it.",
+      "note": "Battle tests admit Wind Wall from its Surface record, cast it at two slot levels, make the save as it appears with both outcomes, refuse later harm, end it with Concentration, center a glyph's wall on the triggering creature, and refuse records of another shape. A Longbow's arrow, a readied one, Horde Breaker's second arrow, a Stat Block's Shortbow and a shot at an object miss when the table says the wall deflects them, and a melee attack, a wall that is gone and another kind of wall can't be named for it.",
       "profileIds": [
         "spell.invocation-wind-wall"
       ],

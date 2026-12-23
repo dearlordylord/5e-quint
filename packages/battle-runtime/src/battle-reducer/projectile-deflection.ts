@@ -39,10 +39,11 @@ export function attackRollVerdicts(
   hitsArmorClass: (roll: BattleAttackRollResult) => boolean,
 ): {
   readonly hits: (roll: BattleAttackRollResult) => boolean;
-  readonly missesArmorClass: (roll: BattleAttackRollResult) => boolean;
+  readonly isMissAnAddedDieCouldMend: (roll: BattleAttackRollResult) => boolean;
 } {
   return {
     hits: (roll) => !projectileDeflected && hitsArmorClass(roll),
-    missesArmorClass: (roll) => !projectileDeflected && !hitsArmorClass(roll),
+    isMissAnAddedDieCouldMend: (roll) =>
+      !projectileDeflected && !hitsArmorClass(roll),
   };
 }

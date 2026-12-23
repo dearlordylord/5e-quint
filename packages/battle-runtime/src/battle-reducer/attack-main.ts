@@ -964,7 +964,7 @@ function prepareOrdinaryObjectAttackRoll<
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attackRoll,
     requiredRollMode,
-    misses: ordinaryObjectAttackRollVerdicts(input).missesArmorClass,
+    misses: ordinaryObjectAttackRollVerdicts(input).isMissAnAddedDieCouldMend,
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
@@ -1642,7 +1642,7 @@ function settleAttackRoll<Attack extends BoundSupportedAttackActionOption>({
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attackRoll: attackRoll,
     requiredRollMode: resolvedRequiredRollMode,
-    misses: verdicts.missesArmorClass,
+    misses: verdicts.isMissAnAddedDieCouldMend,
   });
   if (afterRoll.tag === "decisionsRequired") {
     return needsHolesResult(input.state, input.subject, [
@@ -5855,7 +5855,7 @@ function resolveAdditionalWeaponAttackRoll(input: {
     attackRollHoleId: input.attackRollHole.holeId,
     attackRoll: attackRoll.value,
     requiredRollMode,
-    misses: verdicts.missesArmorClass,
+    misses: verdicts.isMissAnAddedDieCouldMend,
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
