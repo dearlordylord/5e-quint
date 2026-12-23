@@ -7,9 +7,9 @@
     "occurrenceCount": 2645
   },
   "stateCounts": {
-    "executable": 1491,
-    "missingOwner": 274,
-    "textOnly": 823,
+    "executable": 1526,
+    "missingOwner": 273,
+    "textOnly": 789,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
@@ -1586,7 +1586,7 @@
     },
     {
       "rowId": "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":4}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-107:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -1666,7 +1666,7 @@
     },
     {
       "rowId": "stat-block-110:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-110:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -1714,7 +1714,7 @@
     },
     {
       "rowId": "stat-block-112:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-112:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -2330,7 +2330,7 @@
     },
     {
       "rowId": "stat-block-125:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-125:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -3002,7 +3002,7 @@
     },
     {
       "rowId": "stat-block-138:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-138:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -3102,7 +3102,7 @@
     },
     {
       "rowId": "stat-block-141:{\"kind\":\"trait\",\"traitOrdinal\":4}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-141:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -3770,7 +3770,7 @@
     },
     {
       "rowId": "stat-block-156:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-156:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -3862,7 +3862,7 @@
     },
     {
       "rowId": "stat-block-157:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-157:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -4214,7 +4214,7 @@
     },
     {
       "rowId": "stat-block-163:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-163:{\"kind\":\"trait\",\"traitOrdinal\":2}",
@@ -4322,7 +4322,7 @@
     },
     {
       "rowId": "stat-block-165:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-165:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -4406,7 +4406,7 @@
     },
     {
       "rowId": "stat-block-166:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-166:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -4558,7 +4558,7 @@
     },
     {
       "rowId": "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":5}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-171:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -4786,7 +4786,7 @@
     },
     {
       "rowId": "stat-block-181:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-181:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -5790,7 +5790,7 @@
     },
     {
       "rowId": "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -5918,7 +5918,7 @@
     },
     {
       "rowId": "stat-block-213:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-213:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -5974,7 +5974,7 @@
     },
     {
       "rowId": "stat-block-215:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-215:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -6002,7 +6002,7 @@
     },
     {
       "rowId": "stat-block-216:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-216:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -6126,7 +6126,7 @@
     },
     {
       "rowId": "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-219:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -6614,7 +6614,7 @@
     },
     {
       "rowId": "stat-block-227:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-227:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -6798,7 +6798,7 @@
     },
     {
       "rowId": "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -7122,7 +7122,7 @@
     },
     {
       "rowId": "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -7218,7 +7218,7 @@
     },
     {
       "rowId": "stat-block-242:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-242:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -7274,7 +7274,7 @@
     },
     {
       "rowId": "stat-block-243:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-243:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -7634,7 +7634,7 @@
     },
     {
       "rowId": "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":4}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-255:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -7682,7 +7682,7 @@
     },
     {
       "rowId": "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-256:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -7866,7 +7866,7 @@
     },
     {
       "rowId": "stat-block-259:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-259:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -7922,7 +7922,7 @@
     },
     {
       "rowId": "stat-block-261:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-261:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -8430,7 +8430,7 @@
     },
     {
       "rowId": "stat-block-273:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-273:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -8902,7 +8902,7 @@
     },
     {
       "rowId": "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":4}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-286:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -9002,7 +9002,7 @@
     },
     {
       "rowId": "stat-block-288:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-288:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -9414,7 +9414,7 @@
     },
     {
       "rowId": "stat-block-296:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-296:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -9554,7 +9554,7 @@
     },
     {
       "rowId": "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -9746,7 +9746,7 @@
     },
     {
       "rowId": "stat-block-305:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-305:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -9970,7 +9970,7 @@
     },
     {
       "rowId": "stat-block-309:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.saving-throw-mode"
     },
     {
       "rowId": "stat-block-309:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -12046,6 +12046,60 @@
       ]
     },
     {
+      "id": "stat-block.trait.saving-throw-mode",
+      "title": "Stat Block trait Advantage on saving throws",
+      "state": "executable",
+      "formalEvidenceState": "covered",
+      "obligationId": "BATTLE.SAVING_THROW.MODIFIER_COLLECTOR",
+      "occurrenceCount": 34,
+      "dispositionCounts": {
+        "executable": 34,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "initializationOwned": 0,
+        "tableWorldContinuation": 0,
+        "malformed": 0
+      },
+      "statBlockCount": 34,
+      "memberRowIds": [
+        "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":4}",
+        "stat-block-110:{\"kind\":\"trait\",\"traitOrdinal\":3}",
+        "stat-block-112:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-125:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-138:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-141:{\"kind\":\"trait\",\"traitOrdinal\":4}",
+        "stat-block-156:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-157:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-163:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-165:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-166:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":5}",
+        "stat-block-181:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-213:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-215:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-216:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":3}",
+        "stat-block-227:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-242:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-243:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":4}",
+        "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":3}",
+        "stat-block-259:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-261:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-273:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":4}",
+        "stat-block-288:{\"kind\":\"trait\",\"traitOrdinal\":1}",
+        "stat-block-296:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-305:{\"kind\":\"trait\",\"traitOrdinal\":2}",
+        "stat-block-309:{\"kind\":\"trait\",\"traitOrdinal\":2}"
+      ]
+    },
+    {
       "rank": 1,
       "id": "stat-block.spell-invocation.unrestricted",
       "title": "Unrestricted Stat Block spell invocation",
@@ -12060,8 +12114,8 @@
       "state": "partiallyExecutable",
       "occurrenceCount": 286,
       "dispositionCounts": {
-        "executable": 110,
-        "missingOwner": 176,
+        "executable": 111,
+        "missingOwner": 175,
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,
@@ -13291,17 +13345,17 @@
       "id": "stat-block.text-only.trait",
       "title": "Text-only Stat Block trait presentation",
       "state": "textOnly",
-      "occurrenceCount": 319,
+      "occurrenceCount": 285,
       "dispositionCounts": {
         "executable": 0,
         "missingOwner": 0,
-        "textOnly": 319,
+        "textOnly": 285,
         "tableOwned": 0,
         "initializationOwned": 0,
         "tableWorldContinuation": 0,
         "malformed": 0
       },
-      "statBlockCount": 189,
+      "statBlockCount": 182,
       "memberRowIds": [
         "stat-block-4:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-10:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13369,11 +13423,8 @@
         "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-107:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-110:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-110:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-110:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-112:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-114:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-115:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-116:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13387,7 +13438,6 @@
         "stat-block-123:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-124:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-125:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-125:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-128:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-129:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-130:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13399,13 +13449,11 @@
         "stat-block-134:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-135:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-138:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-138:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-140:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-140:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-141:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-141:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-141:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-141:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-142:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-145:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-148:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13413,23 +13461,18 @@
         "stat-block-150:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-151:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-156:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-156:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-157:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-157:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-157:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-159:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-161:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-161:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-161:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-163:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-163:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-164:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-164:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-165:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-165:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-165:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-166:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-166:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-166:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-167:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-167:{\"kind\":\"trait\",\"traitOrdinal\":2}",
@@ -13441,7 +13484,6 @@
         "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":4}",
-        "stat-block-171:{\"kind\":\"trait\",\"traitOrdinal\":5}",
         "stat-block-175:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-176:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-176:{\"kind\":\"trait\",\"traitOrdinal\":2}",
@@ -13451,7 +13493,6 @@
         "stat-block-180:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-180:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-181:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-181:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-187:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-188:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-189:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13472,25 +13513,20 @@
         "stat-block-201:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-204:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-207:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-209:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-211:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-212:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-213:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-213:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-215:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-215:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-216:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-217:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-219:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-221:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-222:{\"kind\":\"trait\",\"traitOrdinal\":2}",
@@ -13498,10 +13534,8 @@
         "stat-block-224:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-225:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-225:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-227:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-228:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-230:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-232:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-233:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13512,12 +13546,9 @@
         "stat-block-237:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-238:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-241:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-242:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-242:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-243:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-243:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-243:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-244:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-244:{\"kind\":\"trait\",\"traitOrdinal\":2}",
@@ -13530,13 +13561,9 @@
         "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-255:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-256:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-259:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-260:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-261:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-265:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13548,7 +13575,6 @@
         "stat-block-271:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-271:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-272:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-273:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-275:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-275:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-275:{\"kind\":\"trait\",\"traitOrdinal\":3}",
@@ -13563,21 +13589,17 @@
         "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-        "stat-block-286:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-287:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-287:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-288:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-289:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-289:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-290:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-290:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-291:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-296:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-296:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-297:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-298:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-299:{\"kind\":\"trait\",\"traitOrdinal\":4}",
         "stat-block-302:{\"kind\":\"trait\",\"traitOrdinal\":1}",
@@ -13586,7 +13608,6 @@
         "stat-block-304:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-304:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-305:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-305:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-306:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-307:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-307:{\"kind\":\"trait\",\"traitOrdinal\":2}",
@@ -13603,7 +13624,6 @@
         "stat-block-308:{\"kind\":\"trait\",\"traitOrdinal\":7}",
         "stat-block-308:{\"kind\":\"trait\",\"traitOrdinal\":8}",
         "stat-block-309:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-309:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-312:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-312:{\"kind\":\"trait\",\"traitOrdinal\":2}",
         "stat-block-318:{\"kind\":\"trait\",\"traitOrdinal\":1}",

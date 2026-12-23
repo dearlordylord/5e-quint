@@ -3,7 +3,10 @@
 import { combatantEffectiveSize } from "../../battle-runtime/src/battle-reducer/druid-wild-shape.ts";
 import { collectedAbilityCheckRollMode } from "../../battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts";
 import { effectiveMovementSpeed } from "../../battle-runtime/src/battle-reducer/movement-speed-facts.ts";
-import { savingThrowTargetModifiers } from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
 import { battleStateWithAllocatedEffectForTest } from "../../battle-runtime/src/battle-effect-occurrence-allocation.test-support.ts";
 import { battleProcedureExecutionRefForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
@@ -276,8 +279,11 @@ describe("Goliath Large Form real-catalog SDK handoff", () => {
   test("Large Form gives no Advantage on Strength saving throws", () => {
     const session = largeGoliath();
     expect(
-      savingThrowTargetModifiers(session.state, { ability: "str" }, [goliathId])
-        .targetRollModes,
+      savingThrowTargetModifiers(
+        session.state,
+        { ability: "str", against: AGAINST_NONMAGICAL_EFFECT },
+        [goliathId],
+      ).targetRollModes,
     ).toEqual([]);
   });
 

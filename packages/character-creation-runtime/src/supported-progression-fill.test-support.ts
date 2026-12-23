@@ -1,4 +1,5 @@
-import { Match, Result } from "effect";
+import { Match, Option, Result } from "effect";
+import { ABILITIES } from "@dnd/shared/game-facts";
 import type { AbilityScoreAssignment as RawAbilityScoreAssignment } from "@dnd/shared-algebras/ability-score-algebra";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 
@@ -32,6 +33,7 @@ import {
   type UnitChoiceSourceKey,
 } from "./index.ts";
 import { parseCharacterProgressionShape } from "./character-progression-algebra.ts";
+import { progressionClassUnitIds } from "./character-progression-types.ts";
 import {
   BACKGROUND_EQUIPMENT_CHOICE_KEY,
   CLASS_EQUIPMENT_CHOICE_KEY,
@@ -43,7 +45,10 @@ import {
   SUPPORTED_LANGUAGE_OPTION_IDS,
   WIZARD_SPELLBOOK_CHOICE_KEY,
 } from "./phase1-manifest.ts";
-import { supportedHoleOptionIds } from "./support-gates.ts";
+import {
+  supportedHoleOptionIds,
+  type CharacterCreationSupportProfile,
+} from "./support-gates.ts";
 import { soldierBackgroundFixtureOptionIds } from "./background-fixture.test-support.ts";
 
 /**
@@ -89,6 +94,34 @@ export function testAbilityScoreAssignment(
     );
   }
   return parsed.success;
+}
+
+/**
+ * A standard array whose highest scores go to the primary abilities of the
+ * path's classes, so the character qualifies for each class it gains.
+ */
+export function multiclassStandardArrayAssignment(
+  unitLibrary: UnitCatalog,
+  classUnitIds: readonly UnitRecord["id"][],
+): RawAbilityScoreAssignment {
+  const primaryAbilities = classUnitIds.flatMap((classUnitId) => {
+    const unit = Option.getOrUndefined(unitLibrary.getUnit(classUnitId));
+    if (unit?.kind !== "class")
+      throw new Error(`Invalid test class Unit id: ${classUnitId}`);
+    const { kind, abilities } = unit.primaryAbilities;
+    return kind === "any_of" ? [abilities[0]] : abilities;
+  });
+  const ranked = [...new Set([...primaryAbilities, ...ABILITIES])];
+  const scoreOf = (ability: (typeof ABILITIES)[number]) =>
+    [15, 14, 13, 12, 10, 8][ranked.indexOf(ability)] ?? 8;
+  return {
+    str: scoreOf("str"),
+    dex: scoreOf("dex"),
+    con: scoreOf("con"),
+    int: scoreOf("int"),
+    wis: scoreOf("wis"),
+    cha: scoreOf("cha"),
+  };
 }
 
 export function requireAcceptedBatch(
@@ -434,6 +467,7 @@ export function completeSupportedProgressionDraft(input: {
   readonly requirePreferredOptionForSource?: (
     source: UnitChoiceSource,
   ) => boolean;
+  readonly supportProfile?: CharacterCreationSupportProfile;
 }): CharacterDraft {
   const classPath: ProgressionCreationFill["classPath"] = [
     input.progression.startingClass,
@@ -444,9 +478,21 @@ export function completeSupportedProgressionDraft(input: {
     ),
   ];
 
+  const standardArrayAssignment =
+    input.standardArrayAssignment ??
+    (progressionClassUnitIds(input.progression).length === 1
+      ? undefined
+      : multiclassStandardArrayAssignment(
+          input.unitLibrary,
+          progressionClassUnitIds(input.progression),
+        ));
+
   return completeCreationDraftWithFill({
     draftId: input.draftId,
     unitLibrary: input.unitLibrary,
+    ...(input.supportProfile === undefined
+      ? {}
+      : { supportProfile: input.supportProfile }),
     ...(input.selectLoadout === undefined
       ? {}
       : { selectLoadout: input.selectLoadout }),
@@ -457,9 +503,9 @@ export function completeSupportedProgressionDraft(input: {
         ...(input.preferredOptionIdsBySource === undefined
           ? {}
           : { preferredOptionIdsBySource: input.preferredOptionIdsBySource }),
-        ...(input.standardArrayAssignment === undefined
+        ...(standardArrayAssignment === undefined
           ? {}
-          : { standardArrayAssignment: input.standardArrayAssignment }),
+          : { standardArrayAssignment }),
         ...(input.speciesUnitId === undefined
           ? {}
           : { speciesOptionId: creationChoiceOptionId(input.speciesUnitId) }),
@@ -491,7 +537,12 @@ export function completeCreationDraftWithFill(input: {
   readonly unitLibrary: UnitCatalog;
   readonly fillForHole: (hole: CreationHole) => CreationFill;
   readonly selectLoadout?: (source: LoadoutSource) => boolean;
+  readonly supportProfile?: CharacterCreationSupportProfile;
 }): CharacterDraft {
+  const support =
+    input.supportProfile === undefined
+      ? {}
+      : { supportProfile: input.supportProfile };
   let draft = createCharacterDraft({
     unitLibrary: input.unitLibrary,
     draftId: characterDraftId(input.draftId),
@@ -501,6 +552,7 @@ export function completeCreationDraftWithFill(input: {
     const holes = discoverCreationHoles({
       draft,
       unitLibrary: input.unitLibrary,
+      ...support,
     });
     if (holes.length === 0) {
       return draft;
@@ -521,6 +573,7 @@ export function completeCreationDraftWithFill(input: {
         unitLibrary: input.unitLibrary,
         expectedRevision: draft.revision,
         fills,
+        ...support,
       }),
     );
   }

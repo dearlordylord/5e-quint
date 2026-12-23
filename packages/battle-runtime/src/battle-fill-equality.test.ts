@@ -310,8 +310,18 @@ const movementFillArbitrary: fc.Arbitrary<MovementFill> = fc
     fc.constantFrom("walk" as const, "fly" as const, "swim" as const),
     movementPathArbitrary,
     fc.option(acrobaticMovementArbitrary, { nil: undefined }),
+    fc.option(
+      fc.array(
+        fc.record({
+          sourceId: combatantIdArbitrary,
+          movesCloser: fc.boolean(),
+        }),
+        { maxLength: 2 },
+      ),
+      { nil: undefined },
+    ),
   )
-  .map(([holeId, speedKind, path, acrobaticMovement]) => ({
+  .map(([holeId, speedKind, path, acrobaticMovement, approaches]) => ({
     kind: "movement",
     holeId,
     value: {
@@ -319,6 +329,9 @@ const movementFillArbitrary: fc.Arbitrary<MovementFill> = fc
       path,
       provokedOpportunityAttacks: [],
       ...(acrobaticMovement === undefined ? {} : { acrobaticMovement }),
+      ...(approaches === undefined
+        ? {}
+        : { frightenedSourceApproaches: approaches }),
     },
   }));
 

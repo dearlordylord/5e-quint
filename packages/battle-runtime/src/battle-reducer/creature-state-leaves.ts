@@ -5,6 +5,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.initiative-perception-advantage-template
 
 import {
   combatantConditions,
@@ -12,7 +13,10 @@ import {
 } from "./combatant-conditions.ts";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import type { ArmorMagic } from "@dnd/shared-algebras/armor-magic-algebra";
+import type {
+  ArmorMagic,
+  HeldArmorMagic,
+} from "@dnd/shared-algebras/armor-magic-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 export { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
@@ -22,10 +26,7 @@ import {
   characterEffectiveLoadoutFromOrigin,
   effectiveHeldOwnedItem,
 } from "./character-effective-loadout.ts";
-import type {
-  BattleEquipmentQuery,
-  BattleObjectCustodyQuery,
-} from "./object-custody-queries.ts";
+import type { BattleEquipmentQuery } from "./object-custody-queries.ts";
 import {
   type WildShapeArmorClassWornKind,
   wildShapeEquipmentDispositionWearsKind,
@@ -202,6 +203,17 @@ export function combatantWieldingShield(
   );
 }
 
+/** The magic of the Shield the combatant holds now. */
+export function combatantHeldArmorMagicInEffect(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): HeldArmorMagic | undefined {
+  return combatant.origin.kind === "character" &&
+    combatantWieldingShield(state, combatant)
+    ? combatant.origin.selectedLoadout.shield?.magic
+    : undefined;
+}
+
 export function grappledBy(
   state: BattleState,
   targetId: CombatantId,
@@ -212,7 +224,7 @@ export function grappledBy(
 type BattleHandOccupancy = HandUse | "ownedItem";
 
 export function combatantHandUses(
-  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   grapples: readonly BattleGrappleLink[],
 ): Readonly<Record<BattleHand, BattleHandOccupancy>> {
@@ -464,7 +476,9 @@ export function combatantCanTakeReactions(
     combatantCanTakeActions(state, combatant) &&
     combatant.reactionAvailable &&
     !combatant.activeEffects.some(
-      (effect) => effect.kind === "saveGatedTurnConstraintBundle",
+      (effect) =>
+        effect.kind === "saveGatedTurnConstraintBundle" ||
+        effect.kind === "rolledTurnBehavior",
     )
   );
 }

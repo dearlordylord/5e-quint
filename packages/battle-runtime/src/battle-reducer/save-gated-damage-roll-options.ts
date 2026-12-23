@@ -8,6 +8,11 @@ import {
   spellDamageRollAbilityModifierResolution,
   withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
+import type { SpellCurseDamageRider } from "../active-effect/types.ts";
+import {
+  resolveSpellDamageRollWithCurses,
+  withSpellCurseDamageRiders,
+} from "./spell-curse-damage.ts";
 import {
   spellDamageHole,
   validateSpellDamageFill,
@@ -41,23 +46,31 @@ export function saveGatedDamageRollAbilityModifierOptions(
   );
 }
 
-/** The save spell's damage roll hole, with the modifiers it offers. */
+/**
+ * The save spell's damage roll hole, with the modifiers it offers and the
+ * caster's curses on the creatures it damages.
+ */
 export function saveGatedDamageRollHole(
   caster: BattleCreatureState | undefined,
   invocation: SaveGatedDamageRollInvocation,
+  curseRiders: readonly SpellCurseDamageRider[],
 ): ReturnType<typeof spellDamageHole> {
   const hole = spellDamageHole(invocation);
   const modifiers = saveGatedDamageRollAbilityModifierOptions(
     caster,
     invocation,
   );
-  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
+  return withSpellCurseDamageRiders(
+    withSpellDamageRollAbilityModifierOptions(hole, modifiers),
+    curseRiders,
+  );
 }
 
 /**
  * The save spell's damage with the ability modifiers the caster added to its
  * damage rolls, or why the damage roll fill doesn't match its hole. The one
- * roll applies to every creature and object the spell damages.
+ * roll applies to every creature and object the spell damages; a curse's dice
+ * apply to its creature alone.
  */
 export function saveGatedDamageRollResolution<
   I extends SaveGatedDamageRollInvocation,
@@ -65,15 +78,16 @@ export function saveGatedDamageRollResolution<
   caster: BattleCreatureState | undefined,
   invocation: I,
   damageRoll: BattleRolledDiceFill,
-):
-  | { readonly tag: "invalid"; readonly message: string }
-  | { readonly tag: "resolved"; readonly invocation: I } {
-  return spellDamageRollAbilityModifierResolution({
-    offered:
-      saveGatedDamageRollAbilityModifierOptions(caster, invocation) ?? [],
-    damageRoll,
-    invocation,
-    validateRolledDamage: (rolledDamage) =>
-      validateSpellDamageFill(rolledDamage, invocation, false),
-  });
+  curseRiders: readonly SpellCurseDamageRider[],
+) {
+  return resolveSpellDamageRollWithCurses(damageRoll, curseRiders, (ownRoll) =>
+    spellDamageRollAbilityModifierResolution({
+      offered:
+        saveGatedDamageRollAbilityModifierOptions(caster, invocation) ?? [],
+      damageRoll: ownRoll,
+      invocation,
+      validateRolledDamage: (rolledDamage) =>
+        validateSpellDamageFill(rolledDamage, invocation, false),
+    }),
+  );
 }

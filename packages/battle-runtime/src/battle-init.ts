@@ -1,4 +1,4 @@
-import type { HeldConsumableHealingInit } from "./held-consumable-healing.ts";
+import type { HeldConsumableInit } from "./held-consumable.ts";
 import type { HeldItemChargePoolInit } from "./held-item-charge-pool.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hunters-prey
 import { optionalProperty } from "./optional-property.ts";
@@ -52,6 +52,7 @@ import type {
 } from "./identity.ts";
 import type {
   BattleDruidWildShapeKnownFormSupportProfile,
+  BattleSpeciesLineageId,
   BattleUnitSupportSource,
   BattleUnitSupportProfile,
 } from "./unit-feature-support.ts";
@@ -578,7 +579,26 @@ export {
   type BattlePositiveHpUnconscious,
 } from "./positive-hp-unconscious.ts";
 
+/** Static facts compiled from this same character without any Attunement. */
+export type CharacterBattleAttunementEndInit = Pick<
+  CharacterBattleCreatureInit,
+  | "armorClass"
+  | "unarmoredArmorClassBases"
+  | "speed"
+  | "maxHp"
+  | "selectedLoadout"
+  | "heldItemChargePool"
+  | "attack"
+  | "unarmedStrike"
+  | "offHandAttack"
+  | "otherOwnedWeapons"
+  | "unitFeatures"
+  | "resources"
+  | "spellcasting"
+>;
+
 export type CharacterBattleCreatureInit = {
+  readonly attunementEnd?: CharacterBattleAttunementEndInit;
   readonly kind: "character";
   readonly characterId: CharacterId;
   readonly characterUnitRefs: readonly BattleUnitRef[];
@@ -605,7 +625,7 @@ export type CharacterBattleCreatureInit = {
   readonly zeroHpLifecycle?: CharacterZeroHpLifecycleInit;
   readonly selectedLoadout: CharacterBattleLoadoutRef;
   readonly heldItemChargePool?: HeldItemChargePoolInit;
-  readonly heldConsumableHealing?: HeldConsumableHealingInit;
+  readonly heldConsumable?: HeldConsumableInit;
   readonly weaponMasteries: readonly CharacterBattleWeaponMasterySelection[];
   readonly attack: CharacterBattleCreatureInitWeaponAttack | null;
   readonly unarmedStrike: CharacterUnarmedStrikeActionOption;
@@ -614,6 +634,8 @@ export type CharacterBattleCreatureInit = {
   readonly otherOwnedWeapons?: ReadonlyNonEmptyArray<CharacterBattleOtherOwnedWeaponInit>;
   readonly unitFeatures?: readonly CharacterBattleFeatureInit[];
   readonly invocationFeatures?: readonly CharacterBattleInvocationFeature[];
+  /** The species lineage the character chose. Omission means it has none. */
+  readonly speciesLineageId?: BattleSpeciesLineageId;
   readonly resources?: readonly CharacterBattleResourceInit[];
   /** The Character Sheet's Heroic Inspiration. Omission means the character has none. */
   readonly heroicInspiration?: HeroicInspiration;

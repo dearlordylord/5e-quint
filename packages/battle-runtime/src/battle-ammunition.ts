@@ -15,7 +15,7 @@ import {
   type SupportedAttackActionOption,
 } from "./battle-action-options.ts";
 import type {
-  CharacterWeaponMagic,
+  WeaponBonusTemplateMagic,
   WeaponMagicBonus,
 } from "./character-weapon-execution-schema.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -43,7 +43,7 @@ import type { CombatantId } from "./identity.ts";
 export function battleAmmunitionStock(
   ammunition: BattleAmmunitionKind,
   remaining: number,
-  magic?: CharacterWeaponMagic,
+  magic?: WeaponBonusTemplateMagic,
 ): BattleAmmunitionStock {
   return {
     ammunition,

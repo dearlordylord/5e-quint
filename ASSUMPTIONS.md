@@ -1362,69 +1362,99 @@ Where the rules are silent, these readings apply:
 - A hidden creature that steps into open view stays hidden until an event the
   rules list ends it, or the table ends it.
 
-The observer's senses are its Stat Block's or Wild Shape form's, plus its class
-features' and species traits'; in Wild Shape its species traits' senses are set
-aside. A species lineage's senses (an Elf's chosen lineage) and the Devil's Sight
-invocation don't reach the decision yet, and no effect puts a combatant on the
+The observer's senses are its Stat Block's or Wild Shape form's, plus those of
+its class features, Eldritch Invocations (Devil's Sight) and species traits,
+including the lineage it chose (a Drow's Darkvision). In Wild Shape its species
+traits' senses, the lineage's among them, are set aside. Where two sources give
+the same sense, the longer range counts. No effect puts a combatant on the
 Ethereal Plane yet. Attack rolls keep their own contributions: Truesight within
 range takes away an Invisible creature's attack benefit against that observer, as
-See Invisibility and Blindsight already did. Mirror Image and Blur's Truesight
-still take the table's word for their answer, and the runtime doesn't apply
-Frightened's line-of-sight Disadvantage itself.
+See Invisibility and Blindsight already did. Blur's Disadvantage goes when the
+attacker perceives the caster with Blindsight or Truesight within range; where
+the table says the attacker can't see the target, the line is closed to
+Truesight. These rules read the attacker's own senses on every attack, Reactions
+and follow-up attacks (Cleave, Horde Breaker) included.
+
+Faerie Fire's Advantage and the Disadvantage for a target the attacker can't see
+ask whether the attacker sees the target. The attack's facts already give the
+distance and cover; the line, light and obscurement are optional facts beside
+them, and without them the line is open and in good light. The table can still
+say outright that the attacker can't see the target, which closes the line. For
+an object the table says whether the attacker can see it, and a yes gives no
+sight to a Blinded attacker without Blindsight in range. Where the object's
+facts give no exact distance, the yes covers that range too.
+
+An Opportunity Attack opens only when its reactor sees the mover by any of these
+means. The threat already gives the distance and cover, which settle Blindsight;
+the line, light and obscurement are optional facts on the threat. Without them a
+Truesight that the answer rests on is unknown, and the movement is refused until
+the table gives them.
+
+A Reaction that needs a visible creature (Cutting Words, Uncanny Dodge) is
+offered to a responder that could see it from some place, and the choice names
+that creature. The table's facts come with the choice: optional while eyesight
+could show it, required where only a special sense could. Facts that show the
+responder can't see the creature, or that it is beyond Cutting Words' 60 feet,
+refuse the choice, and the responder can still decline. The Bard answering their
+own check is at their own place, with nothing between.
+
+A feature that chooses a creature its user can see (Deflect Attacks' redirect,
+Abjure Foes, Superior Hunter's Prey) works the same way: it offers every creature
+the user could see from some place, the request names the ones that need the
+table's facts, and the facts come with the chosen creature. Facts that put the
+creature out of the user's sight or beyond the feature's own range from the user
+refuse it, as does Total Cover for a redirected ranged attack. A user that sees
+itself is at its own place and takes no facts. Bardic Inspiration asks the same
+question the other way round, whether its target sees the Bard, and a target
+that hears the Bard within 60 feet doesn't need to.
+
+A Frightened creature has Disadvantage on its attack rolls and ability checks
+while a source of its fear is within its line of sight. The source is the
+creature whose spell, feature or other effect frightens it. Before each attack
+roll or supported ability check, the table answers one exact-roll source-sight
+question, naming every current in-battle source once. Accepted spatial facts are
+retained for that roller, roll question and occurrence; replay may reorder
+identical source facts but cannot replace them. Target placement alone does not
+answer that question. One source within line of sight gives Disadvantage. Missing
+source observations remain unknown. Spellcasting ability checks use the same
+qualification; sources outside battle and table-owned Initiative stay with the
+table. Fear's separate end-turn line-of-sight save remains its own rule.
+
+A Frightened creature's own movement can't bring it closer to a source of its
+fear, in sight or not. The table says for each source whether any part of the
+route comes closer, and a route that does is refused. This covers movement by its
+Speed, a Reaction or a feature, and Jump. It doesn't cover being pushed, dragged
+or carried, or teleporting, which the table still rules on. Fleeing from a source
+already keeps away from it, so that route needs no other fact: Dissonant Whispers
+from its caster, and Command and Turn Undead (A96).
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
 "Blindsight", "Truesight", "Darkvision", "Tremorsense" ("it
 doesn't count as a form of sight"), "Blinded",
 "Invisible", "Unconscious" and "Heavily Obscured". `classes.md`, "Devil's
-Sight". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
-opaque". `spells.md`, "Conjure Woodland Beings": "a creature you can see";
-"Blur": "perceives you with Blindsight or Truesight". The runtime owns no
+Sight". `character-origins.md`, "Elven Lineage": "The range of your Darkvision
+increases to 120 feet". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
+opaque"; "Opportunity Attacks": "a creature that you can see". `classes.md`, "Cutting
+Words": "a creature that you can see within 60 feet of yourself"; "Uncanny
+Dodge": "an attacker that you can see"; "Deflect Attacks": "a creature you can
+see within 60 feet of yourself that isn't behind Total Cover"; "Abjure Foes":
+"that you can see within 60 feet of yourself"; "Superior Hunter's Prey": "a
+different creature that you can see"; "Bardic Inspiration": "who can see or hear
+you". `spells.md`,
+"Conjure Woodland Beings": "a creature you can see";
+"Blur": "perceives you with Blindsight or Truesight"; "Mirror Image": "has the
+Blinded condition, Blindsight, or Truesight"; "Faerie Fire": "if the attacker
+can see it". `playing-the-game.md`, "Unseen Attackers and Targets". The runtime owns no
 positions, so range, cover and light come from the table; the rules don't say
 how a table measures them. Hide grants the Invisible condition, and Truesight
 can see Invisible creatures; the condition has no exception for the source that
 granted it. Hide lists Total Cover and "out of any enemy's line of sight" as
-separate requirements, so cover alone doesn't close the line. Visibility does
+separate requirements, so cover alone doesn't close the line. "Frightened": "You have
+Disadvantage on ability checks and attack rolls while the source of fear is
+within line of sight" and "You can't willingly move closer to the source of
+fear"; it doesn't say how closer is measured, or whether moving under a spell's
+order is willing. Visibility does
 not replace the independent range, path, cover or area-membership checks.
-
-**Assumption:** Whether a creature sees another is one shared decision. It reads
-the observer's conditions (Blinded), effects (See Invisibility), the target's
-Invisible condition and hiding (and what takes their benefit away, such as
-Faerie Fire), the observer's senses, and the table's spatial facts when it
-gives them: distance, cover, whether a sight line runs to the target, the light
-there and any magical Darkness or Heavily Obscured area. Blindsight sees
-within range short of Total Cover, Blinded or not. Truesight sees an Invisible
-target and through normal and magical Darkness within range, but only through
-working eyes, so a Blinded observer gains nothing from it. Darkvision raises
-the light one step within range. Tremorsense places a creature touching the
-same surface but never counts as seeing it. Hide grants Invisible; Truesight
-can see that Invisible creature when the supplied geometry permits sight. This
-is observer-specific: it does not globally end hiding or reveal it to others.
-With no spatial facts
-the decision rests on conditions and effects alone, as before; where only a
-special sense could decide, the answer is that the facts are missing, never a
-sighting; where no facts could make a sighting (Tremorsense alone), the
-answer is that the observer doesn't see. Whether a caster sees a point it
-picks (Call Lightning's storm cloud and each of its bolts) is the same
-decision, with a target that is never Invisible or hidden; there the table
-always gives the facts, since a point has no state of its own to fall back
-on, and a point the caster doesn't see is refused. The observer's senses are its Stat
-Block's or Wild Shape form's, plus its class features' and species traits';
-in Wild Shape its species traits' senses are set aside. A species lineage's
-senses (an Elf's chosen lineage) don't reach the decision, since a battle
-doesn't keep the lineage choice. Attack rolls keep their own contributions: Truesight within range
-takes away an Invisible creature's attack benefit against that observer, as
-See Invisibility and Blindsight already did.
-
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Blindsight", "Truesight", "Darkvision", "Tremorsense" ("isn't a form of
-sight" is the glossary's point: it pinpoints, it doesn't see), "Blinded",
-"Invisible" and "Heavily Obscured". `spells.md`, "Conjure Woodland Beings":
-"a creature you can see"; "Call Lightning": "a point within range that you
-can see" and "a point you can see under the cloud". The runtime owns no positions, so range, cover and
-light come from the table; the rules don't say how a table measures them.
-Hide grants the Invisible condition, and Truesight can see Invisible creatures;
-the condition has no exception for the source that granted it. Visibility
-does not replace the independent range, path, cover or area-membership checks.
 
 [Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/observer-sight.qnt) ·
@@ -1601,8 +1631,12 @@ its effects, its Unconscious from 0 Hit Points over and its Death Saving Throws
 reset, and keeps its other conditions, Prone among them. Its Hit Points are set
 rather than regained, so an effect that stops it regaining Hit Points doesn't
 stop the revival. A creature whose Hit Point maximum is 0 can't be revived
-(A104). Whether it died of old age, what body parts it is missing, the diamond
-the spell consumes and its ended Attunements are the table's.
+(A104). Whether it died of old age, what body parts it is missing and the
+diamond the spell consumes are the table's. Death ends the character's item
+Attunements in Battle: their benefits stop, including calculations lent by an
+ability-setting item. Revival keeps them ended, and settlement carries that
+loss back to the Character Sheet. This transition uses the character's admitted
+item facts; it is not a general rebuild for changing equipment during battle.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Revivify": "You
 touch a creature that has died within the last minute. That creature revives
@@ -1850,3 +1884,301 @@ model asks for no damage roll against a duplicate, as for every other attack.
 
 [Chromatic Orb](packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts) ·
 [Mirror Image](packages/battle-runtime/src/battle-reducer/duplicate-hit-interception.ts).
+
+## A130: When Bestow Curse adds its 1d8 Necrotic damage, and what changes it
+
+**Assumption:** The curse's d8 is part of the damage that sets it off, so the
+target makes one Concentration save for the total, and a creature at 0 Hit
+Points fails one Death Saving Throw for it.
+
+- It is rolled once for each damage roll that damages the target. Magic
+  Missile's darts at one target share a roll and add one d8. Ice Knife's attack
+  and its burst are two rolls, and so are Acid Arrow's hit and its later
+  damage: each adds a d8.
+- It applies only if the rest of the damage is more than 0 after the target's
+  Immunity and Resistance. A spell attack that misses but still deals damage
+  adds it. A weapon attack that misses doesn't, even with Graze.
+- A Critical Hit doubles it. A successful save doesn't halve it.
+- A spell's caster deals its damage, whoever delivers it: a creature that
+  exhales with Dragon's Breath adds the d8 only for the curses of the caster of
+  Dragon's Breath.
+- Chromatic Orb leaps on a match among its own d8s, not the curse's.
+- A curse that ended before the damage applies adds nothing.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Bestow Curse": "If
+you deal damage to the target with an attack roll or a spell, the target takes
+an extra 1d8 Necrotic damage." "Extra" damage reads like the extra damage of
+other spells, which joins the damage of the hit, and
+`.references/srd-5.2.1/playing-the-game.md`, "Critical Hits" rolls all of the
+attack's damage dice twice. Nothing in the curse mentions a save, so the save
+against another spell halves only that spell's own damage. The rules don't say
+how often one spell can set the curse off, or whether a miss that deals damage
+counts as damage "with an attack roll"; a spell attack's miss is still damage
+with a spell. `.references/srd-5.2.1/equipment.md`, "Graze" says its damage "can
+be increased only by increasing the ability modifier".
+
+[Extra damage](packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts) ·
+[Later damage](packages/battle-runtime/src/battle-reducer/later-spell-damage.ts) ·
+[Curses](packages/battle-runtime/src/battle-reducer/spell-curse.ts).
+
+## A125: One magic item on two kinds of base item counts as two copies of it
+
+**Assumption:** A character attuned to a magic item can't also be attuned to
+the same item on another base item: a Defender Longsword and a Defender
+Greatsword are two copies of Defender. The variants of one magic item that the
+rules list separately (Weapon, +1 and Weapon, +2) are different items here,
+though none of those requires Attunement. When a character holds two copies
+and is attuned to one, the attuned copy is the one in the main hand, then the
+one in the off hand, then a spare.
+
+**Rules basis / gap:** `.references/srd-5.2.1/equipment.md`, "No More Than
+Three Items": "you can't attune to more than one copy of an item. For
+example, you can't attune to more than one _Ring of Protection_ at a time."
+The rules don't say whether a different base weapon makes a different item;
+the magic item is one entry in `magic-items.md`, so its copies share its name.
+Which of two equal copies is attuned has no rule: the character owns them as a
+quantity, and the attuned one is the one in use.
+
+[Attunement](packages/character-creation-runtime/src/character-build-attunement.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/attunement-core.qnt).
+
+## A117: A magic item that sets an ability score lends it, and Hit Points follow
+
+**Assumption:** An Amulet of Health, Gauntlets of Ogre Power or a Headband of
+Intellect lends its wearer a score of 19 for as long as they wear it:
+
+- What a level gain or a prerequisite asks for (multiclassing, a feat, the
+  Constitution modifier recorded for each rolled level) reads the character's
+  own score. Everything else reads the score the item sets.
+- The Hit Point maximum changes with Constitution for every level the character
+  has. Putting the amulet on raises the maximum and heals nothing. Taking it
+  off lowers the maximum and brings current Hit Points down to it; a drain on
+  the maximum stays, and a creature whose maximum reaches 0 that way dies.
+- In a Wild Shape form, an item that the form wears sets the form's Strength or
+  Constitution too. That reaches D20 Tests and the attacks made with worn
+  weapons, but not the attack and damage bonuses printed in the form's Stat
+  Block (A135). An item that merges with the form sets nothing, and the character
+  keeps the Hit Point maximum they had.
+
+The engine works out attack bonuses, spell save DCs, resource capacities and
+the Hit Point maximum when a battle begins. So it doesn't let such an item fall
+when its wearer assumes a form: it must merge or be worn. The spell save DC and
+spell attack bonus also stay as they were while a Headband of Intellect is
+merged.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Amulet of
+Health": "Your Constitution is 19 while you wear this amulet. It has no effect
+on you if your Constitution is 19 or higher without it." `rules-glossary.md`,
+"Hit Points": "You can't have more Hit Points than your Hit Point maximum".
+`playing-the-game.md`, "Hit Point Maximum of 0": "A creature dies if its Hit
+Point maximum reaches 0." `character-creation.md`, "Gaining a Level": "When
+your Constitution modifier increases by 1, your Hit Point maximum increases by
+1 for each level you have attained." The rules don't say what happens to current Hit
+Points when a maximum rises, or whether a prerequisite counts a borrowed score.
+`classes.md`, "Wild Shape": "Worn equipment functions as normal", and
+equipment "that merges with the form has no effect while you're in that form",
+but the character keeps their "Hit Points" and "Hit Point Dice"; the rules
+don't say how a merged amulet and the retained Hit Points fit together.
+
+[Worn items](packages/character-creation-runtime/src/character-build-worn-items.ts) ·
+[Hit Points](packages/character-sheet-runtime/src/attunement.ts) ·
+[Wild Shape equipment](packages/battle-runtime/src/battle-reducer/wild-shape-equipment.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/worn-item-core.qnt).
+
+## A123: A potion's spell effect combines like a casting, and the table mixes potions
+
+**Assumption:** A Potion of Heroism puts its drinker "under the effect of the
+Bless spell". That effect counts as one more casting of Bless: a creature that
+drank the potion and was also blessed adds one d4, not two, and the other
+effect goes on when one ends. The potion's effect has no caster and no
+Concentration, and lasts as long as the potion says.
+
+The engine doesn't mix potions. A creature that drinks a second potion while
+the first still works gets both effects as written; the table rolls on the
+Potion Miscibility table and applies its result. The GM settles the damage type
+of a Potion of Resistance when a character comes to own it, not when somebody
+drinks it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects": "the effects of the same spell cast multiple times don't combine."
+The rules don't say whether an item that gives a spell's effect without casting
+it counts. `magic-items.md`, "Potions": "When a character mixes two potions
+together, roll on the Potion Miscibility table." "Potion of Resistance": "The
+GM chooses the type or determines it randomly".
+
+[Admission](packages/battle-runtime/src/procedure-admission/held-consumable.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt).
+
+## A135: A raised Strength reaches a Stat Block's saves and skills, not its printed attacks
+
+**Assumption:** A Potion of Giant Strength raises the Strength score of any
+creature that swallows it, unless that score is as high already. Everything the
+engine works out from the score follows: checks, saving throws, the DC of a
+grapple or shove, and a character's Unarmed Strikes and weapon attacks.
+
+- An attack that uses another ability keeps it. A Finesse weapon, a Monk weapon
+  or a pact weapon that a character attacks with using another ability can use
+  Strength as well once that is at least as good. A Monk's Unarmed Strike and
+  its save DC use Strength once that is the better one.
+- A saving throw or skill modifier printed in a Stat Block, or in a Wild Shape
+  form's, goes up by as much as the Strength modifier does.
+- The attack and damage bonuses printed in a Stat Block stay as printed, and so
+  does a save DC printed there. A Stat Block doesn't say which ability an
+  attack uses (A113). A table that wants a stronger monster to hit harder adds
+  the difference itself.
+- Of several such scores, the highest counts, and a lower one takes over when
+  it ends.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Potion of Giant
+Strength": "your Strength score changes for 1 hour", with "no effect on you if
+your Strength is equal to or greater than that score." The rules don't say how
+to change the numbers printed in a Stat Block when a score changes.
+`equipment.md`, "Finesse": "use your choice of your Strength or Dexterity
+modifier for the attack and damage rolls." `classes.md`, Monk, "Dexterous
+Attacks": "You can use your Dexterity modifier instead of your Strength
+modifier".
+
+[Score](packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts) ·
+[Character attacks](packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts) ·
+[Saves and skills](packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt).
+
+## A136: Magic Resistance reaches the saves an effect a rule calls magical asks for
+
+**Assumption:** Magic Resistance gives Advantage on a saving throw when the
+effect that asks for the save is magical:
+
+- a spell's saves count, both the first one and the later ones its lasting
+  effect asks for, such as the save at the end of a turn that ends the effect;
+- a magic item's saves count;
+- a feature's saves count when a rule labels the feature or what it makes
+  magical, as for the Dragonborn's Breath Weapon ("magical energy") and the
+  class features taken as a Magic action. These are the features Antimagic
+  Field already blocks as "other magical effects".
+
+It doesn't count for Stunning Strike, Open Hand Technique, Cunning Strike
+(nor the later saves against its poison), Deflect Attacks, Topple, or a
+Grapple or Shove. It doesn't count for a Concentration saving throw either,
+even when a spell dealt the damage.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, such as
+"Archmage": "The archmage has Advantage on saving throws against spells and
+other magical effects." `.references/srd-5.2.1/rules-glossary.md`, "Magical
+Effect": "An effect is magical if it is created by a spell, a magic item, or a
+phenomenon that a rule labels as magical." The Monk's and Rogue's features
+carry no such label. The rules don't say what a Concentration save is against;
+"Concentration" says "If you take damage, you must succeed on a Constitution
+saving throw to maintain Concentration", so damage causes the save, whatever
+dealt it, and what is at stake is the creature's own spell. They also don't
+label the Magic action itself; the runtime takes a feature used with it as
+magical, so that the same features meet Magic Resistance and Antimagic Field.
+
+[Collector](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts).
+
+## A140: A multiclass character's Paladin and Ranger levels round up class by class
+
+**Assumption:** For the Multiclass Spellcaster table, a character with levels
+in both Paladin and Ranger halves and rounds up each class's levels on its own
+before adding them. A Paladin 1 / Ranger 1 counts as level 2, and a Paladin 3 /
+Ranger 5 as level 5.
+
+**Rules basis / gap:** `.references/srd-5.2.1/character-creation.md`,
+"Multiclassing > Spellcasting," adds "Half your levels (round up) in the
+Paladin and Ranger classes." It doesn't say whether two such classes are added
+before or after rounding, which differs only when both levels are odd. Its
+example, a Ranger 4 / Sorcerer 3, has one of the two. Rounding each class
+matches the class tables: a Paladin's or Ranger's own slots at any class level
+are those of a level that is half its own, rounded up.
+
+[Ruling](packages/shared-algebras/src/multiclass-spell-slots-algebra.ts).
+
+## A134: Compulsion's directed move comes before the creature's other movement and the end of its turn, and only a creature that moved repeats the save
+
+**Assumption:** The caster of Compulsion may take the Bonus Action from the
+turn it casts the spell. The direction it designates holds for every creature
+the spell still Charms, for that creature's next turn only, and replaces an
+earlier one. The caster needn't still be within 30 feet of the creatures.
+
+On that turn the creature moves in the direction with the movement it has,
+along the safest route the table supplies. It may act, take a Bonus Action and
+stand up from Prone first, but it can't move in another way or end its turn
+until it has made the move. It doesn't take the Dash action for it. The route
+may be shorter than its movement when that is as far as the table rules it can
+go, and what is left of its movement is then its own. The movement provokes
+Opportunity Attacks. An order of Command for that turn comes first (A96).
+
+A creature that can't move, or that the table rules has nowhere to go in the
+direction, stays where it is. It then repeats no save, and the direction is
+used up.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Compulsion": "For
+the duration, you can take a Bonus Action to designate a direction that is
+horizontal to you. Each Charmed target must use as much of its movement as
+possible to move in that direction on its next turn, taking the safest route.
+After moving in this way, a target repeats the save, ending the spell on itself
+on a success." The rules don't say when in the turn the creature moves, or
+whether a creature that couldn't move repeats the save. The move is owed on the
+turn, so it binds what would make it impossible: spending the movement
+elsewhere and ending the turn. "Its movement" is what it has, so nothing
+compels an action to add to it. The save is made "after moving in this way", so
+a creature that didn't move makes none.
+`.references/srd-5.2.1/playing-the-game.md`, "Avoiding Opportunity Attacks",
+spares a creature "moved without using your movement, action, Bonus Action, or
+Reaction", and this creature uses its movement.
+
+[Direction and pending move](packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts) ·
+[Movement and save](packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts).
+
+## A133: Confusion's roll tells Battle what the turn allows, and the table picks the direction and the random creature
+
+**Assumption:** A creature that failed its save against Confusion rolls at the
+start of each of its turns, the first being its next one. A creature that
+fails during its own turn, such as a caster inside the Sphere, loses its Bonus
+Action and Reactions at once but doesn't roll for that turn. The result decides
+what Battle offers until the turn ends or the spell does:
+
+- On a 1 it offers movement and standing up, and no action. The 1d4 result is
+  on the turn, and the table moves the creature that way as far as it can go.
+- On a 2 to 6 it offers neither movement nor an action.
+- On a 7 or 8 it offers one melee attack with the Attack action, by a creature
+  against a creature. Extra Attack, a monster's Multiattack, the Cleave mastery
+  and Horde Breaker add no attack to it, a thrown weapon can't be thrown, and an
+  object isn't a target. The table picks the random creature within reach, and
+  ends the turn when there is none.
+- On a 9 or 10 the creature chooses as usual, still without a Bonus Action.
+
+What is neither movement nor an action stays open on every result, as under
+Command's Halt (A65): the creature may change its grip, and on a 7 or 8 it may
+make the weapon change that goes with the attack. A creature under two castings
+of the spell makes one roll, for the most recent, and a save against each at
+the end of its turn. The roll is for the whole turn, so it stands until the last
+of the castings ends. When Command also has the creature approach or flee,
+each effect's limits apply: a 2 to 6 leaves it no movement to obey with.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Confusion": a target
+"must roll 1d10 at the start of each of its turns to determine its behavior for
+that turn", and on a 7 or 8 "takes the Attack action to make one melee attack
+against a random creature within reach". The text counts the attack, so
+features that add attacks don't raise the number. "Combining Spell Effects" has
+the most recent of equally potent castings apply; the save belongs to each
+casting, since each has its own caster and Concentration. The spell doesn't say
+how to pick a creature at random, or what a creature does when its direction is
+blocked. Both need the map, which Battle doesn't have.
+
+[Turn behavior](packages/battle-runtime/src/battle-reducer/rolled-turn-behavior.ts) ·
+[What each result rules out](packages/battle-runtime/src/battle-reducer/rolled-turn-behavior-suppression.ts).
+
+## A139: Stinking Cloud's Poisoned condition outlasts the cloud until the turn ends
+
+**Assumption:** A creature that failed its save against Stinking Cloud keeps
+the Poisoned condition, and can take no action or Bonus Action, until the end
+of that turn, even if the cloud ends first (the caster loses Concentration, or
+a strong wind disperses it).
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Stinking Cloud,"
+gives the condition its own duration, "until the end of the current turn," and
+the wind disperses "the cloud". It doesn't say what the end of the spell does
+to a condition already given. Spells that tie the two together say so, such as
+Hold Person's "for the duration".
+
+[Ruling](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).

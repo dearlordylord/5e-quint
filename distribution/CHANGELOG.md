@@ -2,6 +2,108 @@
 
 ## 0.2.0 — unreleased
 
+- Frightened attack rolls and supported ability checks use one dedicated
+  `frightenedSourceSight` question tied to the actual roller and exact roll.
+  Answer `value.sourceFacts` with each current source's `sourceId` and `spatial`
+  observations. The accepted answer survives continuations and JSON restoration;
+  contradictory replacements are refused. Attack target placement does not
+  silently answer this separate question. Spellcasting ability checks retain the
+  same qualification. A source outside the battle stays table-owned.
+- Frightened movement requests carry `frightenedSourceIds`. Answer one
+  `frightenedSourceApproaches` entry, `{ sourceId, movesCloser }`, per source for
+  the whole route, including additional Speed segments. Moving closer is refused;
+  a rule already sending the creature away exempts only that particular source.
+
+- An attack roll counts every means by which the attacker sees its target, its
+  own senses included. The `attackTargetDistance` and `spellTarget` facts take
+  optional `targetSightFacts` (the sight line, the light at the target and any
+  obscurement), so a target in Darkness or fog gives Disadvantage unless a sense
+  pierces it, and Faerie Fire's Advantage needs an attacker that sees the target.
+  On a spell attack they need the exact `distanceFeet`. Without them eyesight
+  assumes an open line in good light, and `attackAttackerCannotSeeTarget` still
+  closes the line, so existing calls need no change. One behaviour changes: a
+  Blinded attacker without Blindsight in range gets no Advantage from Faerie Fire
+  against an outlined object, even when `attackerCanSeeObject` is true.
+
+- Deflect Attacks' redirect, Abjure Foes and Superior Hunter's Prey count every
+  means by which their user sees the target, its own senses included, and Bardic
+  Inspiration every means by which its target sees the Bard. A Blinded Monk
+  can now redirect an attack to a creature its Blindsight reaches. The request
+  for the target carries a `targetSightRequest`: whose sight the choice needs and,
+  in `sightFactsRequiredFor`, the targets only a special sense could show. Answer
+  it with `sightFacts` (distance, cover, sight line, light and obscurement) on the
+  target's own spatial fact, or for Bardic Inspiration with the fact that the
+  target hears the Bard. A choice is refused as `invalidFill` when it lacks
+  required facts, or when its facts put the target out of sight or out of the
+  feature's range. Without optional facts eyesight assumes an open line in good
+  light, so an ordinary choice needs no change. `discoverBattleActCandidates`
+  takes the session's senses as an optional last argument, from
+  `battleObserverSensesForContext`; pass them so that a character's class and
+  species senses count.
+
+- Cutting Words and Uncanny Dodge count every means by which their user sees the
+  creature, its own senses included. A Blinded Rogue whose Blindsight reaches the
+  attacker can now use Uncanny Dodge. A `reactionModifier` choice that needs its
+  responder to see a creature carries a `sightRequirement`: the creature, the
+  range where the rule gives one, and whether the table's `sightFacts` are
+  `required` or `optional`. Answer it with `sightFacts` (distance, cover, sight
+  line, light and obscurement) on the `reactionRollOrDamageReduction` selection.
+  A selection without required facts is refused as `invalidFill`, as is one whose
+  facts show that the responder can't see the creature or that it is out of
+  range. Without optional facts eyesight assumes an open line in good light, so
+  an ordinary selection needs no change.
+
+- An Opportunity Attack opens when its reactor sees the mover by any means, its
+  own senses included. A Blinded reactor whose Blindsight reaches the mover now
+  gets the Reaction, and a threat in `provokedOpportunityAttacks` takes optional
+  `moverSightFacts` (the sight line, the light at the mover and any obscurement),
+  so Darkness or fog between the two rules it out unless a sense pierces it.
+  Without those facts, eyesight still assumes an open line in good light. Two
+  behaviours change for existing callers: movement is refused as `invalidFill`
+  when only a reactor's Truesight could show it the mover and the threat has no
+  `moverSightFacts`, and a creature fleeing from Dissonant Whispers no longer
+  provokes a reactor that can't see it.
+  `opportunityAttackExecutionCandidates` takes the session's senses as an
+  optional last argument, from the newly exported
+  `battleObserverSensesForContext`; pass them so that a character's class and
+  species senses count. `opportunityAttackThreatEqual` now also compares cover
+  and these facts.
+- Mirror Image's duplicates can take the hit of every weapon attack. An
+  Opportunity Attack or other Reaction attack, Cleave and Horde Breaker now ask
+  for the duplicates' roll when they hit, as the Attack action already did, and
+  each of a turn's attacks has its own roll. A weapon attack no longer asks for
+  the roll a second time after a Reaction to the hit, such as Shield.
+
+- Blur and Mirror Image read the attacker's own senses. Blur's Disadvantage
+  goes when the attacker's Blindsight or Truesight reaches the caster at the
+  attack's distance, and Mirror Image doesn't affect an attacker that has
+  either sense, at any range. Opportunity Attacks and other Reaction attacks,
+  Cleave and Horde Breaker now count Blindsight and Truesight too, against
+  Blur and against Invisible creatures. Breaking: the target facts
+  `attackerPerceivesObscuredTargetWithSense` and
+  `attackerUnaffectedByDuplicateHitInterceptionWithSense` are gone, and a fill
+  that carries one is rejected; a battle or continuation saved while an attack
+  with such a fill was in progress no longer loads. Give the combatant its
+  sense instead: a Stat Block's `senses`, or a class feature or species trait
+  that grants it.
+
+- An Elf's chosen lineage and a Warlock's Devil's Sight reach the shared sight
+  decision. A Drow's Darkvision reaches 120 feet instead of the Elf's 60, and a
+  Warlock with Devil's Sight sees normally in Dim Light and Darkness of both
+  kinds within 120 feet. Characters built through the Character Sheet route
+  need no change. A caller that builds a combatant itself passes
+  `speciesLineageId`, and a `normalSightInTheDark` entry with its range in
+  `invocationFeatures`. Battle sessions saved before this change keep the
+  senses they had. Breaking: a perception projection's `specialSenses` can list
+  the `normalSightInTheDark` kind, and names each sense once, with its longest
+  range, when two sources give it.
+- A character's death now ends its item Attunements in Battle, including
+  ability-item changes to HP, attacks and spellcasting. Revivify and saved
+  Battle restoration keep them ended; settlement removes the bonds from the
+  Character Sheet. Charges, spent uses, item custody and magic that needs no
+  Attunement remain. The SDK compiles this one-way transition when admitting
+  the character; it does not rebuild arbitrary equipment changes in battle.
+
 - The shared sight decision answers each question a rule asks.
   `resolveObserverSightBy` says whether the observer sees the target by
   certain means (Blur asks about Blindsight and Truesight), and
@@ -10,8 +112,8 @@
   Unconscious observer perceives nothing, by any sense;
   `combatantCanSeeWithBlindsight` agrees. The decision also covers sight
   that is normal in Darkness of both kinds (a `normalSightInTheDark` sense)
-  and a target on the Ethereal Plane, for callers that build the facts
-  themselves; no battle route supplies either yet. Breaking: a sighting's
+  and a target on the Ethereal Plane, which only callers that build the facts
+  themselves can supply. Breaking: a sighting's
   `means` is a list of every means that succeeds instead of the first one,
   in `ObserverSightDecision`, `ObserverLocationDecision` and so
   `combatantSightOfTarget`; and `ObserverSightFacts` requires
@@ -171,6 +273,20 @@
   source identifiers, and an unavailable controller cannot command a Reaction.
 - A spell invocation's `spellRuleFacts.duration` is the duration at the slot
   it is cast with, not the base duration and its upcast tiers.
+  applies (ASSUMPTIONS A121).
+
+- Bestow Curse offers its fourth curse, `extraDamageFromCaster`: 1d8 extra
+  Necrotic damage when the caster damages the target with an attack roll or a
+  spell. A `rolledDice` hole for such damage lists the curse in
+  `spellTargetDamageRiders`, as the new kind `spellCurseDamageRider`, with one
+  entry for each cursed creature the roll can damage. The fill gives one more
+  roll group for each entry, after the roll's other groups. The field is new on
+  the damage rolls of spells without an attack roll, of Chromatic Orb, of lasting
+  areas, of turn-start and turn-end spell damage and of Glyph of Warding's
+  explosive rune.
+  Without the curse no hole changes. A successful save doesn't halve the extra
+  damage, and a creature immune to the rest of the damage doesn't take it
+  (ASSUMPTIONS A130).
 
 - Stat Block attacks printed as a "Melee or Ranged Attack Roll" run, each made
   in melee or at range as the attacker chooses. 16 SRD attacks and the
@@ -188,6 +304,217 @@
   `statBlockAttackType`, and its counted weapons are a `thrownWeapon` resource
   pool. A battle or Play Session saved before this version with a creature whose
   attacks changed here, such as the Ogre, can't be restored.
+- Characters can wear magic items. The Cloak of Protection, the Ring of
+  Protection and Bracers of Defense are published. A worn item is an owned
+  `itemInstance` with `remaining: 0`, and `loadout.wornItems` lists the
+  instance ids of the ones on the character; `setCharacterSheetEquipmentLoadout`
+  and MCP's `setEquipmentLoadout` take the whole list, or `null` for none.
+  While its attuned owner wears it, a Cloak or Ring adds 1 to Armor Class and
+  saving throws, and the Bracers add 2 to Armor Class without armor or a
+  Shield. Each saving throw's hole shows the bonus as a roll modifier term
+  with `source: "wornItem"`, Death Saving Throws included, for the table to
+  add. In Wild Shape a worn item falls, merges or stays on like other
+  equipment, and an item that fell is no longer worn after the battle. The
+  table decides how many rings or cloaks fit at once.
+- The Ring of Resistance, the Periapt of Proof against Poison and the Brooch of
+  Shielding are published and worn the same way. An owned Ring of Resistance
+  names the damage type the GM gave it in the new optional `damageType` of its
+  `itemInstance`; a build whose ring names none, or whose other items name one,
+  is refused (`ownedItemDamageTypeInvalid`). The Periapt stops Poison damage
+  and the Poisoned condition: its wearer doesn't gain the condition, and one
+  they already had doesn't affect them until the Periapt is off. The Brooch
+  halves Force damage and stops Magic Missile's. The Character Sheet's passive
+  defenses list what worn items give, with the new `damageImmunities`.
+- The Amulet of Health, Gauntlets of Ogre Power and the Headband of Intellect
+  are published and worn the same way. While its attuned owner wears one, their
+  Constitution, Strength or Intelligence is 19, unless it is that high without
+  the item. `build.abilityScores` stays the character's own scores, which level
+  gains and prerequisites read; the new `characterBuildAbilityScoresInEffect`
+  gives the ones to play with. The Hit Point maximum follows Constitution:
+  putting the amulet on heals nothing, and taking it off brings current Hit
+  Points down to the lower maximum (ASSUMPTIONS A117). In Wild Shape such an
+  item merges or is worn, and can't fall: the equipment hole lists it in the
+  new optional `cannotFall`.
+- The Stone of Good Luck and the Sentinel Shield are published. The stone is
+  listed in `loadout.wornItems` like a worn item, in a hand or a pocket alike:
+  while its attuned owner has it on their person, every ability check hole and saving throw lists its +1. A
+  held Sentinel Shield, trained or not, gives Advantage on Wisdom (Perception)
+  checks and on Initiative, in `characterBattleInitiativeRollMode` and in the
+  battle. For the stone, the new `characterBattleInitiativeItemBonus` gives what
+  to add to the Initiative roll before calling `characterBattleInitiativeScore`.
+- `passivePerception` in a battle follows what reaches a creature's Wisdom
+  (Perception) checks, for characters and Stat Blocks: fixed bonuses and
+  penalties (the stone's +1, Enthrall's -10), 5 more for Advantage and 5 less
+  for Disadvantage, Poisoned included.
+- Breaking: `combatantPerceptionCommunicationProjection` takes the whole
+  `BattleState` the combatant is in, not only what its conditions need.
+- Breaking: a loadout Shield's `magic`, in a battle and in
+  `characterSheetSelectedEquipmentFacts`, has the new kind
+  `initiativePerceptionAdvantageTemplate`, which carries no `bonus`.
+- Surface: equipment predicates have the new kind `item_on_person`.
+- The Potions of Heroism, Invisibility, Invulnerability and Resistance are
+  published. Like a Potion of Healing, each is an owned `itemInstance` with
+  `remaining: 1`, drunk or administered from the hand with a Bonus Action and
+  then used up. They ask for no roll: their effects last on the creature that
+  swallowed them, with nobody concentrating. Heroism gives 10 Temporary Hit
+  Points and the effect of Bless, which adds no second d4 to a casting of Bless
+  (ASSUMPTIONS A123). Invisibility ends early like the spell. An owned Potion of
+  Resistance names its damage type in `damageType`, like the Ring of Resistance.
+  The Potion Miscibility table is left to the table.
+- The Potions of Climbing, Flying and Giant Strength are published and used the
+  same way, each for 1 hour. Climbing gives a Climb Speed equal to the
+  creature's Speed, and Advantage on Strength (Athletics) checks to climb: the
+  new `climbingSkillCheck` makes such a check for a table that asks for one.
+  Flying gives a Fly Speed equal to its Speed, with hover, and asks the table
+  about a fall when it ends, like the Fly spell. Giant Strength is five Units,
+  one for each row of the SRD's table (`magic_item_potion_of_giant_strength_hill`,
+  `_frost_or_stone`, `_fire`, `_cloud` and `_storm`). It raises a lower Strength
+  score, and with it checks, saving throws, the DC of a grapple or shove, and a
+  character's Unarmed Strikes and weapon attacks. A Finesse weapon can then use
+  either ability. The attack and damage bonuses printed in a Stat Block stay as
+  printed (ASSUMPTIONS A135).
+- Breaking: an active effect `specialSpeedGrant` that gives a Fly Speed can now
+  have the speed `equalToSpeed`. The new active effect kinds are
+  `climbingCheckAdvantage` and `abilityScoreFloor`.
+- When an effect that gives a Fly Speed ends, the table is asked about a fall
+  only if no other effect still gives the creature a Fly Speed.
+- A worn item that sets the Strength of a Wild Shape form also raises the saving
+  throw and skill modifiers printed in the form's Stat Block.
+- Breaking: the held potion's names no longer say healing. The subject command
+  is `consumeHeldPotion` (was `consumeHeldHealingPotion`), the hole and fill
+  kind is `consumableRecipient` (was `consumableHealingRecipient`), and the
+  types are `BattleConsumableRecipientHole` and `BattleConsumableRecipientFill`.
+  The battle's `heldConsumable` (was `heldConsumableHealing`) holds the
+  potion's `outcome` instead of its Surface mechanics; `admitHeldConsumable`
+  makes it from an owned copy. A character's `procedureBindings` have the new
+  kind `heldConsumable`, the source of a potion's effects.
+- Surface: magic items have the new mechanics family `consumable_effects`.
+- Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
+  an Attunement can lower the Hit Point maximum. A host that changes worn items
+  or Attunements itself calls the new `characterSheetAfterEquipmentChange`,
+  which replaces `characterSheetWithoutAttunementsIfDead`. In a battle,
+  `origin.d20Statistics.abilityScores` are the character's own scores;
+  `characterAbilityScores(origin)` adds the worn items. `characterBuildHitPoints`
+  reads the build's `equipment` too.
+- `@dnd/battle-runtime` exports `combatantOwnConditions`, a creature's
+  conditions without the Immunity an aura or a worn item gives it. A sheet
+  settled from a battle keeps those.
+- Ray of Sickness and Cunning Strike's Poison no longer store the condition on
+  a creature whose aura, feature or worn item makes it immune.
+- Breaking: a battle's roll modifier terms and `targetBonuses` have the new
+  source `wornItem`, which names a `sourceUnitId` and no procedure. The
+  unpublished duplicate Unit `cloak_of_protection` is gone; use
+  `magic_item_cloak_of_protection`.
+- Characters can be attuned to magic items. `build.equipment.attunements` names
+  the attuned items: `{ kind: "itemInstance", instanceId }` for one with
+  charges, or `{ kind: "catalogItem", itemId }` for a magic weapon, armor or
+  Shield. A Short Rest attunes a character to one item, or ends an Attunement:
+  `completeShortRest` takes `attunementFocus: { kind: "attune", item }` or
+  `{ kind: "endAttunement", item }`. It refuses a fourth item, a second copy
+  of one (ASSUMPTIONS A125), an item that needs no Attunement and a class or
+  spellcaster prerequisite the character doesn't meet; a saved build with such
+  an Attunement is refused too. `endCharacterSheetAttunement` ends one the
+  table says is lost (the item too far away for a day, or attuned to another
+  creature). Death ends them all, and a destroyed item's Attunement ends with
+  it.
+- An item that requires Attunement its holder lacks now works as its
+  nonmagical self instead of being refused: a Defender Longsword fights as a
+  Longsword and a magic Shield gives its normal +2. The item keeps its magic
+  as a property (`magic: { kind: "unattunedTemplate", ... }`), so Magic Weapon
+  still refuses it. A held item with charges stays in hand and offers no
+  activation (`heldItemChargePool.unattuned`). Attuned, a variant that Battle
+  or the Character Sheet can't run, such as Defender's, is still refused.
+- Breaking: `CharacterWeaponMagic`, `ArmorMagic` and a loadout Shield's `magic`
+  have the new kind `unattunedTemplate`, which has no `bonus`. Raise Dead's and
+  Reincarnate's `deferredMechanics` name
+  `dead_glossary_exhaustion_return_cleanup`, since death itself now ends
+  Attunement.
+- A character gains a new class only with a score of at least 13 in the
+  primary ability of that class and of every class it already has (SRD 5.2.1
+  "Multiclassing"), which nothing checked before. A finalized class path that
+  falls short is an `illegalFinalization` with the cause
+  `multiclassPrerequisitesNotMet`; a class level gain fails with that code.
+  Both name the gained class and the classes whose prerequisite isn't met.
+  Creation counts the background's increases, and a level gain counts the
+  feats of earlier levels. A saved character that never qualified for its
+  second class no longer restores.
+- Stoneskin and Greater Invisibility join the SRD unit catalog and run in
+  battle. Stoneskin gives one willing creature Resistance to Bludgeoning,
+  Piercing and Slashing damage while the caster concentrates, up to 1 hour;
+  the diamond dust it consumes stays with the table. Its `scalarBuff`
+  invocation carries the new effect `damageResistances`, one
+  `damageResistance` active effect per damage type. Greater Invisibility gives
+  one touched creature the Invisible condition for up to 1 minute, and the
+  target keeps it when it attacks, deals damage or casts a spell. Breaking: a
+  `directCondition` invocation's active effect may now have the `end` kind
+  `expiry` as well as `targetAction`.
+
+- Magic Resistance runs in battles for the 34 SRD Stat Blocks that have it,
+  and for a Druid in a form that has it. A saving throw against a spell or
+  another magical effect offers the creature Advantage in `targetRollModes`,
+  which cancels with any Disadvantage. ASSUMPTIONS A136 lists which saves
+  count. The Stat Block trait carries the new effect kind
+  `saving_throw_advantage_against_spell_or_other_magical_effect`.
+- A class with Spellcasting or Pact Magic chosen as the second class at
+  creation now brings its spells and spell slots: a Fighter 1 / Wizard 1
+  chooses the Wizard's cantrips, spellbook and prepared spells, and has the
+  slots of a level 1 Wizard. Before, creation offered none of these choices,
+  and the character had at most the extra cantrip of a Divine Order or Primal
+  Order. A draft on such a class path now has those extra choice holes. A
+  character saved without them no longer restores: it fails with
+  `missingCreationChoices`, which names each missing choice. Later levels in
+  that class add to its spells, Sorcerer level 2 included. A class level gain
+  still can't add the first level of a class that has spells.
+- A character with Spellcasting from two classes gets the shared spell slots of
+  the SRD's Multiclass Spellcaster table, at creation and at each later level:
+  a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still
+  prepares only level 1 spells. Paladin and Ranger levels count half, rounded
+  up class by class (ASSUMPTIONS A140). Warlock levels don't count: Pact Magic
+  slots stay apart, and only they come back on a Short Rest. Creation offers no
+  class path with two casting classes by default yet, only through a
+  `supportProfile` that lists it, and such a character still can't enter
+  battle. The cause `multipleSpellcastingSlotPools`, which refused these
+  characters, is gone.
+- Compulsion joins the SRD unit catalog and runs in battle, through
+  `saveGatedCondition` on any number of creatures within 30 feet
+  (`spellTargetList`). While the caster concentrates, its Bonus Action
+  `designateDirectedMove` asks for a direction (`directedMoveDirectionChoice`,
+  filled with a `directionId` the table names) for every creature the spell
+  still Charms. On its next turn each of them must make that move with
+  `executeDirectedMove` before it can `move` or end its turn; the movement fill
+  carries `directedMove` with the same `directionId`. A second act, whose
+  subject has the `route` `nowhereToGo` in place of `safestRoute`, takes no fill
+  and says that the creature has nowhere to go. After the move it repeats its
+  save in a `savingThrowOutcome` hole that carries `conditionDirectedMoveSave`.
+  The rest of the turn is its own (ASSUMPTIONS A134). The Surface has the
+  effect `caster_directed_movement` and the repeat save cadence
+  `after_caster_directed_movement`.
+- Confusion runs in battle, as the new spell procedure
+  `saveGatedRolledTurnBehavior`. Each creature in the Sphere, whose radius grows
+  with the slot, makes a Wisdom save. One that fails has no Bonus Actions or
+  Reactions, and rolls for its behavior at the start of each of its turns. That
+  roll is a `rolledDice` hole whose `rolledTurnBehavior.roll` is
+  `{ kind: "behavior" }`, then `{ kind: "direction" }` when a 1 has the creature
+  move north, east, south or west. It opens in the new start-turn occurrence
+  kind `rolledTurnBehavior`. The turn snapshot's new `rolledTurnBehavior` says
+  what was rolled, and Battle offers only what that result allows. The save at
+  the end of each turn uses `turnConstraintEndTurnSave`, as Slow's does. The
+  table moves the creature and picks the random target of its attack
+  (ASSUMPTIONS A133). A battle's `currentTurnResources` gains
+  `bonusActionsBarred` and `rolledTurnBehavior`; saved battles and Play Session
+  continuations must add `bonusActionsBarred: false` and
+  `rolledTurnBehavior: null` by hand.
+- Stinking Cloud runs in battle, through `persistentAreaSaveComposite`. Its
+  invocations now carry a `hazard`: `proneAndConcentrationLoss` for Sleet
+  Storm, `poisonedWithoutActions` for Stinking Cloud, whose area is a Sphere
+  (`anchoredPointOriginSphereArea`). A creature that starts its turn in the
+  cloud makes a Constitution save with `persistentAreaSaveCompositeSave`. If it
+  fails, it is Poisoned until that turn ends and can take no action or Bonus
+  Action while it is (ASSUMPTIONS A139). `endPersistentAreaTraitForEnvironment`
+  disperses the cloud in a strong wind. A saved battle needs two new
+  fields: `actionAndBonusActionBarred` in its turn resources, and the `hazard`
+  of a prepared Sleet Storm.
+
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
@@ -359,6 +686,14 @@
   damage a second time. Each leap's hit now opens its own Reactions, on a battle
   where the damage before it is already dealt. A leap's window saved before this
   change carries no progress, so it still resumes from the first attack.
+
+- An attack or spell that Sanctuary moves to a new target goes on after a
+  Reaction. After a Reaction window, even a declined one, the next answer was
+  refused because the target "was filled twice", for weapon attacks, spell
+  attacks, Magic Missile and spells with a saving throw. Sanctuary can also move
+  more than one of a spell's attacks, or move one to a creature that has a ward
+  of its own: the outcome of one targeting save no longer erases the others, so
+  the same save isn't asked for without end.
 
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll
@@ -562,9 +897,8 @@
   `combatants` and `emanationAuraMembers`). Pass `BATTLE_WITHOUT_AURAS` for a
   creature outside a battle, as when its character takes conditions back to
   its sheet. The battle queries built on conditions take the battle state as
-  their first argument too, among them `combatantPerceptionCommunicationProjection`,
-  `combatantD20AbilityModifier`, `combatantCanTakeActions` and
-  `combatantHasActiveDruidWildShape`.
+  their first argument too, among them `combatantD20AbilityModifier`,
+  `combatantCanTakeActions` and `combatantHasActiveDruidWildShape`.
 
 - Breaking: Emanation aura Immunities. An Emanation aura member grant can be
   `condition_immunity` with a list of conditions, and a feature augment can add

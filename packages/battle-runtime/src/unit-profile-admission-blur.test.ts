@@ -3,6 +3,7 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-blur-attack-roll-defense
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.BLUR_ATTACK_ROLL_DEFENSE_LIFECYCLE
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
+import { PositiveInteger } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   blurUnitId,
@@ -26,17 +27,11 @@ import {
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
 import type {
-  BattleFill,
   BattleHole,
   BattleRuntimeSession,
   BattleTargetSpatialFact,
   CombatantId,
 } from "./unit-profile-admission.test-support.ts";
-
-type BlurBypassSense = Extract<
-  BattleTargetSpatialFact,
-  { readonly kind: "attackerPerceivesObscuredTargetWithSense" }
->["sense"];
 
 describe("L12G-SPELL-BLUR deterministic Blur admission", () => {
   test("blur casts as a self concentration effect and imposes attack Disadvantage against the caster", () => {
@@ -71,22 +66,61 @@ describe("L12G-SPELL-BLUR deterministic Blur admission", () => {
     expect(attackRoll.rollMode).toBe("disadvantage");
   });
 
-  test.each(["blindsight", "truesight"] as const)(
-    "blur attack Disadvantage is bypassed when the attacker perceives the caster with %s",
-    (sense: BlurBypassSense) => {
-      const attackerId = combatantId(`unit-profile-blur-${sense}-attacker`);
-      const state = blurBattle(attackerId);
+  test.each([
+    { kind: "blindsight", distanceFeet: 30, rollMode: undefined },
+    { kind: "blindsight", distanceFeet: 31, rollMode: "disadvantage" },
+    { kind: "truesight", distanceFeet: 30, rollMode: undefined },
+    { kind: "truesight", distanceFeet: 31, rollMode: "disadvantage" },
+    { kind: "darkvision", distanceFeet: 30, rollMode: "disadvantage" },
+    { kind: "tremorsense", distanceFeet: 30, rollMode: "disadvantage" },
+  ] as const)(
+    "blur against an attacker with $kind 30 feet at $distanceFeet feet rolls $rollMode",
+    ({ kind, distanceFeet, rollMode }) => {
+      const attackerId = combatantId(`unit-profile-blur-${kind}-attacker`);
+      const state = blurBattle(attackerId, [
+        { kind, rangeFeet: PositiveInteger(30) },
+      ]);
       const cast = castBlur(state);
 
       const attackRoll = attackerAttackRollHole({
         session: battleRuntimeSessionForTest({ ...state, state: cast.state }),
         attackerId,
         targetId: spellCasterId,
-        extraFacts: [blurBypassFact(attackerId, spellCasterId, sense)],
+        attackName: "Shortbow",
+        distanceFeet,
       });
-      expect(attackRoll.rollMode).toBeUndefined();
+      expect(attackRoll.rollMode).toBe(rollMode);
     },
   );
+
+  test("blur still defends against Truesight whose line of sight the table says is closed", () => {
+    const attackerId = combatantId("unit-profile-blur-closed-line-attacker");
+    const rollModeWith = (kind: "blindsight" | "truesight") => {
+      const state = blurBattle(attackerId, [
+        { kind, rangeFeet: PositiveInteger(30) },
+      ]);
+      return attackerAttackRollHole({
+        session: battleRuntimeSessionForTest({
+          ...state,
+          state: castBlur(state).state,
+        }),
+        attackerId,
+        targetId: spellCasterId,
+        attackName: "Shortbow",
+        distanceFeet: 30,
+        extraFacts: [
+          {
+            kind: "attackAttackerCannotSeeTarget",
+            attackerId,
+            targetId: spellCasterId,
+          },
+        ],
+      }).rollMode;
+    };
+
+    expect(rollModeWith("truesight")).toBe("disadvantage");
+    expect(rollModeWith("blindsight")).toBeUndefined();
+  });
 
   test("blur Disadvantage cancels with another attack Advantage source", () => {
     const attackerId = combatantId("unit-profile-blur-cancel-attacker");
@@ -216,14 +250,17 @@ describe("L12G-SPELL-BLUR deterministic Blur admission", () => {
   });
 });
 
-function blurBattle(attackerId: CombatantId): BattleRuntimeSession {
+function blurBattle(
+  attackerId: CombatantId,
+  senses?: Parameters<typeof statBlockWithCreatureType>[1],
+): BattleRuntimeSession {
   return spellBattle({
     preparedSpells: [spellRecord(blurUnitId)],
     spellSlots: [{ spellLevel: 2, count: 1 }],
     statBlockTargets: [
       {
         combatantId: attackerId,
-        statBlock: statBlockWithCreatureType("humanoid"),
+        statBlock: statBlockWithCreatureType("humanoid", senses),
         initiative: 19,
       },
     ],
@@ -260,6 +297,8 @@ function attackerAttackRollHole(input: {
   readonly session: BattleRuntimeSession;
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
+  readonly attackName?: "Scimitar" | "Shortbow";
+  readonly distanceFeet?: number;
   readonly extraFacts?: readonly BattleTargetSpatialFact[];
 }): Extract<BattleHole, { readonly kind: "attackRoll" }> {
   const attackerTurn = endTurn({
@@ -278,7 +317,7 @@ function attackerAttackRollHole(input: {
   const attack = statBlockAttackAct(
     attackerSession,
     input.attackerId,
-    "Scimitar",
+    input.attackName ?? "Scimitar",
   );
   const target = requireResultHole(
     resolveBattleSubject({
@@ -293,40 +332,15 @@ function attackerAttackRollHole(input: {
       state: attackerTurn.state,
       subject: attack.subject,
       fills: [
-        attackTargetFillWithFacts({
-          hole: target,
-          attackerId: input.attackerId,
-          targetId: input.targetId,
-          extraFacts: input.extraFacts ?? [],
-        }),
+        attackTargetFill(
+          target,
+          input.attackerId,
+          input.targetId,
+          input.extraFacts,
+          input.distanceFeet,
+        ),
       ],
     }),
     "attackRoll",
   );
-}
-
-function attackTargetFillWithFacts(input: {
-  readonly hole: Extract<BattleHole, { readonly kind: "targetChoice" }>;
-  readonly attackerId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly extraFacts: readonly BattleTargetSpatialFact[];
-}): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  const base = attackTargetFill(input.hole, input.attackerId, input.targetId);
-  return {
-    ...base,
-    spatialFacts: [...(base.spatialFacts ?? []), ...input.extraFacts],
-  };
-}
-
-function blurBypassFact(
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  sense: BlurBypassSense,
-): BattleTargetSpatialFact {
-  return {
-    kind: "attackerPerceivesObscuredTargetWithSense",
-    attackerId,
-    targetId,
-    sense,
-  };
 }

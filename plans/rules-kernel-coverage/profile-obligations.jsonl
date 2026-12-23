@@ -229,6 +229,7 @@
 {"profileId":"unit-feature.marked-secondary-damage","obligationIds":["BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE"]}
 {"profileId":"unit-feature.spell-concentration-damage-protection","obligationIds":["BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"]}
 {"profileId":"magic-item.owned-consumable-healing","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"]}
+{"profileId":"magic-item.owned-consumable-effects","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"]}
 {"profileId":"unit-feature.spell-slot-healing-caster-recovery","obligationIds":["BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY","SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY"]}
 {"profileId":"unit-feature.ongoing-feature-condition-immunity","obligationIds":["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"]}
 {"profileId":"unit-feature.feature-failed-save-damage-roll","obligationIds":["BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL"]}
@@ -260,3 +261,13 @@
 {"profileId":"magic-item.armor-burden-relief-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}
 {"profileId":"magic-item.critical-hit-suppression-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}
 {"profileId":"spell.invocation-melee-hit-retaliatory-damage","obligationIds":["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"]}
+{"profileId":"magic-item.worn-armor-class-bonus","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
+{"profileId":"magic-item.worn-saving-throw-bonus","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
+{"profileId":"magic-item.worn-damage-defense","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
+{"profileId":"magic-item.worn-condition-immunity","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
+{"profileId":"magic-item.worn-ability-score","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
+{"profileId":"magic-item.worn-ability-check-bonus","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
+{"profileId":"magic-item.initiative-perception-advantage-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}
+{"profileId":"spell.invocation-directed-movement","obligationIds":["BATTLE.SPELL.DIRECTED_MOVEMENT"]}
+{"profileId":"spell.invocation-confusion","obligationIds":["BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"]}
+{"profileId":"spell.invocation-turn-start-poison-area","obligationIds":["BATTLE.SPELL.TURN_START_POISON_AREA"]}

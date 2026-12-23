@@ -103,7 +103,7 @@ const selectedUnitIdentityReplays = [
           targetConditions: ["petrified"],
           deferredMechanics: [
             "raise_dead_d20_test_penalty",
-            "dead_glossary_exhaustion_and_attunement_return_cleanup",
+            "dead_glossary_exhaustion_return_cleanup",
           ],
         },
       },
@@ -125,7 +125,7 @@ const selectedUnitIdentityReplays = [
           deferredMechanics: [
             "reincarnate_species_replacement_owner",
             "reincarnate_current_hit_points_owner",
-            "dead_glossary_exhaustion_and_attunement_return_cleanup",
+            "dead_glossary_exhaustion_return_cleanup",
           ],
           speciesReplacement: "table-session",
         },
@@ -272,7 +272,7 @@ describe("Character Sheet runtime / restoration and death spells", () => {
     expect(result.target.conditions).toEqual(["petrified"]);
     expect(result.deferredMechanics).toEqual([
       "raise_dead_d20_test_penalty",
-      "dead_glossary_exhaustion_and_attunement_return_cleanup",
+      "dead_glossary_exhaustion_return_cleanup",
     ]);
   });
 
@@ -381,7 +381,7 @@ describe("Character Sheet runtime / restoration and death spells", () => {
     expect(result.deferredMechanics).toEqual([
       "reincarnate_species_replacement_owner",
       "reincarnate_current_hit_points_owner",
-      "dead_glossary_exhaustion_and_attunement_return_cleanup",
+      "dead_glossary_exhaustion_return_cleanup",
     ]);
   });
 

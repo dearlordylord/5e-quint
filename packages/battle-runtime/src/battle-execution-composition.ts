@@ -1,5 +1,6 @@
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
+import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -65,11 +66,15 @@ import { withThrownWeaponDropsReported } from "./battle-reducer/thrown-weapon-re
 import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurry-attack.ts";
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
-import { battleStateWithRecordedDeaths } from "./battle-reducer/creature-death.ts";
+import {
+  battleStateWithRecordedDeaths,
+  battleStateWithoutTerminalAttunementBenefits,
+} from "./battle-reducer/creature-death.ts";
 import { participantTakesNoTurns } from "./battle-reducer/turn-order-advance.ts";
 import { advancePastActorWithoutTurns } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
 import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
+import { battleStateWithReconciledActionBar } from "./battle-reducer/turn-action-bar.ts";
 
 const BATTLE_ATTACK_ROUTE_RESOLVERS = {
   ...ATTACK_RESOLVERS,
@@ -391,13 +396,21 @@ function replayContinuationExecution(
   );
 }
 
+/**
+ * The acts the current actor can take. A caller with a runtime session passes
+ * its `battleObserverSenses` (`battleObserverSensesForContext`), so that
+ * choices of a creature the actor sees count every sense; without them only the
+ * senses the battle state records count.
+ */
 export function discoverBattleActCandidates(
   state: BattleState,
+  battleObserverSenses?: BattleObserverSenses,
 ): readonly BattleActDiscoveryCandidate[] {
   const executionRegistry = spellProcedureExecutionRegistry();
   const candidates = discoverBattleActCandidatesWithExecutionRegistry(
     state,
     executionRegistry,
+    battleObserverSenses,
   );
   return [
     ...candidates,
@@ -498,9 +511,10 @@ function snapshotBattleProcedureResolution(
     return { ...result, snapshot: snapshotBattleFromState(inputState) };
   }
   if (result.tag === "resolved") return completeBattleResolution(result);
+  const state = battleStateWithoutTerminalAttunementBenefits(result.state);
   return resultWithCommittedState(
     inputState,
-    { ...result, snapshot: snapshotBattleFromState(result.state) },
+    { ...result, state, snapshot: snapshotBattleFromState(state) },
     normalizeBattleGrapples,
   );
 }
@@ -517,11 +531,14 @@ export function completeBattleResolution(
 
 /** Any procedure can end a grapple, by leaving its grappler Incapacitated. */
 function stateAfterCompletedProcedure(state: BattleState): BattleState {
-  return normalizeBattleGrapples(
-    state.interruptStack.length > 0 ||
-      state.subjectResolutionPhase.kind === "subjectContinuation"
-      ? state
-      : battleStateWithRecordedDeaths(advancePastActorWithoutTurns(state)),
+  const ended = battleStateWithoutTerminalAttunementBenefits(state);
+  return battleStateWithReconciledActionBar(
+    normalizeBattleGrapples(
+      ended.interruptStack.length > 0 ||
+        ended.subjectResolutionPhase.kind === "subjectContinuation"
+        ? ended
+        : battleStateWithRecordedDeaths(advancePastActorWithoutTurns(ended)),
+    ),
   );
 }
 

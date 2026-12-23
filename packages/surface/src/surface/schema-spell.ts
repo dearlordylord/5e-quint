@@ -693,6 +693,11 @@ export const DamageTypeRefBaseSchema = Schema.Union([
   }),
 ]);
 
+/** A damage type someone chooses from a list the record gives. */
+export const DamageTypeChoiceHoleSchema = makeHoleSchema(
+  CastTimeChoiceDamageTypeSchema,
+);
+
 export const DamageTypeRefSchema = Schema.Union([
   DamageTypeRefBaseSchema,
   makeHoleSchema(DamageTypeRefBaseSchema),
@@ -782,6 +787,16 @@ export const CompelledDashAwayEachTurnSchema = Schema.Struct({
   unavailable: Schema.Literal("nowhere_to_move"),
 });
 
+export const CasterDirectedMovementSchema = Schema.Struct({
+  kind: Schema.Literal("caster_directed_movement"),
+  whileCondition: Schema.Literal("charmed"),
+  designationCost: Schema.Literal("bonus_action"),
+  direction: Schema.Literal("horizontal"),
+  timing: Schema.Literal("target_next_turn"),
+  distance: Schema.Literal("as_far_as_possible"),
+  route: Schema.Literal("safest_available"),
+});
+
 export const JumpMovementReplacementSchema = Schema.Struct({
   kind: Schema.Literal("jump_movement_replacement"),
   frequency: Schema.Literal("once_on_each_target_turn"),
@@ -868,6 +883,46 @@ export const AttackActionAttackCapEffectSchema = Schema.Struct({
 export const SomaticSpellFailureChanceEffectSchema = Schema.Struct({
   kind: Schema.Literal("somatic_spell_failure_chance"),
   percent: Schema.Literal(25),
+});
+
+// RAW: spells.md, "Confusion": "must roll 1d10 at the start of each of its
+// turns to determine its behavior for that turn". Each row starts at its
+// lowest roll and runs up to the next row's.
+export const RollTurnBehaviorEffectSchema = Schema.Struct({
+  kind: Schema.Literal("roll_turn_behavior"),
+  timing: Schema.Literal("start_of_target_turn"),
+  roll: Schema.Struct({
+    dice: Schema.Literal(1),
+    dieSize: Schema.Literal(10),
+  }),
+  behaviors: Schema.Tuple([
+    Schema.Struct({
+      fromRoll: Schema.Literal(1),
+      behavior: Schema.Literal("move_in_rolled_direction"),
+      directionRoll: Schema.Struct({
+        dice: Schema.Literal(1),
+        dieSize: Schema.Literal(4),
+      }),
+      directions: Schema.Tuple([
+        Schema.Literal("north"),
+        Schema.Literal("east"),
+        Schema.Literal("south"),
+        Schema.Literal("west"),
+      ]),
+    }),
+    Schema.Struct({
+      fromRoll: Schema.Literal(2),
+      behavior: Schema.Literal("no_movement_or_action"),
+    }),
+    Schema.Struct({
+      fromRoll: Schema.Literal(7),
+      behavior: Schema.Literal("one_melee_attack_against_random_creature"),
+    }),
+    Schema.Struct({
+      fromRoll: Schema.Literal(9),
+      behavior: Schema.Literal("target_chooses"),
+    }),
+  ]),
 });
 
 type DamageTypeRef = Schema.Schema.Type<typeof DamageTypeRefSchema>;
@@ -1012,6 +1067,9 @@ type ForcedReactionMovement = Schema.Schema.Type<
 type CompelledDashAwayEachTurn = Schema.Schema.Type<
   typeof CompelledDashAwayEachTurnSchema
 >;
+type CasterDirectedMovement = Schema.Schema.Type<
+  typeof CasterDirectedMovementSchema
+>;
 type JumpMovementReplacement = Schema.Schema.Type<
   typeof JumpMovementReplacementSchema
 >;
@@ -1033,6 +1091,9 @@ type AttackActionAttackCapEffect = Schema.Schema.Type<
 >;
 type SomaticSpellFailureChanceEffect = Schema.Schema.Type<
   typeof SomaticSpellFailureChanceEffectSchema
+>;
+type RollTurnBehaviorEffect = Schema.Schema.Type<
+  typeof RollTurnBehaviorEffectSchema
 >;
 type AudibleEffect = Schema.Schema.Type<typeof AudibleEffectSchema>;
 type AreaPushUnsecuredObjects = Schema.Schema.Type<
@@ -1284,6 +1345,7 @@ type EffectAtom =
     }
   | ForcedReactionMovement
   | CompelledDashAwayEachTurn
+  | CasterDirectedMovement
   | JumpMovementReplacement
   | FeatherFallMitigation
   | AudibleEffect
@@ -1334,6 +1396,7 @@ type EffectAtom =
   | { readonly kind: "scale_attack_count"; readonly additional: number }
   | AttackActionAttackCapEffect
   | SomaticSpellFailureChanceEffect
+  | RollTurnBehaviorEffect
   | {
       readonly kind: "modify_roll_numeric";
       readonly on: ReadonlyNonEmptyArray<RollKind>;
@@ -3826,6 +3889,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         }),
         ForcedReactionMovementSchema,
         CompelledDashAwayEachTurnSchema,
+        CasterDirectedMovementSchema,
         JumpMovementReplacementSchema,
         FeatherFallMitigationSchema,
         AudibleEffectSchema,
@@ -3879,6 +3943,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         }),
         AttackActionAttackCapEffectSchema,
         SomaticSpellFailureChanceEffectSchema,
+        RollTurnBehaviorEffectSchema,
         Schema.Struct({
           kind: Schema.Literal("modify_roll_numeric"),
           on: nonEmpty(RollKindSchema),
@@ -4984,7 +5049,11 @@ export const SaveSuccessOutcomeSchema: Schema.Codec<
 ).pipe(Schema.annotate({ identifier: "SaveSuccessOutcome" }));
 
 export const RepeatSaveSpecSchema = Schema.Struct({
-  cadence: Schema.Literals(["end_of_target_turn", "on_target_takes_damage"]),
+  cadence: Schema.Literals([
+    "end_of_target_turn",
+    "on_target_takes_damage",
+    "after_caster_directed_movement",
+  ]),
   /** The save is only made when this holds at the cadence. */
   onlyWhen: optionalExact(
     Schema.Literal("target_lacks_line_of_sight_to_caster"),
@@ -6933,6 +7002,11 @@ export const CreatureTraitEffectSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal(
       "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal(
+      "saving_throw_advantage_against_spell_or_other_magical_effect",
     ),
   }),
   Schema.Struct({

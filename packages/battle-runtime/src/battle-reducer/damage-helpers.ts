@@ -24,6 +24,8 @@ import {
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_SIZE_CHANGE_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
 import { emanationAuraResistsDamageType } from "./emanation-aura-membership.ts";
 import {
   DieRollResult,
@@ -87,6 +89,7 @@ import {
   statBlockAttackDamage,
 } from "./statblock-attacks.ts";
 import type { ResolvedAttackDamageAbilityModifierChoice } from "./attack-damage-ability-modifier-choice.ts";
+import type { SpellCurseDamage } from "./spell-curse-damage.ts";
 import { attackSpellDamageRollAbilityModifierAdditions } from "./attack-spell-damage-roll-ability-modifier.ts";
 import { additionAmountForGroup } from "./spell-damage-roll-ability-modifier.ts";
 import {
@@ -97,6 +100,10 @@ import {
   activeCreatureSizeChangeEffect,
   creatureSizeChangeAttackDamageComponent,
 } from "./creature-size-change-effects.ts";
+import {
+  wornItemsPreventDamageType,
+  wornItemsResistDamageType,
+} from "./worn-items.ts";
 
 export type DamageAmountByTypeEntry = {
   readonly damageType: DamageType;
@@ -336,6 +343,7 @@ export function attackDamageByType(
       components,
       damageRoll,
     );
+  let curseDamage: readonly SpellCurseDamage[] = [];
   const damageByType = damageRoll.value.reduce<ReadonlyMap<DamageType, number>>(
     (totals, group, index) => {
       const component = components[index];
@@ -367,6 +375,17 @@ export function attackDamageByType(
         (component.expr.flat ?? 0) +
         modifier +
         additionAmountForGroup(spellDamageRollAdditions, index);
+      if (component.curseDamageTo !== undefined) {
+        curseDamage = [
+          ...curseDamage,
+          {
+            targetId: component.curseDamageTo,
+            damageType: component.damageType,
+            amount: unadjusted,
+          },
+        ];
+        return totals;
+      }
       return addDamageAmountForType(totals, component.damageType, unadjusted);
     },
     damageAmountByTypeEntriesToMap(
@@ -391,7 +410,11 @@ export function attackDamageByType(
       minimumDamageTotal: component.minimumDamageTotal ?? 0,
     });
   }, damageByType);
-  return clampMinimumDamageTotal(reducedDamageByType, components);
+  return damageByTypeWithCurseDamage(
+    state,
+    clampMinimumDamageTotal(reducedDamageByType, components),
+    curseDamage,
+  );
 }
 
 function selectedAttackDamageAbilityModifier(
@@ -1092,6 +1115,25 @@ export function damageAmountByTypeAfterTargetAdjustments(
   return adjustedDamageAmounts(state, target, damageByType).total;
 }
 
+/**
+ * The damage with each curse's extra damage added to it, for a creature the
+ * rest of the damage damages: a creature immune to all of it takes no extra
+ * damage either (ASSUMPTIONS.md A130).
+ */
+export function damageByTypeWithCurseDamage(
+  state: BattleState,
+  damageByType: ReadonlyMap<DamageType, number>,
+  curseDamage: readonly SpellCurseDamage[],
+): ReadonlyMap<DamageType, number> {
+  return curseDamage.reduce((totals, { targetId, damageType, amount }) => {
+    const target = state.combatants.get(targetId);
+    return target !== undefined &&
+      damageAmountByTypeAfterTargetAdjustments(state, target, damageByType) > 0
+      ? addDamageAmountForType(totals, damageType, amount)
+      : totals;
+  }, damageByType);
+}
+
 /** The same adjusted components supply both HP damage and a hit's linked effects. */
 export function adjustedDamageAmounts(
   state: BattleState,
@@ -1120,17 +1162,7 @@ export function damageAmountAfterTargetAdjustments(
   amount: number,
   damageType: DamageType,
 ): number {
-  if (target.origin.kind !== "statBlock") {
-    return combatantHasDamageResistance(state, target, damageType)
-      ? Math.floor(amount / 2)
-      : amount;
-  }
-
-  const statBlock = target.origin.mechanics;
-  if (statBlock.immunities.damageTypes.includes(damageType)) {
-    return 0;
-  }
-
+  if (combatantHasDamageImmunity(state, target, damageType)) return 0;
   const afterResistance = combatantHasDamageResistance(
     state,
     target,
@@ -1139,9 +1171,22 @@ export function damageAmountAfterTargetAdjustments(
     ? Math.floor(amount / 2)
     : amount;
 
-  return statBlock.vulnerabilities.includes(damageType)
+  return target.origin.kind === "statBlock" &&
+    target.origin.mechanics.vulnerabilities.includes(damageType)
     ? afterResistance * 2
     : afterResistance;
+}
+
+function combatantHasDamageImmunity(
+  state: BattleState,
+  target: BattleCreatureState,
+  damageType: DamageType,
+): boolean {
+  return (
+    (target.origin.kind === "statBlock" &&
+      target.origin.mechanics.immunities.damageTypes.includes(damageType)) ||
+    wornItemsPreventDamageType(state, target, damageType)
+  );
 }
 
 export function combatantHasDamageResistance(
@@ -1159,6 +1204,7 @@ export function combatantHasDamageResistance(
     combatantHasLinkedDefenseResistanceDamageShareResistance(target) ||
     characterExecutionGrantsPassiveDamageResistance(target, damageType) ||
     emanationAuraResistsDamageType(state, target.combatantId, damageType) ||
+    wornItemsResistDamageType(state, target, damageType) ||
     [...activeOngoingFeatureOccurrencesForCombatant(state, target)].some(
       ([key]) =>
         ongoingFeatureProfileForSourceKey(target, key)?.resistances.includes(

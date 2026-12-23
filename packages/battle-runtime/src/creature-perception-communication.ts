@@ -1,25 +1,32 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.druid-wild-shape-known-form
 import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./battle-reducer/combatant-conditions.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
+import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { Language } from "@dnd/shared/game-facts";
 import type {
   CoverType,
   MovementFeet,
   ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import type { CreatureSense } from "@dnd/surface/surface/types";
 import type { StatBlockCommunication } from "@dnd/surface/surface/types";
 
-import type { BattleCreatureState } from "./battle-state-execution.ts";
+import type {
+  BattleCreatureState,
+  BattleState,
+} from "./battle-state-execution.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
+import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
 import { combatantStateSenses } from "./battle-reducer/observer-senses.ts";
 import {
   blindsightPerceivesAt,
   gatherObserverFacts,
   gatherObserverSightFacts,
   resolveObserverLocation,
+  type BattleObserverSense,
   type BattleObserverSenses,
   type ObserverLocationDecision,
   type ObserverSightSpatialFacts,
@@ -35,6 +42,7 @@ import {
 } from "./character-class-level.ts";
 import {
   battleUnitPassiveGrants,
+  type BattleSpeciesLineageId,
   type BattleUnitSupportSource,
 } from "./unit-feature-support.ts";
 import {
@@ -42,9 +50,8 @@ import {
   combatantSkillModifier,
 } from "./battle-reducer/druid-wild-shape.ts";
 
-export type BattleCreatureSpecialSense = CreatureSense & {
-  readonly qualifier?: "unimpeded_by_magical_darkness";
-};
+/** A special sense as a creature's perception projection lists it. */
+export type BattleCreatureSpecialSense = BattleObserverSense;
 
 export type BattleStatBlockCommunicationText =
   | {
@@ -81,7 +88,7 @@ export type BattleCreaturePerceptionCommunicationProjection = {
 };
 
 export function combatantPerceptionCommunicationProjection(
-  state: CombatantConditionsBattle,
+  state: BattleState,
   combatant: BattleCreatureState,
   context: BattleRuntimeContext,
 ): BattleCreaturePerceptionCommunicationProjection {
@@ -92,14 +99,37 @@ export function combatantPerceptionCommunicationProjection(
   };
 }
 
+const PASSIVE_PERCEPTION_ROLL_MODE_DELTAS = {
+  advantage: 5,
+  normal: 0,
+  disadvantage: -5,
+} as const satisfies Record<AttackRollMode, number>;
+
+/**
+ * SRD 5.2.1 rules-glossary.md "Passive Perception": it "equals 10 plus the
+ * creature's Wisdom (Perception) check bonus. If the creature has Advantage on
+ * such checks, increase the score by 5. If the creature has Disadvantage on
+ * them, decrease the score by 5." A Stat Block prints the score its own
+ * modifier gives.
+ */
 function combatantPassivePerception(
-  state: CombatantConditionsBattle,
+  state: BattleState,
   combatant: BattleCreatureState,
 ): number {
-  if (combatant.origin.kind === "statBlock") {
-    return combatant.origin.mechanics.passivePerception;
-  }
-  return 10 + combatantSkillModifier(state, combatant, "perception");
+  const { combatantId, origin } = combatant;
+  const ownScore =
+    origin.kind === "statBlock"
+      ? origin.mechanics.passivePerception
+      : 10 + combatantSkillModifier(state, combatant, "perception");
+  const rollMode =
+    collectedAbilityCheckRollMode(state, combatantId, "wis", {
+      skill: "perception",
+    }) ?? "normal";
+  return (
+    ownScore +
+    passivePerceptionModifierDelta(state, combatantId) +
+    PASSIVE_PERCEPTION_ROLL_MODE_DELTAS[rollMode]
+  );
 }
 
 export function combatantCanSeeWithBlindsight(input: {
@@ -174,15 +204,33 @@ function combatantSpecialSenses(
   // 5.2.1 classes.md, Wild Shape, "Game Statistics").
   const speciesTraitsSetAside =
     activeDruidWildShapeForm(state, combatant) !== null;
+  const character = context.characters.get(combatant.combatantId);
   const featureSenses =
-    context.characters
-      .get(combatant.combatantId)
-      ?.unitPresentationSources.flatMap(({ unit }) =>
-        speciesTraitsSetAside && unit.kind === "species_trait"
-          ? []
-          : passiveFeatureSenses(unit, classLevels),
-      ) ?? [];
-  return [...stateSenses, ...featureSenses];
+    character?.unitPresentationSources.flatMap(({ unit }) =>
+      speciesTraitsSetAside && unit.kind === "species_trait"
+        ? []
+        : passiveFeatureSenses(unit, classLevels, character.speciesLineageId),
+    ) ?? [];
+  return longestSenses([...stateSenses, ...featureSenses]);
+}
+
+/**
+ * Two sources of one sense don't add up: the longer range covers the shorter,
+ * as when a Drow's lineage increases the range of an Elf's Darkvision.
+ */
+function longestSenses(
+  senses: readonly BattleObserverSense[],
+): readonly BattleObserverSense[] {
+  return senses.filter(
+    (sense, index) =>
+      !senses.some(
+        (other, otherIndex) =>
+          other.kind === sense.kind &&
+          other.qualifier === sense.qualifier &&
+          (other.rangeFeet > sense.rangeFeet ||
+            (other.rangeFeet === sense.rangeFeet && otherIndex < index)),
+      ),
+  );
 }
 
 /** A class feature counts once its class reaches the feature's level. */
@@ -213,6 +261,7 @@ function passiveUnitIsLimited(
 function passiveFeatureSenses(
   unit: BattleUnitSupportSource,
   classLevels: readonly CharacterBattleClassLevel[],
+  speciesLineageId: BattleSpeciesLineageId | undefined,
 ): readonly BattleCreatureSpecialSense[] {
   if (
     (unit.kind !== "class_feature" && unit.kind !== "species_trait") ||
@@ -222,7 +271,7 @@ function passiveFeatureSenses(
   ) {
     return [];
   }
-  return battleUnitPassiveGrants(unit).flatMap((grant) =>
+  return battleUnitPassiveGrants({ unit, speciesLineageId }).flatMap((grant) =>
     grant.kind === "grant_sense" && grant.rangeFeet > 0
       ? [{ kind: grant.sense, rangeFeet: grant.rangeFeet }]
       : [],
