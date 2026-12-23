@@ -85,6 +85,7 @@ import type {
 } from "./stat-block-types.ts";
 import {
   multiattackDispatchProcedureOrdinals,
+  STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
   resolvedStatBlockThrownWeapon,
 } from "./stat-block-types.ts";
@@ -456,6 +457,7 @@ const ConditionDurationProjectionSchema = Schema.Struct({
 const AlternativeDamageConditionSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("source_is_bloodied") }),
   Schema.Struct({ kind: Schema.Literal("target_is_bloodied") }),
+  Schema.Struct({ kind: Schema.Literal("target_is_grappled_by_source") }),
   Schema.Struct({
     kind: Schema.Literal("source_moved_straight_toward_target"),
     minimumMovementFeet: PositiveIntegerSchema,
@@ -695,6 +697,12 @@ const ThrownWeaponProjectionSchema = Schema.Union([
 ]);
 type ThrownWeaponProjection = typeof ThrownWeaponProjectionSchema.Type;
 
+const AttackAdvantageCircumstanceSchema = Schema.Literals(
+  STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
+);
+type AttackAdvantageCircumstance =
+  typeof AttackAdvantageCircumstanceSchema.Type;
+
 const ProcedureProjectionSchema = Schema.Union([
   Schema.Struct({
     ...ProcedureBaseFields,
@@ -707,6 +715,7 @@ const ProcedureProjectionSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackType: Schema.Literal("melee"),
     attackBonus: SignedIntegerSchema,
+    advantageWhen: exactOptional(AttackAdvantageCircumstanceSchema),
     attackAbilityEvidence: AttackAbilityEvidenceSchema,
     multiattackCount: exactOptional(PositiveIntegerSchema),
     reachFeet: PositiveIntegerSchema,
@@ -719,6 +728,7 @@ const ProcedureProjectionSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackType: Schema.Literal("ranged"),
     attackBonus: SignedIntegerSchema,
+    advantageWhen: exactOptional(AttackAdvantageCircumstanceSchema),
     attackAbilityEvidence: AttackAbilityEvidenceSchema,
     multiattackCount: exactOptional(PositiveIntegerSchema),
     rangeFeet: RangedAttackRangeSchema,
@@ -731,6 +741,7 @@ const ProcedureProjectionSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackType: Schema.Literal("melee_or_ranged"),
     attackBonus: SignedIntegerSchema,
+    advantageWhen: exactOptional(AttackAdvantageCircumstanceSchema),
     attackAbilityEvidence: AttackAbilityEvidenceSchema,
     multiattackCount: exactOptional(PositiveIntegerSchema),
     reachFeet: PositiveIntegerSchema,
@@ -3755,7 +3766,7 @@ const parsedAttackDamages = (
  * when more damage follows.
  */
 const ALTERNATIVE_DAMAGE_TEXT =
-  /(?<=^\d+(?: \([^)]+\))? [A-Z][a-z]+ damage)(?:, |—)or \d+(?: \([^)]+\))? [A-Z][a-z]+ damage if the (?:(?<bloodied>[a-z]+) is Bloodied|[a-z]+ moved (?<movedFeet>\d+)\+ feet straight toward the target immediately before the hit)(?:—(?=plus )|(?=\.|$))/;
+  /(?<=^\d+(?: \([^)]+\))? [A-Z][a-z]+ damage)(?:, |—)or \d+(?: \([^)]+\))? [A-Z][a-z]+ damage if the (?:(?<bloodied>[a-z]+) is Bloodied|(?<grappled>target is Grappled by the [a-z]+)|[a-z]+ moved (?<movedFeet>\d+)\+ feet straight toward the target immediately before the hit)(?:—(?=plus )|(?=\.|$))/;
 
 const alternativeDamageCondition = (
   issueContext: ProjectionIssueContext,
@@ -3773,6 +3784,9 @@ const alternativeDamageCondition = (
         `procedures.${entryName}.alternativeDamage.minimumMovementFeet`,
       ),
     };
+  }
+  if (groups.grappled !== undefined) {
+    return { kind: "target_is_grappled_by_source" };
   }
   return {
     kind:
@@ -4584,11 +4598,33 @@ const attackAmmunition = (
   return ammunitionByWeapon.get(procedureName);
 };
 
+/** What the parentheses after an attack roll's bonus say gives it Advantage. */
+const ATTACK_ROLL_ADVANTAGE_TEXT =
+  /(?<=^(?:Melee|Ranged|Melee or Ranged) Attack Roll: [+−-]\d+) \(with Advantage (?:(?<grappled>if the target is Grappled by the [a-z]+)|(?<hitPoints>if the target doesn't have all its Hit Points)|during the first round of each combat)\)/;
+
+const attackAdvantageCircumstance = (
+  description: string,
+): { readonly advantageWhen?: AttackAdvantageCircumstance } => {
+  const match = description.match(ATTACK_ROLL_ADVANTAGE_TEXT);
+  if (match === null) return {};
+  if (match.groups?.grappled !== undefined) {
+    return { advantageWhen: "target_is_grappled_by_source" };
+  }
+  return {
+    advantageWhen:
+      match.groups?.hitPoints === undefined
+        ? "first_round_of_combat"
+        : "target_is_missing_hit_points",
+  };
+};
+
 /**
- * The printed attack roll, its reach and range, and its hit text: `hit` is what
- * `hitText` says without the sentence that returns a thrown weapon.
+ * The printed attack roll, what gives it Advantage, its reach and range, and
+ * its hit text: `hit` is what `hitText` says without the sentence that returns
+ * a thrown weapon.
  */
-const matchedSimpleAttack = (description: string) => {
+const matchedSimpleAttack = (printed: string) => {
+  const description = printed.replace(ATTACK_ROLL_ADVANTAGE_TEXT, "");
   const match =
     description.match(
       /^(Melee|Ranged) Attack Roll: ([+−-]\d+)(?: to hit)?, (?:(?:reach (\d+) (?:ft|feet)\.)|(?:range (\d+)(?:\/(\d+))? (?:ft|feet)\.)) Hit: (.+)\.$/,
@@ -4603,7 +4639,13 @@ const matchedSimpleAttack = (description: string) => {
     attackType === "melee_or_ranged"
       ? hitText.replace(THROWN_WEAPON_RETURN_TEXT, "")
       : hitText;
-  return { match, attackType, hitText, hit };
+  return {
+    match,
+    attackType,
+    advantage: attackAdvantageCircumstance(printed),
+    hitText,
+    hit,
+  };
 };
 
 const parseSimpleAttack = (
@@ -4620,7 +4662,7 @@ const parseSimpleAttack = (
   if (section === undefined) return undefined;
   const attack = matchedSimpleAttack(entry.description);
   if (attack === undefined) return undefined;
-  const { match, attackType, hitText, hit } = attack;
+  const { match, attackType, advantage, hitText, hit } = attack;
   const parsedDamages = parsedAttackDamages(
     issueContext,
     hit
@@ -4661,6 +4703,7 @@ const parseSimpleAttack = (
     name: procedureName,
     kind: "attack_roll" as const,
     attackBonus: signedNumber(matchCapture(match, 2)),
+    ...advantage,
     attackAbilityEvidence: attackAbility,
     onHit: nonEmptyValues(
       issueContext,
@@ -6306,6 +6349,9 @@ const projectExecutableProcedure = (
         name: normalizedProcedureName(attack.name),
         kind: "attack_roll" as const,
         attackBonus: literalValue(attack.attackBonus),
+        ...(attack.advantageWhen === undefined
+          ? {}
+          : { advantageWhen: attack.advantageWhen }),
         attackAbilityEvidence: attackAbility,
         onHit,
         ...(attack.multiattackCount === undefined

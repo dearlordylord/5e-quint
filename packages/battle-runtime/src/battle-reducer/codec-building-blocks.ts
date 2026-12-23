@@ -51,6 +51,7 @@ import {
   CombatantId,
 } from "../identity.ts";
 import {
+  STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
   STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS,
   STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DISTANCES,
   STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS,
@@ -357,6 +358,7 @@ const SelectedStatBlockAttackDamageComponentSchema = Schema.Union([
 const StatBlockAttackAlternativeDamageConditionSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("sourceIsBloodied") }),
   Schema.Struct({ kind: Schema.Literal("targetIsBloodied") }),
+  Schema.Struct({ kind: Schema.Literal("targetIsGrappledBySource") }),
   Schema.Struct({
     kind: Schema.Literal("sourceMovedStraightTowardTarget"),
     minimumMovementFeet: MovementFeet,
@@ -537,6 +539,9 @@ const SelectedStatBlockAttackRollCommonFields = {
     kind: Schema.Literal("literal"),
     value: Schema.Finite,
   }),
+  advantageWhen: Schema.optionalKey(
+    Schema.Literals(STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES),
+  ),
   multiattackCount: Schema.optionalKey(Schema.Never),
   onHit: SelectedStatBlockAttackHitEffectsSchema,
 } as const;

@@ -381,6 +381,7 @@ export function selectedStatBlockAttackRollOptions(
       const common = {
         attackAbility: attack.attackAbility,
         attackBonus: attack.attackBonus,
+        ...optionalProperty("advantageWhen", attack.advantageWhen),
         onHit,
       };
       return Match.value(attack).pipe(

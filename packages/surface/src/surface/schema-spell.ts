@@ -3,6 +3,7 @@ import { AttackHitTriggerSchema } from "./schema-attack-outcome.ts";
 import {
   multiattackDispatchProcedureOrdinals,
   statBlockGearEntry,
+  STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
 } from "./stat-block-types.ts";
 import { Effect, Schema, Tuple } from "effect";
@@ -5859,6 +5860,7 @@ const statBlockDamageWithAlternativeFields = <
     when: Schema.Union([
       Schema.Struct({ kind: Schema.Literal("source_is_bloodied") }),
       Schema.Struct({ kind: Schema.Literal("target_is_bloodied") }),
+      Schema.Struct({ kind: Schema.Literal("target_is_grappled_by_source") }),
       Schema.Struct({
         kind: Schema.Literal("source_moved_straight_toward_target"),
         minimumMovementFeet: feet,
@@ -6184,9 +6186,17 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
   EffectAtomSchema,
 ]);
 
+/** "+5 (with Advantage if the target is Grappled by the mimic)". */
+const StatBlockAttackAdvantageFields = {
+  advantageWhen: optionalExact(
+    Schema.Literals(STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES),
+  ),
+} as const;
+
 const CreatureAttackRollMechanicsCommonFields = {
   attackAbility: Schema.Union([AbilitySchema, Schema.Literal("spellcasting")]),
   attackBonus: StatBlockValueSchema,
+  ...StatBlockAttackAdvantageFields,
   reachFeet: optionalExact(Schema.Finite),
   rangeFeet: optionalExact(
     Schema.Struct({
@@ -6611,6 +6621,7 @@ const AuthoredAttackRollProcedureSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackAbility: AbilitySchema,
     attackBonus: StatBlockProcedureSignedValueSchema,
+    ...StatBlockAttackAdvantageFields,
     reachFeet: StatBlockProcedurePositiveIntegerSchema,
     onHit: nonEmpty(AuthoredProcedureEffectAtomSchema),
     multiattackCount: optionalExact(StatBlockProcedurePositiveValueSchema),
@@ -6621,6 +6632,7 @@ const AuthoredAttackRollProcedureSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackAbility: AbilitySchema,
     attackBonus: StatBlockProcedureSignedValueSchema,
+    ...StatBlockAttackAdvantageFields,
     rangeFeet: Schema.Struct({
       normal: StatBlockProcedurePositiveIntegerSchema,
       long: StatBlockProcedurePositiveIntegerSchema,
@@ -6635,6 +6647,7 @@ const AuthoredAttackRollProcedureSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackAbility: AbilitySchema,
     attackBonus: StatBlockProcedureSignedValueSchema,
+    ...StatBlockAttackAdvantageFields,
     reachFeet: StatBlockProcedurePositiveIntegerSchema,
     rangeFeet: Schema.Struct({
       normal: StatBlockProcedurePositiveIntegerSchema,

@@ -49,6 +49,7 @@ let ExtraDamage : Type = { damageType : Text, amount : Amount }
 let AlternativeDamageCondition : Type =
       < source_is_bloodied
       | target_is_bloodied
+      | target_is_grappled_by_source
       | source_moved_straight_toward_target : { minimumMovementFeet : Natural }
       >
 
@@ -60,6 +61,9 @@ let sourceIsBloodied : AlternativeDamageCondition =
 
 let targetIsBloodied : AlternativeDamageCondition =
       AlternativeDamageCondition.target_is_bloodied
+
+let targetIsGrappledBySource : AlternativeDamageCondition =
+      AlternativeDamageCondition.target_is_grappled_by_source
 
 let sourceMovedStraightTowardTarget =
       AlternativeDamageCondition.source_moved_straight_toward_target
@@ -74,6 +78,10 @@ let alternativeDamageConditionRecord :
               }
           , target_is_bloodied =
               { kind = "target_is_bloodied"
+              , minimumMovementFeet = None Natural
+              }
+          , target_is_grappled_by_source =
+              { kind = "target_is_grappled_by_source"
               , minimumMovementFeet = None Natural
               }
           , source_moved_straight_toward_target =
@@ -1239,6 +1247,7 @@ let thrownAndReturnsTo : Text -> ThrownWeapon =
 
 let Procedure : Type =
       { ability : Optional Text
+      , advantageWhen : Optional Text
       , ammunition : Optional Text
       , area : Optional Area
       , attackAbility : Optional Text
@@ -1263,6 +1272,7 @@ let Procedure : Type =
 
 let defaultProcedure : Procedure =
       { ability = None Text
+      , advantageWhen = None Text
       , ammunition = None Text
       , area = None Area
       , attackAbility = None Text
@@ -1349,6 +1359,28 @@ let meleeOrRangedAttack : MeleeOrRangedAttack -> Procedure =
             , rangeFeet = Some input.rangeFeet
             , reachFeet = Some input.reachFeet
             , thrownWeapon = input.thrownWeapon
+            }
+
+let AttackAdvantageCircumstance : Type =
+      < target_is_grappled_by_source
+      | target_is_missing_hit_points
+      | first_round_of_combat
+      >
+
+let withAdvantageWhen : AttackAdvantageCircumstance -> Procedure -> Procedure =
+      λ(circumstance : AttackAdvantageCircumstance) ->
+      λ(attack : Procedure) ->
+            attack
+        //  { advantageWhen = Some
+                ( merge
+                    { target_is_grappled_by_source =
+                        "target_is_grappled_by_source"
+                    , target_is_missing_hit_points =
+                        "target_is_missing_hit_points"
+                    , first_round_of_combat = "first_round_of_combat"
+                    }
+                    circumstance
+                )
             }
 
 let SaveArea : Type =
@@ -1566,6 +1598,8 @@ in  { Effect
     , meleeAttack
     , meleeOrRangedAttack
     , rangedAttack
+    , AttackAdvantageCircumstance
+    , withAdvantageWhen
     , atWill
     , beastOrHumanoidTransformationForms
     , applyCondition
@@ -1576,6 +1610,7 @@ in  { Effect
     , staticAmount
     , sourceIsBloodied
     , targetIsBloodied
+    , targetIsGrappledBySource
     , sourceMovedStraightTowardTarget
     , straightMovementRider
     , grappleTarget

@@ -24,11 +24,53 @@
     },
     "actions": [
       {
-        "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the ankheg), reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13).",
-        "kind": "textOnly",
-        "name": "Bite",
+        "kind": "executable",
+        "procedure": {
+          "advantageWhen": "target_is_grappled_by_source",
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Bite",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 6,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 10
+              },
+              "damageType": "slashing",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 6
+                },
+                "kind": "fixed",
+                "static": 3
+              },
+              "damageType": "acid",
+              "kind": "damage"
+            },
+            {
+              "creatureLimit": 1,
+              "escapeDc": 13,
+              "kind": "grapple_target",
+              "maxCreatureSize": "large"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

@@ -10,6 +10,7 @@ import type {
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import { targetIsGrappledBy } from "./creature-state-leaves.ts";
 import { attackerMovedStraightTowardTarget } from "./stat-block-straight-movement-rider.ts";
 import { combatantIsBloodied } from "./unit-feature-discovery.ts";
 
@@ -23,8 +24,8 @@ type AttackCircumstances = {
 
 /**
  * The attack once its target is known, marked when a hit deals the alternative
- * to its first damage component. Whether a creature is Bloodied is judged
- * before the hit's own damage.
+ * to its first damage component. Whether a creature is Bloodied or Grappled is
+ * judged before the hit's own damage and grapple.
  */
 export function attackWithSettledAlternativeDamage<
   Attack extends BoundSupportedAttackActionOption,
@@ -51,6 +52,9 @@ function alternativeDamageApplies(
       },
       // Only a creature can be Bloodied (rules-glossary.md, "Bloodied").
       targetIsBloodied: () => target !== null && combatantIsBloodied(target),
+      targetIsGrappledBySource: () =>
+        target !== null &&
+        targetIsGrappledBy(input.state, target.combatantId, input.attackerId),
       sourceMovedStraightTowardTarget: ({ minimumMovementFeet }) =>
         target !== null &&
         attackerMovedStraightTowardTarget(

@@ -327,6 +327,7 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
         expect([
           "source_is_bloodied",
           "target_is_bloodied",
+          "target_is_grappled_by_source",
           "source_moved_straight_toward_target",
         ]).toContain(alternative.when.kind);
       },

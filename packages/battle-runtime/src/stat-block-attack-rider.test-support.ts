@@ -411,8 +411,11 @@ export const battleAfterReadiedAttack = (
   start: BattleState,
   attackName: string,
   facts: readonly TargetFact[] = [],
+  roll: TestAttackRoll = HIT,
 ): BattleState =>
-  requireResolved(rolledReadiedAttack(start, attackName, facts)).state;
+  requireResolved(
+    rolledReadiedAttack(start, attackName, facts, undefined, roll),
+  ).state;
 
 /**
  * The monster's readied attack, up to and with its attack roll or its target's
@@ -423,6 +426,7 @@ export const rolledReadiedAttack = (
   attackName: string,
   facts: readonly TargetFact[] = [],
   savingThrow?: AnswerToAttack,
+  roll: TestAttackRoll = HIT,
 ): ReturnType<typeof resolveBattleInterrupt> => {
   const selection = attackSelection(start, attackName, "static");
   const state: BattleState = {
@@ -469,7 +473,7 @@ export const rolledReadiedAttack = (
   );
   const rolled = [
     target,
-    attackRollFill(requireHole(released([target]), "attackRoll"), HIT),
+    attackRollFill(requireHole(released([target]), "attackRoll"), roll),
   ];
   return released(
     savingThrow === undefined

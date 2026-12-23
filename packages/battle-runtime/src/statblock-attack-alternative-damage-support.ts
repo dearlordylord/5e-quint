@@ -51,6 +51,9 @@ function alternativeDamageCondition(
     Match.discriminatorsExhaustive("kind")({
       source_is_bloodied: () => ({ kind: "sourceIsBloodied" as const }),
       target_is_bloodied: () => ({ kind: "targetIsBloodied" as const }),
+      target_is_grappled_by_source: () => ({
+        kind: "targetIsGrappledBySource" as const,
+      }),
       source_moved_straight_toward_target: ({ minimumMovementFeet }) => ({
         kind: "sourceMovedStraightTowardTarget" as const,
         minimumMovementFeet: movementFeet(minimumMovementFeet),

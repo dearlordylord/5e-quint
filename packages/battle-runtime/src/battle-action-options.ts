@@ -423,6 +423,16 @@ export type SupportedStatBlockAttackRollMechanics = OmitEach<
   "onHit"
 >;
 
+/** What a printed attack roll can have Advantage for. */
+export const STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES = [
+  "target_is_grappled_by_source",
+  "target_is_missing_hit_points",
+  "first_round_of_combat",
+] as const satisfies readonly StatBlockAttackAdvantageCircumstance[];
+export type StatBlockAttackAdvantageCircumstance = NonNullable<
+  CreatureAttackRollMechanics["advantageWhen"]
+>;
+
 /** The attack types a printed "Melee or Ranged Attack Roll" offers. */
 export const STAT_BLOCK_CHOSEN_ATTACK_TYPES = ["melee", "ranged"] as const;
 export type StatBlockChosenAttackType =
@@ -880,6 +890,7 @@ export type StatBlockAttackDamageComponent =
 export type StatBlockAttackAlternativeDamageCondition =
   | { readonly kind: "sourceIsBloodied" }
   | { readonly kind: "targetIsBloodied" }
+  | { readonly kind: "targetIsGrappledBySource" }
   | {
       readonly kind: "sourceMovedStraightTowardTarget";
       readonly minimumMovementFeet: MovementFeet;

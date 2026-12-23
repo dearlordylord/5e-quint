@@ -18,10 +18,16 @@ module statBlockAlternativeDamageTests {
     alternative: { dice: 1, flat: 0 },
     condition: SourceMovedStraight(20),
   }
+  pure val MIMIC_BITE = {
+    printed: { dice: 1, flat: 3 },
+    alternative: { dice: 2, flat: 3 },
+    condition: TargetIsGrappledBySource,
+  }
 
   pure val UNHURT = {
     source: { current: 19, maximum: 19 },
     target: TargetCreature({ current: 12, maximum: 12 }),
+    targetGrappledBySource: false,
     move: NoStraightMove,
   }
 
@@ -62,6 +68,14 @@ module statBlockAlternativeDamageTests {
     assert(
       damageAmountAfterAttack(GOAT_RAM, { ...UNHURT, move: MovedStraightTowardTarget(19) }, AttackHit)
         == GOAT_RAM.printed
+    ),
+  }
+
+  run aTargetTheSourceGrapplesTakesTheAlternative = all {
+    assert(damageAmountAfterAttack(MIMIC_BITE, UNHURT, AttackHit) == MIMIC_BITE.printed),
+    assert(
+      damageAmountAfterAttack(MIMIC_BITE, { ...UNHURT, targetGrappledBySource: true }, AttackHit)
+        == MIMIC_BITE.alternative
     ),
   }
 

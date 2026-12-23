@@ -11,12 +11,40 @@ in  { challengeRating = 2
         { str = 17, dex = 12, con = 15, int = 5, wis = 13, cha = 8 }
       , ac.value = { kind = "literal", value = 12 }
       , actions =
-        [ T.textOnly
+        [ T.executable
             { procedureOrdinal = 1
-            , name = "Bite"
-            , description =
-                "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the mimic), reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage—or 12 (2d8 + 3) Piercing damage if the target is Grappled by the mimic—plus 4 (1d8) Acid damage."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                T.withAdvantageWhen
+                  T.AttackAdvantageCircumstance.target_is_grappled_by_source
+                  ( T.meleeAttack
+                      { name = "Bite"
+                      , attackAbility = "str"
+                      , attackBonus = +5
+                      , reachFeet = 5
+                      , onHit =
+                        { first =
+                            T.damageWithAlternative
+                              { damageType = "piercing"
+                              , printed =
+                                  T.rolledAmount
+                                      { dice = 1, dieSize = 8, flat = Some +3, static = 7 }
+                              , alternative =
+                                  T.rolledAmount
+                                      { dice = 2, dieSize = 8, flat = Some +3, static = 12 }
+                              , when = T.targetIsGrappledBySource
+                              }
+                        , rest =
+                          [ T.damage
+                              { damageType = "acid"
+                              , dice = 1
+                              , dieSize = 8
+                              , flat = None Integer
+                              , static = 4
+                              }
+                          ]
+                        }
+                      }
+                  )
             }
         , T.executable
             { procedureOrdinal = 2

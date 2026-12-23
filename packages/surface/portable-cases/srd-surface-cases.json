@@ -44146,21 +44146,55 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The shark makes two Bite attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +9 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 22 (3d10 + 6) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 10,
+                            "flat": 6
+                          },
+                          "static": 22
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -45762,11 +45796,35 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +6 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 14 (3d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -47408,11 +47466,30 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +5 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 1 Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -49633,11 +49710,49 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +5 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 8 (2d4 + 3) Piercing damage, or 5 (1d4 + 3) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 8
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 3
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -52326,11 +52441,53 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the ankheg), reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13).",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "acid",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "maxCreatureSize": "large",
+                        "escapeDc": 13,
+                        "creatureLimit": 1
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -60471,11 +60628,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The bugbear makes two Javelin or Morningstar attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -60522,11 +60692,35 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Morningstar",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. Hit: 12 (2d8 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 12
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Morningstar"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -60706,11 +60900,43 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Light Hammer",
-                  "description": "Melee or Ranged Attack Roll: +4 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. or range 20/60 ft. Hit: 9 (3d4 + 2) Bludgeoning damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 9
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Light Hammer"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -66115,11 +66341,35 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Slam",
-                  "description": "Melee Attack Roll: +6 (with Advantage during the first round of each combat), reach 5 ft. Hit: 11 (2d6 + 4) Bludgeoning damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "advantageWhen": "first_round_of_combat",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Slam"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -83953,11 +84203,61 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the mimic), reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage—or 12 (2d8 + 3) Piercing damage if the target is Grappled by the mimic—plus 4 (1d8) Acid damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "target_is_grappled_by_source"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 3
+                            },
+                            "static": 12
+                          }
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "acid",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -133636,21 +133936,55 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The shark makes two Bite attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +9 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 22 (3d10 + 6) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 10,
+                            "flat": 6
+                          },
+                          "static": 22
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -135132,11 +135466,35 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +6 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 14 (3d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -136351,11 +136709,30 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +5 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 1 Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -138170,11 +138547,49 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +5 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 8 (2d4 + 3) Piercing damage, or 5 (1d4 + 3) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 8
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 3
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -140729,11 +141144,53 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the ankheg), reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13).",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "acid",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "maxCreatureSize": "large",
+                        "escapeDc": 13,
+                        "creatureLimit": 1
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -148874,11 +149331,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The bugbear makes two Javelin or Morningstar attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -148925,11 +149395,35 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Morningstar",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. Hit: 12 (2d8 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 12
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Morningstar"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -149109,11 +149603,43 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Light Hammer",
-                  "description": "Melee or Ranged Attack Roll: +4 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. or range 20/60 ft. Hit: 9 (3d4 + 2) Bludgeoning damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 9
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Light Hammer"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -154518,11 +155044,35 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Slam",
-                  "description": "Melee Attack Roll: +6 (with Advantage during the first round of each combat), reach 5 ft. Hit: 11 (2d6 + 4) Bludgeoning damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "advantageWhen": "first_round_of_combat",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Slam"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -172356,11 +172906,61 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the mimic), reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage—or 12 (2d8 + 3) Piercing damage if the target is Grappled by the mimic—plus 4 (1d8) Acid damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "target_is_grappled_by_source"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 3
+                            },
+                            "static": 12
+                          }
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "acid",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -200074,21 +200674,55 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The shark makes two Bite attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +9 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 22 (3d10 + 6) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 10,
+                            "flat": 6
+                          },
+                          "static": 22
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -201690,11 +202324,35 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +6 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 14 (3d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -203336,11 +203994,30 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +5 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 1 Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -205561,11 +206238,49 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +5 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 8 (2d4 + 3) Piercing damage, or 5 (1d4 + 3) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 8
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 3
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -208254,11 +208969,53 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the ankheg), reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13).",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "acid",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "maxCreatureSize": "large",
+                        "escapeDc": 13,
+                        "creatureLimit": 1
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -216399,11 +217156,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The bugbear makes two Javelin or Morningstar attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -216450,11 +217220,35 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Morningstar",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. Hit: 12 (2d8 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 12
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Morningstar"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -216634,11 +217428,43 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Light Hammer",
-                  "description": "Melee or Ranged Attack Roll: +4 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. or range 20/60 ft. Hit: 9 (3d4 + 2) Bludgeoning damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 9
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Light Hammer"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -222043,11 +222869,35 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Slam",
-                  "description": "Melee Attack Roll: +6 (with Advantage during the first round of each combat), reach 5 ft. Hit: 11 (2d6 + 4) Bludgeoning damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "advantageWhen": "first_round_of_combat",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Slam"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -239881,11 +240731,61 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the mimic), reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage—or 12 (2d8 + 3) Piercing damage if the target is Grappled by the mimic—plus 4 (1d8) Acid damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "target_is_grappled_by_source"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 3
+                            },
+                            "static": 12
+                          }
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "acid",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -268457,21 +269357,55 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The shark makes two Bite attacks.",
-                  "reason": "unsupported_procedure_family",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +9 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 22 (3d10 + 6) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 10,
+                            "flat": 6
+                          },
+                          "static": 22
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -270073,11 +271007,35 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +6 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 14 (3d6 + 4) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 14
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -271719,11 +272677,30 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "*Melee Attack Roll:* +5 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 1 Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -273944,11 +274921,49 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bites",
-                  "description": "*Melee Attack Roll:* +5 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 8 (2d4 + 3) Piercing damage, or 5 (1d4 + 3) Piercing damage if the swarm is Bloodied.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_missing_hit_points",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 4,
+                            "flat": 3
+                          },
+                          "static": 8
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "source_is_bloodied"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 1,
+                              "dieSize": 4,
+                              "flat": 3
+                            },
+                            "static": 5
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bites"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -276637,11 +277652,53 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the ankheg), reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13).",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "slashing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 10
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "acid",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "grapple_target",
+                        "maxCreatureSize": "large",
+                        "escapeDc": 13,
+                        "creatureLimit": 1
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -284782,11 +285839,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The bugbear makes two Javelin or Morningstar attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -284833,11 +285903,35 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Morningstar",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. Hit: 12 (2d8 + 3) Piercing damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 12
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Morningstar"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -285017,11 +286111,43 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Light Hammer",
-                  "description": "Melee or Ranged Attack Roll: +4 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. or range 20/60 ft. Hit: 9 (3d4 + 2) Bludgeoning damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 10,
+                    "rangeFeet": {
+                      "normal": 20,
+                      "long": 60
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 4,
+                            "flat": 2
+                          },
+                          "static": 9
+                        }
+                      }
+                    ],
+                    "attackType": "melee_or_ranged",
+                    "thrownWeapon": {
+                      "kind": "gear",
+                      "gearOrdinal": 2
+                    },
+                    "name": "Light Hammer"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -290426,11 +291552,35 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Slam",
-                  "description": "Melee Attack Roll: +6 (with Advantage during the first round of each combat), reach 5 ft. Hit: 11 (2d6 + 4) Bludgeoning damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "advantageWhen": "first_round_of_combat",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 6,
+                            "flat": 4
+                          },
+                          "static": 11
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Slam"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -308264,11 +309414,61 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the mimic), reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage—or 12 (2d8 + 3) Piercing damage if the target is Grappled by the mimic—plus 4 (1d8) Acid damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "advantageWhen": "target_is_grappled_by_source",
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage_with_alternative",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8,
+                            "flat": 3
+                          },
+                          "static": 7
+                        },
+                        "alternative": {
+                          "when": {
+                            "kind": "target_is_grappled_by_source"
+                          },
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 2,
+                              "dieSize": 8,
+                              "flat": 3
+                            },
+                            "static": 12
+                          }
+                        }
+                      },
+                      {
+                        "kind": "damage",
+                        "damageType": "acid",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

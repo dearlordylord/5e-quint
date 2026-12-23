@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 243,
-    "covered": 227,
+    "total": 244,
+    "covered": 228,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 198,
+      "battle": 199,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 227,
+      "covered": 228,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -6015,13 +6015,17 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/stat-block-alternative-damage.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-attack-advantage.test.ts"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt"
       ],
-      "reason": "The QNT owner covers when the alternative applies (a source or target creature with half its Hit Points or fewer, or the stated straight move), that a hit deals exactly one of the two amounts, that a Critical Hit doubles the dice of the one it deals, and that a miss deals neither. statblock-attack-alternative-damage-support and statblock-attack-damage-support read the authored alternative, stat-block-alternative-damage settles it once the attack has its target, and statblock-attacks puts it in the first damage component's place. The runtime contract covers the SRD's attacks, both sides of half Hit Points, the hit's own damage, short and missing moves, a Critical Hit, a second damage type, Prone after either amount, an object target, Opportunity Attacks, readied attacks, a Reaction to the damage and the snapshot; it does not claim model-based sequencing parity.",
+      "reason": "The QNT owner covers when the alternative applies (a source or target creature with half its Hit Points or fewer, a target the source grapples, or the stated straight move), that a hit deals exactly one of the two amounts, that a Critical Hit doubles the dice of the one it deals, and that a miss deals neither. statblock-attack-alternative-damage-support and statblock-attack-damage-support read the authored alternative, stat-block-alternative-damage settles it once the attack has its target, and statblock-attacks puts it in the first damage component's place. The runtime contracts cover the SRD's attacks (the Mimic's beside its attack roll's Advantage), both sides of half Hit Points, the hit's own damage, short and missing moves, a Critical Hit, a second damage type, Prone after either amount, an object target, Opportunity Attacks, readied attacks, a Reaction to the damage and the snapshot; they do not claim model-based sequencing parity.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/stat-block-alternative-damage.ts",
@@ -6034,11 +6038,41 @@
         ".references/srd-5.2.1/animals.md#Swarm of Bats",
         ".references/srd-5.2.1/animals.md#Blood Hawk",
         ".references/srd-5.2.1/animals.md#Goat",
+        ".references/srd-5.2.1/monsters-A-Z.md#Mimic",
         ".references/srd-5.2.1/rules-glossary.md#Bloodied",
         ".references/srd-5.2.1/playing-the-game.md#Critical Hits",
         "ASSUMPTIONS.md#A110"
       ],
-      "title": "A Stat Block attack printed with a second damage amount deals that amount in place of the first when the attacker is Bloodied, the target is Bloodied, or the attacker moved far enough straight toward the target"
+      "title": "A Stat Block attack printed with a second damage amount deals that amount in place of the first when the attacker is Bloodied, the target is Bloodied, the attacker grapples the target, or the attacker moved far enough straight toward the target"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.ATTACK_ADVANTAGE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-attack-advantage.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage.qnt"
+      ],
+      "reason": "The QNT owner covers each circumstance (the attacker's own grapple of the target, one Hit Point below the maximum with Temporary Hit Points left out, and round 1), an object target, and how the Advantage combines with the roll's other sources. stat-block-attack-advantage judges the circumstance at the attack roll and attack-roll-mode-collector counts it as one named source on every attack route. The runtime contract covers the SRD's nine attacks, another grappler's hold, another target, Temporary Hit Points, a lowered Hit Point maximum, the second attack of a Multiattack, the second round, an object target, an Opportunity Attack, a readied attack and the snapshot; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/stat-block-attack-advantage.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Mimic",
+        ".references/srd-5.2.1/monsters-A-Z.md#Doppelganger",
+        ".references/srd-5.2.1/animals.md#Piranha",
+        ".references/srd-5.2.1/playing-the-game.md#Temporary Hit Points",
+        ".references/srd-5.2.1/playing-the-game.md#Advantage/Disadvantage"
+      ],
+      "title": "A Stat Block attack roll printed with Advantage in a circumstance has it when the attacker grapples the target, when the target lacks some of its Hit Points, or in the first round of combat"
     },
     {
       "id": "BATTLE.STAT_BLOCK.FORCED_MOVEMENT_ON_HIT",
@@ -14325,9 +14359,21 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "Focused run-block evidence for a Bloodied source, both sides of half Hit Points, a Bloodied target creature and an object, a long enough and a short move, a Critical Hit, and a miss.",
+      "evidence": "Focused run-block evidence for a Bloodied source, both sides of half Hit Points, a Bloodied target creature and an object, a target the source grapples, a long enough and a short move, a Critical Hit, and a miss.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns when a Stat Block attack roll has the Advantage printed beside its attack bonus, and the mode that leaves with the roll's other sources.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.ATTACK_ADVANTAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for the source's own grapple and another's, one lost Hit Point, Temporary Hit Points and a lower maximum, the first and second rounds, an object target, and combining with other sources.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -19608,6 +19654,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-at-will-spellcasting-group.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage.qnt",
       "role": "semantic-core"
     },
     {
@@ -24982,6 +25033,30 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-alternative-damage.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "record-update",
+        "pure-def",
+        "int",
+        "bool",
+        "comparison",
+        "boolean-connective",
+        "pattern-match",
+        "set"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.ATTACK_ADVANTAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-attack-advantage.qnt"
       ],
       "status": "generation-subset-clean"
     },

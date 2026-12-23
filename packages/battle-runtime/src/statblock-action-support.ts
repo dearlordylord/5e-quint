@@ -34,6 +34,7 @@ const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
   "multiDamageComponentsOnHit",
   "alternativeDamageOnHit",
   "traitDerivedConditionalAttackRollAdvantage",
+  "printedConditionalAttackRollAdvantage",
   ...WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES,
 ] as const;
 
@@ -288,6 +289,9 @@ function addAttackRollActionSurfaceCategories(
     categories.add("simpleLiteralAttackSingleDamage");
   } else if (damageCount > 1) {
     categories.add("multiDamageComponentsOnHit");
+  }
+  if (procedure.advantageWhen !== undefined) {
+    categories.add("printedConditionalAttackRollAdvantage");
   }
   addAttackHitEffectCategories(categories, procedure);
 }

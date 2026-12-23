@@ -541,6 +541,8 @@ function statBlockAttackSupportsOrdinaryObjectTarget(
   const { alternative } = attack.attack.onHit.damage;
   return (
     attack.traitAttackRollModes === undefined &&
+    // An object's fact states the Hit Points it has left, not all it had.
+    attack.attack.advantageWhen !== "target_is_missing_hit_points" &&
     (alternative === undefined ||
       alternative.when.kind === "sourceIsBloodied") &&
     attack.attack.onHit.conditionRider === undefined &&

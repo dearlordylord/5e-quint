@@ -7,6 +7,8 @@
 // - animals.md, Blood Hawk, Beak: "or 6 (1d8 + 2) Piercing damage if the target
 //   is Bloodied." Goat, Ram: "or 2 (1d4) Bludgeoning damage if the goat moved
 //   20+ feet straight toward the target immediately before the hit."
+// - monsters-A-Z.md, Mimic, Bite: "or 12 (2d8 + 3) Piercing damage if the
+//   target is Grappled by the mimic".
 // - rules-glossary.md, Bloodied: "A creature is Bloodied while it has half its
 //   Hit Points or fewer remaining."
 // - playing-the-game.md, Critical Hits: roll the attack's damage dice twice.
@@ -21,6 +23,7 @@ module statBlockAlternativeDamage {
   type AlternativeCondition =
     | SourceIsBloodied
     | TargetIsBloodied
+    | TargetIsGrappledBySource
     | SourceMovedStraight(int)
 
   type DamageAmount = { dice: int, flat: int }
@@ -35,6 +38,7 @@ module statBlockAlternativeDamage {
   type HitCircumstances = {
     source: HitPoints,
     target: AttackTarget,
+    targetGrappledBySource: bool,
     move: StraightMove,
   }
 
@@ -54,6 +58,7 @@ module statBlockAlternativeDamage {
     match condition {
       | SourceIsBloodied => isBloodied(circumstances.source)
       | TargetIsBloodied => targetIsBloodied(circumstances.target)
+      | TargetIsGrappledBySource => circumstances.targetGrappledBySource
       | SourceMovedStraight(minimumFeet) => movedFarEnough(circumstances.move, minimumFeet)
     }
 

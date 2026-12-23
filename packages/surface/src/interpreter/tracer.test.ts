@@ -707,6 +707,7 @@ describe("Surface trace interpreter", () => {
                   attackType: "melee",
                   attackAbility: "str",
                   attackBonus: { kind: "literal", value: 5 },
+                  advantageWhen: "first_round_of_combat",
                   reachFeet: 10,
                   multiattackCount: { kind: "literal", value: 1 },
                   onHit: [
@@ -1109,7 +1110,7 @@ describe("Surface trace interpreter", () => {
       "attack_roll [action 1: Empty Touch]\nmelee (+3)",
     );
     const fixedClaw = requireNode(
-      "attack_roll [action 2: Fixed Claw]\nmelee (+5)\nmultiattack ×1",
+      "attack_roll [action 2: Fixed Claw]\nmelee (+5)\nAdvantage when first_round_of_combat\nmultiattack ×1",
     );
     const fixedClawHitWindow = requireNode("on_hit_window");
     const focusedPulse = requireNode(
@@ -1465,7 +1466,7 @@ describe("Surface trace interpreter", () => {
         expect.objectContaining({
           atomKind: "attack_roll",
           label:
-            "attack_roll [action 2: Fixed Claw]\nmelee (+5)\nmultiattack ×1",
+            "attack_roll [action 2: Fixed Claw]\nmelee (+5)\nAdvantage when first_round_of_combat\nmultiattack ×1",
         }),
         expect.objectContaining({
           atomKind: "damage",

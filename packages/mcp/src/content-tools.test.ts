@@ -152,13 +152,26 @@ describe("MCP Stat Block summaries", () => {
         longRangeFeet: 120,
       },
     ],
+    [
+      "stat_block_bugbear_warrior",
+      {
+        attackName: "Light Hammer",
+        advantageWhen: "target_is_grappled_by_source",
+        reachFeet: 10,
+        normalRangeFeet: 20,
+        longRangeFeet: 60,
+        thrownWeapon: { kind: "gear", item: "Light Hammer", quantity: 3 },
+      },
+    ],
   ])("summarises %s's Melee or Ranged attack", (id, attack) => {
     const { statBlockCatalog } = createMcpPlaySessionRoot();
     const { attacks } = statBlockSummary(
       assertStatBlockForTest(statBlockCatalog, statBlockId(id)),
     );
 
-    expect(attacks).toEqual([
+    expect(
+      attacks.filter(({ attackType }) => attackType === "melee_or_ranged"),
+    ).toEqual([
       {
         attackType: "melee_or_ranged",
         attackBonus: expect.any(Number),

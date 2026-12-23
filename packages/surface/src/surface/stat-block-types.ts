@@ -245,6 +245,7 @@ type StatBlockProcedureApplyConditionEffect =
 type StatBlockAlternativeDamageCondition =
   | { readonly kind: "source_is_bloodied" }
   | { readonly kind: "target_is_bloodied" }
+  | { readonly kind: "target_is_grappled_by_source" }
   | {
       readonly kind: "source_moved_straight_toward_target";
       readonly minimumMovementFeet: PositiveInteger;
@@ -469,12 +470,26 @@ type AuthoredMultiattackProcedure = {
   readonly dispatches: ReadonlyNonEmptyArray<AuthoredMultiattackDispatch>;
 };
 
+/**
+ * What a printed attack roll's parentheses can give it Advantage for: "+5 (with
+ * Advantage if the target is Grappled by the mimic)", "if the target doesn't
+ * have all its Hit Points", or "during the first round of each combat".
+ */
+export const STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES = [
+  "target_is_grappled_by_source",
+  "target_is_missing_hit_points",
+  "first_round_of_combat",
+] as const;
+type StatBlockAttackAdvantageCircumstance =
+  (typeof STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES)[number];
+
 type AuthoredMeleeAttackRollProcedure = {
   readonly kind: "attack_roll";
   readonly name: string;
   readonly attackType: "melee";
   readonly attackAbility: Ability;
   readonly attackBonus: StatBlockProcedureSignedValue;
+  readonly advantageWhen?: StatBlockAttackAdvantageCircumstance;
   readonly reachFeet: PositiveInteger;
   readonly onHit: ReadonlyNonEmptyArray<StatBlockProcedureEffect>;
   readonly multiattackCount?: StatBlockProcedurePositiveValue;
@@ -486,6 +501,7 @@ type AuthoredRangedAttackRollProcedure = {
   readonly attackType: "ranged";
   readonly attackAbility: Ability;
   readonly attackBonus: StatBlockProcedureSignedValue;
+  readonly advantageWhen?: StatBlockAttackAdvantageCircumstance;
   readonly rangeFeet: {
     readonly normal: PositiveInteger;
     readonly long: PositiveInteger;
@@ -558,6 +574,7 @@ type AuthoredMeleeOrRangedAttackRollProcedure = {
   readonly attackType: "melee_or_ranged";
   readonly attackAbility: Ability;
   readonly attackBonus: StatBlockProcedureSignedValue;
+  readonly advantageWhen?: StatBlockAttackAdvantageCircumstance;
   readonly reachFeet: PositiveInteger;
   readonly rangeFeet: {
     readonly normal: PositiveInteger;

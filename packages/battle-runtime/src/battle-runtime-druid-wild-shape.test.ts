@@ -3743,6 +3743,12 @@ test("classifies eligible Wild Shape Beast action surfaces without making ids th
         exampleStatBlockIds: expect.arrayContaining([wolfId]),
       }),
       expect.objectContaining({
+        category: "printedConditionalAttackRollAdvantage",
+        exampleStatBlockIds: expect.arrayContaining([
+          parseSharedStatBlockId("stat_block_piranha"),
+        ]),
+      }),
+      expect.objectContaining({
         category: "attackHitOtherRider",
         exampleStatBlockIds: expect.arrayContaining([
           syntheticTypedRidersFormId,

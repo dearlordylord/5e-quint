@@ -189,6 +189,17 @@ export function grappledBy(
   return state.grapples.find((grapple) => grapple.targetId === targetId);
 }
 
+/** Whether the target has the Grappled condition from this grappler. */
+export function targetIsGrappledBy(
+  state: Pick<BattleState, "grapples">,
+  targetId: CombatantId,
+  grapplerId: CombatantId,
+): boolean {
+  return state.grapples.some(
+    (link) => link.targetId === targetId && link.grapplerId === grapplerId,
+  );
+}
+
 type BattleHandOccupancy = HandUse | "ownedItem";
 
 export function combatantHandUses(

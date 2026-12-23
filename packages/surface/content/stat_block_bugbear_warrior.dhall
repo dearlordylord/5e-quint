@@ -36,7 +36,7 @@ in  { challengeRating = 1
                         }
                       }
                 }
-            , T.textOnly { procedureOrdinal = 2, name = "Light Hammer", description = "Melee or Ranged Attack Roll: +4 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. or range 20/60 ft. Hit: 9 (3d4 + 2) Bludgeoning damage.", reason = "unsupported_action_shape" }
+            , T.executable { procedureOrdinal = 2, procedure = T.withAdvantageWhen T.AttackAdvantageCircumstance.target_is_grappled_by_source (T.meleeOrRangedAttack { name = "Light Hammer", attackAbility = "str", attackBonus = +4, reachFeet = 10, rangeFeet = { normal = 20, long = 60 }, thrownWeapon = Some (T.thrownFromGear { gearOrdinal = 2 }), onHit = { first = T.damage { damageType = "bludgeoning", dice = 3, dieSize = 4, flat = Some +2, static = 9 }, rest = [] : List T.Effect } }) }
             ]
         , traits = [ T.trait { name = "Abduct", description = "The bugbear needn't spend extra movement to move a creature it is grappling.", effectKind = None Text } ]
         , alignment = { order = "chaotic", morality = "evil" }

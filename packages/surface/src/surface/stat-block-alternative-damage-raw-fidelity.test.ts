@@ -15,6 +15,7 @@ const MONSTERS = loadRawStatBlockSourceFixture(
 
 const SOURCE_BLOODIED = { kind: "source_is_bloodied" };
 const TARGET_BLOODIED = { kind: "target_is_bloodied" };
+const TARGET_GRAPPLED = { kind: "target_is_grappled_by_source" };
 const MOVED_20_FEET = {
   kind: "source_moved_straight_toward_target",
   minimumMovementFeet: 20,
@@ -111,6 +112,24 @@ describe("alternative damage RAW fidelity", () => {
       SOURCE_BLOODIED,
     ],
     [
+      ANIMALS,
+      "Swarm of Piranhas",
+      "Bites",
+      "piercing",
+      rolled(8, 2, 4, 3),
+      rolled(5, 1, 4, 3),
+      SOURCE_BLOODIED,
+    ],
+    [
+      MONSTERS,
+      "Mimic",
+      "Bite",
+      "piercing",
+      rolled(7, 1, 8, 3),
+      rolled(12, 2, 8, 3),
+      TARGET_GRAPPLED,
+    ],
+    [
       MONSTERS,
       "Swarm of Crawling Claws",
       "Swarm of Grasping Hands",
@@ -143,6 +162,11 @@ describe("alternative damage RAW fidelity", () => {
       )?.slice(1),
     ).toEqual([
       { kind: "damage", damageType: "poison", amount: rolled(10, 3, 6) },
+    ]);
+    expect(
+      effectsOf(rawProcedureProjection(MONSTERS, "Mimic", "Bite"))?.slice(1),
+    ).toEqual([
+      { kind: "damage", damageType: "acid", amount: rolled(4, 1, 8) },
     ]);
     expect(
       effectsOf(
@@ -179,14 +203,5 @@ describe("alternative damage RAW fidelity", () => {
     expect(
       rawProcedureProjection(ANIMALS, "Blood Hawk", "Beak", source),
     ).toMatchObject({ kind: "textOnly" });
-  });
-
-  test("an attack whose roll can also have Advantage stays text-only", () => {
-    expect(
-      rawProcedureProjection(ANIMALS, "Swarm of Piranhas", "Bites"),
-    ).toMatchObject({ kind: "textOnly" });
-    expect(rawProcedureProjection(MONSTERS, "Mimic", "Bite")).toMatchObject({
-      kind: "textOnly",
-    });
   });
 });

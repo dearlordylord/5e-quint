@@ -146,6 +146,9 @@ function attackSummary(
     attackName: attack.name,
     attackType: attack.attackType,
     attackBonus: literalNumber(attack.attackBonus),
+    ...(attack.advantageWhen === undefined
+      ? {}
+      : { advantageWhen: attack.advantageWhen }),
     onHit: attack.onHit.map((effect) => JSON.stringify(effect)),
   };
   return Match.value(attack).pipe(

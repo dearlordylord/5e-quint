@@ -244,6 +244,12 @@ export function maTag(count: StatBlockValue | undefined): string {
     : "";
 }
 
+function advantageTag(
+  advantageWhen: CreatureNamedAttackRoll["advantageWhen"],
+): string {
+  return advantageWhen === undefined ? "" : `\nAdvantage when ${advantageWhen}`;
+}
+
 export function traceCreatureAttack(
   ctx: CreatureCtx,
   ar: CreatureNamedAttackRoll,
@@ -254,7 +260,7 @@ export function traceCreatureAttack(
     id: resId,
     category: "resolution",
     atomKind: "attack_roll",
-    label: `attack_roll [${ctx.kind} ${idx}: ${ar.name}]\n${ar.attackType} (+${describeStatBlockValue(ar.attackBonus)})${maTag(ar.multiattackCount)}`,
+    label: `attack_roll [${ctx.kind} ${idx}: ${ar.name}]\n${ar.attackType} (+${describeStatBlockValue(ar.attackBonus)})${advantageTag(ar.advantageWhen)}${maTag(ar.multiattackCount)}`,
   });
   ctx.edges.push({ from: ctx.procId, to: resId, relation: "grants" });
   ctx.edges.push({ from: resId, to: ctx.compId, relation: "attaches_to" });

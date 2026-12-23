@@ -154,7 +154,6 @@ describe("Melee or Ranged Attack Roll RAW fidelity", () => {
   );
 
   test.each([
-    ["Bugbear Warrior", "Light Hammer"],
     ["Ice Devil", "Ice Spear"],
     ["Merfolk Skirmisher", "Ocean Spear"],
     ["Vampire Familiar", "Umbral Dagger"],

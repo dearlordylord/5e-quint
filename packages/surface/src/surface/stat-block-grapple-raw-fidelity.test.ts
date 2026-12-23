@@ -60,6 +60,7 @@ describe("grapple-on-hit RAW fidelity", () => {
       {},
     ],
     [MONSTERS, "Vampire Spawn", "Claw", 13, "medium", 2, {}],
+    [MONSTERS, "Ankheg", "Bite", 13, "large", 1, {}],
   ] as const)(
     "%#: %s's %s grapples as printed",
     (
@@ -93,8 +94,6 @@ describe("grapple-on-hit RAW fidelity", () => {
     ["Roper", "Tentacle"],
     // The held creature can't teleport.
     ["Tarrasque", "Bite"],
-    // The attack roll has Advantage against a creature it holds.
-    ["Ankheg", "Bite"],
   ])(
     "the %s's %s does more than the grapple, so it stays text-only",
     (...at) => {

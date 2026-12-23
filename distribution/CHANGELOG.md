@@ -2,6 +2,20 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block attacks whose roll has Advantage in a printed circumstance run. 9
+  SRD attacks become executable: those with Advantage against a target the
+  attacker is grappling (the Ankheg's and the Mimic's Bites, the Bugbear
+  Stalker's Morningstar and the Bugbear Warrior's Light Hammer), against a target
+  that doesn't have all its Hit Points (the Giant Shark's, Hunter Shark's,
+  Piranha's and Swarm of Piranhas' Bites), and during the first round of combat
+  (the Doppelganger's Slam). The Giant Shark's and the Bugbear Stalker's
+  Multiattacks run too, and the Mimic's Bite deals its higher damage to a target
+  the Mimic is grappling. The attacks with Advantage against a target that
+  doesn't have all its Hit Points aren't offered against objects. Breaking: an
+  authored attack can hold an `advantageWhen`, and its `damage_with_alternative`
+  can have a `when` of `target_is_grappled_by_source`; and the attack option can
+  have an `attack.advantageWhen` and an alternative damage of
+  `targetIsGrappledBySource`.
 - The Death Dog's and the Otyugh's Bites and Multiattacks run. The Bites give a
   Poisoned condition that no turn ends: the target saves against it every 24
   hours (Death Dog) or after each Long Rest (Otyugh), and those saves and the Hit
