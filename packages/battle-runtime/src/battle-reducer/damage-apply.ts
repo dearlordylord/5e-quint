@@ -33,7 +33,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
-import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
+import type {
+  HitPointMaximumDecrease,
+  SpellRevival,
+} from "../procedure-execution/spell-execution-vocabulary.ts";
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import {
   combatantConditions,
@@ -136,6 +139,7 @@ import {
   effectiveHitPointMaximum,
   hitPointMaximumIncreaseAmount,
 } from "./hit-point-maximum.ts";
+import { reducedExhaustionLevel } from "./exhaustion.ts";
 import {
   currentActorId,
   normalizeBattleGrapples,
@@ -1760,6 +1764,36 @@ export function applyHpHealing(
   return regainedHitPoints
     ? battleCreatureStateAfterHitPointIncrease(combatant, nextHp)
     : combatant;
+}
+
+/**
+ * The dead creature returned to life: with the revival's Hit Points, 1
+ * Exhaustion level fewer if it has any, and every effect still on it ("the
+ * creature returns to life with any conditions, magical contagions, or curses
+ * that were affecting it at death if the durations of those effects are still
+ * ongoing", SRD 5.2.1 rules-glossary.md, "Dead"). Its Hit Points are set, not
+ * regained, so an effect that prevents regaining them doesn't stop it.
+ */
+export function revivedCreature(
+  creature: BattleCreatureState,
+  revival: Pick<SpellRevival, "hitPoints" | "exhaustionReduction">,
+): BattleCreatureState {
+  return {
+    ...battleCreatureStateAfterHitPointIncrease(
+      creature,
+      Hp(
+        Math.min(
+          Number(effectiveHitPointMaximum(creature)),
+          Number(revival.hitPoints),
+        ),
+      ),
+    ),
+    deathTime: null,
+    exhaustionLevel: reducedExhaustionLevel(
+      creature.exhaustionLevel,
+      revival.exhaustionReduction,
+    ),
+  };
 }
 
 /** Whether an effect keeps the creature from regaining Hit Points. */

@@ -673,13 +673,14 @@ spell's choice of skill) combine everywhere or only on the rolls they share.
 The model compares averages, and reads "their durations overlap" as the
 only condition, so the castings combine everywhere.
 
-## A80: Exhaustion leaves Passive Perception, and a battle keeps the level it starts with
+## A80: Exhaustion leaves Passive Perception, and only returning to life changes its level in a battle
 
 **Assumption:** Exhaustion's penalty applies to the D20 Test roll, so it is a
 term on every attack roll, saving throw and ability check, Death Saving
 Throws among them, but not on Passive Perception, which is a score and not a
-roll. A creature keeps the Exhaustion level it starts the battle with, since
-no battle procedure gives or removes a level. A Character Sheet at level 6 is
+roll. A creature keeps the Exhaustion level it starts the battle with until it
+returns to life from death, with 1 fewer level; no other battle procedure gives
+or removes one. A Character Sheet at level 6 is
 refused at the battle handoff, since its death of Exhaustion has no lifecycle
 state for the battle to start from.
 
@@ -688,7 +689,8 @@ the D20 Test roll and makes level 6 fatal. Passive Perception is a score derived
 from the check bonus with an explicit Advantage adjustment. The SRD does not
 say whether a roll penalty changes that score or how death from Exhaustion
 enters battle. The model therefore leaves the score unchanged and refuses the
-unsupported lethal handoff; it introduces no battle exhaustion-change procedure.
+unsupported lethal handoff. The glossary's "Dead" gives the level lost on
+returning to life.
 
 ## A81: A numeric spell effect is as potent as the size of its change
 
@@ -1567,3 +1569,41 @@ name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
+
+## A126: A revival's minute is ten rounds from the turn the creature died on
+
+**Assumption:** A creature "has died within the last minute" (Revivify) from
+the turn it died on until the turn of the same Initiative place ten rounds
+later, that turn included; after it, the minute is over. A creature's death is
+dated to the turn being taken when it dies, so a creature that dies of its own
+failed Death Saving Throw died on its own turn. If the creature whose turn it
+was leaves the battle, its place in the Initiative order still counts. A
+creature that was already dead when it entered the battle can't be revived in
+it, since the battle doesn't know when it died.
+
+The table answers for the spirit when the caster touches the creature. A
+spirit that refuses leaves the creature dead, and the casting is spent all the
+same: the spell slot, the action and the material. The creature returns with
+its effects, its Unconscious from 0 Hit Points over and its Death Saving Throws
+reset, and keeps its other conditions, Prone among them. Its Hit Points are set
+rather than regained, so an effect that stops it regaining Hit Points doesn't
+stop the revival. A creature whose Hit Point maximum is 0 can't be revived
+(A104). Whether it died of old age, what body parts it is missing, the diamond
+the spell consumes and its ended Attunements are the table's.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Revivify": "You
+touch a creature that has died within the last minute. That creature revives
+with 1 Hit Point. This spell can't revive a creature that has died of old age,
+nor does it restore any missing body parts." `rules-glossary.md`, "Dead": "the
+spirit knows who is casting it and can refuse", "the revival effect determines
+the creature's current Hit Points", and the creature returns "with any
+conditions, magical contagions, or curses that were affecting it at death if
+the durations of those effects are still ongoing". `playing-the-game.md`,
+"The Order of Combat": "A round represents about 6 seconds in the game
+world". The rules don't say on which
+turn of the tenth round a minute is over, or when in the casting the spirit
+refuses.
+
+[Death time](packages/battle-runtime/src/battle-reducer/creature-death.ts) ·
+[Casting](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/revive-dead-creature.ts) ·
+[Return to life](packages/battle-runtime/src/battle-reducer/damage-apply.ts).

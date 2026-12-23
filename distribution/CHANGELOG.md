@@ -37,6 +37,17 @@
   battles and Play Session continuations paused on that hole fail to load
   and must be migrated by hand. Casting outdoors in
   a storm (control of that storm, 1d10 more damage) is not run.
+- Breaking: Revivify now runs in battles (procedure `reviveDeadCreature`). It
+  targets a creature that died within the last ten rounds, which returns with
+  1 Hit Point, its Death Saving Throws reset, 1 Exhaustion level fewer and the
+  effects still on it. The target fill must carry a new table fact,
+  `spellTargetSpiritDecision` (`returns` or `refuses`), which the hole asks for
+  with `requiresSpiritDecision`; a refusal still spends the casting
+  (ASSUMPTIONS A126). The diamond, death of old age and missing body parts stay
+  with the table. Each creature in a battle now has a `deathTime`, so Play
+  Session continuations saved before this change no longer decode.
+  Settling a battle into a Character Sheet now writes the battle's Exhaustion
+  level to the sheet.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to

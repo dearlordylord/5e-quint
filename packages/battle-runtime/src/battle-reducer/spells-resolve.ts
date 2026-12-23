@@ -1077,6 +1077,17 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      reviveDeadCreature: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       heldLightHurl: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -4185,6 +4196,7 @@ function spendSpellActResolutionResources(
       damageReduction: spendSpellCast,
       rollModifier: spendSpellCast,
       makeStable: spendSpellCast,
+      reviveDeadCreature: spendSpellCast,
       heldLight: spendSpellCast,
       heldLightHurl: spendSpellCast,
       objectLight: spendSpellCast,
