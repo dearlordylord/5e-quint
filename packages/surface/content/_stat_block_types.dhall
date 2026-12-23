@@ -321,6 +321,7 @@ let Effect : Type =
       , direction : Optional Text
       , distance : Optional ForcedMovementDistance
       , appliesTo : Optional Text
+      , creaturesAreUnaffected : Optional Bool
       , flammableObjects : Optional Text
       , feet : Optional Natural
       , ability : Optional Text
@@ -354,6 +355,7 @@ let defaultEffect : Effect =
       , direction = None Text
       , distance = None ForcedMovementDistance
       , appliesTo = None Text
+      , creaturesAreUnaffected = None Bool
       , flammableObjects = None Text
       , feet = None Natural
       , ability = None Text
@@ -736,6 +738,10 @@ let startBurningUnlessWornOrCarried : Effect =
       //  { kind = "start_burning"
           , flammableObjects = Some "not_worn_or_carried"
           }
+
+let startBurningObjectUnlessWornOrCarried : Effect =
+          startBurningUnlessWornOrCarried
+      //  { creaturesAreUnaffected = Some True }
 
 let nextAttackRollDisadvantage : { expiresAt : ConditionExpiration } -> Effect =
       λ(input : { expiresAt : ConditionExpiration }) ->
@@ -1706,6 +1712,7 @@ in  { Effect
     , damageUnaffectedByUnderwaterResistance
     , startBurning
     , startBurningUnlessWornOrCarried
+    , startBurningObjectUnlessWornOrCarried
     , targetSavingThrow
     , SavingThrowFailure
     , conditionUntil

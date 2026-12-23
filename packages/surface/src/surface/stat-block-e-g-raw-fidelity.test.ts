@@ -121,12 +121,42 @@ describe("E–G independent RAW fidelity", () => {
     ["Spirit Naga", "Necrotic Ray", "dex"],
     ["Priest", "Radiant Flame", "wis"],
     ["Djinni", "Storm Bolt", "cha"],
+    ["Iron Golem", "Fiery Bolt", "con"],
+    ["Stone Golem", "Force Bolt", "con"],
+    ["Violet Fungus", "Rotting Touch", "con"],
   ] as const)(
     "authors %s %s with the tied-ability ruling's %s",
     (statBlock, attack, ability) => {
       expect(authoredAttack(statBlock, attack).attackAbility).toBe(ability);
     },
   );
+
+  test("counts Constitution only when no other ability fits", () => {
+    // Bite's and Claw's +5 then fits Constitution too, beside Strength and
+    // Dexterity.
+    const hardyGhast = (ability: string) =>
+      withAttackAbilities("Ghast", { Bite: "str", Claw: ability }, { con: 16 });
+    // Force Bolt's +9 then fits Wisdom too.
+    const wiseGolem = (ability: string) =>
+      withAttackAbilities(
+        "Stone Golem",
+        { "Force Bolt": ability },
+        { wis: 20 },
+      );
+
+    expect(() =>
+      projectAuthoredStatBlocks(hardyGhast("str"), EQUIPMENT_SOURCE),
+    ).not.toThrow();
+    expect(() =>
+      projectAuthoredStatBlocks(hardyGhast("con"), EQUIPMENT_SOURCE),
+    ).toThrow(/"evidence":"con","supported":"str"}/);
+    expect(() =>
+      projectAuthoredStatBlocks(wiseGolem("wis"), EQUIPMENT_SOURCE),
+    ).not.toThrow();
+    expect(() =>
+      projectAuthoredStatBlocks(wiseGolem("con"), EQUIPMENT_SOURCE),
+    ).toThrow(/"evidence":"con","supported":"wis"}/);
+  });
 
   test("rejects a tied candidate the ruling doesn't pick", () => {
     expect(() =>

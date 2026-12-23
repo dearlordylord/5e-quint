@@ -472,6 +472,7 @@ const StatBlockAttackNextAttackRollRiderSchema = Schema.Union([
 ]);
 
 const StatBlockAttackBurningRiderSchema = Schema.Struct({
+  creaturesAreUnaffected: Schema.optionalKey(Schema.Literal(true)),
   flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
 });
 

@@ -5968,10 +5968,12 @@ const statBlockDecreaseSpeedFields = <Feet extends Schema.Top>(feet: Feet) => ({
 
 /**
  * "If the target is a creature or a flammable object, it starts burning", or "a
- * flammable object that isn't being worn or carried".
+ * flammable object that isn't being worn or carried". Without "a creature or",
+ * a creature the attack hits doesn't burn.
  */
 const StatBlockStartBurningEffectSchema = Schema.Struct({
   kind: Schema.Literal("start_burning"),
+  creaturesAreUnaffected: optionalExact(Schema.Literal(true)),
   flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
 });
 

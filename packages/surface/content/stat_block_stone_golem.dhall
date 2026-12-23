@@ -1,4 +1,6 @@
-{ challengeRating = 10
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 10
 , id = "stat_block_stone_golem"
 , kind = "statBlock"
 , name = "Stone Golem"
@@ -7,103 +9,7 @@
 , statBlock =
   { abilityScores = { cha = 1, con = 20, dex = 9, int = 3, str = 22, wis = 11 }
   , ac.value = { kind = "literal", value = 18 }
-  , actions =
-    [ { description = Some
-          "The golem makes two attacks, using Slam or Force Bolt in any combination."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural
-                          , dieSize : Natural
-                          , flat : Optional Natural
-                          }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , reachFeet : Natural
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { attackAbility = "str"
-        , attackBonus = { kind = "literal", value = 10 }
-        , attackType = "melee"
-        , kind = "attack_roll"
-        , name = "Slam"
-        , onHit =
-          [ { amount =
-              { expr = { dice = 2, dieSize = 8, flat = Some 6 }
-              , kind = "fixed"
-              , static = 15
-              }
-            , damageType = "bludgeoning"
-            , kind = "damage"
-            }
-          , { amount =
-              { expr = { dice = 2, dieSize = 8, flat = None Natural }
-              , kind = "fixed"
-              , static = 9
-              }
-            , damageType = "force"
-            , kind = "damage"
-            }
-          ]
-        , reachFeet = 5
-        }
-      , procedureOrdinal = 2
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Ranged Attack Roll: +9, range 120 ft. Hit: 22 (4d10) Force damage."
-      , kind = "textOnly"
-      , name = Some "Force Bolt"
-      , procedure =
-          None
-            { attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural
-                          , dieSize : Natural
-                          , flat : Optional Natural
-                          }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , reachFeet : Natural
-            }
-      , procedureOrdinal = 3
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    ]
+  , actions = [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +2 } }, rest = [] : List T.DispatchChoice } } }, T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Slam", attackAbility = "str", attackBonus = +10, reachFeet = 5, onHit = { first = T.damage { damageType = "bludgeoning", dice = 2, dieSize = 8, flat = Some +6, static = 15 }, rest = [ T.damage { damageType = "force", dice = 2, dieSize = 8, flat = None Integer, static = 9 } ] } } }, T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Force Bolt", attackAbility = "con", attackBonus = +9, rangeFeet = { normal = 120, long = 120 }, ammunition = None Text, onHit = { first = T.damage { damageType = "force", dice = 4, dieSize = 10, flat = None Integer, static = 22 }, rest = [] : List T.Effect } } } ]
   , alignment = "unaligned"
   , bonusActions =
     [ { description =

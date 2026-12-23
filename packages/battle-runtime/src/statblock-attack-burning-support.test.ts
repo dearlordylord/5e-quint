@@ -17,6 +17,11 @@ const burning: HitEffect = {
   kind: "start_burning",
   flammableObjects: "not_worn_or_carried",
 };
+const burningObject: HitEffect = {
+  kind: "start_burning",
+  creaturesAreUnaffected: true,
+  flammableObjects: "not_worn_or_carried",
+};
 const poisoned: HitEffect = {
   kind: "apply_condition",
   condition: "poisoned",
@@ -38,6 +43,16 @@ describe("Stat Block burning hit support", () => {
       "a fire",
       [damage, burning],
       [{ flammableObjects: "not_worn_or_carried" }],
+    ],
+    [
+      "a fire for objects only",
+      [damage, burningObject],
+      [
+        {
+          creaturesAreUnaffected: true,
+          flammableObjects: "not_worn_or_carried",
+        },
+      ],
     ],
   ])("reads %s", (_shape, onHit, riders) => {
     expect(supportedStatBlockAttackBurningRiders(attackWith(onHit))).toEqual(

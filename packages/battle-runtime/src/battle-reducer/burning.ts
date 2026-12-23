@@ -79,7 +79,7 @@ export function creatureWithFireOut(
   };
 }
 
-/** The battle once a stat block attack's hit has set its target on fire. */
+/** The battle once a stat block attack has hit a creature it may set on fire. */
 export function battleWithStatBlockAttackBurning(input: {
   readonly state: BattleState;
   readonly attackerId: CombatantId;
@@ -87,7 +87,8 @@ export function battleWithStatBlockAttackBurning(input: {
   readonly attack: StatBlockAttackActionOption;
 }): BattleState {
   const { state, attackerId, targetId, attack } = input;
-  return attack.attack.onHit.burningRider === undefined
+  const rider = attack.attack.onHit.burningRider;
+  return rider === undefined || rider.creaturesAreUnaffected === true
     ? state
     : battleWithCreatureBurning(state, targetId, {
         sourceProcedureRef: attack.procedureRef,

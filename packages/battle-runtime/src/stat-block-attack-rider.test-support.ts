@@ -91,14 +91,25 @@ const ammunitionStocksFor = ({ statBlock }: StatBlockRecord) => {
   }));
 };
 
-/** For a monster whose other sections the battle can't start with yet. */
+/**
+ * For a monster whose other sections, or whose saving throw actions (the Iron
+ * Golem's Poison Breath), the battle can't start with yet.
+ */
 const withOnlyItsActions = (statBlock: StatBlockRecord): StatBlockRecord => {
   const {
     bonusActions: _bonusActions,
     legendaryActions: _legendaryActions,
+    actions = [],
     ...rest
   } = statBlock.statBlock;
-  return { ...statBlock, statBlock: rest };
+  const [first, ...others] = actions.filter(
+    (entry) => entry.kind !== "executable" || entry.procedure.kind !== "save",
+  );
+  if (first === undefined) throw new Error("Expected an action.");
+  return {
+    ...statBlock,
+    statBlock: { ...rest, actions: [first, ...others] },
+  };
 };
 
 /**

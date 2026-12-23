@@ -6243,7 +6243,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit.qnt"
       ],
-      "reason": "The QNT owner covers which targets a hit sets on fire, that a second hit adds no second fire, that a burning creature takes at most one d4 of Fire damage each turn, and that rolling on the ground takes an action and leaves the creature Prone while a table ruling only ends the fire. burning.ts starts the fire, turn-boundary-lifecycle asks for its damage, and extinguish-fire ends it. The runtime contract covers the Fire Elemental's Burn and Multiattack and the Magmin's Touch, Opportunity Attacks and readied attacks, Resistance, Immunity, Concentration, a creature at 0 Hit Points and objects; it does not claim model-based sequencing parity. The later damage of a burning object is the table's.",
+      "reason": "The QNT owner covers which targets a hit sets on fire, that a second hit adds no second fire, that a burning creature takes at most one d4 of Fire damage each turn, and that rolling on the ground takes an action and leaves the creature Prone while a table ruling only ends the fire. burning.ts starts the fire, turn-boundary-lifecycle asks for its damage, and extinguish-fire ends it. The runtime contract covers the Fire Elemental's Burn and Multiattack and the Magmin's Touch, Hurl Flame of the Barbed Devil and the Horned Devil, which burns objects only, Opportunity Attacks and readied attacks, Resistance, Immunity, Concentration, a creature at 0 Hit Points and objects; it does not claim model-based sequencing parity. The later damage of a burning object is the table's.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/burning.ts",
@@ -6256,6 +6256,8 @@
       "surfaceEvidence": [
         ".references/srd-5.2.1/monsters-A-Z.md#Fire Elemental",
         ".references/srd-5.2.1/monsters-A-Z.md#Magmin",
+        ".references/srd-5.2.1/monsters-A-Z.md#Barbed Devil",
+        ".references/srd-5.2.1/monsters-A-Z.md#Horned Devil",
         ".references/srd-5.2.1/rules-glossary.md#Burning [Hazard]",
         "ASSUMPTIONS.md#A144"
       ],

@@ -79,11 +79,42 @@
         }
       },
       {
-        "description": "Ranged Attack Roll: +8, range 150 ft. Hit: 26 (5d8 + 4) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.",
-        "kind": "textOnly",
-        "name": "Hurl Flame",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "cha",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 8
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Hurl Flame",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 5,
+                  "dieSize": 8,
+                  "flat": 4
+                },
+                "kind": "fixed",
+                "static": 26
+              },
+              "damageType": "fire",
+              "kind": "damage"
+            },
+            {
+              "creaturesAreUnaffected": true,
+              "flammableObjects": "not_worn_or_carried",
+              "kind": "start_burning"
+            }
+          ],
+          "rangeFeet": {
+            "long": 150,
+            "normal": 150
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

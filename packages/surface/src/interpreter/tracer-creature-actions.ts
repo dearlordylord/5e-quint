@@ -630,7 +630,13 @@ function traceStartBurning(
     id: effectId,
     category: "effect",
     atomKind: effect.kind,
-    label: `${effect.kind}\nflammable objects: ${effect.flammableObjects}`,
+    label: [
+      effect.kind,
+      ...(effect.creaturesAreUnaffected === undefined
+        ? []
+        : ["creatures: unaffected"]),
+      `flammable objects: ${effect.flammableObjects}`,
+    ].join("\n"),
   });
   return { effectId, scalingEffect: null };
 }

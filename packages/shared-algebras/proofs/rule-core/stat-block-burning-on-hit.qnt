@@ -5,7 +5,8 @@
 // - monsters-A-Z.md, Fire Elemental, Burn: "If the target is a creature or a
 //   flammable object, it starts burning." Magmin, Touch: "If the target is a
 //   creature or a flammable object that isn't being worn or carried, it starts
-//   burning."
+//   burning." Barbed Devil and Horned Devil, Hurl Flame: "If the target is a
+//   flammable object that isn't being worn or carried, it starts burning."
 // - rules-glossary.md, "Burning [Hazard]": "A burning creature or object takes
 //   1d4 Fire damage at the start of each of its turns. As an action, you can
 //   extinguish fire on yourself by giving yourself the Prone condition and
@@ -17,6 +18,8 @@ module statBlockBurningOnHit {
   type FlammableObjects =
     | AnyFlammableObject
     | FlammableObjectNotWornOrCarried
+
+  type FireRider = { creaturesAreUnaffected: bool, objects: FlammableObjects }
 
   type AttackTarget =
     | CreatureTarget
@@ -32,16 +35,16 @@ module statBlockBurningOnHit {
     | RollsOnTheGround({ hasAction: bool })
     | DousedSubmergedOrSuffocated
 
-  pure def hitStartsFire(objects: FlammableObjects, target: AttackTarget): bool =
+  pure def hitStartsFire(rider: FireRider, target: AttackTarget): bool =
     match target {
-      | CreatureTarget => true
+      | CreatureTarget => not(rider.creaturesAreUnaffected)
       | ObjectTarget(object) =>
-          object.flammable and (objects == AnyFlammableObject or not(object.wornOrCarried))
+          object.flammable and (rider.objects == AnyFlammableObject or not(object.wornOrCarried))
     }
 
   /// Burning is a state, so a second fire changes nothing.
-  pure def creatureAfterAttack(creature: CreatureState, hit: bool): CreatureState =
-    if (hit) { ...creature, burning: true } else creature
+  pure def creatureAfterAttack(rider: FireRider, creature: CreatureState, hit: bool): CreatureState =
+    if (hit and hitStartsFire(rider, CreatureTarget)) { ...creature, burning: true } else creature
 
   /// The most one d4 can deal, before the creature's Resistance or Immunity.
   pure def greatestTurnStartFireDamage(creature: CreatureState): int =

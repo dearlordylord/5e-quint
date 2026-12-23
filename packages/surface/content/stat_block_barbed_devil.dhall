@@ -38,7 +38,7 @@ in  { challengeRating = 5
                       }
                 }
             , T.executable { procedureOrdinal = 3, procedure = T.meleeAttack { name = "Tail", attackAbility = "str", attackBonus = +6, reachFeet = 10, onHit = { first = T.damage { damageType = "slashing", dice = 2, dieSize = 10, flat = Some +3, static = 14 }, rest = [] : List T.Effect } } }
-            , T.textOnly { procedureOrdinal = 4, name = "Hurl Flame", description = "Ranged Attack Roll: +5, range 150 ft. Hit: 17 (5d6) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.", reason = "unsupported_action_shape" }
+            , T.executable { procedureOrdinal = 4, procedure = T.rangedAttack { name = "Hurl Flame", attackAbility = "cha", attackBonus = +5, rangeFeet = { normal = 150, long = 150 }, ammunition = None Text, onHit = { first = T.damage { damageType = "fire", dice = 5, dieSize = 6, flat = None Integer, static = 17 }, rest = [ T.startBurningObjectUnlessWornOrCarried ] } } }
             ]
         , traits =
             [ T.trait { name = "Barbed Hide", description = "At the start of each of its turns, the devil deals 5 (1d10) Piercing damage to any creature it is grappling or any creature grappling it.", effectKind = None Text }

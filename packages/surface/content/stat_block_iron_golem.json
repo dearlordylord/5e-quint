@@ -24,11 +24,24 @@
     },
     "actions": [
       {
-        "description": "The golem makes two attacks, using Bladed Arm or Fiery Bolt in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinals": [
+                2,
+                3
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -79,11 +92,36 @@
         }
       },
       {
-        "description": "Ranged Attack Roll: +10, range 120 ft. Hit: 36 (8d8) Fire damage.",
-        "kind": "textOnly",
-        "name": "Fiery Bolt",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "con",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 10
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Fiery Bolt",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 8,
+                  "dieSize": 8
+                },
+                "kind": "fixed",
+                "static": 36
+              },
+              "damageType": "fire",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 120,
+            "normal": 120
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

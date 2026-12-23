@@ -54284,11 +54284,41 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Hurl Flame",
-                  "description": "Ranged Attack Roll: +5, range 150 ft. Hit: 17 (5d6) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "start_burning",
+                        "creaturesAreUnaffected": true,
+                        "flammableObjects": "not_worn_or_carried"
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hurl Flame"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -70158,21 +70188,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The fungus makes two Rotting Touch attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Rotting Touch",
-                  "description": "Melee Attack Roll: +2, reach 10 ft. Hit: 4 (1d8) Necrotic damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "necrotic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rotting Touch"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -78801,11 +78863,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Hurl Flame",
-                  "description": "Ranged Attack Roll: +8, range 150 ft. Hit: 26 (5d8 + 4) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 26
+                        }
+                      },
+                      {
+                        "kind": "start_burning",
+                        "creaturesAreUnaffected": true,
+                        "flammableObjects": "not_worn_or_carried"
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hurl Flame"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -79990,11 +80083,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The golem makes two attacks, using Bladed Arm or Fiery Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -80045,11 +80151,36 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Fiery Bolt",
-                  "description": "Ranged Attack Roll: +10, range 120 ft. Hit: 36 (8d8) Fire damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 10
+                    },
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 8,
+                            "dieSize": 8
+                          },
+                          "static": 36
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Fiery Bolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -97818,11 +97949,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The golem makes two attacks, using Slam or Force Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -97873,11 +98017,36 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Force Bolt",
-                  "description": "Ranged Attack Roll: +9, range 120 ft. Hit: 22 (4d10) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "static": 22
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Force Bolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -143918,11 +144087,41 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Hurl Flame",
-                  "description": "Ranged Attack Roll: +5, range 150 ft. Hit: 17 (5d6) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "start_burning",
+                        "creaturesAreUnaffected": true,
+                        "flammableObjects": "not_worn_or_carried"
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hurl Flame"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -159792,21 +159991,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The fungus makes two Rotting Touch attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Rotting Touch",
-                  "description": "Melee Attack Roll: +2, reach 10 ft. Hit: 4 (1d8) Necrotic damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "necrotic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rotting Touch"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -168435,11 +168666,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Hurl Flame",
-                  "description": "Ranged Attack Roll: +8, range 150 ft. Hit: 26 (5d8 + 4) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 26
+                        }
+                      },
+                      {
+                        "kind": "start_burning",
+                        "creaturesAreUnaffected": true,
+                        "flammableObjects": "not_worn_or_carried"
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hurl Flame"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -169624,11 +169886,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The golem makes two attacks, using Bladed Arm or Fiery Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -169679,11 +169954,36 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Fiery Bolt",
-                  "description": "Ranged Attack Roll: +10, range 120 ft. Hit: 36 (8d8) Fire damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 10
+                    },
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 8,
+                            "dieSize": 8
+                          },
+                          "static": 36
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Fiery Bolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -187452,11 +187752,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The golem makes two attacks, using Slam or Force Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -187507,11 +187820,36 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Force Bolt",
-                  "description": "Ranged Attack Roll: +9, range 120 ft. Hit: 22 (4d10) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "static": 22
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Force Bolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -212194,11 +212532,41 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Hurl Flame",
-                  "description": "Ranged Attack Roll: +5, range 150 ft. Hit: 17 (5d6) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "start_burning",
+                        "creaturesAreUnaffected": true,
+                        "flammableObjects": "not_worn_or_carried"
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hurl Flame"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -228068,21 +228436,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The fungus makes two Rotting Touch attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Rotting Touch",
-                  "description": "Melee Attack Roll: +2, reach 10 ft. Hit: 4 (1d8) Necrotic damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "necrotic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rotting Touch"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -236711,11 +237111,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Hurl Flame",
-                  "description": "Ranged Attack Roll: +8, range 150 ft. Hit: 26 (5d8 + 4) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 26
+                        }
+                      },
+                      {
+                        "kind": "start_burning",
+                        "creaturesAreUnaffected": true,
+                        "flammableObjects": "not_worn_or_carried"
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hurl Flame"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -237900,11 +238331,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The golem makes two attacks, using Bladed Arm or Fiery Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -237955,11 +238399,36 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Fiery Bolt",
-                  "description": "Ranged Attack Roll: +10, range 120 ft. Hit: 36 (8d8) Fire damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 10
+                    },
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 8,
+                            "dieSize": 8
+                          },
+                          "static": 36
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Fiery Bolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -255728,11 +256197,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The golem makes two attacks, using Slam or Force Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -255783,11 +256265,36 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Force Bolt",
-                  "description": "Ranged Attack Roll: +9, range 120 ft. Hit: 22 (4d10) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "static": 22
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Force Bolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -281478,11 +281985,41 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 4,
-                  "name": "Hurl Flame",
-                  "description": "Ranged Attack Roll: +5, range 150 ft. Hit: 17 (5d6) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 6
+                          },
+                          "static": 17
+                        }
+                      },
+                      {
+                        "kind": "start_burning",
+                        "creaturesAreUnaffected": true,
+                        "flammableObjects": "not_worn_or_carried"
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hurl Flame"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -297352,21 +297889,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The fungus makes two Rotting Touch attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Rotting Touch",
-                  "description": "Melee Attack Roll: +2, reach 10 ft. Hit: 4 (1d8) Necrotic damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 2
+                    },
+                    "reachFeet": 10,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "necrotic",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 8
+                          },
+                          "static": 4
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Rotting Touch"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -305995,11 +306564,42 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Hurl Flame",
-                  "description": "Ranged Attack Roll: +8, range 150 ft. Hit: 26 (5d8 + 4) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "cha",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 8
+                    },
+                    "rangeFeet": {
+                      "normal": 150,
+                      "long": 150
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 5,
+                            "dieSize": 8,
+                            "flat": 4
+                          },
+                          "static": 26
+                        }
+                      },
+                      {
+                        "kind": "start_burning",
+                        "creaturesAreUnaffected": true,
+                        "flammableObjects": "not_worn_or_carried"
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Hurl Flame"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -307184,11 +307784,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The golem makes two attacks, using Bladed Arm or Fiery Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -307239,11 +307852,36 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Fiery Bolt",
-                  "description": "Ranged Attack Roll: +10, range 120 ft. Hit: 36 (8d8) Fire damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 10
+                    },
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "fire",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 8,
+                            "dieSize": 8
+                          },
+                          "static": 36
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Fiery Bolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -324824,11 +325462,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The golem makes two attacks, using Slam or Force Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -324879,11 +325530,36 @@
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 3,
-                  "name": "Force Bolt",
-                  "description": "Ranged Attack Roll: +9, range 120 ft. Hit: 22 (4d10) Force damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "con",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 9
+                    },
+                    "rangeFeet": {
+                      "normal": 120,
+                      "long": 120
+                    },
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "force",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 4,
+                            "dieSize": 10
+                          },
+                          "static": 22
+                        }
+                      }
+                    ],
+                    "attackType": "ranged",
+                    "name": "Force Bolt"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

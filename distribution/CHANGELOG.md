@@ -2,6 +2,14 @@
 
 ## 0.2.0 — unreleased
 
+- Five more Stat Block attacks run: Hurl Flame of the Barbed Devil and the Horned
+  Devil, the Iron Golem's Fiery Bolt, the Stone Golem's Force Bolt and the Violet
+  Fungus's Rotting Touch. So do the Multiattacks of the two golems and the Violet
+  Fungus. Hurl Flame sets an object on fire, but not a creature. An attack whose
+  bonus fits Constitution alone uses Constitution (ASSUMPTIONS A108). A battle
+  still can't start with an Iron Golem, because its Poison Breath doesn't run yet.
+  Breaking: an authored attack's `start_burning`, and the attack option's
+  `burningRider`, can have `creaturesAreUnaffected`.
 - Three Stat Block attacks with special damage run, and so does the
   Half-Dragon's Multiattack. The Clay Golem's Slam reduces its target's Hit Point
   maximum by the Acid damage taken only (ASSUMPTIONS A104). The Half-Dragon's

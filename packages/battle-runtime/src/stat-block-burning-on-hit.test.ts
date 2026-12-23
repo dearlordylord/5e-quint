@@ -61,13 +61,15 @@ import { requireCombatant } from "./unit-profile-admission-creature-fixture.test
 
 const BURN = "Burn";
 const TOUCH = "Touch";
+const HURL_FLAME = "Hurl Flame";
+type Attacker = "fire_elemental" | "magmin" | "barbed_devil" | "horned_devil";
 const BURN_DAMAGE = 10;
 const magminId = combatantId("magmin");
 const objectId = battleObjectId("tapestry");
 
-/** A Fire Elemental or a Magmin, then the fighter it attacks, then a Magmin. */
+/** The monster, then the fighter it attacks, then a Magmin. */
 const battle = (
-  attacker: "fire_elemental" | "magmin" = "fire_elemental",
+  attacker: Attacker = "fire_elemental",
   fighter: Partial<Parameters<typeof characterSeed>[0]> = {},
 ): BattleState =>
   startBattleRight({
@@ -152,6 +154,21 @@ describe("battle runtime: a hit that starts a fire", () => {
           expiresAt: { kind: "untilExtinguished" },
         },
       ]);
+      expect(snapshotRoundTrip(hit)).toEqual(snapshotBattle(hit));
+    },
+  );
+
+  test.each([
+    ["barbed_devil", 17],
+    ["horned_devil", 26],
+  ] as const)(
+    "the %s's Hurl Flame deals its damage and sets no creature on fire",
+    (attacker, damage) => {
+      const state = battle(attacker);
+      const hit = battleAfterAttack({ state, attackName: HURL_FLAME });
+
+      expect(hpLost(state, hit)).toBe(damage);
+      expect(burningEffects(hit)).toEqual([]);
       expect(snapshotRoundTrip(hit)).toEqual(snapshotBattle(hit));
     },
   );
@@ -491,7 +508,7 @@ describe("battle runtime: extinguishing a fire", () => {
 
 /** The attack on the tapestry, up to and with its attack roll. */
 const attackOnObject = (
-  attacker: "fire_elemental" | "magmin",
+  attacker: Attacker,
   attackName: string,
   flammability: BattleObjectFlammability | undefined,
   roll: typeof HIT | typeof MISS = HIT,
@@ -507,7 +524,14 @@ const attackOnObject = (
         kind: "attackObjectTarget",
         actorId: goblinId,
         objectId,
-        range: { kind: "meleeReach" },
+        range:
+          attackName === HURL_FLAME
+            ? {
+                kind: "rangedRange",
+                band: "normal",
+                enemyWithin5FeetCanSeeAttacker: false,
+              }
+            : { kind: "meleeReach" },
         attackerCanSeeObject: true,
         cover: "none",
         armorClass: armorClass(11),
@@ -551,6 +575,10 @@ describe("battle runtime: setting an object on fire", () => {
     ["fire_elemental", BURN, "flammableWornOrCarried", true],
     ["magmin", TOUCH, "flammableUnattended", true],
     ["magmin", TOUCH, "flammableWornOrCarried", false],
+    ["barbed_devil", HURL_FLAME, "flammableUnattended", true],
+    ["barbed_devil", HURL_FLAME, "flammableWornOrCarried", false],
+    ["horned_devil", HURL_FLAME, "flammableUnattended", true],
+    ["horned_devil", HURL_FLAME, "notFlammable", false],
   ] as const)(
     "the %s's %s on an object that is %s: burning %s",
     (attacker, attackName, kind, burns) => {

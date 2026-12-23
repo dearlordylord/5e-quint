@@ -400,10 +400,12 @@ type StatBlockProcedureEffect =
     }
   /**
    * "If the target is a creature or a flammable object, it starts burning"; the
-   * Magmin's Touch adds "that isn't being worn or carried" to the object.
+   * Magmin's Touch adds "that isn't being worn or carried" to the object, and
+   * the devils' Hurl Flame names no creature.
    */
   | {
       readonly kind: "start_burning";
+      readonly creaturesAreUnaffected?: true;
       readonly flammableObjects: "any" | "not_worn_or_carried";
     }
   /**

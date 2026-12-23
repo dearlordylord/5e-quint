@@ -1397,6 +1397,8 @@ A "Melee or Ranged Attack Roll" (the Guard's Spear) follows the melee rule both
 ways, because a thrown Melee weapon uses its melee attack's ability modifier.
 Where this picks none (no Strength or Dexterity in melee, or two such
 abilities at range), any ability that fits may be authored.
+Constitution counts only when no other ability fits: the Iron Golem's Fiery
+Bolt, the Stone Golem's Force Bolt and the Violet Fungus's Rotting Touch use it.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters.md`, "Attack
 Notation," gives only the attack's bonus, not its ability.
@@ -1407,9 +1409,10 @@ the spellcasting ability for a spell attack. "Some features let you use
 different ability modifiers," such as Finesse (Strength or Dexterity), so the
 printed bonus overrides the default only when the default doesn't fit it: a
 melee attack Strength doesn't fit is taken as Finesse-like, and a ranged
-attack Dexterity doesn't fit as magic. The ability matters only to rules that
-name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
-Tests.
+attack Dexterity doesn't fit as magic. No default names Constitution, so it is
+the last choice; the Stone Golem's Slow has it as its spellcasting ability. The
+ability matters only to rules that name it, such as Ray of Enfeeblement's
+Disadvantage on Strength-based D20 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
 

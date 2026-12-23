@@ -97,8 +97,6 @@ import {
  */
 
 const ABILITY_NAMES = ABILITIES;
-const ATTACK_ABILITY_NAMES = ["str", "dex", "int", "wis", "cha"] as const;
-type AttackAbility = (typeof ATTACK_ABILITY_NAMES)[number];
 type AbilityMatrixFact = {
   readonly ability: Ability;
   readonly score: AbilityScore;
@@ -386,7 +384,7 @@ const fallbackWalkSpeed: StandaloneStatBlockSpeedEntry = {
   feet: minimumStandaloneStatBlockValue,
 };
 const ProcedureSectionSchema = Schema.Literals(PROCEDURE_SECTIONS);
-const AttackAbilitySchema = Schema.Literals(ATTACK_ABILITY_NAMES);
+const AttackAbilitySchema = Schema.Literals(ABILITY_NAMES);
 const DEPENDENCY_FALLBACK_IMMUNITY = Schema.decodeUnknownSync(
   CreatureImmunityListSchema,
   STRICT_OBJECT_PARSE_OPTIONS,
@@ -561,6 +559,7 @@ const AttackEffectProjectionSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("start_burning"),
+    creaturesAreUnaffected: exactOptional(Schema.Literal(true)),
     flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
   }),
   Schema.Struct({
@@ -1031,20 +1030,24 @@ const normalizedProcedureName = (value: string): string =>
       qualifier === undefined ? "" : ` (${qualifier})`,
   );
 
-const isAttackAbility = (ability: Ability): ability is AttackAbility =>
-  ATTACK_ABILITY_NAMES.some((attackAbility) => attackAbility === ability);
-
+/**
+ * The abilities a Stat Block attack's printed bonus fits. Constitution counts
+ * only when no other ability fits (ASSUMPTIONS.md A108).
+ */
 const rawAttackAbilityCandidates = (
   abilityScores: Readonly<Record<Ability, number>>,
   challengeRating: ChallengeRating,
   attackBonus: number,
-): readonly AttackAbility[] =>
-  ATTACK_ABILITY_NAMES.filter(
+): readonly Ability[] => {
+  const fitting = ABILITY_NAMES.filter(
     (ability) =>
       Math.floor((abilityScores[ability] - 10) / 2) +
         statBlockProficiencyBonusForChallengeRating(challengeRating) ===
       attackBonus,
   );
+  const usual = fitting.filter((ability) => ability !== "con");
+  return usual.length === 0 ? fitting : usual;
+};
 
 type AuthoredAttackType = Extract<
   ProcedureProjection,
@@ -1060,9 +1063,9 @@ type AuthoredAttackType = Extract<
  */
 const tiedAttackAbility = (
   attackType: AuthoredAttackType,
-  candidates: readonly AttackAbility[],
-): AttackAbility | undefined => {
-  const fits = (ability: AttackAbility) => candidates.includes(ability);
+  candidates: readonly Ability[],
+): Ability | undefined => {
+  const fits = (ability: Ability) => candidates.includes(ability);
   if (attackType !== "ranged") {
     return fits("str") ? "str" : fits("dex") ? "dex" : undefined;
   }
@@ -1072,7 +1075,7 @@ const tiedAttackAbility = (
 };
 
 const attackAbilityEvidence = (
-  candidates: readonly AttackAbility[],
+  candidates: readonly Ability[],
 ): AttackAbilityEvidence | undefined => {
   const [first, second, ...rest] = candidates;
   if (first === undefined) return undefined;
@@ -4255,7 +4258,7 @@ const speedDecreaseEffect = (
 };
 
 const START_BURNING_TEXT =
-  /If the target is a creature or a flammable object(?<unattended> that isn't being worn or carried)?, it starts burning\.?$/;
+  /If the target is (?<creature>a creature or )?a flammable object(?<unattended> that isn't being worn or carried)?, it starts burning\.?$/;
 
 /** The hit's start of the Burning hazard. */
 const startBurningEffect = (hit: string): readonly AttackEffectProjection[] => {
@@ -4265,6 +4268,9 @@ const startBurningEffect = (hit: string): readonly AttackEffectProjection[] => {
     : [
         {
           kind: "start_burning",
+          ...(match.groups?.creature === undefined
+            ? { creaturesAreUnaffected: true as const }
+            : {}),
           flammableObjects:
             match.groups?.unattended === undefined
               ? "any"
@@ -6548,10 +6554,7 @@ const projectExecutableProcedure = (
             ? tiedAttackAbility(attack.attackType, candidates)
             : undefined;
         const allowed = ruled === undefined ? candidates : [ruled];
-        if (
-          !isAttackAbility(attack.attackAbility) ||
-          !allowed.includes(attack.attackAbility)
-        ) {
+        if (!allowed.includes(attack.attackAbility)) {
           return unsupportedEvidence(
             issueContext,
             `procedures.${attack.name}.attackAbility`,

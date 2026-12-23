@@ -26,8 +26,37 @@ describe("start burning hit effect RAW fidelity", () => {
           { kind: "start_burning", flammableObjects },
         ],
       });
+      expect(raw).not.toHaveProperty("onHit.1.creaturesAreUnaffected");
       expect(
         authoredProcedureProjection(MONSTERS, statBlock, procedure),
+      ).toEqual(raw);
+    },
+  );
+
+  test.each([
+    ["Barbed Devil", 5, 17],
+    ["Horned Devil", 8, 26],
+  ] as const)(
+    "%s's Hurl Flame has one range and sets fire to objects only",
+    (statBlock, attackBonus, average) => {
+      const raw = rawProcedureProjection(MONSTERS, statBlock, "Hurl Flame");
+
+      expect(raw).toMatchObject({
+        kind: "attack_roll",
+        attackType: "ranged",
+        attackBonus,
+        rangeFeet: { normal: 150, long: 150 },
+        onHit: [
+          { kind: "damage", damageType: "fire", amount: { static: average } },
+          {
+            kind: "start_burning",
+            creaturesAreUnaffected: true,
+            flammableObjects: "not_worn_or_carried",
+          },
+        ],
+      });
+      expect(
+        authoredProcedureProjection(MONSTERS, statBlock, "Hurl Flame"),
       ).toEqual(raw);
     },
   );

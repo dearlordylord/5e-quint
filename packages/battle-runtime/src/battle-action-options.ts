@@ -210,7 +210,7 @@ type SupportedStatBlockAttackHitPointMaximumDecreaseEffect = Extract<
   { readonly kind: "decrease_hit_point_maximum_by_damage_taken" }
 >;
 
-/** The fire the hit starts on its target (Burn, Touch). */
+/** The fire the hit starts on its target (Burn, Touch, Hurl Flame). */
 export type StatBlockAttackStartBurningEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "start_burning" }
@@ -623,10 +623,13 @@ export type StatBlockAttackLimitRider =
       readonly expiresAt: "target_next_turn_end";
     };
 
-/** "If the target is a creature or a flammable object, it starts burning." */
-export type StatBlockAttackBurningRider = Pick<
+/**
+ * "If the target is a creature or a flammable object, it starts burning." An
+ * attack that names an object only leaves creatures unaffected.
+ */
+export type StatBlockAttackBurningRider = Omit<
   StatBlockAttackStartBurningEffect,
-  "flammableObjects"
+  "kind"
 >;
 
 /**

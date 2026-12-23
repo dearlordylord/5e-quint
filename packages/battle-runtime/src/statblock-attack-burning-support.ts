@@ -2,12 +2,15 @@
 // RAW: .references/srd-5.2.1/monsters-A-Z.md, Fire Elemental, "Burn": "If the
 // target is a creature or a flammable object, it starts burning." Magmin,
 // "Touch": "[...] a flammable object that isn't being worn or carried [...]".
+// Barbed Devil and Horned Devil, "Hurl Flame": "If the target is a flammable
+// object that isn't being worn or carried, it starts burning."
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import type {
   StatBlockAttackBurningRider,
   StatBlockAttackStartBurningEffect,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
+import { optionalProperty } from "./optional-property.ts";
 import { lastHitRiderAfterBaseDamage } from "./statblock-attack-last-hit-rider-support.ts";
 
 type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
@@ -39,6 +42,9 @@ export function supportedStatBlockAttackBurningRiders({
       onHit,
       "start_burning",
       statBlockAttackHitEffectIsStartBurning,
-    )?.map(({ flammableObjects }) => ({ flammableObjects })) ?? null
+    )?.map(({ creaturesAreUnaffected, flammableObjects }) => ({
+      ...optionalProperty("creaturesAreUnaffected", creaturesAreUnaffected),
+      flammableObjects,
+    })) ?? null
   );
 }

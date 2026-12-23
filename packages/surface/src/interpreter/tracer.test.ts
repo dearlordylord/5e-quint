@@ -865,6 +865,11 @@ describe("Surface trace interpreter", () => {
                       flammableObjects: "not_worn_or_carried",
                     },
                     {
+                      kind: "start_burning",
+                      creaturesAreUnaffected: true,
+                      flammableObjects: "not_worn_or_carried",
+                    },
+                    {
                       kind: "target_saving_throw",
                       ability: "con",
                       dc: 10,
@@ -1190,6 +1195,7 @@ describe("Surface trace interpreter", () => {
       "prevent_reactions\nuntil source_next_turn_start",
       "decrease_speed\n-10 feet\nuntil target_next_turn_end",
       "start_burning\nflammable objects: not_worn_or_carried",
+      "start_burning\ncreatures: unaffected\nflammable objects: not_worn_or_carried",
       "target_saving_throw\ncon DC 10\nnot affected: undead/elf\non failure paralyzed until target_next_turn_end",
       "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
       "target_saving_throw\ncon DC 21\non failure poisoned until a save at target_each_turn_end, at most 1 minute, with no Hit Point regain and poison damage at each turn's start",
@@ -1428,6 +1434,12 @@ describe("Surface trace interpreter", () => {
         category: "effect",
         atomKind: "start_burning",
         label: "start_burning\nflammable objects: not_worn_or_carried",
+      },
+      {
+        category: "effect",
+        atomKind: "start_burning",
+        label:
+          "start_burning\ncreatures: unaffected\nflammable objects: not_worn_or_carried",
       },
       {
         category: "effect",
