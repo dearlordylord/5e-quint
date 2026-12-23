@@ -1175,6 +1175,20 @@ function combatantHasDamageImmunity(
   );
 }
 
+function statBlockOrEffectResistsDamageType(
+  target: BattleCreatureState,
+  damageType: DamageType,
+): boolean {
+  return (
+    (target.origin.kind === "statBlock" &&
+      target.origin.mechanics.resistances.includes(damageType)) ||
+    target.activeEffects.some(
+      (effect) =>
+        effect.kind === "damageResistance" && effect.damageType === damageType,
+    )
+  );
+}
+
 /**
  * Whether the creature has Resistance to the damage type. RAW:
  * rules-glossary.md, "Petrified": "You have Resistance to all damage."
@@ -1185,12 +1199,7 @@ export function combatantHasDamageResistance(
   damageType: DamageType,
 ): boolean {
   return (
-    (target.origin.kind === "statBlock" &&
-      target.origin.mechanics.resistances.includes(damageType)) ||
-    target.activeEffects.some(
-      (effect) =>
-        effect.kind === "damageResistance" && effect.damageType === damageType,
-    ) ||
+    statBlockOrEffectResistsDamageType(target, damageType) ||
     hasCondition(combatantConditions(state, target), "petrified") ||
     combatantHasLinkedDefenseResistanceDamageShareResistance(target) ||
     characterExecutionGrantsPassiveDamageResistance(target, damageType) ||
