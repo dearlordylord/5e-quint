@@ -1,3 +1,5 @@
+import type { BattleActiveEffectSource } from "./active-effect/source.ts";
+import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
 import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
@@ -1692,12 +1694,100 @@ function retainedSiphoningMetamagicIssue(
     : "A saved paid siphoning checkpoint contradicts its accepted Metamagic choices.";
 }
 
+function retainedAreaRestraintIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  effect: BattleActiveEffect,
+): string | undefined {
+  if (effect.kind !== "condition" || effect.end.kind !== "escape")
+    return undefined;
+  if (effect.end.sourceAreaEffectRef === undefined)
+    return retainedUnlinkedAreaRestraintIssue(state, effect);
+  const sourceAreaEffectRef = effect.end.sourceAreaEffectRef;
+  const area = state.combatants
+    .get(effect.sourceCombatantId)
+    ?.activeEffects.find(
+      (candidate) => candidate.effectRef === sourceAreaEffectRef,
+    );
+  if (!areaRestraintSourceMatches(area, effect))
+    return "A saved area Restraint has no matching source area occurrence.";
+  return retainedAreaRestraintShapeIssue(state, area, effect);
+}
+
+function retainedAreaRestraintShapeIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  area: BattleActiveEffect,
+  effect: Extract<BattleActiveEffect, { readonly kind: "condition" }>,
+): string | undefined {
+  return areaRestraintSourceKindMatches(state, area) &&
+    effect.conditions.length === 1 &&
+    effect.conditions[0] === "restrained"
+    ? undefined
+    : "A saved area Restraint has an incompatible source area or condition.";
+}
+
+function areaRestraintSourceMatches(
+  area: BattleActiveEffect | undefined,
+  effect: BattleActiveEffectSource,
+): area is BattleActiveEffect & BattleActiveEffectSource {
+  return (
+    area !== undefined &&
+    "sourceProcedureRef" in area &&
+    area.sourceProcedureRef === effect.sourceProcedureRef &&
+    area.sourceCombatantId === effect.sourceCombatantId
+  );
+}
+
+function retainedUnlinkedAreaRestraintIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  effect: BattleActiveEffectSource,
+): string | undefined {
+  const hasArea = state.combatants
+    .get(effect.sourceCombatantId)
+    ?.activeEffects.some(
+      (candidate) =>
+        "sourceProcedureRef" in candidate &&
+        candidate.sourceProcedureRef === effect.sourceProcedureRef &&
+        areaRestraintSourceKindMatches(state, candidate),
+    );
+  return hasArea
+    ? "A saved area Restraint needs its original source area occurrence; recover the saved Battle before continuing."
+    : undefined;
+}
+
+function areaRestraintSourceKindMatches(
+  state: BattleRuntimeSessionContinuation["state"],
+  effect: BattleActiveEffect,
+): boolean {
+  if (effect.kind === "persistentAreaSaveConditionEscape") return true;
+  if (effect.kind !== "persistentAreaSaveDamage") return false;
+  const owner = state.combatants.get(effect.sourceCombatantId);
+  if (owner === undefined) return false;
+  const bound = boundPersistentAreaSaveDamageEffect(owner, effect);
+  return (
+    bound?.kind === "stationary" &&
+    bound.facts.hazard.kind === "damageAndRestrained"
+  );
+}
+
+function validateRetainedAreaRestraints(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const combatant of retained.state.combatants.values()) {
+    for (const effect of combatant.activeEffects) {
+      const issue = retainedAreaRestraintIssue(retained.state, effect);
+      if (issue !== undefined) return Result.fail(issue);
+    }
+  }
+  return Result.succeed(undefined);
+}
+
 function validateRetainedSession(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
   return Result.gen(function* () {
     yield* validateRetainedCombatants(retained);
     yield* validateRetainedAttunements(retained);
+    yield* validateRetainedAreaRestraints(retained);
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);

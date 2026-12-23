@@ -1408,6 +1408,12 @@ itself is at its own place and takes no facts. Bardic Inspiration asks the same
 question the other way round, whether its target sees the Bard, and a target
 that hears the Bard within 60 feet doesn't need to.
 
+Whether a caster sees a point it picks (Call Lightning's cloud and bolts, or
+Black Tentacles' ground) uses the same decision. The point is never Invisible or
+hidden, and the table supplies its spatial facts because it has no state of its
+own. A point outside the caster's sight is refused. Black Tentacles asks for
+"ground that you can see within range"; the Glyph exception is recorded in A142.
+
 A Frightened creature has Disadvantage on its attack rolls and ability checks
 while a source of its fear is within its line of sight. The source is the
 creature whose spell, feature or other effect frightens it. Before each attack
@@ -1466,7 +1472,8 @@ not replace the independent range, path, cover or area-membership checks.
 
 **Assumption:** When the areas of two or more castings of the same spell hold
 a creature at the moment one of them would make it save (Conjure Woodland
-Beings, Spirit Guardians, Cloudkill, Insect Plague), only one casting applies:
+Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles), only one
+casting applies:
 the most potent, which for a damage area is the one with more damage (more or
 bigger dice), or the most recent of equally potent castings. Recency is the
 round and turn order of the turns they were cast on; two castings of one turn
@@ -2209,3 +2216,26 @@ earlier the same day.
 
 [Choice](packages/battle-runtime/src/battle-reducer/failed-saving-throw-success.ts) ·
 [Lair](packages/battle-runtime/src/stat-block-authored-projection.ts).
+
+## A142: Black Tentacles hurt a creature before they hold it, and each casting holds it separately
+
+**Assumption:** A creature that fails its save against Black Tentacles takes
+the damage first and is Restrained after it. If the damage ends the spell (the
+caster is caught by its own tentacles and loses Concentration), nothing is
+left to hold the creature. The hold stays when the creature is moved out of
+the area, and a later successful save there doesn't end it. A creature that
+two castings have caught is held by each: an escape, or the end of one spell,
+ends only that spell's hold. A Glyph of Warding that stores the spell centers
+the square on the creature that set it off, and nobody has to see the ground.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Black Tentacles":
+"it takes 3d6 Bludgeoning damage, and it has the Restrained condition until
+the spell ends", on "ground that you can see within range". The entry gives no
+order for the damage and the condition; this takes them as written. The hold
+ends with "the spell" or the check, and nothing else is named. "Glyph of
+Warding": "If the spell affects an area, the area is centered on that
+creature." It doesn't say whether the stored spell's sight requirement
+remains; its caster may be nowhere near.
+
+[Hold](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).
