@@ -252,6 +252,78 @@ function countedThrownGear(state: BattleState, actorId: CombatantId) {
   );
 }
 
+type HeldFactsFill = Extract<
+  SpellForcedDropFill,
+  { readonly kind: "heldObjectFacts" }
+>;
+type ThrownGearReport = NonNullable<
+  HeldFactsFill["value"]["droppedThrownGear"]
+>[number];
+type OfferedThrownGear = NonNullable<
+  BattleHeldObjectFactsHole["countedThrownGear"]
+>;
+
+function thrownGearReportsMissingOrUnrelated(
+  offered: OfferedThrownGear,
+  reports: HeldFactsFill["value"]["droppedThrownGear"],
+): boolean {
+  if (offered.length > 0) return reports === undefined;
+  return reports !== undefined && reports.length > 0;
+}
+
+function thrownGearReportInvalid(
+  report: ThrownGearReport,
+  fill: HeldFactsFill,
+  objects: ReadonlySet<string>,
+  pool: OfferedThrownGear[number] | undefined,
+  total: number,
+): boolean {
+  return (
+    pool === undefined ||
+    !fill.value.objectIds.includes(report.objectId) ||
+    objects.has(report.objectId) ||
+    !Number.isSafeInteger(report.quantity) ||
+    Number(report.quantity) <= 0 ||
+    total > Number(pool.remaining)
+  );
+}
+
+function reportedThrownGearTotals(
+  hole: BattleHeldObjectFactsHole,
+  fill: HeldFactsFill,
+):
+  | { readonly tag: "valid"; readonly totals: ReadonlyMap<string, number> }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const offered = hole.countedThrownGear ?? [];
+  const reports = fill.value.droppedThrownGear;
+  if (thrownGearReportsMissingOrUnrelated(offered, reports)) {
+    return {
+      tag: "invalid",
+      message:
+        "Report which counted thrown Gear was held and dropped, using this hole's pools.",
+    };
+  }
+  const totals = new Map<string, number>();
+  const objects = new Set<string>();
+  for (const report of reports ?? []) {
+    const pool = offered.find(
+      (pool) => pool.resourcePoolRef === report.resourcePoolRef,
+    );
+    const total =
+      (totals.get(report.resourcePoolRef) ?? 0) + Number(report.quantity);
+    if (thrownGearReportInvalid(report, fill, objects, pool, total)) {
+      return {
+        tag: "invalid",
+        message:
+          "Dropped thrown Gear must name distinct held objects and available quantities from the offered pools.",
+      };
+    }
+    objects.add(report.objectId);
+    totals.set(report.resourcePoolRef, total);
+  }
+  return { tag: "valid", totals };
+}
+
 function stateAfterReportedThrownGearDrops(
   state: BattleState,
   answered: readonly {
@@ -265,43 +337,9 @@ function stateAfterReportedThrownGearDrops(
   for (const { hole, fill } of answered) {
     if (fill?.kind !== "heldObjectFacts" || hole.kind !== "heldObjectFacts")
       continue;
-    const offered = hole.countedThrownGear ?? [];
-    const reports = fill.value.droppedThrownGear;
-    if (
-      (offered.length > 0 && reports === undefined) ||
-      (offered.length === 0 && reports !== undefined && reports.length > 0)
-    ) {
-      return {
-        tag: "invalid",
-        message:
-          "Report which counted thrown Gear was held and dropped, using this hole's pools.",
-      };
-    }
-    const totals = new Map<string, number>();
-    const objects = new Set<string>();
-    for (const report of reports ?? []) {
-      const pool = offered.find(
-        (pool) => pool.resourcePoolRef === report.resourcePoolRef,
-      );
-      const total =
-        (totals.get(report.resourcePoolRef) ?? 0) + Number(report.quantity);
-      if (
-        pool === undefined ||
-        !fill.value.objectIds.includes(report.objectId) ||
-        objects.has(report.objectId) ||
-        !Number.isSafeInteger(report.quantity) ||
-        Number(report.quantity) <= 0 ||
-        total > Number(pool.remaining)
-      ) {
-        return {
-          tag: "invalid",
-          message:
-            "Dropped thrown Gear must name distinct held objects and available quantities from the offered pools.",
-        };
-      }
-      objects.add(report.objectId);
-      totals.set(report.resourcePoolRef, total);
-    }
+    const validation = reportedThrownGearTotals(hole, fill);
+    if (validation.tag === "invalid") return validation;
+    const totals = validation.totals;
     next = mapStatBlockExecutionForActor(next, hole.actorId, (execution) => ({
       ...execution,
       resourcePools: execution.resourcePools.map((pool) =>
