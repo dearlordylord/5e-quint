@@ -285,21 +285,18 @@ module attackDamageComposition {
       disadvantage:
         rollModeSources.disadvantage or targetWithinLongRangeBand,
     })
-    val rollOutcome = resolveAttackRollAgainstTarget(
-      rollFacts,
-      {
-        unconscious: targetVitals.unconscious,
-        distanceFeet: targetRangeFacts.distanceFeet,
-      }
-    )
+    // CreatureVitals carries Unconscious but not Paralyzed.
+    val targetCriticalFacts = {
+      paralyzed: false,
+      unconscious: targetVitals.unconscious,
+      distanceFeet: targetRangeFacts.distanceFeet,
+    }
+    val rollOutcome = resolveAttackRollAgainstTarget(rollFacts, targetCriticalFacts)
     val damageAmount = damageAmountBeforeHitPoints(damageFacts)
     val attackAdmitted = all {
       quota == ActionAvailable,
       legalAttackTargetFact(damageFacts.attackKind, rangeResolution),
-      legalAttackTargetCriticalFacts({
-        unconscious: targetVitals.unconscious,
-        distanceFeet: targetRangeFacts.distanceFeet,
-      }),
+      legalAttackTargetCriticalFacts(targetCriticalFacts),
       legalAttackRollProcedureFacts(rollFacts),
       attackTargetCanTakeDamage(targetVitals, targetDeathSavingThrows),
     }

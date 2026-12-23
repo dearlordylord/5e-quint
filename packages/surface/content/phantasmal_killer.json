@@ -21,6 +21,7 @@
     "level": 4,
     "phases": [
       {
+        "ability": "wis",
         "attachment": {
           "holeId": "phantasmal_killer_target",
           "kind": "hole",
@@ -32,12 +33,64 @@
             }
           }
         },
-        "effects": [
+        "dc": {
+          "kind": "caster_spell_save_dc"
+        },
+        "kind": "save_gate",
+        "onFail": {
+          "effects": [
+            {
+              "amount": {
+                "axis": "slot",
+                "base": {
+                  "dice": 4,
+                  "dieSize": 10
+                },
+                "kind": "linear_per_level",
+                "perLevel": {
+                  "dice": 1
+                },
+                "startingAtLevel": 4
+              },
+              "damageType": "psychic",
+              "kind": "damage"
+            },
+            {
+              "kind": "modify_roll_advantage",
+              "mode": "disadvantage",
+              "on": [
+                "ability_check",
+                "attack_roll"
+              ]
+            }
+          ],
+          "kind": "composite"
+        },
+        "onSuccess": {
+          "kind": "half_damage"
+        },
+        "repeatSaves": [
           {
-            "kind": "none"
+            "cadence": "end_of_target_turn",
+            "onFailAgain": {
+              "amount": {
+                "axis": "slot",
+                "base": {
+                  "dice": 4,
+                  "dieSize": 10
+                },
+                "kind": "linear_per_level",
+                "perLevel": {
+                  "dice": 1
+                },
+                "startingAtLevel": 4
+              },
+              "damageType": "psychic",
+              "kind": "damage"
+            },
+            "onSuccess": "ends_on_target"
           }
-        ],
-        "kind": "direct"
+        ]
       }
     ],
     "range": {

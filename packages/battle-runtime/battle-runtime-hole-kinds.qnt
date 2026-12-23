@@ -39,6 +39,7 @@ module battleRuntimeHoleKinds {
     | SelfTransformationModeChoiceHoleKind
     | ShoveOutcomeHoleKind
     | SkillChoiceHoleKind
+    | SpellCurseChoiceHoleKind
     | TurnConstraintSomaticSpellFailureOutcomeHoleKind
     | SpellTargetAllocationHoleKind
     | SpellTargetListHoleKind

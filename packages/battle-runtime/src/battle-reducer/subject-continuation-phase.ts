@@ -39,6 +39,14 @@ export function acceptedSubjectReplayEvidence(
 ): BattleAcceptedSubjectReplayEvidence {
   return {
     ...optionalProperty(
+      "acceptedAttackBurstAttack",
+      source.acceptedAttackBurstAttack,
+    ),
+    ...optionalProperty(
+      "acceptedFrightenedSourceSight",
+      source.acceptedFrightenedSourceSight,
+    ),
+    ...optionalProperty(
       "acceptedReactionRollReductions",
       source.acceptedReactionRollReductions,
     ),
@@ -109,6 +117,7 @@ export function stateForSubjectContinuation(
   continuation: BattleInterruptedProcedure,
 ): BattleState {
   const {
+    acceptedAttackBurstAttack: _previousAttackBurst,
     acceptedReactionRollReductions: _previousReactionRollReductions,
     acceptedAbilityCheckSuccessWindows: _previousAbilityCheckSuccessWindows,
     acceptedHeroicInspirationDamageReroll: _previousHeroicInspirationDamage,
@@ -119,6 +128,7 @@ export function stateForSubjectContinuation(
     acceptedOrdinaryObjectAttackRoll: _previousOrdinaryObjectAttack,
     acceptedAttackAmmunitionSpend: _previousAmmunition,
     acceptedThrownWeaponRelease: _previousThrow,
+    acceptedFrightenedSourceSight: _previousFrightenedSight,
     ...phase
   } = subjectContinuationPhaseFor(
     state,

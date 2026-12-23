@@ -14,6 +14,10 @@ import {
   isConditionActiveEffectEndingBy,
   isConditionActiveEffect,
 } from "../active-effect/condition-ledger.ts";
+import {
+  combatantIsAwayFromBattlefield,
+  combatantsOnBattlefield,
+} from "./away-from-battlefield.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import type {
   ConditionActiveEffect,
@@ -633,6 +637,10 @@ function isConcentrationSpellEffectDirectlyApplyingCondition(
 /** A condition effect that the creature, or another, can escape. */
 export type EscapableConditionEffect = ConditionActiveEffectEndingBy<"escape">;
 
+/**
+ * The spell restraints a creature on the battlefield can be freed from: nobody
+ * reaches one that a spell took off it.
+ */
 export function spellRestraintEffects(
   state: BattleState,
   combatantId: CombatantId,
@@ -640,6 +648,7 @@ export function spellRestraintEffects(
   const combatant = state.combatants.get(combatantId);
   if (
     combatant === undefined ||
+    combatantIsAwayFromBattlefield(combatant) ||
     !hasCondition(combatantConditions(state, combatant), "restrained")
   ) {
     return [];
@@ -705,17 +714,17 @@ export function conditionShakeTargetChoices(
   actorId: CombatantId,
   shakerReach: ConditionEffectShakerReach,
 ): readonly CombatantId[] {
-  return [...state.combatants]
+  return combatantsOnBattlefield(state)
     .filter(
-      ([id, combatant]) =>
-        id !== actorId &&
+      (combatant) =>
+        combatant.combatantId !== actorId &&
         combatant.activeEffects.some(
           (effect) =>
             isShakeEndedConditionEffect(effect) &&
             effect.end.shakerReach === shakerReach,
         ),
     )
-    .map(([id]) => id);
+    .map(({ combatantId }) => combatantId);
 }
 
 /**

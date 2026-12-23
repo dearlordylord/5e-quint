@@ -1,7 +1,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_GRAZE BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-graze
 import { Result } from "effect";
-import { classLevel } from "@dnd/shared/types";
+import { classLevel, difficultyClass } from "@dnd/shared/types";
 import { unitId as parseUnitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 import {
@@ -1017,6 +1017,59 @@ describe("reaction attack Weapon Mastery uses", () => {
     ).toContain("stunned");
     expect(resourceUsesRemaining(started.state)).toEqual([2]);
     expect(resourceUsesRemaining(resolved.state)).toEqual([1]);
+  });
+
+  // RAW rules-glossary.md, "Grappling": the condition ends "if the grappler has
+  // the Incapacitated condition". The session keeps a Reaction's state while it
+  // waits for a roll, so the grapple has to be gone from that state too.
+  test("a readied attack's Stunning Strike ends the target's grapple before the damage roll", () => {
+    const { started, subject, facts } = beginReaction(
+      "releaseReadiedAttack",
+      () => ({
+        ...stunningStrikeMonkBattle(),
+        grapples: [
+          {
+            grapplerId: goblinId,
+            targetId: fighterId,
+            escapeDc: difficultyClass(12),
+            reachFeet: movementFeet(5),
+            hand: "left",
+          },
+        ],
+      }),
+      false,
+      "Quarterstaff",
+    );
+    expect(started.state.grapples).toHaveLength(1);
+    const resolve = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state: started.state, subject, fills });
+    const rolled = [
+      facts,
+      attackRollFill(requireHole(started, "attackRoll"), HIT),
+    ];
+    const hit = withSimultaneousEffectOrder(resolve(rolled), rolled);
+    const used = [
+      ...hit,
+      triggeredUseDecisionFill(
+        requireHole(resolve(hit), "triggeredUseDecision"),
+        "use",
+      ),
+    ];
+    const save = requireHole(resolve(used), "savingThrowOutcome");
+    const grapplesAtDamageRoll = (succeeded: boolean) => {
+      const result = resolve([
+        ...used,
+        savingThrowOutcomeFill(save, [
+          { targetId: goblinId, succeeded, withoutRoll: true as const },
+        ]),
+      ]);
+      requireHole(result, "rolledDice");
+      if (result.tag !== "needsHoles") throw new Error("Expected holes.");
+      return result.state.grapples;
+    };
+
+    expect(grapplesAtDamageRoll(false)).toEqual([]);
+    expect(grapplesAtDamageRoll(true)).toEqual(started.state.grapples);
   });
 
   test("an Opportunity Attack offers no Stunning Strike once the Monk used it this turn", () => {
