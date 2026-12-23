@@ -2,7 +2,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_SAVING_THROW_REROLL
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
 // What a D20 Test source that costs something (Heroic Inspiration, a use of a
-// failed saving throw reroll, a Bardic Inspiration die, a use of a failed
+// failed saving throw reroll, a use of a trait that succeeds on a failed saving
+// throw, a Bardic Inspiration die, a use of a failed
 // ability check boost) shares: where its cost stands for one roll, and the
 // record of the rolls that took it while the subject they belong to can
 // replay. A replay after a reaction window resolves the subject's rolls again
@@ -49,6 +50,7 @@ export type D20TestSpendRecord = keyof Pick<
   BattleAcceptedSubjectReplayEvidence,
   | "acceptedHeroicInspirationRerolls"
   | "acceptedFailedSavingThrowRerolls"
+  | "acceptedFailedSavingThrowSuccesses"
   | "acceptedBardicInspirationDice"
   | "acceptedD20TestFeatureDice"
 >;
@@ -136,6 +138,7 @@ const D20_TEST_SPEND_RECORD_ENTRY_PAID: {
 } = {
   acceptedHeroicInspirationRerolls: () => true,
   acceptedFailedSavingThrowRerolls: () => true,
+  acceptedFailedSavingThrowSuccesses: () => true,
   acceptedBardicInspirationDice: () => true,
   acceptedD20TestFeatureDice: (entry) => entry.useSpent,
 };
@@ -230,6 +233,7 @@ const D20_TEST_DECISION_KINDS = [
   "reroll",
   "rerollRolledDie",
   "addDie",
+  "succeed",
 ] as const;
 /** One of {@link D20_TEST_DECISION_KINDS}. */
 export type D20TestDecisionKind = (typeof D20_TEST_DECISION_KINDS)[number];

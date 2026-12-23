@@ -1264,6 +1264,11 @@ function battleWithoutDispelledEffects(
       ongoingSpellEffectRefKey(ongoingSpellOccurrenceRef(occurrence)),
     ),
   );
+  const endedAreaRefs = new Set(
+    endedOccurrences.flatMap((occurrence) =>
+      occurrence.kind === "activeEffect" ? [occurrence.effect.effectRef] : [],
+    ),
+  );
   const combatantsWithoutDispelledEffects: ReadonlyMap<
     CombatantId,
     BattleCreatureState
@@ -1271,13 +1276,19 @@ function battleWithoutDispelledEffects(
     [...state.combatants].map(([combatantId, combatant]) => {
       let removedTrackedEffect = false;
       const activeEffects = combatant.activeEffects.filter((effect) => {
+        const linkedAreaEnded =
+          effect.kind === "condition" &&
+          effect.end.kind === "escape" &&
+          effect.end.sourceAreaEffectRef !== undefined &&
+          endedAreaRefs.has(effect.end.sourceAreaEffectRef);
         const keep =
-          !isTrackedDispellableOngoingSpellActiveEffect(effect) ||
-          !endedKeys.has(
-            ongoingSpellEffectRefKey(
-              ongoingSpellEffectRefForActiveEffect(effect),
-            ),
-          );
+          !linkedAreaEnded &&
+          (!isTrackedDispellableOngoingSpellActiveEffect(effect) ||
+            !endedKeys.has(
+              ongoingSpellEffectRefKey(
+                ongoingSpellEffectRefForActiveEffect(effect),
+              ),
+            ));
         if (!keep) {
           removedTrackedEffect = true;
         }

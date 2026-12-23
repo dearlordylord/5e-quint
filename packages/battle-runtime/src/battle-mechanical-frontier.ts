@@ -14,6 +14,7 @@ import { projectMechanicalAttackActionOption } from "./battle-mechanical-attack-
 import type {
   BattleCheckOrSaveAddedDieHoleOptions,
   BattleD20TestAddedDieHoleOptions,
+  BattleFailedSavingThrowSuccessHoleOptions,
   BattleSavingThrowRerollHoleOptions,
   BattleHole,
   BattleInputFrontier,
@@ -381,6 +382,9 @@ function projectMechanicalD20Hole(
     ...("failedSavingThrowRerolls" in hole
       ? mechanicalFailedSavingThrowRerollOptions(hole)
       : {}),
+    ...("failedSavingThrowSuccesses" in hole
+      ? mechanicalFailedSavingThrowSuccessOptions(hole)
+      : {}),
     ...("bardicInspirationDice" in hole
       ? mechanicalBardicInspirationDieOptions(hole)
       : {}),
@@ -427,6 +431,19 @@ function mechanicalFailedSavingThrowRerollOptions(
     : {
         failedSavingThrowRerolls: [
           projectNestedPresentationLabel(options.failedSavingThrowRerolls[0]),
+        ] as const,
+      };
+}
+
+/** A saving throw hole's choice to succeed on a failure, without its label. */
+function mechanicalFailedSavingThrowSuccessOptions(
+  options: BattleFailedSavingThrowSuccessHoleOptions,
+) {
+  return options.failedSavingThrowSuccesses === undefined
+    ? {}
+    : {
+        failedSavingThrowSuccesses: [
+          projectNestedPresentationLabel(options.failedSavingThrowSuccesses[0]),
         ] as const,
       };
 }
@@ -589,6 +606,7 @@ function projectMechanicalSavingThrowHole(
   const mechanical = {
     ...withoutLabel,
     ...mechanicalFailedSavingThrowRerollOptions(hole),
+    ...mechanicalFailedSavingThrowSuccessOptions(hole),
     ...mechanicalBardicInspirationDieOptions(hole),
     ...mechanicalD20TestFeatureDieOptions(hole),
   };
