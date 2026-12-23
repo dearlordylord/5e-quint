@@ -216,6 +216,7 @@ export const wizardLevelPathScenario = {
     return { ...defaultGain, gainedChoices: [first, ...rest] };
   },
   // SRD 5.2 Wizard table, d6 Hit Die, fixed gains, Constitution 16 (+3).
+  // Spellbook: six at 1, two per later level, two Evocation Savant spells.
   table: {
     9: {
       proficiencyBonus: 4,
@@ -225,6 +226,8 @@ export const wizardLevelPathScenario = {
       gainedFeatureUnitIds: [],
       resourceUnitIds: [],
       preparedSpellCount: 14,
+      cantripCount: 4,
+      spellbookSpellCount: 24,
       spellSlots: wizardSpellSlots[9],
     },
     10: {
@@ -235,6 +238,8 @@ export const wizardLevelPathScenario = {
       gainedFeatureUnitIds: [unitId("wizard_empowered_evocation")],
       resourceUnitIds: [],
       preparedSpellCount: 15,
+      cantripCount: 5,
+      spellbookSpellCount: 26,
       spellSlots: wizardSpellSlots[10],
     },
   },
