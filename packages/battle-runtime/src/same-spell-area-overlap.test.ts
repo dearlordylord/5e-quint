@@ -27,6 +27,7 @@ import {
   battleEffectExecutionRef,
 } from "./identity.ts";
 import {
+  discoverBattleActCandidates,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
 } from "./index.ts";
@@ -46,7 +47,10 @@ import {
   type Casting,
 } from "./same-spell-area-overlap.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import { damageRollFillWithGroups } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  damageRollFillWithGroups,
+  requireCombatant,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { singleTargetSavingThrowOutcomeFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 // The saver is in both casters' areas.
@@ -101,6 +105,7 @@ const CWB_5: Casting = ["conjure_woodland_beings", 5];
 const SG_4: Casting = ["spirit_guardians", 4];
 const IP_5: Casting = ["insect_plague", 5];
 const IP_6: Casting = ["insect_plague", 6];
+const BT_4: Casting = ["black_tentacles", 4];
 
 describe("castings of one damage-area spell holding a creature don't combine", () => {
   test("controls: one casting, and two different spells, each deal their damage", () => {
@@ -257,6 +262,53 @@ describe("castings of one damage-area spell holding a creature don't combine", (
     );
     expect(saverHp(after)).toBe(TARGET_HP - 5);
     expectRefused(after, inBoth(after, secondCasterId), SAVED_THIS_TURN);
+  });
+
+  test("Black Tentacles castings don't combine: one save, one restraint", () => {
+    const { state } = castings(BT_4, BT_4);
+    expectRefused(state, inBoth(state, firstCasterId), OUTRANKED);
+    const after = afterFailedSave(state, inBoth(state, secondCasterId));
+    expect(saverHp(after)).toBe(TARGET_HP - 3);
+    expect(
+      requireCombatant(after, saverId).activeEffects.map((effect) => [
+        effect.kind,
+        effect.sourceCombatantId,
+      ]),
+    ).toEqual([["condition", secondCasterId]]);
+    expectRefused(after, inBoth(after, firstCasterId), SAVED_THIS_TURN);
+  });
+
+  test("a creature that each Black Tentacles casting caught escapes them one at a time", () => {
+    const { state } = castings(BT_4, BT_4);
+    const caughtByFirst = afterFailedSave(
+      state,
+      saveSubject(
+        state,
+        firstCasterId,
+        membership(state, [[secondCasterId, false]]),
+      ),
+    );
+    const caughtByBoth = afterFailedSave(
+      caughtByFirst,
+      saveSubject(
+        caughtByFirst,
+        secondCasterId,
+        membership(caughtByFirst, [[firstCasterId, false]]),
+        "firstEntryOnTurn",
+      ),
+    );
+    const escapes = discoverBattleActCandidates(caughtByBoth).filter(
+      ({ subject }) =>
+        subject.tag === "action" && subject.action === "escapeSpellRestraint",
+    );
+    expect(escapes).toHaveLength(2);
+
+    const released = breakBattleConcentration(caughtByBoth, secondCasterId);
+    expect(
+      requireCombatant(released, saverId).activeEffects.map(
+        ({ sourceCombatantId }) => sourceCombatantId,
+      ),
+    ).toEqual([firstCasterId]);
   });
 
   test("without the table's membership facts, no casting is assumed to hold the creature", () => {
