@@ -169,19 +169,17 @@ function contextualInputInstructions(
 
 /** The spatial fact a hole asks for, and how many answers it takes. */
 function spatialFactRequest(hole: BattleHole) {
-  const one = { minItems: 1, maxItems: 1 };
+  const exactly = (n: number) => ({ minItems: n, maxItems: n });
   if ("sphereFactRequest" in hole)
-    return { request: hole.sphereFactRequest, count: one };
+    return { request: hole.sphereFactRequest, count: exactly(1) };
   if ("sizeChangeSpaceRequest" in hole)
-    return { request: hole.sizeChangeSpaceRequest, count: one };
+    return { request: hole.sizeChangeSpaceRequest, count: exactly(1) };
   if ("meleeAttackerDistanceRequest" in hole)
-    return { request: hole.meleeAttackerDistanceRequest, count: one };
+    return { request: hole.meleeAttackerDistanceRequest, count: exactly(1) };
   if (isFrightenedSourceSightFactsHole(hole)) {
     const { observerId, sourceIds } = hole.frightenedSourceSightRequest;
-    return {
-      request: { kind: "frightenedSourceSight" as const, observerId },
-      count: { minItems: sourceIds.length, maxItems: sourceIds.length },
-    };
+    const request = { kind: "frightenedSourceSight" as const, observerId };
+    return { request, count: exactly(sourceIds.length) };
   }
   return {
     request:
