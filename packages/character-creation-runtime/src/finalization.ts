@@ -823,7 +823,7 @@ export function executableSupportIssues(
         dependencies.classFactsByUnitId.value,
         unitLibrary,
       ),
-      { tag: "preparedSpellSelectionMismatch" },
+      { tag: "preparedSpellListExpansionExceeded" },
     ),
     ...expectedValueIssue(
       finalizedWizardSpellbookSelectionsAreDistinct(selections),
@@ -1896,7 +1896,12 @@ function unsupportedFinalizationCauseMessage(
     Match.when(
       { tag: "preparedSpellSelectionMismatch" },
       () =>
-        "Finalized prepared spells must fit the spellbook or spell lists and available Spell Slot levels.",
+        "Finalized prepared spells must be selected from the spellbook and match available Spell Slot levels.",
+    ),
+    Match.when(
+      { tag: "preparedSpellListExpansionExceeded" },
+      () =>
+        "Finalized prepared spells from added spell lists exceed what gained and replaced prepared spells allow.",
     ),
     Match.when(
       { tag: "duplicateWizardSpellbookSelection" },

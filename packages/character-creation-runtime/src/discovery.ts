@@ -710,10 +710,13 @@ function discoverSelectedSubclassFeatureGrantHoles(
       grant.level <= classLevel
         ? discoverClassFeatureGrantHoles(
             grant.unitId,
-            classLevel,
             input.draft,
             input.unitLibrary,
-            { supportProfile: input.supportProfile, grantLevel: grant.level },
+            {
+              levels: { classLevel },
+              supportProfile: input.supportProfile,
+              grantLevel: grant.level,
+            },
           )
         : [],
     );
@@ -787,25 +790,18 @@ function discoverClassFeatureGrantHolesInLevelOrder(
       continue;
     }
 
-    const levels = classFeatureOccurrenceLevels(
-      featureGrants,
-      grant,
-      classLevel,
-      unitLibrary,
-    );
     holes.push(
-      ...discoverClassFeatureGrantHoles(
-        grant.unitId,
-        levels.classLevel,
-        draft,
-        unitLibrary,
-        {
-          ...levels,
-          grantLevel: grant.level,
-          deferOwnedSkillExpertiseChoices: deferLaterOwnedSkillExpertiseChoices,
-          supportProfile,
-        },
-      ),
+      ...discoverClassFeatureGrantHoles(grant.unitId, draft, unitLibrary, {
+        levels: classFeatureOccurrenceLevels(
+          featureGrants,
+          grant,
+          classLevel,
+          unitLibrary,
+        ),
+        grantLevel: grant.level,
+        deferOwnedSkillExpertiseChoices: deferLaterOwnedSkillExpertiseChoices,
+        supportProfile,
+      }),
     );
 
     if (
@@ -823,16 +819,18 @@ function discoverClassFeatureGrantHolesInLevelOrder(
   return holes;
 }
 
+type ClassFeatureOccurrenceLevels = {
+  readonly classLevel: number;
+  readonly classLevelBeforeRepeatingExpertiseGrant?: number;
+};
+
 /** A class may grant one Expertise feature at several levels (Bard 2 and 9). */
 export function classFeatureOccurrenceLevels(
   featureGrants: ReadableClassCreationFacts["featureGrants"],
   grant: ReadableClassCreationFacts["featureGrants"][number],
   classLevel: number,
   unitLibrary: UnitCatalog,
-): {
-  readonly classLevel: number;
-  readonly classLevelBeforeRepeatingExpertiseGrant?: number;
-} {
+): ClassFeatureOccurrenceLevels {
   if (!classFeatureHasOwnedSkillExpertiseChoice(grant.unitId, unitLibrary))
     return { classLevel };
   const levels = featureGrants
@@ -2115,24 +2113,17 @@ function sameMultiset<T>(
 
 export function discoverClassFeatureGrantHoles(
   featureUnitId: UnitRecord["id"],
-  classLevel: number,
   draft: CreationSelectionsInput,
   unitLibrary: UnitCatalog,
   input: {
+    readonly levels: ClassFeatureOccurrenceLevels;
     readonly deferOwnedSkillExpertiseChoices?: boolean;
     readonly grantLevel?: number;
-    readonly classLevelBeforeRepeatingExpertiseGrant?: number;
     readonly supportProfile: CharacterCreationSupportProfile;
   },
 ): readonly CreationHole[] {
   return classFeatureGrantChoiceHoles(featureUnitId, unitLibrary, {
-    classLevel,
-    ...(input.classLevelBeforeRepeatingExpertiseGrant === undefined
-      ? {}
-      : {
-          classLevelBeforeRepeatingExpertiseGrant:
-            input.classLevelBeforeRepeatingExpertiseGrant,
-        }),
+    ...input.levels,
     ...(input.grantLevel === undefined ? {} : { grantLevel: input.grantLevel }),
     deferOwnedSkillExpertiseChoices:
       input.deferOwnedSkillExpertiseChoices ?? false,

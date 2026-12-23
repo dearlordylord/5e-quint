@@ -1,22 +1,19 @@
-import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
+import { characterClassLevel } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
-  CLASS_CANTRIP_CHOICE_KEY,
-  CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
-  CLASS_PREPARED_SPELL_CHOICE_KEY,
-  CLASS_SKILL_PROFICIENCY_CHOICE_KEY,
-  CLASS_SUBCLASS_CHOICE_KEY,
-  CLASS_TOOL_PROFICIENCY_CHOICE_KEY,
-} from "./phase1-manifest.ts";
+  bardExpertise,
+  bardLevelPathScenario as bard,
+  bardLevelTenSwap as levelTenSwap,
+  bardPreparedSpells as preparedSpells,
+  bardPreparedSpellSwap as preparedSpellSwap,
+} from "./bard-level-path-scenario.test-support.ts";
 import {
-  abilityScoreImprovementDecisions,
   advanceClassLevelPathBuild,
   createClassLevelPathBuild,
   expectClassLevelPathsAgree,
   expectInvalidDecisionRejected,
-  type ClassChoiceDecision,
   type ClassChoiceReplacement,
   type ClassLevelPathScenario,
 } from "./class-level-path-comparison.test-support.ts";
@@ -30,159 +27,6 @@ import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
   type CharacterCreationSupportProfile,
 } from "./support-gates.ts";
-
-const bardClassUnitId = unitId("class_bard");
-const preparedSpells = (optionIds: readonly string[]): ClassChoiceDecision => ({
-  unitId: bardClassUnitId,
-  choiceKey: CLASS_PREPARED_SPELL_CHOICE_KEY,
-  optionIds,
-});
-const preparedSpellSwap = (
-  replaceOptionId: string,
-  selectedOptionId: string,
-): ClassChoiceReplacement => ({
-  unitId: bardClassUnitId,
-  choiceKey: CLASS_PREPARED_SPELL_CHOICE_KEY,
-  replaceOptionId,
-  selectedOptionId,
-});
-const levelTenSwap = preparedSpellSwap("sleep", "revivify");
-
-const bardSlots = (fifthLevelSlots: number) => [
-  { spellLevel: 1, count: 4 },
-  { spellLevel: 2, count: 3 },
-  { spellLevel: 3, count: 3 },
-  { spellLevel: 4, count: 3 },
-  { spellLevel: 5, count: fifthLevelSlots },
-];
-const levelNineExpertise = {
-  unitId: unitId("bard_expertise"),
-  choiceKey: CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
-  grantLevel: 9,
-  optionIds: ["perception", "insight"],
-} satisfies ClassChoiceDecision;
-
-const bard = {
-  draftIdStem: "bard-level-path",
-  classUnitId: bardClassUnitId,
-  standardArrayAssignment: {
-    str: 8,
-    dex: 14,
-    con: 13,
-    int: 10,
-    wis: 12,
-    cha: 15,
-  },
-  preparedSpellChoiceKey: CLASS_PREPARED_SPELL_CHOICE_KEY,
-  levels: {
-    8: {
-      choices: [
-        preparedSpells([
-          "charm_person",
-          "cure_wounds",
-          "faerie_fire",
-          "healing_word",
-          "sleep",
-          "hold_person",
-          "invisibility",
-          "suggestion",
-          "dispel_magic",
-          "hypnotic_pattern",
-          "fear",
-          "slow",
-        ]),
-        {
-          unitId: unitId("class_bard"),
-          choiceKey: CLASS_SKILL_PROFICIENCY_CHOICE_KEY,
-          optionIds: ["performance", "persuasion", "perception"],
-        },
-        {
-          unitId: unitId("class_bard"),
-          choiceKey: CLASS_TOOL_PROFICIENCY_CHOICE_KEY,
-          optionIds: ["tool:tool_lute", "tool:tool_flute", "tool:tool_drum"],
-        },
-        {
-          unitId: unitId("class_bard"),
-          choiceKey: CLASS_SUBCLASS_CHOICE_KEY,
-          optionIds: ["subclass_bard_college_of_lore"],
-        },
-        {
-          unitId: unitId("class_bard"),
-          choiceKey: CLASS_CANTRIP_CHOICE_KEY,
-          optionIds: ["light", "minor_illusion", "vicious_mockery"],
-        },
-        {
-          unitId: unitId("bard_expertise"),
-          choiceKey: CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
-          optionIds: ["performance", "persuasion"],
-        },
-        {
-          unitId: unitId("bard_bonus_proficiencies"),
-          choiceKey: CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
-          optionIds: ["arcana", "history", "insight"],
-        },
-        {
-          unitId: unitId("bard_magical_discoveries"),
-          choiceKey: "chosen_prepared_spell_access",
-          optionIds: ["bless", "shield"],
-        },
-        ...abilityScoreImprovementDecisions(
-          unitId("bard_ability_score_improvement_l4"),
-          [
-            { increaseOptionId: "ability_score:cha:+2:max20" },
-            {
-              increaseOptionId: "ability_score:dex:+2:max20",
-              grantLevel: 8,
-            },
-          ],
-        ),
-      ],
-    },
-    9: {
-      choices: [preparedSpells(["major_image", "tongues"]), levelNineExpertise],
-    },
-    10: {
-      choices: [
-        preparedSpells(["fireball"]),
-        {
-          unitId: bardClassUnitId,
-          choiceKey: CLASS_CANTRIP_CHOICE_KEY,
-          optionIds: ["mage_hand"],
-        },
-      ],
-      replacements: [levelTenSwap],
-    },
-  },
-  // SRD 5.2.1 Bard table, d8 Hit Die, fixed gains, Constitution 14 (+2).
-  table: {
-    9: {
-      hitPointMaximum: 66,
-      hitDice: 9,
-      expertiseCount: 4,
-      gainedFeatureUnitIds: [],
-      resourceUnitIds: [unitId("bard_bardic_inspiration")],
-      spellcasting: {
-        kind: "listPrepared",
-        cantripCount: 3,
-        preparedSpellCount: 14,
-        spellSlots: bardSlots(1),
-      },
-    },
-    10: {
-      hitPointMaximum: 73,
-      hitDice: 10,
-      expertiseCount: 4,
-      gainedFeatureUnitIds: [unitId("bard_magical_secrets")],
-      resourceUnitIds: [unitId("bard_bardic_inspiration")],
-      spellcasting: {
-        kind: "listPrepared",
-        cantripCount: 4,
-        preparedSpellCount: 15,
-        spellSlots: bardSlots(2),
-      },
-    },
-  },
-} as const satisfies ClassLevelPathScenario;
 
 function bardSource(build: CharacterBuild) {
   return build.spellcasting?.sources.find(
@@ -255,7 +99,7 @@ describe("Bard 9: direct creation matches advancing from 8", () => {
     expectClassLevelPathsAgree(bard, unitLibrary, 9);
   });
 
-  test("advancement rejects a spell outside the Bard list, keeps the level-8 sheet, and accepts a retry", () => {
+  test("both paths reject a spell outside the Bard list, keep the level-8 sheet, and accept a retry", () => {
     expectInvalidDecisionRejected(bard, unitLibrary, {
       level: 9,
       decision: preparedSpells(["major_image", "fireball"]),
@@ -263,35 +107,25 @@ describe("Bard 9: direct creation matches advancing from 8", () => {
         code: "invalidListPreparedSpellChoice",
         spellId: "fireball",
       },
+      creationFailure: { tag: "illegalFill", code: "invalidChoice" },
     });
   });
 
-  test("direct creation does not offer an Expertise skill already chosen at level 2", () => {
-    expect(() =>
-      createClassLevelPathBuild(
-        {
-          ...bard,
-          levels: {
-            ...bard.levels,
-            9: {
-              choices: [
-                bard.levels[9].choices[0],
-                {
-                  ...levelNineExpertise,
-                  optionIds: ["performance", "insight"],
-                },
-              ],
-            },
-          },
-        },
-        unitLibrary,
-        9,
-      ),
-    ).toThrow("Not enough supported options");
+  test("both paths reject an Expertise skill already chosen at level 2", () => {
+    expectInvalidDecisionRejected(bard, unitLibrary, {
+      level: 9,
+      decision: bardExpertise(["performance", "insight"], 9),
+      failure: { code: "invalidClassLevelChoices" },
+      creationFailure: { tag: "illegalFill", code: "invalidChoice" },
+    });
   });
 });
 
 describe("Bard 10 direct creation: Magical Secrets", () => {
+  test.todo(
+    "replace with expectClassLevelPathsAgree through 10 once advancement gains the fourth cantrip (dearlordylord/5e-quint#1102)",
+  );
+
   test.each(["fireball", "cone_of_cold"])(
     "prepares %s and Revivify as Bard spells, matching advancement",
     (gainedSpell) => {
@@ -342,6 +176,6 @@ describe("Bard 10 direct creation: Magical Secrets", () => {
         unitLibrary,
         10,
       ),
-    ).toThrow("preparedSpellSelectionMismatch");
+    ).toThrow("preparedSpellListExpansionExceeded");
   });
 });

@@ -60,7 +60,7 @@ type ClassPreparedSpellFacts = {
     readonly level: number;
     readonly unitId: UnitRecord["id"];
   }[];
-  readonly spellcasting?: ReadableClassSpellcasting | null | undefined;
+  readonly spellcasting?: ReadableClassSpellcasting | undefined;
 };
 
 function classExpansions(
@@ -90,8 +90,11 @@ export function listPreparedSpellOptionsAtClassLevel(input: {
   const slotLevels = availableSpellSlotLevels(
     input.spellcasting.spellSlotProjection.slots,
   );
-  const listed = new Set<string>(own.map((spell) => spell.spellId));
-  const added = classExpansions(
+  const options = new Map<
+    string,
+    { readonly spellId: string; readonly spellLevel: number }
+  >(own.map((spell) => [spell.spellId, spell]));
+  const addedListSpells = classExpansions(
     input.facts,
     input.classLevel,
     input.unitLibrary,
@@ -103,20 +106,22 @@ export function listPreparedSpellOptionsAtClassLevel(input: {
           unitLibrary: input.unitLibrary,
           className,
         })?.leveled ?? [],
-    )
-    .filter((spell) => {
-      if (!slotLevels.has(spell.spellLevel) || listed.has(spell.spellId))
-        return false;
-      listed.add(spell.spellId);
-      return true;
-    });
-  return [...own, ...added];
+    );
+  for (const spell of addedListSpells) {
+    if (slotLevels.has(spell.spellLevel) && !options.has(spell.spellId))
+      options.set(spell.spellId, spell);
+  }
+  return [...options.values()];
 }
 
 /**
  * Whether directly created prepared spells stay within what level advancement
  * could have taken from the added lists: each level from the feature's own may
  * add its newly prepared spells and replace one prepared spell from them.
+ *
+ * SRD 5.2 gives a class at most one such feature (Bard Magical Secrets). With
+ * several, their level windows overlap, so budgets are not summed: `every`
+ * holds the whole added-list count to the latest feature's smaller window.
  */
 export function preparedSpellsFitListExpansions(input: {
   readonly facts: ClassPreparedSpellFacts;
@@ -125,37 +130,25 @@ export function preparedSpellsFitListExpansions(input: {
   readonly unitLibrary: UnitCatalog;
 }): boolean {
   const { facts, classLevel } = input;
-  const preparedCountAt = (level: number): number | undefined => {
-    const row = classSpellcastingCreationAtLevel(
-      facts.spellcasting ?? undefined,
-      level,
-    );
+  const listPreparedAt = (level: number) => {
+    const row = classSpellcastingCreationAtLevel(facts.spellcasting, level);
     return row !== undefined && isListPreparedSpellcastingCreation(row)
-      ? row.preparedAccess.choose
+      ? row.preparedAccess
       : undefined;
   };
-  const current = preparedCountAt(classLevel);
-  const own = classSpellcastingCreationAtLevel(
-    facts.spellcasting ?? undefined,
-    classLevel,
-  );
-  if (
-    current === undefined ||
-    own === undefined ||
-    !isListPreparedSpellcastingCreation(own)
-  )
-    return true;
+  const current = listPreparedAt(classLevel);
+  if (current === undefined) return true;
   const ownSpellIds = new Set<string>(
-    own.preparedAccess.spells.map((spell) => spell.spellId),
+    current.spells.map((spell) => spell.spellId),
   );
   const fromAddedLists = input.preparedSpellIds.filter(
     (spellId) => !ownSpellIds.has(spellId),
   ).length;
   return classExpansions(facts, classLevel, input.unitLibrary).every(
     ({ acquiredAtLevel }) => {
-      const before = preparedCountAt(acquiredAtLevel - 1) ?? 0;
+      const before = listPreparedAt(acquiredAtLevel - 1)?.choose ?? 0;
       const replacements = classLevel - acquiredAtLevel + 1;
-      return fromAddedLists <= current - before + replacements;
+      return fromAddedLists <= current.choose - before + replacements;
     },
   );
 }
