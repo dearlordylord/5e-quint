@@ -149,6 +149,7 @@ export function traceEffectAtomScaling(
         "scale_attack_count",
         "cap_attack_action_attacks",
         "somatic_spell_failure_chance",
+        "roll_turn_behavior",
         "modify_speed",
         "force_move",
         "suspend_target",

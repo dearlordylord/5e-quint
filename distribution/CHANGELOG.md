@@ -2,6 +2,19 @@
 
 ## 0.2.0 — unreleased
 
+- Confusion runs in battle, as the new spell procedure
+  `saveGatedRolledTurnBehavior`. Each creature in the Sphere, whose radius grows
+  with the slot, makes a Wisdom save. One that fails has no Bonus Actions or
+  Reactions, and rolls for its behavior at the start of each of its turns. That
+  roll is a `rolledDice` hole whose `rolledTurnBehavior.roll` is
+  `{ kind: "behavior" }`, then `{ kind: "direction" }` when a 1 has the creature
+  move north, east, south or west. It opens in the new start-turn occurrence
+  kind `rolledTurnBehavior`. The turn snapshot's new `rolledTurnBehavior` says
+  what was rolled, and Battle offers only what that result allows. The save at
+  the end of each turn uses `turnConstraintEndTurnSave`, as Slow's does. The
+  table moves the creature and picks the random target of its attack
+  (ASSUMPTIONS A133).
+
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
@@ -47,7 +60,6 @@
   `spatialMeleeSpellAttackProxyTargetWithinReach`, which measures from the
   force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
   its roll.
-
 
 - Beacon of Hope joins the SRD unit catalog and runs in battle, as the new
   spell procedure `savingThrowAdvantageAndMaximizedHealing`. The caster picks

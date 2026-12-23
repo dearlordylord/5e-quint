@@ -725,6 +725,16 @@ export function spellProcedureExecution(
         spellCombiningKey: value.spell.spellCombiningKey,
         ...projectCastingFacts(value),
       }),
+      saveGatedRolledTurnBehavior: (value) => ({
+        ability: value.ability,
+        dc: value.dc,
+        durationTicks: value.durationTicks,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        turnBehavior: value.turnBehavior,
+        ...projectCastingFacts(value),
+      }),
       saveGatedTurnConstraintBundle: (value) => ({
         ability: value.ability,
         constraints: value.constraints,

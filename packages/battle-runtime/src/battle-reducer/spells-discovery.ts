@@ -209,6 +209,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       saveGatedAreaControl: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      saveGatedRolledTurnBehavior: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       saveGatedTurnConstraintBundle: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       persistentAreaSaveCondition: (value) =>

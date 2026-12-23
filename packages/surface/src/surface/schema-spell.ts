@@ -853,6 +853,46 @@ export const SomaticSpellFailureChanceEffectSchema = Schema.Struct({
   percent: Schema.Literal(25),
 });
 
+// RAW: spells.md, "Confusion": "must roll 1d10 at the start of each of its
+// turns to determine its behavior for that turn". Each row starts at its
+// lowest roll and runs up to the next row's.
+export const RollTurnBehaviorEffectSchema = Schema.Struct({
+  kind: Schema.Literal("roll_turn_behavior"),
+  timing: Schema.Literal("start_of_target_turn"),
+  roll: Schema.Struct({
+    dice: Schema.Literal(1),
+    dieSize: Schema.Literal(10),
+  }),
+  behaviors: Schema.Tuple([
+    Schema.Struct({
+      fromRoll: Schema.Literal(1),
+      behavior: Schema.Literal("move_in_rolled_direction"),
+      directionRoll: Schema.Struct({
+        dice: Schema.Literal(1),
+        dieSize: Schema.Literal(4),
+      }),
+      directions: Schema.Tuple([
+        Schema.Literal("north"),
+        Schema.Literal("east"),
+        Schema.Literal("south"),
+        Schema.Literal("west"),
+      ]),
+    }),
+    Schema.Struct({
+      fromRoll: Schema.Literal(2),
+      behavior: Schema.Literal("no_movement_or_action"),
+    }),
+    Schema.Struct({
+      fromRoll: Schema.Literal(7),
+      behavior: Schema.Literal("one_melee_attack_against_random_creature"),
+    }),
+    Schema.Struct({
+      fromRoll: Schema.Literal(9),
+      behavior: Schema.Literal("target_chooses"),
+    }),
+  ]),
+});
+
 type DamageTypeRef = Schema.Schema.Type<typeof DamageTypeRefSchema>;
 type DiceAmount = Schema.Schema.Type<typeof DiceAmountSchema>;
 type DiceDelta = Schema.Schema.Type<typeof DiceDeltaSchema>;
@@ -1013,6 +1053,9 @@ type AttackActionAttackCapEffect = Schema.Schema.Type<
 >;
 type SomaticSpellFailureChanceEffect = Schema.Schema.Type<
   typeof SomaticSpellFailureChanceEffectSchema
+>;
+type RollTurnBehaviorEffect = Schema.Schema.Type<
+  typeof RollTurnBehaviorEffectSchema
 >;
 type AudibleEffect = Schema.Schema.Type<typeof AudibleEffectSchema>;
 type AreaPushUnsecuredObjects = Schema.Schema.Type<
@@ -1313,6 +1356,7 @@ type EffectAtom =
   | { readonly kind: "scale_attack_count"; readonly additional: number }
   | AttackActionAttackCapEffect
   | SomaticSpellFailureChanceEffect
+  | RollTurnBehaviorEffect
   | {
       readonly kind: "modify_roll_numeric";
       readonly on: ReadonlyNonEmptyArray<RollKind>;
@@ -3833,6 +3877,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         }),
         AttackActionAttackCapEffectSchema,
         SomaticSpellFailureChanceEffectSchema,
+        RollTurnBehaviorEffectSchema,
         Schema.Struct({
           kind: Schema.Literal("modify_roll_numeric"),
           on: nonEmpty(RollKindSchema),

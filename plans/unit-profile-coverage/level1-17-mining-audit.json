@@ -32,8 +32,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 28,
-      "catalog-installed-owner-evidence-present": 62,
-      "catalog-only/dead-for-now": 62,
+      "catalog-installed-owner-evidence-present": 63,
+      "catalog-only/dead-for-now": 61,
       "missing-authored-record": 38,
       "missing-authored-runtime-closed": 8
     },
@@ -53,8 +53,8 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 700,
-      "accepted-no-battle-effect": 532,
+      "accepted": 704,
+      "accepted-no-battle-effect": 528,
       "battle-runtime-required": 82,
       "owner-evidence-required": 123,
       "partial-battle-runtime": 4
@@ -76,9 +76,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 63,
-      "catalog-installed-owner-evidence-present": 704,
+      "catalog-installed-owner-evidence-present": 708,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 317,
+      "catalog-only/dead-for-now": 313,
       "class-progression-follow-up-required": 57,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 11,
@@ -129,9 +129,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 213,
-      "profile-subset-supported": 172,
+      "profile-subset-supported": 176,
       "supported-profile": 405,
-      "unsupported-profile": 651
+      "unsupported-profile": 647
     }
   },
   "rows": [
@@ -55614,22 +55614,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+          "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "confusion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -56655,22 +56655,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+          "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "confusion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -58191,22 +58191,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+          "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "confusion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -59287,22 +59287,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+          "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "confusion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -79035,22 +79035,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+          "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "confusion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

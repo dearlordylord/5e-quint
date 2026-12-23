@@ -264,6 +264,7 @@ import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helper
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import { stateWithAcceptedThrowInHand } from "./thrown-weapon-release.ts";
 import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
+import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
 type ResolveBattleSubjectInternalOptions = {
   readonly executionRegistry: SpellProcedureExecutionRegistry;
@@ -1045,6 +1046,20 @@ function battleSubjectObligationAdmissionResult(
   }
   if (committedBattleSubjectContinuationMatchesSubject(input, options)) {
     return null;
+  }
+  return uncommittedBattleSubjectAdmissionResult(input);
+}
+
+/** What rules out a subject that the turn hasn't already committed to. */
+function uncommittedBattleSubjectAdmissionResult(
+  input: AdmittedBattleResolutionInput,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const rolledTurnBehaviorIssue = rolledTurnBehaviorSuppressionIssue(
+    input.state,
+    input.subject,
+  );
+  if (rolledTurnBehaviorIssue !== null) {
+    return invalidResult(input.state, "staleSubject", rolledTurnBehaviorIssue);
   }
   if (
     battleSubjectInterdictedByMagicSuppressionEmanation(

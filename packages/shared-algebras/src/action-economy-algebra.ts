@@ -181,6 +181,11 @@ export type ActionEconomyState = {
   readonly actionResources: ReadonlyArray<RuntimeActionResource>;
   readonly actionTakenThisTurn: boolean;
   readonly currentHasBonusAction: boolean;
+  /**
+   * An effect says the creature can't take Bonus Actions. The quota above is
+   * kept apart from it, so an unspent Bonus Action is back once the effect ends.
+   */
+  readonly bonusActionsBarred: boolean;
   readonly actionOrBonusActionExclusion: ActionOrBonusActionExclusion;
   readonly movementActionBonusActionExclusion: MovementActionBonusActionExclusion;
   readonly objectInteraction: ObjectInteractionState;
@@ -565,6 +570,15 @@ export function disableActionOrBonusActionExclusion<
       };
 }
 
+export function withBonusActionsBarred<T extends ActionEconomyState>(
+  state: T,
+  bonusActionsBarred: boolean,
+): T {
+  return state.bonusActionsBarred === bonusActionsBarred
+    ? state
+    : { ...state, bonusActionsBarred };
+}
+
 export function enableMovementActionBonusActionExclusion<
   T extends ActionEconomyState,
 >(state: T, movementSpent: boolean): T {
@@ -674,6 +688,7 @@ export function canSpendUnarmedStrikeActionResource(
 export function canSpendBonusAction(state: ActionEconomyState): boolean {
   return (
     state.currentHasBonusAction &&
+    !state.bonusActionsBarred &&
     actionOrBonusActionExclusionAllowsBonusAction(state) &&
     movementActionBonusActionExclusionAllowsBonusAction(state)
   );
@@ -687,6 +702,7 @@ export function resetTurnActionEconomy<T extends ActionEconomyState>(
     actionResources: [{ kind: "action", source: "turn" }],
     actionTakenThisTurn: false,
     currentHasBonusAction: true,
+    bonusActionsBarred: false,
     actionOrBonusActionExclusion: { kind: "notRestricted" },
     movementActionBonusActionExclusion: { kind: "notRestricted" },
     objectInteraction: "available",

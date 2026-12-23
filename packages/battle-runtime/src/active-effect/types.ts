@@ -691,6 +691,14 @@ export type BattleActiveEffect = (
       > & { readonly durationTicks: ElapsedTimeTicks };
     })
   | (BattleSpellEffectBase & {
+      /** Its creature rolls for its behavior at the start of each of its turns. */
+      readonly kind: "rolledTurnBehavior";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      > & { readonly durationTicks: ElapsedTimeTicks };
+    })
+  | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveCondition";
       readonly areaId: BattleAreaId;
       readonly heightenedSpellTargetDisadvantage: AreaSpellEffectHeightenedRepeatSaveRider;
@@ -1228,6 +1236,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "afterHitDamageAndIllumination",
   "persistentAreaSaveComposite",
   "saveGatedTurnConstraintBundle",
+  "rolledTurnBehavior",
   "sourceDamageRollPenalty",
   "specialSpeedGrant",
   "speedModifier",

@@ -488,6 +488,20 @@ function codecFixture() {
         kind: "activeEffect",
         ownerId: skeletonId,
         effect: {
+          kind: "rolledTurnBehavior",
+          sourceProcedureRef: source.procedureRef,
+          sourceCombatantId: wizardId,
+          expiresAt: {
+            kind: "concentration",
+            combatantId: wizardId,
+            durationTicks: elapsedTimeTicks(10),
+          },
+        },
+      },
+      {
+        kind: "activeEffect",
+        ownerId: skeletonId,
+        effect: {
           kind: "spellTurnStartDamageAndSave",
           source: "turnBoundaryEffectLifecycle",
           sourceProcedureRef: source.procedureRef,
@@ -936,6 +950,7 @@ function codecFixture() {
     ),
     markedDamageRiderEffectRef: activeEffectRef("spellMarkedDamageRider"),
     spellTurnStartEffectRef: activeEffectRef("spellTurnStartDamageAndSave"),
+    rolledTurnBehaviorEffectRef: activeEffectRef("rolledTurnBehavior"),
     saveGatedConditionWithRepeatEffectRef: activeEffectRef("condition"),
     protectionRelevantEffectRef: activeEffectRef("possession"),
     greaseEffectRef: activeEffectRef("persistentAreaSaveCondition"),
@@ -1365,6 +1380,17 @@ const rolledDiceCases: readonly CodecCase[] = [
         effectRef: fixture.spellTurnStartEffectRef,
         trigger: { kind: "condition", conditions: ["poisoned"] },
         damage,
+      },
+    }),
+  ),
+  successCase(
+    "rolledTurnBehavior",
+    rolled("rolledTurnBehavior", {
+      rolledTurnBehavior: {
+        ...source,
+        effectRef: fixture.rolledTurnBehaviorEffectRef,
+        targetId: skeletonId,
+        roll: { kind: "direction", expr: { dice: 1, dieSize: 4 } },
       },
     }),
   ),

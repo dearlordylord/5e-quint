@@ -237,6 +237,8 @@ import type {
   StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
 import type { SelfTransformationModeKind } from "./domain-constants.ts";
+import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
+import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
 
 type EnvironmentEndedPersistentAreaTraitEffect = Extract<
   BattleActiveEffect,
@@ -548,6 +550,7 @@ function ordinaryAttackActs(
   attack: ReturnType<typeof attackActionOptionsForActor>[number],
   weaponChange: AttackWeaponChange | undefined,
 ): BattleActDiscoveryCandidate[] {
+  if (!rolledTurnBehaviorAllowsAttackOption(state, actorId, attack)) return [];
   const targetHole = ordinaryAttackTargetHole(state, actorId, attack);
   if (
     targetHole.choices.length === 0 &&
@@ -998,7 +1001,10 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...readiedSpellReleaseActs(state, actorId));
   acts.push(...discoverLegendaryActionActs(state));
 
-  return acts;
+  return acts.filter(
+    ({ subject }) =>
+      rolledTurnBehaviorSuppressionIssue(state, subject) === null,
+  );
 }
 
 function companionProtocolActs(

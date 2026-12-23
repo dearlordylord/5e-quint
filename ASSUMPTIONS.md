@@ -1454,6 +1454,7 @@ attack.
 
 [Melee hits](packages/battle-runtime/src/battle-reducer/melee-hit-on-creature.ts) ·
 [Damage dealt back](packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts).
+
 ## A113: A Stat Block attack whose bonus fits several abilities uses Strength in melee and Dexterity at range
 
 **Assumption:** A Stat Block attack roll's ability is the one whose modifier
@@ -1482,3 +1483,41 @@ name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
+
+## A133: Confusion's roll tells Battle what the turn allows, and the table picks the direction and the random creature
+
+**Assumption:** A creature that failed its save against Confusion rolls at the
+start of each of its turns, the first being its next one. A creature that
+fails during its own turn, such as a caster inside the Sphere, loses its Bonus
+Action and Reactions at once but doesn't roll for that turn. The result decides
+what Battle offers until the turn ends or the spell does:
+
+- On a 1 it offers movement and standing up, and no action. The 1d4 result is
+  on the turn, and the table moves the creature that way as far as it can go.
+- On a 2 to 6 it offers neither movement nor an action.
+- On a 7 or 8 it offers one melee attack with the Attack action, by a creature
+  against a creature. Extra Attack, a monster's Multiattack, the Cleave mastery
+  and Horde Breaker add no attack to it, a thrown weapon can't be thrown, and an
+  object isn't a target. The table picks the random creature within reach, and
+  ends the turn when there is none.
+- On a 9 or 10 the creature chooses as usual, still without a Bonus Action.
+
+What is neither movement nor an action stays open on every result, as under
+Command's Halt (A65): the creature may change its grip, and on a 7 or 8 it may
+make the weapon change that goes with the attack. A creature under two castings
+of the spell makes one roll, for the most recent, and a save against each at
+the end of its turn. When Command also has the creature approach or flee,
+each effect's limits apply: a 2 to 6 leaves it no movement to obey with.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Confusion": a target
+"must roll 1d10 at the start of each of its turns to determine its behavior for
+that turn", and on a 7 or 8 "takes the Attack action to make one melee attack
+against a random creature within reach". The text counts the attack, so
+features that add attacks don't raise the number. "Combining Spell Effects" has
+the most recent of equally potent castings apply; the save belongs to each
+casting, since each has its own caster and Concentration. The spell doesn't say
+how to pick a creature at random, or what a creature does when its direction is
+blocked. Both need the map, which Battle doesn't have.
+
+[Turn behavior](packages/battle-runtime/src/battle-reducer/rolled-turn-behavior.ts) ·
+[What each result rules out](packages/battle-runtime/src/battle-reducer/rolled-turn-behavior-suppression.ts).

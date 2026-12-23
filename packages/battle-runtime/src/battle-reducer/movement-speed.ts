@@ -89,6 +89,7 @@ import {
   effectiveMovementSpeed,
   representedMovementSpeedKinds,
 } from "./movement-speed-facts.ts";
+import { rolledTurnBehaviorForbidsMovement } from "./rolled-turn-behavior.ts";
 
 export function halfCurrentSpeedMovementBudget(
   state: BattleState,
@@ -202,9 +203,12 @@ export function combatantCanMoveInState(
   state: BattleState,
   combatantId: CombatantId,
 ): boolean {
-  return battleMovementBudgetForActor(state, combatantId).speedKinds.some(
-    (speedKind) =>
-      combatantCanMoveWithBudget(state, combatantId, speedKind.remainingFeet),
+  return (
+    !rolledTurnBehaviorForbidsMovement(state, combatantId) &&
+    battleMovementBudgetForActor(state, combatantId).speedKinds.some(
+      (speedKind) =>
+        combatantCanMoveWithBudget(state, combatantId, speedKind.remainingFeet),
+    )
   );
 }
 

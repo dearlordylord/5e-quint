@@ -93,6 +93,7 @@ import type {
   SpellEffectSpellAccess,
   SpellTargeting,
 } from "./spell-invocation-vocabulary.ts";
+import type { RolledTurnBehaviorTable } from "./rolled-turn-behavior.ts";
 import type { WeaponAttackOverrideSpellProcedureExecution } from "./weapon-attack-override.ts";
 import { Schema } from "effect";
 import {
@@ -1485,6 +1486,23 @@ export type SaveGatedTurnConstraintBundleSpellProcedureExecution =
     };
   };
 
+export type SaveGatedRolledTurnBehaviorSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly ability: "wis";
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly dc: DcSource;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "saveGatedRolledTurnBehavior";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: Extract<
+      SpellTargeting,
+      { readonly kind: "pointOriginSphere" }
+    >;
+    readonly turnBehavior: RolledTurnBehaviorTable;
+  };
+
 export type SpellAttackDamageClassCantripSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: CantripSpellAccess;
@@ -1956,6 +1974,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly stagedSaveCondition: StagedSaveConditionSpellProcedureExecution;
   readonly persistentAreaSaveComposite: PersistentAreaSaveCompositeSpellProcedureExecution;
   readonly saveGatedTurnConstraintBundle: SaveGatedTurnConstraintBundleSpellProcedureExecution;
+  readonly saveGatedRolledTurnBehavior: SaveGatedRolledTurnBehaviorSpellProcedureExecution;
   readonly spellAttackDamage:
     | SpellAttackDamageClassCantripSpellProcedureExecution
     | SpellAttackDamagePreparedSpellProcedureExecution;

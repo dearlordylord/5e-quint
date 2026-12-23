@@ -1,4 +1,8 @@
 import {
+  RolledTurnBehaviorRollSchema,
+  RolledTurnBehaviorSchema,
+} from "../procedure-execution/rolled-turn-behavior.ts";
+import {
   BATTLE_EXHAUSTION_LEVELS,
   EXHAUSTION_D20_TEST_PENALTIES,
 } from "./exhaustion.ts";
@@ -3670,6 +3674,15 @@ const BattleHolePayloadMembers = [
       successAtLeast: Schema.Literal(
         DUPLICATE_HIT_INTERCEPTION_SUCCESS_AT_LEAST,
       ),
+    }),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("rolledDice"),
+    rolledTurnBehavior: Schema.Struct({
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      roll: RolledTurnBehaviorRollSchema,
     }),
   }),
   pairedBattleHoleMemberWithFields(
@@ -7668,6 +7681,12 @@ const BattleTurnSnapshotInferredSchema = Schema.Struct({
   actionResources: Schema.Array(RuntimeActionResourceSchema),
   actionTakenThisTurn: Schema.Boolean,
   bonusActionQuotaAvailable: Schema.Boolean,
+  rolledTurnBehavior: Schema.NullOr(
+    Schema.Struct({
+      effectRef: BattleEffectExecutionRef,
+      behavior: RolledTurnBehaviorSchema,
+    }),
+  ),
   objectInteraction: Schema.Literals(OBJECT_INTERACTION_STATES),
   spellSlotUsesThisTurn: Schema.Array(
     Schema.Union([
@@ -9987,6 +10006,12 @@ function serializedBattleHoleExecutionReferences(
         activeOccurrenceSource(
           hole.spellTurnStartDamage,
           activeEffect("spellTurnStartDamageAndSave"),
+        ),
+      ),
+      Match.when({ rolledTurnBehavior: Match.any }, (hole) =>
+        activeOccurrenceSource(
+          hole.rolledTurnBehavior,
+          activeEffect("rolledTurnBehavior"),
         ),
       ),
       Match.when({ spellTurnEndDamage: Match.any }, (hole) =>

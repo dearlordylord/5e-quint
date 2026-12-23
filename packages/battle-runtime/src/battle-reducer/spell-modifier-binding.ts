@@ -5,6 +5,7 @@ import type {
 import type {
   FixedCostMovementReplacementSpellProcedureExecution,
   GrantedAreaSaveDamageActionSpellProcedureExecution,
+  SaveGatedRolledTurnBehaviorSpellProcedureExecution,
   SaveGatedTurnConstraintBundleSpellProcedureExecution,
   TargetingSaveInterdictionSpellProcedureExecution,
   WeaponAttackDamageEnhancementSpellProcedureExecution,
@@ -68,6 +69,24 @@ export function boundSaveGatedTurnConstraintBundleEffect(
         ...effect,
         save: { ability: facts.ability, dc: facts.dc },
         constraints: facts.constraints,
+      }
+    : undefined;
+}
+
+export type BoundRolledTurnBehaviorEffect = EffectOf<"rolledTurnBehavior"> &
+  WisdomSave<SaveGatedRolledTurnBehaviorSpellProcedureExecution> &
+  Pick<SaveGatedRolledTurnBehaviorSpellProcedureExecution, "turnBehavior">;
+
+export function boundRolledTurnBehaviorEffect(
+  state: BattleState,
+  effect: EffectOf<"rolledTurnBehavior">,
+): BoundRolledTurnBehaviorEffect | undefined {
+  const facts = spellProcedureBoundToActiveEffect(state, effect);
+  return facts?.procedure === "saveGatedRolledTurnBehavior"
+    ? {
+        ...effect,
+        save: { ability: facts.ability, dc: facts.dc },
+        turnBehavior: facts.turnBehavior,
       }
     : undefined;
 }

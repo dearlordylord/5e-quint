@@ -1330,6 +1330,7 @@ export function spellSavingThrowOutcomeHole(
           | "saveGatedConditionWithRepeat"
           | "saveGatedAreaControl"
           | "saveGatedTurnConstraintBundle"
+          | "saveGatedRolledTurnBehavior"
           | "compelledNextTurnBehavior"
           | "persistentAreaSaveCondition"
           | "directionalPersistentArea";
@@ -1551,6 +1552,7 @@ function spellSavingThrowAreaInput(
       saveGatedConditionImmunity: areaMembership,
       spellCastInterruptionReaction: areaMembership,
       saveGatedConditionWithRepeat: areaMembership,
+      saveGatedRolledTurnBehavior: areaMembership,
       compelledNextTurnBehavior: areaMembership,
     }),
   );
@@ -1680,7 +1682,8 @@ export function spellSavingThrowAbility(
         | "compelledNextTurnBehavior"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
-        | "saveGatedTurnConstraintBundle";
+        | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior";
     }
   >,
 ): Ability {
@@ -1715,7 +1718,8 @@ export function spellSavingThrowTargeting(
         | "compelledNextTurnBehavior"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
-        | "saveGatedTurnConstraintBundle";
+        | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior";
     }
   >,
 ): SpellTargeting {

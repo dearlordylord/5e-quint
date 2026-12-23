@@ -412,6 +412,7 @@ import {
   validateAttackDamageFill,
 } from "./attack-resolution.ts";
 import { resolveAttackWithWeaponChange } from "./attack-weapon-change.ts";
+import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
 
 export function resolveAttack(
   input: AttackBattleResolutionInput,
@@ -428,6 +429,19 @@ function resolveAttackAfterWeaponChange(
       input.state,
       "unsupportedActOption",
       "Attack resolution requires a supported Attack action option.",
+    );
+  }
+  if (
+    !rolledTurnBehaviorAllowsAttackOption(
+      input.state,
+      input.subject.actorId,
+      attack,
+    )
+  ) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "The creature rolled to make one melee attack this turn.",
     );
   }
   return resolveSelectedAttackProcedure(

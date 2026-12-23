@@ -209,7 +209,7 @@ type PersistentAreaSaveConditionSavingThrowOutcomeValue =
     >;
   };
 
-function maybeOpenSpellSaveFailedInterruptWindow(
+export function maybeOpenSpellSaveFailedInterruptWindow(
   input: SaveGatedSpellResolutionInput,
   sourceProcedureRef: BattleProcedureExecutionRef,
   failedTargetIds: readonly CombatantId[],
@@ -271,6 +271,7 @@ export function saveMetamagicSelectionState(input: {
         | "saveGatedConditionWithRepeat"
         | "saveGatedAreaControl"
         | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior"
         | "compelledNextTurnBehavior"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea";
@@ -515,6 +516,7 @@ function saveMetamagicSelectionFills(
         | "saveGatedConditionWithRepeat"
         | "saveGatedAreaControl"
         | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior"
         | "compelledNextTurnBehavior"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea";

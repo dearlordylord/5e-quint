@@ -725,6 +725,7 @@ function initialActionEconomyState(): ActionEconomyState {
     actionResources: [],
     actionTakenThisTurn: false,
     currentHasBonusAction: false,
+    bonusActionsBarred: false,
     actionOrBonusActionExclusion: { kind: "notRestricted" },
     movementActionBonusActionExclusion: { kind: "notRestricted" },
     objectInteraction: "available",

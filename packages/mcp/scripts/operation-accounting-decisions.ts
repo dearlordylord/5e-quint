@@ -3018,6 +3018,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    saveGatedRolledTurnBehavior: account(
+      "dispatch",
+      "saveGatedRolledTurnBehavior",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     saveGatedTurnConstraintBundle: account(
       "dispatch",
       "saveGatedTurnConstraintBundle",
@@ -3743,6 +3752,15 @@ export const OPERATION_ACCOUNTING = {
     "saveGatedDamage.reaction": account(
       "operation",
       "reaction:saveGatedDamage.reaction",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    saveGatedRolledTurnBehavior: account(
+      "operation",
+      "cast:saveGatedRolledTurnBehavior",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

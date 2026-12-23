@@ -727,3 +727,5 @@
 {"unitId":"ice_storm","evidence":{"tag":"deterministic-admission-projection","taskId":"GH970-ICE-STORM","ownerPath":"packages/battle-runtime/src/unit-profile-admission-ice-storm.test.ts"}}
 {"unitId":"vitriolic_sphere","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-VITRIOLIC-SPHERE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-vitriolic-sphere.test.ts"}}
 {"unitId":"fire_shield","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-FIRE-SHIELD","ownerPath":"packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"}}
+{"unitId":"confusion","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-CONFUSION","ownerPath":"packages/battle-runtime/src/unit-profile-admission-confusion.test.ts"}}
+{"unitId":"confusion","evidence":{"tag":"selected-identity-replay","taskId":"SPELLS-L4-CONFUSION","ownerPath":"packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts"}}

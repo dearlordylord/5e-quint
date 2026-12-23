@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 236,
-    "covered": 220,
+    "total": 237,
+    "covered": 221,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 191,
+      "battle": 192,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 220,
+      "covered": 221,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 238,
+    "total": 239,
     "bySubject": {
-      "battle-hole-family": 119,
+      "battle-hole-family": 120,
       "battle-fill-kind": 73,
       "battle-subject-kind": 46
     },
     "byClassification": {
-      "semantic-frontier": 176,
+      "semantic-frontier": 177,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 62,
       "unsupported-dead-branch": 0
@@ -8724,6 +8724,39 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell on its caster grants Resistance to one damage type and, once an attack is over, deals damage of the paired type back to a creature whose melee attack roll hit the caster from within the spell's distance, once per attack roll"
+    },
+    {
+      "id": "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "deterministicReplayRationale": "One turn for each row of the table, ended by a failed or a successful save, covers what each row leaves the creature to do and when it gets its Reaction back.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/rolled-turn-behavior.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-confusion.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-confusion"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.ts",
+        "packages/battle-runtime/src/battle-reducer/rolled-turn-behavior.ts",
+        "packages/battle-runtime/src/battle-reducer/rolled-turn-behavior-suppression.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Confusion",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects"
+      ],
+      "title": "Spell has each creature that fails its save roll for its behavior at the start of each of its turns, without Bonus Actions or Reactions, until it saves at the end of one"
     }
   ],
   "battleHoleFrontier": [
@@ -11298,6 +11331,15 @@
       "id": "BattleMeleeHitRetaliatoryDamageRollHole",
       "reason": "The damage a spell deals back for a melee hit is rolled once the attack is over. Shared HP damage and damage disposition own its application; the melee-hit retaliatory damage owner covers which hits cause it and when.",
       "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattleRolledTurnBehaviorRollHole",
+      "reason": "The roll at the start of a turn decides what the creature may do on it, and on some results a second roll gives the direction it moves in. The rolled turn behavior obligation owns the table, both rolls and the turn they leave.",
+      "subject": "battle-hole-family"
     }
   ],
   "profileObligations": [
@@ -12472,6 +12514,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"],
       "profileId": "spell.invocation-melee-hit-retaliatory-damage"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"],
+      "profileId": "spell.invocation-confusion"
     }
   ],
   "qntOwnerRoles": [
@@ -17107,6 +17153,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Pure rules for the turn each roll gives, what that turn allows, which casting a creature rolls for, which castings its saves end and the Sphere's radius at each slot level.",
+      "obligationIds": ["BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples check every face of both dice, the one attack a 7 or 8 allows, two castings with a save each and every slot level's radius.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -19250,6 +19308,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-rest-benefit-application.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -26600,6 +26668,30 @@
         "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "pure-def",
+        "int",
+        "bool",
+        "list",
+        "set",
+        "membership",
+        "if-expression",
+        "pattern-match",
+        "boolean-connective",
+        "comparison"
+      ],
+      "obligationId": "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26865,6 +26957,7 @@
     "spell.invocation-condition-immunity-turn-start-temporary-hit-points",
     "spell.invocation-condition-removal-protection",
     "spell.invocation-condition-save",
+    "spell.invocation-confusion",
     "spell.invocation-conjure-minor-elementals-emanation-aura",
     "spell.invocation-conjure-woodland-beings-moving-emanation",
     "spell.invocation-creature-size-change",

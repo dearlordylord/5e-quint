@@ -71,6 +71,7 @@ import { selfTeleportProfile } from "./self-teleport.ts";
 import { triggeredArmorDefenseProfile } from "./triggered-armor-defense.ts";
 import { stagedSaveConditionProfile } from "./hit-point-budget-condition-admission.ts";
 import { persistentAreaSaveCompositeProfile } from "./persistent-area-save-composite.ts";
+import { saveGatedRolledTurnBehaviorProfile } from "./save-gated-rolled-turn-behavior.ts";
 import { saveGatedTurnConstraintBundleProfile } from "./save-gated-turn-constraint-bundle.ts";
 import { areaMovementDistanceDamageProfile } from "./area-movement-distance-damage.ts";
 import { persistentAreaSaveConditionEscapeProfile } from "./persistent-area-save-condition-escape.ts";
@@ -765,6 +766,14 @@ const saveGatedTurnConstraintBundleRegistration: SaveGatedTurnConstraintBundleRe
     typeof saveGatedTurnConstraintBundleProfile
   >(saveGatedTurnConstraintBundleProfile);
 
+type SaveGatedRolledTurnBehaviorRegistration = RegisteredProfileDeclaration<
+  typeof saveGatedRolledTurnBehaviorProfile
+>;
+const saveGatedRolledTurnBehaviorRegistration: SaveGatedRolledTurnBehaviorRegistration =
+  registeredSpellProcedureDeclaration<
+    typeof saveGatedRolledTurnBehaviorProfile
+  >(saveGatedRolledTurnBehaviorProfile);
+
 type PersistentAreaSaveConditionRegistration = RegisteredProfileDeclaration<
   typeof persistentAreaSaveConditionProfile
 >;
@@ -1027,6 +1036,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   saveGatedConditionWithRepeat: saveGatedConditionWithRepeatRegistration,
   saveGatedAreaControl: saveGatedAreaControlRegistration,
   saveGatedTurnConstraintBundle: saveGatedTurnConstraintBundleRegistration,
+  saveGatedRolledTurnBehavior: saveGatedRolledTurnBehaviorRegistration,
   persistentAreaSaveCondition: persistentAreaSaveConditionRegistration,
   directionalPersistentArea: directionalPersistentAreaRegistration,
   persistentAreaSaveDamage: persistentAreaSaveDamageRegistration,

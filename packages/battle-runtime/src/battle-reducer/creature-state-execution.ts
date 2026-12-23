@@ -350,6 +350,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   selfTransformation: nonSpatialActiveEffectOccurrence,
   afterHitDamageAndIllumination: nonSpatialActiveEffectOccurrence,
   saveGatedTurnConstraintBundle: nonSpatialActiveEffectOccurrence,
+  rolledTurnBehavior: nonSpatialActiveEffectOccurrence,
   sourceDamageRollPenalty: nonSpatialActiveEffectOccurrence,
   specialSpeedGrant: nonSpatialActiveEffectOccurrence,
   spellArmorClassBonus: nonSpatialActiveEffectOccurrence,

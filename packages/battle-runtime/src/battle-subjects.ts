@@ -436,6 +436,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "saveGatedConditionWithRepeat",
   "saveGatedAreaControl",
   "saveGatedTurnConstraintBundle",
+  "saveGatedRolledTurnBehavior",
   "persistentAreaSaveCondition",
   "persistentAreaSaveConditionEscape",
   "directionalPersistentArea",

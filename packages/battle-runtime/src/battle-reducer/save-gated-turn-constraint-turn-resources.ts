@@ -19,6 +19,7 @@ import {
   boundSaveGatedTurnConstraintBundleEffect,
   type BoundSaveGatedTurnConstraintBundleEffect,
 } from "./spell-modifier-binding.ts";
+import { rolledTurnBehaviorTurnResources } from "./rolled-turn-behavior.ts";
 import { SAVE_GATED_TURN_CONSTRAINT_MAX_ATTACKS } from "./domain-constants.ts";
 
 export type SaveGatedTurnConstraintBundleEffect =
@@ -75,12 +76,12 @@ export function battleStateWithReconciledCurrentActorTurnConstraint(
   state: BattleState,
 ): BattleState {
   const actor = state.combatants.get(currentActing(state.initiative));
-  const currentTurnResources = combatantHasSaveGatedTurnConstraintBundle(
-    state,
+  const currentTurnResources = rolledTurnBehaviorTurnResources(
+    combatantHasSaveGatedTurnConstraintBundle(state, actor)
+      ? enableActionOrBonusActionExclusion(state.currentTurnResources)
+      : disableActionOrBonusActionExclusion(state.currentTurnResources),
     actor,
-  )
-    ? enableActionOrBonusActionExclusion(state.currentTurnResources)
-    : disableActionOrBonusActionExclusion(state.currentTurnResources);
+  );
   return currentTurnResources === state.currentTurnResources
     ? state
     : { ...state, currentTurnResources };

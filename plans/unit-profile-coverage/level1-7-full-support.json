@@ -1266,26 +1266,26 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "table-spatial-derivation"
+        "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
+      "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "reason": "The Unit has selected-identity-replay evidence.",
+        "status": "witness-present"
       },
       "sourceRecordPath": "packages/surface/content/confusion.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Confusion",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_confusion",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -1294,14 +1294,14 @@
             "lineStart": 1375,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Confusion",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_confusion",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -1310,14 +1310,14 @@
             "lineStart": 4036,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Sorcerer spell list Confusion",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:sorcerer_spell_list_confusion",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -1326,14 +1326,14 @@
             "lineStart": 8294,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Confusion",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_confusion",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -1342,10 +1342,10 @@
             "lineStart": 10928,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-runtime-detached-table-adjudication",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "confusion"
     },
@@ -8153,7 +8153,7 @@
       ]
     },
     {
-      "count": 67,
+      "count": 66,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -8168,7 +8168,6 @@
         "charm_person",
         "clairvoyance",
         "comprehend_languages",
-        "confusion",
         "conjure_minor_elementals",
         "conjure_woodland_beings",
         "control_water",
@@ -8227,7 +8226,7 @@
       ]
     },
     {
-      "count": 33,
+      "count": 34,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -8237,6 +8236,7 @@
         "call_lightning",
         "charm_monster",
         "compulsion",
+        "confusion",
         "continual_flame",
         "create_food_and_water",
         "daylight",
@@ -8319,8 +8319,8 @@
       "numerator": 924,
       "percent": "99.4%",
       "rowsByStatus": {
-        "accepted": 558,
-        "accepted-no-battle-effect": 366,
+        "accepted": 562,
+        "accepted-no-battle-effect": 362,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
@@ -18911,18 +18911,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 241,
-      "numerator": 241,
+      "denominator": 242,
+      "numerator": 242,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 37,
-      "witness-present": 204
+      "witness-present": 205
     },
     "rowsByStatus": {
       "not-applicable": 37,
-      "not-required": 82,
-      "witness-present": 204
+      "not-required": 81,
+      "witness-present": 205
     }
   },
   "sourceArtifacts": {
@@ -20638,17 +20638,17 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
-      "profile-subset-supported": 36,
+      "profile-subset-supported": 37,
       "supported-profile": 205,
-      "unsupported-profile": 82
+      "unsupported-profile": 81
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 33,
-      "closed-runtime-detached-table-adjudication": 67,
+      "closed-outside-battle-runtime-boundary": 34,
+      "closed-runtime-detached-table-adjudication": 66,
       "supported-profile": 205
     },
     "nonSupportedFrontier": 118,
