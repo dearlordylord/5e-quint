@@ -137,6 +137,7 @@ export function tracePhase(
         phase.autoSuccessIfTarget !== undefined
           ? `\nauto-success if target ${describeTargetAutoSuccess(phase.autoSuccessIfTarget)}`
           : "";
+      const targetAutoFailLabel = describeTargetAutoFail(phase);
       const gateLabel =
         phase.saveAppliesIf !== undefined
           ? `\nsave only if ${phase.saveAppliesIf}`
@@ -146,7 +147,7 @@ export function tracePhase(
         id: resId,
         category: "resolution",
         atomKind: "save_gate",
-        label: `save_gate [phase ${phaseNumber}]\n${phase.ability.toUpperCase()} save\nDC: ${describeDc(phase.dc)}${autoLabel}${targetAutoLabel}${gateLabel}`,
+        label: `save_gate [phase ${phaseNumber}]\n${phase.ability.toUpperCase()} save\nDC: ${describeDc(phase.dc)}${autoLabel}${targetAutoLabel}${targetAutoFailLabel}${gateLabel}`,
       });
       edges.push({ from: ctx.procId, to: resId, relation: "grants" });
       edges.push({ from: resId, to: attId, relation: "attaches_to" });
@@ -340,6 +341,14 @@ export function tracePhase(
     throw new Error(`unhandled phase: ${String(_exhaustive)}`);
   }
   /* v8 ignore stop -- @preserve */
+}
+
+function describeTargetAutoFail(
+  phase: Extract<ActivationPhase, { readonly kind: "save_gate" }>,
+): string {
+  return "autoFailIfTarget" in phase && phase.autoFailIfTarget !== undefined
+    ? `\nauto-fail if target is ${phase.autoFailIfTarget.creatureType}`
+    : "";
 }
 
 function describeTargetAutoSuccess(

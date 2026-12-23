@@ -40,7 +40,7 @@ module battleRuntimeWeaponAttacks {
       naturalD20,
       combatantArmorClass(defender),
       20,
-      defender.unconscious,
+      defender,
       5,
     )
   }

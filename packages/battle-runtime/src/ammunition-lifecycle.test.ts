@@ -10,8 +10,8 @@ import { Result } from "effect";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 
+import { ammunitionStockIssues } from "./ammunition-stock.ts";
 import {
-  ammunitionStockIssues,
   missingRequiredAmmunitionKinds,
   requiredAmmunitionKinds,
   battleAmmunitionStock,
@@ -121,7 +121,12 @@ describe("ammunition lifecycle", () => {
         battleAmmunitionStock("bolt", 20),
         battleAmmunitionStock("arrow", 19),
       ]),
-    ).toEqual(["Duplicate ammunition stock for ammunition kind: arrow"]);
+    ).toEqual([
+      {
+        ammunition: "arrow",
+        message: "Duplicate ammunition stock for ammunition kind: arrow",
+      },
+    ]);
   });
 
   it("does not spend without an actor or positive stock and preserves other stocks", () => {

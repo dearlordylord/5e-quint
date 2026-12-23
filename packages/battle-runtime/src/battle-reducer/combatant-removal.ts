@@ -11,6 +11,7 @@ import {
 import type {
   BattleCreatureState,
   BattleHidePrerequisite,
+  BattleMeleeHitRetaliatoryDamageFrame,
   BattleRetiredExecutionScopeOwnership,
   BattleState,
   BattleStateInitIssue,
@@ -110,6 +111,10 @@ export function removeCombatantsFromBattle(input: {
         },
       ]),
   );
+  const retaliatesBetweenRemaining = (
+    frame: BattleMeleeHitRetaliatoryDamageFrame,
+  ): boolean =>
+    !removeIds.has(frame.attackerId) && !removeIds.has(frame.sourceCombatantId);
   return Result.succeed(
     normalizeBattleGrapples({
       ...input.state,
@@ -173,7 +178,16 @@ export function removeCombatantsFromBattle(input: {
               entry.memberIds.filter((id) => !removeIds.has(id)),
             ),
       ),
-      interruptStack: [],
+      // Open procedures end, but damage due for a hit is still dealt.
+      interruptStack: input.state.interruptStack.filter(
+        (frame) =>
+          frame.kind === "meleeHitRetaliatoryDamage" &&
+          retaliatesBetweenRemaining(frame),
+      ),
+      pendingMeleeHitRetaliatoryDamage:
+        input.state.pendingMeleeHitRetaliatoryDamage.filter(
+          retaliatesBetweenRemaining,
+        ),
       legendaryActionWindow:
         input.state.legendaryActionWindow === null ||
         removeIds.has(input.state.legendaryActionWindow.afterTurnActorId)

@@ -54,7 +54,9 @@ import {
 } from "../battle-action-options.ts";
 import { StatBlockAttackDamageComponentRef } from "../stat-block-attack-damage-selection.ts";
 import { selectedStatBlockAttackDamageHasCanonicalComponentRefs } from "../statblock-attack-damage-support.ts";
+import { ammunitionMagicBelongsToWeapon } from "../ammunition-stock.ts";
 import {
+  CharacterWeaponMagicSchema,
   WeaponExecutionFactsSchema,
   CharacterWeaponAttackExecutionWeaponSchema,
 } from "../character-weapon-execution-schema.ts";
@@ -167,6 +169,10 @@ export const SpellPostSaveAreaEffectSchema = Schema.Union([
     kind: Schema.Literal("areaObjectIgnition"),
   }),
   Schema.Struct({
+    kind: Schema.Literal("areaDifficultTerrain"),
+    until: Schema.Literal("endOfCasterNextTurn"),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("areaObjectDamage"),
   }),
   Schema.Struct({
@@ -192,7 +198,7 @@ export const SpellSavingThrowRollModeRuleSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("creatureType"),
     creatureType: Schema.Literals(CREATURE_TYPES),
-    mode: Schema.Literal("disadvantage"),
+    mode: Schema.Literals(["disadvantage", "automaticFailure"]),
   }),
 ]);
 
@@ -217,6 +223,13 @@ export const SpellFailedSavePostDamageRiderSchema = Schema.Union([
     route: Schema.Literal("safest"),
     distance: Schema.Literal("asFarAsPossible"),
     cost: Schema.Literal("targetReactionIfAvailable"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("targetTurnEndDamage"),
+    damage: Schema.Struct({
+      expr: DiceExprSchema,
+      damageType: DamageTypeSchema,
+    }),
   }),
 ]);
 
@@ -275,17 +288,21 @@ const MechanicalAttackDamageAbilityModifierChoiceSchema = Schema.Struct(
 const WeaponAttackAdmissionFields = {
   weaponDelivery: Schema.optionalKey(AdmittedThrownWeaponDeliverySchema),
   meleeGripDamage: Schema.optionalKey(AdmittedVersatileMeleeDamageSchema),
+  ammunitionMagic: Schema.optionalKey(CharacterWeaponMagicSchema),
 };
 const WeaponAttackAdmissionFilter = Schema.makeFilter(
   (
     attack: Parameters<typeof meleeGripDamageBelongsToWeapon>[0] &
-      Parameters<typeof weaponDeliveryBelongsToWeapon>[0],
+      Parameters<typeof weaponDeliveryBelongsToWeapon>[0] &
+      Parameters<typeof ammunitionMagicBelongsToWeapon>[0],
   ) =>
     meleeGripDamageBelongsToWeapon(attack) &&
-    weaponDeliveryBelongsToWeapon(attack),
+    weaponDeliveryBelongsToWeapon(attack) &&
+    ammunitionMagicBelongsToWeapon(attack),
   {
     ...semanticRefinement("weaponAttackEvidenceOwnershipCorrelation"),
-    message: "Weapon grip and delivery evidence must belong to this weapon.",
+    message:
+      "Weapon grip, delivery and ammunition evidence must belong to this weapon.",
   },
 );
 
