@@ -1454,6 +1454,7 @@ attack.
 
 [Melee hits](packages/battle-runtime/src/battle-reducer/melee-hit-on-creature.ts) ·
 [Damage dealt back](packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts).
+
 ## A113: A Stat Block attack whose bonus fits several abilities uses Strength in melee and Dexterity at range
 
 **Assumption:** A Stat Block attack roll's ability is the one whose modifier
@@ -1482,3 +1483,20 @@ name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
+
+## A114: A multiclass character's Paladin and Ranger levels round up class by class
+
+**Assumption:** For the Multiclass Spellcaster table, a character with levels
+in both Paladin and Ranger halves and rounds up each class's levels on its own
+before adding them. A Paladin 1 / Ranger 1 counts as level 2, and a Paladin 3 /
+Ranger 5 as level 5.
+
+**Rules basis / gap:** `.references/srd-5.2.1/character-creation.md`,
+"Multiclassing > Spellcasting," adds "Half your levels (round up) in the
+Paladin and Ranger classes." It doesn't say whether two such classes are added
+before or after rounding, which differs only when both levels are odd. Its
+example, a Ranger 4 / Sorcerer 3, has one of the two. Rounding each class
+matches the class tables: a Paladin's or Ranger's own slots at any class level
+are those of a level that is half its own, rounded up.
+
+[Ruling](packages/shared-algebras/src/multiclass-spell-slots-algebra.ts).

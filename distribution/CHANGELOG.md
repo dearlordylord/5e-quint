@@ -21,6 +21,16 @@
   `missingCreationChoices`, which names each missing choice. Later levels in
   that class add to its spells, Sorcerer level 2 included. A class level gain
   still can't add the first level of a class that has spells.
+- A character with Spellcasting from two classes gets the shared spell slots of
+  the SRD's Multiclass Spellcaster table, at creation and at each later level:
+  a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still
+  prepares only level 1 spells. Paladin and Ranger levels count half, rounded
+  up class by class (ASSUMPTIONS A114). Warlock levels don't count: Pact Magic
+  slots stay apart, and only they come back on a Short Rest. Creation offers no
+  class path with two casting classes by default yet, only through a
+  `supportProfile` that lists it, and such a character still can't enter
+  battle. The cause `multipleSpellcastingSlotPools`, which refused these
+  characters, is gone.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in

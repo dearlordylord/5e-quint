@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 237,
-    "covered": 221,
+    "total": 238,
+    "covered": 222,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
       "battle": 191,
-      "character-creation": 21,
+      "character-creation": 22,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 221,
+      "covered": 222,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8752,6 +8752,37 @@
         ".references/srd-5.2.1/character-creation.md#Multiclassing"
       ],
       "title": "Character Creation and class level gains admit a new class only with a score of at least 13 in the primary ability of that class and of every current class"
+    },
+    {
+      "id": "CREATION.MULTICLASS.SPELL_SLOTS",
+      "kind": "projection-scalar",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/shared-algebras/src/multiclass-spell-slots-algebra.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-creation-runtime/src/multiclass-spell-slots.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core-examples.qnt"
+      ],
+      "reason": "The QNT owner keeps one Spellcasting class on its own table, counts Paladin and Ranger levels by half, rounded up class by class, and looks the total up in the Multiclass Spellcaster table. The runtime reads which classes have Spellcasting, and one class's own slots, from the class records in the supplied catalog, and leaves Pact Magic slots apart. The tests check all 20 table rows, every ordered pair of casting classes at creation, and level gains.",
+      "runtime": "character-creation",
+      "runtimeOwners": [
+        "packages/character-creation-runtime/src/multiclass-spell-slots.ts",
+        "packages/shared-algebras/src/multiclass-spell-slots-algebra.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/character-creation.md#Spellcasting",
+        ".references/srd-5.2.1/character-creation.md#Multiclassing"
+      ],
+      "title": "Character Creation and class level gains give a character with Spellcasting from more than one class the Spell Slots of the Multiclass Spellcaster table"
     }
   ],
   "battleHoleFrontier": [
@@ -17147,6 +17178,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/multiclass-prerequisite-algebra.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns the Spell Slots of a character's Spellcasting classes: one class follows its own table, and more than one share the Multiclass Spellcaster table at all their full-caster levels plus half of each Paladin's and Ranger's, rounded up.",
+      "obligationIds": ["CREATION.MULTICLASS.SPELL_SLOTS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Closed examples for no Spellcasting, one class on its own table, the SRD's Ranger 4 / Sorcerer 3, two level 1 classes, Paladin and Ranger levels rounded up class by class, and the table's level 20 row.",
+      "obligationIds": ["CREATION.MULTICLASS.SPELL_SLOTS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18958,6 +19001,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/multiclass-prerequisite-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -26669,6 +26722,30 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/multiclass-prerequisite-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "list",
+        "int",
+        "arithmetic",
+        "comparison",
+        "if-expression",
+        "pattern-match",
+        "constant-val",
+        "pure-def",
+        "fold"
+      ],
+      "obligationId": "CREATION.MULTICLASS.SPELL_SLOTS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core.qnt"
       ],
       "status": "generation-subset-clean"
     }

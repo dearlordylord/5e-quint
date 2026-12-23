@@ -103,6 +103,7 @@ import {
   multiclassPrerequisiteShortfall,
   multiclassPrerequisiteShortfallMessage,
 } from "./multiclass-prerequisites.ts";
+import { spellcastingSlotPoolForProgression } from "./multiclass-spell-slots.ts";
 import {
   backgroundToolChoiceSpec,
   classFeatureGrantChoiceHoles,
@@ -253,7 +254,6 @@ import {
   type CharacterBuildPactMagicSlotPool,
   type CharacterBuildSpellcasting,
   type CharacterBuildSpellcastingSource,
-  type CharacterBuildSpellcastingSlotPool,
   type CharacterBuildSpellSlotCapacity,
   type CreationChoiceOption,
   type CreationChoiceOptionDecodeCause,
@@ -1786,11 +1786,6 @@ function illegalFinalizationCauseMessage(
       { tag: "invalidSpeciesLineageSelection" },
       ({ traitUnitId }) =>
         `Cannot project selected species lineage for species trait: ${traitUnitId}.`,
-    ),
-    Match.when(
-      { tag: "multipleSpellcastingSlotPools" },
-      () =>
-        "Cannot finalize multiclass Spell Slot pools without a supported multiclass slot projection.",
     ),
     Match.when(
       { tag: "multiplePactMagicSlotPools" },
@@ -5588,7 +5583,6 @@ function combineCatalogEquipment(
 
 type FinalizedSpellcastingSourceProjection = {
   readonly source: CharacterBuildSpellcastingSource;
-  readonly spellcastingSlotPool?: CharacterBuildSpellcastingSlotPool;
   readonly pactMagicSlotPool?: CharacterBuildPactMagicSlotPool;
 };
 
@@ -5621,12 +5615,8 @@ export function finalizedBuildSpellcasting(input: {
     return Result.succeed(undefined);
   }
 
-  const spellcastingSlotPool = singleSpellcastingSlotPool(projections);
-  /* v8 ignore start -- @preserve -- Support admission rejects incompatible duplicate ordinary or Pact Magic pool projections. */
-  if (Result.isFailure(spellcastingSlotPool)) {
-    return Result.fail([spellcastingSlotPool.failure]);
-  }
   const pactMagicSlotPool = singlePactMagicSlotPool(projections);
+  /* v8 ignore start -- @preserve -- Support admission rejects a second Pact Magic pool projection. */
   if (Result.isFailure(pactMagicSlotPool)) {
     return Result.fail([pactMagicSlotPool.failure]);
   }
@@ -5635,9 +5625,10 @@ export function finalizedBuildSpellcasting(input: {
   return Result.succeed({
     sources,
     slotPools: {
-      ...(spellcastingSlotPool.success === undefined
-        ? {}
-        : { spellcasting: spellcastingSlotPool.success }),
+      ...spellcastingSlotPoolForProgression({
+        progression: input.selections.progression,
+        unitLibrary: input.unitLibrary,
+      }),
       ...(pactMagicSlotPool.success === undefined
         ? {}
         : { pactMagic: pactMagicSlotPool.success }),
@@ -5682,10 +5673,6 @@ function finalizedBuildSpellcastingSource(input: {
         spellbook: [],
         preparedSpells,
         spellcastingFocuses: [spellcasting.spellcastingFocus],
-      },
-      spellcastingSlotPool: {
-        kind: "spellcasting",
-        slots: spellcasting.spellSlotProjection.slots,
       },
     };
   }
@@ -5746,10 +5733,6 @@ function finalizedBuildSpellcastingSource(input: {
       preparedSpells,
       spellcastingFocuses: spellcasting.spellcastingFocuses,
     },
-    spellcastingSlotPool: {
-      kind: "spellcasting",
-      slots: spellcasting.spellSlotProjection.slots,
-    },
   };
 }
 
@@ -5778,31 +5761,6 @@ function selectedClassFeatureAcquisitionCantripUnitRefs(input: {
         );
   });
 }
-
-function singleSpellcastingSlotPool(
-  projections: readonly FinalizedSpellcastingSourceProjection[],
-): Result.Result<
-  CharacterBuildSpellcastingSlotPool | undefined,
-  CreationFinalizationIssue
-> {
-  const pools = projections.flatMap((projection) =>
-    projection.spellcastingSlotPool === undefined
-      ? []
-      : [projection.spellcastingSlotPool],
-  );
-  const first = pools[0];
-  if (first === undefined) {
-    return Result.succeed(undefined);
-  }
-  if (pools.length === 1) {
-    return Result.succeed(first);
-    /* v8 ignore start -- @preserve -- Support admission rejects a second ordinary spell-slot pool before finalization. */
-  }
-  return Result.fail(
-    illegalFinalizationIssue({ tag: "multipleSpellcastingSlotPools" }),
-  );
-}
-/* v8 ignore stop -- @preserve */
 
 function singlePactMagicSlotPool(
   projections: readonly FinalizedSpellcastingSourceProjection[],

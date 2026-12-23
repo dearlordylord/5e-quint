@@ -100,6 +100,7 @@ import {
   multiclassPrerequisiteShortfallMessage,
   type MulticlassPrerequisiteShortfall,
 } from "./multiclass-prerequisites.ts";
+import { spellcastingSlotPoolForProgression } from "./multiclass-spell-slots.ts";
 import {
   creationChoiceOptionId,
   eldritchInvocationId,
@@ -1757,7 +1758,7 @@ function updateListPreparedSpellcasting(
     });
   }
 
-  const preparedSpellcasting = applyListPreparedSpellcastingLevelGain({
+  const preparedSpells = applyListPreparedSpellcastingLevelGain({
     build: input.build,
     gainedProgression: input.gainedProgression,
     unitLibrary: input.unitLibrary,
@@ -1765,9 +1766,8 @@ function updateListPreparedSpellcasting(
     source,
     levelGain: input.preparedSpellcasting,
   });
-  if (Result.isFailure(preparedSpellcasting)) {
-    return Result.fail(preparedSpellcasting.failure);
-  }
+  if (Result.isFailure(preparedSpells))
+    return Result.fail(preparedSpells.failure);
 
   return Result.succeed({
     ...spellcasting,
@@ -1777,16 +1777,16 @@ function updateListPreparedSpellcasting(
         candidate.sourceUnitId === input.classUnitId
           ? {
               ...candidate,
-              preparedSpells: preparedSpellcasting.success.preparedSpells,
+              preparedSpells: preparedSpells.success,
             }
           : candidate,
     ),
     slotPools: {
       ...spellcasting.slotPools,
-      spellcasting: {
-        kind: "spellcasting",
-        slots: preparedSpellcasting.success.spellSlots,
-      },
+      ...spellcastingSlotPoolForProgression({
+        progression: input.gainedProgression,
+        unitLibrary: input.unitLibrary,
+      }),
     },
   });
 }
@@ -2606,7 +2606,7 @@ function updateFightingStyleCantrips(
   });
   if (Result.isFailure(cantrips)) return Result.fail(cantrips.failure);
 
-  const preparedSpellcasting = applyListPreparedSpellcastingLevelGain({
+  const preparedSpells = applyListPreparedSpellcastingLevelGain({
     build: input.build,
     gainedProgression: input.gainedProgression,
     unitLibrary: input.unitLibrary,
@@ -2614,9 +2614,8 @@ function updateFightingStyleCantrips(
     source,
     levelGain: input.levelGain.preparedSpellcasting,
   });
-  if (Result.isFailure(preparedSpellcasting)) {
-    return Result.fail(preparedSpellcasting.failure);
-  }
+  if (Result.isFailure(preparedSpells))
+    return Result.fail(preparedSpells.failure);
 
   return Result.succeed({
     ...spellcasting,
@@ -2627,16 +2626,16 @@ function updateFightingStyleCantrips(
           ? {
               ...candidate,
               cantrips: cantrips.success,
-              preparedSpells: preparedSpellcasting.success.preparedSpells,
+              preparedSpells: preparedSpells.success,
             }
           : candidate,
     ),
     slotPools: {
       ...spellcasting.slotPools,
-      spellcasting: {
-        kind: "spellcasting",
-        slots: preparedSpellcasting.success.spellSlots,
-      },
+      ...spellcastingSlotPoolForProgression({
+        progression: input.gainedProgression,
+        unitLibrary: input.unitLibrary,
+      }),
     },
   });
 }
@@ -2719,13 +2718,7 @@ function applyListPreparedSpellcastingLevelGain(input: {
   readonly classUnitId: ClassUnitId;
   readonly source: CharacterBuildSpellcastingSource;
   readonly levelGain: CharacterBuildListPreparedSpellcastingLevelGain;
-}): Result.Result<
-  {
-    readonly preparedSpells: readonly UnitRecord["id"][];
-    readonly spellSlots: ListPreparedReadableSpellcasting["spellSlotProjection"]["slots"];
-  },
-  CharacterBuildAdvancementIssue
-> {
+}): Result.Result<readonly UnitRecord["id"][], CharacterBuildAdvancementIssue> {
   const classUnit = classUnitRecord(input);
   /* v8 ignore start -- @preserve -- The typed route constructor already admitted this class id from the same catalog. */
   if (Result.isFailure(classUnit)) return Result.fail(classUnit.failure);
@@ -2774,7 +2767,7 @@ function applyListPreparedSpellcastingLevelGain(input: {
   }
   /* v8 ignore stop -- @preserve */
 
-  const preparedSpells = applyListPreparedSpellChanges({
+  return applyListPreparedSpellChanges({
     alwaysPrepared: spellsAlwaysPreparedFromFirstClassLevel(
       facts,
       input.unitLibrary,
@@ -2795,13 +2788,6 @@ function applyListPreparedSpellcastingLevelGain(input: {
     currentSpellcasting,
     nextSpellcasting,
     unitLibrary: input.unitLibrary,
-  });
-  if (Result.isFailure(preparedSpells))
-    return Result.fail(preparedSpells.failure);
-
-  return Result.succeed({
-    preparedSpells: preparedSpells.success,
-    spellSlots: nextSpellcasting.spellSlotProjection.slots,
   });
 }
 

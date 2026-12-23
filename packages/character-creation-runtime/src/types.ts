@@ -1273,7 +1273,6 @@ export type CreationFinalizationIllegalCause =
       readonly tag: "invalidSpeciesLineageSelection";
       readonly traitUnitId: UnitRecord["id"];
     }
-  | { readonly tag: "multipleSpellcastingSlotPools" }
   | { readonly tag: "multiplePactMagicSlotPools" }
   | ({
       readonly tag: "multiclassPrerequisitesNotMet";

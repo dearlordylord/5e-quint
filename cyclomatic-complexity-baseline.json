@@ -606,7 +606,6 @@
       "module/binding:spellSlotSourceSpendForBattleDelta": 11
     },
     "packages/character-creation-runtime/src/character-build-advancement.ts": {
-      "module/binding:applyListPreparedSpellcastingLevelGain": 9,
       "module/binding:updateSorcererMetamagicOptions": 9,
       "module/binding:updateWeaponMasterySelectedFeatures": 16,
       "module/binding:warlockPactMagicCanRemainUnchanged": 11
