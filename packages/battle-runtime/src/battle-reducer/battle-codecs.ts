@@ -4577,7 +4577,7 @@ const BattleHolePayloadMembers = [
       ...BattleHoleBaseFieldsSchema,
       kind: Schema.Literal("attackDamageDisposition"),
       damageOccurrence: BattleDamageOccurrenceSourceSchema,
-      attackerId: CombatantId,
+      attackerId: Schema.optionalKey(CombatantId),
       targetId: CombatantId,
     },
     AttackDamageDispositionChoiceFields,

@@ -23,7 +23,7 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 
-/** One damage roll's damage to one creature, and the subject that deals it. */
+/** One damage roll's damage to one creature, and the subject it comes from. */
 type DamageLifecycleInput = {
   readonly state: BattleState;
   readonly subject: BattleSubject;
@@ -32,7 +32,8 @@ type DamageLifecycleInput = {
   /** The damage after what the target resists. */
   readonly damageAmount: number;
   readonly damageRollHoleId: BattleHoleId;
-  readonly damageSourceId: CombatantId;
+  /** The creature that deals the damage, if any does. */
+  readonly damageSourceId?: CombatantId;
 };
 
 type DamageApplicationAnswers = Pick<

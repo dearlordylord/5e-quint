@@ -91,7 +91,12 @@ module ownedPoisonPotionCoreExamples {
     all {
       assert(poisoned(resistant, 13).vitals.hitPoints == 18),
       assert(poisoned(resistant, 1).poisonedRoundsLeft == 600),
-      assert(poisoned(immune, 1) == immune),
+      assert(match useOwnedPoisonPotion(potionHolder, selfUse, potionOfPoison, immune, {
+        d6s: [6, 6, 6, 6], save: PoisonSaveTotal(1),
+      }) {
+        | RejectedPoisonPotionUse => false
+        | ResolvedPoisonPotionUse(result) => result.recipient == immune
+      }),
     }
   }
 

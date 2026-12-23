@@ -71,14 +71,19 @@ type Resolved<T> =
 
 /**
  * The poison's damage, then the saving throw against its condition. A creature
- * the damage kills makes no save.
+ * the damage kills makes no save, and neither does a familiar, which disappears
+ * at 0 Hit Points.
  */
 export function resolvePotionPoison(
   input: PoisonInput,
 ): PotionOutcomeResolution {
   const damaged = poisonDamage(input);
   if (damaged.tag !== "ok") return damaged;
-  if (!participantIsDead(damaged.state, input.recipient.combatantId))
+  const { combatantId } = input.recipient;
+  if (
+    damaged.state.combatants.has(combatantId) &&
+    !participantIsDead(damaged.state, combatantId)
+  )
     return poisonSavingThrow(input, damaged);
   return fillsAnswerDistinctHoles(input.fills, damaged.holeIds)
     ? { tag: "ok", state: damaged.state }
@@ -190,7 +195,7 @@ function appliedPoisonDamage(
     target,
     damageAmount,
     damageRollHoleId: roll.holeId,
-    damageSourceId: subject.actorId,
+    ...optionalProperty("damageSourceId", poisonGiver(input)),
   });
   if (lifecycle.tag !== "ok") return lifecycle;
   const applied = resolveDamageRelationshipApplication({

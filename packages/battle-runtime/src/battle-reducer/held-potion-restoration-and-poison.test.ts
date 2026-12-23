@@ -16,20 +16,32 @@ import {
   applyCondition,
   hasCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
-import { CONDITIONS, unitId, type Condition } from "@dnd/shared/game-facts";
+import {
+  CONDITIONS,
+  statBlockId,
+  unitId,
+  type Condition,
+} from "@dnd/shared/game-facts";
 import {
   DieRollResult,
+  Hp,
   OwnedItemInstanceIdSchema,
   movementFeet,
 } from "@dnd/shared/types";
+import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
+import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
+
 import {
   attackDamageDispositionFill,
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
   battleStateWithAllocatedEffectForTest,
+  combatantId,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
+  initiativeScore,
   rageResource,
   requireCharacterUnitProcedureRefForTest,
   resolveBattleSubject,
@@ -43,6 +55,8 @@ import type {
   BattleHole,
   BattleState,
 } from "../battle-state-execution.ts";
+import { spawnedCompanionCurrentHitPoints } from "../companion-lifecycle-execution.ts";
+import { admitCompanionToBattleRuntime } from "../companion-presentation.ts";
 import type { BattleActiveEffectOccurrenceTemplate } from "../effect-execution-ref.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
@@ -512,6 +526,60 @@ describe("a Potion of Poison", () => {
     ).toBe("invalid");
   });
 
+  test("a familiar it brings to 0 Hit Points disappears without a save", () => {
+    const battle = potionBattle(POISON);
+    const familiarId = combatantId("potion-familiar");
+    const findFamiliar = unitLibrary.requireUnit("find_familiar");
+    const eligibility =
+      findFamiliar.kind === "spell"
+        ? spawnedCompanionFormEligibilityForSpell(findFamiliar)
+        : null;
+    const currentHp = spawnedCompanionCurrentHitPoints(Hp(2));
+    if (eligibility === null || typeof currentHp === "string")
+      throw new Error("Expected Find Familiar's forms and a familiar alive.");
+    const { state } = Result.getOrThrow(
+      admitCompanionToBattleRuntime({
+        session: battle.session,
+        ownerId: battle.actorId,
+        companionId: familiarId,
+        identity: {
+          tag: "retainedBetweenBattles",
+          durableCompanionId: "durable:potion-familiar",
+        },
+        protocol: { tag: "ordinaryFamiliarLikeOneAtATime" },
+        catalog: srdStatBlockCatalog,
+        formEligibility: { formAccess: "spawnedCompanion", eligibility },
+        manifestation: {
+          tag: "embodiedOutsideBattle",
+          storedForm: {
+            formAccess: "spawnedCompanion",
+            formSelection: { tag: "normalNamedForm", formId: "cat" },
+            resolvedStatBlockId: statBlockId("stat_block_cat"),
+          },
+          creatureTypeOverride: "fey",
+          hitPoints: { currentHp, tempHp: Hp(0) },
+          ammunitionStocks: [],
+          initiative: initiativeScore(5),
+          placement: { kind: "unoccupiedSpaceWithinSpellRange" },
+        },
+      }),
+    );
+    const outcome = use(
+      { ...battle, state, recipientId: familiarId },
+      "administer",
+      poisonAnswers([1, 1, 1, 1], false),
+    );
+    expect(outcome.asked.map(({ kind }) => kind)).toEqual([
+      "consumableRecipient",
+      "rolledDice",
+    ]);
+    const after = resolved(outcome);
+    expect(after.combatants.has(familiarId)).toBe(false);
+    expect([...after.companions.values()]).toMatchObject([
+      { status: "disappearedAtZeroHitPoints" },
+    ]);
+  });
+
   test("a die that lowers the damage is rolled before what the creature resists", () => {
     const opening = potionBattle(POISON);
     const { recipientId } = opening;
@@ -581,12 +649,11 @@ describe("a Potion of Poison", () => {
     ).toBeNull();
   });
 
-  test("Relentless Endurance can keep the creature at 1 Hit Point", () => {
-    const endurance = unitLibrary.requireUnit("orc_relentless_endurance");
-    const battle = potionBattle(
-      POISON,
-      {},
-      {
+  test.each(["drink", "administer"] as const)(
+    "Relentless Endurance can keep the creature at 1 Hit Point (%s)",
+    (method) => {
+      const endurance = unitLibrary.requireUnit("orc_relentless_endurance");
+      const orc: Holder = {
         currentHp: 5,
         resources: [{ unit: endurance }],
         characterUnitRefs: [
@@ -595,23 +662,34 @@ describe("a Potion of Poison", () => {
             supportProfiles: [ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE],
           },
         ],
-      },
-    );
-    const outcome = use(
-      battle,
-      "administer",
-      poisonAnswers([2, 2, 2, 2], true, (hole) => {
-        if (hole.kind !== "attackDamageDisposition") return undefined;
-        const [, replacement] = hole.choices;
-        if (replacement === undefined)
-          throw new Error("Expected Relentless Endurance.");
-        return attackDamageDispositionFill(hole, replacement);
-      }),
-    );
-    expect(
-      Number(requireCombatant(resolved(outcome), battle.recipientId).hp),
-    ).toBe(1);
-  });
+      };
+      const battle =
+        method === "drink"
+          ? potionBattle(POISON, orc)
+          : potionBattle(POISON, {}, orc);
+      const { actorId, recipientId } = battle;
+      const outcome = use(
+        battle,
+        method,
+        poisonAnswers([2, 2, 2, 2], true, (hole) => {
+          if (hole.kind !== "attackDamageDisposition") return undefined;
+          const [, replacement] = hole.choices;
+          if (replacement === undefined)
+            throw new Error("Expected Relentless Endurance.");
+          return attackDamageDispositionFill(hole, replacement);
+        }),
+      );
+      const id = method === "drink" ? actorId : recipientId;
+      expect(Number(requireCombatant(resolved(outcome), id).hp)).toBe(1);
+      const [question] = outcome.asked.flatMap((hole) =>
+        hole.kind === "attackDamageDisposition" ? [hole] : [],
+      );
+      expect(question?.targetId).toBe(id);
+      expect(question?.attackerId).toBe(
+        method === "drink" ? undefined : actorId,
+      );
+    },
+  );
 
   test("giving it to a creature damages it: a charm by the giver or an ally ends", () => {
     const opening = potionBattle(POISON);
