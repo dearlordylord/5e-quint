@@ -796,6 +796,7 @@ export function executableSupportIssues(
       selections.progression,
       dependencies.background,
       unitLibrary,
+      supportProfile,
     ),
     ...expectedValueIssue(
       magicInitiateSpellListsAreDistinct(selections, unitLibrary),
@@ -838,14 +839,21 @@ export function executableSupportIssues(
 /**
  * A supported class path adds a class only as character level 2, before any
  * class feature can raise an ability score, so the background's scores are the
- * ones the character qualifies with.
+ * ones the character qualifies with. An unsupported path has its own issue: its
+ * later classes may qualify with scores this function doesn't know.
  */
 function multiclassPrerequisiteIssues(
   progression: FinalizedCharacterSelections["progression"],
   background: ExecutableSupportDependencies["background"],
   unitLibrary: UnitCatalog,
+  supportProfile: CharacterCreationSupportProfile,
 ): readonly CreationFinalizationIssue[] {
-  if (Result.isFailure(background)) return [];
+  if (
+    Result.isFailure(background) ||
+    !isSupportedProgression(progression, supportProfile)
+  ) {
+    return [];
+  }
   const abilityScores = background.success.scoresAfterBackground;
   return progression.advancements.flatMap(({ classUnitId }, index) =>
     Option.match(

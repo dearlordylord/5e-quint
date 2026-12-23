@@ -1,9 +1,9 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.MULTICLASS.PREREQUISITE_ADMISSION
-// Multiclass prerequisite rule for one class (SRD 5.2.1 Character Creation >
-// Multiclassing > Prerequisites). Free of catalog data, so runtimes can apply it
-// to the class records of their own catalog.
+// Multiclass prerequisite rule (SRD 5.2.1 Character Creation > Multiclassing >
+// Prerequisites). Free of catalog data, so runtimes can apply it to the class
+// records of their own catalog.
 
-import { Match } from "effect";
+import { Match, Option } from "effect";
 import type { Ability, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { PrimaryAbilityExpression } from "@dnd/surface/surface/types";
 
@@ -79,5 +79,25 @@ export function multiclassPrerequisiteMet(
       ),
     ),
     Match.exhaustive,
+  );
+}
+
+/**
+ * The new class and current classes whose prerequisites the scores don't meet.
+ * The character may add the new class when there are none.
+ */
+export function classesWithUnmetMulticlassPrerequisites<ClassKey>(input: {
+  readonly scores: Readonly<Record<Ability, number>>;
+  readonly currentClasses: ReadonlyNonEmptyArray<ClassKey>;
+  readonly newClass: ClassKey;
+  readonly prerequisiteOf: (
+    classKey: ClassKey,
+  ) => Option.Option<MulticlassPrerequisite>;
+}): readonly ClassKey[] {
+  return [...input.currentClasses, input.newClass].filter((classKey) =>
+    Option.exists(
+      input.prerequisiteOf(classKey),
+      (prerequisite) => !multiclassPrerequisiteMet(prerequisite, input.scores),
+    ),
   );
 }

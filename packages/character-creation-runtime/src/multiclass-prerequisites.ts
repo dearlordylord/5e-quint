@@ -2,8 +2,8 @@
 import { Option, Result } from "effect";
 import {
   MULTICLASS_THRESHOLD,
+  classesWithUnmetMulticlassPrerequisites,
   multiclassPrerequisiteFromPrimaryAbilities,
-  multiclassPrerequisiteMet,
 } from "@dnd/shared-algebras/multiclass-prerequisite-rule";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { classUnitRecordFromUnitId } from "./character-progression-algebra.ts";
@@ -35,20 +35,21 @@ export function multiclassPrerequisiteShortfall(input: {
   const { abilityScores, currentClassUnitIds, gainedClassUnitId } = input;
   if (currentClassUnitIds.includes(gainedClassUnitId)) return Option.none();
   const unmetClassUnitIds = nonEmptyReadonlyArray(
-    [...currentClassUnitIds, gainedClassUnitId].filter((classUnitId) => {
-      const classUnit = classUnitRecordFromUnitId({
-        unitLibrary: input.unitLibrary,
-        classUnitId,
-      });
-      return (
-        Result.isSuccess(classUnit) &&
-        !multiclassPrerequisiteMet(
-          multiclassPrerequisiteFromPrimaryAbilities(
-            classUnit.success.primaryAbilities,
+    classesWithUnmetMulticlassPrerequisites({
+      scores: abilityScores,
+      currentClasses: currentClassUnitIds,
+      newClass: gainedClassUnitId,
+      prerequisiteOf: (classUnitId) =>
+        Option.map(
+          Result.getSuccess(
+            classUnitRecordFromUnitId({
+              unitLibrary: input.unitLibrary,
+              classUnitId,
+            }),
           ),
-          abilityScores,
-        )
-      );
+          ({ primaryAbilities }) =>
+            multiclassPrerequisiteFromPrimaryAbilities(primaryAbilities),
+        ),
     }),
   );
   return unmetClassUnitIds === undefined

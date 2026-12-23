@@ -208,6 +208,58 @@ describe("multiclass prerequisites", () => {
     );
   });
 
+  test("an unsupported class path isn't also called illegal", () => {
+    // Wizard as level 5 could qualify through the level 4 feat, so the scores
+    // after the background don't settle it.
+    const retained = Result.getOrThrow(
+      retainCharacterBuild({
+        build: finalizedBuild([fighter], {
+          ...FIGHTER_WIZARD_SCORES,
+          int: 12,
+          wis: 13,
+        }),
+        unitLibrary,
+      }),
+    );
+    const { creation } = retained.development;
+
+    expect(
+      restoreCharacterBuild({
+        unitLibrary,
+        retained: {
+          ...retained,
+          development: {
+            ...retained.development,
+            creation: {
+              ...creation,
+              progression: fixedProgressionForClassPath([
+                fighter,
+                fighter,
+                fighter,
+                fighter,
+                wizard,
+              ]),
+            },
+          },
+        },
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "invalidCreation",
+        issues: [
+          {
+            tag: "unsupportedFinalization",
+            cause: { tag: "unsupportedProgression" },
+          },
+          {
+            tag: "unsupportedFinalization",
+            cause: { tag: "unsupportedEquipmentSelection" },
+          },
+        ],
+      }),
+    );
+  });
+
   test("a level gain rejects a new class whose primary ability is below 13", () => {
     const build = finalizedBuild([wizard], {
       ...FIGHTER_WIZARD_SCORES,

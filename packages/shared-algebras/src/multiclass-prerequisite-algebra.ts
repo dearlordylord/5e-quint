@@ -1,6 +1,6 @@
 // Multiclass prerequisite algebra (SRD 5.2.1 Character Creation > Multiclassing)
 
-import { Brand, Match, Result } from "effect";
+import { Brand, Match, Option, Result } from "effect";
 
 import { type Ability, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { CLASS_NAMES, type ClassName } from "@dnd/shared/game-facts";
@@ -13,6 +13,7 @@ import {
   type ParsedAbilityScoreAssignment,
 } from "./ability-score-algebra.ts";
 import {
+  classesWithUnmetMulticlassPrerequisites,
   multiclassPrerequisiteFromPrimaryAbilities,
   multiclassPrerequisiteMet,
   type MulticlassPrerequisite,
@@ -216,17 +217,14 @@ export function canMulticlass(
   boolean,
   ReadonlyNonEmptyArray<MulticlassPrerequisiteLookupIssue>
 > {
-  return Result.flatMap(MULTICLASS_PREREQUISITES, (prerequisites) => {
-    for (const className of [
-      ...classChange.currentClasses,
-      classChange.newClass,
-    ]) {
-      const prerequisite = prerequisites[className];
-      if (!multiclassPrerequisiteMet(prerequisite, scores)) {
-        return Result.succeed(false);
-      }
-    }
-
-    return Result.succeed(true);
-  });
+  return Result.map(
+    MULTICLASS_PREREQUISITES,
+    (prerequisites) =>
+      classesWithUnmetMulticlassPrerequisites({
+        scores,
+        currentClasses: classChange.currentClasses,
+        newClass: classChange.newClass,
+        prerequisiteOf: (className) => Option.some(prerequisites[className]),
+      }).length === 0,
+  );
 }
