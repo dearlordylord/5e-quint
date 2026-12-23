@@ -803,6 +803,7 @@ describe("Surface trace interpreter", () => {
                       minimumMovementFeet: 30,
                       maxCreatureSize: "medium",
                       condition: "prone",
+                      grantedAttackProcedureOrdinal: 3,
                     },
                     {
                       kind: "grapple_target",
@@ -1155,7 +1156,7 @@ describe("Surface trace interpreter", () => {
     const straightMovementRiders = [
       "straight_movement_rider\nprone\nextra 1d6 piercing\ntarget size <= large, moved 20+ feet straight toward it",
       "straight_movement_rider\nprone\nextra 2 piercing\ntarget size <= huge, moved 10+ feet straight toward it",
-      "straight_movement_rider\nprone\ntarget size <= medium, moved 30+ feet straight toward it",
+      "straight_movement_rider\nprone\nthen procedure 3 against it\ntarget size <= medium, moved 30+ feet straight toward it",
     ].map(requireNode);
     const grapples = [
       "grapple_target\nescape DC 15\ntarget size <= large\nholds up to 1\nrestrained while grappled\nnot targetable by procedure 3",
@@ -1344,7 +1345,7 @@ describe("Surface trace interpreter", () => {
         category: "effect",
         atomKind: "straight_movement_rider",
         label:
-          "straight_movement_rider\nprone\ntarget size <= medium, moved 30+ feet straight toward it",
+          "straight_movement_rider\nprone\nthen procedure 3 against it\ntarget size <= medium, moved 30+ feet straight toward it",
       },
       {
         category: "effect",

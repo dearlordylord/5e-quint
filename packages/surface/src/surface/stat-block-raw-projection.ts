@@ -503,6 +503,7 @@ const AttackEffectProjectionSchema = Schema.Union([
         amount: DamageAmountProjectionSchema,
       }),
     ),
+    grantedAttackName: exactOptional(Schema.String),
   }),
   Schema.Struct({
     kind: Schema.Literal("grapple_target"),
@@ -3939,7 +3940,7 @@ const turnConditionAttackEffects = (
 };
 
 const STRAIGHT_MOVEMENT_RIDER_TEXT =
-  /If (?:the )?target is (?:a )?(Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller(?: creature)? and the [a-z]+ moved (\d+)\+ feet straight toward it immediately before the hit, the target (?:takes an extra (\d+(?: \(\d+d\d+\))? [A-Z][a-z]+ damage) and )?has the ([A-Za-z]+) condition$/;
+  /If (?:the )?target is (?:a )?(Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller(?: creature)? and the [a-z]+ moved (\d+)\+ feet straight toward it immediately before the hit, the target (?:takes an extra (\d+(?: \(\d+d\d+\))? [A-Z][a-z]+ damage) and )?has the ([A-Za-z]+) condition(?:, and the [a-z]+ can make one ([A-Z][A-Za-z ]+) attack against it)?$/;
 
 /** A charge's sentence after the hit's damage. */
 const straightMovementAttackEffect = (
@@ -3954,6 +3955,7 @@ const straightMovementAttackEffect = (
     rider[3] === undefined
       ? undefined
       : parseDamage(issueContext, rider[3], `${field}.extraDamage`);
+  const grantedAttackName = rider[5];
   return [
     {
       kind: "straight_movement_rider",
@@ -3982,6 +3984,7 @@ const straightMovementAttackEffect = (
               amount: extraDamage.amount,
             },
           }),
+      ...(grantedAttackName === undefined ? {} : { grantedAttackName }),
     },
   ];
 };
@@ -6105,6 +6108,24 @@ const projectSavingThrowFailure = (
     }),
   );
 
+/** The printed name of the attack an authored hit effect refers to. */
+const referencedAttackName = (
+  issueContext: ProjectionIssueContext,
+  field: string,
+  procedureOrdinal: number,
+  namesByOrdinal: ReadonlyMap<number, string>,
+): string | undefined => {
+  const name = namesByOrdinal.get(procedureOrdinal);
+  return name === undefined
+    ? unresolvedReference(
+        issueContext,
+        field,
+        `procedure ordinal ${procedureOrdinal}`,
+        undefined,
+      )
+    : normalizedProcedureName(name);
+};
+
 const projectAttackEffect = (
   issueContext: ProjectionIssueContext,
   effect: AttackEffect,
@@ -6158,37 +6179,46 @@ const projectAttackEffect = (
     Match.when({ kind: "decrease_hit_point_maximum_by_damage_taken" }, () => ({
       kind: "decrease_hit_point_maximum_by_damage_taken" as const,
     })),
-    Match.when({ kind: "straight_movement_rider" }, (rider) => ({
-      kind: "straight_movement_rider" as const,
-      minimumMovementFeet: rider.minimumMovementFeet,
-      maxCreatureSize: rider.maxCreatureSize,
-      condition: rider.condition,
-      ...(rider.extraDamage === undefined
-        ? {}
-        : {
-            extraDamage: projectDamageFields(
+    Match.when({ kind: "straight_movement_rider" }, (rider) => {
+      const grantedAttackName =
+        rider.grantedAttackProcedureOrdinal === undefined
+          ? undefined
+          : referencedAttackName(
               issueContext,
-              rider.extraDamage,
-              `${field}.extraDamage`,
-            ),
-          }),
-    })),
+              `${field}.grantedAttackProcedureOrdinal`,
+              rider.grantedAttackProcedureOrdinal,
+              namesByOrdinal,
+            );
+      return {
+        kind: "straight_movement_rider" as const,
+        minimumMovementFeet: rider.minimumMovementFeet,
+        maxCreatureSize: rider.maxCreatureSize,
+        condition: rider.condition,
+        ...(rider.extraDamage === undefined
+          ? {}
+          : {
+              extraDamage: projectDamageFields(
+                issueContext,
+                rider.extraDamage,
+                `${field}.extraDamage`,
+              ),
+            }),
+        ...(grantedAttackName === undefined ? {} : { grantedAttackName }),
+      };
+    }),
     Match.when(
       { kind: "grapple_target" },
       ({ barredProcedureOrdinal, ...grapple }) => {
         if (barredProcedureOrdinal === undefined) return grapple;
-        const barredAttackName = namesByOrdinal.get(barredProcedureOrdinal);
+        const barredAttackName = referencedAttackName(
+          issueContext,
+          `${field}.barredProcedureOrdinal`,
+          barredProcedureOrdinal,
+          namesByOrdinal,
+        );
         return barredAttackName === undefined
-          ? unresolvedReference(
-              issueContext,
-              `${field}.barredProcedureOrdinal`,
-              `procedure ordinal ${barredProcedureOrdinal}`,
-              undefined,
-            )
-          : {
-              ...grapple,
-              barredAttackName: normalizedProcedureName(barredAttackName),
-            };
+          ? undefined
+          : { ...grapple, barredAttackName };
       },
     ),
     Match.when({ kind: "forced_movement" }, (movement) => movement),

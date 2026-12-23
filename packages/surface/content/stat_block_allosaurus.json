@@ -57,11 +57,41 @@
         }
       },
       {
-        "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 8 (1d8 + 4) Slashing damage. If the target is a Large or smaller creature and the allosaurus moved 30+ feet straight toward it immediately before the hit, the target has the Prone condition, and the allosaurus can make one Bite attack against it.",
-        "kind": "textOnly",
-        "name": "Claws",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 6
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Claws",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 8,
+                  "flat": 4
+                },
+                "kind": "fixed",
+                "static": 8
+              },
+              "damageType": "slashing",
+              "kind": "damage"
+            },
+            {
+              "condition": "prone",
+              "grantedAttackProcedureOrdinal": 1,
+              "kind": "straight_movement_rider",
+              "maxCreatureSize": "large",
+              "minimumMovementFeet": 30
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

@@ -295,7 +295,8 @@ type StatBlockProcedureEffect =
   /**
    * "If the target is a Large or smaller creature and the elk moved 20+ feet
    * straight toward it immediately before the hit, the target takes an extra
-   * 3 (1d6) Bludgeoning damage and has the Prone condition."
+   * 3 (1d6) Bludgeoning damage and has the Prone condition." The Allosaurus's
+   * Claws add ", and the allosaurus can make one Bite attack against it".
    */
   | {
       readonly kind: "straight_movement_rider";
@@ -306,6 +307,8 @@ type StatBlockProcedureEffect =
         readonly damageType: DamageType;
         readonly amount: StatBlockProcedureDamageAmount;
       };
+      /** The attack the attacker can then make against the target. */
+      readonly grantedAttackProcedureOrdinal?: StatBlockProcedureOrdinal;
     }
   /**
    * "If the target is a Large or smaller creature, it has the Grappled

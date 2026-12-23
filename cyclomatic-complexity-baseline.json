@@ -22,9 +22,6 @@
       "module/binding:intrinsicSubjectPresentation": 11,
       "module/binding:procedurePresentationJoin": 21
     },
-    "packages/battle-runtime/src/battle-reducer/action-eligibility.ts": {
-      "module/binding:actionSubjectEligibilityFacts": 9
-    },
     "packages/battle-runtime/src/battle-reducer/action-spell-slot-expenditure.ts": {
       "module/binding:expendActionSpellSlot": 11
     },

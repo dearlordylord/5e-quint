@@ -4,6 +4,7 @@
 // immediately before the hit, the target takes an extra 3 (1d6) Bludgeoning
 // damage and has the Prone condition."
 import { movementFeet } from "@dnd/shared/types";
+import { StatBlockProcedureOrdinalSchema } from "@dnd/surface/surface/schema";
 import type {
   CreatureAttackRollMechanics,
   DamageType,
@@ -13,6 +14,7 @@ import type {
   StatBlockAttackStraightMovementRider,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
+import { optionalProperty } from "./optional-property.ts";
 import { lastHitRiderAfterBaseDamage } from "./statblock-attack-last-hit-rider-support.ts";
 
 type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
@@ -61,7 +63,7 @@ export function supportedStatBlockAttackStraightMovementRiderEffects(
   );
 }
 
-/** The rider an attack option carries: when it applies and its condition. */
+/** The rider an attack option carries, less its extra damage. */
 export function statBlockAttackStraightMovementRider(
   effect: StatBlockAttackStraightMovementRiderEffect,
 ): StatBlockAttackStraightMovementRider {
@@ -72,5 +74,13 @@ export function statBlockAttackStraightMovementRider(
       maxCreatureSize: effect.maxCreatureSize,
     },
     condition: effect.condition,
+    ...optionalProperty(
+      "grantedAttackProcedureOrdinal",
+      effect.grantedAttackProcedureOrdinal === undefined
+        ? undefined
+        : StatBlockProcedureOrdinalSchema.make(
+            effect.grantedAttackProcedureOrdinal,
+          ),
+    ),
   };
 }

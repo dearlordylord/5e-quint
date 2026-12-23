@@ -5,6 +5,7 @@ import {
   statBlockGearEntry,
   STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
+  type StatBlockProcedureOrdinal,
 } from "./stat-block-types.ts";
 import { Effect, Schema, Tuple } from "effect";
 import {
@@ -5834,7 +5835,7 @@ const StatBlockHitPointMaximumDecreaseEffectSchema = Schema.Struct({
 
 /**
  * A charge: a hit on a small enough creature, after moving straight toward it,
- * adds a condition and sometimes extra damage.
+ * adds a condition and sometimes extra damage or another attack.
  */
 const StatBlockStraightMovementRiderCommonFields = {
   kind: Schema.Literal("straight_movement_rider"),
@@ -6196,6 +6197,7 @@ const creatureAttackEffectAtomUnionSchema = Schema.Union([
         amount: StatBlockPrintedOrRolledDamageAmountSchema,
       }),
     ),
+    grantedAttackProcedureOrdinal: optionalExact(Schema.Finite),
   }),
   Schema.Struct({
     ...StatBlockGrappleTargetCommonFields,
@@ -6568,6 +6570,9 @@ const authoredProcedureEffectAtomUnionSchema = Schema.Union([
         damageType: DamageTypeSchema,
         amount: StatBlockProcedureDamageAmountSchema,
       }),
+    ),
+    grantedAttackProcedureOrdinal: optionalExact(
+      StatBlockProcedureOrdinalSchema,
     ),
   }),
   Schema.Struct({
@@ -7202,11 +7207,29 @@ function hasExecutableMultiattackDispatches(
   });
 }
 
+/** The other attack of the section that an attack's hit effect names, if any. */
+function hitEffectAttackOrdinal(
+  effect: Extract<
+    Extract<
+      StatBlockProcedureEntry,
+      { readonly kind: "executable" }
+    >["procedure"],
+    { readonly kind: "attack_roll" }
+  >["onHit"][number],
+): StatBlockProcedureOrdinal | undefined {
+  return effect.kind === "grapple_target"
+    ? effect.barredProcedureOrdinal
+    : effect.kind === "straight_movement_rider"
+      ? effect.grantedAttackProcedureOrdinal
+      : undefined;
+}
+
 /**
- * An attack a grapple keeps off its target is another executable attack of the
+ * An attack that a hit's effect names (one a grapple keeps off its target, or
+ * one the hit lets the attacker make) is another executable attack of the
  * section: a text-only entry doesn't say whether it is an attack.
  */
-function hasKnownGrappleBarredAttacks(
+function hasKnownHitEffectAttacks(
   entries: ReadonlyArray<StatBlockProcedureEntry>,
 ): boolean {
   const attackOrdinals = new Set(
@@ -7220,18 +7243,19 @@ function hasKnownGrappleBarredAttacks(
     (entry) =>
       entry.kind !== "executable" ||
       entry.procedure.kind !== "attack_roll" ||
-      entry.procedure.onHit.every(
-        (effect) =>
-          effect.kind !== "grapple_target" ||
-          effect.barredProcedureOrdinal === undefined ||
-          (effect.barredProcedureOrdinal !== entry.procedureOrdinal &&
-            attackOrdinals.has(effect.barredProcedureOrdinal)),
-      ),
+      entry.procedure.onHit.every((effect) => {
+        const attackOrdinal = hitEffectAttackOrdinal(effect);
+        return (
+          attackOrdinal === undefined ||
+          (attackOrdinal !== entry.procedureOrdinal &&
+            attackOrdinals.has(attackOrdinal))
+        );
+      }),
   );
 }
 
-function knownGrappleBarredAttacksMessage(): string {
-  return "An attack that can't target the creature a Stat Block attack grapples must be another executable attack in the same section.";
+function knownHitEffectAttacksMessage(): string {
+  return "An attack that a Stat Block attack's hit names must be another executable attack in the same section.";
 }
 
 function strictlyIncreasingProcedureOrdinalsMessage(): string {
@@ -7257,8 +7281,8 @@ export const StatBlockProcedureSectionSchema = nonEmpty(
     }),
   ),
   Schema.check(
-    Schema.makeFilter(hasKnownGrappleBarredAttacks, {
-      message: knownGrappleBarredAttacksMessage(),
+    Schema.makeFilter(hasKnownHitEffectAttacks, {
+      message: knownHitEffectAttacksMessage(),
     }),
   ),
 );
@@ -7280,8 +7304,8 @@ export const StatBlockReactionSectionSchema = nonEmpty(
     }),
   ),
   Schema.check(
-    Schema.makeFilter(hasKnownGrappleBarredAttacks, {
-      message: knownGrappleBarredAttacksMessage(),
+    Schema.makeFilter(hasKnownHitEffectAttacks, {
+      message: knownHitEffectAttacksMessage(),
     }),
   ),
 );

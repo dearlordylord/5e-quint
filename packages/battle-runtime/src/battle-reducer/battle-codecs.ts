@@ -7662,6 +7662,14 @@ export const RuntimeActionResourceSchema = Schema.Union([
     sourceOwnerId: CreatureId,
     sourceProcedureRef: BattleProcedureExecutionRef,
   }),
+  Schema.Struct({
+    kind: Schema.Literal("action"),
+    source: Schema.Literal("statBlockHitGrantedAttack"),
+    sourceOwnerId: CreatureId,
+    sourceProcedureRef: BattleStatBlockProcedureExecutionRef,
+    attackProcedureRef: BattleStatBlockProcedureExecutionRef,
+    targetId: CreatureId,
+  }),
 ]);
 
 const BattleTurnUnitExcludedUsageSchema = Schema.Struct({

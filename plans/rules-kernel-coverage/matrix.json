@@ -5918,6 +5918,10 @@
       "parityWitnesses": [
         {
           "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-hit-granted-attack.test.ts"
+        },
+        {
+          "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/stat-block-straight-movement-rider.test.ts"
         }
       ],
@@ -5925,9 +5929,10 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt"
       ],
-      "reason": "The QNT owner covers when the rider applies (the stated straight move and the target's size), that a miss adds nothing, that a Critical Hit doubles the extra damage dice, and that immunity to Prone keeps away only the condition. statblock-attack-straight-movement-support and statblock-attack-damage-support read the authored rider and its extra damage, stat-block-straight-movement-rider settles it once the attack has its target, and statblock-attack-hit-condition-riders applies Prone. The runtime contract covers the distance and size limits, facts about other creatures, a miss, Prone immunity, printed and rolled damage, a Critical Hit, a second damage type, Multiattack, Opportunity Attacks, readied attacks, a Reaction to the damage and the snapshot; it does not claim model-based sequencing parity.",
+      "reason": "The QNT owner covers when the rider applies (the stated straight move and the target's size), that a miss adds nothing, that a Critical Hit doubles the extra damage dice, that immunity to Prone keeps away only the condition, and that a hit on the attacker's own turn can grant one attack, against the same target, that costs no action. statblock-attack-straight-movement-support and statblock-attack-damage-support read the authored rider and its extra damage, stat-block-straight-movement-rider settles it once the attack has its target, and statblock-attack-hit-condition-riders applies Prone. stat-block-hit-granted-attack opens, offers and spends the granted attack. The runtime contract covers the distance and size limits, facts about other creatures, a miss, Prone immunity, printed and rolled damage, a Critical Hit, a second damage type, Multiattack, Opportunity Attacks, readied attacks, a Reaction to the damage and the snapshot, and for the granted attack its one use and target, other actions, a dead target, the turn's end, Reactions, Slow, Sanctuary and the snapshot; it does not claim model-based sequencing parity.",
       "runtime": "battle",
       "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/stat-block-hit-granted-attack.ts",
         "packages/battle-runtime/src/battle-reducer/stat-block-straight-movement-rider.ts",
         "packages/battle-runtime/src/battle-reducer/statblock-attack-hit-condition-riders.ts",
         "packages/battle-runtime/src/statblock-attack-damage-support.ts",
@@ -5936,10 +5941,12 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/animals.md#Elk",
+        ".references/srd-5.2.1/animals.md#Allosaurus",
         ".references/srd-5.2.1/playing-the-game.md#Critical Hits",
-        "ASSUMPTIONS.md#A110"
+        "ASSUMPTIONS.md#A110",
+        "ASSUMPTIONS.md#A141"
       ],
-      "title": "A Stat Block attack that hits after the attacker moved far enough straight toward a target within its size limit deals its extra damage and gives the target the Prone condition"
+      "title": "A Stat Block attack that hits after the attacker moved far enough straight toward a target within its size limit deals its extra damage and gives the target the Prone condition, and can let the attacker make another of its attacks against that target"
     },
     {
       "id": "BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT",

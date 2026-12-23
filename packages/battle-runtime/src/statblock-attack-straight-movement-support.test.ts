@@ -4,6 +4,10 @@ import { describe, expect, test } from "vitest";
 
 import { supportedStatBlockAttackDamage } from "./statblock-attack-damage-support.ts";
 import { statBlockAttackMechanicsSupport } from "./statblock-attack-execution-mechanics.ts";
+import {
+  statBlockAttackStraightMovementRider,
+  supportedStatBlockAttackStraightMovementRiderEffects,
+} from "./statblock-attack-straight-movement-support.ts";
 
 type HitEffect = CreatureAttackRollMechanics["onHit"][number];
 type StraightMovementRider = Extract<
@@ -63,6 +67,26 @@ describe("Stat Block straight-movement rider support", () => {
     expect(
       supportedStatBlockAttackDamage({ onHit: [damage, proneOnlyRider] }),
     ).not.toHaveProperty("straightMovementBonus");
+  });
+
+  test("the rider keeps the attack its hit grants, and names none without one", () => {
+    const optionRider = (effect: StraightMovementRider) =>
+      supportedStatBlockAttackStraightMovementRiderEffects({
+        onHit: [damage, effect],
+      })?.map(statBlockAttackStraightMovementRider);
+    const carried = {
+      minimumMovementFeet: 20,
+      targetSizePredicate: {
+        kind: "targetCreatureSizeAtMost",
+        maxCreatureSize: "large",
+      },
+      condition: "prone",
+    };
+
+    expect(optionRider(proneOnlyRider)).toEqual([carried]);
+    expect(
+      optionRider({ ...proneOnlyRider, grantedAttackProcedureOrdinal: 1 }),
+    ).toEqual([{ ...carried, grantedAttackProcedureOrdinal: 1 }]);
   });
 
   test.each([

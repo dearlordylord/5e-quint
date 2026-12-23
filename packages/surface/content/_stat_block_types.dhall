@@ -316,6 +316,7 @@ let Effect : Type =
       , conditionWhileGrappled : Optional Text
       , barredProcedureOrdinal : Optional Natural
       , escapeCheckRollMode : Optional Text
+      , grantedAttackProcedureOrdinal : Optional Natural
       , direction : Optional Text
       , distance : Optional ForcedMovementDistance
       , appliesTo : Optional Text
@@ -346,6 +347,7 @@ let defaultEffect : Effect =
       , conditionWhileGrappled = None Text
       , barredProcedureOrdinal = None Natural
       , escapeCheckRollMode = None Text
+      , grantedAttackProcedureOrdinal = None Natural
       , direction = None Text
       , distance = None ForcedMovementDistance
       , appliesTo = None Text
@@ -610,6 +612,17 @@ let straightMovementRider : StraightMovementRiderInput -> Effect =
             , kind = "straight_movement_rider"
             , maxCreatureSize = Some input.maxCreatureSize
             , minimumMovementFeet = Some input.minimumMovementFeet
+            }
+
+let StraightMovementRiderGrantingAttackInput : Type =
+      StraightMovementRiderInput ⩓ { grantedAttackProcedureOrdinal : Natural }
+
+let straightMovementRiderGrantingAttack :
+      StraightMovementRiderGrantingAttackInput -> Effect =
+      λ(input : StraightMovementRiderGrantingAttackInput) ->
+        straightMovementRider input.(StraightMovementRiderInput)
+        //  { grantedAttackProcedureOrdinal = Some
+                input.grantedAttackProcedureOrdinal
             }
 
 let GrappleTargetInput : Type =
@@ -1645,6 +1658,7 @@ in  { Effect
     , targetIsGrappledBySource
     , sourceMovedStraightTowardTarget
     , straightMovementRider
+    , straightMovementRiderGrantingAttack
     , grappleTarget
     , defaultGrappleTarget
     , upToFeet

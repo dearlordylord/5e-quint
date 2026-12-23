@@ -411,6 +411,9 @@ const StatBlockAttackStraightMovementRiderSchema = Schema.Struct({
   minimumMovementFeet: MovementFeet,
   targetSizePredicate: StatBlockAttackHitTargetSizePredicateSchema,
   condition: Schema.Literal("prone"),
+  grantedAttackProcedureOrdinal: Schema.optionalKey(
+    StatBlockProcedureOrdinalSchema,
+  ),
 });
 
 const StatBlockAttackGrappleRiderSchema = Schema.Struct({

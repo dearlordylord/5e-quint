@@ -34,6 +34,7 @@ import { heldItemChargeActivationActs } from "./held-item-charge-activation.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION
+import { hitGrantedAttackTargets } from "./stat-block-hit-granted-attack.ts";
 import { currentInterruptFrame } from "./battle-snapshot.ts";
 import {
   fallDamageLandingHole,
@@ -490,22 +491,17 @@ function appendOrdinaryAttackActs(
   actorId: CombatantId,
   acts: BattleActDiscoveryCandidate[],
 ): void {
-  const hasOpenStatBlockMultiattackDispatch =
-    actorHasStatBlockMultiattackActionResource(state, actorId);
-  if (
-    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
-    !(
-      hasOpenStatBlockMultiattackDispatch ||
-      canSpendAction(state.currentTurnResources, "attack")
-    )
-  ) {
-    return;
-  }
+  if (!combatantCanTakeActions(state, state.combatants.get(actorId))) return;
+  const canSpendAttackAction =
+    actorHasStatBlockMultiattackActionResource(state, actorId) ||
+    canSpendAction(state.currentTurnResources, "attack");
   const attackActionOptions = attackActionOptionsForActor(
     state,
     actorId,
   ).filter(
     (attack) =>
+      (canSpendAttackAction ||
+        hitGrantedAttackTargets(state, actorId, attack).length > 0) &&
       attackActionOptionIsOrdinaryAttackAction(state, actorId, attack) &&
       loadingWeaponFireAllowedForAttackAction(
         state.currentTurnResources,
@@ -526,6 +522,7 @@ function appendOrdinaryAttackActs(
       ),
     );
   }
+  if (!canSpendAttackAction) return;
   // A weapon change can bring an attack into reach that none had before it,
   // so its acts are checked against the state after each change.
   acts.push(...weaponChangeAttackActs(state, actorId));

@@ -14,14 +14,17 @@ import { characterProcedureBinding } from "../character-execution-queries.ts";
 import type { UnitFeatureProcedureExecution } from "../character-execution-vocabulary.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type {
+  BattleCreatureState,
   BattleState,
   BattleTurnResources,
 } from "../battle-state-execution.ts";
+import type { BattleProcedureExecutionRef } from "../identity.ts";
 import { isPresentSpawnedCompanionCombatant } from "../spawned-companion-state.ts";
 import {
   canSpendEscapeGrappleActionResource,
   statBlockMultiattackActionResourceMatchesProcedure,
 } from "./action-resource-kinds.ts";
+import { hitGrantedAttackTargets } from "./stat-block-hit-granted-attack.ts";
 import {
   combatantCanTakeActions,
   isLegendaryAttackSubject,
@@ -345,25 +348,34 @@ function actorUnavailableIssue(
   );
 }
 
+/** Whether the actor's Multiattack still has an attack with the procedure. */
+function multiattackDispatchesProcedure(
+  state: BattleState,
+  actor: BattleCreatureState | undefined,
+  procedureRef: BattleProcedureExecutionRef,
+): boolean {
+  if (actor?.origin.kind !== "statBlock") return false;
+  const { combatantId, origin } = actor;
+  return state.currentTurnResources.actionResources.some((resource) =>
+    statBlockMultiattackActionResourceMatchesProcedure(
+      resource,
+      combatantId,
+      origin.execution,
+      procedureRef,
+    ),
+  );
+}
+
 function actionSubjectEligibilityFacts(
   state: BattleState,
   subject: Extract<BattleSubject, { readonly tag: "action" }>,
 ): Exclude<ActionEligibilityFacts, { readonly tag: "notApplicable" }> {
   const actor = state.combatants.get(subject.actorId);
-  const statBlockExecution =
-    actor?.origin.kind === "statBlock" ? actor.origin.execution : null;
   if (
     subject.action === "attack" &&
     subject.procedureRef !== undefined &&
-    statBlockExecution !== null &&
-    state.currentTurnResources.actionResources.some((resource) =>
-      statBlockMultiattackActionResourceMatchesProcedure(
-        resource,
-        subject.actorId,
-        statBlockExecution,
-        subject.procedureRef,
-      ),
-    )
+    (hitGrantedAttackTargets(state, subject.actorId, subject).length > 0 ||
+      multiattackDispatchesProcedure(state, actor, subject.procedureRef))
   ) {
     return { tag: "familiarForbiddenActorEligibilityOnly" };
   }

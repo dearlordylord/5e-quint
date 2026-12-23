@@ -2,6 +2,14 @@
 
 ## 0.2.0 — unreleased
 
+- The Allosaurus's Claws run. A hit after a straight move of 30 feet knocks a
+  Large or smaller target Prone, and the Allosaurus can then make one Bite attack
+  against that target before its turn ends, which costs no action (ASSUMPTIONS
+  A141). While it has no action left, the Bite is offered against that target
+  alone. Breaking: an authored attack's `straight_movement_rider` can hold a
+  `grantedAttackProcedureOrdinal`, and so can the attack option's
+  `straightMovementRider`; and an action resource's `source` can be
+  `statBlockHitGrantedAttack`.
 - Stat Block attacks whose hit has a short-lived effect run. 5 SRD attacks become
   executable. The Worg's Bite gives the next attack roll against its target
   Advantage, until the start of the worg's next turn. The Pirate Captain's Rapier

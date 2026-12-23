@@ -522,11 +522,15 @@ function traceStraightMovementRider(
     effect.extraDamage === undefined
       ? ""
       : `\nextra ${describePrintedAmount(effect.extraDamage.amount)} ${effect.extraDamage.damageType}`;
+  const grantedAttack =
+    effect.grantedAttackProcedureOrdinal === undefined
+      ? ""
+      : `\nthen procedure ${effect.grantedAttackProcedureOrdinal} against it`;
   nodes.push({
     id: effectId,
     category: "effect",
     atomKind: effect.kind,
-    label: `${effect.kind}\n${effect.condition}${extraDamage}\ntarget size <= ${effect.maxCreatureSize}, moved ${effect.minimumMovementFeet}+ feet straight toward it`,
+    label: `${effect.kind}\n${effect.condition}${extraDamage}${grantedAttack}\ntarget size <= ${effect.maxCreatureSize}, moved ${effect.minimumMovementFeet}+ feet straight toward it`,
   });
   return { effectId, scalingEffect: null };
 }

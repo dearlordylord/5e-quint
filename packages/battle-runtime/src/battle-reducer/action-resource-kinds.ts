@@ -152,6 +152,7 @@ export function statBlockMultiattackContinuationActionResourcesAreValid(
         statBlockMultiattack: () => true,
         classFeatureExtraAttack: () => false,
         monkFocusFlurryOfBlows: () => false,
+        statBlockHitGrantedAttack: () => true,
       }),
     ),
   );
@@ -186,6 +187,8 @@ export function actionResourceCollectionOwnershipActivityAndUniquenessAreValid(
         classFeatureExtraAttack: ({ sourceOwnerId }) =>
           sourceOwnerId === actorId,
         monkFocusFlurryOfBlows: ({ sourceOwnerId }) =>
+          sourceOwnerId === actorId,
+        statBlockHitGrantedAttack: ({ sourceOwnerId }) =>
           sourceOwnerId === actorId,
       }),
     ),

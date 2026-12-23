@@ -7,6 +7,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { grapplesLetAttackTarget } from "./stat-block-grapple.ts";
+import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
 import type {
@@ -471,6 +472,13 @@ export function ordinaryAttackTargetHole(
   attack: BoundSupportedAttackActionOption,
 ): BattleTargetChoiceHole {
   const hole = attackTargetHole(state, actorId, attack);
+  const targetLimit = hitGrantedAttackTargetLimit(state, actorId, attack);
+  if (targetLimit !== undefined) {
+    return {
+      ...hole,
+      choices: hole.choices.filter((id) => targetLimit.includes(id)),
+    };
+  }
   return ordinaryObjectAttackOptionIsSupported(state, actorId, attack)
     ? {
         ...hole,

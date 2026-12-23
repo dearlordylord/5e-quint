@@ -7,14 +7,16 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { resolveStatBlockAttackForcedMovement } from "./stat-block-forced-movement.ts";
+import { battleWithHitGrantedAttack } from "./stat-block-hit-granted-attack.ts";
 import { battleWithStatBlockAttackNextAttackRollRider } from "./stat-block-next-attack-roll.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
 
 /**
  * What a stat block attack's hit does besides its damage, in the order it is
  * printed: a push or pull, then a condition, then Advantage or Disadvantage on
- * a next attack roll. Conditions until a turn and limits come with the damage
- * instead. A miss, or another kind of attack, changes nothing.
+ * a next attack roll, then an attack it grants. Conditions until a turn and
+ * limits come with the damage instead. A miss, or another kind of attack,
+ * changes nothing.
  */
 export function attackHitRiders(input: {
   readonly state: BattleState;
@@ -49,8 +51,13 @@ export function attackHitRiders(input: {
   });
   return {
     ...moved,
-    state: battleWithStatBlockAttackNextAttackRollRider({
-      state,
+    state: battleWithHitGrantedAttack({
+      state: battleWithStatBlockAttackNextAttackRollRider({
+        state,
+        attackerId,
+        targetId,
+        attack,
+      }),
       attackerId,
       targetId,
       attack,

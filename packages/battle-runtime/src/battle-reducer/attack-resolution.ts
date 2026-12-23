@@ -237,6 +237,7 @@ import type {
   StatBlockMultiattackActionResource,
   SupportedStatBlockBonusActionStandardAction,
 } from "./battle-runtime-protocol.ts";
+import { spendHitGrantedAttack } from "./stat-block-hit-granted-attack.ts";
 import {
   ATTACK_ONLY_ACTION_RESOURCE_EXCLUDED_ACTIONS,
   ESCAPE_GRAPPLE_OUTCOME_HOLE_ID,
@@ -2669,15 +2670,36 @@ export function openClassFeatureExtraAttackResource(input: {
 
 /**
  * Spends the attack for its subject and leaves the weapon change an Attack
- * action attack allows after it.
+ * action attack allows after it. An attack an earlier hit granted against this
+ * target costs no action and is no Attack action attack.
  */
 export function spendAttackActionForSubject(
   state: BattleState,
   subject: BattleAttackHostSubject,
   attack: BoundSupportedAttackActionOption,
   timing: { readonly kind: "acceptedAttack" | "attackPreventedBeforeRoll" },
+  targetId?: CombatantId,
 ): BattleTerminalResolutionResult {
-  const spent = spendAttackAction(state, subject.actorId, attack, timing);
+  const { actorId } = subject;
+  const afterGrantedAttack = spendHitGrantedAttack(
+    state.currentTurnResources,
+    actorId,
+    attack,
+    targetId,
+  );
+  if (afterGrantedAttack !== null) {
+    return resolveSpentAttackAction(
+      spendStatBlockAttackResources({
+        state: { ...state, currentTurnResources: afterGrantedAttack },
+        actorId,
+        attack,
+      }),
+      actorId,
+      attack,
+      timing,
+    );
+  }
+  const spent = spendAttackAction(state, actorId, attack, timing);
   return spent.tag === "resolved"
     ? resolvedResult(
         stateWithWeaponChangeAfterAttackAllowance(spent.state, subject),

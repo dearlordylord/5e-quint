@@ -1719,3 +1719,28 @@ exceed 10 feet" when a creature is hit more than once.
 
 [Decreasing Speed](packages/battle-runtime/src/battle-reducer/stat-block-attack-limit.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit.qnt).
+
+## A141: When the attack a hit grants can be made
+
+**Assumption:** When the Allosaurus's Claws hit after a straight move of 30 feet,
+"the allosaurus can make one Bite attack against" the target. That Bite costs no
+action, and the Allosaurus can make it at any time before its turn ends, also
+after it moves; the table judges whether the target is still within reach. It is
+an ordinary attack otherwise, with Advantage against the Prone target. Three
+cases are readings too:
+
+- Claws made on another creature's turn, as an Opportunity Attack or a readied
+  attack, knock the target Prone but grant no Bite: the Allosaurus's Reaction
+  paid for one attack.
+- An Allosaurus under Slow, which "can make only one attack if it takes the
+  Attack action", gets no Bite.
+- A target immune to Prone can still be bitten.
+
+**Rules basis / gap:** `.references/srd-5.2.1/animals.md`, "Allosaurus," gives the
+Prone condition and the Bite in one sentence and says neither when the Bite is
+made nor what it costs. `rules-glossary.md`, "Opportunity Attacks," gives the
+Reaction "one melee attack". `spells.md`, "Slow," limits the attacks of the
+Attack action and doesn't mention an attack that a hit grants.
+
+[Granting and spending](packages/battle-runtime/src/battle-reducer/stat-block-hit-granted-attack.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt).

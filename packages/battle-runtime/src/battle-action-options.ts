@@ -482,6 +482,8 @@ export type StatBlockAttackStraightMovementRider = {
   readonly minimumMovementFeet: MovementFeet;
   readonly targetSizePredicate: StatBlockAttackHitTargetSizePredicate;
   readonly condition: "prone";
+  /** The attack the attacker can then make against the target. */
+  readonly grantedAttackProcedureOrdinal?: StatBlockProcedureOrdinal;
 };
 
 /** A condition a creature can have for as long as an attack's grapple holds it. */

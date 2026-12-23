@@ -142,6 +142,18 @@ export type RuntimeActionResource =
       readonly source: "monkFocusFlurryOfBlows";
       readonly sourceOwnerId: CreatureId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    }
+  | {
+      /**
+       * One attack with a Stat Block procedure against one creature, which the
+       * hit of another of the creature's attacks lets it make at no cost.
+       */
+      readonly kind: "action";
+      readonly source: "statBlockHitGrantedAttack";
+      readonly sourceOwnerId: CreatureId;
+      readonly sourceProcedureRef: BattleStatBlockProcedureExecutionRef;
+      readonly attackProcedureRef: BattleStatBlockProcedureExecutionRef;
+      readonly targetId: CreatureId;
     };
 
 export type ActionOrBonusActionExclusionChoice =
@@ -330,6 +342,7 @@ export function actionResourceAllowsAdditionalAttacks(
       statBlockMultiattack: () => false,
       classFeatureExtraAttack: () => false,
       monkFocusFlurryOfBlows: () => false,
+      statBlockHitGrantedAttack: () => false,
     }),
   );
 }
@@ -348,6 +361,7 @@ export function actionResourceAllows(
       classFeatureExtraAttack: ({ restriction }) =>
         actionRestrictionAllows(restriction, action),
       monkFocusFlurryOfBlows: () => false,
+      statBlockHitGrantedAttack: () => false,
     }),
   );
 }
@@ -646,6 +660,7 @@ export function actionResourceConsumptionTakesAction(
       statBlockMultiattack: () => false,
       classFeatureExtraAttack: () => false,
       monkFocusFlurryOfBlows: () => false,
+      statBlockHitGrantedAttack: () => false,
     }),
   );
 }

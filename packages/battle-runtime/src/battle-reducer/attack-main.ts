@@ -302,6 +302,7 @@ import {
 import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
+import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
 import { battleWithAttackersNextAttackRollRider } from "./stat-block-next-attack-roll.ts";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import { attackLimit } from "../statblock-attack-limit-support.ts";
@@ -432,11 +433,37 @@ function resolveAttackAfterWeaponChange(
       "Attack resolution requires a supported Attack action option.",
     );
   }
+  // The target as chosen: Sanctuary can move the attack to another creature.
+  const targetFill = input.fills.find(
+    (fill) => fill.holeId === ATTACK_TARGET_HOLE_ID,
+  );
+  const targetId =
+    targetFill?.kind === "targetChoice" ? targetFill.value : undefined;
+  if (
+    targetFill !== undefined &&
+    hitGrantedAttackTargetLimit(
+      input.state,
+      input.subject.actorId,
+      attack,
+    )?.some((allowed) => allowed === targetId) === false
+  ) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "With no action left, this attack can only be made against the creature whose hit granted it.",
+    );
+  }
   return resolveSelectedAttackProcedure(
     input,
     attack,
     (state, _actorId, selected, timing) =>
-      spendAttackActionForSubject(state, input.subject, selected, timing),
+      spendAttackActionForSubject(
+        state,
+        input.subject,
+        selected,
+        timing,
+        targetId,
+      ),
   );
 }
 

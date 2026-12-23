@@ -7,9 +7,9 @@
     "occurrenceCount": 2699
   },
   "stateCounts": {
-    "executable": 1660,
+    "executable": 1661,
     "missingOwner": 276,
-    "textOnly": 706,
+    "textOnly": 705,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
@@ -26,7 +26,7 @@
     },
     {
       "rowId": "stat-block-1:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
-      "familyId": "stat-block.text-only.procedure"
+      "familyId": "stat-block.attack-procedure"
     },
     {
       "rowId": "stat-block-2:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -11299,9 +11299,9 @@
       ],
       "profileId": "stat-block.attack-procedure",
       "obligationId": "BATTLE.STAT_BLOCK.ATTACK_PROCEDURE",
-      "occurrenceCount": 408,
+      "occurrenceCount": 409,
       "dispositionCounts": {
-        "executable": 408,
+        "executable": 409,
         "missingOwner": 0,
         "textOnly": 0,
         "tableOwned": 0,
@@ -11312,6 +11312,7 @@
       "statBlockCount": 311,
       "memberRowIds": [
         "stat-block-1:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
+        "stat-block-1:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-2:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-3:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-3:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
@@ -13155,19 +13156,18 @@
       "id": "stat-block.text-only.procedure",
       "title": "Text-only Stat Block procedure presentation",
       "state": "textOnly",
-      "occurrenceCount": 387,
+      "occurrenceCount": 386,
       "dispositionCounts": {
         "executable": 0,
         "missingOwner": 0,
-        "textOnly": 387,
+        "textOnly": 386,
         "tableOwned": 0,
         "initializationOwned": 0,
         "tableWorldContinuation": 0,
         "malformed": 0
       },
-      "statBlockCount": 171,
+      "statBlockCount": 170,
       "memberRowIds": [
-        "stat-block-1:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-14:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-21:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
         "stat-block-25:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
