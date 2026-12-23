@@ -661,6 +661,29 @@ describe("player current-turn projection", () => {
     });
   });
 
+  test("keeps the chosen type of a Melee or Ranged attack, so its two acts differ", () => {
+    const attack = (statBlockAttackType: string) =>
+      projectPlayerSubject({
+        tag: "action",
+        actorId: "guard",
+        action: "attack",
+        procedureRef: statBlockProcedureRef,
+        statBlockDamageSelection: rolledStatBlockDamageSelection,
+        statBlockAttackType,
+      });
+    for (const statBlockAttackType of ["melee", "ranged"]) {
+      expect(attack(statBlockAttackType)).toEqual({
+        tag: "action",
+        actorId: "guard",
+        action: "attack",
+        procedureRef: statBlockProcedureRef,
+        statBlockDamageSelection: rolledStatBlockDamageSelection,
+        statBlockAttackType,
+      });
+    }
+    expect(attack("thrown")).toBeUndefined();
+  });
+
   test("keeps projected subjects discriminated by required protocol fields", () => {
     expect(
       projectPlayerSubject({

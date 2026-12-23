@@ -59,7 +59,10 @@ import {
   EXTENDED_METAMAGIC_EFFECT_KIND,
   QUICKENED_METAMAGIC_EFFECT_KIND,
 } from "./battle-reducer/metamagic.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   characterBattleResourceIsPointPool,
   type CharacterBattleMetamagicOptionFact,
@@ -1321,7 +1324,7 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
     expect(
       savingThrowTargetModifiers(
         resolved.state,
-        { ability: "str" },
+        { ability: "str", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes,
     ).toContainEqual({ targetId: spellTargetId, rollMode: "advantage" });
@@ -1567,7 +1570,7 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
     expect(
       savingThrowTargetModifiers(
         reduced.state,
-        { ability: "str" },
+        { ability: "str", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes.filter(
         (projection) => projection.targetId === spellCasterId,

@@ -28,7 +28,7 @@ import { statBlockExecutionForActor } from "./stat-block-execution-for-actor.ts"
 /**
  * The battle once a hit's grapple takes hold. It doesn't on a target that is
  * too large, immune to the Grappled condition, or already Grappled
- * (ASSUMPTIONS A111).
+ * (ASSUMPTIONS A128).
  */
 export function battleWithStatBlockAttackGrapple(input: {
   readonly state: BattleState;
@@ -66,7 +66,7 @@ export function battleWithStatBlockAttackGrapple(input: {
 /**
  * Whether the grapples the attacker's own stat block attacks hold let this
  * attack target the creature. An attack whose body parts all hold a creature
- * can target only one of those (ASSUMPTIONS A111), and a grapple can keep
+ * can target only one of those (ASSUMPTIONS A128), and a grapple can keep
  * another attack off the creature it holds ("can't be targeted by the
  * crocodile's Tail").
  */

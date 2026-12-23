@@ -17,14 +17,20 @@ export const INITIAL_INITIATIVE_GUIDANCE_TOOLS = [
   "read_battle_state",
 ] as const satisfies readonly ChatGptToolName[];
 
+function withoutInitialHoles<
+  Fields extends { readonly initialHoles: unknown },
+>({ initialHoles: _initialHoles, ...selection }: Fields) {
+  return selection;
+}
+
 // Navigation selects a canonical choice; the Battle frontier owns its initial holes.
+// Naming each member, rather than mapping over them, keeps its optional keys in the type.
 export const ChatGptReactionSelectionSchema =
-  BattleInterruptProcedureChoiceSchema.mapMembers((members) =>
-    members.map((member) =>
-      member.mapFields(
-        ({ initialHoles: _initialHoles, ...selection }) => selection,
-      ),
-    ),
+  BattleInterruptProcedureChoiceSchema.mapMembers(
+    ([nestedProcedure, reactionModifier]) => [
+      nestedProcedure.mapFields(withoutInitialHoles),
+      reactionModifier.mapFields(withoutInitialHoles),
+    ],
   );
 
 const RoutingSchema = Schema.Union([

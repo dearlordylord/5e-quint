@@ -39,30 +39,30 @@ module battleRuntimeMirrorImage {
 
   pure def mirrorImageAttackerUnaffected(
     attackerEffects: Set[ActiveEffect],
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): bool =
     activeEffectsContainMirrorImageBypassBlindedCondition(attackerEffects)
-      or attackerPerceivesTargetWithBlindsightOrTruesight
+      or attackerHasBlindsightOrTruesight
 
   pure def mirrorImageRequiresDuplicateRollForAttackRollHit(
     attackerEffects: Set[ActiveEffect],
     targetEffects: Set[ActiveEffect],
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): bool =
     duplicateRollRequired(
       activeEffectsMirrorImageRemainingDuplicates(targetEffects),
-      mirrorImageAttackerUnaffected(attackerEffects, attackerPerceivesTargetWithBlindsightOrTruesight),
+      mirrorImageAttackerUnaffected(attackerEffects, attackerHasBlindsightOrTruesight),
     )
 
   pure def mirrorImageRedirectsAttackRollHit(
     attackerEffects: Set[ActiveEffect],
     targetEffects: Set[ActiveEffect],
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
     highestDuplicateRoll: int,
   ): bool =
     duplicateRedirectsHit(
       activeEffectsMirrorImageRemainingDuplicates(targetEffects),
-      mirrorImageAttackerUnaffected(attackerEffects, attackerPerceivesTargetWithBlindsightOrTruesight),
+      mirrorImageAttackerUnaffected(attackerEffects, attackerHasBlindsightOrTruesight),
       highestDuplicateRoll,
       mirrorImageDuplicateSuccessAtLeast,
     )
@@ -70,7 +70,7 @@ module battleRuntimeMirrorImage {
   pure def mirrorImageAttackRollHitReplayHoles(
     attackerEffects: Set[ActiveEffect],
     targetEffects: Set[ActiveEffect],
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
     mirrorImageDuplicateRollFilled: bool,
     highestDuplicateRoll: int,
     damageRollFilled: bool,
@@ -80,7 +80,7 @@ module battleRuntimeMirrorImage {
       mirrorImageRequiresDuplicateRollForAttackRollHit(
         attackerEffects,
         targetEffects,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
       ) and
       not(mirrorImageDuplicateRollFilled)
     )
@@ -89,7 +89,7 @@ module battleRuntimeMirrorImage {
       mirrorImageRedirectsAttackRollHit(
         attackerEffects,
         targetEffects,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
         highestDuplicateRoll,
       ) or damageRollFilled
     )
@@ -115,14 +115,14 @@ module battleRuntimeMirrorImage {
   pure def combatantAfterMirrorImageAttackRollHit(
     attackerEffects: Set[ActiveEffect],
     target: Combatant,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
     highestDuplicateRoll: int,
   ): Combatant =
     if (
       mirrorImageRedirectsAttackRollHit(
         attackerEffects,
         target.activeEffects,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
         highestDuplicateRoll,
       )
     )

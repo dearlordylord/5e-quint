@@ -184,6 +184,137 @@ describe("Direct-condition spell procedure admission", () => {
     },
   );
 
+  test("admits a direct condition that only the end of its duration ends", () => {
+    const result = directConditionProfile.admitMechanics(
+      mechanicsSource("greater_invisibility"),
+    );
+    expect(result.tag).toBe("supported");
+    if (result.tag !== "supported") return;
+    expect(result.admitted.facts).toMatchObject({
+      level: 4,
+      duration: { upTo: { amount: 1, unit: "minute" } },
+      targetCount: 1,
+      condition: "invisible",
+      end: { kind: "expiry" },
+    });
+  });
+
+  test.each([
+    {
+      name: "level",
+      mutate: (mechanics: Extract<SpellMechanics, { family: "activation" }>) =>
+        ({ ...mechanics, level: 2 }) as const,
+      expected: {
+        failedFact: "level",
+        mechanicsPath: spellMechanicsHeaderPath("level"),
+      },
+    },
+    {
+      name: "material component",
+      mutate: (mechanics: Extract<SpellMechanics, { family: "activation" }>) =>
+        ({
+          ...mechanics,
+          components: { v: true, s: true, m: "an eyelash in gum arabic" },
+        }) as const,
+      expected: {
+        failedFact: "components",
+        mechanicsPath: spellMechanicsHeaderPath("components"),
+      },
+    },
+    {
+      name: "one-hour duration",
+      mutate: (mechanics: Extract<SpellMechanics, { family: "activation" }>) =>
+        ({
+          ...mechanics,
+          duration: {
+            kind: "concentration",
+            upTo: { amount: 1, unit: "hour" },
+          },
+        }) as const,
+      expected: {
+        failedFact: "durationValue",
+        mechanicsPath: spellDurationValuePath(),
+      },
+    },
+    {
+      name: "target list",
+      mutate: (mechanics: Extract<SpellMechanics, { family: "activation" }>) =>
+        ({
+          ...mechanics,
+          phases: mechanics.phases.map((phase) =>
+            phase.kind !== "direct" ||
+            phase.attachment.kind !== "hole" ||
+            phase.attachment.value.kind !== "target"
+              ? phase
+              : {
+                  ...phase,
+                  attachment: {
+                    ...phase.attachment,
+                    value: {
+                      ...phase.attachment.value,
+                      selection: { mode: "choose_up_to" as const, count: 2 },
+                    },
+                  },
+                },
+          ),
+        }) as const,
+      expected: {
+        failedFact: "attachment",
+        mechanicsPath: spellActivationAttachmentPath(PositiveInteger(1)),
+      },
+    },
+  ])(
+    "rejects a condition without an early end whose $name belongs to the other shape",
+    ({ mutate, expected }) => {
+      const base = spellRecord("greater_invisibility");
+      if (base.mechanics.family !== "activation") {
+        throw new Error("Expected activation mechanics.");
+      }
+      const result = directConditionProfile.admitMechanics(
+        mechanicsSourceFromSpell(
+          decodeSpellRecordForTest({
+            ...base,
+            mechanics: mutate(base.mechanics),
+          }),
+        ),
+      );
+      expect(result.tag).toBe("unsupported");
+      if (result.tag !== "unsupported") return;
+      expect(
+        result.issues.map(({ failedFact, mechanicsPath }) => ({
+          failedFact,
+          mechanicsPath,
+        })),
+      ).toEqual([expected]);
+    },
+  );
+
+  test("reports an Invisibility-shaped condition that lost its early ends", () => {
+    const result = admitWithEarlyEndFrom({
+      spellId: "invisibility",
+      earlyEndSpellId: "greater_invisibility",
+    });
+    expect(result).toEqual([
+      {
+        failedFact: "durationEnding",
+        mechanicsPath: spellMechanicsHeaderPath("duration"),
+      },
+    ]);
+  });
+
+  test("reports each early end on a condition that only its duration should end", () => {
+    const result = admitWithEarlyEndFrom({
+      spellId: "greater_invisibility",
+      earlyEndSpellId: "invisibility",
+    });
+    expect(result).toEqual(
+      [1, 2, 3].map((ordinal) => ({
+        failedFact: "durationEnding",
+        mechanicsPath: spellDurationEndingPath(PositiveInteger(ordinal)),
+      })),
+    );
+  });
+
   test("rejects a direct-condition duration extension at its extension path", () => {
     const base = spellRecord("invisibility");
     if (
@@ -561,3 +692,45 @@ describe("Direct-condition spell procedure admission", () => {
     ]);
   });
 });
+
+function admitWithEarlyEndFrom({
+  spellId,
+  earlyEndSpellId,
+}: {
+  readonly spellId: string;
+  readonly earlyEndSpellId: string;
+}) {
+  const base = spellRecord(spellId);
+  const other = spellRecord(earlyEndSpellId);
+  if (
+    base.mechanics.family !== "activation" ||
+    base.mechanics.duration.kind !== "concentration" ||
+    other.mechanics.family !== "activation" ||
+    other.mechanics.duration.kind !== "concentration"
+  ) {
+    throw new Error("Expected Concentration activation mechanics.");
+  }
+  const { earlyEnd } = other.mechanics.duration;
+  const result = directConditionProfile.admitMechanics(
+    mechanicsSourceFromSpell(
+      decodeSpellRecordForTest({
+        ...base,
+        mechanics: {
+          ...base.mechanics,
+          duration: {
+            kind: "concentration",
+            upTo: base.mechanics.duration.upTo,
+            ...(earlyEnd === undefined ? {} : { earlyEnd }),
+          },
+        },
+      }),
+    ),
+  );
+  if (result.tag !== "unsupported") {
+    throw new Error(`Expected unsupported mechanics, got ${result.tag}.`);
+  }
+  return result.issues.map(({ failedFact, mechanicsPath }) => ({
+    failedFact,
+    mechanicsPath,
+  }));
+}

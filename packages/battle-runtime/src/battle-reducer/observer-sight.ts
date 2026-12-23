@@ -1,21 +1,33 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // One observer-to-target sight decision. Gathering the facts (conditions,
 // effects, senses, the table's spatial facts), resolving sight from them, and
-// each consumer's own targeting or roll rule stay separate steps.
+// each consumer's own targeting or roll rule stay separate steps. A consumer
+// asks the question its rule names: whether the observer sees the target
+// (`resolveObserverSight`), sees it by certain means (`resolveObserverSightBy`),
+// has line of sight to it (`resolveObserverLineOfSight`) or can place it
+// (`resolveObserverLocation`).
 //
 // RAW anchors (SRD 5.2.1):
 //   - rules-glossary.md, "Blindsight": see within a range without relying on
 //     physical sight, even while Blinded or against Invisibility, but not
 //     through Total Cover.
-//   - rules-glossary.md, "Truesight": see in normal and magical Darkness and
-//     see Invisible creatures within a range. It does not end Blindness.
+//   - rules-glossary.md, "Truesight": see in normal and magical Darkness, see
+//     Invisible creatures and into the Ethereal Plane within a range. It does
+//     not end Blindness.
 //   - rules-glossary.md, "Darkvision": within range, Dim Light counts as
 //     Bright Light and Darkness as Dim Light.
 //   - rules-glossary.md, "Tremorsense": pinpoints creatures and moving objects
 //     touching the same surface; it isn't a form of sight.
-//   - rules-glossary.md, "Blinded" and "Invisible".
+//   - classes.md, "Devil's Sight": see normally in Dim Light and Darkness,
+//     magical and nonmagical, within a range.
+//   - rules-glossary.md, "Blinded", "Invisible" and "Unconscious".
+//   - playing-the-game.md, "Vision and Light": a Heavily Obscured area is
+//     opaque.
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { movementFeet, type MovementFeet } from "@dnd/shared/types";
+import {
+  type MovementFeet,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import { Match } from "effect";
 import type {
   BattleCreatureState,
@@ -24,7 +36,10 @@ import type {
   BattleSightObserver,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { ObserverSightSpatialFactsSchema } from "../battle-subjects.ts";
+import type {
+  ObserverSightLineFactsSchema,
+  ObserverSightSpatialFactsSchema,
+} from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   combatantConditions,
@@ -33,7 +48,13 @@ import {
 
 /** A special sense an observer has, with its range. */
 export type BattleObserverSense = {
-  readonly kind: "blindsight" | "darkvision" | "tremorsense" | "truesight";
+  readonly kind:
+    | "blindsight"
+    | "darkvision"
+    /** Sees normally in Darkness of any kind, magical included. */
+    | "normalSightInTheDark"
+    | "tremorsense"
+    | "truesight";
   readonly rangeFeet: number;
   /** A Stat Block's Darkvision that magical Darkness doesn't impede. */
   readonly qualifier?: "unimpeded_by_magical_darkness";
@@ -56,40 +77,82 @@ export type BattleObserverSenses = (
 export type ObserverSightSpatialFacts =
   typeof ObserverSightSpatialFactsSchema.Type;
 
+/** The spatial facts left where a rule already has the range and cover. */
+export type ObserverSightLineFacts = typeof ObserverSightLineFactsSchema.Type;
+
+/** Whether two optional sight-line facts say the same. */
+export function sightLineFactsEqual(
+  left: ObserverSightLineFacts | undefined,
+  right: ObserverSightLineFacts | undefined,
+): boolean {
+  if (left === undefined || right === undefined) return left === right;
+  return (
+    left.hasSightLine === right.hasSightLine &&
+    left.illumination === right.illumination &&
+    left.obscuredBy === right.obscuredBy
+  );
+}
+
 /** Everything the decision reads, gathered for one observer and target. */
 export type ObserverSightFacts = {
   readonly observerBlinded: boolean;
+  /** An Unconscious observer is unaware: no sense tells it anything. */
+  readonly observerUnconscious: boolean;
   /** The target is hidden from observers and nothing denies that benefit. */
   readonly targetHidden: boolean;
   /** The target has the Invisible condition and nothing denies its benefit. */
   readonly targetInvisible: boolean;
-  /** An effect lets the observer see Invisible creatures (See Invisibility). */
-  readonly observerSeesInvisible: boolean;
+  /** The target is on the Ethereal Plane and the observer isn't. */
+  readonly targetEthereal: boolean;
+  /**
+   * An effect lets the observer see Invisible creatures and into the Ethereal
+   * Plane (See Invisibility).
+   */
+  readonly observerSeesInvisibleAndEthereal: boolean;
   readonly senses: readonly BattleObserverSense[];
   readonly spatial: ObserverSightSpatialFacts | undefined;
 };
 
-export type ObserverSightMeans =
-  | "vision"
-  | "darkvision"
-  | "truesight"
-  | "blindsight";
+const OBSERVER_SIGHT_MEANS = [
+  "vision",
+  "darkvision",
+  "normalSightInTheDark",
+  "truesight",
+  "blindsight",
+] as const;
+
+/**
+ * A way of seeing. `darkvision` and `normalSightInTheDark` are named only
+ * where the target is in Darkness, since elsewhere they add nothing to
+ * `vision`.
+ */
+export type ObserverSightMeans = (typeof OBSERVER_SIGHT_MEANS)[number];
 
 export type ObserverSightDecision =
-  | { readonly tag: "sees"; readonly means: ObserverSightMeans }
+  | {
+      readonly tag: "sees";
+      /** Every means that succeeds. */
+      readonly means: ReadonlyNonEmptyArray<ObserverSightMeans>;
+    }
   | { readonly tag: "doesNotSee" }
   /** Only a special sense could decide, and the table gave no spatial facts. */
   | { readonly tag: "needsSpatialFacts" };
 
+/** Whether the target is within the observer's line of sight. */
+export type ObserverLineOfSightDecision =
+  | { readonly tag: "withinLineOfSight" }
+  | { readonly tag: "outOfLineOfSight" }
+  | { readonly tag: "needsSpatialFacts" };
+
 /** Where the observer can place the target, with or without seeing it. */
 export type ObserverLocationDecision =
-  | { readonly tag: "bySight"; readonly means: ObserverSightMeans }
+  | {
+      readonly tag: "bySight";
+      readonly means: ReadonlyNonEmptyArray<ObserverSightMeans>;
+    }
   | { readonly tag: "byTremorsense" }
   | { readonly tag: "notLocated" }
   | { readonly tag: "needsSpatialFacts" };
-
-const DOES_NOT_SEE: ObserverSightDecision = { tag: "doesNotSee" };
-const NEEDS_SPATIAL_FACTS: ObserverSightDecision = { tag: "needsSpatialFacts" };
 
 /** The longest range among the observer's senses of one kind, if any. */
 export function observerSenseRangeFeet(
@@ -117,29 +180,38 @@ function withinSense(
 
 /**
  * Blindsight's own rule: within its range and not behind Total Cover. It needs
- * no light, no sight line and no working eyes.
+ * no light, no sight line and no working eyes, but not an Unconscious observer.
  */
 export function blindsightPerceivesAt(
-  senses: readonly BattleObserverSense[],
+  observer: Pick<ObserverSightFacts, "observerUnconscious" | "senses">,
   spatial: Pick<ObserverSightSpatialFacts, "distanceFeet" | "cover">,
 ): boolean {
   return (
+    !observer.observerUnconscious &&
     spatial.cover !== "total" &&
-    withinSense(senses, "blindsight", spatial.distanceFeet)
+    withinSense(observer.senses, "blindsight", spatial.distanceFeet)
   );
+}
+
+function eyesWork(
+  facts: Pick<ObserverSightFacts, "observerBlinded" | "observerUnconscious">,
+): boolean {
+  return !facts.observerBlinded && !facts.observerUnconscious;
 }
 
 /**
  * Truesight sees an Invisible target within its range, through its eyes: it
- * does nothing for a Blinded observer.
+ * does nothing for a Blinded or Unconscious observer.
  */
 export function truesightSeesInvisibleAt(
-  facts: Pick<ObserverSightFacts, "observerBlinded" | "senses">,
+  facts: Pick<
+    ObserverSightFacts,
+    "observerBlinded" | "observerUnconscious" | "senses"
+  >,
   distanceFeet: MovementFeet,
 ): boolean {
   return (
-    !facts.observerBlinded &&
-    withinSense(facts.senses, "truesight", distanceFeet)
+    eyesWork(facts) && withinSense(facts.senses, "truesight", distanceFeet)
   );
 }
 
@@ -182,141 +254,148 @@ export function battleSightObscurement(
   );
 }
 
-type EyeSight =
-  | {
-      readonly tag: "sees";
-      readonly means: Exclude<ObserverSightMeans, "blindsight">;
-    }
-  | { readonly tag: "blocked" }
-  | { readonly tag: "needsSpatialFacts" };
+/**
+ * Whether one means of sight works. A fact the table hasn't given is unknown,
+ * not false.
+ */
+type MeansVerdict = "succeeds" | "fails" | "undecided";
 
-function nightVisionUnimpededByMagicalGloom(
+function verdict(succeeds: boolean): MeansVerdict {
+  return succeeds ? "succeeds" : "fails";
+}
+
+/** Nothing solid, opaque or foggy between the observer's eyes and the target. */
+function eyesightLineOpen(spatial: ObserverSightSpatialFacts): boolean {
+  return spatial.hasSightLine && spatial.obscuredBy !== "heavyObscurement";
+}
+
+function inGloom(spatial: ObserverSightSpatialFacts): boolean {
+  return (
+    spatial.obscuredBy === "magicalDarkness" ||
+    battleSightObscurement(spatial.illumination) === "heavilyObscured"
+  );
+}
+
+/** Darkvision that reaches the target and the Darkness there. */
+function nightVisionPierces(
   senses: readonly BattleObserverSense[],
-  distanceFeet: MovementFeet,
+  spatial: ObserverSightSpatialFacts,
 ): boolean {
   return senses.some(
     (sense) =>
       sense.kind === "darkvision" &&
-      sense.qualifier === "unimpeded_by_magical_darkness" &&
-      distanceFeet <= sense.rangeFeet,
+      spatial.distanceFeet <= sense.rangeFeet &&
+      (spatial.obscuredBy !== "magicalDarkness" ||
+        sense.qualifier === "unimpeded_by_magical_darkness"),
   );
 }
 
-/** The observer's eyes as the light rules see them: ordinary or Darkvision. */
-function sightObserverFor(
-  facts: ObserverSightFacts,
-  spatial: ObserverSightSpatialFacts,
-): BattleSightObserver {
-  const nightVisionRangeFeet = observerSenseRangeFeet(
-    facts.senses,
-    "darkvision",
-  );
-  return nightVisionRangeFeet === undefined
-    ? { kind: "ordinarySight" }
-    : {
-        kind: "darkvision",
-        rangeFeet: movementFeet(nightVisionRangeFeet),
-        distanceFeet: spatial.distanceFeet,
-      };
-}
-
-/** Whether Darkness, magical or not, hides the target from the eyes. */
-function gloomHidesTarget(
-  facts: ObserverSightFacts,
-  spatial: ObserverSightSpatialFacts,
-): boolean {
+/** Truesight and Blindsight have their own answer to concealment. */
+function targetConcealed(facts: ObserverSightFacts): boolean {
   return (
-    (spatial.obscuredBy === "magicalDarkness" &&
-      !nightVisionUnimpededByMagicalGloom(
-        facts.senses,
-        spatial.distanceFeet,
-      )) ||
-    battleSightObscurement(
-      spatial.illumination,
-      sightObserverFor(facts, spatial),
-    ) === "heavilyObscured"
+    (facts.targetInvisible || facts.targetHidden || facts.targetEthereal) &&
+    !facts.observerSeesInvisibleAndEthereal
   );
 }
 
-/** What light and obscurement leave of eyesight at the target. */
-function eyesightThroughIllumination(
-  facts: ObserverSightFacts,
-  spatial: ObserverSightSpatialFacts,
-  truesightReaches: boolean,
-): EyeSight {
-  if (!spatial.hasSightLine || spatial.obscuredBy === "heavyObscurement") {
-    return { tag: "blocked" };
-  }
-  if (!gloomHidesTarget(facts, spatial)) {
-    return {
-      tag: "sees",
-      means:
-        battleSightObscurement(spatial.illumination) === "heavilyObscured"
-          ? "darkvision"
-          : "vision",
-    };
-  }
-  return truesightReaches
-    ? { tag: "sees", means: "truesight" }
-    : { tag: "blocked" };
+/** With no spatial facts vision assumes an open line in good light. */
+function visionVerdict(facts: ObserverSightFacts): MeansVerdict {
+  const { spatial } = facts;
+  if (!eyesWork(facts) || targetConcealed(facts)) return "fails";
+  if (spatial === undefined) return "succeeds";
+  return verdict(eyesightLineOpen(spatial) && !inGloom(spatial));
 }
 
-/** Eyesight with no spatial facts: conditions and effects alone. */
-function eyesightWithoutSpatialFacts(
+/** Vision helped through Darkness by a sense that reaches the target. */
+function visionInGloomVerdict(
   facts: ObserverSightFacts,
-  invisibleUnseen: boolean,
-): EyeSight {
-  if (!invisibleUnseen) return { tag: "sees", means: "vision" };
-  return observerSenseRangeFeet(facts.senses, "truesight") === undefined
-    ? { tag: "blocked" }
-    : { tag: "needsSpatialFacts" };
-}
-
-/** Eyesight with the table's spatial facts, for a target in plain view. */
-function eyesightWithSpatialFacts(
-  facts: ObserverSightFacts,
-  spatial: ObserverSightSpatialFacts,
-  invisibleUnseen: boolean,
-): EyeSight {
-  const truesightReaches = truesightSeesInvisibleAt(
-    facts,
-    spatial.distanceFeet,
+  kind: "darkvision" | "normalSightInTheDark",
+  pierces: (spatial: ObserverSightSpatialFacts) => boolean,
+): MeansVerdict {
+  const { spatial } = facts;
+  if (
+    !eyesWork(facts) ||
+    targetConcealed(facts) ||
+    observerSenseRangeFeet(facts.senses, kind) === undefined
+  ) {
+    return "fails";
+  }
+  if (spatial === undefined) return "undecided";
+  return verdict(
+    eyesightLineOpen(spatial) && inGloom(spatial) && pierces(spatial),
   );
-  if (invisibleUnseen && !truesightReaches) {
-    return { tag: "blocked" };
+}
+
+function truesightVerdict(facts: ObserverSightFacts): MeansVerdict {
+  const { spatial } = facts;
+  if (
+    !eyesWork(facts) ||
+    observerSenseRangeFeet(facts.senses, "truesight") === undefined
+  ) {
+    return "fails";
   }
-  const throughIllumination = eyesightThroughIllumination(
-    facts,
-    spatial,
-    truesightReaches,
+  if (spatial === undefined) return "undecided";
+  return verdict(
+    eyesightLineOpen(spatial) &&
+      withinSense(facts.senses, "truesight", spatial.distanceFeet),
   );
-  return invisibleUnseen && throughIllumination.tag === "sees"
-    ? { tag: "sees", means: "truesight" }
-    : throughIllumination;
 }
 
-/** Sight through the observer's eyes: vision, Darkvision or Truesight. */
-function eyesight(facts: ObserverSightFacts): EyeSight {
-  if (facts.observerBlinded) {
-    return { tag: "blocked" };
+/** Sight without eyes, on the observer's own plane. */
+function blindsightVerdict(facts: ObserverSightFacts): MeansVerdict {
+  const { spatial } = facts;
+  if (
+    facts.observerUnconscious ||
+    facts.targetEthereal ||
+    observerSenseRangeFeet(facts.senses, "blindsight") === undefined
+  ) {
+    return "fails";
   }
-  const invisibleUnseen =
-    (facts.targetInvisible || facts.targetHidden) &&
-    !facts.observerSeesInvisible;
-  return facts.spatial === undefined
-    ? eyesightWithoutSpatialFacts(facts, invisibleUnseen)
-    : eyesightWithSpatialFacts(facts, facts.spatial, invisibleUnseen);
+  if (spatial === undefined) return "undecided";
+  return verdict(blindsightPerceivesAt(facts, spatial));
 }
 
-/** Sight without eyes: Blindsight. */
-function blindsight(facts: ObserverSightFacts): ObserverSightDecision {
-  if (observerSenseRangeFeet(facts.senses, "blindsight") === undefined) {
-    return DOES_NOT_SEE;
-  }
-  if (facts.spatial === undefined) return NEEDS_SPATIAL_FACTS;
-  return blindsightPerceivesAt(facts.senses, facts.spatial)
-    ? { tag: "sees", means: "blindsight" }
-    : DOES_NOT_SEE;
+function meansVerdict(
+  facts: ObserverSightFacts,
+  means: ObserverSightMeans,
+): MeansVerdict {
+  return Match.value(means).pipe(
+    Match.when("vision", () => visionVerdict(facts)),
+    Match.when("darkvision", (kind) =>
+      visionInGloomVerdict(facts, kind, (spatial) =>
+        nightVisionPierces(facts.senses, spatial),
+      ),
+    ),
+    Match.when("normalSightInTheDark", (kind) =>
+      visionInGloomVerdict(facts, kind, (spatial) =>
+        withinSense(facts.senses, kind, spatial.distanceFeet),
+      ),
+    ),
+    Match.when("truesight", () => truesightVerdict(facts)),
+    Match.when("blindsight", () => blindsightVerdict(facts)),
+    Match.exhaustive,
+  );
+}
+
+/**
+ * Whether the observer sees the target by at least one of the given means, for
+ * a rule that asks about particular senses (Blur: Blindsight or Truesight).
+ */
+export function resolveObserverSightBy(
+  facts: ObserverSightFacts,
+  means: readonly ObserverSightMeans[],
+): ObserverSightDecision {
+  const [first, ...others] = OBSERVER_SIGHT_MEANS.filter(
+    (candidate) =>
+      means.includes(candidate) &&
+      meansVerdict(facts, candidate) === "succeeds",
+  );
+  if (first !== undefined) return { tag: "sees", means: [first, ...others] };
+  return means.some(
+    (candidate) => meansVerdict(facts, candidate) === "undecided",
+  )
+    ? { tag: "needsSpatialFacts" }
+    : { tag: "doesNotSee" };
 }
 
 /**
@@ -328,14 +407,42 @@ function blindsight(facts: ObserverSightFacts): ObserverSightDecision {
 export function resolveObserverSight(
   facts: ObserverSightFacts,
 ): ObserverSightDecision {
-  const eyes = eyesight(facts);
-  if (eyes.tag === "sees") return eyes;
-  const withoutEyes = blindsight(facts);
-  if (withoutEyes.tag === "sees") return withoutEyes;
-  return eyes.tag === "needsSpatialFacts" ||
-    withoutEyes.tag === "needsSpatialFacts"
-    ? NEEDS_SPATIAL_FACTS
-    : DOES_NOT_SEE;
+  return resolveObserverSightBy(facts, OBSERVER_SIGHT_MEANS);
+}
+
+/**
+ * Whether the target is within the observer's line of sight: an open line with
+ * no Darkness its senses can't see through. Neither Blinded nor an Invisible
+ * target breaks it. Blindsight doesn't rely on it and can see without it.
+ */
+export function resolveObserverLineOfSight(
+  facts: Pick<ObserverSightFacts, "senses" | "spatial">,
+): ObserverLineOfSightDecision {
+  const { senses, spatial } = facts;
+  if (spatial === undefined) return { tag: "needsSpatialFacts" };
+  const withinLineOfSight =
+    eyesightLineOpen(spatial) &&
+    (!inGloom(spatial) ||
+      nightVisionPierces(senses, spatial) ||
+      withinSense(senses, "normalSightInTheDark", spatial.distanceFeet) ||
+      withinSense(senses, "truesight", spatial.distanceFeet));
+  return { tag: withinLineOfSight ? "withinLineOfSight" : "outOfLineOfSight" };
+}
+
+function tremorsenseVerdict(facts: ObserverSightFacts): MeansVerdict {
+  const { spatial } = facts;
+  if (
+    facts.observerUnconscious ||
+    facts.targetEthereal ||
+    observerSenseRangeFeet(facts.senses, "tremorsense") === undefined
+  ) {
+    return "fails";
+  }
+  if (spatial === undefined) return "undecided";
+  return verdict(
+    spatial.sharedSurfaceContact === true &&
+      withinSense(facts.senses, "tremorsense", spatial.distanceFeet),
+  );
 }
 
 /**
@@ -347,22 +454,15 @@ export function resolveObserverLocation(
 ): ObserverLocationDecision {
   const sight = resolveObserverSight(facts);
   if (sight.tag === "sees") return { tag: "bySight", means: sight.means };
-  const tremorsenseRangeFeet = observerSenseRangeFeet(
-    facts.senses,
-    "tremorsense",
+  // Sight is undecided only without spatial facts, and then Tremorsense can't
+  // place the target either.
+  if (sight.tag === "needsSpatialFacts") return sight;
+  return Match.value(tremorsenseVerdict(facts)).pipe(
+    Match.when("succeeds", () => ({ tag: "byTremorsense" }) as const),
+    Match.when("fails", () => ({ tag: "notLocated" }) as const),
+    Match.when("undecided", () => ({ tag: "needsSpatialFacts" }) as const),
+    Match.exhaustive,
   );
-  if (tremorsenseRangeFeet !== undefined) {
-    if (facts.spatial === undefined) return { tag: "needsSpatialFacts" };
-    if (
-      facts.spatial.sharedSurfaceContact === true &&
-      facts.spatial.distanceFeet <= tremorsenseRangeFeet
-    ) {
-      return { tag: "byTremorsense" };
-    }
-  }
-  return sight.tag === "needsSpatialFacts"
-    ? { tag: "needsSpatialFacts" }
-    : { tag: "notLocated" };
 }
 
 /** Effects that take away an Invisible or hidden creature's benefit. */
@@ -389,6 +489,28 @@ export function combatantHasSeeInvisibleAndEtherealEffect(
   );
 }
 
+/** The battle state's facts about an observer, whatever it looks at. */
+export function gatherObserverFacts(
+  state: CombatantConditionsBattle,
+  observer: BattleCreatureState,
+  senses: readonly BattleObserverSense[],
+): Pick<
+  ObserverSightFacts,
+  | "observerBlinded"
+  | "observerUnconscious"
+  | "observerSeesInvisibleAndEthereal"
+  | "senses"
+> {
+  const conditions = combatantConditions(state, observer);
+  return {
+    observerBlinded: hasCondition(conditions, "blinded"),
+    observerUnconscious: hasCondition(conditions, "unconscious"),
+    observerSeesInvisibleAndEthereal:
+      combatantHasSeeInvisibleAndEtherealEffect(observer),
+    senses,
+  };
+}
+
 /**
  * The battle state's sight facts for one observer and target, with the senses
  * and spatial facts the caller has. An observer or target not in the battle
@@ -405,16 +527,13 @@ export function gatherObserverSightFacts(input: {
   if (observer === undefined || target === undefined) return undefined;
   const benefitDenied = combatantInvisibleBenefitDenied(target);
   return {
-    observerBlinded: hasCondition(
-      combatantConditions(input.state, observer),
-      "blinded",
-    ),
+    ...gatherObserverFacts(input.state, observer, input.senses),
     targetHidden: target.hidden !== null && !benefitDenied,
     targetInvisible:
       hasCondition(combatantConditions(input.state, target), "invisible") &&
       !benefitDenied,
-    observerSeesInvisible: combatantHasSeeInvisibleAndEtherealEffect(observer),
-    senses: input.senses,
+    // No effect puts a combatant on the Ethereal Plane yet.
+    targetEthereal: false,
     spatial: input.spatial,
   };
 }

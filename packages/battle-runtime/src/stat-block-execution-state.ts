@@ -47,6 +47,7 @@ import type {
   StatBlockAttackActionOption,
   StatBlockAttackSection,
   StatBlockTraitAttackRollMode,
+  StatBlockTraitSavingThrowRollMode,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
 import type { SupportedStatBlockBonusActionStandardAction } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -72,6 +73,8 @@ export type BattleStatBlockExecutionSource = {
   readonly procedures: readonly BattleStatBlockRuntimeProcedure[];
   readonly resources: readonly BattleStatBlockRuntimeResource[];
   readonly legendaryActionUses?: PositiveIntegerType;
+  /** How often a trait lets the creature succeed on a saving throw it failed. */
+  readonly failedSavingThrowSuccessUses?: PositiveIntegerType;
 };
 
 /**
@@ -81,9 +84,10 @@ export type BattleStatBlockExecutionSource = {
  */
 export type BattleStatBlockExecutionSourceInput = Omit<
   BattleStatBlockExecutionSource,
-  "legendaryActionUses"
+  keyof StatBlockCreatureUses
 > & {
   readonly legendaryActionUses?: number;
+  readonly failedSavingThrowSuccessUses?: number;
 };
 
 export type StatBlockResourceGraphAdmissionFailure =
@@ -227,24 +231,45 @@ function runtimeProcedureResourceRefs(
     : procedure.resourceRefs;
 }
 
-export type StatBlockLegendaryActionUsesParseFailure = "invalidPositiveInteger";
+/** The uses that belong to the whole creature, not to one of its procedures. */
+export type StatBlockCreatureUses = {
+  readonly legendaryActionUses: PositiveIntegerType | undefined;
+  readonly failedSavingThrowSuccessUses: PositiveIntegerType | undefined;
+};
 
 /**
- * The one numeric boundary for optional Legendary Action uses. `PositiveInteger`
- * owns the invariant; callers receive a typed failure instead of its throwing
- * constructor when untrusted runtime data is malformed.
+ * The one numeric boundary for a creature's own uses. `PositiveInteger` owns
+ * the invariant; callers receive the name of the malformed uses instead of its
+ * throwing constructor when untrusted runtime data is malformed.
  */
-export function parseStatBlockLegendaryActionUses(
-  value: number | undefined,
-): Result.Result<
-  PositiveIntegerType | undefined,
-  StatBlockLegendaryActionUsesParseFailure
-> {
-  if (value === undefined) return Result.succeed(undefined);
-  return Result.mapError(
-    PositiveInteger.result(value),
-    () => "invalidPositiveInteger" as const,
+export function parseStatBlockCreatureUses(
+  source: Pick<
+    BattleStatBlockExecutionSourceInput,
+    keyof StatBlockCreatureUses
+  >,
+): Result.Result<StatBlockCreatureUses, keyof StatBlockCreatureUses> {
+  const legendaryActionUses = parseOptionalPositiveInteger(
+    source.legendaryActionUses,
   );
+  if (Result.isFailure(legendaryActionUses))
+    return Result.fail("legendaryActionUses");
+  const failedSavingThrowSuccessUses = parseOptionalPositiveInteger(
+    source.failedSavingThrowSuccessUses,
+  );
+  if (Result.isFailure(failedSavingThrowSuccessUses))
+    return Result.fail("failedSavingThrowSuccessUses");
+  return Result.succeed({
+    legendaryActionUses: legendaryActionUses.success,
+    failedSavingThrowSuccessUses: failedSavingThrowSuccessUses.success,
+  });
+}
+
+function parseOptionalPositiveInteger(
+  value: number | undefined,
+): Result.Result<PositiveIntegerType | undefined, unknown> {
+  return value === undefined
+    ? Result.succeed(undefined)
+    : PositiveInteger.result(value);
 }
 
 export type StatBlockLiteralValueParseFailure = "invalidLiteral";
@@ -441,6 +466,8 @@ export type BattleStatBlockRuntimeFacts = {
   readonly resistances?: CreatureResistanceList;
   readonly immunities?: CreatureImmunityList;
   readonly senses?: readonly BattleStatBlockRuntimeSense[];
+  /** Advantage its traits give on some of its saving throws. */
+  readonly savingThrowRollModes: readonly StatBlockTraitSavingThrowRollMode[];
 };
 
 export type BattleStatBlockCombatantFacts = Omit<
@@ -837,6 +864,12 @@ export type StatBlockResourcePoolState =
     }
   | {
       readonly resourcePoolRef: BattleResourcePoolExecutionRef;
+      readonly kind: "failedSavingThrowSuccess";
+      readonly usesMax: ResourceCount;
+      readonly usesRemaining: ResourceCount;
+    }
+  | {
+      readonly resourcePoolRef: BattleResourcePoolExecutionRef;
       readonly kind: "thrownWeapon";
       readonly usesMax: ResourceCount;
       readonly usesRemaining: ResourceCount;
@@ -1136,6 +1169,29 @@ function statBlockResourcePool(
 ): StatBlockResourcePoolState | undefined {
   return execution.resourcePools.find(
     (pool) => pool.resourcePoolRef === resourcePoolRef,
+  );
+}
+
+/** Whether a trait still lets the creature succeed on a saving throw it failed. */
+export function statBlockFailedSavingThrowSuccessAvailable(
+  execution: StatBlockExecutionState,
+): boolean {
+  return execution.resourcePools.some(
+    (pool) =>
+      pool.kind === "failedSavingThrowSuccess" &&
+      resourcePoolAvailableUses(pool) > 0,
+  );
+}
+
+/** Pays for one saving throw succeeded that way. */
+export function spendStatBlockFailedSavingThrowSuccess(
+  execution: StatBlockExecutionState,
+): StatBlockExecutionState {
+  return spendStatBlockResourcePoolUses(
+    execution,
+    execution.resourcePools.flatMap((pool) =>
+      pool.kind === "failedSavingThrowSuccess" ? [pool.resourcePoolRef] : [],
+    ),
   );
 }
 

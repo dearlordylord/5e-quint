@@ -2,6 +2,7 @@
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
+import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
@@ -167,7 +168,10 @@ export type BattleRuntimeResolutionResult =
 export function currentBattleCheckpointFrontierEnvelope(
   session: BattleRuntimeSession,
 ): BattleCheckpointFrontierEnvelope {
-  return battleCurrentFrontierEnvelope(session.state, session);
+  return battleCurrentFrontierEnvelope(
+    session.state,
+    battleObserverSensesForContext(session.context),
+  );
 }
 
 /** Project the runtime-owned checkpoint and continuation frontier from state. */
@@ -221,22 +225,24 @@ const byBattleResolutionTag = Match.discriminator("tag");
 
 function battleActsEnvelope(
   state: BattleRuntimeSession["state"],
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): BattleResolvedCheckpointFrontierEnvelope {
   return {
     checkpoint: snapshotBattle(state),
     frontier: {
       kind: "acts",
-      acts: discoverBattleActCandidates(state),
+      acts: discoverBattleActCandidates(state, battleObserverSenses),
     },
   };
 }
 
 function battleResolvedFrontierEnvelope(
   state: BattleRuntimeSession["state"],
+  context: BattleRuntimeSession["context"],
 ): BattleResolvedCheckpointFrontierEnvelope {
   const interruptFrontier = interruptDecisionFrontier(state);
   return interruptFrontier === null
-    ? battleActsEnvelope(state)
+    ? battleActsEnvelope(state, battleObserverSensesForContext(context))
     : {
         checkpoint: snapshotBattle(state),
         frontier: interruptFrontier,
@@ -245,7 +251,7 @@ function battleResolvedFrontierEnvelope(
 
 function battleCurrentFrontierEnvelope(
   state: BattleRuntimeSession["state"],
-  session?: BattleRuntimeSession,
+  battleObserverSenses?: BattleObserverSenses,
 ): BattleCheckpointFrontierEnvelope {
   const interruptFrontier = interruptDecisionFrontier(state);
   if (interruptFrontier !== null) {
@@ -260,10 +266,7 @@ function battleCurrentFrontierEnvelope(
       state,
       subject: continuation.subject,
       fills: continuation.fills,
-      ...optionalProperty(
-        "battleObserverSenses",
-        session && battleObserverSensesForContext(session.context),
-      ),
+      ...optionalProperty("battleObserverSenses", battleObserverSenses),
     });
     if (pending.tag === "needsHoles" && pending.frontier.kind === "holes") {
       return battleHolesEnvelope(
@@ -275,7 +278,7 @@ function battleCurrentFrontierEnvelope(
       );
     }
   }
-  return battleActsEnvelope(state);
+  return battleActsEnvelope(state, battleObserverSenses);
 }
 
 function battleCurrentContinuation(state: BattleRuntimeSession["state"]): {
@@ -336,6 +339,7 @@ function battleCurrentContinuation(state: BattleRuntimeSession["state"]): {
     ),
     Match.when({ kind: "grantedFlightEndFallCleanup" }, () => null),
     Match.when({ kind: "fallDamageLandingMitigation" }, () => null),
+    Match.when({ kind: "meleeHitRetaliatoryDamage" }, () => null),
     Match.exhaustive,
   );
 }
@@ -383,7 +387,10 @@ function precedingBattleRetryFrontier(
         // frontier on the incoming session so the result is one correlated
         // session/envelope pair and remains directly presentable by MCP.
         session: input.session,
-        envelope: battleResolvedFrontierEnvelope(input.session.state),
+        envelope: battleResolvedFrontierEnvelope(
+          input.session.state,
+          input.session.context,
+        ),
       }
     : { session: preceding.session, envelope: preceding.envelope };
 }
@@ -656,7 +663,7 @@ function battleRuntimeResolutionFromMechanical(
       "resolved",
       ({ state, snapshot: _snapshot, ...outcome }) => ({
         ...outcome,
-        envelope: battleResolvedFrontierEnvelope(state),
+        envelope: battleResolvedFrontierEnvelope(state, session.context),
         session: battleRuntimeSessionWithState(session, state),
       }),
     ),
@@ -771,6 +778,15 @@ export function endBattleRuntimeTurn(input: {
       ...optionalProperty("fills", input.fills),
     }),
     "ordinary",
+    {
+      session: input.session,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: input.actorId,
+        command: "endTurn",
+      },
+      fills: input.fills ?? [],
+    },
   );
 }
 
@@ -826,7 +842,10 @@ export function endBattleRuntimeTurnWithTableD20TestCircumstances(
       retry.tag === "resolved"
         ? {
             session: input.session,
-            envelope: battleResolvedFrontierEnvelope(input.session.state),
+            envelope: battleResolvedFrontierEnvelope(
+              input.session.state,
+              input.session.context,
+            ),
           }
         : {
             session: retry.session,

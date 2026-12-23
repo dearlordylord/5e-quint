@@ -2,6 +2,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH695-CLERIC-TURN-UNDEAD cleric_turn_undead
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.feature-failed-save-damage-roll
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH695-CLERIC-SEAR-UNDEAD cleric_sear_undead
+import { MOVES_CLOSER, withApproaches } from "./frightened.test-support.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import {
@@ -13,6 +14,7 @@ import {
   hasCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import { damageAmount, type ClassLevel } from "@dnd/shared/types";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -57,6 +59,7 @@ import type {
 import {
   clericChannelDivinityUnitId,
   spellCasterId,
+  statBlockCatalog,
   unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
@@ -104,6 +107,8 @@ const skeletonId = combatantId("turn-undead-skeleton");
 const goblinId = combatantId("turn-undead-goblin");
 const allyId = combatantId("turn-undead-ally");
 const dyingAllyId = combatantId("turn-undead-dying-ally");
+const ghostId = combatantId("turn-undead-ghost");
+const clawSwarmId = combatantId("turn-undead-claw-swarm");
 const radiantResistantId = combatantId("turn-undead-radiant-resistant");
 
 type Outcome = {
@@ -191,6 +196,57 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
         "frightened",
       ),
     ).toBe(false);
+  });
+
+  // RAW rules-glossary.md, "Concentration": it ends "if you have the
+  // Incapacitated condition".
+  test("ends the Concentration of each Undead that fails", () => {
+    const session = turnUndeadBattle();
+    const concentrating = [zombieId, skeletonId].reduce(
+      stateWithConcentration,
+      session.state,
+    );
+    const resolved = turnUndead(
+      battleRuntimeSessionForTest({ ...session, state: concentrating }),
+      [
+        failed(zombieId),
+        { targetId: skeletonId, succeeded: true, withoutRoll: true },
+      ],
+    );
+
+    expect(requireCombatant(resolved, zombieId).concentration).toBeNull();
+    expect(requireCombatant(resolved, skeletonId).concentration).toEqual(
+      requireCombatant(concentrating, skeletonId).concentration,
+    );
+  });
+
+  // RAW rules-glossary.md, "Grappling": the condition ends "if the grappler has
+  // the Incapacitated condition".
+  test("ends the grapple of each Undead that fails", () => {
+    const session = turnUndeadBattle();
+    const grapple = (grapplerId: CombatantId, targetId: CombatantId) => ({
+      grapplerId,
+      targetId,
+      escapeDc: difficultyClass(12),
+      reachFeet: movementFeet(5),
+      hand: "left" as const,
+    });
+    const held = grapple(skeletonId, spellCasterId);
+    const resolved = turnUndead(
+      battleRuntimeSessionForTest({
+        ...session,
+        state: {
+          ...session.state,
+          grapples: [grapple(zombieId, allyId), held],
+        },
+      }),
+      [
+        failed(zombieId),
+        { targetId: skeletonId, succeeded: true, withoutRoll: true },
+      ],
+    );
+
+    expect(resolved.grapples).toEqual([held]);
   });
 
   test("ends on an Undead that takes damage and keeps it on the others", () => {
@@ -304,6 +360,57 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
       reason: "invalidFill",
       message: expect.stringContaining("target evidence its hole asks for"),
     });
+  });
+
+  // RAW rules-glossary.md, "Immunity": a condition you have Immunity to
+  // "doesn't affect you in any way."
+  test("gives an Undead immune to Frightened only Incapacitated, and it still moves away", () => {
+    const ghostTurn = turnedGhostTurn();
+
+    expect(requireCombatant(ghostTurn, ghostId).activeEffects).toEqual([
+      expect.objectContaining({
+        kind: "condition",
+        conditions: ["incapacitated"],
+        turnRestriction: { kind: "moveAwayFromSource" },
+      }),
+    ]);
+    expect(
+      discoverBattleActCandidates(ghostTurn).map(({ subject }) => subject),
+    ).toEqual([requireFleeAct(ghostTurn).subject]);
+  });
+
+  // ASSUMPTIONS.md A96
+  test("turns an Undead immune to both conditions without giving either condition", () => {
+    const session = turnUndeadBattle([
+      statBlockCreature({
+        combatantId: clawSwarmId,
+        statBlock: assertStatBlockForTest(
+          statBlockCatalog,
+          statBlockId("stat_block_swarm_of_crawling_claws"),
+        ),
+        initiative: 15,
+      }),
+    ]);
+    const resolved = turnUndead(session, [failed(clawSwarmId)]);
+
+    expect(requireCombatant(resolved, clawSwarmId).activeEffects).toEqual([
+      expect.objectContaining({
+        kind: "condition",
+        conditions: [],
+        turnRestriction: { kind: "moveAwayFromSource" },
+        expiresAt: expect.objectContaining({ kind: "duration" }),
+      }),
+    ]);
+    const swarmTurn = recordResolvedState(
+      endTurn({ state: resolved, actorId: spellCasterId }),
+    );
+    expect(requireFleeAct(swarmTurn).subject.actorId).toBe(clawSwarmId);
+    expect(turned(swarmTurn, clawSwarmId)).toBe(false);
+    const saved = turnUndead(session, [
+      { targetId: clawSwarmId, succeeded: true, withoutRoll: true },
+    ]);
+    expect(requireCombatant(saved, clawSwarmId).activeEffects).toEqual([]);
+    expect(channelDivinityUsesRemaining(resolved, session)).toBe(1);
   });
 
   test("isn't offered before Cleric level 2", () => {
@@ -752,9 +859,12 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
         state: commanded,
         subject: flee.subject,
         fills: [
-          executeCompelledFleeMovementFill(
-            requireHole(flee.initialHoles, "movement"),
-            { distanceFeet: 10, provokedOpportunityAttacks: [] },
+          withApproaches(
+            executeCompelledFleeMovementFill(
+              requireHole(flee.initialHoles, "movement"),
+              { distanceFeet: 10, provokedOpportunityAttacks: [] },
+            ),
+            { sourceId: spellCasterId, movesCloser: false },
           ),
         ],
       }),
@@ -766,6 +876,32 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
     );
     expect(commandOrders(fled, zombieId)).toEqual([]);
     expect(turned(fled, zombieId)).toBe(true);
+  });
+
+  test("follows a Command Flee in full when it isn't Frightened", () => {
+    const commanded = withCommandOrder(turnedGhostTurn(), ghostId, "flee");
+    const flee = requireFleeAct(commanded);
+    const flying = (distanceFeet: number) => {
+      const fill = executeCompelledFleeMovementFill(
+        requireHole(flee.initialHoles, "movement"),
+        { distanceFeet, provokedOpportunityAttacks: [] },
+      );
+      return resolveBattleSubject({
+        state: commanded,
+        subject: flee.subject,
+        fills: [{ ...fill, value: { ...fill.value, speedKind: "fly" } }],
+      });
+    };
+
+    expect(flying(10)).toMatchObject({
+      tag: "invalid",
+      message:
+        "Command's Flee must spend the selected remaining Movement budget.",
+    });
+    const fled = recordResolvedState(flying(40));
+    expect(requireCombatant(fled, ghostId).movementSpentFeet).toBe(
+      movementFeet(40),
+    );
   });
 
   test("ends its turn on a Command Flee when it can get no farther", () => {
@@ -803,22 +939,29 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
     const zombieTurn = turnedZombieTurn();
     const commanded = withCommandOrder(zombieTurn, zombieId, "approach");
     const approach = requireCompelledAct(commanded, "executeCompelledApproach");
-    const approached = recordResolvedState(
+    const resolveApproach = (movesCloser: boolean) =>
       resolveBattleSubject({
         state: commanded,
         subject: approach.subject,
         fills: [
-          executeCompelledApproachMovementFill(
-            requireHole(approach.initialHoles, "movement"),
-            {
-              distanceFeet: 10,
-              movedWithinFiveFeetOfCaster: false,
-              provokedOpportunityAttacks: [],
-            },
+          withApproaches(
+            executeCompelledApproachMovementFill(
+              requireHole(approach.initialHoles, "movement"),
+              {
+                distanceFeet: 10,
+                movedWithinFiveFeetOfCaster: false,
+                provokedOpportunityAttacks: [],
+              },
+            ),
+            { sourceId: spellCasterId, movesCloser },
           ),
         ],
-      }),
-    );
+      });
+    expect(resolveApproach(true)).toMatchObject({
+      tag: "invalid",
+      message: MOVES_CLOSER,
+    });
+    const approached = recordResolvedState(resolveApproach(false));
     const flee = requireFleeAct(approached);
     const fled = recordResolvedState(
       resolveBattleSubject({
@@ -936,24 +1079,27 @@ function fleeIntoOpportunityAttackHit(
     state: zombieTurn,
     subject: flee.subject,
     fills: [
-      executeCompelledFleeMovementFill(
-        requireHole(flee.initialHoles, "movement"),
-        {
-          distanceFeet,
-          provokedOpportunityAttacks: [
-            {
-              reactorId: allyId,
-              distanceFeet: movementFeet(5),
-              ...attackExecutionSelectionForSubjectForTest(
-                characterAttackSubjectForTest(
-                  zombieTurn,
-                  allyId,
-                  "Unarmed Strike",
+      withApproaches(
+        executeCompelledFleeMovementFill(
+          requireHole(flee.initialHoles, "movement"),
+          {
+            distanceFeet,
+            provokedOpportunityAttacks: [
+              {
+                reactorId: allyId,
+                distanceFeet: movementFeet(5),
+                ...attackExecutionSelectionForSubjectForTest(
+                  characterAttackSubjectForTest(
+                    zombieTurn,
+                    allyId,
+                    "Unarmed Strike",
+                  ),
                 ),
-              ),
-            },
-          ],
-        },
+              },
+            ],
+          },
+        ),
+        { sourceId: spellCasterId, movesCloser: false },
       ),
     ],
   });
@@ -1090,6 +1236,26 @@ function turnedZombieTurn(): BattleState {
   );
 }
 
+/** The turn of a turned Ghost, which is immune to Frightened. */
+function turnedGhostTurn(): BattleState {
+  const session = turnUndeadBattle([
+    statBlockCreature({
+      combatantId: ghostId,
+      statBlock: assertStatBlockForTest(
+        statBlockCatalog,
+        statBlockId("stat_block_ghost"),
+      ),
+      initiative: 15,
+    }),
+  ]);
+  return recordResolvedState(
+    endTurn({
+      state: turnUndead(session, [failed(ghostId)]),
+      actorId: spellCasterId,
+    }),
+  );
+}
+
 function requireFleeAct(state: BattleState) {
   const act = requireCompelledAct(state, "executeCompelledFlee");
   if (
@@ -1123,6 +1289,24 @@ function requireInterruptDecision(state: BattleState) {
     throw new Error("Expected an interrupt decision.");
   }
   return decision;
+}
+
+function stateWithConcentration(
+  state: BattleState,
+  combatantId: CombatantId,
+): BattleState {
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(combatantId, {
+      ...requireCombatant(state, combatantId),
+      concentration: {
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "turn-undead-target-concentration",
+        ),
+        effectKind: "spellEffect",
+      },
+    }),
+  };
 }
 
 function failed(targetId: CombatantId): Outcome {

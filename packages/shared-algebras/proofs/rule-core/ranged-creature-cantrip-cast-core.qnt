@@ -38,6 +38,7 @@ module rangedCreatureCantripCastCore {
     cover: CoverDegree,
     targetArmorClass: int,
     targetVitals: CreatureVitals,
+    targetParalyzed: bool,
     targetDeathSavingThrows: DeathSavingThrowLifecycle,
     targetAdjustments: DamageAdjustmentFacts,
     naturalD20: int,
@@ -91,6 +92,7 @@ module rangedCreatureCantripCastCore {
       criticalThreshold: 20,
     }
     val attackOutcome = resolveAttackRollAgainstTarget(attackRoll, {
+      paralyzed: facts.targetParalyzed,
       unconscious: facts.targetVitals.unconscious,
       distanceFeet: facts.distanceFeet,
     })

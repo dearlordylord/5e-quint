@@ -13,7 +13,7 @@ in  { challengeRating = 1
             , T.resourceTextOnly { procedureOrdinal = 3, name = "Scare", description = "Wisdom Saving Throw: DC 10, one creature within 20 feet. Failure: The target has the Frightened condition. At the end of each of its turns, the target repeats the save, ending the effect on itself on a success. After 1 minute, it succeeds automatically.", reason = "unsupported_action_shape", resourceOrdinals = { first = 1, rest = [] : List Natural } }
             , T.textOnly { procedureOrdinal = 4, name = "Shape-Shift", description = "The quasit shape-shifts to resemble a bat (Speed 10 ft., Fly 40 ft.), a centipede (40 ft., Climb 40 ft.), or a toad (40 ft., Swim 40 ft.), or it returns to its true form. Its game statistics are the same in each form, except for its Speed. Any equipment it is wearing or carrying isn't transformed.", reason = "unsupported_procedure_family" }
             ]
-        , traits = [ T.trait { name = "Magic Resistance", description = "The quasit has Advantage on saving throws against spells and other magical effects.", effectKind = None Text } ]
+        , traits = [ T.trait { name = "Magic Resistance", description = "The quasit has Advantage on saving throws against spells and other magical effects.", effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect" } ]
         , alignment = { order = "chaotic", morality = "evil" }
         , communication = { kind = "spoken_and_understood", languages = { kind = "named", languages = [ "Abyssal", "Common" ] } }
         , creatureType = "fiend"

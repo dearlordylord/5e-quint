@@ -1937,6 +1937,9 @@ export function attackExecutionSelectionForSubjectForTest(
         ...(subject.weaponDelivery === undefined
           ? {}
           : { weaponDelivery: subject.weaponDelivery }),
+        ...(subject.ammunitionMagicBonus === undefined
+          ? {}
+          : { ammunitionMagicBonus: subject.ammunitionMagicBonus }),
       };
 }
 
@@ -3251,7 +3254,7 @@ export function spellTargetAllocationFill(
     readonly count: number;
   }[],
   casterId: CombatantId = wizardId,
-): BattleFill {
+): Extract<BattleFill, { readonly kind: "spellTargetAllocation" }> {
   if (hole.kind !== "spellTargetAllocation") {
     throw new Error("Expected spellTargetAllocation hole.");
   }

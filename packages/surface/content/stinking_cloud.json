@@ -26,6 +26,11 @@
       "v": true
     },
     "duration": {
+      "earlyEnd": [
+        {
+          "kind": "area_dispersed_by_strong_wind"
+        }
+      ],
       "kind": "concentration",
       "upTo": {
         "amount": 1,
@@ -74,8 +79,7 @@
           }
         },
         "trigger": {
-          "distanceFeet": 0,
-          "kind": "on_creature_starts_turn_within_area"
+          "kind": "on_creature_starts_turn_in_area"
         }
       }
     ],
@@ -88,6 +92,6 @@
   "name": "Stinking Cloud",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Spells/Descriptions-S-Z#Stinking Cloud"
+    "section": "spells.md#Stinking Cloud"
   }
 }

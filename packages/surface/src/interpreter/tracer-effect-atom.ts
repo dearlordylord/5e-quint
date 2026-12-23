@@ -24,6 +24,7 @@ import {
   traceLocationSenseEffectAtom,
 } from "./tracer-effect-composite-countermagic.ts";
 import { isIlluminationEffectAtom } from "./tracer-effect-illumination.ts";
+import { traceUnhinderedMovementEffectAtom } from "./tracer-effect-unhindered-movement.ts";
 
 const byKind = Match.discriminator("kind");
 const protectionByKind = Match.discriminator("kind");
@@ -60,6 +61,45 @@ export function traceEffectAtom(
           `requires ${e.requirements.join(", ")}`,
           `disappears when ${e.disappearsWhen.join(", ")}`,
           `re-evoke: ${e.reEvoke.cost.kind}; requires ${e.reEvoke.requirements.join(", ")}`,
+        ].join("\n"),
+      });
+      return id;
+    }),
+    byKind(
+      "ignore_difficult_terrain",
+      "block_magical_speed_reduction",
+      "block_magical_condition",
+      "escape_nonmagical_restraints",
+      (e) => traceUnhinderedMovementEffectAtom(e, nodes, ids),
+    ),
+    byKind("compelled_dash_away_each_turn", (e) => {
+      const id = ids("eff");
+      nodes.push({
+        id,
+        category: "effect",
+        atomKind: "compelled_dash_away_each_turn",
+        label: [
+          "compelled_dash_away_each_turn",
+          `while: ${e.whileCondition}`,
+          `${e.action} ${e.direction}`,
+          `route: ${e.route}`,
+          `unavailable: ${e.unavailable}`,
+        ].join("\n"),
+      });
+      return id;
+    }),
+    byKind("caster_directed_movement", (e) => {
+      const id = ids("eff");
+      nodes.push({
+        id,
+        category: "effect",
+        atomKind: "caster_directed_movement",
+        label: [
+          "caster_directed_movement",
+          `while: ${e.whileCondition}`,
+          `designate: ${e.designationCost}, ${e.direction} direction`,
+          `move: ${e.timing}, ${e.distance}`,
+          `route: ${e.route}`,
         ].join("\n"),
       });
       return id;
@@ -170,6 +210,7 @@ export function traceEffectAtom(
       "scale_attack_count",
       "cap_attack_action_attacks",
       "somatic_spell_failure_chance",
+      "roll_turn_behavior",
       "modify_speed",
       "force_move",
       "push_unsecured_objects",

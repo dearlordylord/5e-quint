@@ -42,6 +42,7 @@ import {
   currentActorId,
 } from "./creature-state-leaves.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
+import { healingDiceTotal } from "./healing-dice.ts";
 import { applyHpHealing } from "./damage-apply.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -90,6 +91,7 @@ function heldChargeActivationAvailability(
   const item = effectiveHeldOwnedItem(state, actor);
   const pool = actor.origin.heldItemChargePool;
   if (item === undefined || pool?.disposition.kind !== "live") return undefined;
+  if ("unattuned" in pool) return undefined;
   return { actor, item, pool, remaining: pool.disposition.remaining };
 }
 
@@ -301,7 +303,8 @@ function resolveHeldItemChargeRolls(
   const rollIssue = heldItemRollIssue(fill, expr);
   if (rollIssue !== null) return invalidResult(state, "invalidFill", rollIssue);
 
-  const healing = rolledDiceTotal(fill.value) + (expr.flat ?? 0);
+  const healing =
+    healingDiceTotal(available.actor, fill, expr) + (expr.flat ?? 0);
   return resolveHeldChargeSpend({
     state,
     subject,

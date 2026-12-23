@@ -11,6 +11,7 @@ import { StatBlockId, UnitId } from "@dnd/shared/game-facts";
 import {
   DAMAGE_TYPES,
   HeldOwnedItemSchema,
+  OwnedItemInstanceIdSchema,
   WeaponGripSchema,
 } from "@dnd/shared/types";
 import { DRUID_CIRCLE_LAND_CHOICES } from "@dnd/surface/surface/types";
@@ -177,6 +178,9 @@ const EquipmentLoadoutPatchSchema = Schema.Struct({
         itemId: EquipmentItemReferenceSchema,
       }),
     ),
+  ),
+  wornItems: Schema.optionalKey(
+    Schema.NullOr(Schema.NonEmptyArray(OwnedItemInstanceIdSchema)),
   ),
 });
 const SetEquipmentLoadoutOperationArgsSchema = Schema.Struct({

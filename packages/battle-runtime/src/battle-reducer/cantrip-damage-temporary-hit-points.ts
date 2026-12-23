@@ -9,10 +9,12 @@
 // One grant per cast, whatever the number of creatures damaged; no grant when
 // the cast deals no damage to a creature (ASSUMPTIONS.md A92).
 
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { Hp, movementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 import type { BattleSubject } from "../battle-subjects.ts";
@@ -201,7 +203,7 @@ function castGrants(
   }
   const classLevel =
     findCharacterClassLevel(caster.origin.classLevels, source.className) ?? 0;
-  const abilityScores = caster.origin.d20Statistics.abilityScores;
+  const abilityScores = characterAbilityScores(caster.origin);
   return classCantripModifierBindings(
     caster.origin.execution,
     source.className,
@@ -287,7 +289,7 @@ function recipientHole(
     sourceProcedureRef: grant.procedureRef,
     grantedTemporaryHitPoints: grant.temporaryHitPoints,
     recipientRangeFeet: movementFeet(grant.recipientRangeFeet),
-    otherCreatureChoices: [...cast.state.combatants.values()]
+    otherCreatureChoices: combatantsOnBattlefield(cast.state)
       .filter(
         (combatant) =>
           combatant.combatantId !== cast.casterId &&

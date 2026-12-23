@@ -1,7 +1,9 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // Checks each saving throw fill against the hole it answers, for the facts
 // that hold for every saving throw route: the cover on its outcomes, the
-// targets that fail without rolling, and whether a failure was by 5 or more.
+// targets that fail without rolling, whether a failure was by 5 or more, and the
+// ruling on line of sight to the effect's source, which only some end-turn
+// saves take.
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Paralyzed", "Petrified",
 // "Stunned" and "Unconscious": "You automatically fail Strength and Dexterity
 // saving throws."
@@ -128,9 +130,16 @@ export function savingThrowFailureMarginIssue(
     : `${outcome.targetId}'s saving throw outcome can't say whether it failed by 5 or more: only a failed roll does, where the hole asks for it.`;
 }
 
+/**
+ * Whether a roll failed once its rerolls and added dice are in. A creature that
+ * then chooses to succeed still says its roll's margin: it gives the margin
+ * before it is asked, and keeps it on the fill that carries the choice.
+ */
 function isRolledFailure(outcome: BattleSavingThrowOutcome): boolean {
   return (
-    outcome.withoutRoll !== true && !d20TestOutcomeThatStands(outcome).succeeded
+    outcome.withoutRoll !== true &&
+    (outcome.failedSavingThrowSuccess?.kind === "succeed" ||
+      !d20TestOutcomeThatStands(outcome).succeeded)
   );
 }
 
@@ -150,6 +159,31 @@ function savingThrowOutcomeFailureMarginIssue(input: {
   );
 }
 
+/**
+ * Why a saving throw fill lacks the ruling on line of sight to the effect's
+ * source that its hole asks for, or brings one it doesn't, or null.
+ */
+export function savingThrowLineOfSightIssue(input: {
+  readonly value: SavingThrowOutcomeFill["value"];
+  readonly hole: SavingThrowOutcomeHole;
+}): string | null {
+  const asked =
+    "conditionEndTurnSave" in input.hole &&
+    input.hole.conditionEndTurnSave.onlyWithoutLineOfSightToSource === true;
+  if (asked === bringsLineOfSightRuling(input.value)) return null;
+  return asked
+    ? "This end-turn Saving Throw needs the ruling on line of sight to its source."
+    : "This Saving Throw doesn't depend on line of sight to its source.";
+}
+
+function bringsLineOfSightRuling(
+  value: SavingThrowOutcomeFill["value"],
+): boolean {
+  return (
+    "lineOfSightToSource" in value && value.lineOfSightToSource !== undefined
+  );
+}
+
 /** Why a fill doesn't answer the saving throw hole it fills, or null. */
 function savingThrowOutcomeIssue(input: {
   readonly fill: SavingThrowOutcomeFill;
@@ -158,14 +192,19 @@ function savingThrowOutcomeIssue(input: {
   return (
     savingThrowOutcomeCoverIssue(input) ??
     savingThrowOutcomeAutomaticFailureIssue(input) ??
-    savingThrowOutcomeFailureMarginIssue(input)
+    savingThrowOutcomeFailureMarginIssue(input) ??
+    savingThrowLineOfSightIssue({ value: input.fill.value, hole: input.hole })
   );
 }
 
-// A fill whose every outcome is a failure without a roll can't break any
-// check, so it needs no replay.
+// A fill whose every outcome is a failure without a roll can't break the cover
+// or automatic failure checks, so without a line of sight ruling it needs no
+// replay. The end of the turn itself refuses a ruling that is missing.
 function savingThrowFillNeedsHole(fill: SavingThrowOutcomeFill): boolean {
-  return fill.value.outcomes.some((outcome) => !isFailureWithoutRoll(outcome));
+  return (
+    bringsLineOfSightRuling(fill.value) ||
+    fill.value.outcomes.some((outcome) => !isFailureWithoutRoll(outcome))
+  );
 }
 
 /** The open saving throw hole a fill answers, when the frontier has it. */

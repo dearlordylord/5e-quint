@@ -39,6 +39,14 @@ export function acceptedSubjectReplayEvidence(
 ): BattleAcceptedSubjectReplayEvidence {
   return {
     ...optionalProperty(
+      "acceptedAttackBurstAttack",
+      source.acceptedAttackBurstAttack,
+    ),
+    ...optionalProperty(
+      "acceptedFrightenedSourceSight",
+      source.acceptedFrightenedSourceSight,
+    ),
+    ...optionalProperty(
       "acceptedReactionRollReductions",
       source.acceptedReactionRollReductions,
     ),
@@ -57,6 +65,10 @@ export function acceptedSubjectReplayEvidence(
     ...optionalProperty(
       "acceptedFailedSavingThrowRerolls",
       source.acceptedFailedSavingThrowRerolls,
+    ),
+    ...optionalProperty(
+      "acceptedFailedSavingThrowSuccesses",
+      source.acceptedFailedSavingThrowSuccesses,
     ),
     ...optionalProperty(
       "acceptedBardicInspirationDice",
@@ -109,16 +121,19 @@ export function stateForSubjectContinuation(
   continuation: BattleInterruptedProcedure,
 ): BattleState {
   const {
+    acceptedAttackBurstAttack: _previousAttackBurst,
     acceptedReactionRollReductions: _previousReactionRollReductions,
     acceptedAbilityCheckSuccessWindows: _previousAbilityCheckSuccessWindows,
     acceptedHeroicInspirationDamageReroll: _previousHeroicInspirationDamage,
     acceptedHeroicInspirationRerolls: _previousHeroicInspiration,
     acceptedFailedSavingThrowRerolls: _previousFailedSavingThrowRerolls,
+    acceptedFailedSavingThrowSuccesses: _previousFailedSavingThrowSuccesses,
     acceptedBardicInspirationDice: _previousBardicInspirationDice,
     acceptedD20TestFeatureDice: _previousD20TestFeatureDice,
     acceptedOrdinaryObjectAttackRoll: _previousOrdinaryObjectAttack,
     acceptedAttackAmmunitionSpend: _previousAmmunition,
     acceptedThrownWeaponRelease: _previousThrow,
+    acceptedFrightenedSourceSight: _previousFrightenedSight,
     ...phase
   } = subjectContinuationPhaseFor(
     state,

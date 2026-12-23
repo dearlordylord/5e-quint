@@ -225,6 +225,10 @@ type InsectPlagueAreaHazardEffect = Extract<
     BoundPersistentAreaSaveDamageEffect,
     { readonly kind: "stationary" }
   >["facts"]["damage"];
+  readonly hazard: Extract<
+    BoundPersistentAreaSaveDamageEffect,
+    { readonly kind: "stationary" }
+  >["facts"]["hazard"];
 };
 type CloudkillAreaHazardEffect = Extract<
   BoundPersistentAreaSaveDamageEffect,
@@ -1584,6 +1588,43 @@ export function executeCompelledFleeMovementFill(
   };
 }
 
+export function executeDirectedMoveMovementFill(
+  hole: Extract<BattleHole, { readonly kind: "movement" }>,
+  value: {
+    readonly distanceFeet: number;
+    readonly directionId: BattleLineDirectionId;
+    readonly provokedOpportunityAttacks: Extract<
+      BattleFill,
+      { readonly kind: "movement" }
+    >["value"]["provokedOpportunityAttacks"];
+  },
+): Extract<BattleFill, { readonly kind: "movement" }> {
+  return {
+    kind: "movement",
+    holeId: hole.holeId,
+    value: {
+      speedKind: "walk",
+      path: ordinaryMovementPath(movementFeet(value.distanceFeet)),
+      provokedOpportunityAttacks: value.provokedOpportunityAttacks,
+      directedMove: {
+        kind: "directedMoveSafestRouteInDirection",
+        directionId: value.directionId,
+      },
+    },
+  };
+}
+
+export function directedMoveDirectionChoiceFill(
+  hole: Extract<BattleHole, { readonly kind: "directedMoveDirectionChoice" }>,
+  directionId: BattleLineDirectionId,
+): Extract<BattleFill, { readonly kind: "directedMoveDirectionChoice" }> {
+  return {
+    kind: "directedMoveDirectionChoice",
+    holeId: hole.holeId,
+    value: { directionId },
+  };
+}
+
 export function persistentAreaSaveConditionSaveAct(
   session: BattleRuntimeSession,
   actorId: CombatantId,
@@ -1872,6 +1913,7 @@ function activeInsectPlagueAreaHazardEffect(
         ...binding.effect,
         save: { ability: binding.facts.ability, dc: binding.facts.dc },
         damage: binding.facts.damage,
+        hazard: binding.facts.hazard,
       }
     : undefined;
 }

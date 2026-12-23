@@ -21,12 +21,13 @@
 // Emanation ... When you cast this spell, you can designate creatures to be
 // unaffected by it. Any other creature's Speed is halved in the Emanation").
 import { Match, Schema } from "effect";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Condition, DamageType } from "@dnd/shared/types";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
-import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+import { combatantOwnConditions } from "../active-effect/condition-ledger.ts";
 import type { BattleTurnAnchor } from "../active-effect/types.ts";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import type {
@@ -305,8 +306,8 @@ export function reportedEmanationAuraMemberIds(
 }
 
 /**
- * Whether the aura gives its grants now: its origin is in the battle and, for
- * a feature aura, doesn't have the condition that makes it inactive. A spell's
+ * Whether the aura gives its grants now: its origin is on the battlefield and,
+ * for a feature aura, doesn't have the condition that makes it inactive. A spell's
  * Emanation lasts as long as the spell.
  */
 export function emanationAuraIsActive(
@@ -316,10 +317,10 @@ export function emanationAuraIsActive(
   const origin = state.combatants.get(aura.originId);
   return (
     origin !== undefined &&
+    !combatantIsAwayFromBattlefield(origin) &&
     Match.value(aura.source).pipe(
       Match.discriminatorsExhaustive("kind")({
-        feature: () =>
-          !isIncapacitated(combatantConditionsApartFromAuras(origin)),
+        feature: () => !isIncapacitated(combatantOwnConditions(origin)),
         spellArea: () => true,
       }),
     )

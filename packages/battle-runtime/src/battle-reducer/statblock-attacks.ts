@@ -603,6 +603,11 @@ export type AttackDamageComponent = {
    * "one damage roll of that spell" can go on it.
    */
   readonly spellDamageRoll?: LaterSpellDamageRollSource;
+  /**
+   * The cursed creature this extra damage is for, dealt only when the rest of
+   * the damage damages it (Bestow Curse).
+   */
+  readonly curseDamageTo?: CombatantId;
 };
 
 function spellDamageRollSource(rider: {
@@ -1310,7 +1315,9 @@ export function attackDamageComponents(
       dice: critical ? rider.damage.expr.dice * 2 : rider.damage.expr.dice,
     },
     damageType: rider.damage.damageType,
-    ...spellDamageRollSource(rider),
+    ...(rider.kind === "spellCurseDamageRider"
+      ? { curseDamageTo: rider.targetCombatantId }
+      : spellDamageRollSource(rider)),
   }));
   const baseComponents = Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, (weaponAttack) => {

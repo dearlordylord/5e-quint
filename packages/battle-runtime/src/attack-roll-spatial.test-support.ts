@@ -37,6 +37,7 @@ export function attackRollModeForTest(
         facts,
         evidence,
         opportunityAttack,
+        undefined,
       );
 }
 

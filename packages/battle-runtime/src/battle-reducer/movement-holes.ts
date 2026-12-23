@@ -5,6 +5,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import { frightenedSourceIdsField } from "./frightened-approach.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
   MOVEMENT_HOLE_ID,
@@ -19,16 +20,20 @@ import {
 export function movementHole(
   state: BattleState,
   actorId: CombatantId,
+  fleesFromId?: CombatantId,
 ): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow?: never }> {
   const budget = battleMovementBudgetForActor(state, actorId);
-  return movementHoleWithBudget(
-    actorId,
-    budget.remainingFeet,
-    budget.speedKinds.map((speedKind) => ({
-      kind: speedKind.kind,
-      movementBudgetFeet: speedKind.remainingFeet,
-    })),
-  );
+  return {
+    ...movementHoleWithBudget(
+      actorId,
+      budget.remainingFeet,
+      budget.speedKinds.map((speedKind) => ({
+        kind: speedKind.kind,
+        movementBudgetFeet: speedKind.remainingFeet,
+      })),
+    ),
+    ...frightenedSourceIdsField(state, actorId, fleesFromId),
+  };
 }
 
 export function activeStepOfTheWindCarry(
@@ -63,6 +68,7 @@ export function ordinaryMoveHole(
 export function readiedMovementHole(
   state: BattleState,
   actorId: CombatantId,
+  fleesFromId?: CombatantId,
 ): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow?: never }> {
   const actor = state.combatants.get(actorId);
   const speedKinds =
@@ -72,11 +78,14 @@ export function readiedMovementHole(
           kind,
           movementBudgetFeet: effectiveMovementSpeed(state, actor, kind),
         }));
-  return movementHoleWithBudget(
-    actorId,
-    readiedMovementBudgetForActor(state, actorId),
-    speedKinds,
-  );
+  return {
+    ...movementHoleWithBudget(
+      actorId,
+      readiedMovementBudgetForActor(state, actorId),
+      speedKinds,
+    ),
+    ...frightenedSourceIdsField(state, actorId, fleesFromId),
+  };
 }
 
 export function movementHoleWithBudget(

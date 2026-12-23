@@ -169,23 +169,31 @@ in  { challengeRating = 20
         [ { feet = { kind = "literal", value = 30 }, kind = "walk" }
         , { feet = { kind = "literal", value = 60 }, kind = "fly" }
         ]
-      , traits =
-        [ { description =
+  , traits =
+    [ T.trait
+          { name = "Diabolical Restoration"
+          , description =
               "If the pit fiend dies outside the Nine Hells, its body disappears in sulfurous smoke, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Nine Hells."
-          , name = "Diabolical Restoration"
+          , effectKind = None Text
           }
-        , { description =
+    , T.trait
+          { name = "Fear Aura"
+          , description =
               "The pit fiend emanates an aura in a 20-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC 21, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this pit fiend's aura for 24 hours."
-          , name = "Fear Aura"
+          , effectKind = None Text
           }
-        , { description =
+    , T.succeedOnFailedSave
+          { name = "Legendary Resistance (4/Day)"
+          , description =
               "If the pit fiend fails a saving throw, it can choose to succeed instead."
-          , name = "Legendary Resistance (4/Day)"
+          , uses = T.fixedUses { uses = 4 }
           }
-        , { description =
+    , T.trait
+          { name = "Magic Resistance"
+          , description =
               "The pit fiend has Advantage on saving throws against spells and other magical effects."
-          , name = "Magic Resistance"
+          , effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect"
           }
-        ]
+    ]
       }
     }

@@ -29,7 +29,7 @@ in  { challengeRating = 13
                 , T.textOnly { procedureOrdinal = 3, name = "Scorching Sands", description = "Dexterity Saving Throw: DC 16, one creature the dragon can see within 120 feet. Failure: 27 (6d8) Fire damage, and the target's Speed is halved until the end of its next turn. Failure or Success: The dragon can't take this action again until the start of its next turn.", reason = "unsupported_action_shape" }
                 ]
             }
-        , traits = [ T.trait { name = "Legendary Resistance (3/Day, or 4/Day in Lair)", description = "If the dragon fails a saving throw, it can choose to succeed instead.", effectKind = None Text } ]
+        , traits = [ T.succeedOnFailedSave { name = "Legendary Resistance (3/Day, or 4/Day in Lair)", description = "If the dragon fails a saving throw, it can choose to succeed instead.", uses = T.lairBonusUses { usesOutsideLair = 3, additionalUsesInLair = 1 } } ]
         , alignment = { order = "chaotic", morality = "good" }
         , communication = { kind = "spoken_and_understood", languages = { kind = "named", languages = [ "Common", "Draconic" ] } }
         , creatureType = "dragon"

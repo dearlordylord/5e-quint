@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-domination
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DOMINATION
 import {
   holeId,
   holeInstanceKey,
@@ -28,7 +30,7 @@ import type {
   ConditionEffectEndTurnSaveEnd,
 } from "../active-effect/types.ts";
 /** A condition effect whose save is offered at the end of each turn and on damage. */
-export type SaveGatedConditionWithRepeatEffect = Omit<
+type EndTurnAndDamageSaveEffect = Omit<
   ConditionActiveEffectEndingBy<"endTurnSave">,
   "end"
 > & {
@@ -38,6 +40,11 @@ export type SaveGatedConditionWithRepeatEffect = Omit<
     >;
   };
 };
+
+/** A condition effect whose save is offered each time its creature takes damage. */
+export type SaveGatedConditionWithRepeatEffect =
+  | EndTurnAndDamageSaveEffect
+  | ConditionActiveEffectEndingBy<"damageSave">;
 
 export type SaveGatedConditionDamageOccurrenceKey = string &
   Brand.Brand<"SaveGatedConditionDamageOccurrenceKey">;
@@ -175,14 +182,15 @@ type SaveGatedConditionWithRepeatDamageRepeatSaveFillCheckResult =
 const STAGED_CONDITION_DAMAGE_REPEAT_SAVE_FILL_HOLE_MISMATCH_MESSAGE =
   "save-gated condition damage repeat save fills must match every requested damaged target exactly once.";
 
-/** Whether an active effect is a condition effect that the target may also shake off by saving when damaged. */
+/** Whether an active effect is a condition effect that the target may shake off by saving when damaged. */
 export function isSaveGatedConditionWithRepeatEffect(
   effect: BattleCreatureState["activeEffects"][number],
 ): effect is BattleCreatureState["activeEffects"][number] &
   SaveGatedConditionWithRepeatEffect {
   return (
-    isConditionActiveEffectEndingBy(effect, "endTurnSave") &&
-    effect.end.damageSave !== null
+    isConditionActiveEffectEndingBy(effect, "damageSave") ||
+    (isConditionActiveEffectEndingBy(effect, "endTurnSave") &&
+      effect.end.damageSave !== null)
   );
 }
 
@@ -230,6 +238,7 @@ export function saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
       state,
       {
         ability: effect.end.save.ability,
+        against: { kind: "activeEffect", effect },
         avoidsConditions: effect.conditions,
         procedureSources: {
           rollModes:
@@ -251,7 +260,9 @@ function saveGatedConditionWithRepeatRepeatSavingThrowRollModeProjections(
   effect: SaveGatedConditionWithRepeatEffect,
 ): readonly BattleSavingThrowRollModeProjection[] {
   return uniqueSavingThrowRollModeProjections([
-    { targetId, rollMode: effect.end.damageSave.rollMode },
+    ...(effect.end.kind === "damageSave"
+      ? []
+      : [{ targetId, rollMode: effect.end.damageSave.rollMode }]),
     ...(effect.end.heightenedSpellTargetDisadvantage === null
       ? []
       : [{ targetId, rollMode: "disadvantage" as const }]),

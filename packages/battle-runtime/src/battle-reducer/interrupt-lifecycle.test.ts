@@ -1,3 +1,5 @@
+import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
+import { invalidResult } from "./result-helpers.ts";
 import {
   battleResolutionHolesForTest,
   LONGSWORD_HIT_FACTS_FOR_TEST,
@@ -18,6 +20,7 @@ import {
   fighterTurnWithReadiedAcidAndSecondReadiedRay,
   battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
+  battleStateWithAllocatedEffectForTest,
   fighterAttackSubject,
   fighterId,
   secondWizardId,
@@ -86,9 +89,13 @@ describe("interrupt lifecycle", () => {
         snapshot: snapshotBattle(resumedState),
       }),
     );
-    const execution = InterruptLifecycleExecution.fromResolvers(() => {
-      throw new Error("Declining must not execute an interrupt subject.");
-    }, continuationResumer);
+    const execution = InterruptLifecycleExecution.fromResolvers(
+      () => {
+        throw new Error("Declining must not execute an interrupt subject.");
+      },
+      continuationResumer,
+      undefined,
+    );
 
     expect(
       resolveInterruptLifecycleDecision({
@@ -183,8 +190,58 @@ describe("interrupt lifecycle", () => {
     });
   });
 
-  test("spends the Reaction and completes an admitted procedure through active re-entry", () => {
-    const state = fighterTurnWithReadiedAcidAndSecondReadiedRay();
+  test.each([
+    "ordinary",
+    "command",
+    "autonomous",
+    "spent",
+    "incapacitated",
+    "wrongSource",
+    "wrongController",
+    "invalidSubject",
+    "staleSubject",
+  ] as const)("domination Reaction command: %s", (mode) => {
+    const base = fighterTurnWithReadiedAcidAndSecondReadiedRay();
+    const sourceProcedureRef =
+      battleProcedureExecutionRefForTest("domination-command");
+    const controller = base.combatants.get(fighterId)!;
+    const state =
+      mode === "ordinary"
+        ? base
+        : battleStateWithAllocatedEffectForTest({
+            state: {
+              ...base,
+              combatants: new Map(base.combatants).set(fighterId, {
+                ...battleCreatureStateWithKnockOutPreservedConditions(
+                  controller,
+                  mode === "incapacitated"
+                    ? applyCondition(
+                        controller.standaloneConditions,
+                        "incapacitated",
+                      )
+                    : controller.standaloneConditions,
+                ),
+                reactionAvailable: mode !== "spent",
+              }),
+            },
+            ownerId: secondWizardId,
+            effect: {
+              kind: "condition",
+              sourceProcedureRef,
+              sourceCombatantId: fighterId,
+              conditions: ["charmed"],
+              expiresAt: { kind: "untilDispelled" },
+              end: {
+                kind: "damageSave",
+                commandReactionCost: "controllerReaction",
+                save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+                heightenedSpellTargetDisadvantage: null,
+              },
+              turnStartDamage: null,
+              turnRestriction: null,
+              speed: null,
+            },
+          });
     const actorId = currentActorId(state);
     const opened = maybeOpenInterruptWindow(
       state,
@@ -230,6 +287,18 @@ describe("interrupt lifecycle", () => {
       }),
     );
     const subjectResolver = vi.fn((admitted) => {
+      if (mode === "staleSubject")
+        return invalidResult(
+          admitted.input.state,
+          "staleSubject",
+          "Synthetic stale nested response.",
+        );
+      if (mode === "invalidSubject")
+        return invalidResult(
+          admitted.input.state,
+          "invalidFill",
+          "Synthetic invalid nested response.",
+        );
       return admitted.input.fills.length === 0
         ? {
             tag: "needsHoles" as const,
@@ -251,6 +320,7 @@ describe("interrupt lifecycle", () => {
     const execution = InterruptLifecycleExecution.fromResolvers(
       subjectResolver,
       continuationResumer,
+      undefined,
     );
 
     const fill = {
@@ -259,6 +329,18 @@ describe("interrupt lifecycle", () => {
       value: {
         kind: "resolve" as const,
         responderId: choice.subject.readiedSpellCasterId,
+        ...(mode === "autonomous" || mode === "ordinary"
+          ? {}
+          : {
+              reactionCommand: {
+                controllerId:
+                  mode === "wrongController" ? secondWizardId : fighterId,
+                sourceProcedureRef:
+                  mode === "wrongSource"
+                    ? battleProcedureExecutionRefForTest("wrong-source")
+                    : sourceProcedureRef,
+              },
+            }),
         choice: {
           kind: "releaseReadiedSpell" as const,
           readiedSpellCasterId: choice.subject.readiedSpellCasterId,
@@ -297,12 +379,41 @@ describe("interrupt lifecycle", () => {
       result: { tag: "invalid", reason: "staleSubject" },
     });
 
+    const decisionState = opened.state;
     const started = resolveInterruptLifecycleDecision({
-      state: opened.state,
+      state: decisionState,
       fill,
       execution,
     });
 
+    if (
+      [
+        "spent",
+        "incapacitated",
+        "wrongSource",
+        "wrongController",
+        "invalidSubject",
+        "staleSubject",
+      ].includes(mode)
+    ) {
+      expect(started.result.tag).toBe("invalid");
+      expect(started.result.snapshot).toEqual(snapshotBattle(decisionState));
+      expect(
+        opened.state.combatants.get(secondWizardId)?.reactionAvailable,
+      ).toBe(true);
+      return;
+    }
+    if (started.result.tag === "invalid")
+      throw new Error(started.result.message);
+    expect(
+      started.result.state.combatants.get(fighterId)?.reactionAvailable,
+    ).toBe(mode === "autonomous" || mode === "ordinary");
+    if (mode !== "ordinary")
+      expect(decisionHole.reactionCommands).toContainEqual({
+        responderId: secondWizardId,
+        controllerId: fighterId,
+        sourceProcedureRef,
+      });
     expect(started).toMatchObject({
       tag: "withInterruptRoute",
       result: { tag: "needsHoles" },
@@ -368,6 +479,9 @@ describe("interrupt lifecycle", () => {
       throw new Error("Expected active interrupt completion.");
     }
     expect(currentInterruptCheckpoint(completed.state)).toBeNull();
+    expect(completed.state.combatants.get(fighterId)?.reactionAvailable).toBe(
+      mode === "autonomous" || mode === "ordinary",
+    );
     expect(continuationResumer).toHaveBeenCalledOnce();
     expect(subjectResolver).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -429,9 +543,13 @@ describe("interrupt lifecycle", () => {
         holeId: decisionHole.holeId,
         value: { kind: "decline", responderId: wizardId },
       },
-      execution: InterruptLifecycleExecution.fromResolvers(() => {
-        throw new Error("Declining must not execute an interrupt subject.");
-      }, continuationResumer),
+      execution: InterruptLifecycleExecution.fromResolvers(
+        () => {
+          throw new Error("Declining must not execute an interrupt subject.");
+        },
+        continuationResumer,
+        undefined,
+      ),
     });
     expect(outcome).toMatchObject({
       tag: "withInterruptRoute",
@@ -553,14 +671,18 @@ describe("interrupt lifecycle", () => {
     };
 
     expect(
-      opportunityAttackThreatsForMovement(unavailableState, {
-        moverId: secondWizardId,
-        speedKind: "walk",
-        movementCostFeet: movementFeet(5),
-        provokedOpportunityAttacks: [threat],
-        spendsTurnMovement: false,
-      }),
-    ).toEqual([]);
+      opportunityAttackThreatsForMovement(
+        unavailableState,
+        {
+          moverId: secondWizardId,
+          speedKind: "walk",
+          movementCostFeet: movementFeet(5),
+          provokedOpportunityAttacks: [threat],
+          spendsTurnMovement: false,
+        },
+        undefined,
+      ),
+    ).toEqual({ tag: "ok", threats: [] });
     expect(
       opportunityAttackReactionChoices(unavailableState, secondWizardId, [
         threat,

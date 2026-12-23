@@ -12,7 +12,7 @@ in  { challengeRating = 3
             , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Beard", attackAbility = "str", attackBonus = +5, reachFeet = 5, onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 8, flat = Some +3, static = 7 }, rest = [ T.applyConditionPreventingHitPointRegain { condition = "poisoned", expiresAt = T.sourceNextTurnStart } ] } } }
             , T.executable { procedureOrdinal = 3, procedure = T.meleeAttack { name = "Infernal Glaive", attackAbility = "str", attackBonus = +5, reachFeet = 10, onHit = { first = T.damage { damageType = "slashing", dice = 1, dieSize = 10, flat = Some +3, static = 8 }, rest = [ T.targetSavingThrow { ability = "con", dc = 12, unaffectedCreatureTypes = None (List Text), elvesAreUnaffected = None Bool, onFail = T.infernalWound { duration = { unit = "minute", amount = 1 }, turnStartHitPointLoss = { dice = 1, dieSize = 10, static = 5 }, stanchDc = 12 }, onFailByFiveOrMore = None T.SavingThrowFailure } ] } } }
             ]
-        , traits = [ T.trait { name = "Magic Resistance", description = "The devil has Advantage on saving throws against spells and other magical effects.", effectKind = None Text } ]
+        , traits = [ T.trait { name = "Magic Resistance", description = "The devil has Advantage on saving throws against spells and other magical effects.", effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect" } ]
         , alignment = { order = "lawful", morality = "evil" }
         , communication =
             { kind = "spoken_and_understood"

@@ -2,6 +2,7 @@ import { Result } from "effect";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   battleProcedureExecutionRefForTest,
+  battleResolutionHolesForTest,
   characterBattleFeatureInitForTest,
   movementFill,
   triggeredUseDecisionFill,
@@ -11,11 +12,18 @@ import { battleActSpellPresentation } from "./battle-act-composition.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-mirror-image-hit-interception
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION
 import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
-import { classLevel, proficiencyBonus } from "@dnd/shared/types";
+import {
+  classLevel,
+  movementFeet,
+  PositiveInteger,
+  proficiencyBonus,
+  type Condition,
+} from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   unitLibrary,
   fireBoltUnitId,
+  iceKnifeUnitId,
   fighterRemarkableAthleteUnitId,
   mirrorImageUnitId,
   scorchingRayUnitId,
@@ -29,6 +37,7 @@ import {
   requireCombatant,
   requireResultHole,
   statBlockAttackAct,
+  zeroAbilityWeaponAttack,
   statBlockWithCreatureType,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
@@ -42,6 +51,7 @@ import {
   applyCondition,
   battleCreatureStateWithKnockOutPreservedConditions,
   combatantId,
+  discoverBattleActs,
   elapsedTimeTicks,
   endTurn,
   resolveBattleSubject,
@@ -56,10 +66,6 @@ import type {
   CombatantId,
 } from "./unit-profile-admission.test-support.ts";
 
-type MirrorImageBypassSense = Extract<
-  BattleTargetSpatialFact,
-  { readonly kind: "attackerUnaffectedByDuplicateHitInterceptionWithSense" }
->["sense"];
 type MirrorImageDuplicateRollHole = Extract<
   BattleHole,
   { readonly kind: "rolledDice" }
@@ -212,45 +218,7 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
   ])(
     "Mirror Image redirects a natural $naturalD20 on $spellId and preserves critical-hit movement",
     ({ spellId, naturalD20, remainingAttacks }) => {
-      const mirrorImage = spellRecord(mirrorImageUnitId);
-      const scorchingRay = spellRecord(scorchingRayUnitId);
-      const unit = unitLibrary.requireUnit(fighterRemarkableAthleteUnitId);
-      const unitRef = Result.getOrThrow(
-        battleUnitRefWithSupportProfiles({
-          unitRef: { unitId: unit.id },
-          unit,
-        }),
-      );
-      const session = spellBattle({
-        preparedSpells: [mirrorImage],
-        spellSlots: [{ spellLevel: 2, count: 1 }],
-        targetClassLevels: [
-          { className: "wizard", level: 3 },
-          { className: "fighter", level: 3 },
-        ],
-        targetUnitRefs: [unitRef],
-        targetUnitFeatures: [
-          characterBattleFeatureInitForTest(unit, [
-            { className: "fighter", level: classLevel(3) },
-          ]),
-        ],
-        targetSpellcasting: {
-          spellcastingSource: {
-            tag: "classSpellcasting",
-            className: "wizard",
-            abilityModifier: abilityModifier(3),
-          },
-          proficiencyBonus: proficiencyBonus(2),
-          canCastSpells: true,
-          cantrips: [spellRecord(fireBoltUnitId)],
-          preparedSpells: [scorchingRay],
-          featurePreparedSpells: [],
-          spellAccesses: [],
-          spellbookRitualSpellAccesses: [],
-          invocationSpellAccesses: [],
-          spellSlots: [{ spellLevel: 2, count: 1 }],
-        },
-      });
+      const session = mirrorImageBattleWithRemarkableAthleteAttacker();
       const cast = castMirrorImage(session);
       const attackerTurn = attackerTurnState(cast.state);
       const attackerSession = battleRuntimeSessionForTest({
@@ -371,6 +339,63 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
     },
   );
 
+  test.each([
+    { attack: fireBoltUnitId, naturalD20: 15, next: [] },
+    { attack: scorchingRayUnitId, naturalD20: 15, next: ["attackRoll"] },
+    { attack: iceKnifeUnitId, naturalD20: 15, next: ["savingThrowOutcome"] },
+    { attack: "weapon", naturalD20: 15, next: [] },
+    ...[fireBoltUnitId, scorchingRayUnitId, iceKnifeUnitId, "weapon"].map(
+      (attack) => ({ attack, naturalD20: 20, next: ["triggeredUseDecision"] }),
+    ),
+  ])(
+    "a natural $naturalD20 on $attack redirected from an adjacent Paralyzed caster offers critical-hit movement only on the 20: next $next",
+    ({ attack, naturalD20, next }) => {
+      const cast = castMirrorImage(
+        mirrorImageBattleWithRemarkableAthleteAttacker(),
+      );
+      const state = withCondition(
+        attackerTurnState(cast.state).state,
+        spellCasterId,
+        "paralyzed",
+      );
+      const session = battleRuntimeSessionForTest({ ...cast, state });
+      const act =
+        attack === "weapon"
+          ? weaponAttackAct(session)
+          : spellAct({ session, spellId: attack });
+      const { subject } = act;
+      const targetFills = act.initialHoles
+        .filter((hole) => hole.kind === "targetChoice")
+        .map((hole) => adjacentTargetFill(hole, attack));
+      const roll = requireResultHole(
+        resolveBattleSubject({ state, subject, fills: targetFills }),
+        "attackRoll",
+      );
+      const fills: BattleFill[] = [
+        ...targetFills,
+        attackRollFill(roll, {
+          total: 25,
+          naturalD20,
+          rollMode: "advantage",
+        }),
+      ];
+      const duplicateRoll = requireMirrorImageDuplicateRollHole(
+        resolveBattleSubject({ state, subject, fills }),
+      );
+      fills.push(damageRollFillWithGroups(duplicateRoll, [[1, 2, 3]]));
+      const redirected = resolveBattleSubject({ state, subject, fills });
+
+      expect(redirected.tag).toBe(
+        next.length === 0 ? "resolved" : "needsHoles",
+      );
+      expect(
+        redirected.tag === "needsHoles"
+          ? battleResolutionHolesForTest(redirected).map((hole) => hole.kind)
+          : [],
+      ).toEqual(next);
+    },
+  );
+
   test("successful roll with the final duplicate removes the active effect", () => {
     const attackerId = combatantId("unit-profile-mirror-image-final-attacker");
     const cast = castMirrorImage(mirrorImageBattle(attackerId));
@@ -404,48 +429,122 @@ describe("L12G-MISSING-MIRROR-IMAGE deterministic Mirror Image admission", () =>
     ).toBeNull();
   });
 
-  test.each(["blindsight", "truesight"] as const)(
-    "Mirror Image is bypassed when the attacker perceives the caster with %s",
-    (sense: MirrorImageBypassSense) => {
-      const attackerId = combatantId(`unit-profile-mirror-image-${sense}`);
-      const cast = castMirrorImage(mirrorImageBattle(attackerId));
+  // "Unaffected by this spell if it has the Blinded condition, Blindsight, or
+  // Truesight": the spell names no range, so having the sense is enough.
+  test.each([
+    { kind: "blindsight", distanceFeet: 30 },
+    { kind: "blindsight", distanceFeet: 80 },
+    { kind: "truesight", distanceFeet: 30 },
+    { kind: "truesight", distanceFeet: 80 },
+  ] as const)(
+    "Mirror Image is bypassed at $distanceFeet feet by an attacker that has $kind 30 feet",
+    ({ kind, distanceFeet }) => {
+      const attackerId = combatantId(`unit-profile-mirror-image-${kind}`);
+      const cast = castMirrorImage(
+        mirrorImageBattle(attackerId, [
+          { kind, rangeFeet: PositiveInteger(30) },
+        ]),
+      );
       const damageHole = attackDamageHole({
         session: cast,
         attackerId,
-        targetFacts: [mirrorImageBypassFact(attackerId, spellCasterId, sense)],
+        attackName: "Shortbow",
+        distanceFeet,
       });
 
       expect("duplicateHitInterceptionRoll" in damageHole).toBe(false);
     },
   );
 
+  test("Mirror Image still intercepts an attacker that has Darkvision", () => {
+    const attackerId = combatantId("unit-profile-mirror-image-darkvision");
+    const { mirrorHole } = attackThroughRoll({
+      session: castMirrorImage(
+        mirrorImageBattle(attackerId, [
+          { kind: "darkvision", rangeFeet: PositiveInteger(60) },
+        ]),
+      ),
+      attackerId,
+      targetId: spellCasterId,
+    });
+
+    expect(mirrorHole.duplicateHitInterceptionRoll.targetId).toBe(
+      spellCasterId,
+    );
+  });
+
   test("Mirror Image is bypassed when the attacker has Blinded", () => {
     const attackerId = combatantId(
       "unit-profile-mirror-image-blinded-attacker",
     );
     const cast = castMirrorImage(mirrorImageBattle(attackerId));
-    const blinded = withBlindedAttacker(cast.state, attackerId);
+    const blinded = withCondition(cast.state, attackerId, "blinded");
     const damageHole = attackDamageHole({
       session: battleRuntimeSessionForTest({ ...cast, state: blinded }),
       attackerId,
-      targetFacts: [],
     });
 
     expect("duplicateHitInterceptionRoll" in damageHole).toBe(false);
   });
 });
 
-function mirrorImageBattle(attackerId: CombatantId): BattleRuntimeSession {
+function mirrorImageBattle(
+  attackerId: CombatantId,
+  senses?: Parameters<typeof statBlockWithCreatureType>[1],
+): BattleRuntimeSession {
   return spellBattle({
     preparedSpells: [spellRecord(mirrorImageUnitId)],
     spellSlots: [{ spellLevel: 2, count: 1 }],
     statBlockTargets: [
       {
         combatantId: attackerId,
-        statBlock: statBlockWithCreatureType("humanoid"),
+        statBlock: statBlockWithCreatureType("humanoid", senses),
         initiative: 19,
       },
     ],
+  });
+}
+
+function mirrorImageBattleWithRemarkableAthleteAttacker(): BattleRuntimeSession {
+  const mirrorImage = spellRecord(mirrorImageUnitId);
+  const scorchingRay = spellRecord(scorchingRayUnitId);
+  const unit = unitLibrary.requireUnit(fighterRemarkableAthleteUnitId);
+  const unitRef = Result.getOrThrow(
+    battleUnitRefWithSupportProfiles({
+      unitRef: { unitId: unit.id },
+      unit,
+    }),
+  );
+  return spellBattle({
+    preparedSpells: [mirrorImage],
+    targetAttack: zeroAbilityWeaponAttack("weapon_longsword"),
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    targetClassLevels: [
+      { className: "wizard", level: 3 },
+      { className: "fighter", level: 3 },
+    ],
+    targetUnitRefs: [unitRef],
+    targetUnitFeatures: [
+      characterBattleFeatureInitForTest(unit, [
+        { className: "fighter", level: classLevel(3) },
+      ]),
+    ],
+    targetSpellcasting: {
+      spellcastingSource: {
+        tag: "classSpellcasting",
+        className: "wizard",
+        abilityModifier: abilityModifier(3),
+      },
+      proficiencyBonus: proficiencyBonus(2),
+      canCastSpells: true,
+      cantrips: [spellRecord(fireBoltUnitId)],
+      preparedSpells: [scorchingRay, spellRecord(iceKnifeUnitId)],
+      featurePreparedSpells: [],
+      spellAccesses: [],
+      spellbookRitualSpellAccesses: [],
+      invocationSpellAccesses: [],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+    },
   });
 }
 
@@ -555,7 +654,8 @@ function attackThroughRoll(input: {
 function attackDamageHole(input: {
   readonly session: BattleRuntimeSession;
   readonly attackerId: CombatantId;
-  readonly targetFacts: readonly BattleTargetSpatialFact[];
+  readonly attackName?: "Scimitar" | "Shortbow";
+  readonly distanceFeet?: number;
 }): Extract<BattleHole, { readonly kind: "rolledDice" }> {
   const attackerTurn = attackerTurnState(input.session.state);
   const attackerSession = battleRuntimeSessionForTest({
@@ -565,7 +665,7 @@ function attackDamageHole(input: {
   const attack = statBlockAttackAct(
     attackerSession,
     input.attackerId,
-    "Scimitar",
+    input.attackName ?? "Scimitar",
   );
   const target = requireResultHole(
     resolveBattleSubject({
@@ -579,7 +679,8 @@ function attackDamageHole(input: {
     target,
     input.attackerId,
     spellCasterId,
-    input.targetFacts,
+    [],
+    input.distanceFeet,
   );
   const attackRoll = requireResultHole(
     resolveBattleSubject({
@@ -663,31 +764,45 @@ function withDuplicateHitInterceptionDuplicateCount(
   };
 }
 
-function withBlindedAttacker(
+function withCondition(
   state: BattleState,
-  attackerId: CombatantId,
+  id: CombatantId,
+  condition: Condition,
 ): BattleState {
-  const attacker = requireCombatant(state, attackerId);
+  const creature = requireCombatant(state, id);
   return {
     ...state,
-    combatants: new Map(state.combatants).set(attackerId, {
-      ...battleCreatureStateWithKnockOutPreservedConditions(
-        attacker,
-        applyCondition(attacker.standaloneConditions, "blinded"),
+    combatants: new Map(state.combatants).set(
+      id,
+      battleCreatureStateWithKnockOutPreservedConditions(
+        creature,
+        applyCondition(creature.standaloneConditions, condition),
       ),
-    }),
+    ),
   };
 }
 
-function mirrorImageBypassFact(
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  sense: MirrorImageBypassSense,
-): BattleTargetSpatialFact {
+function weaponAttackAct(session: BattleRuntimeSession) {
+  const act = discoverBattleActs(session).find(
+    ({ subject }) => subject.tag === "action" && subject.action === "attack",
+  );
+  if (act === undefined) throw new Error("Expected a weapon attack act.");
+  return act;
+}
+
+function adjacentTargetFill(
+  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+  attack: string,
+): Extract<BattleFill, { readonly kind: "targetChoice" }> {
+  if (attack === "weapon")
+    return attackTargetFill(hole, spellTargetId, spellCasterId);
+  const fill = spellTargetFill(hole, attack, spellTargetId, spellCasterId);
   return {
-    kind: "attackerUnaffectedByDuplicateHitInterceptionWithSense",
-    attackerId,
-    targetId,
-    sense,
+    ...fill,
+    spatialFacts: (fill.spatialFacts ?? []).map((fact) =>
+      fact.kind === "spellTarget"
+        ? { ...fact, distanceFeet: movementFeet(5) }
+        : fact,
+    ),
   };
 }

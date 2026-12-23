@@ -4,6 +4,7 @@
 module battleRuntimeScalarBuffTests {
   import battleRuntimeModel.* from "./battle-runtime-model"
   import battleRuntimeArmorClass.* from "./battle-runtime-armor-class"
+  import battleRuntimeDamageTypeAdjustment.* from "./battle-runtime-damage-type-adjustment"
   import battleRuntimeMovementBridge.* from "./battle-runtime-movement-bridge"
   import battleRuntimeFallingCreatureMitigationReaction.* from "./battle-runtime-falling-creature-mitigation-reaction"
   import battleRuntimeFeatherFall.* from "./battle-runtime-feather-fall"
@@ -11,6 +12,22 @@ module battleRuntimeScalarBuffTests {
   import battleRuntimeTimedEffects.* from "./battle-runtime-timed-effects"
   import battleRuntimeConcentration.* from "./battle-runtime-concentration"
   import battleRuntimeTurnAdvancement.* from "./battle-runtime-turn-advancement"
+
+  pure def damageAfterStoneskinResistance(
+    damage: int,
+    damageType: DamageType,
+    effects: Set[ActiveEffect],
+  ): int =
+    damageAfterAdjustments(
+      damage,
+      damageType,
+      if (effects.exists(effect => match effect {
+        | StoneskinDamageResistance(data) => data.damageType == damageType
+        | _ => false
+      })) Set(damageType) else Set(),
+      Set(),
+      Set(),
+    )
 
   run test_false_life_uses_the_recipients_temporary_hit_point_choice = {
     val higherPool = { ...initialState, fighter: { ...initialState.fighter, tempHp: 20 } }
@@ -110,6 +127,33 @@ module battleRuntimeScalarBuffTests {
       assert(movementSpeed(broken, ClimbSpeedKind) == 0),
       assert(not(expired.activeEffects.contains(SpiderClimbClimbSpeedGrant({ durationTicks: 1 })))),
       assert(movementSpeed(expired, ClimbSpeedKind) == 0),
+    }
+  }
+  run test_scalar_buff_stoneskin_halves_weapon_damage_types_for_one_known_willing_creature = {
+    val result = resolveScalarBuffSpell(initialState, StoneskinScalarBuff, Set(Goblin), Set(Goblin), 4, 0, NoTemporaryHitPointChoice)
+    val unwilling = resolveScalarBuffSpell(initialState, StoneskinScalarBuff, Set(Goblin), Set(Fighter), 4, 0, NoTemporaryHitPointChoice)
+    val upcastTwoTargets = resolveScalarBuffSpell(initialState, StoneskinScalarBuff, Set(Fighter, Goblin), Set(Fighter, Goblin), 5, 0, NoTemporaryHitPointChoice)
+    all {
+      assert(result.fighter.concentrating),
+      assert(result.goblin.activeEffects == Set(Bludgeoning, Piercing, Slashing).map(damageType =>
+        StoneskinDamageResistance({ damageType: damageType, durationTicks: stoneskinDurationTicks })
+      )),
+      assert(Set(Bludgeoning, Piercing, Slashing).forall(damageType =>
+        damageAfterStoneskinResistance(7, damageType, result.goblin.activeEffects) == 3
+      )),
+      assert(damageAfterStoneskinResistance(7, Fire, result.goblin.activeEffects) == 7),
+      assert(unwilling == initialState),
+      assert(upcastTwoTargets == initialState),
+    }
+  }
+  run test_scalar_buff_stoneskin_ends_with_concentration_or_its_duration = {
+    val result = resolveScalarBuffSpell(initialState, StoneskinScalarBuff, Set(Fighter), Set(Fighter), 4, 0, NoTemporaryHitPointChoice)
+    all {
+      assert(result.fighter.activeEffects.size() == 3),
+      assert(breakConcentration(result.fighter).activeEffects == Set()),
+      assert(tickDurationActiveEffects(Set(StoneskinDamageResistance({ damageType: Slashing, durationTicks: 2 }))) ==
+        Set(StoneskinDamageResistance({ damageType: Slashing, durationTicks: 1 }))),
+      assert(tickDurationActiveEffects(Set(StoneskinDamageResistance({ damageType: Slashing, durationTicks: 1 }))) == Set()),
     }
   }
   run test_scalar_buff_fly_targets_selected_creature_and_grants_fixed_fly_speed = {

@@ -7,9 +7,8 @@
 --    Constitution saving throw or have the Poisoned condition until the
 --    end of the current turn. While Poisoned in this way, the creature
 --    can't take an action or a Bonus Action."
---
--- PARTIAL: strong-wind dispersal is not represented; it is a caller/DM
--- environment predicate, matching the existing Cloudkill convention.
+--   "The cloud lingers in the air for the duration or until a strong wind
+--    (such as the one created by Gust of Wind) disperses it."
 
 let ActionRestriction : Type =
       { kind : Text
@@ -96,13 +95,12 @@ let conSave : Effect =
 let obscured : Effect =
       noneEffect // { kind = "area_is_heavily_obscured" }
 
-let Trigger : Type = { kind : Text, distanceFeet : Optional Natural }
+let Trigger : Type = { kind : Text }
 
-let passive : Trigger =
-      { kind = "passive", distanceFeet = None Natural }
+let passive : Trigger = { kind = "passive" }
 
 let creatureStartsInArea : Trigger =
-      { kind = "on_creature_starts_turn_within_area", distanceFeet = Some 0 }
+      { kind = "on_creature_starts_turn_in_area" }
 
 let Operation : Type = { trigger : Trigger, effect : Effect }
 
@@ -112,7 +110,7 @@ let stinkingCloud =
       , name = "Stinking Cloud"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-S-Z#Stinking Cloud"
+          , section = "spells.md#Stinking Cloud"
           }
 
       , mechanics =
@@ -125,6 +123,7 @@ let stinkingCloud =
           , duration =
               { kind = "concentration"
               , upTo = { unit = "minute", amount = 1 }
+              , earlyEnd = [ { kind = "area_dispersed_by_strong_wind" } ]
               }
           , attachment = area
           , operations =

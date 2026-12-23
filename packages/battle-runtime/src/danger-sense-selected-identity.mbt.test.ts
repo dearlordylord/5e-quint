@@ -3,7 +3,10 @@
 import { describe, expect, it } from "vitest";
 import { Result } from "effect";
 
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import {
   MBT_TEST_TIMEOUT_MS,
@@ -114,12 +117,12 @@ function dangerSenseDexterityAdvantageProjection(): DangerSenseProjection {
     sourceUnitId: BARBARIAN_DANGER_SENSE_UNIT_ID,
     dexterityRollModeCount: savingThrowTargetModifiers(
       state,
-      { ability: "dex" },
+      { ability: "dex", against: AGAINST_NONMAGICAL_EFFECT },
       "everyCombatant",
     ).targetRollModes.length,
     constitutionRollModeCount: savingThrowTargetModifiers(
       state,
-      { ability: "con" },
+      { ability: "con", against: AGAINST_NONMAGICAL_EFFECT },
       "everyCombatant",
     ).targetRollModes.length,
     suppressed: false,
@@ -134,12 +137,12 @@ function dangerSenseSuppressedProjection(): DangerSenseProjection {
     sourceUnitId: BARBARIAN_DANGER_SENSE_UNIT_ID,
     dexterityRollModeCount: savingThrowTargetModifiers(
       state,
-      { ability: "dex" },
+      { ability: "dex", against: AGAINST_NONMAGICAL_EFFECT },
       "everyCombatant",
     ).targetRollModes.length,
     constitutionRollModeCount: savingThrowTargetModifiers(
       state,
-      { ability: "con" },
+      { ability: "con", against: AGAINST_NONMAGICAL_EFFECT },
       "everyCombatant",
     ).targetRollModes.length,
     suppressed: true,

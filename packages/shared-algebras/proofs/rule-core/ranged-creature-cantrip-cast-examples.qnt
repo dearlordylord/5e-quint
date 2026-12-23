@@ -28,6 +28,7 @@ module rangedCreatureCantripCastExamples {
       dead: false,
       unconscious: false,
     },
+    targetParalyzed: false,
     targetDeathSavingThrows: resetDeathSavingThrowLifecycle,
     targetAdjustments: noDamageAdjustmentFacts,
     naturalD20: 13,
@@ -179,6 +180,28 @@ module rangedCreatureCantripCastExamples {
       ...poisonSprayAtRangeLimit,
       distanceFeet: 5,
       targetVitals: { ...poisonSprayAtRangeLimit.targetVitals, unconscious: true },
+    }
+    all {
+      assert(resolveRangedCreatureCantripCast(spellcasting, PoisonSprayCreatureCantrip, nearby) == RejectedRangedCreatureCantripCast),
+      assert(match resolveRangedCreatureCantripCast(spellcasting, PoisonSprayCreatureCantrip, { ...nearby, damageDice: [12, 1] }) {
+        | RejectedRangedCreatureCantripCast => false
+        | ResolvedRangedCreatureCantripCast(cast) =>
+            cast.attackOutcome == CriticalHit and cast.targetVitals.hitPoints == 47
+      }),
+      assert(match resolveRangedCreatureCantripCast(spellcasting, PoisonSprayCreatureCantrip, { ...nearby, distanceFeet: 6 }) {
+        | RejectedRangedCreatureCantripCast => false
+        | ResolvedRangedCreatureCantripCast(cast) =>
+            cast.attackOutcome == NormalHit and cast.targetVitals.hitPoints == 48
+      }),
+    }
+  }
+
+  run test_poison_spray_nearby_paralyzed_creature_hit_doubles_damage_dice = {
+    val spellcasting = initialSpellcastingProcedureState
+    val nearby = {
+      ...poisonSprayAtRangeLimit,
+      distanceFeet: 5,
+      targetParalyzed: true,
     }
     all {
       assert(resolveRangedCreatureCantripCast(spellcasting, PoisonSprayCreatureCantrip, nearby) == RejectedRangedCreatureCantripCast),

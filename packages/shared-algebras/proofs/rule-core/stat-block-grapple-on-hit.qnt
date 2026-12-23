@@ -12,7 +12,7 @@
 //   grappler uses, it can grapple only one creature at a time with that part,
 //   and the grappler can't use that part to target another creature unless it
 //   ends the grapple."
-// - ASSUMPTIONS.md A111: how many creatures an attack holds, and one grapple on
+// - ASSUMPTIONS.md A128: how many creatures an attack holds, and one grapple on
 //   a creature at a time.
 module statBlockGrappleOnHit {
   type AttackOutcome = AttackMissed | AttackHit

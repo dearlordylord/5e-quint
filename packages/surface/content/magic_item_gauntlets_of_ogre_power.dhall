@@ -1,8 +1,7 @@
 -- Gauntlets of Ogre Power — SRD 5.2.1 Magic Item (uncommon, requires
 -- attunement).
--- Rules: "Your Strength score is 19 while you wear these gauntlets.
--- They have no effect on you if your Strength without them is already
--- 19 or higher."
+-- Rules: "Your Strength is 19 while you wear these gauntlets. They have
+-- no effect on you if your Strength is 19 or higher without them."
 --
 -- Second set_ability_score reference — pairs with magic_item_amulet
 -- _of_health (con = 19 floor) to validate the shape across different

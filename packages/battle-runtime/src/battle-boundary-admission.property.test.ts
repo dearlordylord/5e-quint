@@ -79,8 +79,7 @@ import {
 } from "./battle-reducer/reaction-triggered-spells.ts";
 import {
   currentInterruptCheckpoint,
-  interruptWindowProgress,
-  maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
   maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
   opportunityAttackReactionChoices,
   retaliationReactionAttackChoices,
@@ -1692,10 +1691,14 @@ describe("battle boundary admission owners", () => {
     if (frame === null)
       throw new Error("Expected reaction interrupt checkpoint.");
     expect(
-      reactionRollOrDamageReductionChoices(setup.result.state, {
-        ...frame,
-        trigger: "spellCast",
-      } as never),
+      reactionRollOrDamageReductionChoices(
+        setup.result.state,
+        {
+          ...frame,
+          trigger: "spellCast",
+        } as never,
+        undefined,
+      ),
     ).toEqual([]);
     const source = reactionModifierProcedureSource(
       setup.result.state,
@@ -1715,7 +1718,11 @@ describe("battle boundary admission owners", () => {
       ),
     ).toBe(true);
     expect(
-      reactionRollOrDamageReductionChoices(setup.result.state, frame),
+      reactionRollOrDamageReductionChoices(
+        setup.result.state,
+        frame,
+        undefined,
+      ),
     ).toEqual(expect.arrayContaining([choice]));
     expect(
       reactionRollOrDamageReductionChoiceForProfile(
@@ -1726,6 +1733,7 @@ describe("battle boundary admission owners", () => {
         source.source,
         source.execution,
         modifier,
+        undefined,
       ),
     ).toEqual(expect.arrayContaining([choice]));
     expect(
@@ -1763,6 +1771,7 @@ describe("battle boundary admission owners", () => {
         source.source,
         { ...source.execution, classLevel: 5 } as never,
         fallModifier,
+        undefined,
       ),
     ).toHaveLength(1);
     expect(
@@ -1774,6 +1783,7 @@ describe("battle boundary admission owners", () => {
         source.source,
         { ...source.execution, classLevel: 5 } as never,
         fallModifier,
+        undefined,
       ),
     ).toEqual([]);
   });
@@ -1781,7 +1791,11 @@ describe("battle boundary admission owners", () => {
   test("redirect target/spatial/resource boundaries preserve state and classify malformed selections", () => {
     const state = fighterVsGoblinBattle();
     expect(
-      attackDamageReductionZeroDamageRedirectTargetChoices(state, fighterId),
+      attackDamageReductionZeroDamageRedirectTargetChoices(
+        state,
+        fighterId,
+        undefined,
+      ),
     ).toContain(goblinId);
     const redirect = {
       spends: { resourcePoolRef: "missing" as never, amount: 1 as never },
@@ -1824,6 +1838,7 @@ describe("battle boundary admission owners", () => {
         offer,
         { next: "target" },
         { kind: "single", damageType: "bludgeoning" },
+        undefined,
       ),
     ).toEqual([]);
     expect(
@@ -1849,6 +1864,7 @@ describe("battle boundary admission owners", () => {
     expect(
       attackDamageReductionZeroDamageRedirectSelection({
         state,
+        battleObserverSenses: undefined,
         reactorId: fighterId,
         offer: redirect,
         realizedDamage: { kind: "single", damageType: "bludgeoning" },
@@ -1916,6 +1932,7 @@ describe("battle boundary admission owners", () => {
         monkOffer,
         pending,
         { kind: "single", damageType: "slashing" },
+        undefined,
       );
     const redirectDecisionHole = findHole(
       redirectHoles({ next: "decision" }),
@@ -1947,6 +1964,7 @@ describe("battle boundary admission owners", () => {
     expect(
       attackDamageReductionZeroDamageRedirectSelection({
         state: monkSetup.result.state,
+        battleObserverSenses: undefined,
         reactorId: fighterId,
         offer: monkRedirect,
         realizedDamage: { kind: "single", damageType: "slashing" },
@@ -1968,6 +1986,7 @@ describe("battle boundary admission owners", () => {
       throw new Error("Expected empty redirect relationship decisions.");
     }
     const redirectInput = {
+      battleObserverSenses: undefined,
       state: monkSetup.result.state,
       reductions: [
         {
@@ -2109,6 +2128,7 @@ describe("battle boundary admission owners", () => {
     expect(
       resolveAttackDamageReductionZeroDamageRedirectAfterReduction({
         state: monkSetup.result.state,
+        battleObserverSenses: undefined,
         reductions: [],
         originalDamageEvent: {
           kind: "aggregateDamage",
@@ -2181,20 +2201,27 @@ describe("battle boundary admission owners", () => {
     if (setup.result.tag !== "needsHoles")
       throw new Error("Expected attack-hit checkpoint.");
     const frame = currentInterruptCheckpoint(setup.result.state);
-    if (frame === null) throw new Error("Expected current interrupt frame.");
+    if (frame?.trigger !== "attackHit") {
+      throw new Error("Expected the current attack-hit frame.");
+    }
     expect(
-      interruptWindowProgress(setup.result.state, frame, frame.trigger),
-    ).toEqual({
-      tag: "interruptionsCleared",
+      maybeOpenSightReactionWindow(
+        setup.result.state,
+        frame,
+        undefined,
+        undefined,
+      ),
+    ).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "interruptDecision" },
     });
-    const progressed = interruptWindowProgress(
-      setup.result.state,
-      frame,
-      undefined,
-    );
-    expect(["interruptionsCleared", "windowOpened"]).toContain(progressed.tag);
     expect(
-      maybeOpenInterruptWindow(setup.result.state, frame, frame.trigger),
+      maybeOpenSightReactionWindow(
+        setup.result.state,
+        frame,
+        frame.trigger,
+        undefined,
+      ),
     ).toBeNull();
     expect(
       maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices(

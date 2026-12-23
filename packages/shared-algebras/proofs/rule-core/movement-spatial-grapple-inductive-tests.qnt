@@ -81,6 +81,24 @@ module movementSpatialGrappleInductiveTests {
     }
   }
 
+  /// SRD 5.2.1 Rules Glossary "Speed": "the distance in feet the creature can
+  /// cover when it moves on its turn". At Speed 0 a Dash taken earlier in the
+  /// turn gives no movement, and it does again once the Speed is back.
+  run dash_gives_no_movement_at_speed_zero = {
+    val turn = resolveDash(initialMovementGrappleState.turn, 30, StandardActionCost(DashAction))
+    val dashed = { ...initialMovementGrappleState, turn: turn, speedFeet: 30 }
+    val held = dashed.with("grapple", Grappled({ escapeDc: 13 }))
+    val fiveFeet = movementPathSpendFacts(markedMovementPath(false, 5, 0, false, 0))
+    all {
+      assert(movementRemainingFeet(dashed) == 60),
+      assert(movementRemainingFeet({ ...dashed, speedFeet: 0 }) == 0),
+      assert(movementRemainingFeet(held) == 0),
+      assert(canSpendMovement(dashed, fiveFeet)),
+      assert(not(canSpendMovement(held, fiveFeet))),
+      assert(movementRemainingFeet({ ...held, grapple: releaseGrapple(held.grapple) }) == 60),
+    }
+  }
+
   run drop_prone_preserves_resources_and_respects_condition_eligibility = {
     val facts = { alive: true, proneImmune: false, commandHalt: false }
     val spent = { ...initialMovementGrappleState, movementSpentFeet: 30 }

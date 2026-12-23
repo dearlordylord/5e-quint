@@ -10,6 +10,94 @@ module battleRuntimeFaerieFireVisibilityTests {
   import battleRuntimeSaveGatedFacts.* from "./battle-runtime-save-gated-facts"
   import battleRuntimeCreatureTypeProtectionAttackRoll.* from "./battle-runtime-creature-type-protection-attack-roll"
   import battleRuntimeLightEmitters.* from "./battle-runtime-light-emitters"
+  import battleRuntimeFaerieFireAttackerSight.* from "./battle-runtime-faerie-fire-attacker-sight"
+  import observerSight as Sight from "../shared-algebras/proofs/rule-core/observer-sight"
+
+  // An attacker with no special sense, 30 feet from an outlined target in good
+  // light on an open line. The outline denies the target's concealment.
+  pure val plainSight: Sight::ObserverSightFacts = {
+    observerBlinded: false,
+    observerUnconscious: false,
+    targetHidden: false,
+    targetInvisible: false,
+    targetEthereal: false,
+    observerSeesInvisibleAndEthereal: false,
+    blindsightRange: 0,
+    truesightRange: 0,
+    darkvisionRange: 0,
+    darkvisionUnimpededByMagicalDarkness: false,
+    normalSightInTheDarkRange: 0,
+    tremorsenseRange: 0,
+    hasSpatialFacts: true,
+    spatial: {
+      distanceFeet: 30,
+      totalCover: false,
+      hasSightLine: true,
+      illumination: "brightLight",
+      obscuredBy: "none",
+      sharedSurfaceContact: true,
+    },
+  }
+
+  pure def outlinedTargetRollMode(attackerSight: Sight::ObserverSightFacts): SpellAttackRollMode =
+    spellAttackRollModeFromActiveEffects(
+      Set(), Set(FaerieFireOutline), attackerSeesTarget(attackerSight))
+
+  pure def outlinedObjectRollMode(
+    tableSaysSeen: bool,
+    attackerSight: Sight::ObserverSightFacts,
+  ): SpellAttackRollMode =
+    spellObjectAttackRollModeFromActiveEffects(
+      Set(),
+      Set(FaerieFireObjectOutline({ source: Fighter, object: FaerieFireObjectTarget })),
+      FaerieFireObjectTarget,
+      attackerSeesObject(tableSaysSeen, attackerSight),
+    )
+
+  // Only the outline's own Advantage: not seeing the target and Blinded give
+  // their Disadvantage through their own sources.
+  run test_faerie_fire_advantage_needs_an_attacker_that_sees_the_target = {
+    val dark = { ...plainSight, spatial: { ...plainSight.spatial, illumination: "darkness" } }
+    val magicalDark = { ...plainSight, spatial: { ...plainSight.spatial, obscuredBy: "magicalDarkness" } }
+    val fog = { ...plainSight, spatial: { ...plainSight.spatial, obscuredBy: "heavyObscurement" } }
+    val closed = { ...plainSight, spatial: { ...plainSight.spatial, hasSightLine: false } }
+    val blinded = { ...plainSight, observerBlinded: true }
+    all {
+      assert(outlinedTargetRollMode(plainSight) == AdvantageSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...plainSight, hasSpatialFacts: false }) == AdvantageSpellAttackRoll),
+      assert(outlinedTargetRollMode(dark) == NormalSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...dark, darkvisionRange: 30 }) == AdvantageSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...dark, darkvisionRange: 29 }) == NormalSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...magicalDark, darkvisionRange: 30 }) == NormalSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...magicalDark, truesightRange: 30 }) == AdvantageSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...fog, truesightRange: 30 }) == NormalSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...fog, blindsightRange: 30 }) == AdvantageSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...fog, tremorsenseRange: 30 }) == NormalSpellAttackRoll),
+      assert(outlinedTargetRollMode(closed) == NormalSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...closed, blindsightRange: 30 }) == AdvantageSpellAttackRoll),
+      assert(outlinedTargetRollMode(blinded) == NormalSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...blinded, truesightRange: 30 }) == NormalSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...blinded, blindsightRange: 30 }) == AdvantageSpellAttackRoll),
+      assert(outlinedTargetRollMode({ ...blinded, blindsightRange: 30, hasSpatialFacts: false }) == NormalSpellAttackRoll),
+    }
+  }
+
+  // The table answers for an object, but the battle owns the attacker's Blinded
+  // condition and senses. With no distance the table's yes covers Blindsight's
+  // range too.
+  run test_faerie_fire_object_advantage_needs_an_attacker_that_can_see = {
+    val blinded = { ...plainSight, observerBlinded: true }
+    all {
+      assert(outlinedObjectRollMode(true, plainSight) == AdvantageSpellAttackRoll),
+      assert(outlinedObjectRollMode(false, plainSight) == NormalSpellAttackRoll),
+      assert(outlinedObjectRollMode(true, blinded) == NormalSpellAttackRoll),
+      assert(outlinedObjectRollMode(true, { ...blinded, truesightRange: 30 }) == NormalSpellAttackRoll),
+      assert(outlinedObjectRollMode(true, { ...blinded, blindsightRange: 30 }) == AdvantageSpellAttackRoll),
+      assert(outlinedObjectRollMode(true, { ...blinded, blindsightRange: 29 }) == NormalSpellAttackRoll),
+      assert(outlinedObjectRollMode(true, { ...blinded, blindsightRange: 30, hasSpatialFacts: false }) == AdvantageSpellAttackRoll),
+      assert(outlinedObjectRollMode(false, { ...blinded, blindsightRange: 30 }) == NormalSpellAttackRoll),
+    }
+  }
 
   run test_faerie_fire_applies_outline_until_concentration_break = {
     val lit = resolveFaerieFire(initialState, true, false)

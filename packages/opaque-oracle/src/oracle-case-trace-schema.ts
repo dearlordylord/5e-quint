@@ -749,6 +749,7 @@ const BATTLE_SUBJECT_REFERENCE_PROPERTIES = {
   readiedActorId: true,
   readiedMovementActorId: true,
   readiedSpellCasterId: true,
+  retaliatorId: true,
   sourceCombatantId: true,
   targetId: true,
 } satisfies Record<
