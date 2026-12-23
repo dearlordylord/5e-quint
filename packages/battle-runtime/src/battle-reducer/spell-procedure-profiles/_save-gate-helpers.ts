@@ -5321,6 +5321,7 @@ export function supportedSaveGateDamageProfile(
       ...value,
       spell: battleSpellExecutionSourceFromAdmission(value.spell),
     })),
+    // Type narrowing needs this apart from the other prepared castings.
     Match.when(
       { access: { tag: "prepared" }, resource: { tag: "heldItemCharges" } },
       (value) => ({

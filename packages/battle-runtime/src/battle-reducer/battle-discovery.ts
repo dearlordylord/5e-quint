@@ -199,7 +199,10 @@ import {
   actsWithPendingDirectedMove,
   designateDirectedMoveActs,
 } from "./directed-move-discovery.ts";
-import { actsWithOwedDestructionRoll } from "./held-item-spell-destruction.ts";
+import {
+  actsWithOwedDestructionRolls,
+  destructionRollActs,
+} from "./held-item-spell-destruction.ts";
 import { boundFixedCostMovementReplacementEffect } from "./spell-modifier-binding.ts";
 import {
   canonicalHeldObjectIdsForActor,
@@ -315,13 +318,13 @@ function discoverBattleActCandidatesInternal(
       participantTakesNoTurns(state, actorId) &&
       endTurnAdvance(state).tag === "noLivingParticipant"
     ) {
-      return [];
+      return destructionRollActs(state);
     }
     if (state.currentTurnStart !== "started") {
-      return [startTurnAct(actorId)];
+      return [startTurnAct(actorId), ...destructionRollActs(state)];
     }
   }
-  return discoverBattleActsWithoutRouteEvents(
+  const acts = discoverBattleActsWithoutRouteEvents(
     state,
     executionRegistry,
     includeReady,
@@ -329,6 +332,10 @@ function discoverBattleActCandidatesInternal(
   ).filter(
     ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
   );
+  return state.interruptStack.length > 0 ||
+    state.subjectResolutionPhase.kind === "subjectContinuation"
+    ? acts
+    : actsWithOwedDestructionRolls(state, actorId, acts);
 }
 
 /** The act of a current frame that resolves on its own, resuming no procedure. */
@@ -853,19 +860,6 @@ function compelledTurnActs(
     : (compelledBehaviorPendingActs(input) ?? compelledHaltActs(input));
 }
 
-/** The turn's options, with the steps that its end waits for. */
-function actsWithPendingTurnSteps(
-  state: BattleState,
-  actorId: CombatantId,
-  acts: readonly BattleActDiscoveryCandidate[],
-): readonly BattleActDiscoveryCandidate[] {
-  return actsWithOwedDestructionRoll(
-    state,
-    actorId,
-    actsWithPendingDirectedMove(state, actorId, acts),
-  );
-}
-
 function discoverBattleActsWithoutRouteEvents(
   state: BattleState,
   executionRegistry: SpellProcedureExecutionRegistry | null,
@@ -904,8 +898,7 @@ function discoverBattleActsWithoutRouteEvents(
     tableEventActs,
     startTurnAreaControlActs,
   });
-  if (compelledActs !== null)
-    return actsWithOwedDestructionRoll(state, actorId, compelledActs);
+  if (compelledActs !== null) return compelledActs;
   acts.push(...startTurnAreaControlActs);
   acts.push(...selfTransformationModeReplacementActs(state, actorId));
   acts.push(...controlledVerticalSuspensionAltitudeControlActs(state, actorId));
@@ -928,7 +921,7 @@ function discoverBattleActsWithoutRouteEvents(
       subject: { tag: "runtimeCommand", actorId, command: "endTurn" },
       initialHoles: [],
     });
-    return actsWithPendingTurnSteps(state, actorId, acts);
+    return actsWithPendingDirectedMove(state, actorId, acts);
   }
   acts.push(...statBlockMultiattackActs(state, actorId));
   if (
@@ -1131,7 +1124,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...readiedSpellReleaseActs(state, actorId));
   acts.push(...discoverLegendaryActionActs(state));
 
-  return actsWithPendingTurnSteps(state, actorId, acts).filter(
+  return actsWithPendingDirectedMove(state, actorId, acts).filter(
     ({ subject }) =>
       rolledTurnBehaviorSuppressionIssue(state, subject) === null,
   );

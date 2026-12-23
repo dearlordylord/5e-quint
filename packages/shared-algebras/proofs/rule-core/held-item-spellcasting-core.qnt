@@ -96,8 +96,8 @@ module heldItemSpellcastingCore {
   pure def lastChargeRollOwed(magicItem: HeldCastingItem): bool =
     magicItem.charges == LastChargeRollOwed
 
-  // The holder's turn waits for the roll.
-  pure def holderCanEndTurn(magicItem: HeldCastingItem): bool =
+  // Any turn waits for the roll before it ends, the holder's or another's.
+  pure def turnCanEnd(magicItem: HeldCastingItem): bool =
     not(lastChargeRollOwed(magicItem))
 
   pure def afterLastChargeRoll(magicItem: HeldCastingItem, die: int): HeldCastingItem =

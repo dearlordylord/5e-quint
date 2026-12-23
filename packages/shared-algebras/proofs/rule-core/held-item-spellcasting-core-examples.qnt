@@ -63,12 +63,12 @@ module heldItemSpellcastingCoreExamples {
     val survived = afterLastChargeRoll(spent, 2)
     assert(all {
       lastChargeRollOwed(spent),
-      not(holderCanEndTurn(spent)),
+      not(turnCanEnd(spent)),
       castableLevels(spent, wandOfFireballs) == Set(),
       afterLastChargeRoll(spent, 1).charges == ItemDestroyed,
       2.to(20).forall(die => afterLastChargeRoll(spent, die).charges == ChargesLeft(0)),
       Set(0, 21).forall(die => afterLastChargeRoll(spent, die) == spent),
-      holderCanEndTurn(survived),
+      turnCanEnd(survived),
       afterLastChargeRoll(survived, 1) == survived,
     })
   }
@@ -80,10 +80,10 @@ module heldItemSpellcastingCoreExamples {
     )
     assert(all {
       oneLeft.charges == ChargesLeft(1),
-      holderCanEndTurn(oneLeft),
+      turnCanEnd(oneLeft),
       afterLastChargeRoll(oneLeft, 1) == oneLeft,
       neverRolls.charges == ChargesLeft(0),
-      holderCanEndTurn(neverRolls),
+      turnCanEnd(neverRolls),
     })
   }
 }

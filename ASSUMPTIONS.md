@@ -2282,10 +2282,12 @@ one creature administers to another.
 
 **Assumption:** When a creature casts a spell with an item's last charge, the
 spell runs to its end first, with every Reaction to it. Then the creature rolls
-for the item, and its turn doesn't end until it has. A 1 destroys the item and
-changes nothing about the spell: a Readied spell is still released, and an
-effect that lasts goes on. The roll needs no action, so a creature that can no
-longer act still makes it.
+for the item, and the current turn doesn't end until it has, even when the turn
+is another creature's. A 1 destroys the item and changes nothing about the
+spell: a Readied spell is still released, and an effect that lasts goes on. The
+roll needs no action, so it is still made for a creature that can no longer act
+or that its own spell killed. That creature's turn is over, so the roll then
+comes before the next creature's turn ends.
 
 A spell from an item has no components, so nobody can take the Reaction of
 Counterspell when it is cast. A Reaction with another trigger, such as Shield

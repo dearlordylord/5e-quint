@@ -4,7 +4,6 @@ import {
   canSpendAction,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
   holeInstanceKey,
@@ -20,7 +19,6 @@ import {
   type BattleActDiscoveryCandidate,
   type BattleFill,
   type BattleResolutionResult,
-  type BattleRolledDiceFill,
   type BattleState,
   type BattleTurnResources,
   type BattleUnitFeatureRollHole,
@@ -45,7 +43,11 @@ import { healingDiceTotal } from "./healing-dice.ts";
 import { applyHpHealing } from "./damage-apply.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
-import { heldItemRollIssue } from "./held-item-roll.ts";
+import {
+  answersHeldItemRoll,
+  heldItemRollIssue,
+  lastChargeRollDestroysItem,
+} from "./held-item-roll.ts";
 import { invalidResult } from "./result-helpers.ts";
 
 type SharedChargePoolMechanics = HeldItemActivationPool["mechanics"];
@@ -298,7 +300,7 @@ function resolveHeldItemChargeRolls(
   const hole = healingRollHole(state, available, activation);
   const [fill, destructionFill, ...extraFills] = fills;
   if (fill === undefined) return needsHolesResult(state, subject, [hole]);
-  if (extraFills.length !== 0 || !answersHeldChargeRoll(fill, hole))
+  if (extraFills.length !== 0 || !answersHeldItemRoll(fill, hole))
     return invalidResult(
       state,
       "invalidFill",
@@ -396,36 +398,27 @@ function resolveLastChargeRoll(input: {
   };
   if (destructionFill === undefined)
     return needsHolesResult(state, subject, [hole]);
-  if (!answersHeldChargeRoll(destructionFill, hole))
-    return invalidResult(
-      state,
-      "invalidFill",
-      "The roll does not answer this last-charge destruction check.",
-    );
-  const issue = heldItemRollIssue(destructionFill, {
-    dice: 1,
-    dieSize: policy.die,
-  });
-  if (issue !== null) return invalidResult(state, "invalidFill", issue);
+  const destroys = lastChargeRollDestroysItem(destructionFill, hole, policy);
+  if (Result.isFailure(destroys))
+    return invalidResult(state, "invalidFill", destroys.failure);
 
   const poolFacts = { ...available.pool, lastChargeDestruction: policy };
-  const pool: HeldItemActivationPool =
-    rolledDiceTotal(destructionFill.value) === policy.destroyOn
-      ? {
-          ...poolFacts,
-          disposition: {
-            kind: "destroyed",
-            activationId: activation.activationId,
-            round: state.initiative.round,
-            preSpendRemaining: available.remaining,
-            result: policy.destroyOn,
-            holeId: hole.holeId,
-          },
-        }
-      : {
-          ...poolFacts,
-          disposition: { kind: "live", remaining: resourceCount(0) },
-        };
+  const pool: HeldItemActivationPool = destroys.success
+    ? {
+        ...poolFacts,
+        disposition: {
+          kind: "destroyed",
+          activationId: activation.activationId,
+          round: state.initiative.round,
+          preSpendRemaining: available.remaining,
+          result: policy.destroyOn,
+          holeId: hole.holeId,
+        },
+      }
+    : {
+        ...poolFacts,
+        disposition: { kind: "live", remaining: resourceCount(0) },
+      };
   return settleHeldItemActivation(state, available.actor, pool, healing);
 }
 
@@ -479,11 +472,4 @@ function stateAfterHeldItemHealing(input: {
     ),
     currentTurnResources: actionResources,
   };
-}
-
-function answersHeldChargeRoll(
-  fill: BattleFill,
-  hole: BattleUnitFeatureRollHole,
-): fill is BattleRolledDiceFill {
-  return fill.kind === "rolledDice" && fill.holeId === hole.holeId;
 }

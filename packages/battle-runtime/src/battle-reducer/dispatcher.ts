@@ -215,6 +215,7 @@ import {
 import { compelledHaltSuppressionIssue } from "./compelled-behavior-halt.ts";
 import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
 import {
+  isHeldItemDestructionRollSubject,
   owedDestructionRollIssue,
   resolveHeldItemDestructionRoll,
 } from "./held-item-spell-destruction.ts";
@@ -1009,6 +1010,7 @@ function battleSubjectHasWrongActor(
     options.interruptRouteOptions.replayParentPosition === undefined &&
     !isLegendaryAttackSubject(input.state, input.subject) &&
     !isReleaseGrappleSubject(input.subject) &&
+    !isHeldItemDestructionRollSubject(input.subject) &&
     !isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(input.subject)
   );
 }
@@ -1071,16 +1073,12 @@ function resolveMovementSubject(
     : resolveMovementProcedure({ ...input, subject });
 }
 
-/**
- * Why a held item's destruction roll or a directed move that is owed, or a
- * Halt, keeps this subject back.
- */
-function turnSuppressionIssue({
+/** Why a directed move that is owed, or a Halt, keeps this subject back. */
+function compelledTurnSuppressionIssue({
   state,
   subject,
 }: AdmittedBattleResolutionInput): string | null {
   return (
-    owedDestructionRollIssue(state, subject) ??
     pendingDirectedMoveObligationIssue(state, subject) ??
     compelledHaltSuppressionIssue(state, subject)
   );
@@ -1090,9 +1088,13 @@ function battleSubjectObligationAdmissionResult(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
-  const turnStartIssue = pendingTurnStartIssue(input);
-  if (turnStartIssue !== null) {
-    return invalidResult(input.state, "staleSubject", turnStartIssue);
+  // An item rolls for its last charge whatever its holder or the turn owes.
+  if (isHeldItemDestructionRollSubject(input.subject)) return null;
+  const turnIssue =
+    pendingTurnStartIssue(input) ??
+    owedDestructionRollIssue(input.state, input.subject);
+  if (turnIssue !== null) {
+    return invalidResult(input.state, "staleSubject", turnIssue);
   }
   const awayFromBattlefieldIssue = awayFromBattlefieldAdmissionResult(input);
   if (awayFromBattlefieldIssue !== null) return awayFromBattlefieldIssue;
@@ -1124,9 +1126,9 @@ function battlefieldObligationAdmissionResult(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const turnIssue = turnSuppressionIssue(input);
-  if (turnIssue !== null) {
-    return invalidResult(input.state, "staleSubject", turnIssue);
+  const compelledTurnIssue = compelledTurnSuppressionIssue(input);
+  if (compelledTurnIssue !== null) {
+    return invalidResult(input.state, "staleSubject", compelledTurnIssue);
   }
   if (statBlockMultiattackObligationBlocksSubject(input, options)) {
     return invalidResult(
@@ -1313,7 +1315,7 @@ function routeImmediateBattleSubject(
         ),
       } as const;
     }
-    if (subject.command === "rollHeldItemDestruction") {
+    if (isHeldItemDestructionRollSubject(subject)) {
       return {
         kind: "immediate",
         result: resolveHeldItemDestructionRoll({ ...input, subject }),

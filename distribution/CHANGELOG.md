@@ -431,9 +431,9 @@
   components, so Counterspell doesn't answer it, and uses the save DC the wand
   prints. The last two wands work only for a holder attuned to them. When a
   spell takes the last charge, the new command `rollHeldItemDestruction` asks
-  for the wand's d20 before the turn can end (ASSUMPTIONS A151), and a battle
-  settles to the Character Sheet only once it is rolled. A wand regains 1d6 + 1
-  charges at dawn.
+  for the wand's d20 before the turn can end, whoever's turn it is (ASSUMPTIONS
+  A151), and a battle settles to the Character Sheet only once it is rolled. A
+  wand regains 1d6 + 1 charges at dawn.
 - Readying a spell that a feature casts without a Spell Slot, such as Magic
   Initiate's, now uses up that casting. It used to stay available.
 - Two castings of Haste on one creature give it one additional action a turn,

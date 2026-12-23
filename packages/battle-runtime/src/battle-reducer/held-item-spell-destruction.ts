@@ -3,12 +3,12 @@
 
 // The roll some items make once a spell takes their last charge
 // (held-item-spell-charges.ts).
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { resourceCount, type HeldOwnedItem } from "@dnd/shared/types";
+import { Result } from "effect";
 
 import type {
   BattleActDiscoveryCandidate,
@@ -24,10 +24,12 @@ import {
   type HeldItemSpellcastingPool,
 } from "../held-item-charge-pool.ts";
 import type { BattleId, CombatantId } from "../identity.ts";
+import { battleStateWithObjectCustody } from "./battle-object-lifecycle.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
+import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
-import { heldItemRollIssue } from "./held-item-roll.ts";
+import { lastChargeRollDestroysItem } from "./held-item-roll.ts";
 import { stateWithHeldItemPool } from "./held-item-spell-charges.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -37,6 +39,15 @@ export type BattleHeldItemDestructionRollSubject = Extract<
   BattleSubject,
   { readonly command: "rollHeldItemDestruction" }
 >;
+
+export function isHeldItemDestructionRollSubject(
+  subject: BattleSubject,
+): subject is BattleHeldItemDestructionRollSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "rollHeldItemDestruction"
+  );
+}
 
 type LastChargeSpentPool = Extract<
   HeldItemSpellcastingPool,
@@ -112,33 +123,38 @@ function destructionRollHole(
   };
 }
 
-function destructionRollActs(
+/**
+ * The destruction rolls that are owed, whoever's turn it is: a holder can
+ * spend the last charge on another creature's turn, or die of its own spell.
+ */
+export function destructionRollActs(
   state: BattleState,
-  actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
-  const owed = owedDestructionRoll(state, actorId);
-  return owed === undefined
-    ? []
-    : [
-        {
-          subject: {
-            tag: "runtimeCommand",
-            actorId,
-            command: "rollHeldItemDestruction",
-            instanceId: owed.item.instanceId,
+  return [...state.combatants.keys()].flatMap((actorId) => {
+    const owed = owedDestructionRoll(state, actorId);
+    return owed === undefined
+      ? []
+      : [
+          {
+            subject: {
+              tag: "runtimeCommand" as const,
+              actorId,
+              command: "rollHeldItemDestruction" as const,
+              instanceId: owed.item.instanceId,
+            },
+            initialHoles: [destructionRollHole(state, owed)],
           },
-          initialHoles: [destructionRollHole(state, owed)],
-        },
-      ];
+        ];
+  });
 }
 
-/** The turn's options, whose end waits for a destruction roll that is owed. */
-export function actsWithOwedDestructionRoll(
+/** The turn's options, whose end waits for any destruction roll that is owed. */
+export function actsWithOwedDestructionRolls(
   state: BattleState,
   actorId: CombatantId,
   acts: readonly BattleActDiscoveryCandidate[],
 ): readonly BattleActDiscoveryCandidate[] {
-  const rolls = destructionRollActs(state, actorId);
+  const rolls = destructionRollActs(state);
   return rolls.length === 0
     ? acts
     : [
@@ -152,10 +168,9 @@ export function owedDestructionRollIssue(
   state: BattleState,
   subject: BattleSubject,
 ): string | null {
-  const actorId = battleSubjectActorId(subject);
-  return subjectEndsTurn(subject, actorId) &&
-    owedDestructionRoll(state, actorId) !== undefined
-    ? "The held item's last-charge destruction roll must be made before the turn ends."
+  return subjectEndsTurn(subject, battleSubjectActorId(subject)) &&
+    destructionRollActs(state).length > 0
+    ? "A held item's last-charge destruction roll must be made before the turn ends."
     : null;
 }
 
@@ -173,52 +188,52 @@ export function resolveHeldItemDestructionRoll(input: {
       "The held item owes no destruction roll.",
     );
   const hole = destructionRollHole(state, owed);
-  if (fills.length === 0) return needsHolesResult(state, subject, [hole]);
-  const fill = answerToRoll(fills, hole);
-  if (fill === undefined)
+  const [fill, ...extraFills] = fills;
+  if (fill === undefined) return needsHolesResult(state, subject, [hole]);
+  if (extraFills.length !== 0)
     return invalidResult(
       state,
       "invalidFill",
-      "The roll does not answer this last-charge destruction check.",
+      "Answer only the held item's destruction roll.",
     );
-  const { die, destroyOn } = owed.pool.lastChargeDestruction;
-  const issue = heldItemRollIssue(fill, { dice: 1, dieSize: die });
-  if (issue !== null) return invalidResult(state, "invalidFill", issue);
-  const next =
-    rolledDiceTotal(fill.value) === destroyOn
-      ? stateWithDestroyedItem(state, owed, hole)
-      : stateWithHeldItemPool(state, owed.actor, {
-          ...owed.pool,
-          disposition: { kind: "live", remaining: resourceCount(0) },
-        });
+  const destroys = lastChargeRollDestroysItem(
+    fill,
+    hole,
+    owed.pool.lastChargeDestruction,
+  );
+  if (Result.isFailure(destroys))
+    return invalidResult(state, "invalidFill", destroys.failure);
+  const next = destroys.success
+    ? stateWithDestroyedItem(state, owed, hole)
+    : stateWithHeldItemPool(state, owed.actor, {
+        ...owed.pool,
+        disposition: { kind: "live", remaining: resourceCount(0) },
+      });
   return { tag: "resolved", state: next, snapshot: snapshotBattle(next) };
 }
 
-function answerToRoll(
-  fills: readonly BattleFill[],
-  hole: BattleUnitFeatureRollHole,
-): Extract<BattleFill, { readonly kind: "rolledDice" }> | undefined {
-  const [fill, ...extraFills] = fills;
-  return extraFills.length === 0 &&
-    fill?.kind === "rolledDice" &&
-    fill.holeId === hole.holeId
-    ? fill
-    : undefined;
-}
-
+/** The battle without the item, which may lie on the ground by now. */
 function stateWithDestroyedItem(
   state: BattleState,
-  { actor, pool }: OwedDestructionRoll,
+  { actor, item, pool }: OwedDestructionRoll,
   { holeId }: BattleUnitFeatureRollHole,
 ): BattleState {
   const { unattuned: _unattuned, ...destroyedFacts } = pool;
-  return stateWithHeldItemPool(state, actor, {
-    ...destroyedFacts,
-    disposition: {
-      kind: "destroyed",
-      round: state.initiative.round,
-      result: pool.lastChargeDestruction.destroyOn,
-      holeId,
+  const objectId = heldItemBattleObjectId(
+    actor.origin.execution.scopeRef,
+    item.instanceId,
+  );
+  return stateWithHeldItemPool(
+    battleStateWithObjectCustody(state, actor.combatantId, objectId, null),
+    actor,
+    {
+      ...destroyedFacts,
+      disposition: {
+        kind: "destroyed",
+        round: state.initiative.round,
+        result: pool.lastChargeDestruction.destroyOn,
+        holeId,
+      },
     },
-  });
+  );
 }

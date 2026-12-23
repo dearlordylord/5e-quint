@@ -2,13 +2,16 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.held-charge-spellcasting magic-item.held-last-charge-destruction
 import {
   battleActSpellPresentation,
+  battleTablePositionId,
   combatantId,
   discoverBattleActs,
+  resolveBattleRuntimeSubject,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
   type AvailableBattleAct,
   type BattleHole,
+  type BattleRuntimeCommand,
   type BattleRuntimeSession,
   type CombatantId,
 } from "@dnd/battle-runtime";
@@ -31,6 +34,8 @@ import {
   battleSessionFromSheets,
   characterSheet,
   damageRollFillWithGroups,
+  levelFiveDruidBuild,
+  levelFiveDruidWildShapeKnownFormStatBlockIds,
   levelFiveLegalFighterBuild,
   levelFiveWizardBuild,
   requireCharacterCombatant,
@@ -82,13 +87,22 @@ function holding(
 function wandBattle(
   holder: FixtureBuild,
   wand: Holding,
-  enemy: FixtureBuild = nonCaster(),
+  {
+    enemy = nonCaster(),
+    ...holderSheet
+  }: Partial<
+    Pick<
+      Parameters<typeof characterSheet>[0],
+      "currentHp" | "druidWildShapeKnownFormStatBlockIds"
+    >
+  > & { readonly enemy?: FixtureBuild } = {},
 ) {
   const opening = characterSheet({
     characterIdText: "character:wand-holder",
     combatantId: holderId,
     build: holding(holder, wand),
     initiative: 20,
+    ...holderSheet,
   });
   const session = battleSessionFromSheets({
     battleIdText: "battle:charged-wand",
@@ -180,25 +194,26 @@ const dartsFrom =
     );
 const darts = (count: number) => dartsFrom(holderId, enemyId, count);
 
-/** The enemy fails its save against an area centred on it. */
-const failedSave = (holes: readonly BattleHole[]) => {
-  const { holeId } = requireHoleFromList(holes, "savingThrowOutcome");
-  return {
-    kind: "savingThrowOutcome" as const,
-    holeId,
-    value: {
-      area: {
-        kind: "pointOriginSphereSaveDamageArea" as const,
-        originAnchor: { kind: "combatant" as const, combatantId: enemyId },
-        affectedTargetIds: [enemyId],
-        objectIgnitionFacts: [],
+/** One creature fails its save against an area centred on it. */
+const failedSaveOf =
+  (targetId: CombatantId) => (holes: readonly BattleHole[]) => {
+    const { holeId } = requireHoleFromList(holes, "savingThrowOutcome");
+    return {
+      kind: "savingThrowOutcome" as const,
+      holeId,
+      value: {
+        area: {
+          kind: "pointOriginSphereSaveDamageArea" as const,
+          originAnchor: { kind: "combatant" as const, combatantId: targetId },
+          affectedTargetIds: [targetId],
+          objectIgnitionFacts: [],
+        },
+        outcomes: [{ targetId, succeeded: false, withoutRoll: true as const }],
       },
-      outcomes: [
-        { targetId: enemyId, succeeded: false, withoutRoll: true as const },
-      ],
-    },
+    };
   };
-};
+
+const failedSave = failedSaveOf(enemyId);
 
 function castMagicMissile(session: BattleRuntimeSession, castLevel: number) {
   const count = castLevel + 2;
@@ -209,11 +224,7 @@ function castMagicMissile(session: BattleRuntimeSession, castLevel: number) {
 }
 
 function destructionRoll(session: BattleRuntimeSession) {
-  return discoverBattleActs(session).find(
-    ({ subject }) =>
-      subject.tag === "runtimeCommand" &&
-      subject.command === "rollHeldItemDestruction",
-  );
+  return runtimeCommandAct(session, "rollHeldItemDestruction");
 }
 
 function rollForWand(session: BattleRuntimeSession, face: number) {
@@ -222,11 +233,52 @@ function rollForWand(session: BattleRuntimeSession, face: number) {
   return settle(session, act.subject, [roll([face])]);
 }
 
-function canEndTurn(session: BattleRuntimeSession) {
-  return discoverBattleActs(session).some(
+function runtimeCommandAct(
+  session: BattleRuntimeSession,
+  command: BattleRuntimeCommand,
+) {
+  return discoverBattleActs(session).find(
     ({ subject }) =>
-      subject.tag === "runtimeCommand" && subject.command === "endTurn",
+      subject.tag === "runtimeCommand" && subject.command === command,
   );
+}
+
+function canEndTurn(session: BattleRuntimeSession) {
+  return runtimeCommandAct(session, "endTurn") !== undefined;
+}
+
+function startTurn(session: BattleRuntimeSession) {
+  const act = runtimeCommandAct(session, "startTurn");
+  if (act === undefined) throw new Error("Expected a turn to start.");
+  return settle(session, act.subject, []);
+}
+
+/** The holder takes a form its hands go into, and the wand falls. */
+function wildShapeDroppingWand(session: BattleRuntimeSession) {
+  const shape = discoverBattleActs(session).find(({ initialHoles }) =>
+    initialHoles.some(({ kind }) => kind === "wildShapeEquipmentDisposition"),
+  );
+  if (shape === undefined) throw new Error("Expected Wild Shape.");
+  return settle(session, shape.subject, [
+    (holes) => {
+      const hole = requireHoleFromList(holes, "wildShapeEquipmentDisposition");
+      return {
+        kind: "wildShapeEquipmentDisposition",
+        holeId: hole.holeId,
+        value: {
+          formLimbs: { kind: "cannotHandleObjects" },
+          choices: hole.candidates.map((item) => ({
+            item,
+            disposition: "falls",
+            fallInActorSpace: {
+              kind: "actorSpace",
+              positionId: battleTablePositionId("wand:holder-space"),
+            },
+          })),
+        },
+      };
+    },
+  ]);
 }
 
 function settleSheet(
@@ -401,11 +453,9 @@ function missileReactions(
 }
 
 test("Shield answers a wand's Magic Missile, but Counterspell never sees it cast", () => {
-  const { session } = wandBattle(
-    wizard("magic_missile"),
-    magicMissiles(7),
-    wizard("shield", "counterspell"),
-  );
+  const { session } = wandBattle(wizard("magic_missile"), magicMissiles(7), {
+    enemy: wizard("shield", "counterspell"),
+  });
   const fromWand = itemCastAt(session, 1);
   // Shield at each level the enemy has a Spell Slot for.
   expect(missileReactions(session, fromWand)).toEqual(
@@ -552,21 +602,81 @@ describe("a wand's last charge", () => {
   });
 
   test("a spell Readied with it is still released after the wand is destroyed", () => {
-    const { session } = wandBattle(
-      nonCaster(),
-      magicMissiles(1),
-      wizard("magic_missile"),
-    );
+    const { session } = wandBattle(nonCaster(), magicMissiles(1), {
+      enemy: wizard("magic_missile"),
+    });
     const readied = settle(session, readiedCasting(session).subject, []);
     expect(chargePool(readied)).toEqual({ kind: "lastChargeSpent" });
     const destroyed = rollForWand(readied, 1);
-    const endTurn = discoverBattleActs(destroyed).find(
-      ({ subject }) =>
-        subject.tag === "runtimeCommand" && subject.command === "endTurn",
-    );
+    const endTurn = runtimeCommandAct(destroyed, "endTurn");
     if (endTurn === undefined) throw new Error("Expected the turn's end.");
     const enemyTurn = settle(destroyed, endTurn.subject, []);
     expect(releasedDamage(enemyTurn)).toBe(6);
+  });
+
+  test.each([1, 2])(
+    "a holder killed by their own spell still has the wand rolled for (%i)",
+    (face) => {
+      const battle = wandBattle(wizard("fireball"), fireballs(1), {
+        currentHp: 1,
+      });
+      const killed = settle(
+        battle.session,
+        itemCastAt(battle.session, 3).subject,
+        [failedSaveOf(holderId), roll(Array<number>(8).fill(6))],
+      );
+      expect(requireCombatant(killed.state, holderId).hp).toBe(0);
+      expect(runtimeCommandAct(killed, "startTurn")?.subject.actorId).toBe(
+        enemyId,
+      );
+      expect(chargePool(killed)).toEqual({ kind: "lastChargeSpent" });
+      expect(
+        requireSuccess(settleSheet(battle, rollForWand(killed, face))).build
+          .equipment.owned,
+      ).toHaveLength(battle.sheet.build.equipment.owned.length - (2 - face));
+
+      // The enemy's turn can start before the roll, but not end.
+      const enemyTurn = startTurn(killed);
+      expect(canEndTurn(enemyTurn)).toBe(false);
+      expect(
+        resolveBattleRuntimeSubject({
+          session: enemyTurn,
+          subject: {
+            tag: "runtimeCommand",
+            actorId: enemyId,
+            command: "endTurn",
+          },
+          fills: [],
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        message:
+          "A held item's last-charge destruction roll must be made before the turn ends.",
+      });
+      expect(canEndTurn(rollForWand(enemyTurn, face))).toBe(true);
+    },
+  );
+
+  test("a wand dropped before its roll leaves the ground when it is destroyed", () => {
+    const battle = wandBattle(
+      levelFiveDruidBuild({ preparedSpells: [] }),
+      magicMissiles(1),
+      {
+        druidWildShapeKnownFormStatBlockIds:
+          levelFiveDruidWildShapeKnownFormStatBlockIds,
+      },
+    );
+    const dropped = wildShapeDroppingWand(castMagicMissile(battle.session, 1));
+    expect(dropped.state.objectCustody.get(holderId)?.size).toBe(1);
+    const destroyed = rollForWand(dropped, 1);
+    expect(destroyed.state.objectCustody.has(holderId)).toBe(false);
+    expect(
+      Result.isSuccess(
+        restoreBattleRuntimeContinuation(
+          requireSuccess(retainBattleRuntimeContinuation(destroyed, null)),
+        ),
+      ),
+    ).toBe(true);
   });
 
   test("a destroyed wand takes its Attunement along", () => {
