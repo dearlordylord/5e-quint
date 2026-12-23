@@ -4,30 +4,20 @@ import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import {
-  requireResolved,
+  attackTargetFill,
+  fighterId,
+  goblinId,
   resolveBattleSubject,
 } from "./battle-runtime.test-support.ts";
-import { discoverBattleActCandidates, type BattleState } from "./index.ts";
+import type { BattleState } from "./index.ts";
 import {
+  afterMultiattack,
+  attackSubject,
   attackTargetHole,
   battleAfterAttack,
   battleWith,
   hpLost,
 } from "./stat-block-attack-rider.test-support.ts";
-
-const multiattackSubject = (state: BattleState) =>
-  discoverBattleActCandidates(state)
-    .map(({ subject }) => subject)
-    .find(
-      (subject) => subject.tag === "action" && subject.action === "multiattack",
-    );
-
-const afterMultiattack = (state: BattleState): BattleState => {
-  const subject = multiattackSubject(state);
-  if (subject === undefined) throw new Error("Expected Multiattack.");
-  return requireResolved(resolveBattleSubject({ state, subject, fills: [] }))
-    .state;
-};
 
 describe("Stat Block attacks with a single range", () => {
   test.each([
@@ -39,22 +29,45 @@ describe("Stat Block attacks with a single range", () => {
     "%s's %s reaches a target %i feet away, and none beyond",
     (attacker, attackName, rangeFeet, damage) => {
       const state = battleWith(attacker, { onlyItsActions: true });
-      const attackAt = (distanceFeet: number) =>
-        battleAfterAttack({
+      const hole = attackTargetHole(state, attackName);
+      const targetedAt = (distanceFeet: number) =>
+        resolveBattleSubject({
           state,
-          attackName,
-          distanceFeet: movementFeet(distanceFeet),
+          subject: attackSubject(state, attackName),
+          fills: [
+            attackTargetFill(
+              hole,
+              goblinId,
+              fighterId,
+              undefined,
+              [],
+              movementFeet(distanceFeet),
+            ),
+          ],
         });
 
-      expect(attackTargetHole(state, attackName).attack).toMatchObject({
+      expect(hole.attack).toMatchObject({
         targetConstraint: {
           kind: "rangedRange",
           normalFeet: rangeFeet,
           longFeet: rangeFeet,
         },
       });
-      expect(hpLost(state, attackAt(rangeFeet))).toBe(damage);
-      expect(() => attackAt(rangeFeet + 5)).toThrow();
+      expect(targetedAt(rangeFeet).tag).toBe("needsHoles");
+      expect(targetedAt(rangeFeet + 5)).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+      });
+      expect(
+        hpLost(
+          state,
+          battleAfterAttack({
+            state,
+            attackName,
+            distanceFeet: movementFeet(rangeFeet),
+          }),
+        ),
+      ).toBe(damage);
     },
   );
 
@@ -80,9 +93,13 @@ describe("Stat Block attacks with a single range", () => {
 
       expect(hpLost(state, second)).toBe(meleeDamage + boltDamage);
       expect(hpLost(state, bolts)).toBe(2 * boltDamage);
-      expect(() =>
-        battleAfterAttack({ state: second, attackName: bolt }),
-      ).toThrow();
+      expect(
+        resolveBattleSubject({
+          state: second,
+          subject: attackSubject(second, bolt),
+          fills: [],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
     },
   );
 

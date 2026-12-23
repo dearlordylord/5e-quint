@@ -41,6 +41,7 @@ import {
   type CombatantId,
 } from "./index.ts";
 import {
+  afterMultiattack,
   attackSubject,
   attackTargetHole,
   battleAfterAttack,
@@ -183,15 +184,7 @@ describe("battle runtime: a hit that starts a fire", () => {
 
   test("the Multiattack's second Burn adds damage but no second fire", () => {
     const state = battle();
-    const multiattack = discoverBattleActCandidates(state).find(
-      ({ subject }) =>
-        subject.tag === "action" && subject.action === "multiattack",
-    );
-    if (multiattack === undefined) throw new Error("Expected Multiattack.");
-    const started = requireResolved(
-      resolveBattleSubject({ state, subject: multiattack.subject, fills: [] }),
-    ).state;
-    const first = burnt(started);
+    const first = burnt(afterMultiattack(state));
     const second = burnt(first);
 
     expect(hpLost(state, second)).toBe(2 * BURN_DAMAGE);

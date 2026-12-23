@@ -36,6 +36,7 @@ import {
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import {
+  discoverBattleActCandidates,
   initiativeScore,
   snapshotBattle,
   type BattleFill,
@@ -262,6 +263,18 @@ export const battleAfterAttack = (
   input: Omit<Parameters<typeof rolledAttack>[0], "notation">,
 ): BattleState =>
   requireResolved(rolledAttack({ ...input, notation: "static" }).result).state;
+
+/** The battle once the monster has taken its Multiattack action. */
+export const afterMultiattack = (state: BattleState): BattleState => {
+  const multiattack = discoverBattleActCandidates(state).find(
+    ({ subject }) =>
+      subject.tag === "action" && subject.action === "multiattack",
+  );
+  if (multiattack === undefined) throw new Error("Expected Multiattack.");
+  return requireResolved(
+    resolveBattleSubject({ state, subject: multiattack.subject, fills: [] }),
+  ).state;
+};
 
 export const combatantHasCondition = (
   state: BattleState,
