@@ -58,25 +58,26 @@ export async function expectMatchesDirectCreation(
   const created = await direct.create(client, direct.draftId);
   assert.equal(get(created, "finalization.tag"), "ready");
   assert.deepEqual(
-    comparableSheet(await inspectCharacter(client, characterId)),
-    comparableSheet(
+    buildAndResourceMaximumsInAnyOrder(
+      await inspectCharacter(client, characterId),
+    ),
+    buildAndResourceMaximumsInAnyOrder(
       await inspectCharacter(client, testCharacterId(direct.draftId)),
     ),
   );
 }
 
-/**
- * The sheet facts both paths must share. Ignored: the order of every array, and
- * `build.development`, the history of which level made each choice.
- */
-function comparableSheet(detail: JsonObject) {
+function buildAndResourceMaximumsInAnyOrder(detail: JsonObject) {
+  const { development: _levelGainHistory, ...build } =
+    detail.build as JsonObject;
   return withSortedArrays({
-    build: { ...(detail.build as JsonObject), development: undefined },
+    build,
     hitPointMaximum: get(detail, "sheetProjection.hitPointMaximum"),
     hitDice: get(detail, "sheetProjection.hitDice"),
-    resources: jsonObjectArrayAt(detail, "sheetProjection.resources").map(
-      ({ unitId, count }) => ({ unitId, count }),
-    ),
+    resourceMaximums: jsonObjectArrayAt(
+      detail,
+      "sheetProjection.resources",
+    ).map(({ unitId, count }) => ({ unitId, count })),
   });
 }
 
