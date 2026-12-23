@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 247,
-    "covered": 231,
+    "total": 248,
+    "covered": 232,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 202,
+      "battle": 203,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 231,
+      "covered": 232,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 238,
+    "total": 239,
     "bySubject": {
-      "battle-hole-family": 119,
+      "battle-hole-family": 120,
       "battle-fill-kind": 73,
       "battle-subject-kind": 46
     },
     "byClassification": {
       "semantic-frontier": 177,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 61,
+      "table-owned-fact": 62,
       "unsupported-dead-branch": 0
     }
   },
@@ -6264,6 +6264,44 @@
       "title": "A Stat Block attack that hits can set a creature or a flammable object on fire: a burning creature takes Fire damage at the start of each of its turns until its action or the table puts the fire out"
     },
     {
+      "id": "BATTLE.STAT_BLOCK.ATTACH_ON_HIT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-attach-on-hit.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/statblock-attack-attachment-support.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit.qnt"
+      ],
+      "reason": "The QNT owner covers when a hit attaches the monster and when it covers its target, what each monster can attack while it is attached, that the Cloaker's halved damage is rounded down, what each way to detach it needs, and that suffocating gives one level of Exhaustion a turn, which goes once nothing covers the creature. attachments.ts reads and ends attachments, stat-block-attachment.ts makes them, detach-monster.ts takes the monster off, and suffocation.ts counts the levels. The runtime contract covers the Stirge's Proboscis and its damage at the start of its turns, the Cloaker's Attach, Tail and Multiattack and the damage it shares, the Darkmantle's Crush, Opportunity Attacks and readied attacks, movement, Concentration, death and removal; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/attachments.ts",
+        "packages/battle-runtime/src/battle-reducer/stat-block-attachment.ts",
+        "packages/battle-runtime/src/battle-reducer/detach-monster.ts",
+        "packages/battle-runtime/src/battle-reducer/detach-monster-policy.ts",
+        "packages/battle-runtime/src/battle-reducer/suffocation.ts",
+        "packages/battle-runtime/src/battle-reducer/attacker-holds.ts",
+        "packages/battle-runtime/src/statblock-attack-attachment-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Stirge",
+        ".references/srd-5.2.1/monsters-A-Z.md#Cloaker",
+        ".references/srd-5.2.1/monsters-A-Z.md#Darkmantle",
+        ".references/srd-5.2.1/rules-glossary.md#Suffocation [Hazard]",
+        "ASSUMPTIONS.md#A154"
+      ],
+      "title": "A Stat Block attack that hits can attach the monster to its target: while it is attached the monster's attacks and movement are limited, and it drains, blinds, suffocates or shares its damage with the target, until its movement, an action or the table takes it off"
+    },
+    {
       "id": "BATTLE.STAT_BLOCK.DAMAGE_TYPE_CHOICE",
       "kind": "state-transition",
       "parityWitnesses": [
@@ -9376,6 +9414,18 @@
     },
     {
       "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattleAttachedMonsterReachFactsHole",
+      "reason": "Whether another creature is within 5 feet of an attached monster is table spatial evidence. The battle only checks that the fact names that creature and that monster before the creature's action detaches it.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
       "holeKind": "objectTargetChoice",
@@ -9618,12 +9668,13 @@
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
         "BATTLE.SPELL.AFTER_HIT_DAMAGE_RIDERS",
         "BATTLE.STAT_BLOCK.CONDITION_UNTIL_END_TURN_SAVE_ON_HIT",
-        "BATTLE.STAT_BLOCK.BURNING_ON_HIT"
+        "BATTLE.STAT_BLOCK.BURNING_ON_HIT",
+        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleSpellTurnStartDamageRollHole",
-      "reason": "Turn-start spell damage rolls reuse shared HP damage and the generic damage-disposition split; timed after-hit spell damage lifecycle is covered by the after-hit rider obligation. The damage of a Stat Block attack's condition is covered by the condition until an end-turn save obligation. The damage of the Burning hazard is covered by the burning on a hit obligation.",
+      "reason": "Turn-start spell damage rolls reuse shared HP damage and the generic damage-disposition split; timed after-hit spell damage lifecycle is covered by the after-hit rider obligation. The damage of a Stat Block attack's condition is covered by the condition until an end-turn save obligation. The damage of the Burning hazard is covered by the burning on a hit obligation. The damage of a Stirge attached to a creature, at the start of its own turns, is covered by the attach on a hit obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -10040,12 +10091,13 @@
       "coveredByObligationIds": [
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES",
-        "BATTLE.STAT_BLOCK.WOUND_ON_HIT"
+        "BATTLE.STAT_BLOCK.WOUND_ON_HIT",
+        "BATTLE.STAT_BLOCK.ATTACH_ON_HIT"
       ],
       "followUpTaskIds": [],
       "holeKind": "abilityCheck",
       "id": "BattleAbilityCheckHole",
-      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
+      "reason": "Ability Check totals are caller roll facts, but total-vs-DC success and reducer consequences are semantic ownership for Hide, Search, spell-restraint escape, stanching a wound, detaching a monster, and similar checks. Table prerequisites, vicinity, and spatial witnesses remain boundary facts.",
       "subject": "battle-hole-family"
     },
     {
@@ -14562,6 +14614,18 @@
       "evidence": "Focused run-block evidence for creatures and objects, a second hit, rolling on the ground with and without an action or the Prone condition, and dousing the fire.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns when a hit attaches the monster and covers its target, what an attached monster can attack, the damage a Cloaker shares, what each way to detach it needs, and the Exhaustion that suffocating gives and that ends with it.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.ATTACH_ON_HIT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for a first and a later hit, each monster's attack limit, rounding the shared damage down, each way off with and without what it needs, and suffocating under one or two monsters.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -19804,6 +19868,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-at-will-spellcasting-group.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit.qnt",
       "role": "semantic-core"
     },
     {
@@ -25351,6 +25420,30 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "record-update",
+        "pure-def",
+        "let-binding",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.ATTACH_ON_HIT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit.qnt"
       ],
       "status": "generation-subset-clean"
     },

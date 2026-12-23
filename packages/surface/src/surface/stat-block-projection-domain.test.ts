@@ -9,6 +9,7 @@ import {
   StatBlockScopedFidelityProjectionSchema,
   type StatBlockScopedFidelityProjection,
 } from "./stat-block-raw-projection.ts";
+import { STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS } from "./stat-block-types.ts";
 
 const positiveInteger = fc.integer({ min: 1, max: 300 });
 const attackAbility = fc.constantFrom("str", "dex", "int", "wis", "cha");
@@ -408,6 +409,12 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
         burning.flammableObjects,
       );
       expect([true, undefined]).toContain(burning.creaturesAreUnaffected);
+    }),
+    Match.when({ kind: "attach_to_target" }, ({ whileAttached, detach }) => {
+      expect(STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS).toContain(
+        whileAttached.sourceAttacks,
+      );
+      expect(detach.sourceMovementFeet).toBeGreaterThan(0);
     }),
     Match.when(
       { kind: "apply_condition_until_long_rest_save" },

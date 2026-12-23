@@ -427,6 +427,10 @@ function actionSubjectEligibilityFacts(
     ),
     Match.when("stanchWound", () => ({ tag: "actorEligibilityOnly" }) as const),
     Match.when(
+      "detachCreature",
+      () => ({ tag: "actorEligibilityOnly" }) as const,
+    ),
+    Match.when(
       "extinguishFire",
       () => ({ tag: "actorEligibilityOnly" }) as const,
     ),

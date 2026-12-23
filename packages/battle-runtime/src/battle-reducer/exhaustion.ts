@@ -6,9 +6,8 @@
 // roll is reduced by 2 times your Exhaustion level." "Your Speed is reduced
 // by a number of feet equal to 5 times your Exhaustion level."
 //
-// Battle initialization supports levels 0 to 5. The runtime carries that
-// starting level through the encounter. In-battle changes, including the
-// levels gained and lost from suffocation, require a separate procedure.
+// Battle initialization supports levels 0 to 5. In a battle only suffocation
+// under an attached monster changes the level (suffocation.ts).
 import { EXHAUSTION_LEVELS } from "@dnd/shared/types";
 
 type ExhaustionLevelValue = (typeof EXHAUSTION_LEVELS)[number];
@@ -30,6 +29,24 @@ export const BATTLE_EXHAUSTION_LEVELS: readonly BattleExhaustionLevel[] =
 
 /** The level of a creature without Exhaustion. */
 export const NO_EXHAUSTION_LEVEL = 0 as const satisfies BattleExhaustionLevel;
+
+/** The level after one more, or `undefined` once that level kills. */
+export function exhaustionLevelAfterOneMore(
+  level: BattleExhaustionLevel,
+): BattleExhaustionLevel | undefined {
+  return BATTLE_EXHAUSTION_LEVELS[BATTLE_EXHAUSTION_LEVELS.indexOf(level) + 1];
+}
+
+/** The level once a creature has lost this many. */
+export function exhaustionLevelAfterLosing(
+  level: BattleExhaustionLevel,
+  lost: number,
+): BattleExhaustionLevel {
+  return (
+    BATTLE_EXHAUSTION_LEVELS.find((candidate) => candidate === level - lost) ??
+    NO_EXHAUSTION_LEVEL
+  );
+}
 
 /** The Exhaustion levels that are a condition: every level but 0. */
 export type BattleExhaustionConditionLevel = Exclude<

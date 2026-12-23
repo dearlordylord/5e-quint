@@ -65,6 +65,7 @@ import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurr
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
 import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
+import { normalizeBattleAttachments } from "./battle-reducer/attachments.ts";
 import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
 import { participantIsDead } from "./battle-reducer/turn-order-advance.ts";
 import { advanceAfterCurrentActorDeath } from "./battle-reducer/turn-boundary-lifecycle.ts";
@@ -498,7 +499,7 @@ function snapshotBattleProcedureResolution(
   if (result.tag === "resolved") return completeBattleResolution(result);
   return resultWithCommittedState(
     { ...result, snapshot: snapshotBattleFromState(result.state) },
-    normalizeBattleGrapples,
+    normalizeBattleHolds,
   );
 }
 
@@ -510,12 +511,18 @@ export function completeBattleResolution(
   return { ...result, state, snapshot: snapshotBattleFromState(state) };
 }
 
+/** The battle without the grapples and attachments that have ended. */
+function normalizeBattleHolds(state: BattleState): BattleState {
+  return normalizeBattleAttachments(normalizeBattleGrapples(state));
+}
+
 /**
  * Any procedure can end a grapple: by leaving its grappler Incapacitated, or
- * by taking the body part that holds it, as when a Wild Shape form ends.
+ * by taking the body part that holds it, as when a Wild Shape form ends. One
+ * that kills a creature ends its attachments.
  */
 function stateAfterCompletedProcedure(state: BattleState): BattleState {
-  return normalizeBattleGrapples(
+  return normalizeBattleHolds(
     state.interruptStack.length > 0 ||
       state.subjectResolutionPhase.kind === "subjectContinuation"
       ? state

@@ -7,7 +7,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { attackRequiresObjectFlammability } from "./burning.ts";
-import { grapplesLetAttackTarget } from "./stat-block-grapple.ts";
+import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
 import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
@@ -203,7 +203,7 @@ export interface BattleSkillCheck {
   readonly stateAfterCheck: BattleState;
 }
 
-function skillCheck(
+export function skillCheck(
   state: BattleState,
   actorId: CombatantId,
   check: SkillAbilityCheckContext,
@@ -553,17 +553,21 @@ function statBlockAttackSupportsOrdinaryObjectTarget(
     { readonly kind: "statBlockAttack" }
   >,
 ): boolean {
-  const { alternative } = attack.attack.onHit.damage;
+  const { onHit } = attack.attack;
+  const { alternative } = onHit.damage;
   return (
     attack.traitAttackRollModes === undefined &&
     // An object's fact states the Hit Points it has left, not all it had.
     attack.attack.advantageWhen !== "target_is_missing_hit_points" &&
     (alternative === undefined ||
       alternative.when.kind === "sourceIsBloodied") &&
-    attack.attack.onHit.conditionRider === undefined &&
-    attack.attack.onHit.straightMovementRider === undefined &&
-    attack.attack.onHit.grappleRider === undefined &&
-    attack.attack.onHit.forcedMovementRider === undefined
+    [
+      onHit.conditionRider,
+      onHit.straightMovementRider,
+      onHit.grappleRider,
+      onHit.attachRider,
+      onHit.forcedMovementRider,
+    ].every((rider) => rider === undefined)
   );
 }
 
@@ -780,7 +784,7 @@ export function attackTargetChoices(
   return [...state.combatants.keys()].filter(
     (id) =>
       id !== actorId &&
-      grapplesLetAttackTarget({
+      attackerHoldsLetAttackTarget({
         state,
         attackerId: actorId,
         targetId: id,

@@ -1813,3 +1813,49 @@ has Resistance to Fire damage."
 [Choice](packages/battle-runtime/src/stat-block-damage-type-choice.ts) ·
 [Drain by type](packages/battle-runtime/src/battle-reducer/attack-damage-events.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-damage-type-choice.qnt).
+
+## A154: How an attached monster moves, comes off and suffocates its target
+
+**Assumption:** A hit attaches the Stirge, the Cloaker or the Darkmantle to its
+target.
+
+- The attached monster is on its target and moves with it. It must detach itself
+  before it moves in any other way, so while it is attached it has no movement
+  for anything but detaching.
+- A Darkmantle's Speed is 0 because it is attached, so that doesn't stop it from
+  spending 5 feet to detach itself. A Speed of 0 for any other reason does.
+- "A creature within 5 feet of it" is a creature within 5 feet of the monster,
+  which the table says. The Darkmantle's target is the only creature that can
+  take an action to detach it.
+- Being attached ends when the monster is detached, when either of the two dies
+  or leaves the battle, or when the table rules that something moved them apart,
+  such as teleportation or a push. An Incapacitated monster stays attached.
+- Any number of monsters can be attached to one creature.
+- The size limits count when the attack hits. A later change of size detaches or
+  uncovers nothing.
+- The Cloaker halves what is left of the damage after its own Resistances,
+  Immunities and Vulnerabilities. Its target takes exactly that amount, with no
+  Resistance of its own, even from the blow that kills the Cloaker.
+- A Darkmantle that is attached but doesn't cover its target covers it on a later
+  hit with Advantage, which being attached gives it.
+- A covered creature suffocates at once, with no breath to hold. It gains a level
+  of Exhaustion at the end of each of its turns, one level however many monsters
+  cover it, unless it has Immunity to Exhaustion. It loses the levels it gained
+  this way when nothing covers it any more.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Stirge,"
+"Cloaker" and "Darkmantle." Only the Darkmantle's text says that it "moves with
+the target," and none says when being attached ends without anyone detaching the
+monster. The Cloaker "halves the damage it takes (round down), and the target
+takes the same amount of damage that the cloaker takes," without a word on
+Resistance. `rules-glossary.md`, "Suffocation [Hazard]": "A creature can hold its
+breath for a number of minutes equal to 1 plus its Constitution modifier"; but
+the Darkmantle's target "is suffocating" while it is covered.
+
+[Attaching](packages/battle-runtime/src/battle-reducer/stat-block-attachment.ts) ·
+[What it limits and when it ends](packages/battle-runtime/src/battle-reducer/attachments.ts) ·
+[Who can detach it](packages/battle-runtime/src/battle-reducer/detach-monster-policy.ts) ·
+[Detaching](packages/battle-runtime/src/battle-reducer/detach-monster.ts) ·
+[Suffocating](packages/battle-runtime/src/battle-reducer/suffocation.ts) ·
+[Shared damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit.qnt).

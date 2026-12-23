@@ -251,6 +251,20 @@ type StatBlockAlternativeDamageCondition =
       readonly minimumMovementFeet: PositiveInteger;
     };
 
+/**
+ * What an attached monster can still attack: the stirge "can't make Proboscis
+ * attacks", the cloaker "can't make Attach attacks against other targets", and
+ * the darkmantle "can attack only the target but has Advantage on its attack
+ * rolls".
+ */
+export const STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS = [
+  "cannot_repeat_this_attack",
+  "repeats_this_attack_only_against_target",
+  "attacks_only_target_with_advantage",
+] as const;
+export type StatBlockAttachedSourceAttackLimit =
+  (typeof STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS)[number];
+
 type StatBlockProcedureEffect =
   | StatBlockProcedureApplyConditionEffect
   | {
@@ -407,6 +421,43 @@ type StatBlockProcedureEffect =
       readonly kind: "start_burning";
       readonly creaturesAreUnaffected?: true;
       readonly flammableObjects: "any" | "not_worn_or_carried";
+    }
+  /**
+   * "The stirge attaches to the target", with what that does until it
+   * detaches. The Cloaker's Attach and the Darkmantle's Crush attach too.
+   */
+  | {
+      readonly kind: "attach_to_target";
+      readonly maxCreatureSize?: Size;
+      readonly whileAttached: {
+        readonly sourceAttacks: StatBlockAttachedSourceAttackLimit;
+        readonly targetCondition?: SurfaceCondition;
+        /** Taken at the start of each of the attached monster's turns. */
+        readonly turnStartDamage?: {
+          readonly damageType: DamageType;
+          readonly amount: StatBlockProcedureRolledDamageAmount;
+        };
+        readonly halvesDamageAndTargetTakesTheSame?: true;
+        readonly coversTarget?: {
+          readonly when: "attack_roll_had_advantage";
+          readonly maxCreatureSize: Size;
+          readonly condition: SurfaceCondition;
+          readonly suffocating: true;
+        };
+        readonly sourceMovesOnlyWithTarget?: true;
+      };
+      readonly detach: {
+        readonly sourceMovementFeet: PositiveInteger;
+        readonly action: {
+          readonly actor: "target" | "target_or_creature_within_5_feet";
+          /** Without one, the action always works. */
+          readonly check?: {
+            readonly ability: "str";
+            readonly skill: "athletics";
+            readonly dc: PositiveInteger;
+          };
+        };
+      };
     }
   /**
    * "If the target is a creature that isn't an Undead or elf, it is subjected

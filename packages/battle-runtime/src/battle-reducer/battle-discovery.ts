@@ -196,6 +196,12 @@ import {
   OBJECT_INTERACTION_COMMANDS,
   objectInteractionActs,
 } from "./object-interaction.ts";
+import { battleAttachments, type BattleAttachment } from "./attachments.ts";
+import {
+  attachmentsDetachableByAction,
+  detachMonsterRequest,
+  selfDetachableAttachments,
+} from "./detach-monster-policy.ts";
 import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
 import { movementHole, ordinaryMoveHole } from "./movement-holes.ts";
 import { readiedSpellInitialHoles } from "./readied-initial-holes.ts";
@@ -466,6 +472,7 @@ function compelledHaltActs(input: {
     ...environmentEndedPersistentAreaSaveDamageActs(input.state, input.actorId),
   );
   input.acts.push(...endBurningForEnvironmentActs(input.state, input.actorId));
+  input.acts.push(...endAttachmentActs(input.state, input.actorId));
   input.acts.push(
     ...persistentAreaSaveConditionEscapeAreaRemovalActs(
       input.state,
@@ -778,6 +785,7 @@ function discoverBattleActsWithoutRouteEvents(
   if (hasOpenStatBlockMultiattackDispatch) {
     acts.push(...movementActs(state, actorId));
     acts.push(...proneTransitionActs(state, actor));
+    acts.push(...detachFromCreatureActs(state, actorId));
     acts.push(...objectInteractionActs(state, actor));
     acts.push(...changeWeaponAfterAttackActs(state, actor));
     acts.push(...persistentAreaSaveConditionEndTurnActs(state, actorId));
@@ -880,6 +888,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...unarmedStrikeOptionActs(state, actorId));
   acts.push(...escapeGrappleActs(state, actorId));
   acts.push(...stanchWoundActs(state, actorId));
+  acts.push(...detachMonsterActs(state, actorId));
   acts.push(...extinguishFireActs(state, actorId));
   for (const { targetId, effect } of spellRestraintEffectEntries(state)) {
     if (
@@ -957,6 +966,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...movablePersistentAreaExitActs(state, actorId));
   acts.push(...protectionRelevantEffectSaveActs(state, actorId));
   acts.push(...proneTransitionActs(state, actor));
+  acts.push(...detachFromCreatureActs(state, actorId));
   acts.push(...objectInteractionActs(state, actor));
   acts.push(...changeWeaponAfterAttackActs(state, actor));
   acts.push(...weaponGripChangeActs(state, actor));
@@ -968,6 +978,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...environmentEndedPersistentAreaTraitActs(state, actorId));
   acts.push(...environmentEndedPersistentAreaSaveDamageActs(state, actorId));
   acts.push(...endBurningForEnvironmentActs(state, actorId));
+  acts.push(...endAttachmentActs(state, actorId));
   acts.push(
     ...persistentAreaSaveConditionEscapeAreaRemovalActs(state, actorId),
   );
@@ -2448,6 +2459,7 @@ const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
   "endTurn",
   "move",
   "standFromProne",
+  "detachFromCreature",
   "dropProne",
   ...OBJECT_INTERACTION_COMMANDS,
 ] as const satisfies readonly BattleRuntimeCommand[];
@@ -2536,6 +2548,72 @@ function endBurningForEnvironmentActs(
         ]
       : [],
   );
+}
+
+/** What the actor can spend movement on to detach itself from a creature. */
+function detachFromCreatureActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  if (!canSpendMovement(state.currentTurnResources)) return [];
+  return selfDetachableAttachments(state, actorId).map((attachment) => ({
+    subject: attachmentRuntimeSubject(
+      actorId,
+      "detachFromCreature",
+      attachment,
+    ),
+    initialHoles: [],
+  }));
+}
+
+/** The table's rulings that something moved a monster and its target apart. */
+function endAttachmentActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return battleAttachments(state).map((attachment) => ({
+    subject: attachmentRuntimeSubject(actorId, "endAttachment", attachment),
+    initialHoles: [],
+  }));
+}
+
+function attachmentRuntimeSubject(
+  actorId: CombatantId,
+  command: "detachFromCreature" | "endAttachment",
+  { hostId, effect }: BattleAttachment,
+): BattleActDiscoveryCandidate["subject"] {
+  return {
+    tag: "runtimeCommand",
+    actorId,
+    command,
+    targetId: hostId,
+    effectRef: effect.effectRef,
+  };
+}
+
+/** The actor's actions to detach monsters from itself or another creature. */
+function detachMonsterActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  if (!actorCanTakeEffectEndingAction(state, actorId)) return [];
+  return attachmentsDetachableByAction(state, actorId).map((attachment) => ({
+    subject: {
+      tag: "action",
+      actorId,
+      action: "detachCreature",
+      targetId: attachment.hostId,
+      effectRef: attachment.effect.effectRef,
+    },
+    initialHoles: Match.value(
+      detachMonsterRequest(state, attachment, actorId),
+    ).pipe(
+      Match.when({ kind: "none" }, () => []),
+      Match.when({ kind: "check" }, ({ check }) => [check.hole]),
+      Match.when({ kind: "reachFact" }, ({ hole }) => [hole]),
+      Match.exhaustive,
+    ),
+  }));
 }
 
 /** The actor's actions to stanch its own wounds or another creature's. */

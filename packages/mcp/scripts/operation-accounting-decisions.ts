@@ -419,6 +419,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "action.detachCreature": account(
+      "operation",
+      "action.detachCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/detach-monster.ts",
+        "resolveDetachMonster",
+      ),
+      REASONS.admittedSubject,
+    ),
     "actionSpell.cast": account(
       "dispatch",
       "actionSpell.cast",
@@ -790,6 +799,24 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/extinguish-fire.ts",
         "resolveEndBurningForEnvironment",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.endAttachment": account(
+      "operation",
+      "runtimeCommand.endAttachment",
+      at(
+        "packages/battle-runtime/src/battle-reducer/detach-monster.ts",
+        "resolveEndAttachment",
+      ),
+      REASONS.admittedSubject,
+    ),
+    "runtimeCommand.detachFromCreature": account(
+      "operation",
+      "runtimeCommand.detachFromCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/detach-monster.ts",
+        "resolveDetachFromCreature",
       ),
       REASONS.admittedSubject,
     ),
@@ -1412,6 +1439,15 @@ export const OPERATION_ACCOUNTING = {
     "action.stanchWound": account(
       "operation",
       "action.stanchWound",
+      at(
+        "packages/battle-runtime/src/battle-reducer/readied-release.ts",
+        "resolveReleaseReadiedActionCommand",
+      ),
+      "Release resolves the retained action subject. The ChatGPT route must narrow that subject to its named action tool before calling the shared runtime resolver.",
+    ),
+    "action.detachCreature": account(
+      "operation",
+      "action.detachCreature",
       at(
         "packages/battle-runtime/src/battle-reducer/readied-release.ts",
         "resolveReleaseReadiedActionCommand",

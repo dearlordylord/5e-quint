@@ -129,6 +129,8 @@ import {
 import { SUPPORTED_STAT_BLOCK_BONUS_ACTION_STANDARD_ACTIONS } from "./battle-runtime-protocol.ts";
 import {
   escapeSpellRestraintAbilityCheckHoleKey,
+  detachMonsterAbilityCheckHoleKey,
+  detachMonsterReachFactsHoleKey,
   stanchWoundAbilityCheckHoleKey,
   grantedAreaSaveDamageActionHoleKey,
 } from "./selected-effect-hole-key.ts";
@@ -1339,6 +1341,11 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetId: CombatantId,
   }),
   Schema.Struct({
+    kind: Schema.Literal("monsterDetacherWithin5Feet"),
+    actorId: CombatantId,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
     kind: Schema.Literal("woundStancherWithin5Feet"),
     actorId: CombatantId,
     targetId: CombatantId,
@@ -1809,6 +1816,7 @@ const BattleSpellTurnStartDamageSourceSchema = Schema.Struct({
       dc: DcSourceSchema,
     }),
     Schema.Struct({ kind: Schema.Literal("burning") }),
+    Schema.Struct({ kind: Schema.Literal("attachedMonster") }),
   ]),
   damage: SpellTurnDamageSchema,
 });
@@ -1818,6 +1826,7 @@ const SPELL_TURN_START_DAMAGE_EFFECT_KINDS = {
   condition: "condition",
   saveToEnd: "spellTurnStartDamageAndSave",
   burning: "burning",
+  attachedMonster: "attachedMonster",
 } as const satisfies Record<
   BattleSpellTurnStartDamageRollHole["spellTurnStartDamage"]["trigger"]["kind"],
   BattleActiveEffect["kind"]
@@ -3198,6 +3207,16 @@ const BattleHolePayloadMembers = [
       actorId: CombatantId,
       sourceProcedureRef: BattleProcedureExecutionRef,
       size: Schema.Literals(SIZES),
+    }),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("targetSpatialFacts"),
+    attachedMonsterReachRequest: Schema.Struct({
+      kind: Schema.Literal("monsterDetacherWithin5Feet"),
+      actorId: CombatantId,
+      targetId: CombatantId,
     }),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
@@ -6210,7 +6229,8 @@ type BattleFillEncoded =
       readonly spatialFacts?: readonly {
         readonly kind:
           | "spellRestraintEscapeActorWithinTargetReach"
-          | "woundStancherWithin5Feet";
+          | "woundStancherWithin5Feet"
+          | "monsterDetacherWithin5Feet";
         readonly actorId: string;
         readonly targetId: string;
       }[];
@@ -7450,6 +7470,7 @@ export const BattleFillSchema: Schema.Codec<
             kind: Schema.Literals([
               "spellRestraintEscapeActorWithinTargetReach",
               "woundStancherWithin5Feet",
+              "monsterDetacherWithin5Feet",
             ]),
             actorId: CombatantId,
             targetId: CombatantId,
@@ -10215,6 +10236,7 @@ function serializedBattleHoleExecutionReferences(
               hole.sizeChangeSpaceRequest.actorId,
             ),
           ]),
+          Match.when({ attachedMonsterReachRequest: Match.any }, () => []),
           Match.when({ linkedEffectSeparation: Match.any }, (hole) => [
             source(
               hole.linkedEffectSeparation.sourceProcedureRef,
@@ -10602,6 +10624,8 @@ function serializedRuntimeCommandReferencePolicy(
       endPersistentAreaSaveDamageForEnvironment: actorOwned,
       endPersistentAreaTraitForEnvironment: actorOwned,
       endBurningForEnvironment: actorOwned,
+      detachFromCreature: actorOwned,
+      endAttachment: actorOwned,
       grantedAreaSaveDamageAction: actorOwned,
       endConcentration: actorOwned,
       endOngoingFeature: actorOwned,
@@ -11318,9 +11342,17 @@ function isOnlyAbilityCheckHole(
   holes: readonly EncodedBattleHole[],
   key: string,
 ): boolean {
+  return isOnlyHoleOfKind("abilityCheck", holes, key);
+}
+
+function isOnlyHoleOfKind(
+  kind: EncodedBattleHole["kind"],
+  holes: readonly EncodedBattleHole[],
+  key: string,
+): boolean {
   return (
     holes.length === 1 &&
-    holes[0]?.kind === "abilityCheck" &&
+    holes[0]?.kind === kind &&
     holes[0].holeId === holeId(key) &&
     holes[0].holeInstanceKey === holeInstanceKey(key)
   );
@@ -11345,6 +11377,19 @@ function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
         holes,
         stanchWoundAbilityCheckHoleKey(stanch.effectRef),
       ),
+    ),
+    Match.when(
+      { tag: "action", action: "detachCreature" },
+      (detach) =>
+        isOnlyAbilityCheckHole(
+          holes,
+          detachMonsterAbilityCheckHoleKey(detach.effectRef),
+        ) ||
+        isOnlyHoleOfKind(
+          "targetSpatialFacts",
+          holes,
+          detachMonsterReachFactsHoleKey(detach.effectRef),
+        ),
     ),
     Match.when(
       { tag: "runtimeCommand", command: "grantedAreaSaveDamageAction" },
@@ -11452,6 +11497,8 @@ function selectedOccurrenceSubjectRequiresNoOccurrenceHole(
         ),
         Match.when("persistentAreaSaveDamageExit", () => true),
         Match.when("linkedDefenseResistanceDamageShareSeparation", () => true),
+        Match.when("detachFromCreature", () => true),
+        Match.when("endAttachment", () => true),
         Match.orElse(() => false),
       ),
     ),

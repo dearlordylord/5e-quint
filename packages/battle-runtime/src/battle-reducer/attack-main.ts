@@ -2927,6 +2927,7 @@ function resolveSelectedAttackBeforeDamage<
     attackerId,
     targetId: target.combatantId,
     attack,
+    attackRoll: effectiveAttackRoll,
     hit,
     targetSpatialFacts: fillSet.targetSpatialFacts,
   });

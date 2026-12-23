@@ -163,19 +163,26 @@ function contextualInputInstructions(
   ];
 }
 
+/** The fact a hole asks the table for once, not once for each target. */
+function singleSpatialFactRequest(hole: BattleHole) {
+  if ("sphereFactRequest" in hole) return hole.sphereFactRequest;
+  if ("sizeChangeSpaceRequest" in hole) return hole.sizeChangeSpaceRequest;
+  return "attachedMonsterReachRequest" in hole
+    ? hole.attachedMonsterReachRequest
+    : undefined;
+}
+
 function requestedSpatialFacts(
   schema: McpOutputSchema,
   hole: BattleHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema | undefined {
+  const singleRequest = singleSpatialFactRequest(hole);
   const request =
-    "sphereFactRequest" in hole
-      ? hole.sphereFactRequest
-      : "sizeChangeSpaceRequest" in hole
-        ? hole.sizeChangeSpaceRequest
-        : "targetSpatialFactRequest" in hole
-          ? hole.targetSpatialFactRequest
-          : undefined;
+    singleRequest ??
+    ("targetSpatialFactRequest" in hole
+      ? hole.targetSpatialFactRequest
+      : undefined);
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
   const facts = alternatives(record(array.items), definitions).filter((fact) =>
@@ -188,9 +195,7 @@ function requestedSpatialFacts(
   return {
     ...array,
     minItems: 1,
-    ...("sphereFactRequest" in hole || "sizeChangeSpaceRequest" in hole
-      ? { maxItems: 1 }
-      : {}),
+    ...(singleRequest === undefined ? {} : { maxItems: 1 }),
     items: {
       anyOf: facts.map((fact) => ({
         ...fact,
@@ -216,6 +221,10 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sizeChangeSpaceRequest" in hole)
     return [
       "Supply exactly one spatialFacts entry matching sizeChangeSpaceRequest, with bigEnough true when the table rules that the creature's space has room for it at that size and false when it doesn't.",
+    ];
+  if ("attachedMonsterReachRequest" in hole)
+    return [
+      "Supply exactly one spatialFacts entry matching attachedMonsterReachRequest, confirming that the creature is within 5 feet of the attached monster. Without that the creature can't detach it.",
     ];
   if (
     "targetSpatialFactRequest" in hole &&

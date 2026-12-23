@@ -98,6 +98,7 @@ export const BATTLE_SUBJECT_ACTIONS = [
   "shakeAwakeFromStagedCondition",
   "shakeAwakeFromAreaControl",
   "stanchWound",
+  "detachCreature",
   "extinguishFire",
 ] as const;
 export type BattleSubjectAction = (typeof BATTLE_SUBJECT_ACTIONS)[number];
@@ -204,6 +205,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "continueSpellCasting",
   "move",
   "standFromProne",
+  "detachFromCreature",
   "dropProne",
   "interactWithObject",
   "pickUpHeldWeapon",
@@ -242,6 +244,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "creatureTypeProtectionPossessionAttempt",
   "endPersistentAreaTraitForEnvironment",
   "endBurningForEnvironment",
+  "endAttachment",
   "linkedDefenseResistanceDamageShareSeparation",
   "fixedCostMovementReplacement",
   "grantedAreaSaveDamageAction",
@@ -1050,6 +1053,13 @@ export const BattleReadyActionSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("action"),
     actorId: CombatantId,
+    action: Schema.Literal("detachCreature"),
+    targetId: CombatantId,
+    effectRef: BattleEffectExecutionRef,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("action"),
+    actorId: CombatantId,
     action: Schema.Literal("extinguishFire"),
   }),
   BattleInteractWithObjectSubjectSchema,
@@ -1601,6 +1611,22 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("detachFromCreature"),
+    ...RejectRedundantSpellSourceFields,
+    effectRef: BattleEffectExecutionRef,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
+    command: Schema.Literal("endAttachment"),
+    ...RejectRedundantSpellSourceFields,
+    effectRef: BattleEffectExecutionRef,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("linkedDefenseResistanceDamageShareSeparation"),
     ...RejectRedundantSpellSourceFields,
     effectRef: BattleEffectExecutionRef,
@@ -1756,6 +1782,7 @@ function battleActionSubjectProcedureRefs(
       shakeAwakeFromStagedCondition: noProcedureExecutionReferences,
       shakeAwakeFromAreaControl: noProcedureExecutionReferences,
       stanchWound: noProcedureExecutionReferences,
+      detachCreature: noProcedureExecutionReferences,
       extinguishFire: noProcedureExecutionReferences,
     }),
   );
@@ -1817,6 +1844,8 @@ function battleRuntimeCommandProcedureRefs(
       creatureTypeProtectionPossessionAttempt: noProcedureExecutionReferences,
       endPersistentAreaTraitForEnvironment: noProcedureExecutionReferences,
       endBurningForEnvironment: noProcedureExecutionReferences,
+      detachFromCreature: noProcedureExecutionReferences,
+      endAttachment: noProcedureExecutionReferences,
       linkedDefenseResistanceDamageShareSeparation:
         noProcedureExecutionReferences,
       fixedCostMovementReplacement: noProcedureExecutionReferences,
@@ -1918,6 +1947,8 @@ export function battleSubjectProcedureRefsBelongToOwners(
         creatureTypeProtectionPossessionAttempt: (v) => v.actorId,
         endPersistentAreaTraitForEnvironment: (v) => v.actorId,
         endBurningForEnvironment: (v) => v.actorId,
+        detachFromCreature: (v) => v.actorId,
+        endAttachment: (v) => v.actorId,
         linkedDefenseResistanceDamageShareSeparation: (v) => v.actorId,
         fixedCostMovementReplacement: (v) => v.actorId,
         grantedAreaSaveDamageAction: (v) => v.actorId,
@@ -2009,6 +2040,7 @@ function battleActionSubjectBoundExecutionReferences(
       shakeAwakeFromStagedCondition: noBoundExecutionReferences,
       shakeAwakeFromAreaControl: noBoundExecutionReferences,
       stanchWound: targetActiveEffectReference,
+      detachCreature: targetActiveEffectReference,
       extinguishFire: noBoundExecutionReferences,
     }),
   );
@@ -2137,6 +2169,8 @@ function battleRuntimeCommandBoundExecutionReferences(
       creatureTypeProtectionPossessionAttempt: noBoundExecutionReferences,
       endPersistentAreaTraitForEnvironment: noBoundExecutionReferences,
       endBurningForEnvironment: noBoundExecutionReferences,
+      detachFromCreature: targetEffect,
+      endAttachment: targetEffect,
       linkedDefenseResistanceDamageShareSeparation: targetEffect,
       fixedCostMovementReplacement: actorEffect,
       grantedAreaSaveDamageAction: actorEffect,
@@ -2552,6 +2586,7 @@ function battleSubjectKey(subject: BattleSubject): string {
           Match.whenOr(
             { tag: "action", action: "escapeSpellRestraint" },
             { tag: "action", action: "stanchWound" },
+            { tag: "action", action: "detachCreature" },
             (action) =>
               JSON.stringify([
                 action.tag,

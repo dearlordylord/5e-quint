@@ -42,6 +42,10 @@ import {
   supportedStatBlockAttackMovementAndNextAttackRiders,
 } from "./statblock-attack-forced-movement-support.ts";
 import {
+  statBlockAttackHitEffectIsAttach,
+  supportedStatBlockAttackAttachRiders,
+} from "./statblock-attack-attachment-support.ts";
+import {
   statBlockAttackHitEffectIsStartBurning,
   supportedStatBlockAttackBurningRiders,
 } from "./statblock-attack-burning-support.ts";
@@ -203,8 +207,8 @@ function supportedStatBlockStraightMovementBonusDamage(
  * A supported hit effect that follows the damage: a size-gated condition, a
  * drain, a straight-movement rider, a grapple, a condition for a time, a push
  * or pull, Advantage or Disadvantage on a next attack roll, a saving throw, a
- * limit on Reactions or Speed, or a fire it starts. The attack's damage walk
- * skips it, and attack admission accepts it.
+ * limit on Reactions or Speed, a fire it starts, or an attachment. The
+ * attack's damage walk skips it, and attack admission accepts it.
  */
 export function statBlockAttackHitEffectIsRider(
   effect: CreatureAttackRollMechanics["onHit"][number],
@@ -220,6 +224,7 @@ export function statBlockAttackHitEffectIsRider(
       statBlockAttackHitEffectIsSavingThrow,
       statBlockAttackHitEffectIsLimit,
       statBlockAttackHitEffectIsStartBurning,
+      statBlockAttackHitEffectIsAttach,
     ].some((isRider) => isRider(effect))
   );
 }
@@ -378,6 +383,7 @@ export function selectedStatBlockAttackRollOptions(
   const [savingThrowRider] = supportedStatBlockAttackSavingThrowRiders(attack);
   const [limitRider] = supportedStatBlockAttackLimitRiders(attack);
   const [burningRider] = supportedStatBlockAttackBurningRiders(attack);
+  const [attachRider] = supportedStatBlockAttackAttachRiders(attack);
   return selectedStatBlockAttackDamageOptions(damage).flatMap(
     (selectedDamage): readonly SelectedStatBlockAttackRollMechanics[] => {
       const onHit = {
@@ -393,6 +399,7 @@ export function selectedStatBlockAttackRollOptions(
         ...optionalProperty("savingThrowRider", savingThrowRider),
         ...optionalProperty("limitRider", limitRider),
         ...optionalProperty("burningRider", burningRider),
+        ...optionalProperty("attachRider", attachRider),
         ...optionalProperty("hitPointMaximumDecrease", hitPointMaximumDecrease),
       };
       const common = {

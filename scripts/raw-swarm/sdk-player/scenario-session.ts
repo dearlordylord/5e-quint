@@ -2869,6 +2869,18 @@ export function scenarioTableSpatialFactFills(input: {
       });
     }
 
+    if (
+      input.subject.tag === "action" &&
+      input.subject.action === "detachCreature" &&
+      input.subject.actorId !== input.subject.targetId
+    ) {
+      return Result.fail({
+        tag: "table-spatial-fact-projection",
+        message:
+          "Detaching a monster from another creature is unsupported: the public Battle hole exposes no canonical reach constraint, so spatial facts cannot be player-authored.",
+      });
+    }
+
     if (fill.kind !== "targetChoice") {
       projectedFills.push(fill);
       continue;

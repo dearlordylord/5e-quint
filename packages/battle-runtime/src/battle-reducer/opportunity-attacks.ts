@@ -1260,6 +1260,7 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     attackerId: input.context.input.subject.reactorId,
     targetId: input.target.combatantId,
     attack: input.attack,
+    attackRoll: input.effectiveAttackRoll,
     hit: input.hit,
     targetSpatialFacts: input.context.targetSpatialFacts,
   });

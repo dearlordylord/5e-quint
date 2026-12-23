@@ -126,8 +126,9 @@ export function conditionEffectHasCharmedConsequences(
 
 /**
  * A creature's conditions: its standalone conditions, the conditions its
- * active effects give and those a grapple gives it, less those an effect or an
- * aura makes it immune to while that effect or aura lasts. RAW:
+ * active effects give, those of a monster attached to it included, and those a
+ * grapple gives it, less those an effect or an aura makes it immune to while
+ * that effect or aura lasts. RAW:
  * rules-glossary.md, "Immunity": "If you have Immunity to a damage type or a
  * condition, it doesn't affect you in any way." `auraImmunities` are the conditions the auras the creature
  * benefits from make it immune to (Aura of Courage, Aura of Devotion): facts
@@ -177,7 +178,12 @@ function conditionsLessImmunities(
         ? [...effect.conditions, "incapacitated"]
         : effect.conditions,
     )
-    .concat(grappleConditionsAffecting(creature, grappleConditions))
+    .concat(
+      unappliedConditionsAffecting(creature, [
+        ...grappleConditions,
+        ...attachmentConditions(creature),
+      ]),
+    )
     .filter((condition) => !immunities.includes(condition))
     .reduce(applyCondition, standalone);
   return immuneToProne ? { ...conditions, prone: false } : conditions;
@@ -195,19 +201,34 @@ function dependsOnConditionIn(
   );
 }
 
-// A stat block's own condition immunities also keep off a grapple's conditions:
-// no application checked them, as one does for a standalone condition.
-function grappleConditionsAffecting(
+// What a monster attached to the creature gives it: the Cloaker's own
+// condition, or the one a Darkmantle that covers it gives.
+function attachmentConditions({
+  activeEffects,
+}: ConditionLedgerCreature): readonly Condition[] {
+  return activeEffects.flatMap((effect) =>
+    effect.kind === "attachedMonster"
+      ? [effect.targetCondition, effect.covering?.condition].filter(
+          (condition) => condition !== undefined,
+        )
+      : [],
+  );
+}
+
+// A stat block's own condition immunities also keep off the conditions of a
+// grapple or an attached monster: no application checked them, as one does for
+// a standalone condition.
+function unappliedConditionsAffecting(
   creature: ConditionLedgerCreature,
-  grappleConditions: readonly Condition[],
+  conditions: readonly Condition[],
 ): readonly Condition[] {
   const { origin } = creature;
   return origin?.kind === "statBlock"
-    ? grappleConditions.filter(
+    ? conditions.filter(
         (condition) =>
           !origin.mechanics.immunities.conditions.includes(condition),
       )
-    : grappleConditions;
+    : conditions;
 }
 
 /**

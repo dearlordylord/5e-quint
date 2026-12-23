@@ -2671,6 +2671,12 @@ export type BattleTargetSpatialFact =
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
     }
+  /** The creature is within 5 feet of the attached monster (`targetId`). */
+  | {
+      readonly kind: "monsterDetacherWithin5Feet";
+      readonly actorId: CombatantId;
+      readonly targetId: CombatantId;
+    }
   | {
       readonly kind: "stagedConditionShakeAwakeActorWithin5Feet";
       readonly actorId: CombatantId;
@@ -2945,7 +2951,8 @@ export type BattleAbilityCheckSpatialFact = Extract<
   {
     readonly kind:
       | "spellRestraintEscapeActorWithinTargetReach"
-      | "woundStancherWithin5Feet";
+      | "woundStancherWithin5Feet"
+      | "monsterDetacherWithin5Feet";
   }
 >;
 export type BattleResolvedMovement = {
@@ -5268,7 +5275,7 @@ type BattleCreatureStateCommon = {
   readonly armorClass: ArmorClassState;
   readonly size: Size;
   readonly zeroHpLifecycle: ZeroHpLifecycle;
-  /** The creature's Exhaustion level, which no battle procedure changes. */
+  /** The creature's Exhaustion level, which only suffocating changes. */
   readonly exhaustionLevel: BattleExhaustionLevel;
   readonly reactionAvailable: boolean;
   readonly movementSpentFeet: MovementFeet;
@@ -6122,6 +6129,21 @@ export type BattleLinkedEffectSeparationFactsHole = {
     readonly rangeFeet: MovementFeet;
   };
   readonly requiresTableSpatialFact: true;
+};
+/**
+ * Asks the table whether a creature is close enough to a monster attached to
+ * another creature to take an action to detach it.
+ */
+export type BattleAttachedMonsterReachFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly attachedMonsterReachRequest: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "monsterDetacherWithin5Feet" }
+  >;
 };
 export type BattleAreaWindStrength =
   | { readonly kind: "strong" }
@@ -7053,7 +7075,8 @@ export type BattleSpellTurnStartDamageRollHole = Extract<
           readonly ability: Ability;
           readonly dc: DcSource;
         }
-      | { readonly kind: "burning" };
+      | { readonly kind: "burning" }
+      | { readonly kind: "attachedMonster" };
     readonly damage: SpellTurnStartDamage;
   };
   /** The modifiers the caster's features can add to this later roll. */
@@ -8655,6 +8678,7 @@ export const BATTLE_START_TURN_OCCURRENCE_KINDS = [
   "spellTurnStartDamageAndSave",
   "woundHitPointLoss",
   "burningDamage",
+  "attachedMonsterDamage",
   "persistentAreaSourceTurnTranslation",
 ] as const;
 export type BattleStartTurnOccurrenceKind =
@@ -8965,6 +8989,7 @@ export type BattleHole =
   | BattleSpellCastReactionFactsHole
   | BattleTurnConstraintSomaticSpellFailureOutcomeHole
   | BattleLinkedEffectSeparationFactsHole
+  | BattleAttachedMonsterReachFactsHole
   | BattleUnitFeatureSphereFactsHole
   | BattleOngoingFeatureSizeChangeSpaceFactsHole
   | BattleAreaWindStrengthHole
@@ -10011,6 +10036,13 @@ export type StanchWoundBattleResolutionInput = BattleResolutionInputForSubject<
     { readonly tag: "action"; readonly action: "stanchWound" }
   >
 >;
+export type DetachMonsterBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      { readonly tag: "action"; readonly action: "detachCreature" }
+    >
+  >;
 export type ExtinguishFireBattleResolutionInput =
   BattleResolutionInputForSubject<
     Extract<

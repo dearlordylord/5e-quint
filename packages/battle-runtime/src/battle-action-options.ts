@@ -29,7 +29,11 @@ import { optionalProperty } from "./optional-property.ts";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { AttackRollAbility } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { CharacterWeaponAttackExecutionWeapon } from "./character-weapon-execution-schema.ts";
-import type { WoundFacts } from "./active-effect/types.ts";
+import type {
+  AttachmentCondition,
+  AttachmentFacts,
+  WoundFacts,
+} from "./active-effect/types.ts";
 import type { AttackDamageAbilityModifierChoice } from "./battle-reducer/attack-damage-ability-modifier-choice.ts";
 import {
   statBlockAttackDamageSelectionsEqual,
@@ -215,6 +219,17 @@ export type StatBlockAttackStartBurningEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "start_burning" }
 >;
+
+/** The monster's attachment to its target (Proboscis, Attach, Crush). */
+export type StatBlockAttackAttachEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "attach_to_target" }
+> & {
+  readonly whileAttached: {
+    readonly targetCondition?: AttachmentCondition;
+    readonly coversTarget?: { readonly condition: AttachmentCondition };
+  };
+};
 
 /** Extra damage and Prone after a straight move at the target (Ram). */
 type SupportedStatBlockAttackStraightMovementRiderEffect = Extract<
@@ -404,6 +419,7 @@ type SupportedStatBlockAttackEffectList =
         | StatBlockAttackNextAttackRollEffect
         | StatBlockAttackSavingThrowEffect
         | StatBlockAttackLimitEffect
+        | StatBlockAttackAttachEffect
       ),
     ]
   | readonly [
@@ -631,6 +647,18 @@ export type StatBlockAttackBurningRider = Omit<
   StatBlockAttackStartBurningEffect,
   "kind"
 >;
+
+/**
+ * "The stirge attaches to the target", what that does, and which targets it
+ * covers when its attack roll had Advantage.
+ */
+export type StatBlockAttackAttachRider = AttachmentFacts & {
+  readonly targetSizePredicate?: StatBlockAttackHitTargetSizePredicate;
+  readonly covering?: {
+    readonly targetSizePredicate: StatBlockAttackHitTargetSizePredicate;
+    readonly condition: AttachmentCondition;
+  };
+};
 
 /**
  * "First Failure: The target has the Restrained condition. The target repeats
@@ -1035,6 +1063,7 @@ export type SelectedStatBlockAttackHitEffects = {
   readonly nextAttackRollRider?: StatBlockAttackNextAttackRollRider;
   readonly limitRider?: StatBlockAttackLimitRider;
   readonly burningRider?: StatBlockAttackBurningRider;
+  readonly attachRider?: StatBlockAttackAttachRider;
   readonly savingThrowRider?: StatBlockAttackSavingThrowRider;
   /**
    * The hit drains the target's Hit Point maximum by the damage it takes, or

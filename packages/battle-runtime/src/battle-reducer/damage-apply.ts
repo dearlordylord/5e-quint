@@ -45,6 +45,7 @@ import type {
   StatBlockAttackLimit,
   StatBlockAttackTimedConditions,
 } from "../battle-action-options.ts";
+import { attachmentHostsSharingDamage } from "./attachments.ts";
 import { battleWithStatBlockAttackLimit } from "./stat-block-attack-limit.ts";
 import { battleWithStatBlockAttackTimedConditions } from "./stat-block-timed-condition.ts";
 import {
@@ -960,17 +961,16 @@ export function linkedDefenseResistanceDamageShareConcentrationSavingThrowHoles(
   if (input.damageAmount <= 0) {
     return [];
   }
-  return linkedDefenseResistanceDamageShareCasters(
-    input.state,
-    input.target,
-  ).flatMap((caster) => {
-    const hole = concentrationSavingThrowHole(
-      input.state,
-      caster,
-      input.damageAmount,
-    );
-    return hole === null ? [] : [hole];
-  });
+  return creaturesTakingTheSameDamage(input.state, input.target).flatMap(
+    (sharer) => {
+      const hole = concentrationSavingThrowHole(
+        input.state,
+        sharer,
+        input.damageAmount,
+      );
+      return hole === null ? [] : [hole];
+    },
+  );
 }
 
 export function damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck(input: {
@@ -1060,15 +1060,13 @@ function linkedDefenseResistanceDamageShareSaveGatedConditionWithRepeatRepeatSav
   readonly damageAmount: number;
   readonly damageOccurrenceKey: SaveGatedConditionDamageOccurrenceKey;
 }): ReturnType<typeof saveGatedConditionWithRepeatDamageRepeatSaveHoles> {
-  return linkedDefenseResistanceDamageShareCasters(
-    input.state,
-    input.target,
-  ).flatMap((caster) =>
-    saveGatedConditionWithRepeatDamageRepeatSaveHoles(
-      input.state,
-      caster,
-      input.damageOccurrenceKey,
-    ),
+  return creaturesTakingTheSameDamage(input.state, input.target).flatMap(
+    (sharer) =>
+      saveGatedConditionWithRepeatDamageRepeatSaveHoles(
+        input.state,
+        sharer,
+        input.damageOccurrenceKey,
+      ),
   );
 }
 
@@ -1079,20 +1077,15 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
   readonly concentrationSavingThrows: readonly ConcentrationSavingThrowFill[];
   readonly saveGatedConditionDamageRepeatSave: SaveGatedConditionDamageRepeatSaveContext;
 }): BattleState {
-  return input.target.activeEffects
-    .filter(isLinkedDefenseResistanceDamageShareEffect)
-    .reduce((state, effect) => {
-      const caster = linkedDefenseResistanceDamageShareCaster(
-        state,
-        input.target,
-        effect.sourceCombatantId,
-      );
-      if (caster === null) {
+  return creaturesTakingTheSameDamage(input.state, input.target).reduce(
+    (state, { combatantId }) => {
+      const sharer = state.combatants.get(combatantId);
+      if (sharer === undefined) {
         return state;
       }
       const concentrationSave = concentrationSavingThrowHole(
         input.state,
-        caster,
+        sharer,
         input.damageAmount,
       );
       const concentrationSavingThrow =
@@ -1103,7 +1096,7 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
             );
       return applyBattleHitPointDamage({
         state,
-        target: caster,
+        target: sharer,
         damageAmount: input.damageAmount,
         deathFailuresAtZeroHp: 1,
         concentrationSavingThrow,
@@ -1111,7 +1104,42 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
           input.saveGatedConditionDamageRepeatSave,
         suppressLinkedDefenseResistanceDamageShareDamageShare: true,
       });
-    }, input.state);
+    },
+    input.state,
+  );
+}
+
+/**
+ * Everyone who takes the damage this creature takes: those who warded it with
+ * Warding Bond, the creature it is attached to if it is a Cloaker, and those
+ * who warded that creature. Each takes it once.
+ */
+function creaturesTakingTheSameDamage(
+  state: BattleState,
+  target: BattleCreatureState,
+): readonly BattleCreatureState[] {
+  const hosts = attachmentHostsSharingDamage(state, target.combatantId).flatMap(
+    (hostId) => {
+      const host = state.combatants.get(hostId);
+      return host === undefined || zeroHpLifecycleIsTerminal(host)
+        ? []
+        : [host];
+    },
+  );
+  const sharers = [
+    ...linkedDefenseResistanceDamageShareCasters(state, target),
+    ...hosts,
+    ...hosts.flatMap((host) =>
+      linkedDefenseResistanceDamageShareCasters(state, host),
+    ),
+  ];
+  return [
+    ...new Map(
+      sharers
+        .filter(({ combatantId }) => combatantId !== target.combatantId)
+        .map((sharer) => [sharer.combatantId, sharer]),
+    ).values(),
+  ];
 }
 
 function linkedDefenseResistanceDamageShareCasters(
@@ -1695,6 +1723,35 @@ export function applyBattleHitPointLoss(input: {
     projection,
     projectPositiveHpDamageOutcome({ state, target, projection }),
     input.disposition,
+  );
+  return battleAfterZeroHitPointConsequences({
+    state: battleWithReducedCreature({
+      state,
+      target,
+      reduced,
+      concentrationEnds: concentrationEndsAfterDamage(
+        target,
+        reduced,
+        undefined,
+      ),
+    }),
+    target,
+    nextHp: reduced.hp,
+    shareDamage: (reducedState) => reducedState,
+  });
+}
+
+/** The battle once something other than damage kills a creature. */
+export function battleAfterCreatureDies(
+  state: BattleState,
+  target: BattleCreatureState,
+): BattleState {
+  const reduced = applyInstantDeath(
+    battleCreatureStateWithoutKnockOut(
+      target,
+      Hp(0),
+      target.standaloneConditions,
+    ),
   );
   return battleAfterZeroHitPointConsequences({
     state: battleWithReducedCreature({

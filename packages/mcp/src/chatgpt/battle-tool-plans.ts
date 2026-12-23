@@ -219,6 +219,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when the table rules that the fire on a burning creature goes out because it is doused, submerged, or suffocated. It costs no action.",
   },
+  report_monster_detached: {
+    family: "events",
+    description:
+      "Use when the table rules that something, such as teleportation or a push, moved an attached monster and its target apart. It costs neither of them anything.",
+  },
   report_linked_defense_separation: {
     family: "events",
     description:
@@ -264,6 +269,16 @@ export const CHATGPT_BATTLE_TOOLS = {
     family: "battleActions",
     description:
       "Use when a burning combatant takes an action to extinguish the fire on itself by dropping Prone and rolling on the ground.",
+  },
+  detach_monster: {
+    family: "battleActions",
+    description:
+      "Use when a combatant takes an action to detach a monster that is attached to it, or to a creature within its reach where the monster allows that. Some monsters need a Strength (Athletics) check.",
+  },
+  detach_self: {
+    family: "battleActions",
+    description:
+      "Use when a monster that is attached to a creature spends 5 feet of its movement to detach itself. It can't move in any other way before it does.",
   },
   stanch_wound: {
     family: "battleActions",

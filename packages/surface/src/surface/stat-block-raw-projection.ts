@@ -85,6 +85,7 @@ import type {
 } from "./stat-block-types.ts";
 import {
   multiattackDispatchProcedureOrdinals,
+  STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS,
   STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
   resolvedStatBlockThrownWeapon,
@@ -561,6 +562,43 @@ const AttackEffectProjectionSchema = Schema.Union([
     kind: Schema.Literal("start_burning"),
     creaturesAreUnaffected: exactOptional(Schema.Literal(true)),
     flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attach_to_target"),
+    maxCreatureSize: exactOptional(SizeSchema),
+    whileAttached: Schema.Struct({
+      sourceAttacks: Schema.Literals(STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS),
+      targetCondition: exactOptional(ConditionSchema),
+      turnStartDamage: exactOptional(
+        Schema.Struct({
+          damageType: DamageTypeSchema,
+          amount: DamageAmountProjectionSchema,
+        }),
+      ),
+      halvesDamageAndTargetTakesTheSame: exactOptional(Schema.Literal(true)),
+      coversTarget: exactOptional(
+        Schema.Struct({
+          when: Schema.Literal("attack_roll_had_advantage"),
+          maxCreatureSize: SizeSchema,
+          condition: ConditionSchema,
+          suffocating: Schema.Literal(true),
+        }),
+      ),
+      sourceMovesOnlyWithTarget: exactOptional(Schema.Literal(true)),
+    }),
+    detach: Schema.Struct({
+      sourceMovementFeet: PositiveIntegerSchema,
+      action: Schema.Struct({
+        actor: Schema.Literals(["target", "target_or_creature_within_5_feet"]),
+        check: exactOptional(
+          Schema.Struct({
+            ability: Schema.Literal("str"),
+            skill: Schema.Literal("athletics"),
+            dc: PositiveIntegerSchema,
+          }),
+        ),
+      }),
+    }),
   }),
   Schema.Struct({
     kind: Schema.Literal("apply_condition"),
@@ -4279,6 +4317,191 @@ const startBurningEffect = (hit: string): readonly AttackEffectProjection[] => {
       ];
 };
 
+type AttachProjection = Extract<
+  AttackEffectProjection,
+  { readonly kind: "attach_to_target" }
+>;
+
+/** The Stirge's Proboscis. */
+const ATTACH_AND_DRAIN_TEXT =
+  /, and the (?<source>[a-z]+) attaches to the target\. While attached, the \k<source> can't make (?<attack>[A-Z][A-Za-z ]*) attacks, and the target takes (?<turnStartDamage>\d+ \(\d+d\d+\) [A-Z][a-z]+ damage) at the start of each of the \k<source>'s turns\. The \k<source> can detach itself by spending (?<movementFeet>\d+) feet of its movement\. The target or a creature within 5 feet of it can detach the \k<source> as an action$/;
+
+/** The Cloaker's Attach. */
+const ATTACH_AND_SHARE_DAMAGE_TEXT =
+  /\. If the target is a (?<size>[A-Z][a-z]+) or smaller creature, the (?<source>[a-z]+) attaches to it\. While the \k<source> is attached, the target has the (?<condition>[A-Z][a-z]+) condition, and the \k<source> can't make (?<attack>[A-Z][A-Za-z ]*) attacks against other targets\. In addition, the \k<source> halves the damage it takes \(round down\), and the target takes the same amount of damage\. The \k<source> can detach itself by spending (?<movementFeet>\d+) feet of movement\. The target or a creature within 5 feet of it can take an action to try to detach the \k<source>, doing so by succeeding on a DC (?<dc>\d+) Strength \(Athletics\) check$/;
+
+/** The Darkmantle's Crush. */
+const ATTACH_AND_COVER_TEXT =
+  /, and the (?<source>[a-z]+) attaches to the target\. If the target is a (?<size>[A-Z][a-z]+) or smaller creature and the \k<source> had Advantage on the attack roll, it covers the target, which has the (?<condition>[A-Z][a-z]+) condition and is suffocating while the \k<source> is attached in this way\. While attached to a target, the \k<source> can attack only the target but has Advantage on its attack rolls\. Its Speed becomes 0, it can't benefit from any bonus to its Speed, and it moves with the target\. A creature can take an action to try to detach the \k<source> from itself, doing so with a successful DC (?<dc>\d+) Strength \(Athletics\) check\. On its turn, the \k<source> can detach itself by using (?<movementFeet>\d+) feet of movement$/;
+
+type AttachGroups = Partial<Readonly<Record<string, string>>>;
+
+const attachedTurnStartDamage = (
+  issueContext: ProjectionIssueContext,
+  { turnStartDamage = "" }: AttachGroups,
+  field: string,
+): Pick<AttachProjection["whileAttached"], "turnStartDamage"> => {
+  const damage = parseDamage(
+    issueContext,
+    turnStartDamage,
+    `${field}.turnStartDamage`,
+  );
+  /* v8 ignore next -- @preserve -- the attach text captures only a printed damage */
+  if (damage === undefined) return {};
+  const { damageType, amount } = damage;
+  return { turnStartDamage: { damageType, amount } };
+};
+
+const detachCheck = (
+  issueContext: ProjectionIssueContext,
+  { dc = "" }: AttachGroups,
+  field: string,
+): NonNullable<AttachProjection["detach"]["action"]["check"]> => ({
+  ability: "str",
+  skill: "athletics",
+  dc: positiveIntegerEvidence(issueContext, dc, `${field}.detach.dc`),
+});
+
+const printedCondition = (
+  issueContext: ProjectionIssueContext,
+  printed = "",
+  field: string,
+): Condition =>
+  parsedLiteral(issueContext, CONDITIONS, printed.toLowerCase(), field);
+
+const printedSize = (
+  issueContext: ProjectionIssueContext,
+  printed = "",
+  field: string,
+): (typeof SIZES)[number] =>
+  parsedLiteral(issueContext, SIZES, printed.toLowerCase(), field);
+
+/** The printed attachments, with what each one's sentences do. */
+const ATTACH_TEXTS: readonly {
+  readonly text: RegExp;
+  readonly effect: (
+    issueContext: ProjectionIssueContext,
+    groups: AttachGroups,
+    field: string,
+  ) => {
+    readonly sized: boolean;
+    readonly whileAttached: AttachProjection["whileAttached"];
+    readonly action: AttachProjection["detach"]["action"];
+  };
+}[] = [
+  {
+    text: ATTACH_AND_DRAIN_TEXT,
+    effect: (issueContext, groups, field) => ({
+      sized: false,
+      whileAttached: {
+        sourceAttacks: "cannot_repeat_this_attack",
+        ...attachedTurnStartDamage(issueContext, groups, field),
+      },
+      action: { actor: "target_or_creature_within_5_feet" },
+    }),
+  },
+  {
+    text: ATTACH_AND_SHARE_DAMAGE_TEXT,
+    effect: (issueContext, groups, field) => ({
+      sized: true,
+      whileAttached: {
+        sourceAttacks: "repeats_this_attack_only_against_target",
+        targetCondition: printedCondition(
+          issueContext,
+          groups.condition,
+          `${field}.targetCondition`,
+        ),
+        halvesDamageAndTargetTakesTheSame: true,
+      },
+      action: {
+        actor: "target_or_creature_within_5_feet",
+        check: detachCheck(issueContext, groups, field),
+      },
+    }),
+  },
+  {
+    text: ATTACH_AND_COVER_TEXT,
+    effect: (issueContext, groups, field) => ({
+      sized: false,
+      whileAttached: {
+        sourceAttacks: "attacks_only_target_with_advantage",
+        coversTarget: {
+          when: "attack_roll_had_advantage",
+          maxCreatureSize: printedSize(
+            issueContext,
+            groups.size,
+            `${field}.coversTarget.targetSize`,
+          ),
+          condition: printedCondition(
+            issueContext,
+            groups.condition,
+            `${field}.coversTarget.condition`,
+          ),
+          suffocating: true,
+        },
+        sourceMovesOnlyWithTarget: true,
+      },
+      action: {
+        actor: "target",
+        check: detachCheck(issueContext, groups, field),
+      },
+    }),
+  },
+];
+
+/**
+ * A hit's text split into what the hit does at once and how it attaches the
+ * monster. An attachment that limits another attack than the one that makes it
+ * isn't read, so its text stays in `immediate`.
+ */
+const splitAttachText = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): {
+  readonly immediate: string;
+  readonly attach: readonly AttachProjection[];
+} => {
+  const field = `procedures.${entryName}.attach`;
+  for (const { text, effect } of ATTACH_TEXTS) {
+    const groups: AttachGroups | undefined = hit.match(text)?.groups;
+    if (groups === undefined) continue;
+    if ((groups.attack ?? entryName) !== entryName) break;
+    const { sized, whileAttached, action } = effect(
+      issueContext,
+      groups,
+      field,
+    );
+    return {
+      immediate: hit.replace(text, ""),
+      attach: [
+        {
+          kind: "attach_to_target",
+          ...(sized
+            ? {
+                maxCreatureSize: printedSize(
+                  issueContext,
+                  groups.size,
+                  `${field}.targetSize`,
+                ),
+              }
+            : {}),
+          whileAttached,
+          detach: {
+            sourceMovementFeet: positiveIntegerEvidence(
+              issueContext,
+              groups.movementFeet ?? "",
+              `${field}.detach.sourceMovementFeet`,
+            ),
+            action,
+          },
+        },
+      ],
+    };
+  }
+  return { immediate: hit, attach: [] };
+};
+
 const HIT_POINT_MAXIMUM_DECREASE_TEXT =
   /(?:If the target is a creature, its|, and the target's) Hit Point maximum decreases by an amount equal to the (?:(?<damageType>[A-Z][a-z]+) )?damage taken/;
 
@@ -4865,7 +5088,12 @@ const parseSimpleAttack = (
   if (section === undefined) return undefined;
   const attack = matchedSimpleAttack(entry.description);
   if (attack === undefined) return undefined;
-  const { match, attackType, advantage, hitText, hit } = attack;
+  const { match, attackType, advantage, hitText } = attack;
+  const { immediate: hit, attach } = splitAttachText(
+    issueContext,
+    attack.hit,
+    entry.name,
+  );
   const parsedDamages = parsedAttackDamages(
     issueContext,
     hit
@@ -4885,6 +5113,7 @@ const parseSimpleAttack = (
   const onHit = [
     ...projectedOnHit,
     ...attackConditionEffects(issueContext, hit, entry.name),
+    ...attach,
   ];
   if (attackHitResidual(hit) !== "") return undefined;
   const attackAbility = attackAbilityEvidence(
@@ -6348,6 +6577,27 @@ const projectAttackEffect = (
     Match.when({ kind: "prevent_reactions" }, (prevented) => prevented),
     Match.when({ kind: "decrease_speed" }, (decrease) => decrease),
     Match.when({ kind: "start_burning" }, (burning) => burning),
+    Match.when(
+      { kind: "attach_to_target" },
+      ({
+        whileAttached: { turnStartDamage, ...whileAttached },
+        ...attach
+      }) => ({
+        ...attach,
+        whileAttached: {
+          ...whileAttached,
+          ...(turnStartDamage === undefined
+            ? {}
+            : {
+                turnStartDamage: projectDamageFields(
+                  issueContext,
+                  turnStartDamage,
+                  `${field}.turnStartDamage`,
+                ),
+              }),
+        },
+      }),
+    ),
     Match.when({ kind: "target_saving_throw" }, ({ onFail, ...save }) => ({
       ...save,
       onFail: projectSavingThrowFailure(
@@ -6664,6 +6914,7 @@ const projectExecutableProcedure = (
           { kind: "prevent_reactions" },
           { kind: "decrease_speed" },
           { kind: "start_burning" },
+          { kind: "attach_to_target" },
           { kind: "target_saving_throw" },
           { kind: "apply_condition_until_long_rest_save" },
           { kind: "apply_condition" },
@@ -6688,6 +6939,7 @@ const projectExecutableProcedure = (
           { kind: "prevent_reactions" },
           { kind: "decrease_speed" },
           { kind: "start_burning" },
+          { kind: "attach_to_target" },
           { kind: "target_saving_throw" },
           { kind: "apply_condition_until_long_rest_save" },
           { kind: "apply_condition" },

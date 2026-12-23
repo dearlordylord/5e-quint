@@ -804,6 +804,7 @@ const INTRINSIC_ACTION_LABELS = {
   shakeAwakeFromStagedCondition: "Shake Awake",
   shakeAwakeFromAreaControl: "Shake Awake",
   stanchWound: "Stanch Wound",
+  detachCreature: "Detach Monster",
   extinguishFire: "Extinguish Fire",
 } as const satisfies Record<
   Extract<BattleSubject, { readonly tag: "action" }>["action"],
@@ -819,6 +820,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   continueSpellCasting: "Continue Casting",
   move: "Move",
   standFromProne: "Stand",
+  detachFromCreature: "Detach",
   dropProne: "Drop Prone",
   interactWithObject: "Interact with an Object",
   pickUpHeldWeapon: "Pick Up Weapon",
@@ -857,6 +859,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   creatureTypeProtectionPossessionAttempt: "Protected Possession Attempt",
   endPersistentAreaTraitForEnvironment: "Disperse Area",
   endBurningForEnvironment: "Fire Goes Out",
+  endAttachment: "Attached Monster Comes Off",
   linkedDefenseResistanceDamageShareSeparation: "End Linked Effect",
   fixedCostMovementReplacement: "Jump",
   grantedAreaSaveDamageAction: "Use Granted Area Effect",

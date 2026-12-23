@@ -319,6 +319,8 @@ describe("BattleSubject identity", () => {
       resolveFallDamageLanding: { targetId },
       resolveGrantedFlightEnd: { targetId },
       creatureFalls: { fallingCreatureId: targetId },
+      detachFromCreature: { effectRef, targetId },
+      endAttachment: { effectRef, targetId },
     } as const satisfies Record<
       BattleRuntimeCommand,
       Readonly<Record<string, unknown>>
@@ -390,6 +392,7 @@ describe("BattleSubject identity", () => {
       shakeAwakeFromStagedCondition: {},
       shakeAwakeFromAreaControl: {},
       stanchWound: { targetId, effectRef },
+      detachCreature: { targetId, effectRef },
       extinguishFire: {},
     } as const satisfies Record<
       BattleSubjectAction,

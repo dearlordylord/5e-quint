@@ -2,6 +2,25 @@
 
 ## 0.2.0 — unreleased
 
+- Attacks that attach the monster to its target run: the Stirge's Proboscis, the
+  Cloaker's Attach and Multiattack, and the Darkmantle's Crush. While it is
+  attached, the Stirge drains its target at the start of each of its turns, the
+  Cloaker blinds its target and shares the damage it takes with it, and the
+  Darkmantle has Advantage against its target, the only creature it can attack.
+  A Darkmantle that hits with Advantage covers its target, which is Blinded and
+  gains a level of Exhaustion at the end of each of its turns. An attached
+  monster can't move until it is off (ASSUMPTIONS A154). It comes off with the
+  new `detachFromCreature` command, for 5 feet of its movement; with the new
+  `detachCreature` action of its target or, for the Stirge and the Cloaker, of
+  another creature in reach; or with the new `endAttachment` command, when the
+  table rules that something moved the two apart. Breaking: an authored attack's
+  `onHit` can hold an `attach_to_target`; the attack option can have an
+  `attachRider`; an active effect's `kind` can be `attachedMonster` and its
+  `expiresAt` can be `untilDetached`; the `trigger` of a `spellTurnStartDamage`
+  can be `attachedMonster`; a start-of-turn occurrence can be
+  `attachedMonsterDamage`; a `targetSpatialFacts` hole can have an
+  `attachedMonsterReachRequest`; a spatial fact's `kind` can be
+  `monsterDetacherWithin5Feet`; and the new action and commands are subjects.
 - Five more Stat Block attacks run: Hurl Flame of the Barbed Devil and the Horned
   Devil, the Iron Golem's Fiery Bolt, the Stone Golem's Force Bolt and the Violet
   Fungus's Rotting Touch. So do the Multiattacks of the two golems and the Violet

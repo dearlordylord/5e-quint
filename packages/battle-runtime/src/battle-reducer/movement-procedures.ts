@@ -121,6 +121,7 @@ import {
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
+import { resolveDetachFromCreature } from "./detach-monster.ts";
 import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -134,6 +135,7 @@ const MOVEMENT_PROCEDURE_COMMANDS = [
   "move",
   "fixedCostMovementReplacement",
   "standFromProne",
+  "detachFromCreature",
   "dropProne",
 ] as const satisfies ReadonlyArray<BattleRuntimeCommand>;
 
@@ -172,6 +174,9 @@ export function resolveMovementProcedure(
     ),
     Match.when({ command: "standFromProne" }, (subject) =>
       resolveStandFromProneCommand({ ...input, subject }),
+    ),
+    Match.when({ command: "detachFromCreature" }, (subject) =>
+      resolveDetachFromCreature({ ...input, subject }),
     ),
     Match.when({ command: "dropProne" }, (subject) =>
       resolveDropProneCommand({ ...input, subject }),

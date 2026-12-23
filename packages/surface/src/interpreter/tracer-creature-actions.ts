@@ -383,6 +383,7 @@ function traceMovementSaveOrScalingEffect(
   effect:
     | Parameters<typeof traceForcedMovement>[0]
     | Parameters<typeof traceStartBurning>[0]
+    | AttachToTargetEffect
     | Parameters<typeof traceShortLivedEffect>[0]
     | Parameters<typeof traceTargetSavingThrow>[0]
     | Parameters<typeof traceScalingAttackEffect>[0],
@@ -398,6 +399,9 @@ function traceMovementSaveOrScalingEffect(
   }
   if (effect.kind === "start_burning") {
     return traceStartBurning(effect, nodes, ids);
+  }
+  if (effect.kind === "attach_to_target") {
+    return traceAttachToTarget(effect, nodes, ids);
   }
   if (effect.kind === "target_saving_throw") {
     return traceTargetSavingThrow(effect, nodes, ids);
@@ -636,6 +640,67 @@ function traceStartBurning(
         ? []
         : ["creatures: unaffected"]),
       `flammable objects: ${effect.flammableObjects}`,
+    ].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+type AttachToTargetEffect = Extract<
+  CreatureAttackEffect,
+  { readonly kind: "attach_to_target" }
+>;
+
+function whileAttachedFacts({
+  sourceAttacks,
+  targetCondition,
+  turnStartDamage,
+  halvesDamageAndTargetTakesTheSame,
+  coversTarget,
+  sourceMovesOnlyWithTarget,
+}: AttachToTargetEffect["whileAttached"]): readonly string[] {
+  return [
+    `attached creature: ${sourceAttacks}`,
+    ...(targetCondition === undefined ? [] : [`target: ${targetCondition}`]),
+    ...(turnStartDamage === undefined
+      ? []
+      : [
+          `target takes ${turnStartDamage.amount.expr.dice}d${turnStartDamage.amount.expr.dieSize} ${turnStartDamage.damageType} at each of the attached creature's turn starts`,
+        ]),
+    ...(halvesDamageAndTargetTakesTheSame === undefined
+      ? []
+      : ["damage halved, target takes the same"]),
+    ...(coversTarget === undefined
+      ? []
+      : [
+          `covers a target of size <= ${coversTarget.maxCreatureSize} when ${coversTarget.when}: ${coversTarget.condition}, suffocating`,
+        ]),
+    ...(sourceMovesOnlyWithTarget === undefined
+      ? []
+      : ["Speed 0, moves with the target"]),
+  ];
+}
+
+function traceAttachToTarget(
+  effect: AttachToTargetEffect,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const {
+    sourceMovementFeet,
+    action: { actor, check },
+  } = effect.detach;
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [
+      effect.kind,
+      ...(effect.maxCreatureSize === undefined
+        ? []
+        : [`target size <= ${effect.maxCreatureSize}`]),
+      ...whileAttachedFacts(effect.whileAttached),
+      `detaches with ${sourceMovementFeet} feet of movement, or an action by ${actor}${check === undefined ? "" : ` (${check.ability} ${check.skill} DC ${check.dc})`}`,
     ].join("\n"),
   });
   return { effectId, scalingEffect: null };

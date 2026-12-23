@@ -22,6 +22,7 @@
 // - .references/srd-5.2.1/rules-glossary.md, "Exhaustion [Condition]":
 //   "Your Speed is reduced by a number of feet equal to 5 times your
 //   Exhaustion level."
+import { attachmentsOf } from "./attachments.ts";
 import {
   combatantConditionEffectHasCharmedConsequences,
   combatantConditions,
@@ -80,6 +81,7 @@ export type SpeedRatioSource = (typeof SPEED_RATIO_SOURCES)[number];
 
 export const SPEED_ZERO_SOURCES = [
   "grappleLink",
+  "attachment",
   "targetCondition",
   "spellEffect",
   "steadyAim",
@@ -445,6 +447,11 @@ function zeroContributions(
       (grapple) => grapple.targetId === combatant.combatantId,
     )
       ? [{ role: "zero" as const, source: "grappleLink" as const }]
+      : []),
+    ...(attachmentsOf(state, combatant.combatantId).some(
+      ({ effect }) => effect.sourceMovesOnlyWithTarget === true,
+    )
+      ? [{ role: "zero" as const, source: "attachment" as const }]
       : []),
     ...SPEED_ZERO_CONDITIONS.filter((condition) =>
       hasCondition(combatantConditions(state, combatant), condition),

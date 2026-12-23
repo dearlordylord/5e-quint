@@ -42,6 +42,7 @@ import type {
   Round as RoundType,
 } from "@dnd/shared/types";
 import type { GlyphStoredSpellRelease } from "../procedure-execution/glyph-stored-spell.ts";
+import type { StatBlockAttachedSourceAttackLimit } from "@dnd/surface/surface/stat-block-types";
 import type {
   Ability,
   CreatureSense,
@@ -91,6 +92,7 @@ import type { BattleSpellEffectLevel } from "../procedure-execution/spell-effect
 import type { SourcedSpellWeaponAttackOverrideTemplate as SpellWeaponAttackOverrideEffect } from "../procedure-execution/weapon-attack-override.ts";
 import type {
   BattleActiveEffectExpiration,
+  BattleAttachmentActiveEffectExpiration,
   BattleFireActiveEffectExpiration,
 } from "./expiration.ts";
 
@@ -638,6 +640,47 @@ export type BurningActiveEffect = BattleActiveEffectSource &
     readonly expiresAt: BattleFireActiveEffectExpiration;
   };
 
+/** What an attached monster does to the creature it is on, and what frees it. */
+export type AttachmentFacts = {
+  readonly sourceAttacks: StatBlockAttachedSourceAttackLimit;
+  /** What the creature has while the monster is attached (the Cloaker). */
+  readonly targetCondition?: AttachmentCondition;
+  /** Taken at the start of each of the attached monster's turns (the Stirge). */
+  readonly turnStartDamage?: SpellTurnStartDamage;
+  readonly halvesDamageAndTargetTakesTheSame?: true;
+  /** The attached monster's Speed is 0, and it moves with the creature. */
+  readonly sourceMovesOnlyWithTarget?: true;
+  readonly detach: {
+    readonly sourceMovementFeet: MovementFeet;
+    readonly actionBy: "target" | "target_or_creature_within_5_feet";
+    /** The check of the action to detach it; without one it always works. */
+    readonly check?: {
+      readonly ability: "str";
+      readonly skill: "athletics";
+      readonly dc: DifficultyClass;
+    };
+  };
+};
+
+export type AttachmentCondition = "blinded";
+
+/**
+ * A monster attached to the creature that has this effect, which its attack's
+ * hit leaves (the Stirge's Proboscis). `sourceCombatantId` is the monster.
+ */
+export type AttachedMonsterActiveEffect = BattleActiveEffectSource &
+  BattleReplayAddressableEffect &
+  AttachmentFacts & {
+    readonly kind: "attachedMonster";
+    /** The Darkmantle covers the creature, which can't see or breathe. */
+    readonly covering?: {
+      readonly condition: AttachmentCondition;
+      /** The levels suffocating has given it, which it loses once uncovered. */
+      readonly exhaustionLevelsGained: number;
+    };
+    readonly expiresAt: BattleAttachmentActiveEffectExpiration;
+  };
+
 export type BattleActiveEffect = (
   | (BattleUnitFeatureEffectBase & {
       readonly kind: "bardicInspirationDie";
@@ -742,6 +785,7 @@ export type BattleActiveEffect = (
   | ConditionActiveEffect
   | WoundActiveEffect
   | BurningActiveEffect
+  | AttachedMonsterActiveEffect
   | (BattleSpellEffectBase & {
       readonly kind: "abilityD20TestRollModeEndTurnSave";
       readonly ability: Ability;
@@ -1303,6 +1347,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "persistentAreaSaveConditionEscape",
   "wound",
   "burning",
+  "attachedMonster",
 ] as const satisfies readonly BattleActiveEffect["kind"][];
 
 type MissingBattleActiveEffectKind = Exclude<

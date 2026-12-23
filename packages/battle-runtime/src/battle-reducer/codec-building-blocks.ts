@@ -39,6 +39,7 @@ import {
   SizeSchema,
   StatBlockProcedureOrdinalSchema,
 } from "@dnd/surface/surface/schema";
+import { STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS } from "@dnd/surface/surface/stat-block-types";
 import { SKILLS as SURFACE_SKILLS } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
 import { HIT_POINT_MAXIMUM_DECREASE_FLOORS } from "../procedure-execution/spell-execution-vocabulary.ts";
@@ -476,6 +477,36 @@ const StatBlockAttackBurningRiderSchema = Schema.Struct({
   flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
 });
 
+const StatBlockAttackAttachRiderSchema = Schema.Struct({
+  sourceAttacks: Schema.Literals(STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS),
+  targetSizePredicate: Schema.optionalKey(
+    StatBlockAttackHitTargetSizePredicateSchema,
+  ),
+  targetCondition: Schema.optionalKey(Schema.Literal("blinded")),
+  turnStartDamage: Schema.optionalKey(
+    Schema.Struct({ expr: DiceExprSchema, damageType: DamageTypeSchema }),
+  ),
+  halvesDamageAndTargetTakesTheSame: Schema.optionalKey(Schema.Literal(true)),
+  sourceMovesOnlyWithTarget: Schema.optionalKey(Schema.Literal(true)),
+  covering: Schema.optionalKey(
+    Schema.Struct({
+      targetSizePredicate: StatBlockAttackHitTargetSizePredicateSchema,
+      condition: Schema.Literal("blinded"),
+    }),
+  ),
+  detach: Schema.Struct({
+    sourceMovementFeet: MovementFeet,
+    actionBy: Schema.Literals(["target", "target_or_creature_within_5_feet"]),
+    check: Schema.optionalKey(
+      Schema.Struct({
+        ability: Schema.Literal("str"),
+        skill: Schema.Literal("athletics"),
+        dc: DifficultyClass,
+      }),
+    ),
+  }),
+});
+
 const StatBlockAttackLimitRiderSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("reactionsPrevented"),
@@ -565,6 +596,7 @@ const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   savingThrowRider: Schema.optionalKey(StatBlockAttackSavingThrowRiderSchema),
   limitRider: Schema.optionalKey(StatBlockAttackLimitRiderSchema),
   burningRider: Schema.optionalKey(StatBlockAttackBurningRiderSchema),
+  attachRider: Schema.optionalKey(StatBlockAttackAttachRiderSchema),
   hitPointMaximumDecrease: Schema.optionalKey(
     Schema.Struct({
       ...HitPointMaximumDecreaseSchema.fields,

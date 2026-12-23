@@ -370,6 +370,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   spellTurnStartDamageAndSave: nonSpatialActiveEffectOccurrence,
   wound: nonSpatialActiveEffectOccurrence,
   burning: nonSpatialActiveEffectOccurrence,
+  attachedMonster: nonSpatialActiveEffectOccurrence,
   spellWeaponAttackOverride: nonSpatialActiveEffectOccurrence,
   spellWeaponDamageRider: nonSpatialActiveEffectOccurrence,
   spellSiphoningAttack: nonSpatialActiveEffectOccurrence,

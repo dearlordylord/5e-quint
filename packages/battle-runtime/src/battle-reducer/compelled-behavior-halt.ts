@@ -98,6 +98,8 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   continueSpellCasting: false,
   move: true,
   standFromProne: true,
+  // The monster pays for it with its movement.
+  detachFromCreature: true,
   // ASSUMPTIONS.md A52: "doesn't move" also rules out Dropping Prone.
   dropProne: true,
   // "doesn't move and takes no action": with neither a move nor an action,
@@ -142,6 +144,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   creatureTypeProtectionPossessionAttempt: false,
   endPersistentAreaTraitForEnvironment: false,
   endBurningForEnvironment: false,
+  endAttachment: false,
   linkedDefenseResistanceDamageShareSeparation: false,
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: false,

@@ -5,6 +5,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE BATTLE.ATTACK.PRONE_ATTACKER_ROLL_MODE BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.grappler
+import { attachmentGivesAttackRollAdvantage } from "./attachments.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
@@ -97,6 +98,7 @@ const ATTACK_ROLL_MODE_SOURCES = [
   "helpedAttack",
   "statBlockTrait",
   "statBlockAttack",
+  "attachedToTarget",
   "activeEffect",
   "ongoingFeature",
   "attackRollDefense",
@@ -291,6 +293,16 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
     ),
   statBlockAttack: (facts) =>
     advantageIf(statBlockAttackPrintsAdvantage(facts)),
+  attachedToTarget: (facts) =>
+    forCreatureTarget(facts, (target) =>
+      advantageIf(
+        attachmentGivesAttackRollAdvantage(
+          facts.state,
+          facts.attackerId,
+          target.combatantId,
+        ),
+      ),
+    ),
   activeEffect: (facts) => activeEffectSources(facts),
   ongoingFeature: (facts) => ongoingFeatureSources(facts),
   attackRollDefense: (facts) =>

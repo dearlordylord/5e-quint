@@ -32,6 +32,11 @@ export type BattleFireActiveEffectExpiration = {
   readonly kind: "untilExtinguished";
 };
 
+/** Ends when the attached monster detaches or is detached, at no set time. */
+export type BattleAttachmentActiveEffectExpiration = {
+  readonly kind: "untilDetached";
+};
+
 export type DurationBattleActiveEffectExpiration = {
   readonly kind: "duration";
   readonly durationTicks: ElapsedTimeTicks;

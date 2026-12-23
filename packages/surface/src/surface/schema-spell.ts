@@ -1,6 +1,7 @@
 import { TIME_SPAN_UNITS } from "@dnd/shared/elapsed-time";
 import { AttackHitTriggerSchema } from "./schema-attack-outcome.ts";
 import {
+  STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS,
   multiattackDispatchProcedureOrdinals,
   statBlockGearEntry,
   STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
@@ -5977,6 +5978,62 @@ const StatBlockStartBurningEffectSchema = Schema.Struct({
   flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
 });
 
+/**
+ * "The stirge attaches to the target", with what that does until it detaches:
+ *
+ * - `turnStartDamage`: "the target takes 5 (2d4) Necrotic damage at the start
+ *   of each of the stirge's turns".
+ * - `halvesDamageAndTargetTakesTheSame`: "the cloaker halves the damage it
+ *   takes (round down), and the target takes the same amount of damage".
+ * - `coversTarget`: the darkmantle "covers the target, which has the Blinded
+ *   condition and is suffocating while the darkmantle is attached in this way".
+ * - `sourceMovesOnlyWithTarget`: "its Speed becomes 0, it can't benefit from
+ *   any bonus to its Speed, and it moves with the target".
+ *
+ * `detach.action.check` is the check the action needs; without it the action
+ * always works.
+ */
+const statBlockAttachToTargetFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("attach_to_target"),
+  maxCreatureSize: optionalExact(SizeSchema),
+  whileAttached: Schema.Struct({
+    sourceAttacks: Schema.Literals(STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS),
+    targetCondition: optionalExact(ConditionSchema),
+    turnStartDamage: optionalExact(
+      Schema.Struct({ damageType: DamageTypeSchema, amount: rolledAmount }),
+    ),
+    halvesDamageAndTargetTakesTheSame: optionalExact(Schema.Literal(true)),
+    coversTarget: optionalExact(
+      Schema.Struct({
+        when: Schema.Literal("attack_roll_had_advantage"),
+        maxCreatureSize: SizeSchema,
+        condition: ConditionSchema,
+        suffocating: Schema.Literal(true),
+      }),
+    ),
+    sourceMovesOnlyWithTarget: optionalExact(Schema.Literal(true)),
+  }),
+  detach: Schema.Struct({
+    sourceMovementFeet: integer,
+    action: Schema.Struct({
+      actor: Schema.Literals(["target", "target_or_creature_within_5_feet"]),
+      check: optionalExact(
+        Schema.Struct({
+          ability: Schema.Literal("str"),
+          skill: Schema.Literal("athletics"),
+          dc: integer,
+        }),
+      ),
+    }),
+  }),
+});
+
 const StatBlockConditionExpirationSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("source_next_turn_start") }),
   Schema.Struct({ kind: Schema.Literal("source_next_turn_end") }),
@@ -6260,6 +6317,12 @@ const creatureAttackEffectAtomUnionSchema = Schema.Union([
   StatBlockPreventReactionsEffectSchema,
   StatBlockStartBurningEffectSchema,
   Schema.Struct(statBlockDecreaseSpeedFields(Schema.Finite)),
+  Schema.Struct(
+    statBlockAttachToTargetFields(
+      Schema.Finite,
+      StatBlockRolledDamageAmountSchema,
+    ),
+  ),
   StatBlockApplyConditionEffectSchema,
   EffectAtomSchema,
 ]);
@@ -6646,6 +6709,12 @@ const authoredProcedureEffectAtomUnionSchema = Schema.Union([
   StatBlockStartBurningEffectSchema,
   Schema.Struct(
     statBlockDecreaseSpeedFields(StatBlockProcedurePositiveIntegerSchema),
+  ),
+  Schema.Struct(
+    statBlockAttachToTargetFields(
+      StatBlockProcedurePositiveIntegerSchema,
+      StatBlockProcedureRolledDamageAmountSchema,
+    ),
   ),
 ]);
 

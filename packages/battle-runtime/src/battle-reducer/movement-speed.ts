@@ -11,7 +11,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
-import { grapplesLetAttackTarget } from "./stat-block-grapple.ts";
+import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
+import { attachmentsLetAttackTarget, attachmentsOf } from "./attachments.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import {
   difficultyClass,
@@ -145,31 +146,33 @@ export function battleMovementBudget(
     };
   }
   const speedFeet = effectiveMovementSpeed(state, combatant, speedKind);
-  const movementBudgetFeet = Number(speedFeet) + Number(movementBonusFeet);
-  const remainingFeet = movementFeet(
-    Math.max(0, movementBudgetFeet - Number(combatant.movementSpentFeet)),
-  );
+  // An attached monster moves only once it has detached (ASSUMPTIONS A154).
+  const isAttached = attachmentsOf(state, combatant.combatantId).length > 0;
+  const remainingFeetAtSpeed = (speed: MovementFeet) =>
+    movementFeet(
+      isAttached
+        ? 0
+        : Math.max(
+            0,
+            Number(speed) +
+              Number(movementBonusFeet) -
+              Number(combatant.movementSpentFeet),
+          ),
+    );
   const speedKinds = representedMovementSpeedKinds(state, combatant).map(
     (kind) => {
       const kindSpeedFeet = effectiveMovementSpeed(state, combatant, kind);
       return {
         kind,
         speedFeet: kindSpeedFeet,
-        remainingFeet: movementFeet(
-          Math.max(
-            0,
-            Number(kindSpeedFeet) +
-              Number(movementBonusFeet) -
-              Number(combatant.movementSpentFeet),
-          ),
-        ),
+        remainingFeet: remainingFeetAtSpeed(kindSpeedFeet),
       };
     },
   );
   return {
     speedFeet,
     spentFeet: combatant.movementSpentFeet,
-    remainingFeet,
+    remainingFeet: remainingFeetAtSpeed(speedFeet),
     speedKinds,
   };
 }
@@ -272,7 +275,7 @@ export function opportunityAttackOptionForReactor(
       interruptAttackExecutionSelectionMatchesOption(selection, attack) &&
       constraint.kind === "meleeReach" &&
       state.combatants.has(targetId) &&
-      grapplesLetAttackTarget({
+      attackerHoldsLetAttackTarget({
         state,
         attackerId: reactorId,
         targetId,
@@ -442,6 +445,20 @@ export function grappleLinkForTarget(
   if (hold.tag === "rejected") {
     return { tag: "invalid", message: hold.message };
   }
+  if (
+    !attachmentsLetAttackTarget({
+      state,
+      attackerId: grapplerId,
+      targetId,
+      procedureRef: undefined,
+    })
+  ) {
+    return {
+      tag: "invalid",
+      message:
+        "An attached grappler that can attack only its target can grapple no other.",
+    };
+  }
   // SRD 5.2.1 Unarmed Strike, Grapple: "This grapple is possible only if the
   // target is no more than one size larger than you".
   if (
@@ -569,6 +586,20 @@ export function shoveForTarget(
   | { readonly tag: "invalid"; readonly message: string } {
   const shover = state.combatants.get(shoverId);
   const target = state.combatants.get(targetId);
+  if (
+    !attachmentsLetAttackTarget({
+      state,
+      attackerId: shoverId,
+      targetId,
+      procedureRef: undefined,
+    })
+  ) {
+    return {
+      tag: "invalid",
+      message:
+        "An attached shover that can attack only its target can shove no other.",
+    };
+  }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (shover === undefined || target === undefined || shoverId === targetId) {
     return {

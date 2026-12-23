@@ -94,6 +94,8 @@ const MIXED_SURFACE_EXECUTION_SAFE_SYMBOLS = new Map([
     SURFACE_STAT_BLOCK_TYPES_MODULE,
     new Set([
       "ChallengeRating",
+      "STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS",
+      "StatBlockAttachedSourceAttackLimit",
       "StatBlockId",
       "StatBlockProcedureOrdinal",
       "StatBlockProcedureResource",

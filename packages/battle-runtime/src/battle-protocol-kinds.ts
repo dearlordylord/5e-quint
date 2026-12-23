@@ -341,6 +341,7 @@ function actionSubjectKind(
       () => "actionConditionIntervention" as const,
     ),
     byAction("stanchWound", () => "actionConditionIntervention" as const),
+    byAction("detachCreature", () => "actionConditionIntervention" as const),
     byAction("extinguishFire", () => "actionConditionIntervention" as const),
     Match.exhaustive,
   );
@@ -570,6 +571,10 @@ function runtimeCommandSubjectKind(
         () => "runtimeTableDecision" as const,
       ),
       byCommand("creatureFalls", () => "runtimeMovement" as const),
+    )
+    .pipe(
+      byCommand("detachFromCreature", () => "runtimeMovement" as const),
+      byCommand("endAttachment", () => "runtimeEffectCleanup" as const),
       byCommand("dropProne", () => "runtimeMovement" as const),
       byCommand(
         "interactWithObject",

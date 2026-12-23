@@ -870,6 +870,61 @@ describe("Surface trace interpreter", () => {
                       flammableObjects: "not_worn_or_carried",
                     },
                     {
+                      kind: "attach_to_target",
+                      whileAttached: {
+                        sourceAttacks: "cannot_repeat_this_attack",
+                        turnStartDamage: {
+                          damageType: "necrotic",
+                          amount: {
+                            kind: "fixed",
+                            static: 5,
+                            expr: { dice: 2, dieSize: 4 },
+                          },
+                        },
+                      },
+                      detach: {
+                        sourceMovementFeet: 5,
+                        action: { actor: "target_or_creature_within_5_feet" },
+                      },
+                    },
+                    {
+                      kind: "attach_to_target",
+                      maxCreatureSize: "large",
+                      whileAttached: {
+                        sourceAttacks:
+                          "repeats_this_attack_only_against_target",
+                        targetCondition: "blinded",
+                        halvesDamageAndTargetTakesTheSame: true,
+                      },
+                      detach: {
+                        sourceMovementFeet: 5,
+                        action: {
+                          actor: "target_or_creature_within_5_feet",
+                          check: { ability: "str", skill: "athletics", dc: 14 },
+                        },
+                      },
+                    },
+                    {
+                      kind: "attach_to_target",
+                      whileAttached: {
+                        sourceAttacks: "attacks_only_target_with_advantage",
+                        coversTarget: {
+                          when: "attack_roll_had_advantage",
+                          maxCreatureSize: "medium",
+                          condition: "blinded",
+                          suffocating: true,
+                        },
+                        sourceMovesOnlyWithTarget: true,
+                      },
+                      detach: {
+                        sourceMovementFeet: 5,
+                        action: {
+                          actor: "target",
+                          check: { ability: "str", skill: "athletics", dc: 13 },
+                        },
+                      },
+                    },
+                    {
                       kind: "target_saving_throw",
                       ability: "con",
                       dc: 10,
@@ -1196,6 +1251,9 @@ describe("Surface trace interpreter", () => {
       "decrease_speed\n-10 feet\nuntil target_next_turn_end",
       "start_burning\nflammable objects: not_worn_or_carried",
       "start_burning\ncreatures: unaffected\nflammable objects: not_worn_or_carried",
+      "attach_to_target\nattached creature: cannot_repeat_this_attack\ntarget takes 2d4 necrotic at each of the attached creature's turn starts\ndetaches with 5 feet of movement, or an action by target_or_creature_within_5_feet",
+      "attach_to_target\ntarget size <= large\nattached creature: repeats_this_attack_only_against_target\ntarget: blinded\ndamage halved, target takes the same\ndetaches with 5 feet of movement, or an action by target_or_creature_within_5_feet (str athletics DC 14)",
+      "attach_to_target\nattached creature: attacks_only_target_with_advantage\ncovers a target of size <= medium when attack_roll_had_advantage: blinded, suffocating\nSpeed 0, moves with the target\ndetaches with 5 feet of movement, or an action by target (str athletics DC 13)",
       "target_saving_throw\ncon DC 10\nnot affected: undead/elf\non failure paralyzed until target_next_turn_end",
       "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
       "target_saving_throw\ncon DC 21\non failure poisoned until a save at target_each_turn_end, at most 1 minute, with no Hit Point regain and poison damage at each turn's start",
@@ -1440,6 +1498,24 @@ describe("Surface trace interpreter", () => {
         atomKind: "start_burning",
         label:
           "start_burning\ncreatures: unaffected\nflammable objects: not_worn_or_carried",
+      },
+      {
+        category: "effect",
+        atomKind: "attach_to_target",
+        label:
+          "attach_to_target\nattached creature: cannot_repeat_this_attack\ntarget takes 2d4 necrotic at each of the attached creature's turn starts\ndetaches with 5 feet of movement, or an action by target_or_creature_within_5_feet",
+      },
+      {
+        category: "effect",
+        atomKind: "attach_to_target",
+        label:
+          "attach_to_target\ntarget size <= large\nattached creature: repeats_this_attack_only_against_target\ntarget: blinded\ndamage halved, target takes the same\ndetaches with 5 feet of movement, or an action by target_or_creature_within_5_feet (str athletics DC 14)",
+      },
+      {
+        category: "effect",
+        atomKind: "attach_to_target",
+        label:
+          "attach_to_target\nattached creature: attacks_only_target_with_advantage\ncovers a target of size <= medium when attack_roll_had_advantage: blinded, suffocating\nSpeed 0, moves with the target\ndetaches with 5 feet of movement, or an action by target (str athletics DC 13)",
       },
       {
         category: "effect",

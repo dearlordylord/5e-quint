@@ -186,6 +186,10 @@ import {
   resolveEndBurningForEnvironment,
   resolveExtinguishFire,
 } from "./extinguish-fire.ts";
+import {
+  resolveDetachMonster,
+  resolveEndAttachment,
+} from "./detach-monster.ts";
 import { resolveStanchWound } from "./stanch-wound.ts";
 import { resolveHelpAbilityCheck } from "./help-ability-check.ts";
 import {
@@ -361,13 +365,18 @@ const ACTIVE_EFFECT_ENDING_ACTIONS = [
   "shakeAwakeFromStagedCondition",
   "shakeAwakeFromAreaControl",
   "stanchWound",
+  "detachCreature",
   "extinguishFire",
 ] as const;
 
-/** What the table can rule that wind, water or the like has ended. */
+/**
+ * What the table can rule that wind, water or the like has ended, or a push or
+ * teleportation for a monster attached to a creature.
+ */
 const COMMANDS_FOR_WHAT_ENVIRONMENT_ENDS = [
   "endPersistentAreaTraitForEnvironment",
   "endBurningForEnvironment",
+  "endAttachment",
   "endPersistentAreaSaveDamageForEnvironment",
 ] as const;
 
@@ -402,6 +411,9 @@ function resolveEndedByEnvironment(
     ),
     Match.when({ command: "endBurningForEnvironment" }, (burning) =>
       resolveEndBurningForEnvironment({ ...input, subject: burning }),
+    ),
+    Match.when({ command: "endAttachment" }, (attachment) =>
+      resolveEndAttachment({ ...input, subject: attachment }),
     ),
     Match.when(
       { command: "endPersistentAreaSaveDamageForEnvironment" },
@@ -451,6 +463,9 @@ function resolveActiveEffectEndingAction(
     ),
     Match.when({ action: "stanchWound" }, (stanch) =>
       resolveStanchWound({ ...input, subject: stanch }),
+    ),
+    Match.when({ action: "detachCreature" }, (detach) =>
+      resolveDetachMonster({ ...input, subject: detach }),
     ),
     Match.when({ action: "extinguishFire" }, (extinguish) =>
       resolveExtinguishFire({ ...input, subject: extinguish }),

@@ -62480,21 +62480,81 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The cloaker makes one Attach attack and two Tail attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Attach",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 13 (3d6 + 3) Piercing damage. If the target is a Large or smaller creature, the cloaker attaches to it. While the cloaker is attached, the target has the Blinded condition, and the cloaker can't make Attach attacks against other targets. In addition, the cloaker halves the damage it takes (round down), and the target takes the same amount of damage. The cloaker can detach itself by spending 5 feet of movement. The target or a creature within 5 feet of it can take an action to try to detach the cloaker, doing so by succeeding on a DC 14 Strength (Athletics) check.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "maxCreatureSize": "large",
+                        "whileAttached": {
+                          "sourceAttacks": "repeats_this_attack_only_against_target",
+                          "targetCondition": "blinded",
+                          "halvesDamageAndTargetTakesTheSame": true
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target_or_creature_within_5_feet",
+                            "check": {
+                              "ability": "str",
+                              "skill": "athletics",
+                              "dc": 14
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Attach"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -65472,11 +65532,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Crush",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Bludgeoning damage, and the darkmantle attaches to the target. If the target is a Medium or smaller creature and the darkmantle had Advantage on the attack roll, it covers the target, which has the Blinded condition and is suffocating while the darkmantle is attached in this way. While attached to a target, the darkmantle can attack only the target but has Advantage on its attack rolls. Its Speed becomes 0, it can't benefit from any bonus to its Speed, and it moves with the target. A creature can take an action to try to detach the darkmantle from itself, doing so with a successful DC 13 Strength (Athletics) check. On its turn, the darkmantle can detach itself by using 5 feet of movement.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "whileAttached": {
+                          "sourceAttacks": "attacks_only_target_with_advantage",
+                          "coversTarget": {
+                            "when": "attack_roll_had_advantage",
+                            "maxCreatureSize": "medium",
+                            "condition": "blinded",
+                            "suffocating": true
+                          },
+                          "sourceMovesOnlyWithTarget": true
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target",
+                            "check": {
+                              "ability": "str",
+                              "skill": "athletics",
+                              "dc": 13
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Crush"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -97593,11 +97700,57 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Proboscis",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage, and the stirge attaches to the target. While attached, the stirge can't make Proboscis attacks, and the target takes 5 (2d4) Necrotic damage at the start of each of the stirge's turns. The stirge can detach itself by spending 5 feet of its movement. The target or a creature within 5 feet of it can detach the stirge as an action.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "whileAttached": {
+                          "sourceAttacks": "cannot_repeat_this_attack",
+                          "turnStartDamage": {
+                            "damageType": "necrotic",
+                            "amount": {
+                              "kind": "fixed",
+                              "expr": {
+                                "dice": 2,
+                                "dieSize": 4
+                              },
+                              "static": 5
+                            }
+                          }
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target_or_creature_within_5_feet"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Proboscis"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -152283,21 +152436,81 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The cloaker makes one Attach attack and two Tail attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Attach",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 13 (3d6 + 3) Piercing damage. If the target is a Large or smaller creature, the cloaker attaches to it. While the cloaker is attached, the target has the Blinded condition, and the cloaker can't make Attach attacks against other targets. In addition, the cloaker halves the damage it takes (round down), and the target takes the same amount of damage. The cloaker can detach itself by spending 5 feet of movement. The target or a creature within 5 feet of it can take an action to try to detach the cloaker, doing so by succeeding on a DC 14 Strength (Athletics) check.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "maxCreatureSize": "large",
+                        "whileAttached": {
+                          "sourceAttacks": "repeats_this_attack_only_against_target",
+                          "targetCondition": "blinded",
+                          "halvesDamageAndTargetTakesTheSame": true
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target_or_creature_within_5_feet",
+                            "check": {
+                              "ability": "str",
+                              "skill": "athletics",
+                              "dc": 14
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Attach"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -155275,11 +155488,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Crush",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Bludgeoning damage, and the darkmantle attaches to the target. If the target is a Medium or smaller creature and the darkmantle had Advantage on the attack roll, it covers the target, which has the Blinded condition and is suffocating while the darkmantle is attached in this way. While attached to a target, the darkmantle can attack only the target but has Advantage on its attack rolls. Its Speed becomes 0, it can't benefit from any bonus to its Speed, and it moves with the target. A creature can take an action to try to detach the darkmantle from itself, doing so with a successful DC 13 Strength (Athletics) check. On its turn, the darkmantle can detach itself by using 5 feet of movement.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "whileAttached": {
+                          "sourceAttacks": "attacks_only_target_with_advantage",
+                          "coversTarget": {
+                            "when": "attack_roll_had_advantage",
+                            "maxCreatureSize": "medium",
+                            "condition": "blinded",
+                            "suffocating": true
+                          },
+                          "sourceMovesOnlyWithTarget": true
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target",
+                            "check": {
+                              "ability": "str",
+                              "skill": "athletics",
+                              "dc": 13
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Crush"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -187396,11 +187656,57 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Proboscis",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage, and the stirge attaches to the target. While attached, the stirge can't make Proboscis attacks, and the target takes 5 (2d4) Necrotic damage at the start of each of the stirge's turns. The stirge can detach itself by spending 5 feet of its movement. The target or a creature within 5 feet of it can detach the stirge as an action.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "whileAttached": {
+                          "sourceAttacks": "cannot_repeat_this_attack",
+                          "turnStartDamage": {
+                            "damageType": "necrotic",
+                            "amount": {
+                              "kind": "fixed",
+                              "expr": {
+                                "dice": 2,
+                                "dieSize": 4
+                              },
+                              "static": 5
+                            }
+                          }
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target_or_creature_within_5_feet"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Proboscis"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -220728,21 +221034,81 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The cloaker makes one Attach attack and two Tail attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Attach",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 13 (3d6 + 3) Piercing damage. If the target is a Large or smaller creature, the cloaker attaches to it. While the cloaker is attached, the target has the Blinded condition, and the cloaker can't make Attach attacks against other targets. In addition, the cloaker halves the damage it takes (round down), and the target takes the same amount of damage. The cloaker can detach itself by spending 5 feet of movement. The target or a creature within 5 feet of it can take an action to try to detach the cloaker, doing so by succeeding on a DC 14 Strength (Athletics) check.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "maxCreatureSize": "large",
+                        "whileAttached": {
+                          "sourceAttacks": "repeats_this_attack_only_against_target",
+                          "targetCondition": "blinded",
+                          "halvesDamageAndTargetTakesTheSame": true
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target_or_creature_within_5_feet",
+                            "check": {
+                              "ability": "str",
+                              "skill": "athletics",
+                              "dc": 14
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Attach"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -223720,11 +224086,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Crush",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Bludgeoning damage, and the darkmantle attaches to the target. If the target is a Medium or smaller creature and the darkmantle had Advantage on the attack roll, it covers the target, which has the Blinded condition and is suffocating while the darkmantle is attached in this way. While attached to a target, the darkmantle can attack only the target but has Advantage on its attack rolls. Its Speed becomes 0, it can't benefit from any bonus to its Speed, and it moves with the target. A creature can take an action to try to detach the darkmantle from itself, doing so with a successful DC 13 Strength (Athletics) check. On its turn, the darkmantle can detach itself by using 5 feet of movement.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "whileAttached": {
+                          "sourceAttacks": "attacks_only_target_with_advantage",
+                          "coversTarget": {
+                            "when": "attack_roll_had_advantage",
+                            "maxCreatureSize": "medium",
+                            "condition": "blinded",
+                            "suffocating": true
+                          },
+                          "sourceMovesOnlyWithTarget": true
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target",
+                            "check": {
+                              "ability": "str",
+                              "skill": "athletics",
+                              "dc": 13
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Crush"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -255841,11 +256254,57 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Proboscis",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage, and the stirge attaches to the target. While attached, the stirge can't make Proboscis attacks, and the target takes 5 (2d4) Necrotic damage at the start of each of the stirge's turns. The stirge can detach itself by spending 5 feet of its movement. The target or a creature within 5 feet of it can detach the stirge as an action.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "whileAttached": {
+                          "sourceAttacks": "cannot_repeat_this_attack",
+                          "turnStartDamage": {
+                            "damageType": "necrotic",
+                            "amount": {
+                              "kind": "fixed",
+                              "expr": {
+                                "dice": 2,
+                                "dieSize": 4
+                              },
+                              "static": 5
+                            }
+                          }
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target_or_creature_within_5_feet"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Proboscis"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -290181,21 +290640,81 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The cloaker makes one Attach attack and two Tail attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
                 },
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 2,
-                  "name": "Attach",
-                  "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 13 (3d6 + 3) Piercing damage. If the target is a Large or smaller creature, the cloaker attaches to it. While the cloaker is attached, the target has the Blinded condition, and the cloaker can't make Attach attacks against other targets. In addition, the cloaker halves the damage it takes (round down), and the target takes the same amount of damage. The cloaker can detach itself by spending 5 feet of movement. The target or a creature within 5 feet of it can take an action to try to detach the cloaker, doing so by succeeding on a DC 14 Strength (Athletics) check.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 3,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 13
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "maxCreatureSize": "large",
+                        "whileAttached": {
+                          "sourceAttacks": "repeats_this_attack_only_against_target",
+                          "targetCondition": "blinded",
+                          "halvesDamageAndTargetTakesTheSame": true
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target_or_creature_within_5_feet",
+                            "check": {
+                              "ability": "str",
+                              "skill": "athletics",
+                              "dc": 14
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Attach"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -293173,11 +293692,58 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Crush",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Bludgeoning damage, and the darkmantle attaches to the target. If the target is a Medium or smaller creature and the darkmantle had Advantage on the attack roll, it covers the target, which has the Blinded condition and is suffocating while the darkmantle is attached in this way. While attached to a target, the darkmantle can attack only the target but has Advantage on its attack rolls. Its Speed becomes 0, it can't benefit from any bonus to its Speed, and it moves with the target. A creature can take an action to try to detach the darkmantle from itself, doing so with a successful DC 13 Strength (Athletics) check. On its turn, the darkmantle can detach itself by using 5 feet of movement.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "bludgeoning",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "whileAttached": {
+                          "sourceAttacks": "attacks_only_target_with_advantage",
+                          "coversTarget": {
+                            "when": "attack_roll_had_advantage",
+                            "maxCreatureSize": "medium",
+                            "condition": "blinded",
+                            "suffocating": true
+                          },
+                          "sourceMovesOnlyWithTarget": true
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target",
+                            "check": {
+                              "ability": "str",
+                              "skill": "athletics",
+                              "dc": 13
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Crush"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -325106,11 +325672,57 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Proboscis",
-                  "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage, and the stirge attaches to the target. While attached, the stirge can't make Proboscis attacks, and the target takes 5 (2d4) Necrotic damage at the start of each of the stirge's turns. The stirge can detach itself by spending 5 feet of its movement. The target or a creature within 5 feet of it can detach the stirge as an action.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 5
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 6,
+                            "flat": 3
+                          },
+                          "static": 6
+                        }
+                      },
+                      {
+                        "kind": "attach_to_target",
+                        "whileAttached": {
+                          "sourceAttacks": "cannot_repeat_this_attack",
+                          "turnStartDamage": {
+                            "damageType": "necrotic",
+                            "amount": {
+                              "kind": "fixed",
+                              "expr": {
+                                "dice": 2,
+                                "dieSize": 4
+                              },
+                              "static": 5
+                            }
+                          }
+                        },
+                        "detach": {
+                          "sourceMovementFeet": 5,
+                          "action": {
+                            "actor": "target_or_creature_within_5_feet"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Proboscis"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

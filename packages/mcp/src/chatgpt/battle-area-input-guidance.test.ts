@@ -196,6 +196,46 @@ describe("Battle area input guidance", () => {
     );
   });
 
+  it("pins the reach answer to the creature and the attached monster", () => {
+    const attachedMonsterReachRequest = {
+      kind: "monsterDetacherWithin5Feet",
+      actorId,
+      targetId: combatantId("synthetic-attached-monster"),
+    } as const;
+    const hole = {
+      kind: "targetSpatialFacts",
+      holeId: holeBase.holeId,
+      holeInstanceKey: holeBase.holeInstanceKey,
+      label: "Synthetic reach of an attached monster",
+      requiresTableSpatialFact: true,
+      attachedMonsterReachRequest,
+    } satisfies BattleHole;
+    expect(
+      Result.isSuccess(Schema.decodeUnknownResult(BattleHoleSchema)(hole)),
+    ).toBe(true);
+    const [guidance] = battleInputGuidance(hole);
+    if (guidance === undefined) throw new Error("Expected reach guidance.");
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(guidance.fillSchema, "Reach fill"),
+    );
+    const fill = (spatialFacts: readonly object[]) => ({
+      kind: "targetSpatialFacts",
+      holeId: hole.holeId,
+      spatialFacts,
+    });
+    const fact = attachedMonsterReachRequest;
+
+    expect(validate(fill([fact])).valid).toBe(true);
+    expect(validate(fill([])).valid).toBe(false);
+    expect(validate(fill([fact, fact])).valid).toBe(false);
+    expect(
+      validate(fill([{ ...fact, targetId: "another-monster" }])).valid,
+    ).toBe(false);
+    expect(guidance.instructions.join(" ")).toContain(
+      "matching attachedMonsterReachRequest",
+    );
+  });
+
   it("requires the requested visibility witness and excludes unrelated spatial families", () => {
     const targetSpatialFactRequest = {
       kind: "unitFeatureVisibleTargetWithinRange",

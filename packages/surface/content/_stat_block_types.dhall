@@ -300,6 +300,31 @@ let conditionUntilTimedSave :
               }
             }
 
+let TurnStartDamage : Type = { damageType : Text, amount : Amount }
+
+let CoversTarget : Type =
+      { when : Text
+      , maxCreatureSize : Text
+      , condition : Text
+      , suffocating : Bool
+      }
+
+let WhileAttached : Type =
+      { sourceAttacks : Text
+      , targetCondition : Optional Text
+      , turnStartDamage : Optional TurnStartDamage
+      , halvesDamageAndTargetTakesTheSame : Optional Bool
+      , coversTarget : Optional CoversTarget
+      , sourceMovesOnlyWithTarget : Optional Bool
+      }
+
+let DetachCheck : Type = { ability : Text, skill : Text, dc : Natural }
+
+let Detach : Type =
+      { sourceMovementFeet : Natural
+      , action : { actor : Text, check : Optional DetachCheck }
+      }
+
 let Effect : Type =
       { kind : Text
       , damageType : Optional Text
@@ -332,6 +357,8 @@ let Effect : Type =
       , onFailByFiveOrMore : Optional SavingThrowFailure
       , savesAt : Optional { kind : Text }
       , when : Optional { kind : Text, types : Optional (List Text) }
+      , whileAttached : Optional WhileAttached
+      , detach : Optional Detach
       }
 
 let defaultEffect : Effect =
@@ -366,6 +393,8 @@ let defaultEffect : Effect =
       , onFailByFiveOrMore = None SavingThrowFailure
       , savesAt = None { kind : Text }
       , when = None { kind : Text, types : Optional (List Text) }
+      , whileAttached = None WhileAttached
+      , detach = None Detach
       }
 
 let NonEmpty = λ(element : Type) -> { first : element, rest : List element }
@@ -742,6 +771,101 @@ let startBurningUnlessWornOrCarried : Effect =
 let startBurningObjectUnlessWornOrCarried : Effect =
           startBurningUnlessWornOrCarried
       //  { creaturesAreUnaffected = Some True }
+
+let defaultWhileAttached =
+      { targetCondition = None Text
+      , turnStartDamage = None TurnStartDamage
+      , halvesDamageAndTargetTakesTheSame = None Bool
+      , coversTarget = None CoversTarget
+      , sourceMovesOnlyWithTarget = None Bool
+      }
+
+let detachCheck : Natural -> Optional DetachCheck =
+      λ(dc : Natural) -> Some { ability = "str", skill = "athletics", dc }
+
+let AttachAndDrainInput : Type =
+      { damageType : Text, turnStartDamage : PrintedDice, detachFeet : Natural }
+
+let attachAndDrain : AttachAndDrainInput -> Effect =
+      λ(input : AttachAndDrainInput) ->
+        defaultEffect
+        //  { kind = "attach_to_target"
+            , whileAttached = Some
+                (     defaultWhileAttached
+                  //  { sourceAttacks = "cannot_repeat_this_attack"
+                      , turnStartDamage = Some
+                        { damageType = input.damageType
+                        , amount = printedDiceAmount input.turnStartDamage
+                        }
+                      }
+                )
+            , detach = Some
+              { sourceMovementFeet = input.detachFeet
+              , action =
+                { actor = "target_or_creature_within_5_feet"
+                , check = None DetachCheck
+                }
+              }
+            }
+
+let AttachAndShareDamageInput : Type =
+      { maxCreatureSize : Text
+      , targetCondition : Text
+      , detachFeet : Natural
+      , detachDc : Natural
+      }
+
+let attachAndShareDamage : AttachAndShareDamageInput -> Effect =
+      λ(input : AttachAndShareDamageInput) ->
+        defaultEffect
+        //  { kind = "attach_to_target"
+            , maxCreatureSize = Some input.maxCreatureSize
+            , whileAttached = Some
+                (     defaultWhileAttached
+                  //  { sourceAttacks =
+                          "repeats_this_attack_only_against_target"
+                      , targetCondition = Some input.targetCondition
+                      , halvesDamageAndTargetTakesTheSame = Some True
+                      }
+                )
+            , detach = Some
+              { sourceMovementFeet = input.detachFeet
+              , action =
+                { actor = "target_or_creature_within_5_feet"
+                , check = detachCheck input.detachDc
+                }
+              }
+            }
+
+let AttachAndCoverInput : Type =
+      { maxCoveredCreatureSize : Text
+      , coveredCondition : Text
+      , detachFeet : Natural
+      , detachDc : Natural
+      }
+
+let attachAndCover : AttachAndCoverInput -> Effect =
+      λ(input : AttachAndCoverInput) ->
+        defaultEffect
+        //  { kind = "attach_to_target"
+            , whileAttached = Some
+                (     defaultWhileAttached
+                  //  { sourceAttacks = "attacks_only_target_with_advantage"
+                      , coversTarget = Some
+                        { when = "attack_roll_had_advantage"
+                        , maxCreatureSize = input.maxCoveredCreatureSize
+                        , condition = input.coveredCondition
+                        , suffocating = True
+                        }
+                      , sourceMovesOnlyWithTarget = Some True
+                      }
+                )
+            , detach = Some
+              { sourceMovementFeet = input.detachFeet
+              , action =
+                { actor = "target", check = detachCheck input.detachDc }
+              }
+            }
 
 let nextAttackRollDisadvantage : { expiresAt : ConditionExpiration } -> Effect =
       λ(input : { expiresAt : ConditionExpiration }) ->
@@ -1713,6 +1837,9 @@ in  { Effect
     , startBurning
     , startBurningUnlessWornOrCarried
     , startBurningObjectUnlessWornOrCarried
+    , attachAndDrain
+    , attachAndShareDamage
+    , attachAndCover
     , targetSavingThrow
     , SavingThrowFailure
     , conditionUntil

@@ -26,6 +26,7 @@ import {
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { attachmentHostsSharingDamage } from "./attachments.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { emanationAuraResistsDamageType } from "./emanation-aura-membership.ts";
 import {
@@ -1088,7 +1089,7 @@ export function adjustedDamageAmounts(
   let total = 0;
   let linked = 0;
   for (const [damageType, amount] of damageByType) {
-    const adjusted = damageAmountAfterTargetAdjustments(
+    const adjusted = damageAmountAfterDefenses(
       state,
       target,
       amount,
@@ -1097,10 +1098,42 @@ export function adjustedDamageAmounts(
     total += adjusted;
     if (damageType === linkedType) linked = adjusted;
   }
-  return { total, linked };
+  return {
+    total: damageAmountSharedWithAttachmentHost(state, target, total),
+    linked: damageAmountSharedWithAttachmentHost(state, target, linked),
+  };
 }
 
 export function damageAmountAfterTargetAdjustments(
+  state: BattleState,
+  target: BattleCreatureState,
+  amount: number,
+  damageType: DamageType,
+): number {
+  return damageAmountSharedWithAttachmentHost(
+    state,
+    target,
+    damageAmountAfterDefenses(state, target, amount, damageType),
+  );
+}
+
+/**
+ * The damage an attached Cloaker takes, which the creature it is on takes too.
+ * RAW: monsters-A-Z.md, Cloaker, "Attach": "While the cloaker is attached to a
+ * target, the cloaker halves the damage it takes (round down), and the target
+ * takes the same amount of damage that the cloaker takes."
+ */
+function damageAmountSharedWithAttachmentHost(
+  state: BattleState,
+  target: BattleCreatureState,
+  amount: number,
+): number {
+  return attachmentHostsSharingDamage(state, target.combatantId).length === 0
+    ? amount
+    : Math.floor(amount / 2);
+}
+
+function damageAmountAfterDefenses(
   state: BattleState,
   target: BattleCreatureState,
   amount: number,
