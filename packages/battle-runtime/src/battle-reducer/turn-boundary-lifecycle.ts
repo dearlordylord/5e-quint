@@ -2088,7 +2088,10 @@ function applySpellTurnStartDamage(
         occurrenceKey:
           saveGatedConditionWithRepeatDamageRepeatSaveOccurrenceKey,
       },
-      damageSourceId: effect.sourceCombatantId,
+      // The Burning hazard's damage is no creature's (ASSUMPTIONS A144).
+      damageSourceId: isBurningEffect(effect)
+        ? undefined
+        : effect.sourceCombatantId,
       spatialFacts: [],
     },
   );

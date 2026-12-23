@@ -215,7 +215,7 @@ export const CHATGPT_BATTLE_TOOLS = {
       "Use when the table reports that a creature starts falling. Record the fall and offer eligible Reactions. Supply reactionSpellTargetFacts from the table, using [] when no qualifying targets exist.",
   },
   report_fire_out: {
-    family: "battleActions",
+    family: "events",
     description:
       "Use when the table rules that the fire on a burning creature goes out because it is doused, submerged, or suffocated. It costs no action.",
   },

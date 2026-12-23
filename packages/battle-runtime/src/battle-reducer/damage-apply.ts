@@ -772,18 +772,19 @@ function damageAttributedConditionEscapes(
   state: BattleState,
   input: BattleHitPointDamageFactsApplication,
 ): BattleState {
-  if (!(input.damageAmount > 0) || input.damageSourceId === undefined)
-    return state;
+  if (!(input.damageAmount > 0)) return state;
   const escaped = removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
     state,
     input.damageSourceId,
     input.target.combatantId,
     input.relationshipDecisions ?? [],
   );
-  return battleStateAfterTargetActionEarlyEndForActor(
-    escaped,
-    input.damageSourceId,
-  );
+  return input.damageSourceId === undefined
+    ? escaped
+    : battleStateAfterTargetActionEarlyEndForActor(
+        escaped,
+        input.damageSourceId,
+      );
 }
 
 export function finishBattleHitPointDamage(
@@ -1474,9 +1475,10 @@ export function markMarkedDamageRiderTransferAvailable(
   return changed ? { ...state, combatants } : state;
 }
 
+/** Damage from no creature ends only the conditions that any damage ends. */
 export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
   state: BattleState,
-  damageSourceId: CombatantId,
+  damageSourceId: CombatantId | undefined,
   targetId: CombatantId,
   relationshipDecisions: readonly BattleDamageRelationshipDecisionFacts[],
 ): BattleState {

@@ -3,8 +3,17 @@ import type {
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
+import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { creatureIsBurning } from "./burning.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
+
+/**
+ * Whether the fire on the creature still matters to the battle: a dead one's
+ * body burns on, but takes no turns.
+ */
+export function fireCanGoOutOn(creature: BattleCreatureState): boolean {
+  return creatureIsBurning(creature) && !zeroHpLifecycleIsTerminal(creature);
+}
 
 /**
  * Whether the creature can put out the fire on itself "by giving yourself the
@@ -16,7 +25,7 @@ export function fireCanBeExtinguishedBy(
   creature: BattleCreatureState,
 ): boolean {
   return (
-    creatureIsBurning(creature) &&
+    fireCanGoOutOn(creature) &&
     !conditionApplicationPreventedByConditionImmunity(state, creature, "prone")
   );
 }

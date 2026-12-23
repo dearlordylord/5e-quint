@@ -6276,13 +6276,19 @@ export type BattleObjectDamageDisposition =
   | {
       readonly kind: "tableResolved";
     };
-export type BattleObjectFlammability =
-  | { readonly kind: "notFlammable" }
-  | { readonly kind: "flammable"; readonly wornOrCarried: boolean };
+/** Whether a spell sets the object on fire: never one that is worn or carried. */
 export type BattleObjectIgnitionDisposition =
   | { readonly kind: "flammableUnattended" }
   | { readonly kind: "notFlammable" }
   | { readonly kind: "wornOrCarried" };
+/**
+ * Whether an attack can set the object on fire. Some monsters' attacks also
+ * light what is worn or carried, so here the table says if such an object is
+ * flammable, which a spell's `BattleObjectIgnitionDisposition` leaves out.
+ */
+export type BattleObjectFlammability =
+  | Exclude<BattleObjectIgnitionDisposition, { readonly kind: "wornOrCarried" }>
+  | { readonly kind: "flammableWornOrCarried" };
 export type BattleObjectDamageComponent = {
   readonly damageType: DamageType;
   readonly rolledDamage: DamageAmount;

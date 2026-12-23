@@ -2,23 +2,24 @@
 
 ## 0.2.0 — unreleased
 
-- Attacks that start fires run: the Fire Elemental's Burn and Multiattack, and the
-  Magmin's Touch. A creature they hit starts burning, and takes 1d4 Fire damage at
-  the start of each of its turns. It stops burning when it takes the new
-  Extinguish Fire action, which leaves it Prone, or when the table says that the
-  fire was doused, submerged or suffocated, with the new
+- Attacks that start fires run: the Fire Elemental's Burn and Multiattack, and
+  the Magmin's Touch. A creature they hit starts burning, and takes 1d4 Fire
+  damage at the start of each of its turns. It stops burning when it takes the
+  new Extinguish Fire action, which leaves it Prone, or when the table says that
+  the fire was doused, submerged or suffocated, with the new
   `endBurningForEnvironment` command (ASSUMPTIONS A144). An attack like these on
   an object needs the object's `flammability` in its `attackObjectTarget` fact;
   the target hole says so with `requiresObjectFlammability`, and the result's
   `objectIgnitions` lists the objects that start burning. Also fixed: the
-  frontier of a battle that waits for the damage of the Pit Fiend's poison, or of
-  Ensnaring Strike, at the start of a turn could not be decoded. Breaking: an
-  authored attack's `onHit` can hold a `start_burning`; the attack option can have
-  a `burningRider`; an active effect's `kind` can be `burning` and its `expiresAt`
-  can be `untilExtinguished`; the `trigger` of a `spellTurnStartDamage` can be
-  `burning`; a start-of-turn occurrence can be `burningDamage`; an action
-  subject's `action` can be `extinguishFire`; and a runtime command can be
-  `endBurningForEnvironment`.
+  frontier of a battle that waits for the damage of the Pit Fiend's poison, or
+  of Ensnaring Strike, at the start of a turn could not be decoded. And damage
+  that comes from no creature now ends the conditions that any damage ends.
+  Breaking: an authored attack's `onHit` can hold a `start_burning`; the attack
+  option can have a `burningRider`; an active effect's `kind` can be `burning`
+  and its `expiresAt` can be `untilExtinguished`; the `trigger` of a
+  `spellTurnStartDamage` can be `burning`; a start-of-turn occurrence can be
+  `burningDamage`; an action subject's `action` can be `extinguishFire`; and a
+  runtime command can be `endBurningForEnvironment`.
 - The Allosaurus's Claws run. A hit after a straight move of 30 feet knocks a
   Large or smaller target Prone, and the Allosaurus can then make one Bite attack
   against that target before its turn ends, which costs no action (ASSUMPTIONS

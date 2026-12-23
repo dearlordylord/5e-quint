@@ -849,10 +849,8 @@ const BattleObjectIgnitionDispositionSchema = Schema.Union([
 
 const BattleObjectFlammabilitySchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("notFlammable") }),
-  Schema.Struct({
-    kind: Schema.Literal("flammable"),
-    wornOrCarried: Schema.Boolean,
-  }),
+  Schema.Struct({ kind: Schema.Literal("flammableUnattended") }),
+  Schema.Struct({ kind: Schema.Literal("flammableWornOrCarried") }),
 ]);
 
 const BattleAttackObjectTargetSpatialFactSchema = Schema.Struct({

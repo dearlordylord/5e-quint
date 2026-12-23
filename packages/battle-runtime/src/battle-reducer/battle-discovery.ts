@@ -235,8 +235,10 @@ import type {
   StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
 import type { SelfTransformationModeKind } from "./domain-constants.ts";
-import { creatureIsBurning } from "./burning.ts";
-import { fireCanBeExtinguishedBy } from "./extinguish-fire-policy.ts";
+import {
+  fireCanBeExtinguishedBy,
+  fireCanGoOutOn,
+} from "./extinguish-fire-policy.ts";
 import { stanchableWounds } from "./wounds.ts";
 
 type EnvironmentEndedPersistentAreaTraitEffect = Extract<
@@ -2520,7 +2522,7 @@ function endBurningForEnvironmentActs(
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
   return [...state.combatants.values()].flatMap((creature) =>
-    creatureIsBurning(creature)
+    fireCanGoOutOn(creature)
       ? [
           {
             subject: {

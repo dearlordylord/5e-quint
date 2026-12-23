@@ -22,6 +22,7 @@ import type {
 } from "../battle-state-execution.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import type { CombatantId } from "../identity.ts";
+import { battleWithCreature } from "./battle-with-creature.ts";
 
 /** The damage a burning creature takes at the start of each of its turns. */
 export const BURNING_TURN_START_DAMAGE = {
@@ -60,13 +61,10 @@ export function battleWithCreatureBurning(
       expiresAt: { kind: "untilExtinguished" },
     },
   });
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(creatureId, {
-      ...owner,
-      activeEffects: [...owner.activeEffects, effect],
-    }),
-  };
+  return battleWithCreature(state, {
+    ...owner,
+    activeEffects: [...owner.activeEffects, effect],
+  });
 }
 
 /** The creature once the fire on it is out. */
@@ -118,7 +116,8 @@ export function attackSetsObjectOnFire(
       : undefined;
   return (
     rider !== undefined &&
-    flammability?.kind === "flammable" &&
-    (rider.flammableObjects === "any" || !flammability.wornOrCarried)
+    (flammability?.kind === "flammableUnattended" ||
+      (flammability?.kind === "flammableWornOrCarried" &&
+        rider.flammableObjects === "any"))
   );
 }

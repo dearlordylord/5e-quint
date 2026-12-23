@@ -23,6 +23,7 @@ import type {
   CombatantId,
 } from "../identity.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import { battleWithCreature } from "./battle-with-creature.ts";
 import { applyHpHealing } from "./damage-apply.ts";
 
 function isWoundEffect(
@@ -117,14 +118,4 @@ export function applySpellHpHealing(
           (effect) => !isWoundEffect(effect),
         ),
       };
-}
-
-function battleWithCreature(
-  state: BattleState,
-  creature: BattleCreatureState,
-): BattleState {
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(creature.combatantId, creature),
-  };
 }

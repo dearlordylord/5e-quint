@@ -1754,7 +1754,10 @@ Elemental's Burn, the Magmin's Touch).
   creature takes 1d4 Fire damage at the start of each of its turns, however many
   attacks set it on fire.
 - The fire doesn't depend on the monster that started it. It has no duration, and
-  it burns on when the creature has 0 Hit Points.
+  it burns on when the creature has 0 Hit Points. Its later damage is no
+  creature's: it doesn't end an effect that ends when that monster or its allies
+  damage the target, and nobody counts as having reduced the target to 0 Hit
+  Points.
 - Extinguishing the fire takes the whole action. A creature that is already Prone
   can do it too, and only rolls on the ground. A creature that can't have the
   Prone condition can't do it.

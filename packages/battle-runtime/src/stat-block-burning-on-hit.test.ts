@@ -290,6 +290,45 @@ describe("battle runtime: a burning creature's turn", () => {
     expect(concentrates(after(false))).toBe(false);
   });
 
+  test.each([
+    [
+      "Charmed until the monster or its allies damage it stays Charmed",
+      {
+        kind: "escape",
+        escape: { kind: "targetDamagedByCasterOrAlly" },
+      },
+      true,
+    ],
+    ["Charmed until it takes any damage doesn't", { kind: "anyDamage" }, false],
+  ] as const)(
+    "the damage is no creature's: one that is %s",
+    (_name, end, staysCharmed) => {
+      const hit = burnt();
+      const charmed = battleStateWithAllocatedEffectForTest({
+        state: hit,
+        ownerId: fighterId,
+        effect: {
+          kind: "condition",
+          sourceProcedureRef: attackSubject(hit, BURN).procedureRef,
+          sourceCombatantId: goblinId,
+          expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(100) },
+          conditions: ["charmed"],
+          end,
+          turnStartDamage: null,
+          turnRestriction: null,
+          speed: null,
+        },
+      });
+
+      expect(
+        requireCombatant(
+          fightersTurn(charmed, 3),
+          fighterId,
+        ).activeEffects.some(({ kind }) => kind === "condition"),
+      ).toBe(staysCharmed);
+    },
+  );
+
   test("at 0 Hit Points the fire causes a Death Saving Throw failure", () => {
     const down = toMonstersTurn(
       fightersTurn(burnt(battle("fire_elemental", { currentHp: 12 })), 4),
@@ -425,6 +464,29 @@ describe("battle runtime: extinguishing a fire", () => {
       resolveBattleSubject({ state: out, subject, fills: [] }),
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
   });
+
+  test("the table isn't asked about a dead creature's fire", () => {
+    const hit = battleAfterAttack({
+      state: battle(),
+      attackName: BURN,
+      targetId: magminId,
+    });
+    const [subject] = offers(hit, "endBurningForEnvironment");
+    if (subject === undefined) throw new Error("Expected the table's ruling.");
+    const dead = {
+      ...hit,
+      combatants: new Map(hit.combatants).set(magminId, {
+        ...requireCombatant(hit, magminId),
+        hp: Hp(0),
+        positiveHpUnconscious: null,
+      }),
+    };
+
+    expect(offers(dead, "endBurningForEnvironment")).toEqual([]);
+    expect(
+      resolveBattleSubject({ state: dead, subject, fills: [] }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+  });
 });
 
 /** The attack on the tapestry, up to and with its attack roll. */
@@ -485,17 +547,14 @@ describe("battle runtime: setting an object on fire", () => {
   });
 
   test.each([
-    ["fire_elemental", BURN, false, true],
-    ["fire_elemental", BURN, true, true],
-    ["magmin", TOUCH, false, true],
-    ["magmin", TOUCH, true, false],
+    ["fire_elemental", BURN, "flammableUnattended", true],
+    ["fire_elemental", BURN, "flammableWornOrCarried", true],
+    ["magmin", TOUCH, "flammableUnattended", true],
+    ["magmin", TOUCH, "flammableWornOrCarried", false],
   ] as const)(
-    "the %s's %s on a flammable object, worn or carried %s: burning %s",
-    (attacker, attackName, wornOrCarried, burns) => {
-      const { target, result } = attackOnObject(attacker, attackName, {
-        kind: "flammable",
-        wornOrCarried,
-      });
+    "the %s's %s on an object that is %s: burning %s",
+    (attacker, attackName, kind, burns) => {
+      const { target, result } = attackOnObject(attacker, attackName, { kind });
 
       expect(requireResolved(result).objectDamages).toHaveLength(1);
       expect(ignitions(result)).toEqual(
@@ -530,7 +589,7 @@ describe("battle runtime: setting an object on fire", () => {
         attackOnObject(
           "fire_elemental",
           BURN,
-          { kind: "flammable", wornOrCarried: false },
+          { kind: "flammableUnattended" },
           MISS,
         ).result,
       ),

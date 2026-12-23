@@ -5,16 +5,18 @@ import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { Result } from "effect";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type {
-  BattleCreatureState,
   BattleResolutionInput,
   BattleResolutionResult,
-  BattleState,
   ExtinguishFireBattleResolutionInput,
 } from "../battle-state-execution.ts";
 import { spendTurnAction } from "./battle-discovery.ts";
-import { creatureIsBurning, creatureWithFireOut } from "./burning.ts";
+import { battleWithCreature } from "./battle-with-creature.ts";
+import { creatureWithFireOut } from "./burning.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
-import { fireCanBeExtinguishedBy } from "./extinguish-fire-policy.ts";
+import {
+  fireCanBeExtinguishedBy,
+  fireCanGoOutOn,
+} from "./extinguish-fire-policy.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 
 export function resolveExtinguishFire(
@@ -72,17 +74,7 @@ export function resolveEndBurningForEnvironment(
     );
   }
   const target = state.combatants.get(subject.targetId);
-  return target === undefined || !creatureIsBurning(target)
+  return target === undefined || !fireCanGoOutOn(target)
     ? invalidResult(state, "staleSubject", "The creature isn't burning.")
     : resolvedResult(battleWithCreature(state, creatureWithFireOut(target)));
-}
-
-function battleWithCreature(
-  state: BattleState,
-  creature: BattleCreatureState,
-): BattleState {
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(creature.combatantId, creature),
-  };
 }
