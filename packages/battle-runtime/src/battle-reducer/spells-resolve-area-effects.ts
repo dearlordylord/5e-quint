@@ -1218,11 +1218,6 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
   });
 }
 
-/**
- * Casts a spell that puts a manifestation in an unoccupied space its caster
- * can see (Guardian of Faith). The table places it, and says what the caster's
- * view of the space is.
- */
 // Without Concentration a caster can have several manifestations standing, so
 // each needs an area id of its own: an effect replaces its caster's earlier one
 // of the same casting and area id.
@@ -1243,6 +1238,11 @@ function casterManifestationHoldsArea(
   );
 }
 
+/**
+ * Casts a spell that puts a manifestation in an unoccupied space its caster
+ * can see (Guardian of Faith). The table places it, and says what the caster's
+ * view of the space is.
+ */
 export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
