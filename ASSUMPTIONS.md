@@ -1875,7 +1875,7 @@ be, and the engine records only how far a creature moved, not along which line.
 [Other damage](packages/battle-runtime/src/battle-reducer/stat-block-alternative-damage.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt).
 
-## A111: What a Stat Block attack's grapple holds
+## A128: What a Stat Block attack's grapple holds
 
 **Assumption:** An attack that grapples on a hit holds as many creatures as its
 text counts body parts: two for "from one of two claws" (the Giant Crab), and one
@@ -1896,7 +1896,7 @@ one creature. The Unarmed Strike's Grapple already refuses a Grappled target her
 [Ending](packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt).
 
-## A112: How a Stat Block attack's condition until a turn works
+## A129: How a Stat Block attack's condition until a turn works
 
 **Assumption:** An attack that gives a condition "until the start of the devil's
 next turn" (the Bone Devil's Infernal Sting) gives it with the hit's damage, as
