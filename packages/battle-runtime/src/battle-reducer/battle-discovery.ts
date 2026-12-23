@@ -1874,6 +1874,7 @@ function persistentAreaSaveConditionEscapeDepartureActs(
       return activePersistentAreaSaveConditionEscapeEffects(state)
         .filter(
           (areaEffect) =>
+            areaEffect.effectRef === effect.end.sourceAreaEffectRef &&
             areaEffect.sourceCombatantId === effect.sourceCombatantId &&
             areaEffect.sourceProcedureRef === effect.sourceProcedureRef,
         )

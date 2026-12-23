@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 254,
-    "covered": 238,
+    "total": 256,
+    "covered": 240,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 206,
+      "battle": 208,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 238,
+      "covered": 240,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -5901,6 +5901,34 @@
       "title": "Battle Stat Block Legendary Action windows and resources"
     },
     {
+      "id": "BATTLE.STAT_BLOCK.FAILED_SAVING_THROW_SUCCESS",
+      "kind": "boundary-protocol",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-legendary-resistance.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-failed-saving-throw-success-core.qnt"
+      ],
+      "reason": "The QNT owner gives the uses a creature starts with, one count or a count and what its lair adds, which stay unknown until the table says whether the creature is in its lair; it offers the choice while a use is left, every reroll and added die is decided and the save stands failed; choosing makes the save succeed and spends one use, declining keeps the failure and the use, and a decision is refused where nothing was offered. The Stat Block projection settles the starting uses from the table's lair fact, the execution state holds them as a pool no procedure spends from, d20-test-after-roll-decisions asks for the choice after the save's rerolls and added dice, and failed-saving-throw-success owns availability, the option, the decision checks and the spend, which d20-test-source-spend records on the subject so a replay does not spend twice. The witness covers a spell's save, a save failed without a roll, the repeated save at the end of a turn, a Concentration save, declining, no offer on a success or without a use, the order after a Bardic Inspiration die, a replay, and a Lich's uses in and outside its lair.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/failed-saving-throw-success.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-after-roll-decisions.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Balor",
+        ".references/srd-5.2.1/monsters-A-Z.md#Lich",
+        "UBIQUITOUS_LANGUAGE.md#D20-Rolls",
+        "ASSUMPTIONS.md#A140-A-creature-chooses-to-succeed-on-a-failed-saving-throw-after-every-other-decision-on-it"
+      ],
+      "title": "A Stat Block creature with uses of such a trait can choose to succeed on a saving throw that stands failed, and spends a use"
+    },
+    {
       "id": "BATTLE.STAT_BLOCK.ATTACK_PROCEDURE",
       "kind": "profile-procedure",
       "parityWitnesses": [
@@ -9376,6 +9404,31 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell's lingering, Heavily Obscured Sphere asks a creature that starts its turn there for a save; failing it gives the Poisoned condition until that turn ends, and the creature can take no action or Bonus Action while it has it; a strong wind ends the area"
+    },
+    {
+      "id": "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-restraining-area-save-damage"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/restraining-persistent-area-save-damage.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Black Tentacles",
+        ".references/srd-5.2.1/rules-glossary.md#Restrained [Condition]",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's lingering square of Difficult Terrain asks a creature for a save as the area appears, as it enters and as it ends its turn there, once a turn; failing it deals damage and gives the Restrained condition until the spell ends or the creature takes an action to escape"
     }
   ],
   "battleHoleFrontier": [
@@ -9411,12 +9464,13 @@
       "coveredByObligationIds": [
         "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
         "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
-        "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE"
+        "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole",
-      "reason": "Insect Plague Saving Throw outcomes consume table-triggered appearance, entry, or end-turn area membership witnesses and drive generic save-for-half damage sequencing. Automatic geometry, pathfinding, area membership derivation, visibility obstruction, and area placement remain table/environment-owned boundary facts; the focused Insect Plague lifecycle owner covers reducer-owned trigger timing and effect consequences.",
+      "reason": "Insect Plague Saving Throw outcomes consume table-triggered appearance, entry, or end-turn area membership witnesses and drive generic save-for-half damage sequencing. Black Tentacles' decide its Bludgeoning damage and its Restrained condition instead. Automatic geometry, pathfinding, area membership derivation, visibility obstruction, and area placement remain table/environment-owned boundary facts; the focused Insect Plague lifecycle owner covers reducer-owned trigger timing and effect consequences.",
       "subject": "battle-hole-family"
     },
     {
@@ -9424,12 +9478,13 @@
       "coveredByObligationIds": [
         "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
-        "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE"
+        "BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
       ],
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleStationaryPersistentAreaSaveDamageRollHole",
-      "reason": "Insect Plague damage rolls provide the Piercing damage total after table-triggered active-area membership and Constitution save outcome are known. Shared HP damage and generic damage disposition own damage application; the focused Insect Plague lifecycle owner covers hazard-trigger sequencing.",
+      "reason": "Insect Plague damage rolls provide the Piercing damage total after table-triggered active-area membership and Constitution save outcome are known. Black Tentacles' provide the Bludgeoning total after a failed Strength save only. Shared HP damage and generic damage disposition own damage application; the focused Insect Plague lifecycle owner covers hazard-trigger sequencing.",
       "subject": "battle-hole-family"
     },
     {
@@ -13291,6 +13346,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.TURN_START_POISON_AREA"],
       "profileId": "spell.invocation-turn-start-poison-area"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"],
+      "profileId": "spell.invocation-restraining-area-save-damage"
     }
   ],
   "qntOwnerRoles": [
@@ -17242,6 +17301,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns the starting uses with and without a lair bonus, the offer to succeed on a saving throw that stands failed after its other decisions, and the spend of one use, independently of battle or authored identity.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.FAILED_SAVING_THROW_SUCCESS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-failed-saving-throw-success-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover a Lich's uses in and outside its lair, fixed uses, the wait for the choice, choosing and declining, the refusals on a success and without a use, and the order after rerolls and added dice.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-failed-saving-throw-success-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Owns the Triggered Use stage at one outcome point of one attack: which optional uses wait for a decision, independent-effect ordering versus damage-modifier decisions at the damage stage, which uses run, which decisions are valid, and which follow-up fills belong to a use that runs, independently of battle or authored identity.",
       "obligationIds": ["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/triggered-use-stage-core.qnt",
@@ -18163,6 +18234,18 @@
       "evidence": "Run-block evidence for who owes the save and how often, the movement left after a failed save, the bar lifting with the condition or Immunity, the end of the turn, and each end of the cloud.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models one area and one creature: when the save is due, the damage and hold a failed save gives, the order of the two when the damage ends the spell, the escape attempt, and the end of the hold.",
+      "obligationIds": ["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the three moments of the save and its once-per-turn limit, a held creature saving again, Immunity to the Restrained condition, damage that ends the caster's Concentration, the escape's cost and DC, and the hold ending with the spell.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage-examples.qnt",
       "role": "proof-only"
     }
   ],
@@ -20430,6 +20513,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature-examples.qnt",
       "role": "proof-only"
     },
@@ -20637,6 +20730,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-failed-saving-throw-success-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-failed-saving-throw-success-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -25947,6 +26050,31 @@
     },
     {
       "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "pattern-match",
+        "all-block"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.FAILED_SAVING_THROW_SUCCESS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-failed-saving-throw-success-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-failed-saving-throw-success-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
       "bridgeOwners": [
         "packages/battle-runtime/battle-runtime-stat-block-multiattack-bridge.qnt"
       ],
@@ -28281,6 +28409,29 @@
         "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -28611,6 +28762,7 @@
     "spell.invocation-persistent-armor-effect",
     "spell.invocation-ray-of-enfeeblement-d20-lifecycle",
     "spell.invocation-ray-of-enfeeblement-damage-penalty",
+    "spell.invocation-restraining-area-save-damage",
     "spell.invocation-revive-dead-creature",
     "spell.invocation-roll-modifier",
     "spell.invocation-sanctuary-targeting-interdiction",

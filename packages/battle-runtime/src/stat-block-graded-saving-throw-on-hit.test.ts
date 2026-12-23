@@ -20,6 +20,7 @@ import {
   battleAfterEndingConditionContributions,
 } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
+  battleId,
   concentrationSavingThrowFill,
   endTurn,
   fighterId,
@@ -28,6 +29,7 @@ import {
   requireResolved,
   resolveBattleSubject,
   savingThrowOutcomeFill,
+  startBattleRight,
 } from "./battle-runtime.test-support.ts";
 import {
   BattleFillSchema,
@@ -45,6 +47,7 @@ import {
   HIT,
   HIT_WITH_ADVANTAGE,
   hpLost,
+  monster,
   rolledAttack,
   rolledOpportunityAttack,
   rolledReadiedAttack,
@@ -161,6 +164,41 @@ describe("battle runtime: a hit's saving throw that is worse on a failure by 5 o
         Schema.encodeSync(BattleFillSchema)(fill),
       ),
     ).toEqual(fill);
+  });
+
+  test("a creature that chooses to succeed keeps its roll's margin", () => {
+    // A Balor's Legendary Resistance, without its Immunity to Poisoned.
+    const balor = monster("balor", fighterId, 10);
+    const { immunities: _immunities, ...poisonable } =
+      balor.statBlock.statBlock;
+    const state = startBattleRight({
+      battleId: battleId("battle-margin-legendary-resistance"),
+      combatants: [
+        monster("homunculus", goblinId, 20),
+        { ...balor, statBlock: { ...balor.statBlock, statBlock: poisonable } },
+      ],
+    });
+    const { subject, fills, result } = rolledBite(state, "Bite");
+    const rolled = savingThrowOutcomeFill(saveHole(result), [FAILED_BY_FIVE]);
+    const answered = (fill: typeof rolled) =>
+      resolveBattleSubject({ state, subject, fills: [...fills, fill] });
+    expect(saveHole(answered(rolled))).toMatchObject({
+      failedSavingThrowSuccesses: [{ rollerId: fighterId }],
+    });
+
+    const chosen = requireResolved(
+      answered({
+        ...rolled,
+        value: {
+          ...rolled.value,
+          outcomes: rolled.value.outcomes.map((outcome) => ({
+            ...outcome,
+            failedSavingThrowSuccess: { kind: "succeed" as const },
+          })),
+        },
+      }),
+    ).state;
+    expect(has(chosen, "poisoned", "unconscious")).toEqual([false, false]);
   });
 
   test.each<readonly [string, Outcome, readonly boolean[]]>([
