@@ -1,7 +1,10 @@
 // KERNEL-COVERAGE: parity-witness SHEET.HP_REST_HIT_DICE.TRANSITIONS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-ELF-TRAITS species_elf_fey_ancestry
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPECIES-ELF-TRAITS species_elf_trance
-import { savingThrowTargetModifiers } from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "../../battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import {
   combatantId,
@@ -103,12 +106,20 @@ function charmedSaveRollModes(species: "species_elf" | "species_orc") {
   return {
     charmed: savingThrowTargetModifiers(
       session.state,
-      { ability: "wis", avoidsConditions: ["charmed"] },
+      {
+        ability: "wis",
+        against: AGAINST_NONMAGICAL_EFFECT,
+        avoidsConditions: ["charmed"],
+      },
       "everyCombatant",
     ).targetRollModes,
     frightened: savingThrowTargetModifiers(
       session.state,
-      { ability: "wis", avoidsConditions: ["frightened"] },
+      {
+        ability: "wis",
+        against: AGAINST_NONMAGICAL_EFFECT,
+        avoidsConditions: ["frightened"],
+      },
       "everyCombatant",
     ).targetRollModes,
   };
