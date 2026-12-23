@@ -137,6 +137,12 @@
   Person and Sleep, Haste's lethargy and a spell's damage that drops the
   grappler to 0 Hit Points used to leave the target Grappled, with Speed 0,
   until some later attack or movement checked the grapple.
+- Stunning Strike, Cunning Strike's Poison option, Turn Undead and Abjure Foes
+  now respect Immunity to the condition they give, from a Stat Block (the
+  Hydra and Stunned, for example), an active effect or an aura. The save is
+  still made and the use still spent, but a failed save doesn't give the
+  condition. Turn Undead gives an Undead immune to Frightened only
+  Incapacitated, and it still moves away; one immune to both isn't turned.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to

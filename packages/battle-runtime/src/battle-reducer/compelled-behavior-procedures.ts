@@ -5,6 +5,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE
 
+import { givesCondition } from "../active-effect/condition-ledger.ts";
 import {
   type ReplayAddressableActiveEffect,
   spellActiveEffectExecutionRef,
@@ -257,15 +258,18 @@ function compelledFleeRouteLength(
 }
 
 /**
- * Whether the creature is under a move-away condition (Turn Undead, Fear), whose
- * Frightened condition limits any Command order's movement to routes that
- * don't bring it closer to that condition's source.
+ * Whether the creature is Frightened by a move-away condition (Turn Undead, Fear),
+ * which limits any Command order's movement to routes that don't bring it
+ * closer to that condition's source. A creature immune to Frightened has the
+ * condition's move away without that limit.
  */
 function hasMoveAwayCondition(
   state: BattleState,
   actorId: CombatantId,
 ): boolean {
-  return moveAwayConditionEffectsForActor(state, actorId).length > 0;
+  return moveAwayConditionEffectsForActor(state, actorId).some((effect) =>
+    givesCondition(effect, "frightened"),
+  );
 }
 
 function admitCompelledFleeMovement(
