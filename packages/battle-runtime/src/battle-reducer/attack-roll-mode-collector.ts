@@ -1,3 +1,5 @@
+import { frightenedRollHasDisadvantage } from "./frightened-source-sight.ts";
+import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ROLL_MODE_COLLECTOR
@@ -11,20 +13,19 @@ import {
 } from "./combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { Ability, MovementFeet } from "@dnd/shared/types";
+import type { MovementFeet } from "@dnd/shared/types";
 import { creatureTypeProtectionGrantsAttackDisadvantage } from "../active-effect/creature-type-protection.ts";
-import type {
-  CharacterUnarmedStrikeActionOption,
-  CharacterWeaponAttackActionOption,
-  SupportedAttackActionOption,
+import {
+  attackExecutionAbility,
+  type CharacterUnarmedStrikeActionOption,
+  type CharacterWeaponAttackActionOption,
+  type SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import type {
   BattleCreatureState,
   BattleState,
   BattleTargetSpatialFact,
-  SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
-import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import {
   D20TestRollModeSourcesMonoid,
   attackerConditionAttackRollModeSources,
@@ -43,6 +44,8 @@ import { attackRollDefenseGrantsDisadvantage } from "./attack-roll-defense.ts";
 import {
   attackTargetDistanceFeet,
   attackTargetRangeBand,
+  spellAttackTargetDistanceFeet,
+  type RuntimeSpellProcedure,
 } from "./attack-spatial.ts";
 import {
   combatantCanSee,
@@ -66,16 +69,13 @@ import {
   type RangedAttackEnemyProximityEvidence,
   type SpatialQualificationIssue,
 } from "./ranged-attack-close-combat.ts";
+import { attackerIsCursedAgainst } from "./spell-curse.ts";
 import { spellInvocationIsSpellcasting } from "./spell-turn-resources.ts";
 import { statBlockAttackAdvantageApplies } from "./stat-block-attack-advantage.ts";
 import {
   attackTargetConstraint,
   targetHasAdjacentNonIncapacitatedAlly,
 } from "./statblock-attacks.ts";
-
-type RuntimeSpellProcedure =
-  | SupportedSpellInvocation
-  | RuntimeSpellProcedureExecution;
 
 /**
  * Every source that can give an attack roll Advantage or Disadvantage. Each is
@@ -84,6 +84,7 @@ type RuntimeSpellProcedure =
  */
 const ATTACK_ROLL_MODE_SOURCES = [
   "attackerCondition",
+  "frightenedSource",
   "grappledAttacker",
   "attackerCannotSeeTarget",
   "targetCannotSeeAttacker",
@@ -153,6 +154,7 @@ const NOT_RANGED: RangedAttackRollCircumstances = {
 
 /** Everything the collector reads about one attack roll. */
 export type AttackRollModeContext = {
+  readonly frightenedRollHoleId?: import("../battle-state-execution.ts").BattleFrightenedSourceSightWitness["rollHoleId"];
   readonly attackerId: CombatantId;
   readonly target: AttackRollModeTarget;
   readonly means: AttackRollModeMeans;
@@ -200,6 +202,14 @@ function forCreatureTarget(
  * an object.
  */
 const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
+  frightenedSource: (facts) =>
+    disadvantageIf(
+      frightenedRollHasDisadvantage(
+        facts.state,
+        facts.attackerId,
+        facts.frightenedRollHoleId ?? ATTACK_ROLL_HOLE_ID,
+      ),
+    ),
   attackerCondition: (facts) =>
     attackerConditionAttackRollModeSources(
       facts.attacker === undefined
@@ -602,28 +612,6 @@ function hasAttackSightFact(
   );
 }
 
-function spellAttackTargetDistanceFeet(
-  targetSpatialFacts: readonly BattleTargetSpatialFact[],
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  invocation: RuntimeSpellProcedure,
-): MovementFeet | null {
-  if (!("sourceProcedureRef" in invocation)) return null;
-  const spellTarget = targetSpatialFacts.find(
-    (
-      fact,
-    ): fact is Extract<
-      BattleTargetSpatialFact,
-      { readonly kind: "spellTarget" }
-    > =>
-      fact.kind === "spellTarget" &&
-      fact.casterId === attackerId &&
-      fact.targetId === targetId &&
-      fact.sourceProcedureRef === invocation.sourceProcedureRef,
-  );
-  return spellTarget?.distanceFeet ?? null;
-}
-
 function activeEffectSources(facts: CollectorFacts): D20TestRollModeSources {
   const target =
     facts.target.kind === "creature" ? facts.target.creature : undefined;
@@ -644,14 +632,26 @@ function activeEffectSources(facts: CollectorFacts): D20TestRollModeSources {
       "advantage",
       effectContext,
     ),
-    disadvantage: activeEffectGrantsAttackRollMode(
-      facts.state,
-      facts.attacker,
-      target,
-      "disadvantage",
-      effectContext,
-    ),
+    disadvantage:
+      activeEffectGrantsAttackRollMode(
+        facts.state,
+        facts.attacker,
+        target,
+        "disadvantage",
+        effectContext,
+      ) || cursedAgainstTarget(facts.attacker, target),
   };
+}
+
+function cursedAgainstTarget(
+  attacker: BattleCreatureState | undefined,
+  target: BattleCreatureState | undefined,
+): boolean {
+  return (
+    attacker !== undefined &&
+    target !== undefined &&
+    attackerIsCursedAgainst(attacker, target.combatantId)
+  );
 }
 
 function attackerCanSeeTarget(facts: CollectorFacts): boolean | undefined {
@@ -822,8 +822,10 @@ function attackerEffectsGrantAttackRollMode(
     effects.some(
       (effect) =>
         (effect.kind === "nextAttackRollBySelf" ||
+          effect.kind === "attackAndAbilityCheckRollModeEndTurnSave" ||
           (effect.kind === "abilityD20TestRollModeEndTurnSave" &&
-            attackUsesAbility(attack, effect.ability)) ||
+            attack !== undefined &&
+            attackExecutionAbility(attack) === effect.ability) ||
           (effect.kind === "selfAttackRollAndAbilityCheckRollMode" &&
             !ongoingSpellEffectSuppressedByMagicSuppressionEmanation(state, {
               kind: "spellActiveEffect",
@@ -911,19 +913,6 @@ function attackerPerceivesPerceptionGatedAttackRollDefenseTargetWithBypassSense(
       fact.attackerId === attackerId &&
       fact.targetId === targetId,
   );
-}
-
-function attackUsesAbility(
-  attack: SupportedAttackActionOption | undefined,
-  ability: Ability,
-): boolean {
-  if (attack?.kind === "weapon") {
-    return attack.ability === ability;
-  }
-  if (attack?.kind === "unarmedStrike") {
-    return attack.attackAbility === ability;
-  }
-  return false;
 }
 
 export function attackAbilityMatchesModifier(

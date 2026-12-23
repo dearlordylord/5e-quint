@@ -461,6 +461,7 @@ function admitDirectCondition(
           targeting,
           activeEffect: {
             kind: "condition",
+            magical: true,
             sourceCombatantId: ctx.actor.combatantId,
             conditions: [facts.condition],
             end: { kind: "targetAction" },
@@ -1114,6 +1115,7 @@ const DirectConditionInvocationSchema = spellProcedureExecutionSchema(
     activeEffect: Schema.Struct({
       ...BattleEffectOccurrenceTemplateSchemaFields,
       kind: Schema.Literal("condition"),
+      magical: Schema.Literal(true),
       sourceCombatantId: CombatantId,
       conditions: Schema.Tuple([Schema.Literal("invisible")]),
       end: Schema.Struct({ kind: Schema.Literal("targetAction") }),

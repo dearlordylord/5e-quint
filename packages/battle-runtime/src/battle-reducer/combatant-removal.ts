@@ -11,6 +11,7 @@ import {
 import type {
   BattleCreatureState,
   BattleHidePrerequisite,
+  BattleMeleeHitRetaliatoryDamageFrame,
   BattleRetiredExecutionScopeOwnership,
   BattleState,
   BattleStateInitIssue,
@@ -19,6 +20,10 @@ import {
   currentActorId,
   normalizeBattleGrapples,
 } from "./creature-state-leaves.ts";
+import {
+  battleStateWithRecordedDeaths,
+  deathTimeAfterRemoval,
+} from "./creature-death.ts";
 import { battleStateInitIssue } from "./domain-helpers.ts";
 import { emanationAuraMembersEntry } from "./emanation-aura.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
@@ -82,13 +87,19 @@ export function removeCombatantsFromBattle(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
+  const settled = battleStateWithRecordedDeaths(input.state);
   const combatants = new Map(
-    [...input.state.combatants]
+    [...settled.combatants]
       .filter(([id]) => !removeIds.has(id))
       .map(([id, combatant]) => [
         id,
         {
           ...combatant,
+          deathTime: deathTimeAfterRemoval(
+            combatant.deathTime,
+            settled,
+            removeIds,
+          ),
           activeEffects: combatant.activeEffects.flatMap((effect) =>
             removeIds.has(effect.sourceCombatantId)
               ? []
@@ -110,6 +121,10 @@ export function removeCombatantsFromBattle(input: {
         },
       ]),
   );
+  const retaliatesBetweenRemaining = (
+    frame: BattleMeleeHitRetaliatoryDamageFrame,
+  ): boolean =>
+    !removeIds.has(frame.attackerId) && !removeIds.has(frame.sourceCombatantId);
   return Result.succeed(
     normalizeBattleGrapples({
       ...input.state,
@@ -173,7 +188,16 @@ export function removeCombatantsFromBattle(input: {
               entry.memberIds.filter((id) => !removeIds.has(id)),
             ),
       ),
-      interruptStack: [],
+      // Open procedures end, but damage due for a hit is still dealt.
+      interruptStack: input.state.interruptStack.filter(
+        (frame) =>
+          frame.kind === "meleeHitRetaliatoryDamage" &&
+          retaliatesBetweenRemaining(frame),
+      ),
+      pendingMeleeHitRetaliatoryDamage:
+        input.state.pendingMeleeHitRetaliatoryDamage.filter(
+          retaliatesBetweenRemaining,
+        ),
       legendaryActionWindow:
         input.state.legendaryActionWindow === null ||
         removeIds.has(input.state.legendaryActionWindow.afterTurnActorId)

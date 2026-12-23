@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WEAPON_BONUS_TEMPLATE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.weapon-bonus-template magic-item.ammunition-bonus-template
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
@@ -63,6 +65,7 @@ import type {
   CharacterWeaponAttackAbilityChoice,
   CharacterUnarmedStrikeActionOption,
   CharacterWeaponAttackActionOption,
+  CharacterWeaponAttackExecutionWeapon,
   SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import { attackDamageAbilityModifierChoiceProcedureRefs } from "./attack-damage-ability-modifier-choice.ts";
@@ -128,6 +131,8 @@ import { statBlockProcedureResourcesAvailable } from "../stat-block-execution-st
 import {
   acceptedAttackAmmunitionWasSpent,
   ammunitionForAttackIsReady,
+  ammunitionMagicBonusInEffect,
+  weaponAttackAmmunitionOptions,
 } from "../battle-ammunition.ts";
 import { sameBattleSubject } from "../battle-subjects.ts";
 import {
@@ -1072,6 +1077,9 @@ function weaponAttackOptionsForActor(
     .filter((delivery) =>
       weaponAttackHasRequiredHands(equipment, actor, delivery),
     )
+    .flatMap((delivery) =>
+      weaponAttackAmmunitionOptions(delivery, actor.ammunitionStocks),
+    )
     .flatMap((delivery) => {
       const projected = weaponAttackWithActiveSpellEffects(
         state,
@@ -1513,33 +1521,38 @@ function activeSpellWeaponAttackOverrideEffectForWeapon(
   );
 }
 
-function weaponAttackWithWeaponAttackDamageEnhancement(
+/**
+ * Adds the bonus the weapon has now, from its own magic or from Magic Weapon,
+ * and the bonus of the magic ammunition it fires, to its attack and damage
+ * rolls. Every attack made with a weapon goes through here, an attack a spell
+ * hosts (True Strike) included.
+ */
+export function weaponAttackWithWeaponAttackDamageEnhancement(
   state: BattleState,
   holderCombatantId: CombatantId,
   attack: BoundCharacterWeaponAttackActionOption,
   attachedWeaponItemId: BattleObjectId | undefined,
 ): BoundCharacterWeaponAttackActionOption;
-function weaponAttackWithWeaponAttackDamageEnhancement(
+export function weaponAttackWithWeaponAttackDamageEnhancement(
   state: BattleState,
   holderCombatantId: CombatantId,
   attack: CharacterWeaponAttackActionOption,
   attachedWeaponItemId: BattleObjectId | undefined,
 ): CharacterWeaponAttackActionOption;
-function weaponAttackWithWeaponAttackDamageEnhancement(
+export function weaponAttackWithWeaponAttackDamageEnhancement(
   state: BattleState,
   holderCombatantId: CombatantId,
   attack: CharacterWeaponAttackActionOption,
   attachedWeaponItemId: BattleObjectId | undefined,
 ): CharacterWeaponAttackActionOption {
-  if (attachedWeaponItemId === undefined) {
-    return attack;
-  }
-  const bonus = battleWeaponItemWeaponAttackDamageEnhancementBonus(
-    state,
-    holderCombatantId,
-    attachedWeaponItemId,
-  );
-  if (bonus === null) {
+  const bonus =
+    weaponBonusInEffect(
+      state,
+      holderCombatantId,
+      attack,
+      attachedWeaponItemId,
+    ) + (ammunitionMagicBonusInEffect(attack) ?? 0);
+  if (bonus === 0) {
     return attack;
   }
   return {
@@ -1561,9 +1574,40 @@ function weaponAttackWithWeaponAttackDamageEnhancement(
   };
 }
 
+function weaponBonusInEffect(
+  state: BattleState,
+  holderCombatantId: CombatantId,
+  attack: CharacterWeaponAttackActionOption,
+  attachedWeaponItemId: BattleObjectId | undefined,
+): number {
+  // Magic Weapon refuses a magic weapon, so at most one of these applies.
+  const bonus =
+    weaponMagicBonusInEffect(attack.weapon) ??
+    (attachedWeaponItemId === undefined
+      ? null
+      : battleWeaponItemWeaponAttackDamageEnhancementBonus(
+          state,
+          holderCombatantId,
+          attachedWeaponItemId,
+        ));
+  return bonus ?? 0;
+}
+
+/**
+ * The bonus a magic weapon's template adds to its attack and damage rolls
+ * now. SRD 5.2.1 magic-items.md "Weapon, +1, +2, or +3": "You have a bonus to
+ * attack rolls and damage rolls made with this magic weapon." Nothing
+ * suppresses it yet; Antimagic Field's suppression of magic items would.
+ */
+export function weaponMagicBonusInEffect(
+  weapon: CharacterWeaponAttackExecutionWeapon,
+): WeaponAttackDamageEnhancementBonus | null {
+  return weapon.magic?.bonus ?? null;
+}
+
 function enhancedWeaponAlternateAbilityChoices(
   choices: ReadonlyNonEmptyArray<CharacterWeaponAttackAbilityChoice>,
-  bonus: WeaponAttackDamageEnhancementBonus,
+  bonus: number,
 ): ReadonlyNonEmptyArray<CharacterWeaponAttackAbilityChoice> {
   const [first, ...rest] = choices;
   return [
@@ -1574,7 +1618,7 @@ function enhancedWeaponAlternateAbilityChoices(
 
 function enhancedWeaponAbilityChoice(
   choice: CharacterWeaponAttackAbilityChoice,
-  bonus: WeaponAttackDamageEnhancementBonus,
+  bonus: number,
 ): CharacterWeaponAttackAbilityChoice {
   return {
     ...choice,

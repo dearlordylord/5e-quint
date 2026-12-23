@@ -2,7 +2,12 @@ import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "./battle-reducer/combatant-conditions.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  attackRollFill as rolledAttackFill,
+  battleResolutionHolesForTest,
+  damageRollFillWithGroups,
+} from "./battle-runtime.test-support.ts";
+import { castThroughReactions } from "./spell-cast-reactions.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
   unitId as parseSharedUnitId,
@@ -3693,6 +3698,79 @@ describe("Find Familiar lifecycle", () => {
       false,
     );
     expect(Number(completed.state.combatants.get(enemyId)?.hp)).toBe(1);
+  });
+
+  test("Help offsets the target's Dodge for a familiar-delivered touch attack after a declined Reaction to its casting", () => {
+    const session = startSpellcasterFixtureBattle({
+      enemyCanCounterspell: true,
+      casterSpellProfile: "wizardShockingGrasp",
+    });
+    const summoned = castCatFamiliar(session);
+    if (summoned.tag !== "resolved") throw new Error("Expected a familiar.");
+    const enemy = summoned.state.combatants.get(enemyId);
+    if (enemy === undefined) throw new Error("Expected the enemy.");
+    const helped = battleRuntimeSessionForTest({
+      ...session,
+      state: {
+        ...summoned.state,
+        combatants: new Map(summoned.state.combatants).set(enemyId, {
+          ...enemy,
+          dodging: true,
+        }),
+        helpAttacks: [
+          {
+            helperId: familiarId,
+            allyId: casterId,
+            targetEnemyId: enemyId,
+            expiresAt: { kind: "startOfTurn", combatantId: familiarId },
+          },
+        ],
+      },
+    });
+    const act = discoverBattleActs(helped).find(
+      (candidate) =>
+        candidate.subject.tag === "spawnedCompanionTouchSpellProxy" &&
+        battleActSpellPresentation(candidate)?.invocation.spellId ===
+          "shocking_grasp",
+    );
+    if (act?.subject.tag !== "spawnedCompanionTouchSpellProxy") {
+      throw new Error("Expected the familiar's Shocking Grasp.");
+    }
+    const { procedureRef } = act.subject;
+
+    const { state, ...finished } = castThroughReactions({
+      session: helped,
+      subject: act.subject,
+      firstFills: [spellCastInterruptionReactionTriggerFactsFill(helped)],
+      answer: (hole) => {
+        if (hole.kind === "spawnedCompanionConnection") {
+          return spawnedCompanionConnectionFill(hole);
+        }
+        if (hole.kind === "targetChoice") {
+          return {
+            kind: "targetChoice",
+            holeId: hole.holeId,
+            value: enemyId,
+            spatialFacts: [
+              {
+                kind: "spawnedCompanionTouchSpellTarget",
+                ownerId: casterId,
+                familiarId,
+                targetId: enemyId,
+                sourceProcedureRef: procedureRef,
+              },
+            ],
+          };
+        }
+        return hole.kind === "attackRoll"
+          ? rolledAttackFill(hole, { total: 20, naturalD20: 15 })
+          : damageRollFillWithGroups(hole, [[1]]);
+      },
+    });
+
+    expect(finished).toEqual({ outcome: "settled", windows: [enemyId] });
+    expect(state.helpAttacks).toEqual([]);
+    expect(Number(state.combatants.get(enemyId)?.hp)).toBe(0);
   });
 
   test("rejects Touch delivery before admitted familiar lifecycle execution", () => {

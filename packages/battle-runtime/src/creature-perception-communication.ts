@@ -17,6 +17,7 @@ import type { BattleCreatureState } from "./battle-state-execution.ts";
 import { combatantStateSenses } from "./battle-reducer/observer-senses.ts";
 import {
   blindsightPerceivesAt,
+  gatherObserverFacts,
   gatherObserverSightFacts,
   resolveObserverLocation,
   type BattleObserverSenses,
@@ -107,12 +108,18 @@ export function combatantCanSeeWithBlindsight(input: {
   readonly distanceFeet: MovementFeet;
   readonly cover: CoverType;
 }): boolean {
-  return blindsightPerceivesAt(
-    battleObserverSensesForContext(input.session.context)(
-      input.session.state,
-      input.observerId,
-    ),
-    input,
+  const { state, context } = input.session;
+  const observer = state.combatants.get(input.observerId);
+  return (
+    observer !== undefined &&
+    blindsightPerceivesAt(
+      gatherObserverFacts(
+        state,
+        observer,
+        combatantSpecialSenses(state, observer, context),
+      ),
+      input,
+    )
   );
 }
 

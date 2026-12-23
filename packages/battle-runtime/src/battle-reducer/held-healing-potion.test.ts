@@ -16,6 +16,7 @@ import {
   combatantConditions,
 } from "./combatant-conditions.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
+import { withMaximizedHealing } from "../beacon-of-hope.test-support.ts";
 import {
   battleId,
   characterSeed,
@@ -183,6 +184,65 @@ test("the held potion rejects foreign evidence and restores a living recipient a
     throw new Error("Expected the holder.");
   expect(actor.hp).toBe(4);
   expect(actor.origin.heldConsumableHealing?.disposition.kind).toBe("consumed");
+});
+
+test("a potion restores the most its dice can roll to a recipient whose healing is maximized", () => {
+  const fixture = potionBattleFixture();
+  const { subject, recipientId } = fixture;
+  const session = battleRuntimeSessionWithState(
+    fixture.session,
+    withMaximizedHealing(fixture.session.state, recipientId),
+  );
+  const opening = holeOfKind(
+    settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject, fills: [] },
+    }),
+    "consumableHealingRecipient",
+  );
+  const rolling = holeOfKind(
+    settleBattleRuntimeTransaction({
+      session: opening.resolution.resolution.session,
+      transaction: opening.resolution.transaction,
+      operation: {
+        kind: "ordinarySubject",
+        subject,
+        fills: [
+          {
+            kind: "consumableHealingRecipient",
+            holeId: opening.hole.holeId,
+            value: {
+              recipient: {
+                kind: "administer",
+                targetId: recipientId,
+                distanceFeet: movementFeet(5),
+              },
+              swallowed: true,
+            },
+          },
+        ],
+      },
+    }),
+    "rolledDice",
+  );
+  const settled = settleBattleRuntimeTransaction({
+    session: rolling.resolution.resolution.session,
+    transaction: rolling.resolution.transaction,
+    operation: {
+      kind: "ordinarySubject",
+      subject,
+      fills: [
+        {
+          kind: "rolledDice",
+          holeId: rolling.hole.holeId,
+          value: [{ results: [DieRollResult(1), DieRollResult(1)] }],
+        },
+      ],
+    },
+  });
+  if (settled.tag !== "settled") throw new Error("Expected healing to settle.");
+  expect(settled.session.state.combatants.get(recipientId)?.hp).toBe(8 + 2);
 });
 
 test("the held potion requires the exact carried vial and an available Bonus Action", () => {

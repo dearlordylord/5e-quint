@@ -71,6 +71,7 @@ import {
   STAT_BLOCK_CHOSEN_ATTACK_TYPES,
   WEAPON_ATTACK_DELIVERIES,
 } from "./battle-action-options.ts";
+import { WeaponMagicBonusSchema } from "./character-weapon-execution-schema.ts";
 import {
   StatBlockAttackDamageSelection,
   statBlockAttackDamageSelectionKey,
@@ -204,6 +205,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "move",
   "standFromProne",
   "dropProne",
+  "escapeGrappleWithMovement",
   "interactWithObject",
   "pickUpHeldWeapon",
   "pickUpWeaponToCarry",
@@ -251,6 +253,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "controlledVerticalSuspensionAltitudeControl",
   "resolveGrantedFlightEnd",
   "resolveFallDamageLanding",
+  "resolveMeleeHitRetaliatoryDamage",
   "creatureFalls",
 ] as const;
 export type BattleRuntimeCommand = (typeof BATTLE_RUNTIME_COMMANDS)[number];
@@ -449,6 +452,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "objectContactDamage",
   "spellCreatedHeldObject",
   "compelledNextTurnBehavior",
+  "saveGatedCurse",
   "repeatedDamageAllocation",
   "directHitPointRestoration",
   "rollModifier",
@@ -465,10 +469,14 @@ export const SPELL_SLOT_PROCEDURES = [
   "duplicateHitInterception",
   "conditionRemovalProtection",
   "spellDamageZeroHitPointProtection",
+  "unhinderedMovement",
+  "savingThrowAdvantageAndMaximizedHealing",
   "chosenDamageResistance",
+  "meleeHitRetaliatoryDamage",
   "spellEmanationAura",
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",
+  "reviveDeadCreature",
   "weaponDamageRider",
   "weaponAttackDamageEnhancement",
   "afterHitDamage",
@@ -480,6 +488,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "grantedAlternateActionCost",
   "fixedCostMovementReplacement",
   "grantedAreaSaveDamageAction",
+  "repeatableAreaSaveDamage",
   "selfTeleport",
   "targetingSaveInterdiction",
   "directCondition",
@@ -744,6 +753,7 @@ export const CharacterAttackExecutionSelectionSchema = Schema.Struct({
   attackAbility: BattleAttackExecutionAbilitySchema,
   attackDamageType: DamageTypeSchema,
   weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
+  ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
   attackName: Schema.optionalKey(Schema.Never),
   statBlockDamageSelection: Schema.optionalKey(Schema.Never),
 });
@@ -1086,6 +1096,7 @@ export const BattleSubjectSchema = Schema.Union([
     attackAbility: BattleAttackExecutionAbilitySchema,
     attackDamageType: DamageTypeSchema,
     weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
+    ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
     attackName: Schema.optionalKey(Schema.Never),
     statBlockSection: Schema.optionalKey(Schema.Never),
     statBlockDamageSelection: Schema.optionalKey(Schema.Never),
@@ -1372,6 +1383,11 @@ export const BattleSubjectSchema = Schema.Union([
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
     command: Schema.Literal("dropProne"),
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
+    command: Schema.Literal("escapeGrappleWithMovement"),
   }),
   BattleInteractWithObjectSubjectSchema,
   BattlePickUpHeldWeaponSubjectSchema,
@@ -1674,6 +1690,15 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("resolveMeleeHitRetaliatoryDamage"),
+    /** The creature that hit, which takes the damage. */
+    targetId: CombatantId,
+    /** The spell's caster, which was hit. */
+    retaliatorId: CombatantId,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("creatureFalls"),
     fallingCreatureId: CombatantId,
   }),
@@ -1763,6 +1788,7 @@ function battleRuntimeCommandProcedureRefs(
       move: noProcedureExecutionReferences,
       standFromProne: noProcedureExecutionReferences,
       dropProne: noProcedureExecutionReferences,
+      escapeGrappleWithMovement: noProcedureExecutionReferences,
       interactWithObject: noProcedureExecutionReferences,
       pickUpHeldWeapon: noProcedureExecutionReferences,
       pickUpWeaponToCarry: noProcedureExecutionReferences,
@@ -1814,6 +1840,7 @@ function battleRuntimeCommandProcedureRefs(
         noProcedureExecutionReferences,
       resolveFallDamageLanding: noProcedureExecutionReferences,
       resolveGrantedFlightEnd: noProcedureExecutionReferences,
+      resolveMeleeHitRetaliatoryDamage: noProcedureExecutionReferences,
       creatureFalls: noProcedureExecutionReferences,
     }),
   );
@@ -1865,6 +1892,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         move: (v) => v.actorId,
         standFromProne: (v) => v.actorId,
         dropProne: (v) => v.actorId,
+        escapeGrappleWithMovement: (v) => v.actorId,
         interactWithObject: (v) => v.actorId,
         pickUpHeldWeapon: (v) => v.actorId,
         pickUpWeaponToCarry: (v) => v.actorId,
@@ -1912,6 +1940,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         controlledVerticalSuspensionAltitudeControl: (v) => v.actorId,
         resolveFallDamageLanding: (v) => v.targetId,
         resolveGrantedFlightEnd: (v) => v.targetId,
+        resolveMeleeHitRetaliatoryDamage: (v) => v.retaliatorId,
         creatureFalls: (v) => v.fallingCreatureId,
       }),
     );
@@ -2079,6 +2108,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       move: noBoundExecutionReferences,
       standFromProne: noBoundExecutionReferences,
       dropProne: noBoundExecutionReferences,
+      escapeGrappleWithMovement: noBoundExecutionReferences,
       interactWithObject: noBoundExecutionReferences,
       pickUpHeldWeapon: noBoundExecutionReferences,
       pickUpWeaponToCarry: noBoundExecutionReferences,
@@ -2129,6 +2159,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       controlledVerticalSuspensionAltitudeControl: targetEffect,
       resolveFallDamageLanding: noBoundExecutionReferences,
       resolveGrantedFlightEnd: noBoundExecutionReferences,
+      resolveMeleeHitRetaliatoryDamage: noBoundExecutionReferences,
       creatureFalls: noBoundExecutionReferences,
     }),
   );

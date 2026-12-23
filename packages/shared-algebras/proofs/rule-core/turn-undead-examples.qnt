@@ -43,6 +43,15 @@ module turnUndeadExamples {
     }
   }
 
+  run test_immunity_to_both_conditions_keeps_retreat = {
+    val effect = ActiveTurnUndeadEffect(20)
+    all {
+      assert(turnUndeadConditionsAfterImmunity(effect, Set(TurnUndeadFrightened, TurnUndeadIncapacitated)) == Set()),
+      assert(turnUndeadRequiresRetreat(effect, true)),
+      assert(not(turnUndeadRequiresRetreat(NoTurnUndeadEffect, true))),
+    }
+  }
+
   run test_turn_undead_rejects_incoherent_targets_outcomes_and_payment = {
     val turn = initialTurnProcedureState
     all {

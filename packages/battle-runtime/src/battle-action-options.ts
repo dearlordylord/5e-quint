@@ -28,7 +28,11 @@ import { Brand, Match } from "effect";
 import { optionalProperty } from "./optional-property.ts";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { AttackRollAbility } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
-import type { CharacterWeaponAttackExecutionWeapon } from "./character-weapon-execution-schema.ts";
+import type {
+  CharacterWeaponAttackExecutionWeapon,
+  CharacterWeaponMagic,
+  WeaponMagicBonus,
+} from "./character-weapon-execution-schema.ts";
 import type { WoundFacts } from "./active-effect/types.ts";
 import type { AttackDamageAbilityModifierChoice } from "./battle-reducer/attack-damage-ability-modifier-choice.ts";
 import {
@@ -88,6 +92,11 @@ export type CharacterWeaponAttackActionOption = {
   readonly weaponObjectId: BattleObjectId;
   readonly weaponDelivery?: AdmittedThrownWeaponDelivery;
   readonly meleeGripDamage?: AdmittedVersatileMeleeDamage;
+  /**
+   * The magic of the piece of ammunition the attack fires. Omission means a
+   * nonmagical piece, or a weapon that fires none.
+   */
+  readonly ammunitionMagic?: CharacterWeaponMagic;
   readonly ability: Ability;
   readonly abilityModifier: AbilityModifier;
   readonly attackBonus?: AttackBonus;
@@ -209,7 +218,7 @@ type SupportedStatBlockAttackStraightMovementRiderEffect = Extract<
   readonly condition: "prone";
 };
 
-/** The conditions stat block attacks give until a turn (ASSUMPTIONS A112). */
+/** The conditions stat block attacks give until a turn (ASSUMPTIONS A129). */
 export const STAT_BLOCK_ATTACK_TIMED_CONDITIONS = [
   "blinded",
   "charmed",
@@ -780,12 +789,15 @@ export type CharacterAttackExecutionSelection = {
   readonly attackAbility: BattleAttackExecutionAbility;
   readonly attackDamageType: DamageType;
   readonly weaponDelivery?: WeaponAttackDelivery;
+  /** Which stock of the weapon's ammunition is fired: omission, nonmagical. */
+  readonly ammunitionMagicBonus?: WeaponMagicBonus;
 };
 type StatBlockAttackExecutionSelectionBase = {
   readonly procedureRef: BattleStatBlockProcedureExecutionRef;
   readonly attackAbility?: never;
   readonly attackDamageType?: never;
   readonly weaponDelivery?: never;
+  readonly ammunitionMagicBonus?: never;
 };
 export type StatBlockAttackExecutionSelection =
   StatBlockAttackExecutionSelectionBase & {
@@ -817,6 +829,12 @@ function statBlockChosenAttackType(
   attack: StatBlockAttackActionOption,
 ): StatBlockChosenAttackType | undefined {
   return attack.meleeOrRanged === true ? attack.attack.attackType : undefined;
+}
+
+export function attackExecutionAmmunitionMagicBonus(
+  attack: SupportedAttackActionOption,
+): WeaponMagicBonus | undefined {
+  return attack.kind === "weapon" ? attack.ammunitionMagic?.bonus : undefined;
 }
 
 export function attackExecutionDamageType(
@@ -862,6 +880,10 @@ export function attackExecutionSelectionForOption(
     ...(attack.kind === "weapon" && attack.weaponDelivery !== undefined
       ? { weaponDelivery: attack.weaponDelivery.kind }
       : {}),
+    ...optionalProperty(
+      "ammunitionMagicBonus",
+      attackExecutionAmmunitionMagicBonus(attack),
+    ),
   };
 }
 
@@ -890,7 +912,19 @@ export function boundAttackExecutionSelectionMatchesOption(
     ? statBlockAttackSelectionMatchesOption(selection, attack)
     : selection.attackAbility === attackExecutionAbility(attack) &&
         selection.attackDamageType === attackExecutionDamageType(attack) &&
-        selection.weaponDelivery === attackExecutionWeaponDelivery(attack);
+        weaponUseMatchesOption(selection, attack);
+}
+
+/** Whether the weapon is thrown or not, and fires the piece, the same way. */
+function weaponUseMatchesOption(
+  selection: BoundAttackExecutionSelection,
+  attack: BoundSupportedAttackActionOption,
+): boolean {
+  return (
+    selection.weaponDelivery === attackExecutionWeaponDelivery(attack) &&
+    selection.ammunitionMagicBonus ===
+      attackExecutionAmmunitionMagicBonus(attack)
+  );
 }
 
 export function boundAttackExecutionSelectionKey(
@@ -910,6 +944,9 @@ export function attackExecutionSelectionKey(
     ...(selection.weaponDelivery === undefined
       ? []
       : [selection.weaponDelivery]),
+    ...(selection.ammunitionMagicBonus === undefined
+      ? []
+      : [{ ammunitionMagicBonus: selection.ammunitionMagicBonus }]),
   ];
   return JSON.stringify(
     "statBlockDamageSelection" in selection

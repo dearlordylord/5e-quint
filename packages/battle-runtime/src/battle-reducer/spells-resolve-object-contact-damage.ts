@@ -42,7 +42,7 @@ import {
   type SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
 import {
-  maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -225,7 +225,7 @@ export function resolveObjectContactDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
 
-  const spellCastReactionWindow = maybeOpenInterruptWindow(
+  const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
     input.input.state,
     spellCastInterruptFrame({
       casterId: input.actorId,
@@ -237,7 +237,7 @@ export function resolveObjectContactDamageSpellAct(input: {
       }),
       continuation: spellReplayContinuation(input.input),
     }),
-    input.input.handledInterruptTrigger,
+    input.input,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
