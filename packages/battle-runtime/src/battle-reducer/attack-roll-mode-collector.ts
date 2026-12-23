@@ -1,3 +1,5 @@
+import { frightenedRollHasDisadvantage } from "./frightened-source-sight.ts";
+import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ROLL_MODE_COLLECTOR
@@ -12,20 +14,19 @@ import {
 } from "./combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { Ability, MovementFeet } from "@dnd/shared/types";
+import type { MovementFeet } from "@dnd/shared/types";
 import { creatureTypeProtectionGrantsAttackDisadvantage } from "../active-effect/creature-type-protection.ts";
-import type {
-  CharacterUnarmedStrikeActionOption,
-  CharacterWeaponAttackActionOption,
-  SupportedAttackActionOption,
+import {
+  attackExecutionAbility,
+  type CharacterUnarmedStrikeActionOption,
+  type CharacterWeaponAttackActionOption,
+  type SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import type {
   BattleCreatureState,
   BattleState,
   BattleTargetSpatialFact,
-  SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
-import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import {
   D20TestRollModeSourcesMonoid,
   attackerConditionAttackRollModeSources,
@@ -35,7 +36,6 @@ import {
   type D20TestRollModeSources,
 } from "../d20-test-circumstance.ts";
 import type { BattleObjectId, CombatantId } from "../identity.ts";
-import { optionalProperty } from "../optional-property.ts";
 import type {
   OngoingFeatureDamageModifier,
   OngoingFeatureRollModifier,
@@ -44,9 +44,10 @@ import { attackRollDefenseGrantsDisadvantage } from "./attack-roll-defense.ts";
 import {
   attackTargetDistanceFeet,
   attackTargetRangeBand,
+  spellAttackTargetDistanceFeet,
+  type RuntimeSpellProcedure,
 } from "./attack-spatial.ts";
 import {
-  combatantCanSee,
   combatantHasSeeInvisibleAndEtherealEffect,
   combatantInvisibleBenefitDenied,
   targetIsGrappledBy,
@@ -63,20 +64,27 @@ import { combatantD20AbilityScore } from "./druid-wild-shape.ts";
 import { combatantHasGrapplerSupportProfile } from "./grappler-support-profile.ts";
 import { ongoingSpellEffectSuppressedByMagicSuppressionEmanation } from "./magic-suppression-ongoing-effect.ts";
 import {
+  gatherObserverFacts,
+  gatherObserverSightFacts,
+  resolveObserverSight,
+  resolveObserverSightBy,
+  type BattleObserverSense,
+  type ObserverSightFacts,
+  type ObserverSightLineFacts,
+  type ObserverSightSpatialFacts,
+} from "./observer-sight.ts";
+import {
   rangedAttackCloseCombatDisadvantage,
   type RangedAttackEnemyProximityEvidence,
   type SpatialQualificationIssue,
 } from "./ranged-attack-close-combat.ts";
+import { attackerIsCursedAgainst } from "./spell-curse.ts";
 import { spellInvocationIsSpellcasting } from "./spell-turn-resources.ts";
 import { statBlockAttackAdvantageApplies } from "./stat-block-attack-advantage.ts";
 import {
   attackTargetConstraint,
   targetHasAdjacentNonIncapacitatedAlly,
 } from "./statblock-attacks.ts";
-
-type RuntimeSpellProcedure =
-  | SupportedSpellInvocation
-  | RuntimeSpellProcedureExecution;
 
 /**
  * Every source that can give an attack roll Advantage or Disadvantage. Each is
@@ -85,6 +93,7 @@ type RuntimeSpellProcedure =
  */
 const ATTACK_ROLL_MODE_SOURCES = [
   "attackerCondition",
+  "frightenedSource",
   "grappledAttacker",
   "attackerCannotSeeTarget",
   "targetCannotSeeAttacker",
@@ -124,7 +133,8 @@ export type AttackRollModeTarget =
       readonly objectId: BattleObjectId;
       /**
        * The table's answer to whether the attacker can see the object. Every
-       * attack roll against an object asks for it; the engine never infers it.
+       * attack roll against an object asks for it. A yes doesn't give a Blinded
+       * attacker its sight back: the battle owns the attacker's conditions.
        */
       readonly attackerCanSeeObject: boolean;
     };
@@ -153,17 +163,31 @@ const NOT_RANGED: RangedAttackRollCircumstances = {
   closeCombat: false,
 };
 
+/** What the attacker's sight of its target turns on, beyond the battle state. */
+export type AttackerSight = {
+  readonly senses: readonly BattleObserverSense[];
+  /** Where the target is, when the table's facts say. */
+  readonly place?: Pick<ObserverSightSpatialFacts, "distanceFeet" | "cover">;
+  /** The line to a creature target. Without it, an open line in good light. */
+  readonly line?: ObserverSightLineFacts;
+};
+
+const UNOBSTRUCTED_VIEW: ObserverSightLineFacts = {
+  hasSightLine: true,
+  illumination: "brightLight",
+};
+
 /** Everything the collector reads about one attack roll. */
 export type AttackRollModeContext = {
+  readonly frightenedRollHoleId?: import("../battle-state-execution.ts").BattleFrightenedSourceSightWitness["rollHoleId"];
   readonly attackerId: CombatantId;
   readonly target: AttackRollModeTarget;
   readonly means: AttackRollModeMeans;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly ranged: RangedAttackRollCircumstances;
-  readonly attackerSeesWithBlindsight?: true;
+  /** Without it, the attacker's conditions and effects alone decide. */
+  readonly attackerSight?: AttackerSight;
   readonly targetSeesWithBlindsight?: true;
-  /** The attacker's Truesight reaches the target, so its Invisibility fails. */
-  readonly attackerSeesInvisibleWithTruesight?: true;
   /** The target's Truesight reaches the attacker, so its Invisibility fails. */
   readonly targetSeesInvisibleWithTruesight?: true;
 };
@@ -202,6 +226,14 @@ function forCreatureTarget(
  * an object.
  */
 const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
+  frightenedSource: (facts) =>
+    disadvantageIf(
+      frightenedRollHasDisadvantage(
+        facts.state,
+        facts.attackerId,
+        facts.frightenedRollHoleId ?? ATTACK_ROLL_HOLE_ID,
+      ),
+    ),
   attackerCondition: (facts) =>
     attackerConditionAttackRollModeSources(
       facts.attacker === undefined
@@ -238,13 +270,12 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
   hiddenTarget: (facts) =>
     forCreatureTarget(facts, (target) =>
       disadvantageIf(
-        facts.attackerSeesWithBlindsight !== true &&
-          combatantHasHiddenOrInvisibleAttackRollBenefit(
-            facts.state,
-            target,
-            facts.attacker,
-            facts.attackerSeesInvisibleWithTruesight === true,
-          ),
+        combatantHasHiddenOrInvisibleAttackRollBenefit(
+          facts.state,
+          target,
+          facts.attacker,
+          attackerPerceivesWithBlindsightOrTruesight(facts, target),
+        ),
       ),
     ),
   dodgingTarget: (facts) =>
@@ -335,7 +366,7 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
   outlinedObject: (facts) =>
     advantageIf(
       facts.target.kind === "object" &&
-        facts.target.attackerCanSeeObject &&
+        attackerSeesTarget(facts) &&
         facts.state.objectOutlines.some(
           (outline) =>
             facts.target.kind === "object" &&
@@ -504,15 +535,101 @@ function attackerGrappledByOther(facts: CollectorFacts): boolean {
 // SRD "Unseen Attackers and Targets": "When you make an attack roll against a
 // target you can't see, you have Disadvantage."
 function attackerCannotSeeTarget(facts: CollectorFacts): boolean {
-  return facts.target.kind === "creature"
-    ? facts.attackerSeesWithBlindsight !== true &&
-        hasAttackSightFact(
-          facts.targetSpatialFacts,
-          "attackAttackerCannotSeeTarget",
-          facts.attackerId,
-          facts.target.creature.combatantId,
-        )
-    : !facts.target.attackerCanSeeObject;
+  return (
+    (facts.target.kind === "object" ||
+      facts.attackerSight?.line !== undefined ||
+      tableDeniesAttackerSight(facts, facts.target.creature)) &&
+    !attackerSeesTarget(facts)
+  );
+}
+
+function tableDeniesAttackerSight(
+  facts: CollectorFacts,
+  target: BattleCreatureState,
+): boolean {
+  return hasAttackSightFact(
+    facts.targetSpatialFacts,
+    "attackAttackerCannotSeeTarget",
+    facts.attackerId,
+    target.combatantId,
+  );
+}
+
+/**
+ * The shared sight facts for the attacker and a creature target. Where the
+ * table says that the attacker can't see the target, the line is closed.
+ */
+function attackerSightFacts(
+  facts: CollectorFacts,
+  target: BattleCreatureState,
+): ObserverSightFacts | undefined {
+  const { senses = [], place, line } = facts.attackerSight ?? {};
+  return gatherObserverSightFacts({
+    state: facts.state,
+    observer: facts.attacker,
+    target,
+    senses,
+    spatial:
+      place === undefined
+        ? undefined
+        : {
+            ...(line ?? UNOBSTRUCTED_VIEW),
+            ...(tableDeniesAttackerSight(facts, target)
+              ? { hasSightLine: false }
+              : {}),
+            ...place,
+          },
+  });
+}
+
+/** Whether the attacker sees its target, for the rules that ask just that. */
+function attackerSeesTarget(facts: CollectorFacts): boolean {
+  if (facts.target.kind === "object") {
+    return facts.target.attackerCanSeeObject && attackerMaySeeObject(facts);
+  }
+  const target = facts.target.creature;
+  const sight = attackerSightFacts(facts, target);
+  // With the target's place unknown, the table's denial has no line to close.
+  return (
+    sight !== undefined &&
+    (sight.spatial !== undefined || !tableDeniesAttackerSight(facts, target)) &&
+    resolveObserverSight(sight).tag === "sees"
+  );
+}
+
+/**
+ * Whether the attacker's conditions and senses leave it any sight of an object
+ * the table says it can see. A melee reach gives no exact distance, so there
+ * the table's answer covers the range of its Blindsight too.
+ */
+function attackerMaySeeObject(facts: CollectorFacts): boolean {
+  if (facts.attacker === undefined) return true;
+  const { senses = [], place } = facts.attackerSight ?? {};
+  return (
+    resolveObserverSight({
+      ...gatherObserverFacts(facts.state, facts.attacker, senses),
+      targetHidden: false,
+      targetInvisible: false,
+      targetEthereal: false,
+      spatial:
+        place === undefined ? undefined : { ...UNOBSTRUCTED_VIEW, ...place },
+    }).tag !== "doesNotSee"
+  );
+}
+
+/**
+ * SRD Blur: an attacker is immune "if it perceives you with Blindsight or
+ * Truesight". The same senses show it a hidden or Invisible target.
+ */
+function attackerPerceivesWithBlindsightOrTruesight(
+  facts: CollectorFacts,
+  target: BattleCreatureState,
+): boolean {
+  const sight = attackerSightFacts(facts, target);
+  return (
+    sight !== undefined &&
+    resolveObserverSightBy(sight, ["blindsight", "truesight"]).tag === "sees"
+  );
 }
 
 function creatureTargetDistanceFeet(
@@ -550,14 +667,14 @@ function combatantHasHiddenOrInvisibleAttackRollBenefit(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
   observer: BattleCreatureState | undefined,
-  observerTruesightReaches: boolean,
+  observerSpecialSenseReaches: boolean,
 ): boolean {
   return (
     combatant !== undefined &&
     !combatantInvisibleBenefitDenied(combatant) &&
     (combatant.hidden !== null ||
       hasCondition(combatantConditions(state, combatant), "invisible")) &&
-    !observerTruesightReaches &&
+    !observerSpecialSenseReaches &&
     !combatantHasSeeInvisibleAndEtherealEffect(observer)
   );
 }
@@ -614,39 +731,15 @@ function hasAttackSightFact(
   );
 }
 
-function spellAttackTargetDistanceFeet(
-  targetSpatialFacts: readonly BattleTargetSpatialFact[],
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  invocation: RuntimeSpellProcedure,
-): MovementFeet | null {
-  if (!("sourceProcedureRef" in invocation)) return null;
-  const spellTarget = targetSpatialFacts.find(
-    (
-      fact,
-    ): fact is Extract<
-      BattleTargetSpatialFact,
-      { readonly kind: "spellTarget" }
-    > =>
-      fact.kind === "spellTarget" &&
-      fact.casterId === attackerId &&
-      fact.targetId === targetId &&
-      fact.sourceProcedureRef === invocation.sourceProcedureRef,
-  );
-  return spellTarget?.distanceFeet ?? null;
-}
-
 function activeEffectSources(facts: CollectorFacts): D20TestRollModeSources {
   const target =
     facts.target.kind === "creature" ? facts.target.creature : undefined;
   const effectContext = {
     attack: facts.attack,
-    targetSpatialFacts: facts.targetSpatialFacts,
-    ...optionalProperty("attackerCanSeeTarget", attackerCanSeeTarget(facts)),
-    ...optionalProperty(
-      "attackerSeesWithBlindsight",
-      facts.attackerSeesWithBlindsight,
-    ),
+    attackerSeesTarget: attackerSeesTarget(facts),
+    attackerPerceivesWithBlindsightOrTruesight:
+      target !== undefined &&
+      attackerPerceivesWithBlindsightOrTruesight(facts, target),
   };
   return {
     advantage: activeEffectGrantsAttackRollMode(
@@ -656,34 +749,25 @@ function activeEffectSources(facts: CollectorFacts): D20TestRollModeSources {
       "advantage",
       effectContext,
     ),
-    disadvantage: activeEffectGrantsAttackRollMode(
-      facts.state,
-      facts.attacker,
-      target,
-      "disadvantage",
-      effectContext,
-    ),
+    disadvantage:
+      activeEffectGrantsAttackRollMode(
+        facts.state,
+        facts.attacker,
+        target,
+        "disadvantage",
+        effectContext,
+      ) || cursedAgainstTarget(facts.attacker, target),
   };
 }
 
-function attackerCanSeeTarget(facts: CollectorFacts): boolean | undefined {
-  if (facts.target.kind === "object") return facts.target.attackerCanSeeObject;
-  if (facts.attackerSeesWithBlindsight === true) return true;
+function cursedAgainstTarget(
+  attacker: BattleCreatureState | undefined,
+  target: BattleCreatureState | undefined,
+): boolean {
   return (
-    facts.attacker !== undefined &&
-    !attackerCannotSeeTarget(facts) &&
-    (combatantCanSee(
-      facts.state,
-      facts.attacker.combatantId,
-      facts.target.creature.combatantId,
-    ) ||
-      (facts.attackerSeesInvisibleWithTruesight === true &&
-        !combatantHasHiddenOrInvisibleAttackRollBenefit(
-          facts.state,
-          facts.target.creature,
-          facts.attacker,
-          true,
-        )))
+    attacker !== undefined &&
+    target !== undefined &&
+    attackerIsCursedAgainst(attacker, target.combatantId)
   );
 }
 
@@ -834,8 +918,10 @@ function attackerEffectsGrantAttackRollMode(
     effects.some(
       (effect) =>
         (effect.kind === "nextAttackRollBySelf" ||
+          effect.kind === "attackAndAbilityCheckRollModeEndTurnSave" ||
           (effect.kind === "abilityD20TestRollModeEndTurnSave" &&
-            attackUsesAbility(attack, effect.ability)) ||
+            attack !== undefined &&
+            attackExecutionAbility(attack) === effect.ability) ||
           (effect.kind === "selfAttackRollAndAbilityCheckRollMode" &&
             !ongoingSpellEffectSuppressedByMagicSuppressionEmanation(state, {
               kind: "spellActiveEffect",
@@ -860,19 +946,13 @@ export function activeEffectGrantsAttackRollMode(
   target: BattleCreatureState | undefined,
   mode: AttackRollMode,
   context: {
-    readonly attack?: SupportedAttackActionOption | undefined;
-    readonly attackerCanSeeTarget?: boolean;
-    readonly attackerSeesWithBlindsight?: true;
-    readonly targetSpatialFacts?: readonly BattleTargetSpatialFact[];
-  } = {},
+    readonly attack: SupportedAttackActionOption | undefined;
+    readonly attackerSeesTarget: boolean;
+    readonly attackerPerceivesWithBlindsightOrTruesight: boolean;
+  },
 ): boolean {
   const attackerCreatureType =
     attacker === undefined ? null : battleCreatureType(attacker);
-  const attackerCanSeeTarget =
-    context.attackerCanSeeTarget ??
-    (attacker !== undefined &&
-      target !== undefined &&
-      combatantCanSee(state, attacker.combatantId, target.combatantId));
   return (
     attackerEffectsGrantAttackRollMode(
       state,
@@ -886,7 +966,7 @@ export function activeEffectGrantsAttackRollMode(
         (effect.kind === "nextAttackRollAgainstSelf" && effect.mode === mode) ||
         (effect.kind === "saveGatedTargetProjection" &&
           mode === "advantage" &&
-          attackerCanSeeTarget) ||
+          context.attackerSeesTarget) ||
         (effect.kind === "afterHitDamageAndIllumination" &&
           mode === "advantage") ||
         (effect.kind === "creatureTypeProtection" &&
@@ -898,44 +978,9 @@ export function activeEffectGrantsAttackRollMode(
           )) ||
         (effect.kind === "perceptionGatedAttackRollDefense" &&
           mode === "disadvantage" &&
-          attacker !== undefined &&
-          target !== undefined &&
-          !attackerPerceivesPerceptionGatedAttackRollDefenseTargetWithBypassSense(
-            context.targetSpatialFacts ?? [],
-            attacker.combatantId,
-            target.combatantId,
-            context.attackerSeesWithBlindsight,
-          )),
+          !context.attackerPerceivesWithBlindsightOrTruesight),
     ) === true
   );
-}
-
-function attackerPerceivesPerceptionGatedAttackRollDefenseTargetWithBypassSense(
-  facts: readonly BattleTargetSpatialFact[],
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  attackerSeesWithBlindsight: true | undefined,
-): boolean {
-  if (attackerSeesWithBlindsight === true) return true;
-  return facts.some(
-    (fact) =>
-      fact.kind === "attackerPerceivesObscuredTargetWithSense" &&
-      fact.attackerId === attackerId &&
-      fact.targetId === targetId,
-  );
-}
-
-function attackUsesAbility(
-  attack: SupportedAttackActionOption | undefined,
-  ability: Ability,
-): boolean {
-  if (attack?.kind === "weapon") {
-    return attack.ability === ability;
-  }
-  if (attack?.kind === "unarmedStrike") {
-    return attack.attackAbility === ability;
-  }
-  return false;
 }
 
 export function attackAbilityMatchesModifier(

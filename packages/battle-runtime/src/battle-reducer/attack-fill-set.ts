@@ -69,7 +69,10 @@ import {
   CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID,
 } from "./domain-constants.ts";
 import { isSaveGatedConditionWithRepeatDamageRepeatSaveFill } from "./staged-condition-repeat-save.ts";
-import { isDuplicateHitInterceptionDuplicateRollFill } from "./duplicate-hit-interception.ts";
+import {
+  duplicateHitInterceptionRollHoleId,
+  isDuplicateHitInterceptionDuplicateRollFill,
+} from "./duplicate-hit-interception.ts";
 import {
   isEnemyZeroHitPointTemporaryHitPointChoice,
   DamageRelationshipDecisionsByHole,
@@ -164,10 +167,12 @@ export function selectedAttackFillSet(
     weaponMasteryCleaveDecision,
     weaponMasteryCleaveTarget,
     weaponMasteryCleaveAttackRoll,
+    weaponMasteryCleaveDuplicateHitInterceptionRoll,
     weaponMasteryCleaveDamageRoll,
     huntersPreyHordeBreakerDecision,
     huntersPreyHordeBreakerTarget,
     huntersPreyHordeBreakerAttackRoll,
+    huntersPreyHordeBreakerDuplicateHitInterceptionRoll,
     huntersPreyHordeBreakerDamageRoll,
     triggeredUseFills,
     hitSpellCastReactionFacts,
@@ -261,12 +266,14 @@ export function selectedAttackFillSet(
     weaponMasteryCleaveDecision,
     weaponMasteryCleaveTarget,
     weaponMasteryCleaveAttackRoll,
+    weaponMasteryCleaveDuplicateHitInterceptionRoll,
     weaponMasteryCleaveDamageRoll,
     weaponMasteryCleaveDamageDisposition,
     weaponMasteryCleaveDamageDispositionFilled,
     huntersPreyHordeBreakerDecision,
     huntersPreyHordeBreakerTarget,
     huntersPreyHordeBreakerAttackRoll,
+    huntersPreyHordeBreakerDuplicateHitInterceptionRoll,
     huntersPreyHordeBreakerDamageRoll,
     huntersPreyHordeBreakerDamageDisposition,
     huntersPreyHordeBreakerDamageDispositionFilled,
@@ -369,10 +376,12 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     weaponMasteryCleaveDecision: undefined,
     weaponMasteryCleaveTarget: undefined,
     weaponMasteryCleaveAttackRoll: undefined,
+    weaponMasteryCleaveDuplicateHitInterceptionRoll: undefined,
     weaponMasteryCleaveDamageRoll: undefined,
     huntersPreyHordeBreakerDecision: undefined,
     huntersPreyHordeBreakerTarget: undefined,
     huntersPreyHordeBreakerAttackRoll: undefined,
+    huntersPreyHordeBreakerDuplicateHitInterceptionRoll: undefined,
     huntersPreyHordeBreakerDamageRoll: undefined,
     triggeredUseFills: receivedTriggeredUseFills(),
     hitSpellCastReactionFacts: undefined,
@@ -1117,17 +1126,36 @@ function processSavingThrowOutcomeFill(
   );
 }
 
+/** The attack whose hit a duplicate-interception roll answers. */
+function duplicateHitInterceptionRollSlot(fill: BattleRolledDiceFill) {
+  if (
+    fill.holeId ===
+    duplicateHitInterceptionRollHoleId(
+      WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
+    )
+  ) {
+    return "weaponMasteryCleaveDuplicateHitInterceptionRoll" as const;
+  }
+  return fill.holeId ===
+    duplicateHitInterceptionRollHoleId(
+      HUNTERS_PREY_HORDE_BREAKER_ATTACK_ROLL_HOLE_ID,
+    )
+    ? ("huntersPreyHordeBreakerDuplicateHitInterceptionRoll" as const)
+    : ("duplicateHitInterceptionRoll" as const);
+}
+
 function processRolledDiceFill(
   fill: BattleRolledDiceFill,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
   if (isDuplicateHitInterceptionDuplicateRollFill(fill)) {
+    const slot = duplicateHitInterceptionRollSlot(fill);
     return rememberSelectedAttackFill(
-      context.duplicateHitInterceptionRoll,
+      context[slot],
       fill,
       "Duplicate-interception roll was filled twice.",
       (value) => {
-        context.duplicateHitInterceptionRoll = value;
+        context[slot] = value;
       },
     );
   }

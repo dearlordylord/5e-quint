@@ -73,7 +73,15 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
       ),
     )
     .pipe(
+      byBattleFillKind(
+        "directedMoveDirectionChoice",
+        () => "directedMoveDirectionChoice" as const,
+      ),
       byBattleFillKind("heldObjectFacts", () => "heldObjectFacts" as const),
+      byBattleFillKind(
+        "frightenedSourceSight",
+        () => "frightenedSourceSight" as const,
+      ),
       byBattleFillKind(
         "helpAttackAllyDecision",
         () => "helpAttackAllyDecision" as const,
@@ -176,6 +184,7 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "spellTargetAllocation" as const,
       ),
       byBattleFillKind("spellTargetList", () => "spellTargetList" as const),
+      byBattleFillKind("spellCurseChoice", () => "spellCurseChoice" as const),
       byBattleFillKind(
         "spatialMeleeSpellAttackProxyPosition",
         () => "spatialMeleeSpellAttackProxyPosition" as const,
@@ -220,8 +229,8 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "weaponDropPosition" as const,
       ),
       byBattleFillKind(
-        "consumableHealingRecipient",
-        () => "consumableHealingRecipient" as const,
+        "consumableRecipient",
+        () => "consumableRecipient" as const,
       ),
       byBattleFillKind(
         "cantripDamageTemporaryHitPointsRecipient",
@@ -477,6 +486,7 @@ function runtimeCommandSubjectKind(
         "directionalPersistentAreaDirectionChange",
         () => "runtimeEffectControl" as const,
       ),
+      byCommand("designateDirectedMove", () => "runtimeEffectControl" as const),
     )
     .pipe(
       byCommand("startTurn", () => "runtimeTurnBoundary" as const),
@@ -531,6 +541,8 @@ function runtimeCommandSubjectKind(
         "replaceSelfTransformationMode",
         () => "runtimeTransformationMode" as const,
       ),
+    )
+    .pipe(
       byCommand(
         "executeCompelledGrovel",
         () => "runtimeCompelledAction" as const,
@@ -547,6 +559,7 @@ function runtimeCommandSubjectKind(
         "executeCompelledFlee",
         () => "runtimeCompelledAction" as const,
       ),
+      byCommand("executeDirectedMove", () => "runtimeCompelledAction" as const),
     )
     .pipe(
       byCommand("endConcentration", () => "runtimeEffectCleanup" as const),
@@ -570,12 +583,17 @@ function runtimeCommandSubjectKind(
         "resolveFallDamageLanding",
         () => "runtimeTableDecision" as const,
       ),
-      byCommand("creatureFalls", () => "runtimeMovement" as const),
+      byCommand(
+        "resolveMeleeHitRetaliatoryDamage",
+        () => "runtimeTableDecision" as const,
+      ),
     )
+    .pipe(byCommand("creatureFalls", () => "runtimeMovement" as const))
     .pipe(
       byCommand("detachFromCreature", () => "runtimeMovement" as const),
       byCommand("endAttachment", () => "runtimeEffectCleanup" as const),
       byCommand("dropProne", () => "runtimeMovement" as const),
+      byCommand("escapeGrappleWithMovement", () => "runtimeMovement" as const),
       byCommand(
         "interactWithObject",
         () => "runtimeObjectInteraction" as const,
@@ -595,8 +613,8 @@ function runtimeCommandSubjectKind(
         () => "runtimeSpellSlotForFeatureUseExchange" as const,
       ),
       byCommand(
-        "consumeHeldHealingPotion",
-        () => "runtimeCommandConsumeHeldHealingPotion" as const,
+        "consumeHeldPotion",
+        () => "runtimeCommandConsumeHeldPotion" as const,
       ),
       byCommand(
         "activateHeldItemCharge",

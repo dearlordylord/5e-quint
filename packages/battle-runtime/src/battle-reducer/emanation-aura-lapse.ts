@@ -9,7 +9,7 @@
 // die."; "Grappled [Condition]": the grapple ends if the grappler "has the
 // Incapacitated condition".
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+import { combatantOwnConditions } from "../active-effect/condition-ledger.ts";
 import type {
   BattleCreatureState,
   BattleResolutionResult,
@@ -34,7 +34,7 @@ function auraSuppressionOfIncapacitatedLapsed(
   const prior = before.combatants.get(creature.combatantId);
   return (
     prior !== undefined &&
-    isIncapacitated(combatantConditionsApartFromAuras(prior)) &&
+    isIncapacitated(combatantOwnConditions(prior)) &&
     !isIncapacitated(combatantConditions(before, prior)) &&
     isIncapacitated(combatantConditions(after, creature))
   );
@@ -74,7 +74,7 @@ export function resultAfterEmanationAuraSuppressionLapses(
   before: BattleState,
   result: BattleResolutionResult,
 ): BattleResolutionResult {
-  return resultWithCommittedState(result, (state) =>
+  return resultWithCommittedState(before, result, (state) =>
     battleAfterEmanationAuraSuppressionLapses(before, state),
   );
 }

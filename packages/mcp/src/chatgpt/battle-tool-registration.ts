@@ -44,6 +44,9 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   resolve_granted_flight_end: defineChatGptBattleTool(
     "resolve_granted_flight_end",
   ),
+  resolve_retaliatory_damage: defineChatGptBattleTool(
+    "resolve_retaliatory_damage",
+  ),
   report_creature_fall: defineChatGptBattleTool("report_creature_fall"),
   report_fire_out: defineChatGptBattleTool("report_fire_out"),
   report_monster_detached: defineChatGptBattleTool("report_monster_detached"),

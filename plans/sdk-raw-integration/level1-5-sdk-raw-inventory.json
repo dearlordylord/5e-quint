@@ -1810,23 +1810,13 @@
       "category": "spell Unit pressure",
       "className": "Bard",
       "concept": "Bard spell list Bestow Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_bestow_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 1266,
         "lineStart": 1266,
@@ -1845,22 +1835,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future curse and spell effect removal owner",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "bestow_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -1987,23 +1977,13 @@
       "category": "spell Unit pressure",
       "className": "Bard",
       "concept": "Bard spell list Fear",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_fear",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 1281,
         "lineStart": 1281,
@@ -2022,22 +2002,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table condition source owner; battle-runtime Glyph of Warding stored spell owner; battle-runtime spell-created held object owner and Stat Block attack owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Spell and feature active effects retain their source and qualify each roll. A standalone condition has no source identity, so the table still supplies its sight-dependent consequences.; That owner stores a Concentration save-or-condition spell only when it targets one creature, so the spell's Cone isn't stored.; The drop covers a character's equipment and records what the table says another creature drops. It doesn't end a spell-created object or take away a Stat Block's attacks, so the table rules on both.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "fear"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -2630,23 +2610,13 @@
       "category": "spell Unit pressure",
       "className": "Bard",
       "concept": "Bard spell list Stinking Cloud",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_stinking_cloud",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 1336,
         "lineStart": 1336,
@@ -2665,22 +2635,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -2874,23 +2844,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Beacon of Hope",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active spell-effect healing-maximization and saving-throw roll-mode owner",
-          "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_beacon_of_hope",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2524,
         "lineStart": 2524,
@@ -2909,22 +2869,18 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active spell-effect healing-maximization and saving-throw roll-mode owner",
-          "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "beacon_of_hope"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -2935,23 +2891,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Bestow Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_bestow_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2529,
         "lineStart": 2529,
@@ -2970,22 +2916,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future curse and spell effect removal owner",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "bestow_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -3574,23 +3520,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Revivify",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future rest/revival workflow owner",
-          "reason": "Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_revivify",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2584,
         "lineStart": 2584,
@@ -3609,22 +3545,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future rest/revival workflow owner",
-          "reason": "Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory/equipment spell-component legality owner; table corpse-state owner; character inventory magic-item Attunement owner",
+          "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot.; A battle holds no age or body parts, and no battle procedure kills by old age.; Attunement is the character's between battles; the battle doesn't change it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "revivify"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -3930,23 +3866,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Call Lightning",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active storm Spell Effect and table/spatial weather owner",
-          "reason": "Call Lightning's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active storm Spell Effect owner must carry the cloud occurrence, Concentration expiry, retained slot level and Spell Save DC, later Magic Action repeats, selected points under the cloud, and repeated Dexterity Saving Throw Lightning damage without authored-identity dispatch. Table/spatial weather ownership must supply visibility, under-cloud area membership, outdoor-in-a-storm state, existing storm control, and the storm damage bonus rather than duplicating map or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_call_lightning",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 3947,
         "lineStart": 3947,
@@ -3965,22 +3891,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active storm Spell Effect and table/spatial weather owner",
-          "reason": "Call Lightning's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active storm Spell Effect owner must carry the cloud occurrence, Concentration expiry, retained slot level and Spell Save DC, later Magic Action repeats, selected points under the cloud, and repeated Dexterity Saving Throw Lightning damage without authored-identity dispatch. Table/spatial weather ownership must supply visibility, under-cloud area membership, outdoor-in-a-storm state, existing storm control, and the storm damage bonus rather than duplicating map or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table/spatial weather owner",
+          "reason": "The runtime consumes the table's area identity and member reports; it doesn't measure the Cylinder or check that a bolt's point is under it.; Whether the caster is outdoors in a storm is a weather fact the battle doesn't hold; the Surface record doesn't author the extra die as a mechanic.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "call_lightning"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -4341,23 +4267,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Revivify",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future rest/revival workflow owner",
-          "reason": "Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_revivify",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 3982,
         "lineStart": 3982,
@@ -4376,22 +4292,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future rest/revival workflow owner",
-          "reason": "Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory/equipment spell-component legality owner; table corpse-state owner; character inventory magic-item Attunement owner",
+          "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot.; A battle holds no age or body parts, and no battle procedure kills by old age.; Attunement is the character's between battles; the battle doesn't change it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "revivify"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -4990,23 +4906,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Fear",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_fear",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8185,
         "lineStart": 8185,
@@ -5025,22 +4931,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table condition source owner; battle-runtime Glyph of Warding stored spell owner; battle-runtime spell-created held object owner and Stat Block attack owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Spell and feature active effects retain their source and qualify each roll. A standalone condition has no source identity, so the table still supplies its sight-dependent consequences.; That owner stores a Concentration save-or-condition spell only when it targets one creature, so the spell's Cone isn't stored.; The drop covers a character's equipment and records what the table says another creature drops. It doesn't end a spell-created object or take away a Stat Block's attacks, so the table rules on both.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "fear"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -5605,23 +5511,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Stinking Cloud",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_stinking_cloud",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8240,
         "lineStart": 8240,
@@ -5640,22 +5536,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -6006,23 +5902,13 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Fear",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_fear",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 9447,
         "lineStart": 9447,
@@ -6041,22 +5927,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table condition source owner; battle-runtime Glyph of Warding stored spell owner; battle-runtime spell-created held object owner and Stat Block attack owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Spell and feature active effects retain their source and qualify each roll. A standalone condition has no source identity, so the table still supplies its sight-dependent consequences.; That owner stores a Concentration save-or-condition spell only when it targets one creature, so the spell's Cone isn't stored.; The drop covers a character's equipment and records what the table says another creature drops. It doesn't end a spell-created object or take away a Stat Block's attacks, so the table rules on both.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "fear"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -6594,23 +6480,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Bestow Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_bestow_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10749,
         "lineStart": 10749,
@@ -6629,22 +6505,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future curse and spell effect removal owner",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "bestow_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -6883,23 +6759,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Fear",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_fear",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10774,
         "lineStart": 10774,
@@ -6918,22 +6784,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table condition source owner; battle-runtime Glyph of Warding stored spell owner; battle-runtime spell-created held object owner and Stat Block attack owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Spell and feature active effects retain their source and qualify each roll. A standalone condition has no source identity, so the table still supplies its sight-dependent consequences.; That owner stores a Concentration save-or-condition spell only when it targets one creature, so the spell's Cone isn't stored.; The drop covers a character's equipment and records what the table says another creature drops. It doesn't end a spell-created object or take away a Stat Block's attacks, so the table rules on both.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "fear"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -7919,23 +7785,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Stinking Cloud",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_stinking_cloud",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10864,
         "lineStart": 10864,
@@ -7954,22 +7810,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -8245,6 +8101,354 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["beacon_of_hope"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:beacon-of-hope",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"beacon_of_hope\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:2524",
+        ".references/srd-5.2.1/spells.md:728"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "beacon_of_hope",
+          "className": "Cleric",
+          "concept": "Cleric spell list Beacon of Hope",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_beacon_of_hope",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2524,
+            "lineStart": 2524,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 728,
+            "lineStart": 728,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Cleric spell list Beacon of Hope"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["bestow_curse"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Bard", "Cleric", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:bestow-curse",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"bestow_curse\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10749",
+        ".references/srd-5.2.1/classes.md:1266",
+        ".references/srd-5.2.1/classes.md:2529",
+        ".references/srd-5.2.1/spells.md:754"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "bestow_curse",
+          "className": "Bard",
+          "concept": "Bard spell list Bestow Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_bestow_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 1266,
+            "lineStart": 1266,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 754,
+            "lineStart": 754,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "bestow_curse",
+          "className": "Cleric",
+          "concept": "Cleric spell list Bestow Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_bestow_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2529,
+            "lineStart": 2529,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 754,
+            "lineStart": 754,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "bestow_curse",
+          "className": "Wizard",
+          "concept": "Wizard spell list Bestow Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_bestow_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10749,
+            "lineStart": 10749,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 754,
+            "lineStart": 754,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Bard spell list Bestow Curse",
+        "Cleric spell list Bestow Curse",
+        "Wizard spell list Bestow Curse"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["call_lightning"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Druid"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:call-lightning",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"call_lightning\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:3947",
+        ".references/srd-5.2.1/spells.md:882"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "call_lightning",
+          "className": "Druid",
+          "concept": "Druid spell list Call Lightning",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_call_lightning",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3947,
+            "lineStart": 3947,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 882,
+            "lineStart": 882,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Druid spell list Call Lightning"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["fear"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Bard", "Sorcerer", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:fear",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"fear\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10774",
+        ".references/srd-5.2.1/classes.md:1281",
+        ".references/srd-5.2.1/classes.md:8185",
+        ".references/srd-5.2.1/classes.md:9447",
+        ".references/srd-5.2.1/spells.md:2256"
+      ],
+      "rowCount": 4,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "fear",
+          "className": "Bard",
+          "concept": "Bard spell list Fear",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_fear",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 1281,
+            "lineStart": 1281,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2256,
+            "lineStart": 2256,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "fear",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Fear",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_fear",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8185,
+            "lineStart": 8185,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2256,
+            "lineStart": 2256,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "fear",
+          "className": "Warlock",
+          "concept": "Warlock spell list Fear",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_fear",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 9447,
+            "lineStart": 9447,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2256,
+            "lineStart": 2256,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "fear",
+          "className": "Wizard",
+          "concept": "Wizard spell list Fear",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_fear",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10774,
+            "lineStart": 10774,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2256,
+            "lineStart": 2256,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Bard spell list Fear",
+        "Sorcerer spell list Fear",
+        "Warlock spell list Fear",
+        "Wizard spell list Fear"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["revivify"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric", "Druid"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:revivify",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"revivify\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:2584",
+        ".references/srd-5.2.1/classes.md:3982",
+        ".references/srd-5.2.1/spells.md:4663"
+      ],
+      "rowCount": 2,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "revivify",
+          "className": "Cleric",
+          "concept": "Cleric spell list Revivify",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_revivify",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2584,
+            "lineStart": 2584,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4663,
+            "lineStart": 4663,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "revivify",
+          "className": "Druid",
+          "concept": "Druid spell list Revivify",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_revivify",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3982,
+            "lineStart": 3982,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4663,
+            "lineStart": 4663,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Cleric spell list Revivify",
+        "Druid spell list Revivify"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["spirit_guardians"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Cleric"],
@@ -8283,6 +8487,94 @@
         }
       ],
       "sampleConcepts": ["Cleric spell list Spirit Guardians"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["stinking_cloud"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Bard", "Sorcerer", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:stinking-cloud",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"stinking_cloud\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10864",
+        ".references/srd-5.2.1/classes.md:1336",
+        ".references/srd-5.2.1/classes.md:8240",
+        ".references/srd-5.2.1/spells.md:5192"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "stinking_cloud",
+          "className": "Bard",
+          "concept": "Bard spell list Stinking Cloud",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_stinking_cloud",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 1336,
+            "lineStart": 1336,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5192,
+            "lineStart": 5192,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "stinking_cloud",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Stinking Cloud",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_stinking_cloud",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8240,
+            "lineStart": 8240,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5192,
+            "lineStart": 5192,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "stinking_cloud",
+          "className": "Wizard",
+          "concept": "Wizard spell list Stinking Cloud",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_stinking_cloud",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10864,
+            "lineStart": 10864,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5192,
+            "lineStart": 5192,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Bard spell list Stinking Cloud",
+        "Sorcerer spell list Stinking Cloud",
+        "Wizard spell list Stinking Cloud"
+      ],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -8917,136 +9209,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["beacon_of_hope"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:beacon-of-hope",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"beacon_of_hope\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:2524",
-        ".references/srd-5.2.1/spells.md:728"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "beacon_of_hope",
-          "className": "Cleric",
-          "concept": "Cleric spell list Beacon of Hope",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_beacon_of_hope",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2524,
-            "lineStart": 2524,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 728,
-            "lineStart": 728,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Cleric spell list Beacon of Hope"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["bestow_curse"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Bard", "Cleric", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:bestow-curse",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"bestow_curse\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10749",
-        ".references/srd-5.2.1/classes.md:1266",
-        ".references/srd-5.2.1/classes.md:2529",
-        ".references/srd-5.2.1/spells.md:754"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "bestow_curse",
-          "className": "Bard",
-          "concept": "Bard spell list Bestow Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_bestow_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 1266,
-            "lineStart": 1266,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 754,
-            "lineStart": 754,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "bestow_curse",
-          "className": "Cleric",
-          "concept": "Cleric spell list Bestow Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_bestow_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2529,
-            "lineStart": 2529,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 754,
-            "lineStart": 754,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "bestow_curse",
-          "className": "Wizard",
-          "concept": "Wizard spell list Bestow Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_bestow_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10749,
-            "lineStart": 10749,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 754,
-            "lineStart": 754,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Bard spell list Bestow Curse",
-        "Cleric spell list Bestow Curse",
-        "Wizard spell list Bestow Curse"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["blink"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Sorcerer", "Wizard"],
@@ -9109,48 +9271,6 @@
         "Sorcerer spell list Blink",
         "Wizard spell list Blink"
       ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["call_lightning"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Druid"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:call-lightning",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"call_lightning\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:3947",
-        ".references/srd-5.2.1/spells.md:882"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "call_lightning",
-          "className": "Druid",
-          "concept": "Druid spell list Call Lightning",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_call_lightning",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 3947,
-            "lineStart": 3947,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 882,
-            "lineStart": 882,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Druid spell list Call Lightning"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -9322,116 +9442,6 @@
         "Cleric spell list Daylight",
         "Druid spell list Daylight",
         "Sorcerer spell list Daylight"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["fear"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Bard", "Sorcerer", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:fear",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"fear\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10774",
-        ".references/srd-5.2.1/classes.md:1281",
-        ".references/srd-5.2.1/classes.md:8185",
-        ".references/srd-5.2.1/classes.md:9447",
-        ".references/srd-5.2.1/spells.md:2256"
-      ],
-      "rowCount": 4,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "fear",
-          "className": "Bard",
-          "concept": "Bard spell list Fear",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_fear",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 1281,
-            "lineStart": 1281,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2256,
-            "lineStart": 2256,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "fear",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Fear",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_fear",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8185,
-            "lineStart": 8185,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2256,
-            "lineStart": 2256,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "fear",
-          "className": "Warlock",
-          "concept": "Warlock spell list Fear",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_fear",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 9447,
-            "lineStart": 9447,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2256,
-            "lineStart": 2256,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "fear",
-          "className": "Wizard",
-          "concept": "Wizard spell list Fear",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_fear",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10774,
-            "lineStart": 10774,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2256,
-            "lineStart": 2256,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Bard spell list Fear",
-        "Sorcerer spell list Fear",
-        "Warlock spell list Fear",
-        "Wizard spell list Fear"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
@@ -10085,72 +10095,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["revivify"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric", "Druid"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:revivify",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"revivify\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:2584",
-        ".references/srd-5.2.1/classes.md:3982",
-        ".references/srd-5.2.1/spells.md:4663"
-      ],
-      "rowCount": 2,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "revivify",
-          "className": "Cleric",
-          "concept": "Cleric spell list Revivify",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_revivify",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2584,
-            "lineStart": 2584,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4663,
-            "lineStart": 4663,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "revivify",
-          "className": "Druid",
-          "concept": "Druid spell list Revivify",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_revivify",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 3982,
-            "lineStart": 3982,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4663,
-            "lineStart": 4663,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Cleric spell list Revivify",
-        "Druid spell list Revivify"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["speak_with_plants"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Bard", "Druid"],
@@ -10212,94 +10156,6 @@
       "sampleConcepts": [
         "Bard spell list Speak with Plants",
         "Druid spell list Speak with Plants"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["stinking_cloud"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Bard", "Sorcerer", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:stinking-cloud",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"stinking_cloud\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10864",
-        ".references/srd-5.2.1/classes.md:1336",
-        ".references/srd-5.2.1/classes.md:8240",
-        ".references/srd-5.2.1/spells.md:5192"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "stinking_cloud",
-          "className": "Bard",
-          "concept": "Bard spell list Stinking Cloud",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_stinking_cloud",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 1336,
-            "lineStart": 1336,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5192,
-            "lineStart": 5192,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "stinking_cloud",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Stinking Cloud",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_stinking_cloud",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8240,
-            "lineStart": 8240,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5192,
-            "lineStart": 5192,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "stinking_cloud",
-          "className": "Wizard",
-          "concept": "Wizard spell list Stinking Cloud",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_stinking_cloud",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10864,
-            "lineStart": 10864,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5192,
-            "lineStart": 5192,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Bard spell list Stinking Cloud",
-        "Sorcerer spell list Stinking Cloud",
-        "Wizard spell list Stinking Cloud"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
@@ -46524,23 +46380,13 @@
       "category": "spell Unit pressure",
       "className": "Bard",
       "concept": "Bard spell list Bestow Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_bestow_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 1266,
         "lineStart": 1266,
@@ -46559,22 +46405,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future curse and spell effect removal owner",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "bestow_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -46701,23 +46547,13 @@
       "category": "spell Unit pressure",
       "className": "Bard",
       "concept": "Bard spell list Fear",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_fear",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 1281,
         "lineStart": 1281,
@@ -46736,22 +46572,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table condition source owner; battle-runtime Glyph of Warding stored spell owner; battle-runtime spell-created held object owner and Stat Block attack owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Spell and feature active effects retain their source and qualify each roll. A standalone condition has no source identity, so the table still supplies its sight-dependent consequences.; That owner stores a Concentration save-or-condition spell only when it targets one creature, so the spell's Cone isn't stored.; The drop covers a character's equipment and records what the table says another creature drops. It doesn't end a spell-created object or take away a Stat Block's attacks, so the table rules on both.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "fear"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -47344,23 +47180,13 @@
       "category": "spell Unit pressure",
       "className": "Bard",
       "concept": "Bard spell list Stinking Cloud",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_stinking_cloud",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 1336,
         "lineStart": 1336,
@@ -47379,22 +47205,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -47588,23 +47414,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Beacon of Hope",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active spell-effect healing-maximization and saving-throw roll-mode owner",
-          "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_beacon_of_hope",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2524,
         "lineStart": 2524,
@@ -47623,22 +47439,18 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active spell-effect healing-maximization and saving-throw roll-mode owner",
-          "reason": "Beacon of Hope's battle-relevant behavior is closed outside the current promoted battle-runtime boundary: a future active spell-effect owner must admit selected targets without authored-identity dispatch, carry Concentration expiry, maximize later healing received by affected targets, project Advantage onto affected targets' Wisdom Saving Throws, and project Advantage onto affected targets' Death Saving Throws.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "beacon_of_hope"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -47649,23 +47461,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Bestow Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_bestow_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2529,
         "lineStart": 2529,
@@ -47684,22 +47486,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future curse and spell effect removal owner",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "bestow_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -48288,23 +48090,13 @@
       "category": "spell Unit pressure",
       "className": "Cleric",
       "concept": "Cleric spell list Revivify",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future rest/revival workflow owner",
-          "reason": "Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_revivify",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2584,
         "lineStart": 2584,
@@ -48323,22 +48115,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future rest/revival workflow owner",
-          "reason": "Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory/equipment spell-component legality owner; table corpse-state owner; character inventory magic-item Attunement owner",
+          "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot.; A battle holds no age or body parts, and no battle procedure kills by old age.; Attunement is the character's between battles; the battle doesn't change it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "revivify"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -48644,23 +48436,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Call Lightning",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active storm Spell Effect and table/spatial weather owner",
-          "reason": "Call Lightning's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active storm Spell Effect owner must carry the cloud occurrence, Concentration expiry, retained slot level and Spell Save DC, later Magic Action repeats, selected points under the cloud, and repeated Dexterity Saving Throw Lightning damage without authored-identity dispatch. Table/spatial weather ownership must supply visibility, under-cloud area membership, outdoor-in-a-storm state, existing storm control, and the storm damage bonus rather than duplicating map or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_call_lightning",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 3947,
         "lineStart": 3947,
@@ -48679,22 +48461,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active storm Spell Effect and table/spatial weather owner",
-          "reason": "Call Lightning's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active storm Spell Effect owner must carry the cloud occurrence, Concentration expiry, retained slot level and Spell Save DC, later Magic Action repeats, selected points under the cloud, and repeated Dexterity Saving Throw Lightning damage without authored-identity dispatch. Table/spatial weather ownership must supply visibility, under-cloud area membership, outdoor-in-a-storm state, existing storm control, and the storm damage bonus rather than duplicating map or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table/spatial weather owner",
+          "reason": "The runtime consumes the table's area identity and member reports; it doesn't measure the Cylinder or check that a bolt's point is under it.; Whether the caster is outdoors in a storm is a weather fact the battle doesn't hold; the Surface record doesn't author the extra die as a mechanic.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "call_lightning"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -49055,23 +48837,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Revivify",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future rest/revival workflow owner",
-          "reason": "Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_revivify",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 3982,
         "lineStart": 3982,
@@ -49090,22 +48862,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future rest/revival workflow owner",
-          "reason": "Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory/equipment spell-component legality owner; table corpse-state owner; character inventory magic-item Attunement owner",
+          "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot.; A battle holds no age or body parts, and no battle procedure kills by old age.; Attunement is the character's between battles; the battle doesn't change it.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "revivify"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -49704,23 +49476,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Fear",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_fear",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8185,
         "lineStart": 8185,
@@ -49739,22 +49501,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table condition source owner; battle-runtime Glyph of Warding stored spell owner; battle-runtime spell-created held object owner and Stat Block attack owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Spell and feature active effects retain their source and qualify each roll. A standalone condition has no source identity, so the table still supplies its sight-dependent consequences.; That owner stores a Concentration save-or-condition spell only when it targets one creature, so the spell's Cone isn't stored.; The drop covers a character's equipment and records what the table says another creature drops. It doesn't end a spell-created object or take away a Stat Block's attacks, so the table rules on both.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "fear"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50319,23 +50081,13 @@
       "category": "spell Unit pressure",
       "className": "Sorcerer",
       "concept": "Sorcerer spell list Stinking Cloud",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_stinking_cloud",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 8240,
         "lineStart": 8240,
@@ -50354,22 +50106,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50720,23 +50472,13 @@
       "category": "spell Unit pressure",
       "className": "Warlock",
       "concept": "Warlock spell list Fear",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_fear",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 9447,
         "lineStart": 9447,
@@ -50755,22 +50497,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table condition source owner; battle-runtime Glyph of Warding stored spell owner; battle-runtime spell-created held object owner and Stat Block attack owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Spell and feature active effects retain their source and qualify each roll. A standalone condition has no source identity, so the table still supplies its sight-dependent consequences.; That owner stores a Concentration save-or-condition spell only when it targets one creature, so the spell's Cone isn't stored.; The drop covers a character's equipment and records what the table says another creature drops. It doesn't end a spell-created object or take away a Stat Block's attacks, so the table rules on both.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "fear"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -51308,23 +51050,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Bestow Curse",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_bestow_curse",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10749,
         "lineStart": 10749,
@@ -51343,22 +51075,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future curse and spell effect removal owner",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "bestow_curse"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -51597,23 +51329,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Fear",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_fear",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10774,
         "lineStart": 10774,
@@ -51632,22 +51354,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "table condition source owner; battle-runtime Glyph of Warding stored spell owner; battle-runtime spell-created held object owner and Stat Block attack owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+          "reason": "Spell and feature active effects retain their source and qualify each roll. A standalone condition has no source identity, so the table still supplies its sight-dependent consequences.; That owner stores a Concentration save-or-condition spell only when it targets one creature, so the spell's Cone isn't stored.; The drop covers a character's equipment and records what the table says another creature drops. It doesn't end a spell-created object or take away a Stat Block's attacks, so the table rules on both.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "fear"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52633,23 +52355,13 @@
       "category": "spell Unit pressure",
       "className": "Wizard",
       "concept": "Wizard spell list Stinking Cloud",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_stinking_cloud",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 10864,
         "lineStart": 10864,
@@ -52668,22 +52380,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -62141,9 +61853,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 52,
+      "character-battle-to-battle": 66,
       "character-sheet": 3,
-      "future-runtime-owner-before-sdk": 55,
+      "future-runtime-owner-before-sdk": 41,
       "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
@@ -62152,18 +61864,18 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 55,
-      "sdk-scenario-needed": 8,
+      "future-owner-before-sdk": 41,
+      "sdk-scenario-needed": 22,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
     "level5ScenarioGroups": 95,
     "level5ScenarioGroupsByLane": {
       "battle-feature-sdk": 1,
-      "battle-spell-sdk": 2,
+      "battle-spell-sdk": 8,
       "character-sheet-sdk": 2,
       "explicit-closure": 12,
-      "future-owner-before-sdk": 25,
+      "future-owner-before-sdk": 19,
       "multi-owner-feature-sdk": 1,
       "seed-present": 48,
       "table-only-closure": 4
@@ -62183,13 +61895,13 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 334,
+      "character-battle-to-battle": 348,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 9,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 61,
+      "future-runtime-owner-before-sdk": 47,
       "multi-owner-sdk-split": 8,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
@@ -62216,8 +61928,8 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 61,
-      "sdk-scenario-needed": 408,
+      "future-owner-before-sdk": 47,
+      "sdk-scenario-needed": 422,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 26
     },
@@ -62225,13 +61937,13 @@
     "scenarioGroups": 435,
     "scenarioGroupsByLane": {
       "battle-feature-sdk": 28,
-      "battle-spell-sdk": 73,
+      "battle-spell-sdk": 79,
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
       "character-sheet-sdk": 8,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 29,
+      "future-owner-before-sdk": 23,
       "multi-owner-feature-sdk": 7,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
@@ -81644,6 +81356,354 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["beacon_of_hope"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:beacon-of-hope",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"beacon_of_hope\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:2524",
+        ".references/srd-5.2.1/spells.md:728"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "beacon_of_hope",
+          "className": "Cleric",
+          "concept": "Cleric spell list Beacon of Hope",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_beacon_of_hope",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2524,
+            "lineStart": 2524,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 728,
+            "lineStart": 728,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Cleric spell list Beacon of Hope"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["bestow_curse"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Bard", "Cleric", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:bestow-curse",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"bestow_curse\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10749",
+        ".references/srd-5.2.1/classes.md:1266",
+        ".references/srd-5.2.1/classes.md:2529",
+        ".references/srd-5.2.1/spells.md:754"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "bestow_curse",
+          "className": "Bard",
+          "concept": "Bard spell list Bestow Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_bestow_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 1266,
+            "lineStart": 1266,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 754,
+            "lineStart": 754,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "bestow_curse",
+          "className": "Cleric",
+          "concept": "Cleric spell list Bestow Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_bestow_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2529,
+            "lineStart": 2529,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 754,
+            "lineStart": 754,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "bestow_curse",
+          "className": "Wizard",
+          "concept": "Wizard spell list Bestow Curse",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_bestow_curse",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10749,
+            "lineStart": 10749,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 754,
+            "lineStart": 754,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Bard spell list Bestow Curse",
+        "Cleric spell list Bestow Curse",
+        "Wizard spell list Bestow Curse"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["call_lightning"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Druid"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:call-lightning",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"call_lightning\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:3947",
+        ".references/srd-5.2.1/spells.md:882"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "call_lightning",
+          "className": "Druid",
+          "concept": "Druid spell list Call Lightning",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_call_lightning",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3947,
+            "lineStart": 3947,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 882,
+            "lineStart": 882,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Druid spell list Call Lightning"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["fear"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Bard", "Sorcerer", "Warlock", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:fear",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"fear\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10774",
+        ".references/srd-5.2.1/classes.md:1281",
+        ".references/srd-5.2.1/classes.md:8185",
+        ".references/srd-5.2.1/classes.md:9447",
+        ".references/srd-5.2.1/spells.md:2256"
+      ],
+      "rowCount": 4,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "fear",
+          "className": "Bard",
+          "concept": "Bard spell list Fear",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_fear",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 1281,
+            "lineStart": 1281,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2256,
+            "lineStart": 2256,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "fear",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Fear",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_fear",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8185,
+            "lineStart": 8185,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2256,
+            "lineStart": 2256,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "fear",
+          "className": "Warlock",
+          "concept": "Warlock spell list Fear",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_fear",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 9447,
+            "lineStart": 9447,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2256,
+            "lineStart": 2256,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "fear",
+          "className": "Wizard",
+          "concept": "Wizard spell list Fear",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_fear",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10774,
+            "lineStart": 10774,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 2256,
+            "lineStart": 2256,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Bard spell list Fear",
+        "Sorcerer spell list Fear",
+        "Warlock spell list Fear",
+        "Wizard spell list Fear"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["revivify"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Cleric", "Druid"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:revivify",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"revivify\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:2584",
+        ".references/srd-5.2.1/classes.md:3982",
+        ".references/srd-5.2.1/spells.md:4663"
+      ],
+      "rowCount": 2,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "revivify",
+          "className": "Cleric",
+          "concept": "Cleric spell list Revivify",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_revivify",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2584,
+            "lineStart": 2584,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4663,
+            "lineStart": 4663,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "revivify",
+          "className": "Druid",
+          "concept": "Druid spell list Revivify",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_revivify",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3982,
+            "lineStart": 3982,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 4663,
+            "lineStart": 4663,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Cleric spell list Revivify",
+        "Druid spell list Revivify"
+      ],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["spirit_guardians"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Cleric"],
@@ -81682,6 +81742,94 @@
         }
       ],
       "sampleConcepts": ["Cleric spell list Spirit Guardians"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["stinking_cloud"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Bard", "Sorcerer", "Wizard"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:stinking-cloud",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"stinking_cloud\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:10864",
+        ".references/srd-5.2.1/classes.md:1336",
+        ".references/srd-5.2.1/classes.md:8240",
+        ".references/srd-5.2.1/spells.md:5192"
+      ],
+      "rowCount": 3,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "stinking_cloud",
+          "className": "Bard",
+          "concept": "Bard spell list Stinking Cloud",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_stinking_cloud",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 1336,
+            "lineStart": 1336,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5192,
+            "lineStart": 5192,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "stinking_cloud",
+          "className": "Sorcerer",
+          "concept": "Sorcerer spell list Stinking Cloud",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_stinking_cloud",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 8240,
+            "lineStart": 8240,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5192,
+            "lineStart": 5192,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        },
+        {
+          "candidateUnitId": "stinking_cloud",
+          "className": "Wizard",
+          "concept": "Wizard spell list Stinking Cloud",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_stinking_cloud",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 10864,
+            "lineStart": 10864,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5192,
+            "lineStart": 5192,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": [
+        "Bard spell list Stinking Cloud",
+        "Sorcerer spell list Stinking Cloud",
+        "Wizard spell list Stinking Cloud"
+      ],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -82316,136 +82464,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["beacon_of_hope"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:beacon-of-hope",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"beacon_of_hope\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:2524",
-        ".references/srd-5.2.1/spells.md:728"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "beacon_of_hope",
-          "className": "Cleric",
-          "concept": "Cleric spell list Beacon of Hope",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_beacon_of_hope",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2524,
-            "lineStart": 2524,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 728,
-            "lineStart": 728,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Cleric spell list Beacon of Hope"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["bestow_curse"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Bard", "Cleric", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:bestow-curse",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"bestow_curse\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10749",
-        ".references/srd-5.2.1/classes.md:1266",
-        ".references/srd-5.2.1/classes.md:2529",
-        ".references/srd-5.2.1/spells.md:754"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "bestow_curse",
-          "className": "Bard",
-          "concept": "Bard spell list Bestow Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_bestow_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 1266,
-            "lineStart": 1266,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 754,
-            "lineStart": 754,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "bestow_curse",
-          "className": "Cleric",
-          "concept": "Cleric spell list Bestow Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_bestow_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2529,
-            "lineStart": 2529,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 754,
-            "lineStart": 754,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "bestow_curse",
-          "className": "Wizard",
-          "concept": "Wizard spell list Bestow Curse",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_bestow_curse",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10749,
-            "lineStart": 10749,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 754,
-            "lineStart": 754,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Bard spell list Bestow Curse",
-        "Cleric spell list Bestow Curse",
-        "Wizard spell list Bestow Curse"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["blink"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Sorcerer", "Wizard"],
@@ -82508,48 +82526,6 @@
         "Sorcerer spell list Blink",
         "Wizard spell list Blink"
       ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["call_lightning"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Druid"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:call-lightning",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"call_lightning\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:3947",
-        ".references/srd-5.2.1/spells.md:882"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "call_lightning",
-          "className": "Druid",
-          "concept": "Druid spell list Call Lightning",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_call_lightning",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 3947,
-            "lineStart": 3947,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 882,
-            "lineStart": 882,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Druid spell list Call Lightning"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -82721,116 +82697,6 @@
         "Cleric spell list Daylight",
         "Druid spell list Daylight",
         "Sorcerer spell list Daylight"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["fear"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Bard", "Sorcerer", "Warlock", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:fear",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"fear\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10774",
-        ".references/srd-5.2.1/classes.md:1281",
-        ".references/srd-5.2.1/classes.md:8185",
-        ".references/srd-5.2.1/classes.md:9447",
-        ".references/srd-5.2.1/spells.md:2256"
-      ],
-      "rowCount": 4,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "fear",
-          "className": "Bard",
-          "concept": "Bard spell list Fear",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_fear",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 1281,
-            "lineStart": 1281,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2256,
-            "lineStart": 2256,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "fear",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Fear",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_fear",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8185,
-            "lineStart": 8185,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2256,
-            "lineStart": 2256,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "fear",
-          "className": "Warlock",
-          "concept": "Warlock spell list Fear",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:warlock_spell_list_fear",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 9447,
-            "lineStart": 9447,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2256,
-            "lineStart": 2256,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "fear",
-          "className": "Wizard",
-          "concept": "Wizard spell list Fear",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_fear",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10774,
-            "lineStart": 10774,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 2256,
-            "lineStart": 2256,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Bard spell list Fear",
-        "Sorcerer spell list Fear",
-        "Warlock spell list Fear",
-        "Wizard spell list Fear"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
@@ -83484,72 +83350,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["revivify"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Cleric", "Druid"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:revivify",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"revivify\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:2584",
-        ".references/srd-5.2.1/classes.md:3982",
-        ".references/srd-5.2.1/spells.md:4663"
-      ],
-      "rowCount": 2,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "revivify",
-          "className": "Cleric",
-          "concept": "Cleric spell list Revivify",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_revivify",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2584,
-            "lineStart": 2584,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4663,
-            "lineStart": 4663,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "revivify",
-          "className": "Druid",
-          "concept": "Druid spell list Revivify",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_revivify",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 3982,
-            "lineStart": 3982,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 4663,
-            "lineStart": 4663,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Cleric spell list Revivify",
-        "Druid spell list Revivify"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["speak_with_plants"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Bard", "Druid"],
@@ -83611,94 +83411,6 @@
       "sampleConcepts": [
         "Bard spell list Speak with Plants",
         "Druid spell list Speak with Plants"
-      ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["stinking_cloud"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Bard", "Sorcerer", "Wizard"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:stinking-cloud",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"stinking_cloud\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:10864",
-        ".references/srd-5.2.1/classes.md:1336",
-        ".references/srd-5.2.1/classes.md:8240",
-        ".references/srd-5.2.1/spells.md:5192"
-      ],
-      "rowCount": 3,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "stinking_cloud",
-          "className": "Bard",
-          "concept": "Bard spell list Stinking Cloud",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_stinking_cloud",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 1336,
-            "lineStart": 1336,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5192,
-            "lineStart": 5192,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "stinking_cloud",
-          "className": "Sorcerer",
-          "concept": "Sorcerer spell list Stinking Cloud",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:sorcerer_spell_list_stinking_cloud",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 8240,
-            "lineStart": 8240,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5192,
-            "lineStart": 5192,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        },
-        {
-          "candidateUnitId": "stinking_cloud",
-          "className": "Wizard",
-          "concept": "Wizard spell list Stinking Cloud",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_stinking_cloud",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 10864,
-            "lineStart": 10864,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5192,
-            "lineStart": 5192,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": [
-        "Bard spell list Stinking Cloud",
-        "Sorcerer spell list Stinking Cloud",
-        "Wizard spell list Stinking Cloud"
       ],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"

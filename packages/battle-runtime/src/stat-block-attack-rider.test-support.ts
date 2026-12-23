@@ -70,6 +70,8 @@ export const monster = (
     initiative: initiativeScore(initiative),
     ammunitionStocks: ammunitionStocksFor(statBlock),
     conditions: [],
+    // A Lich can't start without it: its uses depend on the lair.
+    inLair: false,
     ...(typeof statBlock.statBlock.size === "string"
       ? {}
       : { size: "medium" as const }),

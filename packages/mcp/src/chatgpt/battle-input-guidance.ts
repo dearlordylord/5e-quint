@@ -13,6 +13,8 @@ import {
   jsonSchemaHasKind as hasKind,
   resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
+import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
+import { targetSightInstructions } from "./target-sight-input-instructions.ts";
 import { targetInputSchemas } from "./battle-target-input-schema.ts";
 import {
   mcpOutputJsonSchema,
@@ -52,24 +54,30 @@ function requestedValue(
   const dice = requestedDiceValue(schema, hole, definitions);
   if (Option.isSome(dice)) return dice.value;
   if (isAllocatedSpellDamageRollHole(hole))
-    return allocatedDamageDiceValue(
-      schema,
-      hole.allocatedDamageDice,
-      definitions,
-    );
+    return allocatedDamageDiceValue(schema, hole, definitions);
   return requestedSavingThrowValue(schema, hole, definitions);
 }
 
 function allocatedDamageDiceValue(
   schema: McpOutputSchema,
-  request: BattleAllocatedSpellDamageRollHole["allocatedDamageDice"],
+  hole: BattleAllocatedSpellDamageRollHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema {
+  const allocated = hole.allocatedDamageDice.groups.map((group) => ({
+    ...group,
+    description: `Damage dice for allocated target ${group.targetId}.`,
+  }));
+  const curses = (hole.spellTargetDamageRiders ?? []).map(
+    ({ targetCombatantId, damage }) => ({
+      ...damage.expr,
+      description: `Extra ${damage.damageType} dice of a curse on ${targetCombatantId}.`,
+    }),
+  );
   return diceGroupsValue(
     schema,
-    request.groups,
+    [...allocated, ...curses],
     definitions,
-    ({ targetId }) => `Damage dice for allocated target ${targetId}.`,
+    ({ description }) => description,
   );
 }
 
@@ -157,19 +165,30 @@ function contextualInputInstructions(
       : []),
     ...(isAllocatedSpellDamageRollHole(hole)
       ? [
-          "Supply exactly one dice group per allocatedDamageDice.groups entry, in its target allocation order. Each group's results must contain that entry's dice count with natural faces from 1 through dieSize. A batched dice sample may be split into these groups without changing or rerolling its faces.",
+          "Supply exactly one dice group per allocatedDamageDice.groups entry, in its target allocation order, then one per spellTargetDamageRiders entry if the hole lists any. Each group's results must contain that entry's dice count with natural faces from 1 through dieSize. A batched dice sample may be split into these groups without changing or rerolling its faces.",
         ]
       : []),
   ];
 }
+/** The spatial fact a hole asks for, and how many answers it takes. */
+function spatialFactRequest(hole: BattleHole) {
+  const exactly = (n: number) => ({ minItems: n, maxItems: n });
+  if ("sphereFactRequest" in hole)
+    return { request: hole.sphereFactRequest, count: exactly(1) };
+  if ("sizeChangeSpaceRequest" in hole)
+    return { request: hole.sizeChangeSpaceRequest, count: exactly(1) };
+  if ("meleeAttackerDistanceRequest" in hole)
+    return { request: hole.meleeAttackerDistanceRequest, count: exactly(1) };
+  if ("attachedMonsterReachRequest" in hole)
+    return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
 
-/** The fact a hole asks the table for once, not once for each target. */
-function singleSpatialFactRequest(hole: BattleHole) {
-  if ("sphereFactRequest" in hole) return hole.sphereFactRequest;
-  if ("sizeChangeSpaceRequest" in hole) return hole.sizeChangeSpaceRequest;
-  return "attachedMonsterReachRequest" in hole
-    ? hole.attachedMonsterReachRequest
-    : undefined;
+  return {
+    request:
+      "targetSpatialFactRequest" in hole
+        ? hole.targetSpatialFactRequest
+        : undefined,
+    count: { minItems: 1 },
+  };
 }
 
 function requestedSpatialFacts(
@@ -177,12 +196,7 @@ function requestedSpatialFacts(
   hole: BattleHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema | undefined {
-  const singleRequest = singleSpatialFactRequest(hole);
-  const request =
-    singleRequest ??
-    ("targetSpatialFactRequest" in hole
-      ? hole.targetSpatialFactRequest
-      : undefined);
+  const { request, count } = spatialFactRequest(hole);
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
   const facts = alternatives(record(array.items), definitions).filter((fact) =>
@@ -194,8 +208,7 @@ function requestedSpatialFacts(
     );
   return {
     ...array,
-    minItems: 1,
-    ...(singleRequest === undefined ? {} : { maxItems: 1 }),
+    ...count,
     items: {
       anyOf: facts.map((fact) => ({
         ...fact,
@@ -225,6 +238,10 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("attachedMonsterReachRequest" in hole)
     return [
       "Supply exactly one spatialFacts entry matching attachedMonsterReachRequest, confirming that the creature is within 5 feet of the attached monster. Without that the creature can't detach it.",
+    ];
+  if ("meleeAttackerDistanceRequest" in hole)
+    return [
+      "Supply exactly one spatialFacts entry matching meleeAttackerDistanceRequest, with distanceFeet the table's distance between the two creatures.",
     ];
   if (
     "targetSpatialFactRequest" in hole &&
@@ -260,7 +277,9 @@ function savingThrowSpatialInstructions(
     ];
   if ("grantedAreaSaveDamageAction" in hole)
     return [
-      "Use the acting creature as originAnchorId. The table computes the Cone with grantedAreaSaveDamageAction.lengthFeet and reports every affectedTargetId.",
+      hole.grantedAreaSaveDamageAction.area.kind === "attachedCreatureCone"
+        ? "Use the acting creature as originAnchorId. The table computes the Cone with grantedAreaSaveDamageAction.area.lengthFeet and reports every affectedTargetId."
+        : "Use the acting creature as originAnchorId. The table picks a point under the area grantedAreaSaveDamageAction.area.hostAreaId, computes the Sphere of grantedAreaSaveDamageAction.area.radiusFeet around it, and reports every affectedTargetId with casterSightFacts for the point.",
     ];
   return [];
 }
@@ -382,12 +401,13 @@ export function battleInputGuidance(hole: BattleHole) {
         ...candidateDiceInstructions(hole),
         ...battleAreaInputInstructions(hole),
         ...spatialFactInstructions(hole),
+        ...targetSightInstructions(hole),
+        ...frightenedSourceInputInstructions(hole),
         ...savingThrowInputInstructions(hole),
       ],
     },
   ];
 }
-
 function replacementTargetNeedsFreshProximity(hole: BattleHole): boolean {
   return (
     hole.kind === "targetingSaveInterdictionOutcome" &&

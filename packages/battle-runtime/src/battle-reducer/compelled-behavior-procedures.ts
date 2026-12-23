@@ -1,8 +1,11 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-command-approach-route spell.invocation-command-drop-held-object spell.invocation-command-flee-route unit-feature.magic-action-save-gated-condition
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMMAND.OPTION_AND_NEXT_TURN
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.TURN_UNDEAD
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-drop-held-and-dash-away
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE
 
+import { givesCondition } from "../active-effect/condition-ledger.ts";
 import {
   type ReplayAddressableActiveEffect,
   spellActiveEffectExecutionRef,
@@ -22,6 +25,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import {
+  type BattleMovementSpeedKind,
   type BattleRuntimeCommand,
   type BattleSubject,
   sameBattleSubject,
@@ -34,7 +38,7 @@ import {
   snapshotBattle,
 } from "./battle-snapshot.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { movementHole } from "./movement-holes.ts";
 import {
   parseBattleMovement,
@@ -48,13 +52,20 @@ import {
 import {
   battleMovementBudgetForActor,
   combatantCanMoveInState,
-  opportunityAttackThreatsForMovement,
 } from "./movement-speed.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
-import { invalidResult } from "./result-helpers.ts";
+import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { applyExecuteCompelledGrovelProneToTarget } from "./spells-active-effects.ts";
+import {
+  isDashAwayConditionEffect,
+  subjectAnswersDashAwayCondition,
+  stateAfterFlightDash,
+  stateWithFlightStage,
+  type DashAwayConditionEffect,
+} from "./dash-away-condition.ts";
 import type {
   CompelledNextTurnBehaviorEffect,
+  MoveAwayAndEndTurnConditionEffect,
   MoveAwayConditionEffect,
 } from "./compelled-behavior-discovery.ts";
 import {
@@ -64,8 +75,11 @@ import {
   executeCompelledDropHeldObjectFactsHoleId,
   compelledNextTurnBehaviorEffectsForActor,
   moveAwayConditionEffectsForActor,
+  pendingMoveAwayConditionEffectsForActor,
 } from "./compelled-behavior-discovery.ts";
 
+import type { FrightenedRouteLimit } from "./frightened-approach.ts";
+import { frightenedSourceIds } from "./frightened-source-sight.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 
 const COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION = {
@@ -195,7 +209,13 @@ function admitCompelledApproachMovement(
     input.state,
     input.subject.actorId,
     movementFill,
-    { kind: "compelledApproach" },
+    {
+      kind: "compelledApproach",
+      frightenedLimit: {
+        kind:
+          input.handledInterruptTrigger === undefined ? "check" : "answered",
+      },
+    },
   );
   /* v8 ignore start -- @preserve -- Malformed fill: parseBattleMovement rejects routes that contradict the actor's admitted position, speed, or compelled approach behavior constraints. */
   if (movement.tag === "invalid") {
@@ -225,8 +245,8 @@ type CompelledFleeMovementAdmission =
 /**
  * How much of its remaining movement a compelled flee route spends: Command's
  * Flee spends the turn moving away by the fastest available means, while a
- * move-away condition (Turn Undead) moves as far from its source as it can,
- * which the table's route may show is less, down to not moving at all. A
+ * move-away condition (Turn Undead, Fear) moves as far from its source as it
+ * can, which the table's route may show is less, down to not moving at all. A
  * creature under both follows Command's Flee only as far as its Frightened
  * condition lets it (ASSUMPTIONS.md A96), and an interrupted route replays as
  * it was admitted.
@@ -239,27 +259,42 @@ function compelledFleeRouteLength(
 ): CompelledFleeRouteLength {
   return fleeEffect?.kind === "nextTurnFlee" &&
     input.handledInterruptTrigger === undefined &&
-    !hasMoveAwayCondition(input.state, input.subject.actorId)
+    !frightenedLimitsCompelledRoute(input.state, input.subject.actorId)
     ? "remainingMovement"
     : "asFarAsItCan";
 }
 
 /**
- * Whether the creature is under a move-away condition (Turn Undead), whose
- * Frightened condition limits any Command order's movement to routes that
- * don't bring it closer to that condition's source.
+ * Whether the creature is Frightened of another in the battle, by Turn Undead
+ * or anything else: any Command order's movement then takes only routes that
+ * don't bring it closer to that creature, or none.
  */
-function hasMoveAwayCondition(
+function frightenedLimitsCompelledRoute(
   state: BattleState,
   actorId: CombatantId,
 ): boolean {
-  return moveAwayConditionEffectsForActor(state, actorId).length > 0;
+  return (
+    moveAwayConditionEffectsForActor(state, actorId).some((effect) =>
+      givesCondition(effect, "frightened"),
+    ) || frightenedSourceIds(state, actorId).length > 0
+  );
+}
+
+/** An interrupted route replays as it was admitted, whatever is feared now. */
+function compelledFleeFrightenedLimit(
+  input: CompelledFleeInput,
+  fleeEffect: CompelledFleeEffect | null,
+): FrightenedRouteLimit {
+  return fleeEffect === null || input.handledInterruptTrigger !== undefined
+    ? { kind: "answered" }
+    : { kind: "check", fleesFromId: fleeEffect.effect.sourceCombatantId };
 }
 
 function admitCompelledFleeMovement(
   input: CompelledFleeInput,
   movementFills: NonEmptyCompelledMovementFills,
   routeLength: CompelledFleeRouteLength,
+  frightenedLimit: FrightenedRouteLimit,
 ): CompelledFleeMovementAdmission {
   /* v8 ignore start -- @preserve -- Malformed fill set: compelled flee behavior exposes exactly one Movement hole. */
   if (movementFills.length > 1) {
@@ -307,7 +342,7 @@ function admitCompelledFleeMovement(
     input.state,
     input.subject.actorId,
     movementFill,
-    { kind: "compelledFlee" },
+    { kind: "compelledFlee", frightenedLimit },
   );
   /* v8 ignore start -- @preserve -- Malformed fill: parseBattleMovement rejects routes that contradict the actor's admitted position, speed, or compelled flee behavior constraints. */
   if (movement.tag === "invalid") {
@@ -335,27 +370,28 @@ function admitCompelledFleeMovement(
   return { tag: "ok", movement: movement.movement };
 }
 
-function compelledMovementOpportunityReactionWindow(
-  input: CompelledApproachInput | CompelledFleeInput,
+/** The Opportunity Attacks a compelled move provokes, before it is made. */
+export function compelledMovementOpportunityReactionWindow(
+  input: Pick<
+    AdmittedBattleResolutionInput,
+    "state" | "subject" | "fills" | "battleObserverSenses"
+  > & {
+    readonly handledInterruptTrigger?: BattleInterruptTrigger;
+  },
   movement: BattleResolvedMovement,
 ): BattleResolutionResult | null {
-  const threats = opportunityAttackThreatsForMovement(input.state, movement);
-  if (threats.length === 0) return null;
-  if (input.handledInterruptTrigger === "opportunityAttack") return null;
-  return maybeOpenInterruptWindow(
-    input.state,
-    {
-      trigger: "opportunityAttack",
-      moverId: input.subject.actorId,
-      threats,
-      continuation: {
-        kind: "replay",
-        subject: input.subject,
-        fills: input.fills,
-      },
+  return openOpportunityAttackWindow({
+    state: input.state,
+    windowState: input.state,
+    movement,
+    continuation: {
+      kind: "replay",
+      subject: input.subject,
+      fills: input.fills,
     },
-    undefined,
-  );
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
 }
 
 type CompelledBehaviorReplayParentPositionFields =
@@ -426,14 +462,40 @@ export function pendingCompelledBehaviorObligationIssue(
   ).filter(
     (effect) => COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION[effect.option] !== null,
   );
-  const moveAwayEffects = moveAwayConditionEffectsForActor(state, actorId);
+  const moveAwayEffects = pendingMoveAwayConditionEffectsForActor(
+    state,
+    actorId,
+  );
   if (pendingEffects.length === 0 && moveAwayEffects.length === 0) {
     return null;
   }
-  return isCompelledBehaviorFollowUpSubject(subject) &&
-    followUpAnswersPendingEffect(subject, pendingEffects, moveAwayEffects)
+  return subjectFollowsPendingEffects(subject, pendingEffects, moveAwayEffects)
     ? null
     : "A pending compelled behavior effect must be resolved before other battle subjects.";
+}
+
+/**
+ * Whether the subject answers a pending effect, or is the Stand from Prone that
+ * a creature about to flee with a Dash (Fear) may take first.
+ */
+function subjectFollowsPendingEffects(
+  subject: BattleSubject,
+  pendingEffects: readonly CompelledNextTurnBehaviorEffect[],
+  moveAwayEffects: readonly MoveAwayConditionEffect[],
+): boolean {
+  if (isCompelledBehaviorFollowUpSubject(subject)) {
+    return followUpAnswersPendingEffect(
+      subject,
+      pendingEffects,
+      moveAwayEffects,
+    );
+  }
+  return (
+    subject.tag === "runtimeCommand" &&
+    subject.command === "standFromProne" &&
+    pendingEffects.length === 0 &&
+    moveAwayEffects.every(isDashAwayConditionEffect)
+  );
 }
 
 /**
@@ -501,8 +563,9 @@ function followUpAnswersPendingEffect(
 
 /**
  * The effect a compelled flee subject answers: Command's one-turn Flee, which
- * the flee uses up, or a move-away condition (Turn Undead), which lasts and
- * compels the creature again on each of its turns.
+ * the flee uses up, or a move-away condition, which lasts and compels the
+ * creature again on each of its turns: as its whole turn (Turn Undead) or with
+ * a Dash (Fear).
  */
 type CompelledFleeEffect =
   | {
@@ -511,7 +574,11 @@ type CompelledFleeEffect =
     }
   | {
       readonly kind: "moveAwayCondition";
-      readonly effect: MoveAwayConditionEffect;
+      readonly effect: MoveAwayAndEndTurnConditionEffect;
+    }
+  | {
+      readonly kind: "dashAwayCondition";
+      readonly effect: DashAwayConditionEffect;
     };
 
 function compelledFleeEffectForSubject(
@@ -526,14 +593,15 @@ function compelledFleeEffectForSubject(
   if (nextTurnFlee !== null) {
     return { kind: "nextTurnFlee", effect: nextTurnFlee };
   }
-  const moveAway = moveAwayConditionEffectsForActor(
+  const moveAway = pendingMoveAwayConditionEffectsForActor(
     state,
     subject.actorId,
   ).find(
     (effect) => spellActiveEffectExecutionRef(effect) === subject.effectRef,
   );
-  return moveAway === undefined
-    ? null
+  if (moveAway === undefined) return null;
+  return isDashAwayConditionEffect(moveAway)
+    ? { kind: "dashAwayCondition", effect: moveAway }
     : { kind: "moveAwayCondition", effect: moveAway };
 }
 
@@ -548,6 +616,7 @@ function stateAfterCompelledFlee(
       nextTurnFlee: ({ effect }) =>
         stateWithoutCompelledNextTurnBehaviorEffect(state, actorId, effect),
       moveAwayCondition: () => state,
+      dashAwayCondition: () => state,
     }),
   );
 }
@@ -906,11 +975,11 @@ function resolveCompelledApproachCommand(
   );
   const nonEmptyMovementFills = nonEmptyCompelledMovementFills(movementFills);
   if (nonEmptyMovementFills === null) {
-    // A turned creature submitted without a route is the table's ruling that
-    // it can't approach without moving closer to what frightens it.
+    // A Frightened creature submitted without a route is the table's ruling
+    // that it can't approach without moving closer to what frightens it.
     if (
       !combatantCanMoveInState(input.state, input.subject.actorId) ||
-      hasMoveAwayCondition(input.state, input.subject.actorId)
+      frightenedLimitsCompelledRoute(input.state, input.subject.actorId)
     ) {
       if (input.fills.length > 0) {
         return invalidResult(
@@ -1046,8 +1115,12 @@ function staleCompelledFleeResult(state: BattleState): BattleResolutionResult {
 
 function resolveCompelledFleeWithoutRoute(
   input: CompelledFleeInput,
-  fleeEffect: CompelledFleeEffect,
+  fleeEffect: CompelledFleeEffect | null,
 ): BattleResolutionResult {
+  if (fleeEffect === null) return staleCompelledFleeResult(input.state);
+  if (fleeEffect.kind === "dashAwayCondition") {
+    return resolveDashAwayWithoutRoute(input);
+  }
   // A move-away condition submitted without a route is the table's ruling
   // that the creature can get no farther from its source.
   if (
@@ -1069,7 +1142,11 @@ function resolveCompelledFleeWithoutRoute(
     });
   }
   return needsHolesResult(input.state, input.subject, [
-    movementHole(input.state, input.subject.actorId),
+    movementHole(
+      input.state,
+      input.subject.actorId,
+      fleeEffect.effect.sourceCombatantId,
+    ),
   ]);
 }
 
@@ -1083,39 +1160,136 @@ function resolveCompelledFleeCommand(
   );
   const nonEmptyMovementFills = nonEmptyCompelledMovementFills(movementFills);
   if (nonEmptyMovementFills === null) {
-    if (fleeEffect === null) return staleCompelledFleeResult(input.state);
     return resolveCompelledFleeWithoutRoute(input, fleeEffect);
   }
-  if (fleeEffect === null && input.handledInterruptTrigger === undefined) {
-    return staleCompelledFleeResult(input.state);
-  }
+  const stopped =
+    fleeEffect === null ? compelledFleeWithNothingPending(input) : null;
+  if (stopped !== null) return stopped;
+  const fleeing = compelledFleeInputWithDash(
+    input,
+    fleeEffect,
+    nonEmptyMovementFills[0].value.speedKind,
+  );
   // An Opportunity Attack's damage can end a move-away condition before the
   // interrupted route replays: the declared route still completes. A replay
   // whose route no longer fits has nothing left pending.
   const movementAdmission = admitCompelledFleeMovement(
-    input,
+    fleeing,
     nonEmptyMovementFills,
     compelledFleeRouteLength(input, fleeEffect),
+    compelledFleeFrightenedLimit(input, fleeEffect),
   );
   if (movementAdmission.tag === "invalid") {
-    return fleeEffect === null
-      ? staleCompelledFleeResult(input.state)
-      : movementAdmission.result;
+    return compelledFleeWithUnfitRoute(
+      input,
+      fleeEffect,
+      movementAdmission.result,
+    );
+  }
+  if (flightGoesNowhere(fleeEffect, movementAdmission.movement)) {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "A creature with nowhere to move is answered without a route.",
+    );
   }
   const extraFills = input.fills.filter((fill) => fill.kind !== "movement");
   const reactionWindow = compelledMovementOpportunityReactionWindow(
-    input,
+    fleeing,
     movementAdmission.movement,
   );
   if (reactionWindow !== null) return reactionWindow;
   return resolveCompelledFleeAfterMovement({
-    state: input.state,
+    state: fleeing.state,
     subject: input.subject,
     movement: movementAdmission.movement,
     parentFills: input.fills,
     endTurnFills: extraFills,
     ...compelledBehaviorReplayParentPositionFields(input.replayParentPosition),
   });
+}
+
+/**
+ * How a route ends when nothing on the creature makes it flee, or null when the
+ * route goes on because the effect ended during an Opportunity Attack. Fear
+ * still on the creature then means that the attack left it unable to move, so
+ * it stays where it is.
+ */
+function compelledFleeWithNothingPending(
+  input: CompelledFleeInput,
+): BattleResolutionResult | null {
+  if (input.handledInterruptTrigger === undefined) {
+    return staleCompelledFleeResult(input.state);
+  }
+  return subjectAnswersDashAwayCondition(input.state, input.subject)
+    ? resolvedResult(input.state)
+    : null;
+}
+
+/**
+ * Fear's flight takes the Dash before the route, so an Opportunity Attack's
+ * window already holds the battle with it.
+ */
+function compelledFleeInputWithDash(
+  input: CompelledFleeInput,
+  fleeEffect: CompelledFleeEffect | null,
+  speedKind: BattleMovementSpeedKind,
+): CompelledFleeInput {
+  return fleeEffect?.kind === "dashAwayCondition"
+    ? {
+        ...input,
+        state: stateAfterFlightDash(
+          input.state,
+          input.subject.actorId,
+          speedKind,
+        ),
+      }
+    : input;
+}
+
+function flightGoesNowhere(
+  fleeEffect: CompelledFleeEffect | null,
+  movement: BattleResolvedMovement,
+): boolean {
+  return (
+    fleeEffect?.kind === "dashAwayCondition" &&
+    Number(movement.movementCostFeet) <= 0
+  );
+}
+
+/**
+ * A route the creature can't take. When an Opportunity Attack left a creature
+ * unable to follow the route it had declared for Fear, it stays where it is,
+ * and is asked again where it flees.
+ */
+function compelledFleeWithUnfitRoute(
+  input: CompelledFleeInput,
+  fleeEffect: CompelledFleeEffect | null,
+  { reason, message }: Extract<BattleResolutionResult, { tag: "invalid" }>,
+): BattleResolutionResult {
+  if (fleeEffect === null) return staleCompelledFleeResult(input.state);
+  return fleeEffect.kind === "dashAwayCondition" &&
+    input.handledInterruptTrigger !== undefined
+    ? resolvedResult(input.state)
+    : invalidResult(input.state, reason, message);
+}
+
+/**
+ * Without a route the table rules that the creature has nowhere to move: it
+ * doesn't take the Dash action, and the rest of its turn is its own.
+ */
+function resolveDashAwayWithoutRoute(
+  input: CompelledFleeInput,
+): BattleResolutionResult {
+  return input.fills.length > 0
+    ? invalidResult(
+        input.state,
+        "invalidFill",
+        "A flight without a route accepts no fills.",
+      )
+    : resolvedResult(
+        stateWithFlightStage(input.state, input.subject.actorId, "done"),
+      );
 }
 
 function resolveCompelledFleeAfterMovement(input: {
@@ -1137,6 +1311,20 @@ function resolveCompelledFleeAfterMovement(input: {
   });
   if (movementEffects.tag !== "resolved") {
     return movementEffects;
+  }
+  if (subjectAnswersDashAwayCondition(input.state, input.subject)) {
+    return settledMoveResult({
+      state: input.state,
+      movement: input.movement,
+      movementEffects: {
+        ...movementEffects,
+        state: stateWithFlightStage(
+          movementEffects.state,
+          input.subject.actorId,
+          "done",
+        ),
+      },
+    });
   }
   const fleeEffect = compelledFleeEffectForSubject(
     movementEffects.state,

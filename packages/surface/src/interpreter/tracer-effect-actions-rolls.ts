@@ -38,6 +38,7 @@ export type ActionAndRollEffectAtom = Extract<
       | "scale_attack_count"
       | "cap_attack_action_attacks"
       | "somatic_spell_failure_chance"
+      | "roll_turn_behavior"
       | "modify_speed"
       | "force_move"
       | "push_unsecured_objects"
@@ -321,6 +322,22 @@ export function traceActionAndRollEffectAtom(
           category: "effect",
           atomKind: "somatic_spell_failure_chance",
           label: `somatic_spell_failure_chance\n${e.percent}% chance spell fails`,
+        });
+        return id;
+      }),
+      byKind("roll_turn_behavior", (e) => {
+        const id = ids("eff");
+        nodes.push({
+          id,
+          category: "effect",
+          atomKind: "roll_turn_behavior",
+          label: [
+            "roll_turn_behavior",
+            `${e.roll.dice}d${e.roll.dieSize} at ${e.timing}`,
+            ...e.behaviors.map(
+              ({ fromRoll, behavior }) => `${fromRoll}+: ${behavior}`,
+            ),
+          ].join("\n"),
         });
         return id;
       }),

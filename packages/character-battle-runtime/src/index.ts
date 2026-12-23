@@ -1,11 +1,13 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 import {
+  equipmentWithoutAttunement,
   ownedItemChargePoolDefinition,
-  ownedConsumableHealingDefinition,
+  ownedConsumableDefinition,
   ownedConsumableIsIntact,
   validateRetainedCharacterEquipment,
   characterBuildEquipmentIssueMessage,
   type CharacterBuildEquipment,
+  characterBuildWornItems,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import type { BattleSheetHistory } from "./battle-creature-init.ts";
@@ -13,8 +15,11 @@ import type { BattleSheetHistory } from "./battle-creature-init.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
+  admitHeldConsumable,
   combatantKnockedOutUnconscious,
   battleObjectIsOnGround,
+  characterAbilityScores,
+  characterEffectiveLoadoutFromOrigin,
   heldItemBattleObjectId,
   admitCharacterBattleResourceForUnit,
   combatantHasActiveDruidWildShape,
@@ -37,7 +42,7 @@ import {
   type CharacterBattleRuntimeContext,
   battleStateInitIssueMessage,
   BATTLE_WITHOUT_AURAS,
-  combatantConditions,
+  combatantOwnConditions,
 } from "@dnd/battle-runtime";
 import {
   CHARACTER_SHEET_KNOCKED_OUT_UNCONSCIOUS,
@@ -47,6 +52,8 @@ import {
   characterSheetSpellSlotSourceState,
   characterSheetSpellSlots,
   characterSheetHitPoints,
+  characterSheetAfterEquipmentChange,
+  characterSheetWithEquipment,
   isCharacterSheetPointPoolResourceUnitId,
   isCharacterSheetUseCountResourceUnitId,
   replaceCharacterSheetSpellSlotSourceState,
@@ -79,6 +86,7 @@ import {
   deathSaveStateIsStable,
   deathSaveStateSuccesses,
 } from "@dnd/shared-algebras/death-saves-algebra";
+import type { WornItem } from "@dnd/shared-algebras/worn-item-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import type { UnitRecord } from "@dnd/surface/surface/types";
@@ -155,12 +163,14 @@ export function characterBattleRuntimeIssueMessage(
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.monk-focus-battle-options
 export {
   battleCreatureInitFromCharacterBuild,
+  characterBattleInitiativeItemBonus,
   characterBattleInitiativeRollMode,
   characterBattleInitiativeScore,
   characterBattleResourceInitsFromBuild,
   type CharacterBattleInitiativeProficiencyChoice,
   type CharacterBuildCreatureInput,
   type CharacterSheetBattleInit,
+  type CharacterBattleAmmunitionStockInput,
   type CharacterSheetBattleInitInput,
 } from "./battle-creature-init.ts";
 export {
@@ -325,6 +335,17 @@ function characterBuildInitIssueRoute(
     : rejectCharacterBattleInitProjectionRoute();
 }
 
+function characterSheetWithBattleAttunement<History extends BattleSheetHistory>(
+  sheet: CharacterSheet<History>,
+  combatant: CharacterBattleCreatureState,
+  unitLibrary: UnitCatalog,
+) {
+  if (combatant.origin.attunement?.kind !== "ended")
+    return Result.succeed(sheet);
+  const { attunements: _ended, ...equipment } = sheet.build.equipment;
+  return characterSheetAfterEquipmentChange({ sheet, unitLibrary, equipment });
+}
+
 export function settleCharacterSheetFromBattle<
   History extends BattleSheetHistory,
 >(input: {
@@ -359,21 +380,39 @@ export function settleCharacterSheetFromBattle<
       "Battle handoff character has no authored runtime ownership context.",
     );
   }
-  const settledCharacter = settleBattleCombatantIntoCharacterSheet({
-    ...input,
-    combatant,
-    runtimeContext,
-  });
+  const settledCharacter = Result.flatMap(
+    characterSheetWithBattleAttunement(
+      input.sheet,
+      combatant,
+      input.unitLibrary,
+    ),
+    (sheet) =>
+      settleBattleCombatantIntoCharacterSheet({
+        ...input,
+        sheet,
+        combatant,
+        runtimeContext,
+      }),
+  );
   if (Result.isFailure(settledCharacter)) return settledCharacter;
-  const settledHolding = settleHeldItemFromBattle({
-    sheet: settledCharacter.success,
-    state,
-    combatant,
-    unitLibrary: input.unitLibrary,
-  });
-  if (Result.isFailure(settledHolding)) return settledHolding;
+  const settledItems = Result.flatMap(
+    settleHeldItemFromBattle({
+      sheet: settledCharacter.success,
+      state,
+      combatant,
+      unitLibrary: input.unitLibrary,
+    }),
+    (sheet) =>
+      settleWornItemsFromBattle({
+        sheet,
+        state,
+        combatant,
+        unitLibrary: input.unitLibrary,
+      }),
+  );
+  if (Result.isFailure(settledItems)) return settledItems;
   return settleCompanionFromBattle({
-    sheet: settledHolding.success,
+    sheet: settledItems.success,
     state,
     ownerCombatantId: combatant.combatantId,
     unitLibrary: input.unitLibrary,
@@ -434,8 +473,7 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
     removed || battleObjectIsOnGround(state, combatant.combatantId, objectId);
   const { heldItem: _held, ...withoutHeld } = equipment.loadout;
   const updated = {
-    ...equipment,
-    owned: settledOwnedItems(equipment.owned, copy, disposition),
+    ...settledOwnedEquipment(equipment, copy, disposition),
     loadout: clearHand ? withoutHeld : equipment.loadout,
   };
   const checked = validateRetainedCharacterEquipment({
@@ -450,14 +488,75 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
         characterBuildEquipmentIssueMessage(issue.causes[0]),
       ),
     onSuccess: () => {
-      // Narrow the Sheet before rebuilding so its build and spell state stay paired.
-      const settled: CharacterSheet<History> =
-        sheet.spellSlotExpenditures === undefined
-          ? { ...sheet, build: { ...sheet.build, equipment: updated } }
-          : { ...sheet, build: { ...sheet.build, equipment: updated } };
-      return Result.succeed(settled);
+      return Result.succeed(characterSheetWithEquipment(sheet, updated));
     },
   });
+}
+
+/**
+ * The items worn in the battle must be the ones its opening Sheet wears, with
+ * the benefits their records give. The battle keeps the Attunement it started
+ * with; the Sheet's may have changed since.
+ */
+export function validateCharacterBattleWornItems(input: {
+  readonly origin: CharacterBattleCreatureState["origin"];
+  readonly equipment: CharacterBuildEquipment;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<void, CharacterSheetBattleHandoffIssue> {
+  const { origin, equipment, unitLibrary } = input;
+  const bindings = (items: readonly WornItem[]) =>
+    canonicalStructuralKey(
+      items.map(({ instanceId, unitId, benefits }) => ({
+        instanceId,
+        unitId,
+        benefits,
+      })),
+    );
+  const opening = characterBuildWornItems({ equipment, unitLibrary });
+  return Result.isSuccess(opening) &&
+    bindings(opening.success) ===
+      bindings(origin.selectedLoadout.wornItems ?? [])
+    ? Result.succeed(undefined)
+    : characterBattleHandoffValidationIssue(
+        "wornItemOwnershipMismatch",
+        "Battle worn items do not match the Character Sheet loadout.",
+      );
+}
+
+/**
+ * An item that fell to the ground in the battle is still owned, not worn. A
+ * character the battle killed is no longer attuned to anything.
+ */
+function settleWornItemsFromBattle<History extends BattleSheetHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
+  readonly state: BattleRuntimeSession["state"];
+  readonly combatant: CharacterBattleCreatureState;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
+  const { sheet, state, combatant, unitLibrary } = input;
+  const { origin, combatantId } = combatant;
+  const { equipment } = sheet.build;
+  return Result.flatMap(
+    validateCharacterBattleWornItems({ origin, equipment, unitLibrary }),
+    () => {
+      const { wornItems: _opening, ...loadout } = equipment.loadout;
+      const [first, ...rest] = (
+        characterEffectiveLoadoutFromOrigin(state, combatantId, origin)
+          .wornItems ?? []
+      ).map(({ instanceId }) => instanceId);
+      return characterSheetAfterEquipmentChange({
+        sheet,
+        unitLibrary,
+        equipment: {
+          ...equipment,
+          loadout:
+            first === undefined
+              ? loadout
+              : { ...loadout, wornItems: [first, ...rest] },
+        },
+      });
+    },
+  );
 }
 
 type HeldItemSettlement = {
@@ -470,7 +569,7 @@ type HeldItemSettlement = {
         CharacterBattleCreatureState["origin"]["heldItemChargePool"]
       >["disposition"]
     | NonNullable<
-        CharacterBattleCreatureState["origin"]["heldConsumableHealing"]
+        CharacterBattleCreatureState["origin"]["heldConsumable"]
       >["disposition"];
 };
 
@@ -488,19 +587,28 @@ function heldItemLeavesInventory({
   return kind === "destroyed" || kind === "consumed";
 }
 
-function settledOwnedItems(
-  owned: CharacterBuildEquipment["owned"],
+/** The owned items after the battle; an item that is gone takes its Attunement along. */
+function settledOwnedEquipment(
+  equipment: CharacterBuildEquipment,
   copy: HeldItemSettlement["copy"],
   disposition: HeldItemSettlement["disposition"],
-): CharacterBuildEquipment["owned"] {
+): CharacterBuildEquipment {
+  const { owned } = equipment;
   return Match.value(disposition).pipe(
-    Match.whenOr({ kind: "destroyed" }, { kind: "consumed" }, () =>
-      owned.filter((item) => item !== copy),
-    ),
-    Match.when({ kind: "intact" }, () => owned),
-    Match.when({ kind: "live" }, ({ remaining }) =>
-      owned.map((item) => (item === copy ? { ...copy, remaining } : item)),
-    ),
+    Match.whenOr({ kind: "destroyed" }, { kind: "consumed" }, () => ({
+      ...equipmentWithoutAttunement(equipment, {
+        kind: "itemInstance",
+        instanceId: copy.instanceId,
+      }),
+      owned: owned.filter((item) => item !== copy),
+    })),
+    Match.when({ kind: "intact" }, () => equipment),
+    Match.when({ kind: "live" }, ({ remaining }) => ({
+      ...equipment,
+      owned: owned.map((item) =>
+        item === copy ? { ...copy, remaining } : item,
+      ),
+    })),
     Match.exhaustive,
   );
 }
@@ -536,13 +644,13 @@ export function validateCharacterBattleHeldItem(input: {
   const invalid = () =>
     characterBattleHandoffValidationIssue(
       "heldItemOwnershipMismatch",
-      origin.heldConsumableHealing === undefined
+      origin.heldConsumable === undefined
         ? "Battle held item charge pool does not match the opening owned item instance."
-        : "Battle held healing consumable does not match the opening owned item instance.",
+        : "Battle held consumable does not match the opening owned item instance.",
     );
   if (held === undefined)
     return origin.heldItemChargePool === undefined &&
-      origin.heldConsumableHealing === undefined
+      origin.heldConsumable === undefined
       ? Result.succeed(undefined)
       : invalid();
   const copy = selectedOwnedCopy(equipment, held.instanceId);
@@ -562,8 +670,8 @@ function heldItemDispositionFromOpeningCopy(
   origin: CharacterBattleCreatureState["origin"],
   unitLibrary: UnitCatalog,
 ): HeldItemSettlement["disposition"] | undefined {
-  const { heldItemChargePool, heldConsumableHealing } = origin;
-  if (heldConsumableHealing === undefined)
+  const { heldItemChargePool, heldConsumable } = origin;
+  if (heldConsumable === undefined)
     return heldItemChargePool !== undefined &&
       heldChargePoolSettlesFromOpeningCopy(
         copy,
@@ -573,18 +681,30 @@ function heldItemDispositionFromOpeningCopy(
       ? heldItemChargePool.disposition
       : undefined;
   if (heldItemChargePool !== undefined) return undefined;
-  const { disposition, ...binding } = heldConsumableHealing;
-  const authored = Option.getOrUndefined(
-    Option.map(
-      unitLibrary.getUnit(copy.definitionId),
-      ownedConsumableHealingDefinition,
-    ),
-  );
-  return authored !== undefined &&
+  const { disposition, ...binding } = heldConsumable;
+  const admitted = ownedConsumableForBattle(copy, unitLibrary);
+  return admitted !== undefined &&
     ownedConsumableIsIntact(copy) &&
-    canonicalStructuralKey(authored) === canonicalStructuralKey(binding)
+    canonicalStructuralKey(admitted) === canonicalStructuralKey(binding)
     ? disposition
     : undefined;
+}
+
+function ownedConsumableForBattle(
+  { definitionId, damageType }: HeldItemSettlement["copy"],
+  unitLibrary: UnitCatalog,
+) {
+  return unitLibrary.getUnit(definitionId).pipe(
+    Option.flatMap((unit) =>
+      Option.fromUndefinedOr(ownedConsumableDefinition(unit)),
+    ),
+    Option.flatMap((definition) =>
+      Result.getSuccess(
+        admitHeldConsumable({ ...definition, damageType }, unitLibrary),
+      ),
+    ),
+    Option.getOrUndefined,
+  );
 }
 
 function heldChargePoolSettlesFromOpeningCopy(
@@ -601,11 +721,17 @@ function heldChargePoolSettlesFromOpeningCopy(
     ),
   );
   const { disposition, ...binding } = pool;
+  // The battle keeps the Attunement it started with; the sheet's may have
+  // changed since, and the copy in hand is still the same one.
+  const { unattuned: _unattuned, ...boundPool } = {
+    unattuned: undefined,
+    ...binding,
+  };
   if (
     admitted === undefined ||
     copy.definitionId !== pool.definitionId ||
     copy.remaining > admitted.mechanics.pool.cap.uses ||
-    canonicalStructuralKey(admitted) !== canonicalStructuralKey(binding)
+    canonicalStructuralKey(admitted) !== canonicalStructuralKey(boundPool)
   )
     return false;
   if (disposition.kind === "live")
@@ -765,6 +891,7 @@ function settleBattleCombatantIntoCharacterSheet<
         ),
     ),
     hitPoints: hitPoints.success,
+    exhaustionLevel: input.combatant.exhaustionLevel,
     conditions: characterSheetConditionsFromBattle(input.combatant),
     resourceExpenditures: resourceExpenditures.success,
     heroicInspiration: input.combatant.origin.heroicInspiration,
@@ -1018,7 +1145,7 @@ function characterResourceExpendituresFromBattle(input: {
     {
       resources: battleResources,
       classLevels: input.combatant.origin.classLevels,
-      abilityScores: input.combatant.origin.d20Statistics.abilityScores,
+      abilityScores: characterAbilityScores(input.combatant.origin),
       sheetResources: sheetResources.success,
     },
   );
@@ -2085,8 +2212,8 @@ function characterSheetConditionsFromBattle(
   combatant: BattleCreatureState,
 ): CharacterSheet["conditions"] {
   // The character takes its conditions out of the battle: an aura's Immunity
-  // holds only while it is in the aura.
-  const conditions = combatantConditions(BATTLE_WITHOUT_AURAS, combatant);
+  // holds only while it is in the aura, and a magic item's while it is worn.
+  const conditions = combatantOwnConditions(combatant);
   return CONDITIONS.filter(
     (condition): condition is Exclude<Condition, "unconscious"> =>
       condition !== "unconscious" && hasCondition(conditions, condition),

@@ -36,12 +36,7 @@ export function applyDirectConditionSpellEffects(
       return nextState;
     }
     const replacing = target.activeEffects.filter((effect) =>
-      sameDirectConditionSpellEffect(
-        effect,
-        actorId,
-        invocation.sourceProcedureRef,
-        invocation.activeEffect.conditions,
-      ),
+      sameDirectConditionSpellEffect(effect, actorId, invocation),
     );
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
@@ -93,14 +88,13 @@ export function battleStateAfterDirectConditionTargetActionEarlyEndForActor(
 function sameDirectConditionSpellEffect(
   effect: BattleActiveEffect,
   sourceCombatantId: CombatantId,
-  sourceProcedureRef: DirectConditionSpellInvocation["sourceProcedureRef"],
-  conditions: DirectConditionSpellInvocation["activeEffect"]["conditions"],
+  { activeEffect, sourceProcedureRef }: DirectConditionSpellInvocation,
 ): boolean {
   return (
-    isConditionActiveEffectEndingBy(effect, "targetAction") &&
+    isConditionActiveEffectEndingBy(effect, activeEffect.end.kind) &&
     effect.sourceProcedureRef === sourceProcedureRef &&
     effect.sourceCombatantId === sourceCombatantId &&
-    givesSameConditions(effect, conditions)
+    givesSameConditions(effect, activeEffect.conditions)
   );
 }
 

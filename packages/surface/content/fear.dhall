@@ -11,22 +11,46 @@
 --    Wisdom saving throw. On a successful save, the spell ends on
 --    that creature."
 --
--- PARTIAL AUTHOR. save_gate Wis → apply_condition Frightened, cone
--- emanation from caster. Concentration 1 minute bounds the condition.
---
--- DEFERRED.
---   1. "drop whatever it is holding" — object-drop is a world-object
---      state mutation (§B world-object agenda, sibling to Fire Bolt's
---      "flammable object ignites" clause).
---   2. "takes the Dash action and moves away by the safest route" —
---      Frightened-enforced movement is condition-runtime behavior
---      already baked into the Frightened condition semantics
---      (Rules-Glossary); spatial routing is §B DM agenda.
---   3. "If it ends its turn in a space without line of sight to you,
---      repeat the save; on success, spell ends on that creature" —
---      line-of-sight is §B perception agenda. The end-of-turn repeat
---      save cadence itself is already expressible via repeatSaves, but
---      the LoS predicate gates it — omit until perception is modeled.
+-- save_gate Wis over a 30-foot Cone from the caster. A failure drops the held
+-- items, gives Frightened, and makes the creature Dash away on each of its
+-- turns. The repeat save at the end of its turn is only made when the creature
+-- has no line of sight to the caster. Concentration of up to 1 minute bounds it.
+
+let Effect =
+      { kind : Text
+      , condition : Optional Text
+      , whileCondition : Optional Text
+      , action : Optional Text
+      , direction : Optional Text
+      , route : Optional Text
+      , unavailable : Optional Text
+      }
+
+let noEffectFields : Effect =
+      { kind = ""
+      , condition = None Text
+      , whileCondition = None Text
+      , action = None Text
+      , direction = None Text
+      , route = None Text
+      , unavailable = None Text
+      }
+
+let dropHeldItems : Effect = noEffectFields // { kind = "force_drop_item" }
+
+let frightened : Effect =
+      noEffectFields
+        //  { kind = "apply_condition", condition = Some "frightened" }
+
+let dashAwayEachTurn : Effect =
+      noEffectFields
+        //  { kind = "compelled_dash_away_each_turn"
+            , whileCondition = Some "frightened"
+            , action = Some "dash"
+            , direction = Some "away_from_caster"
+            , route = Some "safest_available"
+            , unavailable = Some "nowhere_to_move"
+            }
 
 let fear =
       { kind = "spell"
@@ -62,10 +86,17 @@ let fear =
                 , ability = "wis"
                 , dc = { kind = "caster_spell_save_dc" }
                 , onFail =
-                    { kind = "apply_condition"
-                    , condition = "frightened"
+                    { kind = "composite"
+                    , effects =
+                        [ dropHeldItems, frightened, dashAwayEachTurn ]
                     }
                 , onSuccess = { kind = "none" }
+                , repeatSaves =
+                    [ { cadence = "end_of_target_turn"
+                      , onlyWhen = "target_lacks_line_of_sight_to_caster"
+                      , onSuccess = "ends_on_target"
+                      }
+                    ]
                 }
               ]
           }

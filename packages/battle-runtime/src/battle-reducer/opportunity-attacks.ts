@@ -57,6 +57,10 @@ import {
 } from "./attack-roll.ts";
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import {
+  attackTargetHitFillsArePresent,
+  weaponAttackDuplicateHit,
+} from "./weapon-attack-duplicate-hit.ts";
+import {
   attackRollAfterRollDecisions,
   attackRollHoleAskedAfterRoll,
   battleStateAfterAttackRollAfterRollUses,
@@ -98,6 +102,7 @@ import {
 } from "./attack-damage-events.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
   primaryAttackAfterDamageWork,
 } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -123,7 +128,7 @@ import {
   attackTargetStatedCover,
 } from "./attack-spatial.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import { invalidResult } from "./result-helpers.ts";
+import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { stateWithAttackSpellDamageRollAbilityModifierUses } from "./attack-spell-damage-roll-ability-modifier.ts";
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import {
@@ -445,13 +450,13 @@ function prepareReactionAttackRoll(
     input.targetSpatialFacts,
     input.enemyProximity,
     input.input.subject.command === "opportunityAttack",
+    input.input.battleObserverSenses,
   );
   if (typeof requiredRollMode === "object")
     return {
       tag: "result",
-      result: invalidResult(
-        input.input.state,
-        "invalidFill",
+      result: reactionAttackUnsettledRollModeResult(
+        input,
         requiredRollMode.message,
       ),
     };
@@ -516,6 +521,23 @@ function prepareReactionAttackRoll(
       null,
     attackRollRelationshipFacts,
   };
+}
+
+/**
+ * The trigger gives an Opportunity Attack its distance, so its target hole is
+ * asked only when the roll turns on something more: where the source of a
+ * Frightened reactor's fear is.
+ */
+function reactionAttackUnsettledRollModeResult(
+  context: ReactionAttackCommandContext,
+  message: string,
+): BattleResolutionResult {
+  const { input, fillSet, attack } = context;
+  return fillSet.targetId === undefined && fillSet.attackRoll === undefined
+    ? needsHolesResult(input.state, input.subject, [
+        fixedReactionAttackTargetHole(input.state, input.subject, attack),
+      ])
+    : invalidResult(input.state, "invalidFill", message);
 }
 
 function resolveReactionAttackCommand(
@@ -903,6 +925,23 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     attack,
     targetSpatialFacts: afterRollInput.context.targetSpatialFacts,
   });
+  const duplicateHit = weaponAttackDuplicateHit({
+    resolution: input,
+    attackRolledState,
+    attackerId: subject.reactorId,
+    targetId: subject.targetId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    hit,
+    roll: effectiveAttackRoll,
+    criticalThreshold,
+    duplicateRoll: fillSet.duplicateHitInterceptionRoll,
+    triggeredUseFills: fillSet.triggeredUseFills,
+    targetHitFillsArePresent: attackTargetHitFillsArePresent(fillSet),
+  });
+  if (duplicateHit.tag === "result") return duplicateHit.result;
+  if (duplicateHit.tag === "hitDuplicate") {
+    return resolvedResult(duplicateHit.state);
+  }
   const decisions = hitDamageDecisions({
     resolution: input,
     attack,
@@ -934,7 +973,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     spellTargetDamageRiders,
   } = hitFacts;
   if (hit && input.handledInterruptTrigger !== "attackHit") {
-    const reactionWindow = maybeOpenInterruptWindow(
+    const reactionWindow = maybeOpenSightReactionWindow(
       attackRolledState,
       {
         trigger: "attackHit",
@@ -968,6 +1007,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
         },
       },
       input.handledInterruptTrigger,
+      input.battleObserverSenses,
     );
     if (reactionWindow !== null) {
       return reactionWindow;
@@ -1774,7 +1814,7 @@ function resolveReactionAttackDamageTransaction(input: {
   // attack there, its uses after the damage included, never returning here.
   // The accepted roll already threw a thrown weapon; the public result
   // reports it once the attack is over.
-  const attackDamageReactionWindow = maybeOpenInterruptWindow(
+  const attackDamageReactionWindow = maybeOpenSightReactionWindow(
     spellReducedState,
     {
       trigger: "attackDamage",
@@ -1789,6 +1829,7 @@ function resolveReactionAttackDamageTransaction(input: {
       }),
     },
     resolutionInput.handledInterruptTrigger,
+    resolutionInput.battleObserverSenses,
   );
   if (attackDamageReactionWindow !== null) {
     return attackDamageReactionWindow;

@@ -45,6 +45,13 @@
     },
     {
       "sourceKind": "unit",
+      "path": "mechanics.effects[].spellId",
+      "fieldName": "spellId",
+      "targetKind": "unit",
+      "relation": "spell-reference"
+    },
+    {
+      "sourceKind": "unit",
       "path": "mechanics.exchanges[].gain.resourceUnitId",
       "fieldName": "resourceUnitId",
       "targetKind": "unit",

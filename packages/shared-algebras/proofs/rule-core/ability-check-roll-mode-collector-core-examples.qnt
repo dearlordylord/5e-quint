@@ -6,6 +6,7 @@ module abilityCheckRollModeCollectorCoreExamples {
 
   pure val plainCheck: AbilityCheckCircumstances = {
     poisoned: false,
+    frightenedSourceWithinLineOfSight: false,
     helpBenefit: false,
     otherAdvantageSources: 0,
     otherDisadvantageSources: 0,
@@ -17,6 +18,10 @@ module abilityCheckRollModeCollectorCoreExamples {
 
   run poisonedHasDisadvantageOnEveryCheck = all {
     assert(abilityCheckRollMode({ ...plainCheck, poisoned: true }) == DisadvantageD20TestRoll)
+  }
+
+  run frightenedHasDisadvantageWithItsSourceWithinLineOfSight = all {
+    assert(abilityCheckRollMode({ ...plainCheck, frightenedSourceWithinLineOfSight: true }) == DisadvantageD20TestRoll)
   }
 
   run helpCancelsPoisoned = all {
@@ -42,5 +47,16 @@ module abilityCheckRollModeCollectorCoreExamples {
       otherDisadvantageSources: 1,
     }
     assert(abilityCheckRollMode(helpedHexedAndPoisoned) == NormalD20TestRoll)
+  }
+
+  // The rules' own example: a level 1 character with Wisdom 15 and proficiency
+  // in Perception.
+  run passivePerceptionFollowsTheRollMode = all {
+    assert(passivePerception(14, plainCheck) == 14),
+    assert(passivePerception(14, { ...plainCheck, otherAdvantageSources: 1 }) == 19),
+    assert(passivePerception(14, { ...plainCheck, poisoned: true }) == 9),
+    assert(
+      passivePerception(14, { ...plainCheck, poisoned: true, otherAdvantageSources: 1 }) == 14
+    ),
   }
 }

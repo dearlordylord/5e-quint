@@ -1,3 +1,7 @@
+import type { BattleActiveEffectSource } from "./active-effect/source.ts";
+import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
+import { retainedAttunementIssue } from "./attunement-end.ts";
+import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
   heldChargeActivationSubmissionIssue,
@@ -10,7 +14,7 @@ import type {
   BattleObjectCustody,
   CharacterBattleCreatureState,
 } from "./battle-state-execution.ts";
-import { heldConsumableHealingIssue } from "./held-consumable-healing.ts";
+import { heldConsumableIssue } from "./held-consumable.ts";
 import { heldItemChargePoolIssue } from "./held-item-charge-pool.ts";
 import {
   canonicalStructuralKey,
@@ -28,6 +32,7 @@ import {
   markedSecondaryWorkMatchesOwner,
 } from "./battle-reducer/marked-secondary-damage.ts";
 import { validateRetainedSpellScopedClassFeatures } from "./character-execution-admission.ts";
+import { characterHeldConsumableProcedureRef } from "./character-execution-queries.ts";
 import { damageRelationshipFillBelongsToEvent } from "./battle-reducer/damage-relationship-decisions.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
@@ -66,7 +71,7 @@ import {
   resolveBattleSubject,
   resolveBattleRuntimeSubject,
   resolveBattleRuntimeSubjectForReplay,
-  battleCheckpointFrontierEnvelope,
+  currentBattleCheckpointFrontierEnvelope,
   type BattleCheckpointFrontierEnvelope,
   type BattleRuntimeResolutionResult,
 } from "./battle-session-execution.ts";
@@ -101,14 +106,18 @@ import {
 } from "./battle-reducer/spell-active-effect-binding.ts";
 import { spellEndTargetStateLethargyOwnershipIsValid } from "./battle-reducer/spell-end-target-state.ts";
 import { optionalProperty } from "./optional-property.ts";
-import { spellAttackSequencePartAttackRollHoleId } from "./battle-reducer/spells-damage-fills.ts";
+import {
+  chainedSpellAttackRollHoleId,
+  spellAttackSequencePartAttackRollHoleId,
+} from "./battle-reducer/spells-damage-fills.ts";
+import { spellInvocationCastLevel } from "./battle-reducer/spells-effective-level.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
   currentInterruptCheckpoint,
   interruptDecisionFrontier,
-  isTableFallResolutionFrame,
   snapshotBattle,
 } from "./battle-reducer/battle-snapshot.ts";
+import { isStandaloneInterruptFrame } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 import { SEEKING_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-seeking-facts.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
@@ -645,6 +654,24 @@ function validateRetainedCombatants(
   return Result.succeed(undefined);
 }
 
+function validateRetainedAttunements(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const [id, creature] of retained.state.combatants) {
+    if (creature.origin.kind !== "character") continue;
+    if (
+      retained.characters.get(id)
+        ?.attunementEndSpellcastingPresentationSource !== undefined
+    )
+      return Result.fail(
+        "Saved character retains unfinished Attunement spell admission.",
+      );
+    const issue = retainedAttunementIssue(creature.origin);
+    if (issue !== null) return Result.fail(issue);
+  }
+  return Result.succeed(undefined);
+}
+
 function retainedHeldItemIssue(
   state: BattleRuntimeSessionContinuation["state"],
   id: CombatantId,
@@ -655,14 +682,22 @@ function retainedHeldItemIssue(
   const poolIssue = heldItemChargePoolIssue(held, pool);
   const itemIssue =
     poolIssue ??
-    heldConsumableHealingIssue(
-      held,
-      pool,
-      origin.heldConsumableHealing,
-      "retained",
-    );
+    heldConsumableIssue(held, pool, origin.heldConsumable, "retained");
   if (itemIssue !== null || held === undefined) return itemIssue;
-  return retainedHeldItemCustodyIssue(state, id, origin, held);
+  return (
+    retainedHeldConsumableProcedureIssue(origin, held) ??
+    retainedHeldItemCustodyIssue(state, id, origin, held)
+  );
+}
+
+function retainedHeldConsumableProcedureIssue(
+  { execution, heldConsumable }: CharacterBattleCreatureState["origin"],
+  { instanceId }: HeldOwnedItem,
+): string | null {
+  return heldConsumable === undefined ||
+    characterHeldConsumableProcedureRef(execution, instanceId) !== undefined
+    ? null
+    : "Saved Battle held consumable has no procedure of its own.";
 }
 
 function retainedHeldItemCustodyIssue(
@@ -676,7 +711,7 @@ function retainedHeldItemCustodyIssue(
     held.instanceId,
   );
   const custody = state.objectCustody.get(id)?.get(objectId);
-  const consumable = origin.heldConsumableHealing?.disposition;
+  const consumable = origin.heldConsumable?.disposition;
   if (consumable?.kind === "consumed")
     return retainedDestructionCustodyIssue(
       custody !== undefined,
@@ -1418,68 +1453,59 @@ function retainedSpellAttackSequenceProgressIssue(
   )
     return "Saved spell attack sequence progress does not belong to its cast.";
 
-  const invocation = retainedSpellAttackSequenceRay(
+  const attackRollHoleIds = retainedSpellAttackSequenceRollHoleIds(
     state,
     subject.actorId,
     progress,
   );
-  if (invocation === undefined)
-    return "Saved spell attack sequence progress has no admitted ray.";
+  const attackRollHoleId = attackRollHoleIds[progress.partIndex];
+  if (attackRollHoleId === undefined)
+    return "Saved spell attack sequence progress has no admitted attack.";
 
   const windowIssue = retainedSpellAttackSequenceWindowIssue(
     entry,
     subject.actorId,
     progress,
-    spellAttackSequencePartAttackRollHoleId(invocation, progress.partIndex),
+    attackRollHoleId,
   );
   if (windowIssue !== null) return windowIssue;
 
-  return retainedSpellAttackSequenceHasAcceptedPrefix(
-    invocation,
-    continuation.fills,
-    progress.partIndex,
-  )
-    ? null
-    : "Saved spell attack sequence progress skips a ray without an accepted roll.";
-}
-
-function retainedSpellAttackSequenceHasAcceptedPrefix(
-  invocation: NonNullable<ReturnType<typeof retainedSpellAttackSequenceRay>>,
-  fills: readonly BattleFill[],
-  partIndex: BattleSpellAttackSequenceProgress["partIndex"],
-): boolean {
-  for (let index = 0; index < partIndex; index++) {
-    const acceptedRollHoleId = spellAttackSequencePartAttackRollHoleId(
-      invocation,
-      index,
-    );
-    if (
-      !fills.some(
-        (fill) =>
-          fill.kind === "attackRoll" && fill.holeId === acceptedRollHoleId,
-      )
+  return attackRollHoleIds
+    .slice(0, progress.partIndex)
+    .every((holeId) =>
+      continuation.fills.some(
+        (fill) => fill.kind === "attackRoll" && fill.holeId === holeId,
+      ),
     )
-      return false;
-  }
-  return true;
+    ? null
+    : "Saved spell attack sequence progress skips an attack without an accepted roll.";
 }
 
-function retainedSpellAttackSequenceRay(
+/** The attack roll of each attack the cast can make: a ray, or a chain's step. */
+function retainedSpellAttackSequenceRollHoleIds(
   state: BattleRuntimeSessionContinuation["state"],
   actorId: CombatantId,
   progress: BattleSpellAttackSequenceProgress,
-) {
+): readonly BattleHoleId[] {
   const actor = state.combatants.get(actorId);
   const invocation =
     actor === undefined
       ? undefined
       : creatureSpellProcedure(actor, progress.sourceProcedureRef);
-  return invocation?.procedure === "spellAttackSequence" &&
-    Number.isInteger(progress.partIndex) &&
-    progress.partIndex >= 0 &&
-    progress.partIndex < invocation.targeting.attackCount
-    ? invocation
-    : undefined;
+  if (invocation?.procedure === "spellAttackSequence")
+    return Array.from({ length: invocation.targeting.attackCount }, (_, part) =>
+      spellAttackSequencePartAttackRollHoleId(invocation, part),
+    );
+  // Each step past the first follows one that damaged its target.
+  if (
+    invocation?.procedure === "chainedSpellAttackDamage" &&
+    progress.afterDamageEvents.length === Number(progress.partIndex)
+  )
+    return Array.from(
+      { length: Number(spellInvocationCastLevel(invocation)) + 1 },
+      (_, step) => chainedSpellAttackRollHoleId(invocation, step),
+    );
+  return [];
 }
 
 function retainedSpellAttackSequenceWindowIssue(
@@ -1668,11 +1694,100 @@ function retainedSiphoningMetamagicIssue(
     : "A saved paid siphoning checkpoint contradicts its accepted Metamagic choices.";
 }
 
+function retainedAreaRestraintIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  effect: BattleActiveEffect,
+): string | undefined {
+  if (effect.kind !== "condition" || effect.end.kind !== "escape")
+    return undefined;
+  if (effect.end.sourceAreaEffectRef === undefined)
+    return retainedUnlinkedAreaRestraintIssue(state, effect);
+  const sourceAreaEffectRef = effect.end.sourceAreaEffectRef;
+  const area = state.combatants
+    .get(effect.sourceCombatantId)
+    ?.activeEffects.find(
+      (candidate) => candidate.effectRef === sourceAreaEffectRef,
+    );
+  if (!areaRestraintSourceMatches(area, effect))
+    return "A saved area Restraint has no matching source area occurrence.";
+  return retainedAreaRestraintShapeIssue(state, area, effect);
+}
+
+function retainedAreaRestraintShapeIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  area: BattleActiveEffect,
+  effect: Extract<BattleActiveEffect, { readonly kind: "condition" }>,
+): string | undefined {
+  return areaRestraintSourceKindMatches(state, area) &&
+    effect.conditions.length === 1 &&
+    effect.conditions[0] === "restrained"
+    ? undefined
+    : "A saved area Restraint has an incompatible source area or condition.";
+}
+
+function areaRestraintSourceMatches(
+  area: BattleActiveEffect | undefined,
+  effect: BattleActiveEffectSource,
+): area is BattleActiveEffect & BattleActiveEffectSource {
+  return (
+    area !== undefined &&
+    "sourceProcedureRef" in area &&
+    area.sourceProcedureRef === effect.sourceProcedureRef &&
+    area.sourceCombatantId === effect.sourceCombatantId
+  );
+}
+
+function retainedUnlinkedAreaRestraintIssue(
+  state: BattleRuntimeSessionContinuation["state"],
+  effect: BattleActiveEffectSource,
+): string | undefined {
+  const hasArea = state.combatants
+    .get(effect.sourceCombatantId)
+    ?.activeEffects.some(
+      (candidate) =>
+        "sourceProcedureRef" in candidate &&
+        candidate.sourceProcedureRef === effect.sourceProcedureRef &&
+        areaRestraintSourceKindMatches(state, candidate),
+    );
+  return hasArea
+    ? "A saved area Restraint needs its original source area occurrence; recover the saved Battle before continuing."
+    : undefined;
+}
+
+function areaRestraintSourceKindMatches(
+  state: BattleRuntimeSessionContinuation["state"],
+  effect: BattleActiveEffect,
+): boolean {
+  if (effect.kind === "persistentAreaSaveConditionEscape") return true;
+  if (effect.kind !== "persistentAreaSaveDamage") return false;
+  const owner = state.combatants.get(effect.sourceCombatantId);
+  if (owner === undefined) return false;
+  const bound = boundPersistentAreaSaveDamageEffect(owner, effect);
+  return (
+    bound?.kind === "stationary" &&
+    bound.facts.hazard.kind === "damageAndRestrained"
+  );
+}
+
+function validateRetainedAreaRestraints(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const combatant of retained.state.combatants.values()) {
+    for (const effect of combatant.activeEffects) {
+      const issue = retainedAreaRestraintIssue(retained.state, effect);
+      if (issue !== undefined) return Result.fail(issue);
+    }
+  }
+  return Result.succeed(undefined);
+}
+
 function validateRetainedSession(
   retained: BattleRuntimeSessionContinuation,
 ): Result.Result<void, string> {
   return Result.gen(function* () {
     yield* validateRetainedCombatants(retained);
+    yield* validateRetainedAttunements(retained);
+    yield* validateRetainedAreaRestraints(retained);
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);
@@ -1688,6 +1803,7 @@ function validateRetainedSession(
     yield* validateRetainedSiphoningAttackHitCheckpoints(retained);
     yield* validateRetainedSpellAttackSequenceProgress(retained.state);
     yield* validateRetainedAttackHitOrderProgress(retained.state);
+    yield* validateRetainedAttackBurstProgress(retained.state);
   });
 }
 
@@ -1880,7 +1996,7 @@ export function restoreBattleRuntimeContinuation(
       baseSession: BattleRuntimeSession,
       currentSession: BattleRuntimeSession,
     ): Result.Result<BattlePendingTransactionFrontier, string> {
-      const envelope = battleCheckpointFrontierEnvelope(currentSession.state);
+      const envelope = currentBattleCheckpointFrontierEnvelope(currentSession);
       const resolved =
         retained.frontier.kind === "interruptDecision"
           ? envelope.frontier.kind === "interruptDecision"
@@ -2568,7 +2684,7 @@ export function battlePendingTransactionEnvelopeForSession(
   return Match.value(transactionData.frontier).pipe(
     Match.when({ kind: "interruptDecision" }, () => ({
       tag: "valid" as const,
-      envelope: battleCheckpointFrontierEnvelope(session.state),
+      envelope: currentBattleCheckpointFrontierEnvelope(session),
     })),
     Match.when({ kind: "ordinaryHoles" }, (frontier) => ({
       tag: "valid" as const,
@@ -3751,7 +3867,10 @@ function interruptedProcedureFills(
   return Match.value(continuation).pipe(
     Match.when({ kind: "replay" }, ({ fills }) => fills),
     Match.when({ kind: "resolved" }, () => []),
-    Match.when({ kind: "afterDamageSequence" }, () => []),
+    Match.when(
+      { kind: "afterDamageSequence" },
+      ({ resumeSpellFills }) => resumeSpellFills ?? [],
+    ),
     Match.when(
       { kind: "afterDamageSequenceWithPrimaryAttackFollowUp" },
       ({ fills }) => fills,
@@ -4168,7 +4287,7 @@ function battleHasUnresolvedInterruptWork(
   session: BattleRuntimeSession,
 ): boolean {
   return session.state.interruptStack.some(
-    (frame) => !isTableFallResolutionFrame(frame),
+    (frame) => !isStandaloneInterruptFrame(frame),
   );
 }
 
@@ -4199,7 +4318,7 @@ function invalidTransactionResolution(
     session,
     reason: "staleSubject",
     message,
-    envelope: battleCheckpointFrontierEnvelope(session.state),
+    envelope: currentBattleCheckpointFrontierEnvelope(session),
   };
 }
 
@@ -4220,7 +4339,7 @@ function invalidTransactionRetryResolution(
     envelope:
       pending !== null && pending.tag === "valid"
         ? pending.envelope
-        : battleCheckpointFrontierEnvelope(session.state),
+        : currentBattleCheckpointFrontierEnvelope(session),
   };
 }
 
@@ -4349,4 +4468,94 @@ function nonEmpty<T>(
 ): ReadonlyNonEmptyArray<T> | undefined {
   const [first, ...rest] = values;
   return first === undefined ? undefined : [first, ...rest];
+}
+
+function validateRetainedAttackBurstProgress(
+  state: RetainedBattleState,
+): Result.Result<void, string> {
+  const phaseIssue = retainedAttackBurstPhaseIssue(state);
+  if (phaseIssue !== null) return Result.fail(phaseIssue);
+  for (const entry of state.interruptStack) {
+    const continuation =
+      entry.kind === "interruptCheckpoint"
+        ? entry.frame.continuation
+        : entry.kind === "replayContinuation"
+          ? entry.continuation
+          : undefined;
+    if (continuation === undefined) continue;
+    const issue = retainedAttackBurstContinuationIssue(state, continuation);
+    if (issue !== null) return Result.fail(issue);
+  }
+  return Result.succeed(undefined);
+}
+
+function retainedAttackBurstContinuationIssue(
+  state: RetainedBattleState,
+  continuation: BattleInterruptedProcedure,
+): string | null {
+  const glyphIssue = retainedAttackBurstGlyphIssue(continuation);
+  if (glyphIssue !== null) return glyphIssue;
+  const progress = continuation.acceptedAttackBurstAttack;
+  if (
+    continuation.kind === "afterDamageSequence" &&
+    continuation.resumeSpellFills !== undefined
+  ) {
+    if (progress === undefined)
+      return "A saved spell damage continuation requires its settled attack owner.";
+    if (
+      canonicalStructuralKey(continuation.resumeSpellFills) !==
+      canonicalStructuralKey(progress.fills)
+    )
+      return "A saved spell damage continuation cannot replace its accepted attack answers.";
+  }
+  return progress === undefined
+    ? null
+    : attackBurstProgressIssue(
+        state,
+        interruptedProcedureSubject(continuation),
+        progress,
+      );
+}
+
+function retainedAttackBurstPhaseIssue(
+  state: RetainedBattleState,
+): string | null {
+  const phase = state.subjectResolutionPhase;
+  if (
+    phase.kind === "subjectContinuation" &&
+    phase.acceptedAttackBurstAttack !== undefined
+  ) {
+    const issue = attackBurstProgressIssue(
+      state,
+      phase.subject,
+      phase.acceptedAttackBurstAttack,
+    );
+    if (issue !== null) return issue;
+  }
+  return null;
+}
+
+function retainedAttackBurstGlyphIssue(
+  continuation: BattleInterruptedProcedure,
+): string | null {
+  if (continuation.kind !== "afterDamageSequence") return null;
+  if (continuation.resumeGlyphStoredSpellReleaseReplay === undefined)
+    return continuation.resumeSpellFills !== undefined &&
+      continuation.acceptedAttackBurstAttack?.castResourcesSpent === false
+      ? "A stored spell's settled hit requires its original Glyph release context."
+      : null;
+  return retainedGlyphDamageOwnerIssue(continuation);
+}
+
+function retainedGlyphDamageOwnerIssue(
+  continuation: Extract<
+    BattleInterruptedProcedure,
+    { kind: "afterDamageSequence" }
+  >,
+): string | null {
+  return continuation.subject.tag === "actionSpell" &&
+    continuation.resumeSpellFills !== undefined &&
+    continuation.acceptedAttackBurstAttack?.castResourcesSpent === false
+    ? null
+    : "A saved Glyph damage continuation requires its original stored spell owner.";
 }

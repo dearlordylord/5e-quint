@@ -1,7 +1,5 @@
-import {
-  resolvedStatBlockThrownWeapon,
-  type StatBlockThrownWeapon,
-} from "@dnd/surface/surface/stat-block-types";
+import { statBlockUsesDependOnLair } from "@dnd/battle-runtime";
+import { statBlockThrownWeaponProperty } from "@dnd/surface/surface/stat-block-types";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { Match } from "effect";
 
@@ -34,6 +32,7 @@ export function statBlockSummary(record: StatBlockRecord) {
             kind: "alternatives" as const,
             options: statBlock.size.options,
           },
+    usesDependOnLair: statBlockUsesDependOnLair(record),
     creatureType: statBlock.creatureType,
     armorClass: literalNumber(statBlock.ac.value),
     hitPoints: literalNumber(statBlock.hp),
@@ -125,19 +124,6 @@ function procedureSummary(
   };
 }
 
-/** What a "Melee or Ranged" attack throws, with how many the Gear lists. */
-function thrownWeaponSummary(
-  gear: StatBlockRecord["statBlock"]["gear"],
-  thrownWeapon: StatBlockThrownWeapon | undefined,
-) {
-  const resolved = resolvedStatBlockThrownWeapon(gear, thrownWeapon);
-  if (resolved?.kind !== "gear") {
-    return resolved === undefined ? {} : { thrownWeapon: resolved };
-  }
-  const { kind, item, quantity } = resolved;
-  return { thrownWeapon: { kind, item, quantity } };
-}
-
 function attackSummary(
   gear: StatBlockRecord["statBlock"]["gear"],
   attack: StatBlockAttack,
@@ -167,7 +153,11 @@ function attackSummary(
         reachFeet: eitherAttack.reachFeet,
         normalRangeFeet: eitherAttack.rangeFeet.normal,
         longRangeFeet: eitherAttack.rangeFeet.long,
-        ...thrownWeaponSummary(gear, eitherAttack.thrownWeapon),
+        ...statBlockThrownWeaponProperty(
+          gear,
+          eitherAttack.thrownWeapon,
+          ({ kind, item, quantity }) => ({ kind, item, quantity }),
+        ),
       }),
     }),
   );

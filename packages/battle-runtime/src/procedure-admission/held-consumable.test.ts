@@ -1,0 +1,221 @@
+import { DAMAGE_TYPES, type DamageType } from "@dnd/shared/types";
+import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import type { UnitRecord } from "@dnd/surface/surface/types";
+import {
+  buildUnitCatalog,
+  srdUnitCollection,
+} from "@dnd/surface/surface/unit-catalog";
+import { Result } from "effect";
+import { describe, expect, test } from "vitest";
+
+import {
+  admitHeldConsumable,
+  heldConsumableAdmissionIssueMessage,
+} from "./held-consumable.ts";
+
+const units = buildUnitCatalog({ collections: [srdUnitCollection] });
+if (units.tag !== "ok") throw new Error("Expected the published Unit catalog.");
+const { catalog } = units;
+
+function admitRecord(record: UnitRecord, damageType?: DamageType) {
+  if (
+    record.kind !== "magic_item" ||
+    !("mechanics" in record) ||
+    (record.mechanics.family !== "consumable_healing" &&
+      record.mechanics.family !== "consumable_effects")
+  )
+    throw new Error(`Expected ${record.id} to be used up.`);
+  return admitHeldConsumable(
+    { definitionId: record.id, mechanics: record.mechanics, damageType },
+    catalog,
+  );
+}
+
+const admit = (id: string, damageType?: DamageType) =>
+  Result.getOrThrow(admitRecord(catalog.requireUnit(id), damageType));
+
+/** The Potion of Invisibility or Heroism with other mechanics. */
+function changed(id: string, mechanics: object) {
+  const record = catalog.requireUnit(id);
+  if (record.kind !== "magic_item" || !("mechanics" in record))
+    throw new Error(`Expected ${id} mechanics.`);
+  return decodeUnitRecordSync({
+    ...record,
+    id: "synthetic_potion",
+    provenance: { kind: "synthetic-test", section: "held consumable" },
+    mechanics: { ...record.mechanics, ...mechanics },
+  });
+}
+
+describe("held consumable admission", () => {
+  test("a Potion of Healing asks for its healing roll", () => {
+    expect(admit("potion_of_healing")).toEqual({
+      definitionId: "potion_of_healing",
+      administerRangeFeet: 5,
+      outcome: {
+        kind: "healing",
+        amount: { dice: 2, dieSize: 4, flat: 2 },
+      },
+    });
+  });
+
+  test("a Potion of Heroism gives Temporary Hit Points and Bless for an hour", () => {
+    expect(admit("magic_item_potion_of_heroism").outcome).toEqual({
+      kind: "timedEffects",
+      durationTicks: 600,
+      effects: [
+        { kind: "temporaryHitPoints", amount: 10 },
+        {
+          kind: "d20RollModifier",
+          spellCombiningKey: "bless",
+          on: ["attack_roll", "saving_throw"],
+          delta: { dice: 1, dieSize: 4, sign: "+" },
+        },
+      ],
+    });
+  });
+
+  test("a Potion of Invisibility ends with its target's action", () => {
+    expect(admit("magic_item_potion_of_invisibility").outcome).toEqual({
+      kind: "timedEffects",
+      durationTicks: 600,
+      effects: [{ kind: "invisibleUntilTargetAction" }],
+    });
+  });
+
+  test("a Potion of Invulnerability resists every damage type for a minute", () => {
+    expect(admit("magic_item_potion_of_invulnerability").outcome).toEqual({
+      kind: "timedEffects",
+      durationTicks: 10,
+      effects: DAMAGE_TYPES.map((damageType) => ({
+        kind: "damageResistance",
+        damageType,
+      })),
+    });
+  });
+
+  test.each([
+    [
+      "climbing",
+      [
+        { kind: "speedEqualToSpeed", speedKind: "climb" },
+        { kind: "climbingCheckAdvantage" },
+      ],
+    ],
+    ["flying", [{ kind: "speedEqualToSpeed", speedKind: "fly" }]],
+    ...(
+      [
+        ["hill", 21],
+        ["frost_or_stone", 23],
+        ["fire", 25],
+        ["cloud", 27],
+        ["storm", 29],
+      ] as const
+    ).map(
+      ([giant, score]) =>
+        [
+          `giant_strength_${giant}`,
+          [{ kind: "abilityScoreFloor", ability: "str", score }],
+        ] as const,
+    ),
+  ] as const)("a Potion of %s works for an hour", (potion, effects) => {
+    expect(admit(`magic_item_potion_of_${potion}`).outcome).toEqual({
+      kind: "timedEffects",
+      durationTicks: 600,
+      effects,
+    });
+  });
+
+  test("a Potion of Resistance resists the damage type of its copy", () => {
+    expect(admit("magic_item_potion_of_resistance", "fire").outcome).toEqual({
+      kind: "timedEffects",
+      durationTicks: 600,
+      effects: [{ kind: "damageResistance", damageType: "fire" }],
+    });
+  });
+
+  test.each([undefined, "slashing"] as const)(
+    "a Potion of Resistance without one of its damage types is refused (%s)",
+    (damageType) => {
+      expect(
+        admitRecord(
+          catalog.requireUnit("magic_item_potion_of_resistance"),
+          damageType,
+        ),
+      ).toEqual(Result.fail({ tag: "copyDamageTypeUnsettled" }));
+    },
+  );
+
+  test.each([
+    ["fireball", "a spell with an instantaneous effect"],
+    ["guidance", "a spell whose caster chooses a skill"],
+    ["magic_item_ring_of_protection", "not a spell"],
+    ["no_such_spell", "unknown"],
+  ])("the effect of %s is refused: %s", (spellId) => {
+    expect(
+      admitRecord(
+        changed("magic_item_potion_of_heroism", {
+          effects: [{ kind: "effect_of_spell", spellId }],
+        }),
+      ),
+    ).toEqual(Result.fail({ tag: "spellEffectUnsupported", spellId }));
+  });
+
+  test("only Invisible ends with its target's action, and it always does", () => {
+    const { mechanics } = {
+      mechanics: {},
+      ...catalog.requireUnit("magic_item_potion_of_invisibility"),
+    };
+    const { duration } = { duration: {}, ...mechanics };
+    const unsupported = Result.fail({ tag: "earlyEndUnsupported" });
+    expect(
+      admitRecord(changed("magic_item_potion_of_heroism", { duration })),
+    ).toEqual(unsupported);
+    expect(
+      admitRecord(
+        changed("magic_item_potion_of_invisibility", {
+          duration: { kind: "timed", value: { amount: 1, unit: "hour" } },
+        }),
+      ),
+    ).toEqual(unsupported);
+  });
+
+  test("a duration that is not a whole number of rounds is refused", () => {
+    const potion = catalog.requireUnit("magic_item_potion_of_invulnerability");
+    if (
+      potion.kind !== "magic_item" ||
+      !("mechanics" in potion) ||
+      potion.mechanics.family !== "consumable_effects"
+    )
+      throw new Error("Expected the potion's lasting effects.");
+    const { id: definitionId, mechanics } = potion;
+    const admitted = admitHeldConsumable(
+      {
+        definitionId,
+        mechanics: {
+          ...mechanics,
+          duration: { kind: "timed", value: { amount: 0.5, unit: "minute" } },
+        },
+      },
+      catalog,
+    );
+    expect(admitted).toEqual(Result.fail({ tag: "durationUnsupported" }));
+  });
+
+  test("each refusal says what is wrong", () => {
+    const messages = (
+      [
+        { tag: "copyDamageTypeUnsettled" },
+        { tag: "durationUnsupported" },
+        { tag: "earlyEndUnsupported" },
+        { tag: "spellEffectUnsupported", spellId: "bless" },
+      ] as const
+    ).map(heldConsumableAdmissionIssueMessage);
+    expect(messages).toEqual([
+      "this copy needs one of its damage types",
+      "its duration is not a whole number of rounds",
+      "only the Invisible condition can end with its target's action",
+      "Battle cannot give the effect of the spell bless without a casting",
+    ]);
+  });
+});

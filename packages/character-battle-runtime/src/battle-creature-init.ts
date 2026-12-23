@@ -1,9 +1,16 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost unit-feature.spell-slot-feature-use-exchange
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-ability-check-bonus magic-item.initiative-perception-advantage-template
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
+import { givesInitiativeAndPerceptionAdvantage } from "@dnd/shared-algebras/armor-magic-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { wornItemAbilityCheckBonuses } from "@dnd/shared-algebras/worn-item-algebra";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
+  admitHeldConsumable,
+  battleAmmunitionStock,
+  heldConsumableAdmissionIssueMessage,
   battleAvailableDruidWildShapeKnownForms,
   wildShapeKnownFormsIssueMessage,
   characterBattleResourceMaxPointsForExecutionFacts,
@@ -16,6 +23,7 @@ import {
   INITIATIVE_PROFICIENCY_AND_SWAP_SUPPORT_PROFILE,
   scoreModifier,
   initiativeScore,
+  type BattleUnitSupportProfileSourceFacts,
   type CharacterBattleFeatureInit,
   type CharacterBattleMetamagicInit,
   type CharacterBattleResourceInit,
@@ -30,18 +38,20 @@ import {
   type CharacterZeroHpLifecycleInit,
   type CharacterId,
   type CombatantId,
+  type BattleAmmunitionStock,
   type BattleCreatureInit,
   type BattleDruidWildShapeKnownForm,
   type InitiativeScore,
   type CharacterBattleResourceExecutionFacts,
 } from "@dnd/battle-runtime/consumer-protocol";
 import {
+  characterBuildAbilityScoresInEffect,
   characterBuildDruidWildShapeFacts,
   characterBuildFeatureUnitIds,
   characterBuildHitPoints,
   characterBuildProficiencies,
-  ownedItemChargePoolDefinition,
-  ownedConsumableHealingDefinition,
+  ownedItemChargePoolInHand,
+  ownedConsumableDefinition,
   ownedConsumableIsIntact,
   characterBuildSorcererFontOfMagicFacts,
   characterBuildSorcererMetamagicFacts,
@@ -81,6 +91,7 @@ import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import { Array as EffectArray, Equal, Match, Option, Result } from "effect";
 import {
+  ammunitionMagicForBattle,
   battleCreatureInitIssue,
   battleCreatureInitIssueFromLeaves,
   battleCreatureInitIssueLeaves,
@@ -121,6 +132,19 @@ export type BattleSheetHistory =
   | CharacterSheet["build"]["development"]
   | undefined;
 
+/**
+ * The ammunition a character carries into a battle. Magic ammunition names its
+ * template variant, such as `magic_item_ammunition_plus_1`; the variant's
+ * mechanics come from the Unit catalog.
+ */
+export type CharacterBattleAmmunitionStockInput = Omit<
+  BattleAmmunitionStock,
+  "magic"
+> & {
+  /** Omission means nonmagical ammunition. */
+  readonly magicVariantId?: string;
+};
+
 export type CharacterBuildCreatureInput = {
   readonly combatantId: CombatantId;
   readonly characterId: CharacterId;
@@ -140,7 +164,7 @@ export type CharacterBuildCreatureInput = {
   readonly heroicInspiration?: CharacterBattleCreatureInit["heroicInspiration"];
   readonly exhaustionLevel?: CharacterBattleCreatureInit["exhaustionLevel"];
   readonly druidWildShapeAvailableForms?: readonly StatBlockRecord[];
-  readonly ammunitionStocks: CharacterBattleCreatureInit["ammunitionStocks"];
+  readonly ammunitionStocks: readonly CharacterBattleAmmunitionStockInput[];
   readonly armorClassBaseChoices?:
     | {
         readonly kind: "currentEquipment";
@@ -199,9 +223,10 @@ export const CHARACTER_BATTLE_INIT_MAX_HP_EXCEEDS_BUILD_MAX_MESSAGE =
 export type CharacterBattleInitiativeProficiencyChoice = "add" | "omit";
 
 /**
- * Query selected passive Initiative facts before the caller rolls and fixes
- * turn order. This reads the build alone, before the character is in a
- * battle, so it can't see the character's conditions or effects. Once the
+ * Query the passive Initiative facts, a feature's or a held Shield's, before
+ * the caller rolls and fixes turn order. This reads the build alone, before the
+ * character is in a battle, so it can't see the character's conditions or
+ * effects. Once the
  * character is admitted, `requiredInitiativeRollModeForCombatant` gives the
  * whole roll mode from the ability check collector, Poisoned included.
  */
@@ -227,7 +252,8 @@ export function characterBattleInitiativeRollMode(input: {
     return battleSupportProfileIssuesToBattleCreatureInitIssue(
       projection.failure,
     );
-  return Result.succeed(
+  return Result.map(characterBattleLoadoutFromBuild(input), ({ shield }) =>
+    givesInitiativeAndPerceptionAdvantage(shield?.magic) ||
     projection.success.unitAdmissions.some(({ battleUnitRef }) =>
       battleUnitRef.supportProfiles.some(
         (profile) =>
@@ -237,6 +263,23 @@ export function characterBattleInitiativeRollMode(input: {
     )
       ? "advantage"
       : "normal",
+  );
+}
+
+/**
+ * What the magic items the character wears add to their Initiative, a
+ * Dexterity check (Stone of Good Luck). The table includes it in the
+ * `rollTotal` it gives `characterBattleInitiativeScore`. Like
+ * `characterBattleInitiativeRollMode`, this reads the build alone.
+ */
+export function characterBattleInitiativeItemBonus(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<number, BattleCreatureInitIssue> {
+  return Result.map(characterBattleLoadoutFromBuild(input), ({ wornItems }) =>
+    (wornItems ?? [])
+      .flatMap(wornItemAbilityCheckBonuses)
+      .reduce<number>((total, bonus) => total + bonus, 0),
   );
 }
 
@@ -351,10 +394,7 @@ function heldItemExecutionInitFromBuild(
   },
   held: CharacterBattleCreatureInit["selectedLoadout"]["heldItem"],
 ): Result.Result<
-  Pick<
-    CharacterBattleCreatureInit,
-    "heldItemChargePool" | "heldConsumableHealing"
-  >,
+  Pick<CharacterBattleCreatureInit, "heldItemChargePool" | "heldConsumable">,
   BattleCreatureInitIssue
 > {
   if (held === undefined) return Result.succeed({});
@@ -372,15 +412,29 @@ function heldItemExecutionInitFromBuild(
   if (Option.isNone(definition)) {
     return battleCreatureInitIssue(`Unknown Unit: ${owned.definitionId}.`);
   }
-  const consumable = ownedConsumableHealingDefinition(definition.value);
+  const consumable = ownedConsumableDefinition(definition.value);
   if (consumable !== undefined) {
     if (!ownedConsumableIsIntact(owned))
       return battleCreatureInitIssue(
         `Held consumable ${held.instanceId} must be intact and has no dawn recharge.`,
       );
-    return Result.succeed({ heldConsumableHealing: consumable });
+    return admitHeldConsumable(
+      { ...consumable, damageType: owned.damageType },
+      input.unitLibrary,
+    ).pipe(
+      Result.map((heldConsumable) => ({ heldConsumable })),
+      Result.orElse((issue) =>
+        battleCreatureInitIssue(
+          `Held consumable ${held.instanceId} cannot be used in Battle: ${heldConsumableAdmissionIssueMessage(issue)}.`,
+        ),
+      ),
+    );
   }
-  const admitted = ownedItemChargePoolDefinition(definition.value);
+  const admitted = ownedItemChargePoolInHand({
+    unit: definition.value,
+    instanceId: held.instanceId,
+    equipment: input.build.equipment,
+  });
   if (
     admitted === undefined ||
     owned.remaining > admitted.mechanics.pool.cap.uses
@@ -397,12 +451,118 @@ function heldItemExecutionInitFromBuild(
   });
 }
 
+function characterBattleAmmunitionStocks(input: {
+  readonly ammunitionStocks: readonly CharacterBattleAmmunitionStockInput[];
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<readonly BattleAmmunitionStock[], BattleCreatureInitIssue> {
+  return Result.all(
+    input.ammunitionStocks.map(({ ammunition, remaining, magicVariantId }) =>
+      Result.map(
+        ammunitionMagicForBattle(magicVariantId, input.unitLibrary),
+        (magic) => battleAmmunitionStock(ammunition, remaining, magic),
+      ),
+    ),
+  );
+}
+
+function withAttunementEndInit(
+  creature: CharacterBuildCreatureInput & { readonly unitLibrary: UnitCatalog },
+  projected: CharacterBattleCreatureInitResult,
+): Result.Result<CharacterBattleCreatureInitResult, BattleCreatureInitIssue> {
+  return Result.gen(function* () {
+    if ((creature.build.equipment.attunements?.length ?? 0) === 0)
+      return projected;
+    const { attunements: _ended, ...equipment } = creature.build.equipment;
+    const { hitPointMaximum: _maximum, ...withoutMaximum } = creature;
+    const without = yield* battleCreatureInitFromCharacterBuild({
+      ...withoutMaximum,
+      build: { ...creature.build, equipment },
+      currentHp: Hp(0),
+      resourceExpenditures: [],
+    });
+    const facts = without.creatureInit;
+    const openingHitPoints = characterBuildHitPoints(
+      creature.build,
+      creature.unitLibrary,
+    );
+    if (Result.isFailure(openingHitPoints))
+      return yield* battleCreatureInitIssuesFromCharacterBuildProjection(
+        openingHitPoints.failure,
+        "hitPoints",
+      );
+    const maximumLoss = Math.max(
+      0,
+      openingHitPoints.success.maximum - Number(facts.maxHp),
+    );
+    return {
+      ...projected,
+      creatureInit: {
+        ...projected.creatureInit,
+        attunementEnd: {
+          ...attunementEndLoadoutInit(facts),
+          ...attunementEndExecutionInit(facts),
+          maxHp: Hp(
+            Math.max(0, Number(projected.creatureInit.maxHp) - maximumLoss),
+          ),
+        },
+      },
+    };
+  });
+}
+
+function attunementEndLoadoutInit(facts: CharacterBattleCreatureInit) {
+  return {
+    armorClass: facts.armorClass,
+    ...(facts.unarmoredArmorClassBases === undefined
+      ? {}
+      : { unarmoredArmorClassBases: facts.unarmoredArmorClassBases }),
+    speed: facts.speed,
+    selectedLoadout: facts.selectedLoadout,
+    ...(facts.heldItemChargePool === undefined
+      ? {}
+      : { heldItemChargePool: facts.heldItemChargePool }),
+    attack: facts.attack,
+    unarmedStrike: facts.unarmedStrike,
+    ...(facts.offHandAttack === undefined
+      ? {}
+      : { offHandAttack: facts.offHandAttack }),
+    ...(facts.otherOwnedWeapons === undefined
+      ? {}
+      : { otherOwnedWeapons: facts.otherOwnedWeapons }),
+  };
+}
+
+function attunementEndExecutionInit(facts: CharacterBattleCreatureInit) {
+  return {
+    ...(facts.unitFeatures === undefined
+      ? {}
+      : { unitFeatures: facts.unitFeatures }),
+    ...(facts.resources === undefined ? {} : { resources: facts.resources }),
+    ...(facts.spellcasting === undefined
+      ? {}
+      : { spellcasting: facts.spellcasting }),
+  };
+}
+
 export function battleCreatureInitFromCharacterBuild(
-  input: CharacterBuildCreatureInput & {
+  creature: CharacterBuildCreatureInput & {
     readonly unitLibrary: UnitCatalog;
   },
 ): Result.Result<CharacterBattleCreatureInitResult, BattleCreatureInitIssue> {
-  const hitPoints = characterBuildHitPoints(input.build, input.unitLibrary);
+  // Every bonus, DC and capacity below comes from the scores with the magic
+  // items the character wears. Battle keeps the character's own scores beside
+  // the items, since an item that merges with a Wild Shape form sets nothing.
+  const input = {
+    ...creature,
+    build: {
+      ...creature.build,
+      abilityScores: characterBuildAbilityScoresInEffect(
+        creature.build,
+        creature.unitLibrary,
+      ),
+    },
+  };
+  const hitPoints = characterBuildHitPoints(creature.build, input.unitLibrary);
   if (Result.isFailure(hitPoints)) {
     return battleCreatureInitIssuesFromCharacterBuildProjection(
       hitPoints.failure,
@@ -590,7 +750,9 @@ export function battleCreatureInitFromCharacterBuild(
         druidWildShapeProjection,
       );
 
-    return {
+    const ammunitionStocks = yield* characterBattleAmmunitionStocks(input);
+
+    return yield* withAttunementEndInit(creature, {
       combatantId: input.combatantId,
       displayName: input.displayName,
       initiative: input.initiative,
@@ -603,7 +765,7 @@ export function battleCreatureInitFromCharacterBuild(
         classLevels,
         knownLanguages: characterBattleKnownLanguages(input.build),
         d20Statistics: {
-          abilityScores: input.build.abilityScores,
+          abilityScores: creature.build.abilityScores,
           savingThrowProficiencies: proficiencies.success.savingThrows,
           skillProficiencies: proficiencies.success.skills,
           skillExpertise: proficiencies.success.expertise,
@@ -616,7 +778,7 @@ export function battleCreatureInitFromCharacterBuild(
         currentHp,
         maxHp,
         tempHp: input.tempHp ?? Hp(0),
-        ammunitionStocks: input.ammunitionStocks,
+        ammunitionStocks,
         ...(input.conditions === undefined
           ? {}
           : { conditions: input.conditions }),
@@ -630,6 +792,7 @@ export function battleCreatureInitFromCharacterBuild(
         ...heldItemExecutionInit,
         weaponMasteries: weaponMasteries.success,
         invocationFeatures: characterInvocationFeatures(input.build),
+        ...speciesLineageInit(supportProjection.sourceFacts),
         attack: weaponAttackOptions.attack,
         unarmedStrike,
         ...(weaponAttackOptions.offHandAttack === undefined
@@ -654,7 +817,7 @@ export function battleCreatureInitFromCharacterBuild(
           ? {}
           : { druidWildShapeAvailableForms }),
       },
-    };
+    });
   });
 }
 
@@ -686,6 +849,13 @@ function characterBattleWeaponAttackOptions(input: {
       input.weaponProficiencies,
     );
   });
+}
+
+function speciesLineageInit(
+  sourceFacts: BattleUnitSupportProfileSourceFacts | undefined,
+): Pick<CharacterBattleCreatureInit, "speciesLineageId"> {
+  const speciesLineageId = sourceFacts?.speciesLineageId;
+  return speciesLineageId === undefined ? {} : { speciesLineageId };
 }
 
 function characterBattleKnownLanguages(

@@ -11,6 +11,8 @@ import type {
   Condition,
   MovementDeltaFeet,
   MovementFeet,
+  PositiveInteger,
+  ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type { Ability, DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import type {
@@ -18,7 +20,9 @@ import type {
   BattleSpellActiveEffectTemplate,
   MarkedDamageRiderFindingAdvantage,
   SpellConditionEscape,
+  SpellDemiplaneTransport,
   SpellTurnStartDamage,
+  UnhinderedMovementEffect,
 } from "../active-effect/types.ts";
 import type {
   SpellAttackKind,
@@ -167,16 +171,42 @@ export type SpellFailedSavePostDamageRider =
       readonly expiresAt: "endOfTargetNextTurn";
     }
   | {
+      /**
+       * The creature's attack rolls and ability checks take the mode, and it
+       * repeats the save at the end of each of its turns, taking the spell's
+       * damage again on a failure.
+       */
+      readonly kind: "attackAndAbilityCheckRollModeEndTurnSave";
+      readonly mode: "disadvantage";
+      readonly durationTicks: ElapsedTimeTicks;
+    }
+  | {
       readonly kind: "forcedReactionMovement";
       readonly direction: "awayFromCaster";
       readonly route: "safest";
       readonly distance: "asFarAsPossible";
       readonly cost: "targetReactionIfAvailable";
+    }
+  | {
+      // "another 5d4 Acid damage at the end of its next turn" (Vitriolic
+      // Sphere): damage the failed-save target takes when its next turn ends.
+      readonly kind: "targetTurnEndDamage";
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: DamageType;
+      };
     };
 
 export type SpellPostSaveAreaEffect =
   | {
       readonly kind: "areaObjectIgnition";
+    }
+  | {
+      // The area's ground is Difficult Terrain until the end of the caster's
+      // next turn (Ice Storm). The table owns the ground, so it prices moves
+      // across it as tableTerrain; battle keeps no area state for it.
+      readonly kind: "areaDifficultTerrain";
+      readonly until: "endOfCasterNextTurn";
     }
   | {
       readonly kind: "areaObjectDamage";
@@ -215,6 +245,18 @@ export type SpellConditionCountedRepeatSave = {
   readonly savingThrowDisadvantageAbilities: readonly [Ability, ...Ability[]];
 };
 
+/** The save a target repeats each time it takes damage. */
+export type SpellConditionDamageRepeatSave = {
+  readonly kind: "onDamage";
+  readonly commandReactionCost?: "controllerReaction";
+  readonly save: SpellConditionRepeatSave;
+};
+
+export type SpellConditionDirectedMoveSave = {
+  readonly kind: "afterDirectedMove";
+  readonly save: SpellConditionRepeatSave;
+};
+
 export type SpellFailedSaveConditionEffectBase = {
   readonly expiresAt: SpellFailedSaveConditionExpiration;
 };
@@ -225,19 +267,27 @@ export type SpellFailedSaveConditionNoRepeatLifecycle = {
   readonly repeatSave: null;
 };
 
-export type SpellFailedSaveConditionEndTurnSaveLifecycle = {
+export type SpellFailedSaveConditionRepeatSaveLifecycle = {
   readonly escape: null;
   readonly turnStartDamage: null;
   readonly repeatSave:
     | SpellConditionRepeatSave
-    | SpellConditionCountedRepeatSave;
+    | SpellConditionDamageRepeatSave
+    | SpellConditionCountedRepeatSave
+    | SpellConditionDirectedMoveSave;
 };
+
+/** Only a fixed condition comes with a transport (Banishment's Incapacitated). */
+export type SpellFailedSaveFixedConditionNoRepeatLifecycle =
+  SpellFailedSaveConditionNoRepeatLifecycle & {
+    readonly transport?: SpellDemiplaneTransport;
+  };
 
 export type SpellFailedSaveFixedConditionEffect =
   SpellFailedSaveConditionEffectBase &
     (
-      | SpellFailedSaveConditionNoRepeatLifecycle
-      | SpellFailedSaveConditionEndTurnSaveLifecycle
+      | SpellFailedSaveFixedConditionNoRepeatLifecycle
+      | SpellFailedSaveConditionRepeatSaveLifecycle
     ) & {
       readonly kind: "fixed";
       readonly condition: Condition;
@@ -247,7 +297,7 @@ export type SpellFailedSaveConditionChoiceEffect =
   SpellFailedSaveConditionEffectBase &
     (
       | SpellFailedSaveConditionNoRepeatLifecycle
-      | SpellFailedSaveConditionEndTurnSaveLifecycle
+      | SpellFailedSaveConditionRepeatSaveLifecycle
     ) & {
       readonly kind: "choice";
       readonly choices: readonly [Condition, ...Condition[]];
@@ -257,6 +307,31 @@ export type SpellFailedSaveConditionEffect =
   | SpellFailedSaveFixedConditionEffect
   | SpellFailedSaveConditionChoiceEffect;
 
+/**
+ * A failed save makes the creature drop whatever it is holding, and gives it a
+ * condition under which it Dashes away from the caster on each of its turns.
+ * Its save at the end of its turn is only made out of the caster's line of
+ * sight (Fear).
+ */
+export type SpellFailedSaveDropAndDashAwayEffect =
+  SpellFailedSaveConditionEffectBase & {
+    readonly kind: "dropHeldAndDashAway";
+    readonly condition: Condition;
+    readonly escape: null;
+    readonly turnStartDamage: null;
+    readonly repeatSave: SpellConditionRepeatSave;
+  };
+
+export type SaveGatedConditionSpellEffect =
+  | SpellFailedSaveConditionEffect
+  | SpellFailedSaveDropAndDashAwayEffect;
+
+/**
+ * What a spell's own text says about its saving throw for some targets:
+ * Advantage for a hostile target (Charm Person), Disadvantage for a creature
+ * type (Shatter's Constructs), or an automatic failure for a creature type
+ * (Blight's Plants).
+ */
 export type SpellSavingThrowRollModeRule =
   | {
       readonly kind: "hostileTarget";
@@ -265,13 +340,58 @@ export type SpellSavingThrowRollModeRule =
   | {
       readonly kind: "creatureType";
       readonly creatureType: CreatureType;
-      readonly mode: "disadvantage";
+      readonly mode: "disadvantage" | "automaticFailure";
     };
 
 export type SpellTargetListTargeting = {
   readonly kind: "targetList";
   readonly minTargets: 1;
   readonly maxTargets: number;
+};
+
+/** What a spell that returns a dead creature to life requires and does. */
+export type SpellRevival = {
+  /** How long ago the creature can have died. */
+  readonly deathWindowTicks: ElapsedTimeTicks;
+  readonly hitPoints: PositiveInteger;
+  readonly exhaustionReduction: PositiveInteger;
+};
+
+/** What each target of a spell that frees its movement gets. */
+export type UnhinderedMovementEffectTemplates = {
+  readonly unhinderedMovement: BattleSpellActiveEffectTemplate<UnhinderedMovementEffect>;
+  readonly swimSpeed: BattleSpellActiveEffectTemplate<
+    Extract<
+      BattleActiveEffect,
+      {
+        readonly kind: "specialSpeedGrant";
+        readonly speed: { readonly kind: "equalToSpeed" };
+      }
+    > & {
+      readonly speedKind: "swim";
+      readonly expiresAt: UnhinderedMovementEffect["expiresAt"];
+    }
+  >;
+};
+
+/** "Choose any number of creatures within range" (Beacon of Hope). */
+export type SpellAnyNumberOfTargetsTargeting = {
+  readonly kind: "targetList";
+  readonly minTargets: 1;
+  readonly maxTargets: "allLegalTargets";
+};
+
+/** What each target of the spell gets while the caster concentrates. */
+export type SavingThrowAdvantageAndMaximizedHealingEffectTemplates = {
+  readonly savingThrowAdvantage: BattleSpellActiveEffectTemplate<
+    Extract<BattleActiveEffect, { readonly kind: "savingThrowRollMode" }>
+  >;
+  readonly deathSavingThrowAdvantage: BattleSpellActiveEffectTemplate<
+    Extract<BattleActiveEffect, { readonly kind: "deathSavingThrowAdvantage" }>
+  >;
+  readonly maximizedHealing: BattleSpellActiveEffectTemplate<
+    Extract<BattleActiveEffect, { readonly kind: "hitPointRegainMaximized" }>
+  >;
 };
 
 export type CreatureTypeProtectionSpellTargeting =
@@ -305,6 +425,15 @@ export type ScalarBuffSpellEffect =
               | "spellArmorClassBonus"
               | "spellArmorClassFloor";
           }
+        >
+      >;
+    }
+  | {
+      /** One effect for each damage type the spell gives Resistance to. */
+      readonly kind: "damageResistances";
+      readonly activeEffects: ReadonlyNonEmptyArray<
+        BattleSpellActiveEffectTemplate<
+          Extract<BattleActiveEffect, { readonly kind: "damageResistance" }>
         >
       >;
     }

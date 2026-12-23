@@ -2,6 +2,7 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS
 
 module battleRuntimeSpellScalarBuffBridge {
+  import damageComponentAdjustments.* from "../shared-algebras/proofs/rule-core/damage-component-adjustments"
   import spellScalarBuffProjectionCore.* from "../shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core"
   import spellInvocationResourceCore.* from "../shared-algebras/proofs/rule-core/spell-invocation-resource-core"
 
@@ -14,6 +15,7 @@ module battleRuntimeSpellScalarBuffBridge {
     | BattleRuntimeBarkskinScalarBuff
     | BattleRuntimeHeroismScalarBuff
     | BattleRuntimeAidScalarBuff
+    | BattleRuntimeStoneskinScalarBuff
   type BattleRuntimeScalarBuffEffect =
     | BattleRuntimeLongstriderSpeedIncreaseEffect
     | BattleRuntimeShieldOfFaithArmorClassBonusEffect
@@ -23,6 +25,7 @@ module battleRuntimeSpellScalarBuffBridge {
     | BattleRuntimeHeroismFrightenedImmunityEffect
     | BattleRuntimeHeroismTurnStartTemporaryHitPointsEffect({ amount: int })
     | BattleRuntimeAidHitPointMaximumIncreaseEffect({ amount: int })
+    | BattleRuntimeStoneskinDamageResistanceEffect({ damageType: RuleDamageType })
   type BattleRuntimeScalarBuffActiveEffectProjection =
     | BattleRuntimeScalarBuffPersistentEffectProjection({ effect: BattleRuntimeScalarBuffEffect })
     | BattleRuntimeScalarBuffImmediateTemporaryHitPointProjection({ amount: int })
@@ -33,6 +36,7 @@ module battleRuntimeSpellScalarBuffBridge {
     | BattleRuntimeScalarBuffHitPointMaximumProjectionDomain
     | BattleRuntimeScalarBuffTemporaryHitPointProjectionDomain
     | BattleRuntimeScalarBuffConditionImmunityProjectionDomain
+    | BattleRuntimeScalarBuffDamageResistanceProjectionDomain
   pure def battleRuntimeScalarBuffProfile(
     profile: BattleRuntimeScalarBuffProfile
   ): ScalarBuffSpellProfile =
@@ -45,6 +49,7 @@ module battleRuntimeSpellScalarBuffBridge {
       | BattleRuntimeBarkskinScalarBuff => BarkskinScalarBuffProfile
       | BattleRuntimeHeroismScalarBuff => HeroismScalarBuffProfile
       | BattleRuntimeAidScalarBuff => AidScalarBuffProfile
+      | BattleRuntimeStoneskinScalarBuff => StoneskinScalarBuffProfile
     }
   pure def battleRuntimeScalarBuffUsesBonusAction(profile: BattleRuntimeScalarBuffProfile): bool =
     scalarBuffSpellAction(battleRuntimeScalarBuffProfile(profile)) == BonusActionSpellInvocation
@@ -66,6 +71,7 @@ module battleRuntimeSpellScalarBuffBridge {
       | HeroismFrightenedImmunityEffect => BattleRuntimeHeroismFrightenedImmunityEffect
       | HeroismTurnStartTemporaryHitPointsEffect(data) => BattleRuntimeHeroismTurnStartTemporaryHitPointsEffect(data)
       | AidHitPointMaximumIncreaseEffect(data) => BattleRuntimeAidHitPointMaximumIncreaseEffect(data)
+      | StoneskinDamageResistanceEffect(data) => BattleRuntimeStoneskinDamageResistanceEffect(data)
     }
   pure def battleRuntimeScalarBuffEffects(
     profile: BattleRuntimeScalarBuffProfile,
@@ -108,6 +114,7 @@ module battleRuntimeSpellScalarBuffBridge {
       | ScalarBuffHitPointMaximumProjectionDomain => BattleRuntimeScalarBuffHitPointMaximumProjectionDomain
       | ScalarBuffTemporaryHitPointProjectionDomain => BattleRuntimeScalarBuffTemporaryHitPointProjectionDomain
       | ScalarBuffConditionImmunityProjectionDomain => BattleRuntimeScalarBuffConditionImmunityProjectionDomain
+      | ScalarBuffDamageResistanceProjectionDomain => BattleRuntimeScalarBuffDamageResistanceProjectionDomain
     }
   pure def battleRuntimeScalarBuffRequiresConcentration(profile: BattleRuntimeScalarBuffProfile): bool =
     scalarBuffRequiresConcentration(battleRuntimeScalarBuffProfile(profile))

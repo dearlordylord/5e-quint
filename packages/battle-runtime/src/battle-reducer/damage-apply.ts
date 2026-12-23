@@ -35,9 +35,12 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
-import type { SettledHitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
+import type {
+  SettledHitPointMaximumDecrease,
+  SpellRevival,
+} from "../procedure-execution/spell-execution-vocabulary.ts";
 import {
-  combatantConditionsApartFromAuras,
+  combatantOwnConditions,
   isConditionActiveEffect,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
@@ -149,6 +152,7 @@ import {
   effectiveHitPointMaximum,
   hitPointMaximumIncreaseAmount,
 } from "./hit-point-maximum.ts";
+import { reducedExhaustionLevel } from "./exhaustion.ts";
 import {
   currentActorId,
   normalizeBattleGrapples,
@@ -202,6 +206,7 @@ import {
   isLinkedDefenseResistanceDamageShareEffect,
 } from "./linked-defense-damage-share.ts";
 import {
+  AGAINST_NONMAGICAL_EFFECT,
   savingThrowBonusesFromContributions,
   savingThrowRollModeFromContributions,
   savingThrowContributions,
@@ -385,6 +390,7 @@ function battleStateAfterCombatantConcentrationBreak(input: {
         (effect) =>
           !brokenFlySpeedGrantEffects.some((ended) => ended === effect),
       ),
+    broken.value.get(input.priorCombatant.combatantId)?.activeEffects ?? [],
   );
   const brokenState = battleStateWithFlySpeedGrantEndFallCleanupFrames(
     {
@@ -1380,7 +1386,7 @@ export function finishAttackDamageApplication(
 
 /**
  * The hit's damage and its conditions or limit are one step, so a Reaction to
- * the damage dealt finds the target with them (ASSUMPTIONS A112).
+ * the damage dealt finds the target with them (ASSUMPTIONS A129).
  */
 function battleAfterHitRidersWithDamage(
   input: AttackDamageApplication,
@@ -2002,6 +2008,36 @@ export function applyHpHealing(
     : combatant;
 }
 
+/**
+ * The dead creature returned to life: with the revival's Hit Points, 1
+ * Exhaustion level fewer if it has any, and every effect still on it ("the
+ * creature returns to life with any conditions, magical contagions, or curses
+ * that were affecting it at death if the durations of those effects are still
+ * ongoing", SRD 5.2.1 rules-glossary.md, "Dead"). Its Hit Points are set, not
+ * regained, so an effect that prevents regaining them doesn't stop it.
+ */
+export function revivedCreature(
+  creature: BattleCreatureState,
+  revival: Pick<SpellRevival, "hitPoints" | "exhaustionReduction">,
+): BattleCreatureState {
+  return {
+    ...battleCreatureStateAfterHitPointIncrease(
+      creature,
+      Hp(
+        Math.min(
+          Number(effectiveHitPointMaximum(creature)),
+          Number(revival.hitPoints),
+        ),
+      ),
+    ),
+    deathTime: null,
+    exhaustionLevel: reducedExhaustionLevel(
+      creature.exhaustionLevel,
+      revival.exhaustionReduction,
+    ),
+  };
+}
+
 /** Whether an effect keeps the creature from regaining Hit Points. */
 export function hitPointRegainPrevented(
   combatant: BattleCreatureState,
@@ -2022,7 +2058,7 @@ function conditionPreventsHitPointRegain(
     isConditionActiveEffect(effect) &&
     effect.preventsHitPointRegain === true &&
     effect.conditions.some((condition) =>
-      hasCondition(combatantConditionsApartFromAuras(combatant), condition),
+      hasCondition(combatantOwnConditions(combatant), condition),
     )
   );
 }
@@ -2178,8 +2214,11 @@ export function deathSavingThrowHole(
     label: "Death Saving Throw",
     combatantId: actor.combatantId,
     // A Death Saving Throw is a saving throw: Bless's d4, an aura's bonus
-    // and Holy Aura's Advantage reach it.
-    ...(emanationAuraGrantsSavingThrowAdvantage(state, actor.combatantId)
+    // and Holy Aura's Advantage reach it. Beacon of Hope names it.
+    ...(emanationAuraGrantsSavingThrowAdvantage(state, actor.combatantId) ||
+    actor.activeEffects.some(
+      (effect) => effect.kind === "deathSavingThrowAdvantage",
+    )
       ? { rollMode: "advantage" as const }
       : {}),
     ...savingThrowD20RollModifierHoleField(state, actor),
@@ -2270,6 +2309,9 @@ export function concentrationSavingThrowHole(
   const holeKey = `${CONCENTRATION_SAVING_THROW_HOLE_INSTANCE_PREFIX}:${combatant.combatantId}`;
   const contributions = savingThrowContributions(state, combatant, {
     ability: "con",
+    // The damage taken asks for this save, even when a spell dealt it
+    // (ASSUMPTIONS.md A136).
+    against: AGAINST_NONMAGICAL_EFFECT,
     procedureSources: {
       rollModes: concentrationProcedureRollModes(
         combatant,
@@ -2415,11 +2457,15 @@ export function breakCombatantConcentration(
       if (expiring.some(spellEndTargetStatePromotesIncapacitated)) {
         spellEndTargetStatePromotionIds.push(id);
       }
-      grantedFlightEndFallCleanupFrames.push(
-        ...grantedFlightEndFallCleanupFramesForExpiredEffects(id, expiring),
-      );
       const activeEffects = combatant.activeEffects.filter(
         (effect) => !expiring.includes(effect),
+      );
+      grantedFlightEndFallCleanupFrames.push(
+        ...grantedFlightEndFallCleanupFramesForExpiredEffects(
+          id,
+          expiring,
+          activeEffects,
+        ),
       );
       const nextCombatantBase = {
         ...combatant,

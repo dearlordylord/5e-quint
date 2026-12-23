@@ -1,4 +1,4 @@
-import type { HeldConsumableHealingInit } from "./held-consumable-healing.ts";
+import type { HeldConsumableInit } from "./held-consumable.ts";
 import type { HeldItemChargePoolInit } from "./held-item-charge-pool.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hunters-prey
 import { optionalProperty } from "./optional-property.ts";
@@ -53,6 +53,7 @@ import type {
 } from "./identity.ts";
 import type {
   BattleDruidWildShapeKnownFormSupportProfile,
+  BattleSpeciesLineageId,
   BattleUnitSupportSource,
   BattleUnitSupportProfile,
 } from "./unit-feature-support.ts";
@@ -60,6 +61,7 @@ import type { BattleStatBlockPresentationSource } from "./battle-runtime-context
 import {
   projectAuthoredStatBlock,
   resolveAuthoredStatBlockChoices,
+  resolveAuthoredStatBlockLairPresence,
   type AuthoredStatBlockProjection,
 } from "./stat-block-authored-projection.ts";
 import { battleStatBlockProjectionFailureMessage } from "./stat-block-projection-failure.ts";
@@ -193,7 +195,7 @@ export type BattleDruidWildShapeKnownFormIssue =
         | "unresolvedGmSpeedChoice"
         | "unsupportedFormRestrictedSpeed"
         | "unsupportedQualifiedConditionImmunity"
-        | "unsupportedLairConditionalLegendaryActionUses"
+        | "unresolvedLairPresence"
         | "missingWalkSpeed";
     }
   | {
@@ -236,8 +238,8 @@ const WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES = {
   nonLiteralSize: "Druid Wild Shape battle forms require literal Size.",
   unresolvedDamageTypeChoice:
     "Druid Wild Shape battle forms require settled Resistances.",
-  unsupportedLairConditionalLegendaryActionUses:
-    "Druid Wild Shape battle forms cannot select lair-conditional Legendary Action uses without lair context.",
+  unresolvedLairPresence:
+    "Druid Wild Shape battle forms cannot have uses that depend on the form being in its lair.",
   unsupportedFormRestrictedSpeed:
     "Druid Wild Shape battle forms require an active form before selecting form-restricted Speeds.",
   unresolvedGmSpeedChoice:
@@ -385,17 +387,14 @@ function wildShapeProjectionDisposition(
         reason,
       },
     })),
-    Match.when(
-      { reason: "unsupportedLairConditionalLegendaryActionUses" },
-      ({ reason }) => ({
-        kind: "issue" as const,
-        issue: {
-          tag: "battleDruidWildShapeKnownFormIssue" as const,
-          statBlockId,
-          reason,
-        },
-      }),
-    ),
+    Match.when({ reason: "unresolvedLairPresence" }, ({ reason }) => ({
+      kind: "issue" as const,
+      issue: {
+        tag: "battleDruidWildShapeKnownFormIssue" as const,
+        statBlockId,
+        reason,
+      },
+    })),
     Match.when({ reason: "unsupportedFormRestrictedSpeed" }, ({ reason }) => ({
       kind: "issue" as const,
       issue: {
@@ -490,9 +489,9 @@ export function wildShapeKnownFormsIssueMessage(
             WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES.unresolvedDamageTypeChoice,
         ),
         Match.when(
-          { reason: "unsupportedLairConditionalLegendaryActionUses" },
+          { reason: "unresolvedLairPresence" },
           () =>
-            WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES.unsupportedLairConditionalLegendaryActionUses,
+            WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES.unresolvedLairPresence,
         ),
         Match.when(
           { reason: "unsupportedFormRestrictedSpeed" },
@@ -604,7 +603,26 @@ export {
   type BattlePositiveHpUnconscious,
 } from "./positive-hp-unconscious.ts";
 
+/** Static facts compiled from this same character without any Attunement. */
+export type CharacterBattleAttunementEndInit = Pick<
+  CharacterBattleCreatureInit,
+  | "armorClass"
+  | "unarmoredArmorClassBases"
+  | "speed"
+  | "maxHp"
+  | "selectedLoadout"
+  | "heldItemChargePool"
+  | "attack"
+  | "unarmedStrike"
+  | "offHandAttack"
+  | "otherOwnedWeapons"
+  | "unitFeatures"
+  | "resources"
+  | "spellcasting"
+>;
+
 export type CharacterBattleCreatureInit = {
+  readonly attunementEnd?: CharacterBattleAttunementEndInit;
   readonly kind: "character";
   readonly characterId: CharacterId;
   readonly characterUnitRefs: readonly BattleUnitRef[];
@@ -631,7 +649,7 @@ export type CharacterBattleCreatureInit = {
   readonly zeroHpLifecycle?: CharacterZeroHpLifecycleInit;
   readonly selectedLoadout: CharacterBattleLoadoutRef;
   readonly heldItemChargePool?: HeldItemChargePoolInit;
-  readonly heldConsumableHealing?: HeldConsumableHealingInit;
+  readonly heldConsumable?: HeldConsumableInit;
   readonly weaponMasteries: readonly CharacterBattleWeaponMasterySelection[];
   readonly attack: CharacterBattleCreatureInitWeaponAttack | null;
   readonly unarmedStrike: CharacterUnarmedStrikeActionOption;
@@ -640,6 +658,8 @@ export type CharacterBattleCreatureInit = {
   readonly otherOwnedWeapons?: ReadonlyNonEmptyArray<CharacterBattleOtherOwnedWeaponInit>;
   readonly unitFeatures?: readonly CharacterBattleFeatureInit[];
   readonly invocationFeatures?: readonly CharacterBattleInvocationFeature[];
+  /** The species lineage the character chose. Omission means it has none. */
+  readonly speciesLineageId?: BattleSpeciesLineageId;
   readonly resources?: readonly CharacterBattleResourceInit[];
   /** The Character Sheet's Heroic Inspiration. Omission means the character has none. */
   readonly heroicInspiration?: HeroicInspiration;
@@ -668,6 +688,11 @@ export type AuthoredStatBlockBattleInitInput = {
    * chosen type deal this one.
    */
   readonly chosenDamageType?: DamageType;
+  /**
+   * Whether the creature is in its lair. Required only when the Stat Block has
+   * more uses of something there.
+   */
+  readonly inLair?: boolean;
   // defaults to max
   readonly currentHp?: Hp;
   readonly tempHp?: Hp;
@@ -776,7 +801,11 @@ export function projectAuthoredStatBlockBattleInit(
       failure: resolvedStatBlock.failure,
     });
   }
-  const projected = projectAuthoredStatBlock(resolvedStatBlock.success);
+  const statBlock = resolveAuthoredStatBlockLairPresence(
+    resolvedStatBlock.success,
+    input.inLair,
+  );
+  const projected = projectAuthoredStatBlock(statBlock);
   if (Result.isFailure(projected)) {
     return Result.fail({
       tag: "statBlockProjectionFailure",
@@ -790,7 +819,7 @@ export function projectAuthoredStatBlockBattleInit(
     statBlock: source.success,
     presentation: projected.success.presentation,
     spellInvocationAdmissionPlan: statBlockSpellInvocationAdmissionPlan(
-      resolvedStatBlock.success,
+      statBlock,
       input.unitCatalog,
     ),
   });

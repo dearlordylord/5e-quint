@@ -908,6 +908,22 @@ describe("battle runtime: detaching a monster", () => {
     expect(exhaustion(freed)).toBe(0);
     expect(offers(without(fighterId), "endAttachment")).toEqual([]);
   });
+
+  test.each([
+    ["the monster", goblinId],
+    ["its target", fighterId],
+  ])("%s leaving the battlefield ends it", (_name, awayId) => {
+    const tired = monstersNextTurn(attached("darkmantle", HIT_WITH_ADVANTAGE));
+    const combatants = new Map(tired.combatants).set(awayId, {
+      ...requireCombatant(tired, awayId),
+      onAnotherPlane: true,
+    });
+    const after = afterTurnOf({ ...tired, combatants }, goblinId);
+
+    expect(exhaustion(tired)).toBe(1);
+    expect(isAttached(after)).toBe(false);
+    expect(exhaustion(after)).toBe(0);
+  });
 });
 
 const failNoEffect = (): never => {

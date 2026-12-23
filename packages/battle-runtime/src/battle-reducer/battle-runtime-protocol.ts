@@ -41,10 +41,13 @@ export const INITIAL_TURN_RESOURCES = resetTurnActionEconomy({
   actionResources: [],
   actionTakenThisTurn: false,
   currentHasBonusAction: false,
+  bonusActionsBarred: false,
+  actionAndBonusActionBarred: false,
   actionOrBonusActionExclusion: { kind: "notRestricted" },
   movementActionBonusActionExclusion: { kind: "notRestricted" },
   objectInteraction: "available",
   compelledHalt: null,
+  rolledTurnBehavior: null,
   jumpDistanceMultiplier: null,
   heightenedStepOfTheWindCarriedCreatures: [],
   spellSlotUsesThisTurn: [],
@@ -315,6 +318,9 @@ export type AttackFillSet =
       readonly weaponMasteryCleaveAttackRoll:
         | Extract<BattleFill, { readonly kind: "attackRoll" }>
         | undefined;
+      readonly weaponMasteryCleaveDuplicateHitInterceptionRoll:
+        | BattleRolledDiceFill
+        | undefined;
       readonly weaponMasteryCleaveDamageRoll: BattleRolledDiceFill | undefined;
       readonly weaponMasteryCleaveDamageDisposition: BattleAttackDamageDisposition;
       readonly weaponMasteryCleaveDamageDispositionFilled: boolean;
@@ -326,6 +332,9 @@ export type AttackFillSet =
         | undefined;
       readonly huntersPreyHordeBreakerAttackRoll:
         | Extract<BattleFill, { readonly kind: "attackRoll" }>
+        | undefined;
+      readonly huntersPreyHordeBreakerDuplicateHitInterceptionRoll:
+        | BattleRolledDiceFill
         | undefined;
       readonly huntersPreyHordeBreakerDamageRoll:
         | BattleRolledDiceFill

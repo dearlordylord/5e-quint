@@ -186,7 +186,7 @@ function actionEligibilityFacts(
       () => ({ tag: "magicAction" }) as const,
     ),
     Match.when(
-      { tag: "runtimeCommand", command: "consumeHeldHealingPotion" },
+      { tag: "runtimeCommand", command: "consumeHeldPotion" },
       () => ({ tag: "bonusAction" }) as const,
     ),
     byTag("runtimeCommand", () => ({ tag: "notApplicable" }) as const),

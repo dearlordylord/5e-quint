@@ -14,6 +14,7 @@
 import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
 import { attachmentsLetAttackTarget, attachmentsOf } from "./attachments.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
+import { unarmedStrikeWithRaisedStrength } from "./character-attack-ability-scores.ts";
 import {
   difficultyClass,
   movementFeet,
@@ -45,17 +46,22 @@ import {
   type BattleState,
   type BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
+import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { zeroHpLifecycleIsTerminal } from "./creature-state-leaves.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
 import { attackActionOptionsForActor } from "./attack-damage-apply.ts";
 import { combatantHasGrapplerSupportProfile } from "./grappler-support-profile.ts";
 import {
   combatantCanTakeReactions,
-  combatantCanSee,
   currentActorId,
   firstFreeHand,
   grappledBy,
 } from "./creature-state-leaves.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import {
+  opportunityAttackReactorMaySee,
+  opportunityAttackReactorSight,
+} from "./opportunity-attack-sight.ts";
 import { isPresentSpawnedCompanionCombatant } from "../spawned-companion-state.ts";
 import { GRAPPLE_TARGET_REACH_FEET } from "./domain-constants.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
@@ -91,6 +97,7 @@ import {
   effectiveMovementSpeed,
   representedMovementSpeedKinds,
 } from "./movement-speed-facts.ts";
+import { rolledTurnBehaviorForbidsMovement } from "./rolled-turn-behavior.ts";
 
 export function halfCurrentSpeedMovementBudget(
   state: BattleState,
@@ -122,6 +129,29 @@ export function halfCurrentSpeedMovementBudget(
   };
 }
 
+/**
+ * The movement left with one speed. A creature's Speed is "the distance in feet
+ * the creature can cover when it moves on its turn" (SRD 5.2.1 Rules Glossary,
+ * "Speed"), so at Speed 0 the extra movement from a Dash earlier in the turn
+ * doesn't let it move.
+ */
+function remainingMovementFeet(
+  combatant: BattleCreatureState,
+  speedFeet: MovementFeet,
+  movementBonusFeet: MovementFeet,
+): MovementFeet {
+  return movementFeet(
+    Number(speedFeet) === 0
+      ? 0
+      : Math.max(
+          0,
+          Number(speedFeet) +
+            Number(movementBonusFeet) -
+            Number(combatant.movementSpentFeet),
+        ),
+  );
+}
+
 export function battleMovementBudget(
   state: BattleState,
   combatant: BattleCreatureState | undefined,
@@ -149,16 +179,9 @@ export function battleMovementBudget(
   // An attached monster moves only once it has detached (ASSUMPTIONS A154).
   const isAttached = attachmentsOf(state, combatant.combatantId).length > 0;
   const remainingFeetAtSpeed = (speed: MovementFeet) =>
-    movementFeet(
-      isAttached
-        ? 0
-        : Math.max(
-            0,
-            Number(speed) +
-              Number(movementBonusFeet) -
-              Number(combatant.movementSpentFeet),
-          ),
-    );
+    isAttached
+      ? movementFeet(0)
+      : remainingMovementFeet(combatant, speed, movementBonusFeet);
   const speedKinds = representedMovementSpeedKinds(state, combatant).map(
     (kind) => {
       const kindSpeedFeet = effectiveMovementSpeed(state, combatant, kind);
@@ -206,9 +229,12 @@ export function combatantCanMoveInState(
   state: BattleState,
   combatantId: CombatantId,
 ): boolean {
-  return battleMovementBudgetForActor(state, combatantId).speedKinds.some(
-    (speedKind) =>
-      combatantCanMoveWithBudget(state, combatantId, speedKind.remainingFeet),
+  return (
+    !rolledTurnBehaviorForbidsMovement(state, combatantId) &&
+    battleMovementBudgetForActor(state, combatantId).speedKinds.some(
+      (speedKind) =>
+        combatantCanMoveWithBudget(state, combatantId, speedKind.remainingFeet),
+    )
   );
 }
 
@@ -225,30 +251,61 @@ export function combatantCanMoveWithBudget(
   );
 }
 
+export type OpportunityAttackThreatsForMovement =
+  | {
+      readonly tag: "ok";
+      readonly threats: readonly BattleOpportunityAttackThreat[];
+    }
+  | { readonly tag: "invalid"; readonly message: string };
+
+/**
+ * The table's threats that open an Opportunity Attack: the reactor can take
+ * the Reaction with that attack, and sees the mover (SRD 5.2.1
+ * playing-the-game.md, "Opportunity Attacks": "a creature that you can see").
+ */
 export function opportunityAttackThreatsForMovement(
   state: BattleState,
   movement: BattleResolvedMovement,
-): readonly BattleOpportunityAttackThreat[] {
+  battleObserverSenses: BattleObserverSenses | undefined,
+): OpportunityAttackThreatsForMovement {
   if (
     movement.moverId === currentActorId(state) &&
     state.currentTurnResources.disengaged
   ) {
-    return [];
+    return { tag: "ok", threats: [] };
   }
-  return movement.provokedOpportunityAttacks.filter(
-    (threat) =>
-      combatantCanTakeReactions(
+  const threats: BattleOpportunityAttackThreat[] = [];
+  for (const threat of movement.provokedOpportunityAttacks) {
+    if (
+      !combatantCanTakeReactions(
         state,
         state.combatants.get(threat.reactorId),
-      ) &&
+      ) ||
       opportunityAttackOptionForReactor(
         state,
         threat.reactorId,
         movement.moverId,
         threat,
-      ) !== undefined &&
-      combatantCanSee(state, threat.reactorId, movement.moverId),
-  );
+      ) === undefined
+    ) {
+      continue;
+    }
+    const sight = opportunityAttackReactorSight({
+      state,
+      moverId: movement.moverId,
+      threat,
+      battleObserverSenses,
+    });
+    if (sight.tag === "needsSpatialFacts") {
+      return {
+        tag: "invalid",
+        message:
+          "Whether an Opportunity Attack's reactor sees the mover depends on its Truesight's line: supply the threat's moverSightFacts.",
+      };
+    }
+    if (sight.tag === "sees") threats.push(threat);
+  }
+  return { tag: "ok", threats };
 }
 
 export function opportunityAttackOptionForReactor(
@@ -370,17 +427,30 @@ export function opportunityAttackLeavesReach(input: {
   );
 }
 
+/**
+ * The attacks a reactor could make an Opportunity Attack with, before the table
+ * places the mover. A reactor that only a special sense could show the mover is
+ * listed; the threat's spatial facts settle that when the mover moves. A
+ * character's class and species senses need the session's
+ * `battleObserverSenses` (`battleObserverSensesForContext`).
+ */
 export function opportunityAttackExecutionCandidates(
   state: BattleState,
   reactorId: CombatantId,
   moverId: CombatantId,
+  battleObserverSenses?: BattleObserverSenses,
 ): readonly BattleOpportunityAttackExecutionCandidate[] {
   if (
     reactorId === moverId ||
     (moverId === currentActorId(state) &&
       state.currentTurnResources.disengaged) ||
     !combatantCanTakeReactions(state, state.combatants.get(reactorId)) ||
-    !combatantCanSee(state, reactorId, moverId)
+    !opportunityAttackReactorMaySee(
+      state,
+      reactorId,
+      moverId,
+      battleObserverSenses,
+    )
   ) {
     return [];
   }
@@ -664,10 +734,12 @@ export function unarmedStrikeSaveDcAbilityModifier(
   if (activeDruidWildShapeForm(state, combatant) !== null) {
     return combatantD20AbilityModifier(state, combatant, "str");
   }
-  if (combatant.origin.kind === "statBlock") {
+  if (!isCharacterBattleCreatureState(combatant)) {
     return combatantD20AbilityModifier(state, combatant, "str");
   }
-  return Number(combatant.origin.unarmedStrike.attackAbilityModifier);
+  return Number(
+    unarmedStrikeWithRaisedStrength(state, combatant).attackAbilityModifier,
+  );
 }
 
 export function combatantProficiencyBonus(

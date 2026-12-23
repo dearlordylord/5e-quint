@@ -81,14 +81,14 @@ import type {
   StandaloneStatBlockSpeedEntry,
   StatBlockCommunication,
   StatBlockProcedureEntry,
-  StatBlockThrownWeapon,
+  StatBlockUses,
 } from "./stat-block-types.ts";
 import {
   multiattackDispatchProcedureOrdinals,
   STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS,
   STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
-  resolvedStatBlockThrownWeapon,
+  statBlockThrownWeaponProperty,
 } from "./stat-block-types.ts";
 
 /**
@@ -1084,7 +1084,7 @@ const normalizedProcedureName = (value: string): string =>
 
 /**
  * The abilities a Stat Block attack's printed bonus fits. Constitution counts
- * only when no other ability fits (ASSUMPTIONS.md A108).
+ * only when no other ability fits (ASSUMPTIONS.md A113).
  */
 const rawAttackAbilityCandidates = (
   abilityScores: Readonly<Record<Ability, number>>,
@@ -1108,7 +1108,7 @@ type AuthoredAttackType = Extract<
 
 /**
  * The ability a Stat Block attack uses when its printed bonus fits two or more
- * abilities (ASSUMPTIONS.md A108): a melee attack, or a "Melee or Ranged" one,
+ * abilities (ASSUMPTIONS.md A113): a melee attack, or a "Melee or Ranged" one,
  * uses Strength, else Dexterity; a ranged attack uses Dexterity, else the one
  * fitting ability other than Strength (in the SRD, always the spellcasting
  * ability). Undefined when that picks none.
@@ -3480,16 +3480,58 @@ const appendRawEntryContinuation = (
   }
 };
 
+const RAW_TRAIT_EFFECTS: ReadonlyArray<{
+  readonly pattern: RegExp;
+  readonly effect: NonNullable<
+    StatBlockScopedFidelityProjection["traits"][number]["effect"]
+  >;
+}> = [
+  {
+    pattern:
+      /^The .+ has Advantage on (?:an )?attack rolls? against a creature if at least one of the .+'s allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition\.$/,
+    effect: {
+      kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
+    },
+  },
+  {
+    pattern:
+      /^The .+ has Advantage on saving throws against spells and other magical effects\.$/,
+    effect: {
+      kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
+    },
+  },
+];
+
 const parseRawTraitEffect = (
   description: string,
 ): StatBlockScopedFidelityProjection["traits"][number]["effect"] =>
-  /^The .+ has Advantage on (?:an )?attack rolls? against a creature if at least one of the .+'s allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition\.$/.test(
-    description,
+  RAW_TRAIT_EFFECTS.find(({ pattern }) => pattern.test(description))?.effect;
+
+/** "If the dragon fails a saving throw, it can choose to succeed instead.", with the uses the trait's name prints. */
+const parseRawSuccessOnFailedSavingThrow = (
+  issueContext: ProjectionIssueContext,
+  entry: RawEntry,
+): StatBlockScopedFidelityProjection["traits"][number]["effect"] => {
+  if (
+    !/^If the .+ fails a saving throw, it can choose to succeed instead\.$/.test(
+      entry.description,
+    )
   )
-    ? {
-        kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
-      }
-    : undefined;
+    return undefined;
+  const printedUses = assess(issueContext, () =>
+    requireMatch(
+      issueContext,
+      entry.name,
+      /\((\d+)\/Day(?:, or (\d+)\/Day in Lair)?\)$/,
+      "traits.uses",
+    ),
+  );
+  if (printedUses === undefined) return undefined;
+  const uses = parseUsesWithLairBonus(issueContext, printedUses, "traits.uses");
+  return uses === undefined
+    ? undefined
+    : { kind: "choose_success_on_failed_saving_throw", uses };
+};
 
 const rawEntryName = (entry: RawEntry): string =>
   Match.value(entry.section).pipe(
@@ -3519,7 +3561,9 @@ const rawTraitEvidence = (
 ): StatBlockScopedFidelityProjection["traits"] =>
   Match.value(entry.section).pipe(
     Match.when("Traits", () => {
-      const effect = parseRawTraitEffect(entry.description);
+      const effect =
+        parseRawTraitEffect(entry.description) ??
+        parseRawSuccessOnFailedSavingThrow(issueContext, entry);
       return [
         decodeProjectionValue(
           issueContext,
@@ -6089,12 +6133,22 @@ const parseLegendaryActionUses = (
       "legendaryActionUses",
     ),
   );
-  if (uses === undefined) return undefined;
+  return uses === undefined
+    ? undefined
+    : parseUsesWithLairBonus(issueContext, uses, "legendaryActionUses");
+};
+
+/** The uses in a match whose first capture is the uses outside the lair and whose second, when printed, is the total in it. */
+const parseUsesWithLairBonus = (
+  issueContext: ProjectionIssueContext,
+  uses: RegExpMatchArray | readonly [],
+  path: "legendaryActionUses" | "traits.uses",
+): StatBlockUses | undefined => {
   const usesOutsideLair = assess(issueContext, () =>
     positiveIntegerEvidence(
       issueContext,
       matchCapture(uses, 1),
-      "legendaryActionUses.usesOutsideLair",
+      `${path}.usesOutsideLair`,
     ),
   );
   if (uses[2] === undefined) {
@@ -6107,7 +6161,7 @@ const parseLegendaryActionUses = (
     positiveIntegerEvidence(
       issueContext,
       matchCapture(uses, 2),
-      "legendaryActionUses.usesInLair",
+      `${path}.usesInLair`,
     ),
   );
   if (usesOutsideLair === undefined || usesInLair === undefined) {
@@ -6116,7 +6170,7 @@ const parseLegendaryActionUses = (
   if (usesInLair <= usesOutsideLair) {
     malformedEvidence(
       issueContext,
-      "legendaryActionUses.usesInLair",
+      `${path}.usesInLair`,
       matchCapture(uses, 2),
       "a printed in-lair total greater than uses outside the lair",
       undefined,
@@ -6124,13 +6178,13 @@ const parseLegendaryActionUses = (
     return {
       kind: "lair_bonus",
       usesOutsideLair,
-      additionalUsesInLair: 1,
+      additionalUsesInLair: PositiveInteger(1),
     };
   }
   return {
     kind: "lair_bonus",
     usesOutsideLair,
-    additionalUsesInLair: usesInLair - usesOutsideLair,
+    additionalUsesInLair: PositiveInteger(usesInLair - usesOutsideLair),
   };
 };
 
@@ -6876,20 +6930,6 @@ const projectAuthoredSpellcastingGroup = (
   );
 };
 
-const projectAuthoredThrownWeapon = (
-  record: SrdStatBlockRecord,
-  thrownWeapon: StatBlockThrownWeapon | undefined,
-): { readonly thrownWeapon?: ThrownWeaponProjection } => {
-  const resolved = resolvedStatBlockThrownWeapon(
-    record.statBlock.gear,
-    thrownWeapon,
-  );
-  if (resolved?.kind !== "gear") {
-    return resolved === undefined ? {} : { thrownWeapon: resolved };
-  }
-  return { thrownWeapon: { kind: "gear", item: resolved.item } };
-};
-
 const projectExecutableProcedure = (
   issueContext: ProjectionIssueContext,
   record: SrdStatBlockRecord,
@@ -6998,7 +7038,11 @@ const projectExecutableProcedure = (
             attackType: "melee_or_ranged" as const,
             reachFeet,
             rangeFeet,
-            ...projectAuthoredThrownWeapon(record, thrownWeapon),
+            ...statBlockThrownWeaponProperty(
+              record.statBlock.gear,
+              thrownWeapon,
+              ({ kind, item }): ThrownWeaponProjection => ({ kind, item }),
+            ),
           }),
         ),
         Match.exhaustive,

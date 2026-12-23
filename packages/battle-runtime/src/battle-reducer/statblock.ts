@@ -114,7 +114,7 @@ export function spendStatBlockThrownWeaponForActor(
 }
 
 /** Updates the actor's own stat block execution, or its Wild Shape form's. */
-function mapStatBlockExecutionForActor(
+export function mapStatBlockExecutionForActor(
   state: BattleState,
   actorId: CombatantId,
   update: (execution: StatBlockExecutionState) => StatBlockExecutionState,

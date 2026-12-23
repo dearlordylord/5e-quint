@@ -697,6 +697,28 @@ export function resolvedStatBlockThrownWeapon(
 }
 
 /**
+ * A summary's optional `thrownWeapon`: a weapon that returns as it is, or the
+ * fields of the Gear entry that `gearFields` keeps.
+ */
+export function statBlockThrownWeaponProperty<TGear>(
+  gear: readonly StatBlockGearEntry[] | undefined,
+  thrownWeapon: StatBlockThrownWeapon | undefined,
+  gearFields: (
+    thrown: Extract<ResolvedStatBlockThrownWeapon, { readonly kind: "gear" }>,
+  ) => TGear,
+): {
+  readonly thrownWeapon?:
+    | TGear
+    | Extract<StatBlockThrownWeapon, { readonly kind: "returns" }>;
+} {
+  const resolved = resolvedStatBlockThrownWeapon(gear, thrownWeapon);
+  if (resolved === undefined) return {};
+  return {
+    thrownWeapon: resolved.kind === "gear" ? gearFields(resolved) : resolved,
+  };
+}
+
+/**
  * A "Melee or Ranged Attack Roll": each use is a melee or a ranged attack. With
  * no thrown weapon, neither use sends anything away (Mage's Arcane Burst).
  */
@@ -931,7 +953,8 @@ export type StatBlockProcedureSection =
 export type StatBlockReactionSection =
   ReadonlyNonEmptyArray<StatBlockReactionProcedureEntry>;
 
-type StatBlockLegendaryActionUses =
+/** Uses a Stat Block prints as one number, or as one number and more in its lair. */
+export type StatBlockUses =
   | { readonly kind: "fixed"; readonly uses: PositiveInteger }
   | {
       readonly kind: "lair_bonus";
@@ -940,7 +963,7 @@ type StatBlockLegendaryActionUses =
     };
 
 export type StatBlockLegendaryActionSection = {
-  readonly uses: StatBlockLegendaryActionUses;
+  readonly uses: StatBlockUses;
   readonly entries: StatBlockProcedureSection;
 };
 
@@ -1143,6 +1166,13 @@ type CreatureTrait = {
   readonly effect?:
     | {
         readonly kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target";
+      }
+    | {
+        readonly kind: "saving_throw_advantage_against_spell_or_other_magical_effect";
+      }
+    | {
+        readonly kind: "choose_success_on_failed_saving_throw";
+        readonly uses: StatBlockUses;
       }
     | {
         readonly kind: "caster_shared_resistance";

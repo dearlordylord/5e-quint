@@ -102,6 +102,8 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   detachFromCreature: true,
   // ASSUMPTIONS.md A52: "doesn't move" also rules out Dropping Prone.
   dropProne: true,
+  // The escape is paid for with movement.
+  escapeGrappleWithMovement: true,
   // "doesn't move and takes no action": with neither a move nor an action,
   // there is none to interact with an object during (SRD 5.2.1 "Your Turn").
   interactWithObject: true,
@@ -109,7 +111,7 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   pickUpWeaponToCarry: true,
   // With no action there is no attack, so no weapon change after one.
   changeWeaponAfterAttack: true,
-  consumeHeldHealingPotion: true,
+  consumeHeldPotion: true,
   activateHeldItemCharge: true,
   // Changing grip is neither a move nor an action (ASSUMPTIONS.md A65).
   changeWeaponGrip: false,
@@ -153,9 +155,12 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   executeCompelledDrop: false,
   executeCompelledApproach: false,
   executeCompelledFlee: false,
+  designateDirectedMove: true,
+  executeDirectedMove: true,
   controlledVerticalSuspensionAltitudeControl: true,
   resolveFallDamageLanding: false,
   resolveGrantedFlightEnd: false,
+  resolveMeleeHitRetaliatoryDamage: false,
   creatureFalls: false,
 } as const satisfies Record<BattleRuntimeCommand, boolean>;
 

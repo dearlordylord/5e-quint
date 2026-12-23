@@ -31,7 +31,7 @@ import { statBlockExecutionForActor } from "./stat-block-execution-for-actor.ts"
 /**
  * Whether a hit's grapple takes hold of the target. It doesn't on one that is
  * too large, immune to the Grappled condition, or already Grappled
- * (ASSUMPTIONS A111).
+ * (ASSUMPTIONS A128).
  */
 export function attackGrappleTakesHold(
   state: BattleState,
@@ -106,7 +106,7 @@ export function grapplePreventsTeleportation(
 /**
  * Whether the grapples the attacker's own stat block attacks hold let this
  * attack target the creature. An attack whose body parts all hold a creature
- * can target only one of those (ASSUMPTIONS A111), and a grapple can keep
+ * can target only one of those (ASSUMPTIONS A128), and a grapple can keep
  * another attack off the creature it holds ("can't be targeted by the
  * crocodile's Tail"). An attack that smothers can't be made at all while it
  * does: "While grappling the target, the rug can't take this action."

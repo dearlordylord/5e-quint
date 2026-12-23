@@ -6,8 +6,7 @@
   "kind": "magic_item",
   "mechanics": {
     "activationCost": {
-      "action": "magic",
-      "kind": "standard_action"
+      "kind": "bonus_action"
     },
     "duration": {
       "kind": "timed",
@@ -16,34 +15,21 @@
         "unit": "hour"
       }
     },
-    "family": "activation",
-    "phases": [
+    "effects": [
       {
-        "attachment": {
-          "kind": "self"
+        "feet": {
+          "kind": "walk_speed"
         },
-        "effects": [
-          {
-            "feet": {
-              "kind": "walk_speed"
-            },
-            "hover": true,
-            "kind": "grant_speed",
-            "speedKind": "fly"
-          }
-        ],
-        "kind": "direct"
+        "hover": true,
+        "kind": "grant_speed",
+        "speedKind": "fly"
       }
     ],
-    "resetCadence": {
-      "kind": "never"
-    },
-    "resource": {
-      "cap": {
-        "kind": "fixed",
-        "uses": 1
-      },
-      "kind": "use_count"
+    "family": "consumable_effects",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
     }
   },
   "name": "Potion of Flying",

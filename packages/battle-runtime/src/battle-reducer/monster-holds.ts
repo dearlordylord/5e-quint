@@ -21,6 +21,7 @@ import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-r
 import type { CombatantId } from "../identity.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { isAttachedMonsterEffect } from "./attachments.ts";
+import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { exhaustionLevelAfterLosing } from "./exhaustion.ts";
 
@@ -182,7 +183,7 @@ function creatureWithoutMonsterHold(
 
 /**
  * The battle without the attachments whose monster, or the creature it is on,
- * is dead or gone, and without the smothering whose grapple has ended. Ended
+ * is dead, gone or off the battlefield, and without the smothering whose grapple has ended. Ended
  * grapples must be cleared away first.
  */
 export function normalizeBattleMonsterHolds(state: BattleState): BattleState {
@@ -196,7 +197,9 @@ export function normalizeBattleMonsterHolds(state: BattleState): BattleState {
             link.targetId === hostId,
         )
       : [hostId, effect.sourceCombatantId].some(
-          (id) => !isAliveInBattle(state, id),
+          (id) =>
+            !isAliveInBattle(state, id) ||
+            combatantIsAwayFromBattlefield(state.combatants.get(id)),
         ),
   );
 }

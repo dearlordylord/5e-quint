@@ -23,9 +23,8 @@ export {
 } from "./spell-slots.ts";
 export {
   characterSheetArmorClassState,
-  characterSheetSelectedArmorStrengthRequirement,
+  characterSheetSelectedEquipmentFacts,
   characterSheetUnarmoredArmorClassBase,
 } from "./armor-class.ts";
 export { characterSheetSpellbookRitualAccessesForBuild } from "./spell-invocation.ts";
-export { characterSheetSpellAccessesForBuild } from "./class-feature-spells.ts";
 export { characterSheetSpeciesTraitSpellFreeCastResources } from "./resources.ts";

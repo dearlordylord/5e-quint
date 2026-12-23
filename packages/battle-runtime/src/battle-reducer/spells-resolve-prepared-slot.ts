@@ -3,6 +3,13 @@ import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 
+import type { SpellCurseDamageRider } from "../active-effect/types.ts";
+import {
+  resolveSpellDamageRollWithCurses,
+  spellCurseDamageRidersForTargets,
+  spellCurseDamageTo,
+  withSpellCurseDamageRiders,
+} from "./spell-curse-damage.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { damageAmount as toDamageAmount } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
@@ -18,12 +25,13 @@ import {
   type BattleOrdinaryHole,
   type BattleResolutionResult,
   type BattleRolledDiceFill,
+  type BattleState,
   type BattleSpellTargetAllocationSpatialFact,
   type BattleTargetSpatialFact,
   type BattleExecutableSpellInvocation,
 } from "../battle-state-execution.ts";
 import {
-  maybeOpenInterruptWindow,
+  maybeOpenSpellCastInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -54,6 +62,7 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
+  damageByTypeWithCurseDamage,
 } from "./damage-helpers.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -61,6 +70,8 @@ import { invalidResult } from "./result-helpers.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
+  allocationsWithMovedTarget,
+  fillsWithMovedTarget,
   battleStateAfterTargetActionEarlyEndForActor,
   targetingSaveInterdictionCheck,
 } from "./targeting-save-interdiction.ts";
@@ -252,21 +263,11 @@ export function resolvePreparedSlotSpellAct(input: {
       );
     }
     /* v8 ignore stop -- @preserve */
-    const allocationCounts = new Map<CombatantId, number>();
-    for (const currentAllocation of targetAllocation.allocations) {
-      const targetId =
-        currentAllocation.targetId === allocation.targetId
-          ? replacementTarget.combatantId
-          : currentAllocation.targetId;
-      allocationCounts.set(
-        targetId,
-        (allocationCounts.get(targetId) ?? 0) + currentAllocation.count,
-      );
-    }
-    const allocations = Array.from(allocationCounts, ([targetId, count]) => ({
-      targetId,
-      count,
-    }));
+    const allocations = allocationsWithMovedTarget(
+      targetAllocation.allocations,
+      allocation.targetId,
+      replacementTarget.combatantId,
+    );
     const spatialFacts = [
       ...originalAllocationFill.spatialFacts.filter(
         (fact) =>
@@ -274,18 +275,16 @@ export function resolvePreparedSlotSpellAct(input: {
       ),
       ...replacementFacts,
     ];
-    const fills = input.input.fills
-      .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-      .map(
-        (fill): BattleFill =>
-          fill === originalAllocationFill
-            ? {
-                ...fill,
-                value: { allocations },
-                spatialFacts,
-              }
-            : fill,
-      );
+    const fills = fillsWithMovedTarget({
+      fills: input.input.fills,
+      outcomeFill: interdictionCheck.outcomeFill,
+      originalFill: originalAllocationFill,
+      movedFill: {
+        ...originalAllocationFill,
+        value: { allocations },
+        spatialFacts,
+      },
+    });
     const fillSet = spellFillSet(
       fills,
       input.invocation,
@@ -306,7 +305,7 @@ export function resolvePreparedSlotSpellAct(input: {
   }
 
   if (input.opensSpellCastReactionWindow !== false) {
-    const spellCastReactionWindow = maybeOpenInterruptWindow(
+    const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
       input.input.state,
       spellCastInterruptFrame({
         casterId: input.actorId,
@@ -320,7 +319,7 @@ export function resolvePreparedSlotSpellAct(input: {
         }),
         continuation: spellReplayContinuation(input.input),
       }),
-      input.input.handledInterruptTrigger,
+      input.input,
     );
     if (spellCastReactionWindow !== null) {
       return spellCastReactionWindow;
@@ -330,6 +329,11 @@ export function resolvePreparedSlotSpellAct(input: {
   const allocatedDamageDice = allocatedSpellDamageDice(
     targetAllocation.allocations,
     input.invocation.damage.expr,
+  );
+  const curseRiders = spellCurseDamageRidersForTargets(
+    input.input.state,
+    input.actorId,
+    targetAllocation.allocations.map(({ targetId }) => targetId),
   );
   if (input.fillSet.damageRoll == null) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -346,6 +350,7 @@ export function resolvePreparedSlotSpellAct(input: {
         input.input.state.combatants.get(input.actorId),
         input.invocation,
         allocatedDamageDice,
+        curseRiders,
       ),
     ]);
   }
@@ -355,6 +360,7 @@ export function resolvePreparedSlotSpellAct(input: {
     invocation: input.invocation,
     damageRoll,
     allocatedDamageDice,
+    curseRiders,
   });
   if (damageRollResolution.tag === "invalid") {
     return invalidResult(
@@ -375,9 +381,10 @@ export function resolvePreparedSlotSpellAct(input: {
       }
       /* v8 ignore stop -- @preserve */
       const damageByType = repeatedDamageAllocationSpellDamageByType(
+        input.input.state,
         target,
         input.invocation,
-        damageRoll,
+        damageRollResolution.ownRoll,
         allocationIndex,
         allocation.count,
         abilityModifierAdditions,
@@ -419,9 +426,10 @@ export function resolvePreparedSlotSpellAct(input: {
     }
     /* v8 ignore stop -- @preserve */
     const damageByType = repeatedDamageAllocationSpellDamageByType(
+      input.input.state,
       target,
       input.invocation,
-      damageRoll,
+      damageRollResolution.ownRoll,
       allocationIndex,
       allocation.count,
       abilityModifierAdditions,
@@ -461,7 +469,14 @@ export function resolvePreparedSlotSpellAct(input: {
       damageAmountByTypeAfterTargetAdjustments(
         input.input.state,
         target,
-        sourcePenalty.damageByType,
+        damageByTypeWithCurseDamage(
+          input.input.state,
+          sourcePenalty.damageByType,
+          spellCurseDamageTo(
+            damageRollResolution.curseDamage,
+            allocation.targetId,
+          ),
+        ),
       ),
     );
   }
@@ -821,6 +836,7 @@ function repeatedDamageAllocationSourceDamageRollHoleId(
 }
 
 function repeatedDamageAllocationSpellDamageByType(
+  state: BattleState,
   target: BattleCreatureState,
   invocation: Extract<
     BattleExecutableSpellInvocation,
@@ -831,7 +847,7 @@ function repeatedDamageAllocationSpellDamageByType(
   repeatedEffectCount: number,
   abilityModifierAdditions: readonly SpellDamageRollAbilityModifierAddition[],
 ): ReadonlyMap<DamageType, number> {
-  if (repeatedDamageAllocationNegatedForTarget(target)) {
+  if (repeatedDamageAllocationNegatedForTarget(state, target)) {
     return new Map();
   }
   const group = damageRoll.value[allocationIndex];
@@ -887,19 +903,28 @@ function repeatedDamageAllocationAbilityModifierOptions(
   return isReadonlyArrayNonEmpty(labeled) ? labeled : null;
 }
 
-/** The allocated damage roll hole, with the modifiers it offers. */
+/**
+ * The allocated damage roll hole, with the modifiers it offers and the
+ * caster's curses on the darts' targets.
+ */
 function repeatedDamageAllocationDamageRollHole(
   caster: BattleCreatureState | undefined,
   invocation: RepeatedDamageAllocationInvocation,
   allocatedDamageDice: AllocatedDamageDice,
+  curseRiders: readonly SpellCurseDamageRider[],
 ): BattleAllocatedSpellDamageRollHole {
-  const hole = { ...spellDamageHole(invocation), allocatedDamageDice };
+  const { spellTargetDamageRiders: _hitRiders, ...damageHole } =
+    spellDamageHole(invocation);
+  const hole = { ...damageHole, allocatedDamageDice };
   const modifiers = repeatedDamageAllocationAbilityModifierOptions(
     caster,
     invocation,
     allocatedDamageDice,
   );
-  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
+  return withSpellCurseDamageRiders(
+    withSpellDamageRollAbilityModifierOptions(hole, modifiers),
+    curseRiders,
+  );
 }
 
 /**
@@ -911,20 +936,26 @@ function repeatedDamageAllocationDamageRollResolution(input: {
   readonly invocation: RepeatedDamageAllocationInvocation;
   readonly damageRoll: BattleRolledDiceFill;
   readonly allocatedDamageDice: AllocatedDamageDice;
-}): ReturnType<typeof spellDamageRollAbilityModifierAdditionsResolution> {
-  return spellDamageRollAbilityModifierAdditionsResolution({
-    offered:
-      repeatedDamageAllocationAbilityModifierOptions(
-        input.caster,
-        input.invocation,
-        input.allocatedDamageDice,
-      ) ?? [],
-    damageRoll: input.damageRoll,
-    validateRolledDamage: (rolledDamage) =>
-      validateSpellDamageFill(rolledDamage, input.invocation, false) ??
-      validatePreparedSlotSpellDamageGroups(
-        rolledDamage,
-        input.allocatedDamageDice,
-      ),
-  });
+  readonly curseRiders: readonly SpellCurseDamageRider[];
+}) {
+  return resolveSpellDamageRollWithCurses(
+    input.damageRoll,
+    input.curseRiders,
+    (ownRoll) =>
+      spellDamageRollAbilityModifierAdditionsResolution({
+        offered:
+          repeatedDamageAllocationAbilityModifierOptions(
+            input.caster,
+            input.invocation,
+            input.allocatedDamageDice,
+          ) ?? [],
+        damageRoll: ownRoll,
+        validateRolledDamage: (rolledDamage) =>
+          validateSpellDamageFill(rolledDamage, input.invocation, false) ??
+          validatePreparedSlotSpellDamageGroups(
+            rolledDamage,
+            input.allocatedDamageDice,
+          ),
+      }),
+  );
 }
