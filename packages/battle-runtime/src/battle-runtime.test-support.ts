@@ -778,7 +778,11 @@ export function requireCharacterSpellProcedureRefForTest(
   const procedureRef = session.context.characters
     .get(actorId)
     ?.spellPresentationSources.find((source) =>
-      supportedSpellInvocationMatchesRef(source.invocation, invocationRef),
+      supportedSpellInvocationMatchesRef(
+        source.invocation,
+        invocationRef,
+        session.state.combatants.get(actorId),
+      ),
     )?.procedureRef;
   if (procedureRef === undefined) {
     throw new Error(
@@ -836,7 +840,11 @@ function spellInvocationSourceRefsEqualForTest(
 ): boolean {
   return Match.value(left).pipe(
     Match.discriminatorsExhaustive("tag")({
-      classSpellcasting: () => right.tag === "classSpellcasting",
+      classSpellcasting: ({ className }) =>
+        right.tag === "classSpellcasting" &&
+        (className === undefined ||
+          right.className === undefined ||
+          className === right.className),
       spellAccess: (source) =>
         right.tag === "spellAccess" &&
         source.spellAccessRef === right.spellAccessRef,
@@ -847,12 +855,13 @@ function spellInvocationSourceRefsEqualForTest(
 function supportedSpellInvocationMatchesRef(
   invocation: AuthoredSelectedSpellInvocation,
   ref: SpellInvocationRef,
+  caster: BattleCreatureState | undefined,
 ): boolean {
   if (!("access" in invocation) || !("spell" in invocation)) {
     return false;
   }
   return spellInvocationRefsEqualForTest(
-    supportedSpellInvocationRef(invocation, undefined),
+    supportedSpellInvocationRef(invocation, caster),
     ref,
   );
 }
@@ -2486,6 +2495,7 @@ function selectedSpellProcedureSubjectForTest(
             supportedSpellInvocationMatchesRef(
               source.invocation,
               selection.invocation,
+              session.state.combatants.get(selection.actorId),
             ),
           )?.procedureRef
       : battleActSpellPresentation(selectedSpellAct)?.procedureRef;

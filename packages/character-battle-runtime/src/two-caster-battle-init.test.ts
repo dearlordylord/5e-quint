@@ -1,7 +1,9 @@
 import {
   battleActSpellPresentation,
+  characterId,
   combatantId,
   discoverBattleActs,
+  initiativeScore,
   resolveBattleRuntimeSubject,
   spellSaveDcForCaster,
   type BattleFill,
@@ -12,6 +14,8 @@ import { expect, test } from "vitest";
 
 import { spellTargetListFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
 import { twoCasterBuild } from "../../character-creation-runtime/src/two-caster-build.test-support.ts";
+import { mixedSpellAndPactSlotStateMessage } from "./battle-character-build-projection.ts";
+import { battleCreatureInitFromCharacterBuild } from "./battle-creature-init.ts";
 import { settleCharacterSheetFromBattle } from "./index.ts";
 import { requireResultSuccess } from "./result.test-support.ts";
 import {
@@ -132,4 +136,22 @@ test("a Cleric / Wizard casts each class's spells from the same slots and keeps 
       }),
     ).spellSlotExpenditures,
   ).toEqual([{ spellLevel: 1, expended: 2 }]);
+});
+
+test("a Warlock with another spellcasting class can't enter battle from its build yet", () => {
+  expect(
+    battleCreatureInitFromCharacterBuild({
+      combatantId: casterId,
+      characterId: characterId("character:warlock-wizard"),
+      displayName: "Warlock / Wizard",
+      build: twoCasterBuild("warlock", "wizard"),
+      initiative: initiativeScore(20),
+      ammunitionStocks: [],
+      resourceExpenditures: [],
+      unitLibrary,
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { message: mixedSpellAndPactSlotStateMessage },
+  });
 });

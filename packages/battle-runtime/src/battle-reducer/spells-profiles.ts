@@ -34,7 +34,6 @@ import {
 import type { CharacterBattleSpellcastingState } from "../character-battle-resources.ts";
 import {
   admittedSpellToAdmissionSource,
-  classSpellcastingSource,
   effectiveCharacterBattleCantrips,
   effectiveCharacterBattlePreparedSpells,
   spellRecordToAdmissionSource,
@@ -56,6 +55,7 @@ import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation
 import {
   characterBattleResourcePoolRefHasUsesRemaining,
   classSpellcastingFor,
+  classSpellcastingSource,
 } from "../character-battle-resource-execution.ts";
 
 type AdmittedSpellActsResult =

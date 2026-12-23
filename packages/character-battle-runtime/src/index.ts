@@ -94,6 +94,7 @@ import {
 import {
   type BattleCreatureInitIssue,
   battleCreatureInitIssueMessage,
+  mixedSpellAndPactSlotStateMessage,
 } from "./battle-character-build-projection.ts";
 import {
   characterSheetBattleHandoffCombatantMissing,
@@ -113,7 +114,6 @@ import { settleCompanionFromBattle } from "./companion-handoff.ts";
 import {
   characterBattleInitProjectionFromInit,
   hasMixedSpellAndPactSlotState,
-  mixedSpellAndPactSlotStateMessage,
   rejectBuildHitPointBattleInitRoute,
   rejectCharacterBattleInitProjectionRoute,
   unsupportedStableRecoveryBattleBoundary,

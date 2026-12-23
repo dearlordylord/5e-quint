@@ -14,6 +14,7 @@ import type { ClassName } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 
 import type { BattleResourcePoolExecutionRef } from "./identity.ts";
+import type { CharacterSpellCastingSource } from "./procedure-execution/spell-rule-facts.ts";
 import { SORCERER_METAMAGIC_EFFECT_KINDS } from "@dnd/surface/surface/schema";
 
 type UseCountActivationResource = Extract<
@@ -129,6 +130,17 @@ export function soleClassSpellcasting<Source>(
   classSpellcastings: readonly Source[],
 ): Source | undefined {
   return classSpellcastings.length === 1 ? classSpellcastings[0] : undefined;
+}
+
+/** The casting source of a spell cast through this class. */
+export function classSpellcastingSource({
+  className,
+  abilityModifier,
+}: CharacterBattleClassSpellcasting): Extract<
+  CharacterSpellCastingSource,
+  { readonly tag: "classSpellcasting" }
+> {
+  return { tag: "classSpellcasting", className, abilityModifier };
 }
 
 export type CharacterBattleSpellcastingExecutionState = {

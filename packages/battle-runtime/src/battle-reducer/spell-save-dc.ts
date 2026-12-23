@@ -6,6 +6,7 @@ import {
 } from "../creature-spell-procedure.ts";
 import {
   classSpellcastingFor,
+  classSpellcastingSource,
   soleClassSpellcasting,
 } from "../character-battle-resource-execution.ts";
 import type { CharacterSpellCastingSource } from "../procedure-execution/spell-rule-facts.ts";
@@ -106,9 +107,7 @@ function classCastingSource(
     className === undefined
       ? soleClassSpellcasting(classSpellcastings)
       : classSpellcastingFor(classSpellcastings, className);
-  return source === undefined
-    ? undefined
-    : { tag: "classSpellcasting", ...source };
+  return source === undefined ? undefined : classSpellcastingSource(source);
 }
 
 function spellSaveDcFeatureClassName(

@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { classLevel } from "@dnd/shared/types";
+import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { expect, test } from "vitest";
 
@@ -173,6 +174,111 @@ test("a spell a class feature prepares belongs to that feature's class", () => {
     Result.isFailure(withoutRanger) &&
       battleInitializationIssueMessage(withoutRanger.failure),
   ).toContain("Feature-prepared spells require their class's Spellcasting.");
+});
+
+test("Circle Spells belong to the Druid's Spellcasting", () => {
+  const circleSpells = unitLibrary.requireUnit(
+    "druid_circle_of_the_land_spells",
+  );
+  const classLevels = [
+    { className: "wizard", level: classLevel(1) },
+    { className: "druid", level: classLevel(3) },
+  ] as const;
+  const session = startBattleSessionRight(
+    twoClassCaster(
+      casterClass("wizard", 3),
+      casterClass("druid", 1),
+      {
+        classLevels,
+        characterUnitRefs: [{ unit: circleSpells, supportProfiles: [] }],
+      },
+      {
+        druidCircleLandSpells: {
+          sourceUnitId: circleSpells.id,
+          land: "arid",
+          spells: ["blur", "burning_hands", "fire_bolt"].map(spellRecord),
+        },
+      },
+    ),
+  );
+
+  expect(saveDcsOf(session, "burning_hands")).toEqual([11]);
+  for (const spellId of ["burning_hands", "fire_bolt"]) {
+    const sources = castsOf(session, spellId).map(
+      ({ invocation }) => "source" in invocation && invocation.source,
+    );
+    expect(sources).toContainEqual({
+      tag: "classSpellcasting",
+      className: "druid",
+    });
+    expect(new Set(sources.map((source) => JSON.stringify(source))).size).toBe(
+      1,
+    );
+  }
+});
+
+test("a Magic Initiate spell's save DC uses the feat's ability", () => {
+  const magicInitiate = unitLibrary.requireUnit("feat_magic_initiate_wizard");
+  const wizard = unitLibrary.requireUnit("class_wizard");
+  if (
+    magicInitiate.kind !== "feat" ||
+    wizard.kind !== "class" ||
+    wizard.className !== "wizard" ||
+    wizard.spellcasting?.kind !== "wizard_spellcasting_creation"
+  ) {
+    throw new Error("Expected the Magic Initiate and Wizard units.");
+  }
+  const session = startBattleSessionRight({
+    battleId: battleId("magic-initiate-save-dc"),
+    combatants: [
+      characterSeed({
+        initiative: 20,
+        attack: null,
+        classLevels: [{ className: "cleric", level: classLevel(1) }],
+        resources: [
+          {
+            unit: magicInitiate,
+            spellAccessFreeCast: {
+              spellId: spellRecord("burning_hands").id,
+              count: 1,
+            },
+            usesRemaining: 1,
+          },
+        ],
+        spellcasting: {
+          ...wizardSpellcasting({
+            cantrips: [spellRecord("sacred_flame")],
+            preparedSpells: [],
+          }),
+          spellcastingSource: {
+            tag: "classSpellcasting",
+            className: "cleric",
+            abilityModifier: 1,
+          },
+          spellAccesses: [
+            {
+              source: {
+                tag: "feat",
+                sourceUnit: magicInitiate,
+                spellList: {
+                  className: wizard.className,
+                  ...classSpellListForSpellcastingClassRecord(wizard),
+                },
+              },
+              spellcastingAbilityModifier: 3,
+              cantrips: [spellRecord("acid_splash"), spellRecord("light")],
+              levelOneSpell: spellRecord("burning_hands"),
+            },
+          ],
+        },
+      }),
+      statBlockCreatureInit({ initiative: 10 }),
+    ],
+  });
+
+  expect(saveDcsOf(session, "sacred_flame")).toEqual([11]);
+  expect(saveDcsOf(session, "acid_splash")).toEqual([13]);
+  expect(saveDcsOf(session, "burning_hands")).toEqual([13]);
 });
 
 test("Turn Undead uses the Cleric's spell save DC", () => {

@@ -5,7 +5,7 @@ import { spellMechanicsHeaderPath } from "@dnd/surface/surface/spell-mechanics-p
 
 import { spellBattleSupport } from "../consumer-protocol.ts";
 import { wizardSpellcasting } from "../battle-runtime.test-support.ts";
-import { classSpellcastingSource } from "../character-battle-resources.ts";
+import { classSpellcastingSource } from "../character-battle-resource-execution.ts";
 import { battleId, combatantId } from "../identity.ts";
 import { characterCreature } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { spellCasterId } from "../unit-profile-admission-catalog.test-support.ts";

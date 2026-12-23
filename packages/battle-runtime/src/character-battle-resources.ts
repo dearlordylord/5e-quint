@@ -97,6 +97,7 @@ import {
 } from "./procedure-admission/resource-feature-admission.ts";
 import {
   classSpellcastingFor,
+  classSpellcastingSource,
   type CharacterBattleActivationAlternateCost,
   type CharacterBattleActivationResource,
   type CharacterBattleClassSpellcasting,
@@ -883,16 +884,6 @@ function bookOfShadowsAdmittedSpells(
       spellAccessFreeCastResourcePoolRefs: [],
     })),
   );
-}
-
-export function classSpellcastingSource({
-  className,
-  abilityModifier,
-}: CharacterBattleClassSpellcasting): Extract<
-  CharacterBattleAdmittedSpell["castingSource"],
-  { readonly tag: "classSpellcasting" }
-> {
-  return { tag: "classSpellcasting", className, abilityModifier };
 }
 
 function distinctAdmittedSpellsById(

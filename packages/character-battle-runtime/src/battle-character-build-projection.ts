@@ -1917,18 +1917,13 @@ export function characterSpellcasting(input: {
       battleCreatureInitIssueMessage(canCastSpells.failure),
     );
   }
-  const spellcastingSources = build.spellcasting?.sources ?? [];
-  const classSpellcastings = Result.all(
-    spellcastingSources.map((source) =>
-      characterBattleClassSpellcasting({ build, source, unitLibrary }),
-    ),
-  );
+  const classSpellcastings = characterBattleClassSpellcastings(input);
   if (Result.isFailure(classSpellcastings)) {
     return Result.fail(classSpellcastings.failure);
   }
   const additionalSpellAccesses = characterBattleAdditionalSpellAccesses({
     build,
-    spellcastingSources,
+    spellcastingSources: build.spellcasting?.sources ?? [],
     unitLibrary,
     bookOfShadowsPresence: input.bookOfShadowsPresence,
     druidCircleLand: input.druidCircleLand,
@@ -1970,6 +1965,36 @@ export function characterSpellcasting(input: {
       expended: slot.expended,
     })),
   });
+}
+
+export const mixedSpellAndPactSlotStateMessage =
+  "Battle handoff cannot project mixed Spell Slot and Pact Slot state without source-distinct battle slots.";
+
+/** Each class that gives the build spells, unless its slots can't be told apart. */
+function characterBattleClassSpellcastings(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  readonly CharacterBattleClassSpellcastingInit[],
+  BattleCreatureInitIssue
+> {
+  const { build, unitLibrary } = input;
+  if (build.spellcasting === undefined) return Result.succeed([]);
+  const { slotPools, sources } = build.spellcasting;
+  if (
+    slotPools.spellcasting !== undefined &&
+    slotPools.pactMagic !== undefined
+  ) {
+    return battleCreatureInitIssue(mixedSpellAndPactSlotStateMessage, {
+      kind: "characterBuildProjection",
+      phase: "spellcasting",
+    });
+  }
+  return Result.all(
+    sources.map((source) =>
+      characterBattleClassSpellcasting({ build, source, unitLibrary }),
+    ),
+  );
 }
 
 /** The first class's spells stand beside its source, which holds the others. */

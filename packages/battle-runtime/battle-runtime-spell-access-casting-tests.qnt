@@ -200,7 +200,6 @@ module battleRuntimeSpellAccessCastingTests {
   run test_each_class_casts_with_its_own_ability_from_shared_slots = {
     val slot = OrdinarySlotPayment({ slotLevel: 1 })
     all {
-      assert(classLevelOneWisdom.identity != secondClassLevelOneIntelligence.identity),
       assert(match resolveSpellAccessCast(classLevelOneWisdom, freshResources, slot) {
         | SpellAccessCastAccepted(first) => all {
             first.spellcastingAbility == Wisdom,

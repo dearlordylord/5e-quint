@@ -1616,7 +1616,7 @@
               "numerator": 95
             },
             "witnessKinds": {
-              "contract-test": 30,
+              "contract-test": 31,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 60
@@ -1881,7 +1881,7 @@
               "numerator": 99
             },
             "witnessKinds": {
-              "contract-test": 33,
+              "contract-test": 34,
               "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
               "runtime-test": 62
@@ -2150,7 +2150,7 @@
               "numerator": 99
             },
             "witnessKinds": {
-              "contract-test": 33,
+              "contract-test": 34,
               "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
               "runtime-test": 62
@@ -2419,7 +2419,7 @@
               "numerator": 99
             },
             "witnessKinds": {
-              "contract-test": 33,
+              "contract-test": 34,
               "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
               "runtime-test": 62
@@ -2676,7 +2676,7 @@
               "numerator": 100
             },
             "witnessKinds": {
-              "contract-test": 33,
+              "contract-test": 34,
               "deterministic-qnt-replay": 20,
               "focused-mbt": 86,
               "runtime-test": 64

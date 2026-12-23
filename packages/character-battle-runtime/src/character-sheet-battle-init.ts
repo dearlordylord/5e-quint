@@ -34,6 +34,7 @@ import {
   battleCreatureInitIssue,
   battleCreatureInitIssuesFromCharacterBuildProjection,
   characterBattleInitIssueFactFields,
+  mixedSpellAndPactSlotStateMessage,
   type BattleCreatureInitIssue,
 } from "./battle-character-build-projection.ts";
 import {
@@ -452,9 +453,6 @@ function characterSheetBattleSpellSlots(
   }
   return spellSlots;
 }
-
-export const mixedSpellAndPactSlotStateMessage =
-  "Battle handoff cannot project mixed Spell Slot and Pact Slot state without source-distinct battle slots.";
 
 export function hasMixedSpellAndPactSlotState(
   sheet: CharacterSheet<BattleSheetHistory>,

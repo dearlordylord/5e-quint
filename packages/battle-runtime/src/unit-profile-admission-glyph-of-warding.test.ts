@@ -4490,6 +4490,49 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     },
   );
 
+  test("explosive-rune release has no save DC when the caster has two spellcasting classes", () => {
+    const state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+      }),
+    );
+    const caster = requireCombatant(state, spellCasterId);
+    if (
+      caster.origin.kind !== "character" ||
+      caster.origin.spellcasting === undefined
+    ) {
+      throw new Error("Expected a spellcasting glyph caster.");
+    }
+    const { spellcasting } = caster.origin;
+    const twoClassState: BattleState = {
+      ...state,
+      combatants: new Map(state.combatants).set(spellCasterId, {
+        ...caster,
+        origin: {
+          ...caster.origin,
+          spellcasting: {
+            ...spellcasting,
+            classSpellcastings: [
+              ...spellcasting.classSpellcastings,
+              { className: "cleric", abilityModifier: abilityModifier(1) },
+            ],
+          },
+        },
+      }),
+    };
+    const effect = glyphEffects(state)[0];
+    if (effect === undefined) throw new Error("Expected a glyph.");
+
+    // The inscription witness doesn't say which class cast the glyph.
+    expect(
+      glyphExplosiveRuneSavingThrowOutcomeHole({
+        state: twoClassState,
+        effect,
+        targetIds: [spellTargetId],
+      }),
+    ).toBeNull();
+  });
+
   test("explosive-rune release validates area, saving throws, and damage roll witnesses", () => {
     const state = stateWithGlyphEffect(
       requireCompletedGlyphEffect({

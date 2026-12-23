@@ -40,7 +40,12 @@
   `null` for a character with two spellcasting classes, since it has no single
   spell save DC; with the procedure of a Magic Initiate or species spell it now
   uses that spell's own ability instead of the class's. In a battle character
-  init, `spellcastingSource.otherClasses` lists the further classes. Warlock
+  init, `spellcastingSource.otherClasses` lists the further classes. A battle
+  character's spellcasting state holds `classSpellcastings`, one entry per
+  class, in place of `spellcastingSource`, and the `save.dc` of a bound Turn
+  Undead, Abjure Foes or Land's Aid is now
+  `{ kind: "classSpellcastingSpellSaveDc", className }`; saved battles and Play
+  Session continuations that hold one must be migrated by hand. Warlock
   beside another spellcasting class still can't enter battle, since battles
   don't tell Pact Magic slots from other spell slots yet.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
