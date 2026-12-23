@@ -18,6 +18,7 @@ import { optionalProperty } from "../optional-property.ts";
 import { breakConcentrationIfCombatantIsIncapacitated } from "./damage-apply.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 import { hitSavingThrowEntry } from "./hit-saving-throw.ts";
+import { AGAINST_NONMAGICAL_EFFECT } from "./saving-throw-modifier-collector.ts";
 import { battleWithStatBlockAttackSavingThrowFailure } from "./stat-block-timed-condition.ts";
 import type { TriggeredUseBodyEntry } from "./triggered-use-stage.ts";
 import { battleWithStatBlockAttackWound, creatureHasWound } from "./wounds.ts";
@@ -65,6 +66,7 @@ export function statBlockAttackHitSaveEntry(
       fills: hit.fills,
       ability: rider.ability,
       ...optionalProperty("avoidsConditions", conditionsOfFailure(rider)),
+      against: AGAINST_NONMAGICAL_EFFECT,
       dc: () => rider.dc,
       hole: (facts): BattleStatBlockAttackHitSavingThrowOutcomeHole => ({
         ...facts,

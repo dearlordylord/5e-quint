@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.CONDITION.FRIGHTENED_SOURCE
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.PERCEPTION.OBSERVER_SIGHT
 // RAW: rules-glossary.md, Frightened: Disadvantage while the source is within

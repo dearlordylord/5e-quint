@@ -4,6 +4,7 @@ import type {
   Ability,
   EquipmentHand,
   HandUse,
+  OwnedItemInstanceId,
   WeaponGrip,
   ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
@@ -62,12 +63,17 @@ export type ArmorClassBaseSource =
       readonly category: ArmorCategory;
     };
 
+/** The worn magic item that gives a bonus; the bonus lasts while it is worn. */
+type WornItemBonusSource = {
+  readonly wornItemInstanceId?: OwnedItemInstanceId;
+};
+
 export type ArmorClassBonusSource =
-  | {
+  | ({
       readonly kind: "flat";
       readonly bonus: ArmorClassDelta;
       readonly sourceUnitId?: string;
-    }
+    } & WornItemBonusSource)
   | {
       readonly kind: "shield";
       readonly bonus: ArmorClassDelta;
@@ -75,11 +81,11 @@ export type ArmorClassBonusSource =
       readonly trainingRequired: "shield";
       readonly sourceUnitId?: string;
     }
-  | {
+  | ({
       readonly kind: "unarmored_no_shield";
       readonly bonus: ArmorClassDelta;
       readonly sourceUnitId?: string;
-    }
+    } & WornItemBonusSource)
   | {
       readonly kind: "wearing_armor";
       readonly bonus: ArmorClassDelta;

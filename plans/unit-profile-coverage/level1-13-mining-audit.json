@@ -26,8 +26,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 14,
-      "catalog-installed-owner-evidence-present": 69,
-      "catalog-only/dead-for-now": 50,
+      "catalog-installed-owner-evidence-present": 74,
+      "catalog-only/dead-for-now": 45,
       "missing-authored-record": 24,
       "missing-authored-runtime-closed": 8
     },
@@ -45,15 +45,15 @@
       "spell-level": 791
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 717,
-      "accepted-no-battle-effect": 442,
+      "accepted": 732,
+      "accepted-no-battle-effect": 427,
       "battle-runtime-required": 47,
       "owner-evidence-required": 55,
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1109,
-      "not-installed": 156
+      "installed": 1117,
+      "not-installed": 148
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 244,
@@ -68,9 +68,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 32,
-      "catalog-installed-owner-evidence-present": 721,
+      "catalog-installed-owner-evidence-present": 736,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 275,
+      "catalog-only/dead-for-now": 260,
       "class-progression-follow-up-required": 20,
       "missing-authored-record": 47,
       "missing-authored-runtime-closed": 11,
@@ -115,9 +115,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 110,
-      "profile-subset-supported": 192,
+      "profile-subset-supported": 207,
       "supported-profile": 402,
-      "unsupported-profile": 561
+      "unsupported-profile": 546
     }
   },
   "rows": [
@@ -43268,8 +43268,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future caster-damage rider owner across attack and spell damage; future curse and spell effect removal owner",
-          "reason": "Every place that rolls attack or spell damage against the target would have to ask for the extra dice. The caster isn't offered this curse, so a battle never holds one whose damage is missing.; Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "owner": "future curse and spell effect removal owner",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -44030,22 +44030,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -44305,8 +44305,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future caster-damage rider owner across attack and spell damage; future curse and spell effect removal owner",
-          "reason": "Every place that rolls attack or spell damage against the target would have to ask for the extra dice. The caster isn't offered this curse, so a battle never holds one whose damage is missing.; Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "owner": "future curse and spell effect removal owner",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -47793,22 +47793,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -48728,8 +48728,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future caster-damage rider owner across attack and spell damage; future curse and spell effect removal owner",
-          "reason": "Every place that rolls attack or spell damage against the target would have to ask for the extra dice. The caster isn't offered this curse, so a battle never holds one whose damage is missing.; Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "owner": "future curse and spell effect removal owner",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -49977,22 +49977,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50307,22 +50307,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active compelled-movement Spell Effect plus table/spatial safest-route owner",
-          "reason": "A future owner must carry selected targets, Concentration, Charmed state, caster Bonus Action direction selection, target-turn forced movement using as much movement as possible, after-movement repeat saves, and per-target cleanup. Table/spatial ownership must supply horizontal direction, route safety, movement availability, obstacles, and legal path facts without duplicating map or turn-movement state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime Glyph of Warding stored spell owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field; battle-runtime same-spell overlap owner",
+          "reason": "That owner stores a Concentration save-or-condition spell only when it targets one creature, so this spell isn't stored.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.; That owner combines overlapping damage areas and sized effects, not conditions. Two casters' castings each ask for their own move, and the second gets the movement the first left.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "compulsion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50362,22 +50362,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+          "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "confusion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50527,22 +50527,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted Invisible condition active-effect owner plus sight/table visibility owner",
-          "reason": "A future owner must carry touched target admission, Concentration cleanup, source-owned Invisible condition application, and interaction with independent condition sources. Sight, detection, Hidden state, and observer-specific visibility must remain with existing condition and table visibility owners rather than a Greater Invisibility identity check.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared sight decision plus table visibility owner",
+          "reason": "Attack rolls take the Invisible benefit unless the table reports that the other creature can see the target; the spell doesn't derive sight lines or special senses itself.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "greater_invisibility"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -51403,22 +51403,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+          "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "confusion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52169,22 +52169,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted damage Resistance active-effect owner plus component legality owner",
-          "reason": "A future owner must carry target admission, Concentration duration, source-owned B/P/S Resistance projection through the shared damage adjustment boundary, cleanup, and costly consumed Material component legality. It must not duplicate damage adjustment state or equipment/component inventory inside the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory/equipment spell-component legality owner",
+          "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stoneskin"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52719,22 +52719,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted damage Resistance active-effect owner plus component legality owner",
-          "reason": "A future owner must carry target admission, Concentration duration, source-owned B/P/S Resistance projection through the shared damage adjustment boundary, cleanup, and costly consumed Material component legality. It must not duplicate damage adjustment state or equipment/component inventory inside the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory/equipment spell-component legality owner",
+          "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stoneskin"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -52939,22 +52939,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+          "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "confusion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -53159,22 +53159,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted Invisible condition active-effect owner plus sight/table visibility owner",
-          "reason": "A future owner must carry touched target admission, Concentration cleanup, source-owned Invisible condition application, and interaction with independent condition sources. Sight, detection, Hidden state, and observer-specific visibility must remain with existing condition and table visibility owners rather than a Greater Invisibility identity check.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared sight decision plus table visibility owner",
+          "reason": "Attack rolls take the Invisible benefit unless the table reports that the other creature can see the target; the spell doesn't derive sight lines or special senses itself.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "greater_invisibility"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -53324,22 +53324,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted damage Resistance active-effect owner plus component legality owner",
-          "reason": "A future owner must carry target admission, Concentration duration, source-owned B/P/S Resistance projection through the shared damage adjustment boundary, cleanup, and costly consumed Material component legality. It must not duplicate damage adjustment state or equipment/component inventory inside the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory/equipment spell-component legality owner",
+          "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stoneskin"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -54035,22 +54035,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+          "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "confusion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -54473,22 +54473,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted Invisible condition active-effect owner plus sight/table visibility owner",
-          "reason": "A future owner must carry touched target admission, Concentration cleanup, source-owned Invisible condition application, and interaction with independent condition sources. Sight, detection, Hidden state, and observer-specific visibility must remain with existing condition and table visibility owners rather than a Greater Invisibility identity check.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared sight decision plus table visibility owner",
+          "reason": "Attack rolls take the Invisible benefit unless the table reports that the other creature can see the target; the spell doesn't derive sight lines or special senses itself.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "greater_invisibility"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -55015,22 +55015,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted damage Resistance active-effect owner plus component legality owner",
-          "reason": "A future owner must carry target admission, Concentration duration, source-owned B/P/S Resistance projection through the shared damage adjustment boundary, cleanup, and costly consumed Material component legality. It must not duplicate damage adjustment state or equipment/component inventory inside the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory/equipment spell-component legality owner",
+          "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stoneskin"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -66178,8 +66178,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future caster-damage rider owner across attack and spell damage; future curse and spell effect removal owner",
-          "reason": "Every place that rolls attack or spell damage against the target would have to ask for the extra dice. The caster isn't offered this curse, so a battle never holds one whose damage is missing.; Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
+          "owner": "future curse and spell effect removal owner",
+          "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -68432,22 +68432,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -69314,22 +69314,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active compelled-movement Spell Effect plus table/spatial safest-route owner",
-          "reason": "A future owner must carry selected targets, Concentration, Charmed state, caster Bonus Action direction selection, target-turn forced movement using as much movement as possible, after-movement repeat saves, and per-target cleanup. Table/spatial ownership must supply horizontal direction, route safety, movement availability, obstacles, and legal path facts without duplicating map or turn-movement state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime Glyph of Warding stored spell owner; tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field; battle-runtime same-spell overlap owner",
+          "reason": "That owner stores a Concentration save-or-condition spell only when it targets one creature, so this spell isn't stored.; Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both.; That owner combines overlapping damage areas and sized effects, not conditions. Two casters' castings each ask for their own move, and the second gets the movement the first left.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "compulsion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -69392,22 +69392,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future active random-behavior control Spell Effect plus table/spatial random-target and movement owner",
-          "reason": "A future owner must carry the Concentration-owned affected-target set, slot-scaled Sphere radius, action/Reaction denial, target-turn d10 behavior roll, random direction movement, no-action branches, random reachable melee target selection, Attack action forcing, and repeat Wisdom saves. Table/spatial ownership must supply area membership, cardinal directions, reach, target availability, and movement path facts without duplicating map or action state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save Metamagic owner for rolled turn behavior; future spell effect removal owner; future readied area-save spell owner",
+          "reason": "The two save Metamagic options are offered only for the procedures that opt in to them, and this one doesn't yet. A Sorcerer isn't offered them for Confusion.; Dispel Magic's reducer ends the ongoing spells it tracks, and this effect isn't one of them, so Confusion ends with its saves, its duration or its caster's Concentration.; The Ready action offers only the spell procedures it can release, and none of those that put a lasting effect on an area's creatures is among them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "confusion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -70202,22 +70202,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted Invisible condition active-effect owner plus sight/table visibility owner",
-          "reason": "A future owner must carry touched target admission, Concentration cleanup, source-owned Invisible condition application, and interaction with independent condition sources. Sight, detection, Hidden state, and observer-specific visibility must remain with existing condition and table visibility owners rather than a Greater Invisibility identity check.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared sight decision plus table visibility owner",
+          "reason": "Attack rolls take the Invisible benefit unless the table reports that the other creature can see the target; the spell doesn't derive sight lines or special senses itself.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "greater_invisibility"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -70910,22 +70910,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future spell-granted damage Resistance active-effect owner plus component legality owner",
-          "reason": "A future owner must carry target admission, Concentration duration, source-owned B/P/S Resistance projection through the shared damage adjustment boundary, cleanup, and costly consumed Material component legality. It must not duplicate damage adjustment state or equipment/component inventory inside the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "character inventory/equipment spell-component legality owner",
+          "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stoneskin"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

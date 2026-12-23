@@ -26,6 +26,7 @@ import type {
   MarkedDamageRiderTransferState,
   SpellCurse,
   SpellCurseExpiration,
+  SpellCurseDamageRider,
   SpellEmanationTargetDamageRider,
   SpellMarkedDamageRider,
   SpellSiphoningAttackActiveEffect,
@@ -88,6 +89,13 @@ export const SpellCurseSchema = exactSchema<SpellCurse>()(
     Schema.Struct({
       kind: Schema.Literal("turnStartDodge"),
       save: SpellTurnStartDodgeSaveSchema,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("extraDamageFromCaster"),
+      damage: Schema.Struct({
+        expr: DiceExprSchema,
+        damageType: DamageTypeSchema,
+      }),
     }),
   ]),
 );
@@ -246,9 +254,23 @@ export const SpellEmanationTargetDamageRiderSchema =
     }),
   );
 
+export const SpellCurseDamageRiderSchema = exactSchema<SpellCurseDamageRider>()(
+  Schema.Struct({
+    kind: Schema.Literal("spellCurseDamageRider"),
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    sourceCombatantId: CombatantId,
+    targetCombatantId: CombatantId,
+    damage: Schema.Struct({
+      expr: DiceExprSchema,
+      damageType: DamageTypeSchema,
+    }),
+  }),
+);
+
 export const SpellTargetDamageRiderSchema = Schema.Union([
   SpellMarkedDamageRiderSchema,
   SpellEmanationTargetDamageRiderSchema,
+  SpellCurseDamageRiderSchema,
 ]);
 
 export type TemporaryAbilityCheckRollModeTemplate = {

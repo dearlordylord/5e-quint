@@ -1,11 +1,14 @@
 import { describe, expect, test } from "vitest";
 
+import { unitId } from "@dnd/shared/game-facts";
+import { abilityScore } from "@dnd/shared/types";
 import { traceNodeId } from "./tracer-model.ts";
 import type { TraceEdge, TraceNode } from "./tracer-model.ts";
 import {
   describeUseCountCap,
   traceActivationCost,
   traceActivationResource,
+  traceConsumableEffectsMagicItem,
   traceResetCadence,
 } from "./tracer-activated-abilities.ts";
 import { idGen } from "./tracer-rule-labels.ts";
@@ -34,6 +37,91 @@ describe("Surface activated-ability tracing", () => {
       "bonus_action_quota",
     ]);
     expect(edges).toHaveLength(2);
+  });
+
+  test("traces what a used up item gives and for how long", () => {
+    const { nodes, edges } = traceState();
+
+    traceConsumableEffectsMagicItem(
+      {
+        family: "consumable_effects",
+        activationCost: { kind: "bonus_action" },
+        recipient: {
+          kind: "drink_or_administer",
+          administerRangeFeet: 5,
+          requirement: "swallow",
+        },
+        duration: { kind: "timed", value: { amount: 1, unit: "hour" } },
+        effects: [
+          {
+            kind: "grant_resistance",
+            damageType: { kind: "all_damage_types" },
+          },
+          {
+            kind: "grant_resistance",
+            damageType: {
+              kind: "hole",
+              holeId: "synthetic_damage_type",
+              label: "Damage type",
+              value: {
+                kind: "choice",
+                label: "Damage type",
+                options: ["cold", "fire"],
+              },
+            },
+          },
+          { kind: "effect_of_spell", spellId: unitId("bless") },
+          { kind: "apply_condition", condition: "invisible" },
+          {
+            kind: "grant_speed",
+            speedKind: "climb",
+            feet: { kind: "walk_speed" },
+          },
+          {
+            kind: "modify_roll_advantage",
+            mode: "advantage",
+            on: ["ability_check"],
+            abilityCheckTrigger: { kind: "climb" },
+            skillFilter: { kind: "fixed", skills: ["athletics"] },
+          },
+          {
+            kind: "set_ability_score",
+            ability: "str",
+            value: abilityScore(21),
+            mode: "floor",
+          },
+        ],
+      },
+      nodes,
+      edges,
+      idGen(),
+    );
+
+    const effects = nodes.filter(({ category }) => category === "effect");
+    expect(effects.map(({ label }) => label)).toEqual([
+      "grant_resistance\nall damage",
+      "grant_resistance\none of cold, fire",
+      "effect_of_spell\nbless",
+      "apply_condition\ninvisible",
+      "grant_speed\nclimb equal to Speed",
+      "modify_roll_advantage\nadvantage on athletics checks to climb",
+      "set_ability_score\nstr at least 21",
+    ]);
+    expect(nodes.map(({ atomKind }) => atomKind)).toContain(
+      "bonus_action_quota",
+    );
+    expect(
+      nodes.filter(({ category }) => category === "lifecycle"),
+    ).toMatchObject([
+      { atomKind: "persist" },
+      { atomKind: "expire", label: "expire\n1 hour" },
+    ]);
+    const [procedure] = nodes;
+    expect(
+      edges.filter(({ from }) => from === procedure?.id).map((e) => e.relation),
+    ).toEqual(
+      expect.arrayContaining([...effects.map(() => "applies"), "grants"]),
+    );
   });
 
   test("describes singular study windows and uncapped ability modifiers", () => {

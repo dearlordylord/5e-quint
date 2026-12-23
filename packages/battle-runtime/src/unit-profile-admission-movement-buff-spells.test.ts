@@ -1,3 +1,5 @@
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
+import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   applyCondition,
@@ -458,22 +460,30 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
     const selectedAct = fixedCostMovementReplacementAct(state);
     const movement = requireHole(selectedAct.initialHoles, "movement");
 
+    const fills = [
+      movementFill(movement, {
+        distanceFeet: 30,
+        provokedOpportunityAttacks: [],
+        fixedCostMovementReplacement: {
+          kind: "fixedCostMovementReplacement",
+          landing: {
+            kind: "legalLanding",
+            difficultTerrainAcrobatics: "notRequired",
+          },
+        },
+      }),
+    ];
+    expectRouteKeepsFromFrightenedSource({
+      state,
+      subject: selectedAct.subject,
+      fills,
+      moverId: spellCasterId,
+      sourceId: spellTargetId,
+    });
     const resolved = resolveBattleSubject({
       state,
       subject: selectedAct.subject,
-      fills: [
-        movementFill(movement, {
-          distanceFeet: 30,
-          provokedOpportunityAttacks: [],
-          fixedCostMovementReplacement: {
-            kind: "fixedCostMovementReplacement",
-            landing: {
-              kind: "legalLanding",
-              difficultTerrainAcrobatics: "notRequired",
-            },
-          },
-        }),
-      ],
+      fills,
     });
     expect(resolved).toMatchObject({ tag: "resolved" });
     if (resolved.tag !== "resolved") {
@@ -627,35 +637,41 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
 
     const jumpAct = fixedCostMovementReplacementAct(cast.state);
     const movement = requireHole(jumpAct.initialHoles, "movement");
+    const threatenedFills = [
+      movementFill(movement, {
+        distanceFeet: 30,
+        provokedOpportunityAttacks: [
+          {
+            reactorId: spellTargetId,
+            distanceFeet: movementFeet(5),
+            ...attackExecutionSelectionForSubjectForTest(
+              characterAttackSubjectForTest(
+                cast.state,
+                spellTargetId,
+                "Shortsword",
+              ),
+            ),
+          },
+        ],
+        fixedCostMovementReplacement: {
+          kind: "fixedCostMovementReplacement",
+          landing: {
+            kind: "legalLanding",
+            difficultTerrainAcrobatics: "notRequired",
+          },
+        },
+      }),
+    ];
     const threatenedJump = resolveBattleSubject({
       state: cast.state,
       subject: jumpAct.subject,
-      fills: [
-        movementFill(movement, {
-          distanceFeet: 30,
-          provokedOpportunityAttacks: [
-            {
-              reactorId: spellTargetId,
-              distanceFeet: movementFeet(5),
-              ...attackExecutionSelectionForSubjectForTest(
-                characterAttackSubjectForTest(
-                  cast.state,
-                  spellTargetId,
-                  "Shortsword",
-                ),
-              ),
-            },
-          ],
-          fixedCostMovementReplacement: {
-            kind: "fixedCostMovementReplacement",
-            landing: {
-              kind: "legalLanding",
-              difficultTerrainAcrobatics: "notRequired",
-            },
-          },
-        }),
-      ],
+      fills: threatenedFills,
     });
+    expectRouteReadsReactorSenses(
+      cast.state,
+      { reactorId: spellTargetId, moverId: spellCasterId },
+      (resolve) => resolve.subject(jumpAct.subject, threatenedFills),
+    );
     expect(threatenedJump).toMatchObject({
       tag: "needsHoles",
     });

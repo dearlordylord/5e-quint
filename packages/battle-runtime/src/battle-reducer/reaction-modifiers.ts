@@ -21,7 +21,11 @@ import {
 
 import { CombatantId } from "../identity.ts";
 
-import { combatantCanSee } from "./creature-state-leaves.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import {
+  reactionReductionSight,
+  type ReactionReductionSight,
+} from "./reaction-reduction-sight.ts";
 
 import {
   combatantCanTakeReactions,
@@ -39,6 +43,7 @@ import type {
   UnitFeatureProcedureExecution,
 } from "../character-execution-vocabulary.ts";
 import type { BattleProcedureExecutionRef } from "../identity.ts";
+import { optionalProperty } from "../optional-property.ts";
 
 import { signedModifier } from "./statblock-attacks.ts";
 
@@ -84,12 +89,22 @@ type AbilityCheckReductionModifier = Extract<
   { readonly kind: "abilityCheckReduction" }
 >;
 
-function rolledReactionReductionChoice(
-  reactorId: CombatantId,
-  procedureRef: BattleProcedureExecutionRef,
-  kind: "attackRollReduction" | "abilityCheckReduction" | "damageRollReduction",
-  modifier: RolledReactionReductionModifier,
-): readonly BattleInterruptProcedureChoice[] {
+/** The reduction of a roll, offered to a responder that could see the roller. */
+function rolledReactionReductionChoice(input: {
+  readonly state: BattleState;
+  readonly reactorId: CombatantId;
+  readonly rollerId: CombatantId;
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly kind:
+    | "attackRollReduction"
+    | "abilityCheckReduction"
+    | "damageRollReduction";
+  readonly modifier: RolledReactionReductionModifier;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): readonly BattleInterruptProcedureChoice[] {
+  const { reactorId, procedureRef, kind, modifier } = input;
+  const sight = rollerSight(input);
+  if (sight.tag === "cannotSee") return [];
   return [
     {
       kind: "reactionModifier",
@@ -105,9 +120,27 @@ function rolledReactionReductionChoice(
           spends: modifier.reduction.spends,
         },
       },
+      ...optionalProperty("sightRequirement", sight.sightRequirement),
       initialHoles: [reactionModifierRollHole()],
     },
   ];
+}
+
+/** Whether a reactor could see the creature whose roll the reduction lowers. */
+function rollerSight(input: {
+  readonly state: BattleState;
+  readonly reactorId: CombatantId;
+  readonly rollerId: CombatantId;
+  readonly modifier: RolledReactionReductionModifier;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): ReactionReductionSight {
+  return reactionReductionSight({
+    state: input.state,
+    responderId: input.reactorId,
+    targetId: input.rollerId,
+    withinFeet: input.modifier.rangeFeet,
+    battleObserverSenses: input.battleObserverSenses,
+  });
 }
 
 export function spendReactionModifierResource(
@@ -309,22 +342,16 @@ export function isBattleRolledDiceFill(
   return fill.kind === "rolledDice";
 }
 
-/**
- * A creature that could lower the ability check, before the
- * table places it: one that can take a Reaction, holds a use, and can see the
- * roller.
- */
-function abilityCheckReductionCandidate(
+/** An ability check's reduction that the reactor holds a use of. */
+function abilityCheckReductionAvailable(
   state: BattleState,
-  rollerId: CombatantId,
   reactorId: CombatantId,
   source: CharacterUnitProcedureSource,
   modifier: ReactionRollOrDamageReductionModifier,
 ): modifier is AbilityCheckReductionModifier {
   return (
     modifier.kind === "abilityCheckReduction" &&
-    reactionModifierResourceAvailable(state, reactorId, source, modifier) &&
-    combatantCanSee(state, reactorId, rollerId)
+    reactionModifierResourceAvailable(state, reactorId, source, modifier)
   );
 }
 
@@ -377,21 +404,30 @@ function attackHitDamageIsEligible(
 }
 
 /**
- * The reactors who could lower the successful check and their ranges.
+ * The reactors who could lower the successful check and their ranges, before
+ * the table places them: each can take a Reaction, holds a use, and could see
+ * the roller from some place.
  */
 export function abilityCheckReductionCandidates(
   state: BattleState,
   rollerId: CombatantId,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleReactionReductionRangeFactRequest[] {
   return reactionRollOrDamageReductionBindings(state).flatMap((binding) =>
     binding.execution.modifiers.flatMap((modifier) =>
-      abilityCheckReductionCandidate(
+      abilityCheckReductionAvailable(
         state,
-        rollerId,
         binding.reactorId,
         binding.source,
         modifier,
-      )
+      ) &&
+      rollerSight({
+        state,
+        reactorId: binding.reactorId,
+        rollerId,
+        modifier,
+        battleObserverSenses,
+      }).tag === "maySee"
         ? [
             {
               reactorId: binding.reactorId,
@@ -407,6 +443,7 @@ export function abilityCheckReductionCandidates(
 export function reactionRollOrDamageReductionChoices(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleInterruptProcedureChoice[] {
   if (
     frame.trigger !== "attackHit" &&
@@ -426,6 +463,7 @@ export function reactionRollOrDamageReductionChoices(
         binding.source,
         binding.execution,
         modifier,
+        battleObserverSenses,
       ),
     ),
   );
@@ -439,77 +477,65 @@ export function reactionRollOrDamageReductionChoiceForProfile(
   source: CharacterUnitProcedureSource,
   execution: ReactionRollOrDamageReductionExecution,
   modifier: ReactionRollOrDamageReductionModifier,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleInterruptProcedureChoice[] {
   if (!reactionModifierResourceAvailable(state, reactorId, source, modifier)) {
     return [];
   }
+  const reactorChoice = {
+    state,
+    reactorId,
+    procedureRef,
+    battleObserverSenses,
+  } as const;
   if (frame.trigger === "abilityCheckSucceeded") {
     return abilityCheckReductionChoice({
-      state,
+      ...reactorChoice,
       frame,
-      reactorId,
-      procedureRef,
       source,
       modifier,
     });
   }
-  if (
-    frame.trigger === "attackHit" &&
-    ((modifier.kind === "attackRollReduction" &&
-      combatantCanSee(state, reactorId, frame.attackerId)) ||
-      (modifier.kind === "attackDamageReduction" &&
-        reactorId === frame.targetId &&
-        (modifier.requiresVisibleAttacker !== true ||
-          combatantCanSee(state, reactorId, frame.attackerId)) &&
-        attackHitDamageIsEligible(frame, modifier)))
-  ) {
-    if (modifier.kind === "attackDamageReduction") {
-      return attackDamageReductionChoice({
-        state,
-        frame,
-        reactorId,
-        procedureRef,
-        execution,
+  if (frame.trigger === "attackHit") {
+    if (modifier.kind === "attackRollReduction") {
+      return rolledReactionReductionChoice({
+        ...reactorChoice,
+        rollerId: frame.attackerId,
+        kind: "attackRollReduction",
         modifier,
       });
     }
-    return rolledReactionReductionChoice(
+    return modifier.kind === "attackDamageReduction" &&
+      reactorId === frame.targetId &&
+      attackHitDamageIsEligible(frame, modifier)
+      ? attackDamageReductionChoice({
+          ...reactorChoice,
+          frame,
+          execution,
+          modifier,
+        })
+      : [];
+  }
+  if (frame.trigger === "creatureFalls") {
+    return reactionRollOrDamageReductionFallChoiceForProfile(
+      frame,
       reactorId,
+      source,
+      execution,
       procedureRef,
-      "attackRollReduction",
       modifier,
     );
   }
-  if (frame.trigger !== "attackDamage") {
-    if (frame.trigger === "creatureFalls") {
-      return reactionRollOrDamageReductionFallChoiceForProfile(
-        frame,
-        reactorId,
-        source,
-        execution,
-        procedureRef,
-        modifier,
-      );
-    }
-    return [];
-  }
-  if (
+  return frame.trigger === "attackDamage" &&
     modifier.kind === "attackDamageRollReduction" &&
-    frame.continuation.damageInput.kind === "rolledDamage" &&
-    combatantCanSee(
-      state,
-      reactorId,
-      battleAttackHostParticipantId(frame.continuation.participant),
-    )
-  ) {
-    return rolledReactionReductionChoice(
-      reactorId,
-      procedureRef,
-      "damageRollReduction",
-      modifier,
-    );
-  }
-  return [];
+    frame.continuation.damageInput.kind === "rolledDamage"
+    ? rolledReactionReductionChoice({
+        ...reactorChoice,
+        rollerId: battleAttackHostParticipantId(frame.continuation.participant),
+        kind: "damageRollReduction",
+        modifier,
+      })
+    : [];
 }
 
 /** A reduction of an attack's damage, offered to the character the attack hits. */
@@ -526,12 +552,15 @@ function attackDamageReductionChoice(input: {
     ReactionRollOrDamageReductionModifier,
     { readonly kind: "attackDamageReduction" }
   >;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): readonly BattleInterruptProcedureChoice[] {
   const { state, frame, reactorId, procedureRef, execution, modifier } = input;
   const reactor = state.combatants.get(reactorId);
   if (!isCharacterBattleCreatureState(reactor)) {
     return [];
   }
+  const sight = attackerSight(input);
+  if (sight.tag === "cannotSee") return [];
   const zeroDamageRedirect =
     "zeroDamageRedirect" in modifier ? modifier.zeroDamageRedirect : undefined;
   return [
@@ -571,12 +600,26 @@ function attackDamageReductionChoice(input: {
               },
             }),
       },
+      ...optionalProperty("sightRequirement", sight.sightRequirement),
       initialHoles:
         modifier.reduction.kind === "halfDamage"
           ? []
           : [reactionModifierRollHole()],
     },
   ];
+}
+
+/** Whether the character hit could see the attacker, where the reduction needs that. */
+function attackerSight(
+  input: Parameters<typeof attackDamageReductionChoice>[0],
+): ReactionReductionSight {
+  if (input.modifier.requiresVisibleAttacker !== true) return { tag: "maySee" };
+  return reactionReductionSight({
+    state: input.state,
+    responderId: input.reactorId,
+    targetId: input.frame.attackerId,
+    battleObserverSenses: input.battleObserverSenses,
+  });
 }
 
 /**
@@ -593,16 +636,11 @@ function abilityCheckReductionChoice(input: {
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly source: CharacterUnitProcedureSource;
   readonly modifier: ReactionRollOrDamageReductionModifier;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): readonly BattleInterruptProcedureChoice[] {
   const { state, frame, reactorId, procedureRef, source, modifier } = input;
   const check = frame.abilityCheck;
-  return abilityCheckReductionCandidate(
-    state,
-    check.rollerId,
-    reactorId,
-    source,
-    modifier,
-  ) &&
+  return abilityCheckReductionAvailable(state, reactorId, source, modifier) &&
     check.total >= check.dc &&
     (reactorId === check.rollerId ||
       frame.reactionReductionRangeFacts.some(
@@ -612,12 +650,15 @@ function abilityCheckReductionChoice(input: {
           fact.sourceProcedureRef === procedureRef &&
           fact.rangeFeet === modifier.rangeFeet,
       ))
-    ? rolledReactionReductionChoice(
+    ? rolledReactionReductionChoice({
+        state,
         reactorId,
+        rollerId: check.rollerId,
         procedureRef,
-        "abilityCheckReduction",
+        kind: "abilityCheckReduction",
         modifier,
-      )
+        battleObserverSenses: input.battleObserverSenses,
+      })
     : [];
 }
 

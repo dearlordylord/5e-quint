@@ -19,6 +19,7 @@ import {
   type SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
+import { sightLineFactsEqual } from "./observer-sight.ts";
 import {
   isSpatialQualificationIssue,
   qualifyRangedAttackEnemyProximity,
@@ -146,7 +147,7 @@ type AttackTargetDistanceFact = Extract<
   { readonly kind: "attackTargetDistance" }
 >;
 
-function attackTargetDistanceFact(
+export function attackTargetDistanceFact(
   facts: readonly BattleTargetSpatialFact[],
   actorId: CombatantId,
   targetId: CombatantId,
@@ -177,7 +178,8 @@ function sameAttackTargetDistance(
   return (
     left.distanceFeet === right.distanceFeet &&
     left.cover === right.cover &&
-    left.attackerCover === right.attackerCover
+    left.attackerCover === right.attackerCover &&
+    sightLineFactsEqual(left.targetSightFacts, right.targetSightFacts)
   );
 }
 

@@ -22,6 +22,7 @@ let cloak =
 
       , mechanics =
           { family = "passive"
+          , condition = { kind = "wearing_item" }
           , grants =
               [ { kind = "modify_ac"
                 , delta =

@@ -389,13 +389,6 @@ const qntRegistryExemptions = [
   },
   {
     ownerPath:
-      "packages/shared-algebras/proofs/multiclass-prerequisite-algebra.qnt",
-    category: "retired-test-companion",
-    evidence:
-      "Retained multiclass prerequisite proof companion outside the active rules-kernel owner rows.",
-  },
-  {
-    ownerPath:
       "packages/shared-algebras/proofs/rule-core/action-turn-procedures-inductive.qnt",
     category: "proof-only-example",
     evidence:

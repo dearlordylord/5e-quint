@@ -45,6 +45,13 @@
     },
     {
       "sourceKind": "unit",
+      "path": "mechanics.effects[].spellId",
+      "fieldName": "spellId",
+      "targetKind": "unit",
+      "relation": "spell-reference"
+    },
+    {
+      "sourceKind": "unit",
       "path": "mechanics.exchanges[].gain.resourceUnitId",
       "fieldName": "resourceUnitId",
       "targetKind": "unit",
@@ -15972,20 +15979,87 @@
               "family": "activation",
               "phases": [
                 {
-                  "kind": "direct",
+                  "kind": "save_gate",
                   "attachment": {
-                    "kind": "area",
-                    "shape": {
-                      "kind": "sphere",
-                      "radiusFeet": 10
+                    "kind": "hole",
+                    "holeId": "confusion_sphere",
+                    "value": {
+                      "kind": "area",
+                      "shape": {
+                        "kind": "sphere",
+                        "radiusFeet": {
+                          "kind": "linear_per_level",
+                          "axis": "slot",
+                          "base": 10,
+                          "perLevel": 5,
+                          "startingAtLevel": 4
+                        }
+                      },
+                      "origin": {
+                        "kind": "point_within_range"
+                      }
                     },
-                    "origin": {
-                      "kind": "point_within_range"
-                    }
+                    "label": "spell sphere"
                   },
-                  "effects": [
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "restrict_action_usage",
+                        "actions": [
+                          "bonus_action",
+                          "reaction"
+                        ]
+                      },
+                      {
+                        "kind": "roll_turn_behavior",
+                        "timing": "start_of_target_turn",
+                        "roll": {
+                          "dice": 1,
+                          "dieSize": 10
+                        },
+                        "behaviors": [
+                          {
+                            "fromRoll": 1,
+                            "behavior": "move_in_rolled_direction",
+                            "directionRoll": {
+                              "dice": 1,
+                              "dieSize": 4
+                            },
+                            "directions": [
+                              "north",
+                              "east",
+                              "south",
+                              "west"
+                            ]
+                          },
+                          {
+                            "fromRoll": 2,
+                            "behavior": "no_movement_or_action"
+                          },
+                          {
+                            "fromRoll": 7,
+                            "behavior": "one_melee_attack_against_random_creature"
+                          },
+                          {
+                            "fromRoll": 9,
+                            "behavior": "target_chooses"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  },
+                  "repeatSaves": [
                     {
-                      "kind": "none"
+                      "cadence": "end_of_target_turn",
+                      "onSuccess": "ends_on_target"
                     }
                   ]
                 }
@@ -35345,6 +35419,90 @@
             "rulesExcerpt": "## Spell Descriptions\n#### Charm Person\n\n_Level 1 Enchantment (Bard, Druid, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** 1 hour\n\nOne Humanoid you can see within range makes a Wisdom saving throw. It does so with Advantage if you or your allies are fighting it. On a failed save, the target has the Charmed condition until the spell ends or until you or your allies damage it. The Charmed creature is Friendly to you. When the spell ends, the target knows it was Charmed by you.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 1."
           },
           {
+            "id": "compulsion",
+            "name": "Compulsion",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "enchantment",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "compulsion_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "any_number",
+                        "targetKinds": [
+                          "creature"
+                        ]
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "composite",
+                    "effects": [
+                      {
+                        "kind": "apply_condition",
+                        "condition": "charmed"
+                      },
+                      {
+                        "kind": "caster_directed_movement",
+                        "whileCondition": "charmed",
+                        "designationCost": "bonus_action",
+                        "direction": "horizontal",
+                        "timing": "target_next_turn",
+                        "distance": "as_far_as_possible",
+                        "route": "safest_available"
+                      }
+                    ]
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  },
+                  "repeatSaves": [
+                    {
+                      "cadence": "after_caster_directed_movement",
+                      "onSuccess": "ends_on_target"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Compulsion"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Compulsion\n\n_Level 4 Enchantment (Bard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nEach creature of your choice that you can see within range must succeed on a Wisdom saving throw or have the Charmed condition until the spell ends.\n\nFor the duration, you can take a Bonus Action to designate a direction that is horizontal to you. Each Charmed target must use as much of its movement as possible to move in that direction on its next turn, taking the safest route. After moving in this way, a target repeats the save, ending the spell on itself on a success."
+          },
+          {
             "id": "dominate_beast",
             "name": "Dominate Beast",
             "kind": "spell",
@@ -38371,6 +38529,942 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Adamantine Armor\n\n_Armor (Any Medium or Heavy, Except Hide Armor), Uncommon_\n\nThis suit of armor is reinforced with adamantine, one of the hardest substances in existence. While you're wearing it, any Critical Hit against you becomes a normal hit."
           },
           {
+            "id": "magic_item_cloak_of_protection",
+            "name": "Cloak of Protection",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "modify_ac",
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 1,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                },
+                {
+                  "kind": "modify_roll_numeric",
+                  "on": [
+                    "saving_throw"
+                  ],
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 1,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Cloak of Protection"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Cloak of Protection\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nYou gain a +1 bonus to Armor Class and saving throws while you wear this cloak."
+          },
+          {
+            "id": "magic_item_ring_of_protection",
+            "name": "Ring of Protection",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "modify_ac",
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 1,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                },
+                {
+                  "kind": "modify_roll_numeric",
+                  "on": [
+                    "saving_throw"
+                  ],
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 1,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Ring of Protection"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Ring of Protection\n\n_Ring, Rare (Requires Attunement)_\n\nYou gain a +1 bonus to Armor Class and saving throws while wearing this ring."
+          },
+          {
+            "id": "magic_item_bracers_of_defense",
+            "name": "Bracers of Defense",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "all_of",
+                "predicates": [
+                  {
+                    "kind": "wearing_item"
+                  },
+                  {
+                    "kind": "unarmored"
+                  },
+                  {
+                    "kind": "not_wielding_shield"
+                  }
+                ]
+              },
+              "grants": [
+                {
+                  "kind": "modify_ac",
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 2,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Bracers of Defense"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Bracers of Defense\n\n_Wondrous Item, Rare (Requires Attunement)_\n\nWhile wearing these bracers, you gain a +2 bonus to Armor Class if you are wearing no armor and using no Shield."
+          },
+          {
+            "id": "magic_item_ring_of_resistance",
+            "name": "Ring of Resistance",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "grant_resistance",
+                  "damageType": {
+                    "kind": "hole",
+                    "holeId": "magic_item_ring_of_resistance_damage_type",
+                    "value": {
+                      "kind": "choice",
+                      "label": "Damage Type (GM-determined at creation)",
+                      "options": [
+                        "acid",
+                        "cold",
+                        "fire",
+                        "force",
+                        "lightning",
+                        "necrotic",
+                        "poison",
+                        "psychic",
+                        "radiant",
+                        "thunder"
+                      ]
+                    },
+                    "label": "Damage Type (GM-determined at creation)"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Ring of Resistance"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Ring of Resistance\n\n_Ring, Rare_\n\nYou have Resistance to one damage type while wearing this ring. The gemstone in the ring indicates the type, which the GM chooses or determines randomly by rolling on the following table.\n\n<table>\n  <thead>\n    <tr>\n      <th>1d10</th>\n      <th>Damage Type</th>\n      <th>Gemstone</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>Acid</td>\n      <td>Pearl</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>Cold</td>\n      <td>Tourmaline</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>Fire</td>\n      <td>Garnet</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>Force</td>\n      <td>Sapphire</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>Lightning</td>\n      <td>Citrine</td>\n    </tr>\n    <tr>\n      <td>6</td>\n      <td>Necrotic</td>\n      <td>Jet</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>Poison</td>\n      <td>Amethyst</td>\n    </tr>\n    <tr>\n      <td>8</td>\n      <td>Psychic</td>\n      <td>Jade</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>Radiant</td>\n      <td>Topaz</td>\n    </tr>\n    <tr>\n      <td>10</td>\n      <td>Thunder</td>\n      <td>Spinel</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_periapt_of_proof_against_poison",
+            "name": "Periapt of Proof against Poison",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "grant_condition_immunity",
+                  "condition": "poisoned"
+                },
+                {
+                  "kind": "grant_damage_immunity",
+                  "damageType": "poison"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Periapt of Proof against Poison"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Periapt of Proof against Poison\n\n_Wondrous Item, Rare (Requires Attunement)_\n\nThis delicate silver chain has a brilliant-cut black gem pendant. While you wear it, you have Immunity to the Poisoned condition and Poison damage."
+          },
+          {
+            "id": "magic_item_brooch_of_shielding",
+            "name": "Brooch of Shielding",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "grant_resistance",
+                  "damageType": "force"
+                },
+                {
+                  "kind": "negate_named_effect",
+                  "spellId": "magic_missile",
+                  "scope": "damage_only"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Brooch of Shielding"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Brooch of Shielding\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nWhile wearing this brooch, you have Resistance to Force damage, and you have Immunity to damage from the _Magic Missile_ spell."
+          },
+          {
+            "id": "magic_item_amulet_of_health",
+            "name": "Amulet of Health",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "con",
+                  "value": 19,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Amulet of Health"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Amulet of Health\n\n_Wondrous Item, Rare (Requires Attunement)_\n\nYour Constitution is 19 while you wear this amulet. It has no effect on you if your Constitution is 19 or higher without it."
+          },
+          {
+            "id": "magic_item_gauntlets_of_ogre_power",
+            "name": "Gauntlets of Ogre Power",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 19,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Gauntlets of Ogre Power"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Gauntlets of Ogre Power\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nYour Strength is 19 while you wear these gauntlets. They have no effect on you if your Strength is 19 or higher without them."
+          },
+          {
+            "id": "magic_item_headband_of_intellect",
+            "name": "Headband of Intellect",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "int",
+                  "value": 19,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Headband of Intellect"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Headband of Intellect\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nYour Intelligence is 19 while you wear this headband. It has no effect on you if your Intelligence is 19 or higher without it."
+          },
+          {
+            "id": "magic_item_stone_of_good_luck_luckstone",
+            "name": "Stone of Good Luck (Luckstone)",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "item_on_person"
+              },
+              "grants": [
+                {
+                  "kind": "modify_roll_numeric",
+                  "on": [
+                    "ability_check",
+                    "initiative",
+                    "saving_throw"
+                  ],
+                  "delta": {
+                    "kind": "fixed_dice",
+                    "dice": 1,
+                    "dieSize": 1,
+                    "sign": "+"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Stone of Good Luck (Luckstone)"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Stone of Good Luck (Luckstone)\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nWhile this polished agate is on your person, you gain a +1 bonus to ability checks and saving throws."
+          },
+          {
+            "id": "magic_item_sentinel_shield",
+            "name": "Sentinel Shield",
+            "kind": "shield_template",
+            "template": "shield_magic",
+            "armorClassProjection": {
+              "kind": "trained_shield_bonus",
+              "handUse": "shield",
+              "trainingRequired": "shield",
+              "bonus": 2
+            },
+            "weightPounds": 6,
+            "costGp": 10,
+            "donDoff": {
+              "action": "utilize"
+            },
+            "variants": [
+              {
+                "id": "magic_item_sentinel_shield",
+                "name": "Sentinel Shield",
+                "magic": {
+                  "rarity": "uncommon",
+                  "attunement": {
+                    "requiresAttunement": false
+                  },
+                  "mechanics": {
+                    "family": "passive",
+                    "condition": {
+                      "kind": "holding_item"
+                    },
+                    "grants": [
+                      {
+                        "kind": "modify_roll_advantage",
+                        "mode": "advantage",
+                        "on": [
+                          "initiative"
+                        ]
+                      },
+                      {
+                        "kind": "modify_roll_advantage",
+                        "mode": "advantage",
+                        "on": [
+                          "ability_check"
+                        ],
+                        "skillFilter": {
+                          "kind": "fixed",
+                          "skills": [
+                            "perception"
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "destruction": {
+                    "kind": "none"
+                  }
+                }
+              }
+            ],
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Sentinel Shield"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Sentinel Shield\n\n_Armor (Shield), Uncommon_\n\nWhile holding this Shield, you have Advantage on Initiative rolls and Wisdom (Perception) checks. The Shield is emblazoned with a symbol of an eye."
+          },
+          {
+            "id": "magic_item_potion_of_heroism",
+            "name": "Potion of Heroism",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "grant_temp_hp",
+                  "amount": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 0,
+                      "dieSize": 1,
+                      "flat": 10
+                    }
+                  }
+                },
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "bless"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Heroism"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Heroism\n\n_Potion, Rare_\n\nWhen you drink this potion, you gain 10 Temporary Hit Points that last for 1 hour. For the same duration, you are under the effect of the _Bless_ spell (no Concentration required).\n\nThis potion's blue liquid bubbles and steams as if boiling."
+          },
+          {
+            "id": "magic_item_potion_of_invisibility",
+            "name": "Potion of Invisibility",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                },
+                "earlyEnd": [
+                  {
+                    "kind": "target_makes_attack_roll"
+                  },
+                  {
+                    "kind": "target_deals_damage"
+                  },
+                  {
+                    "kind": "target_casts_spell"
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "kind": "apply_condition",
+                  "condition": "invisible"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Invisibility"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Invisibility\n\n_Potion, Rare_\n\nThis potion's container looks empty but feels as though it holds liquid. When you drink the potion, you have the Invisible condition for 1 hour. The effect ends early if you make an attack roll, deal damage, or cast a spell."
+          },
+          {
+            "id": "magic_item_potion_of_invulnerability",
+            "name": "Potion of Invulnerability",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "grant_resistance",
+                  "damageType": {
+                    "kind": "all_damage_types"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Invulnerability"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Invulnerability\n\n_Potion, Rare_\n\nFor 1 minute after you drink this potion, you have Resistance to all damage.\n\nThis potion's syrupy liquid looks like liquefied iron."
+          },
+          {
+            "id": "magic_item_potion_of_resistance",
+            "name": "Potion of Resistance",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "grant_resistance",
+                  "damageType": {
+                    "kind": "hole",
+                    "holeId": "magic_item_potion_of_resistance_damage_type",
+                    "value": {
+                      "kind": "choice",
+                      "label": "Damage Type (GM-determined at creation)",
+                      "options": [
+                        "acid",
+                        "cold",
+                        "fire",
+                        "force",
+                        "lightning",
+                        "necrotic",
+                        "poison",
+                        "psychic",
+                        "radiant",
+                        "thunder"
+                      ]
+                    },
+                    "label": "Damage Type (GM-determined at creation)"
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Resistance"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Resistance\n\n_Potion, Uncommon_\n\nWhen you drink this potion, you have Resistance to one type of damage for 1 hour. The GM chooses the type or determines it randomly by rolling on the following table.\n\n<table>\n  <thead>\n    <tr>\n      <th>1d10</th>\n      <th>Damage Type</th>\n      <th>1d10</th>\n      <th>Damage Type</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>Acid</td>\n      <td>6</td>\n      <td>Necrotic</td>\n    </tr>\n    <tr>\n      <td>2</td>\n      <td>Cold</td>\n      <td>7</td>\n      <td>Poison</td>\n    </tr>\n    <tr>\n      <td>3</td>\n      <td>Fire</td>\n      <td>8</td>\n      <td>Psychic</td>\n    </tr>\n    <tr>\n      <td>4</td>\n      <td>Force</td>\n      <td>9</td>\n      <td>Radiant</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>Lightning</td>\n      <td>10</td>\n      <td>Thunder</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_climbing",
+            "name": "Potion of Climbing",
+            "kind": "magic_item",
+            "rarity": "common",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "grant_speed",
+                  "speedKind": "climb",
+                  "feet": {
+                    "kind": "walk_speed"
+                  }
+                },
+                {
+                  "kind": "modify_roll_advantage",
+                  "mode": "advantage",
+                  "on": [
+                    "ability_check"
+                  ],
+                  "abilityCheckTrigger": {
+                    "kind": "climb"
+                  },
+                  "skillFilter": {
+                    "kind": "fixed",
+                    "skills": [
+                      "athletics"
+                    ]
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Climbing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Climbing\n\n_Potion, Common_\n\nWhen you drink this potion, you gain a Climb Speed equal to your Speed for 1 hour. During this time, you have Advantage on Strength (Athletics) checks to climb.\n\nThis potion is separated into brown, silver, and gray layers resembling bands of stone. Shaking the bottle fails to mix the colors."
+          },
+          {
+            "id": "magic_item_potion_of_flying",
+            "name": "Potion of Flying",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "grant_speed",
+                  "speedKind": "fly",
+                  "feet": {
+                    "kind": "walk_speed"
+                  },
+                  "hover": true
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Flying"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Flying\n\n_Potion, Very Rare_\n\nWhen you drink this potion, you gain a Fly Speed equal to your Speed for 1 hour and can hover. If you're in the air when the potion wears off, you fall unless you have some other means of staying aloft.\n\nThis potion's clear liquid floats at the top of its container and has cloudy white impurities drifting in it."
+          },
+          {
+            "id": "magic_item_potion_of_giant_strength_hill",
+            "name": "Potion of Giant Strength (hill)",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 21,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Giant Strength"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_giant_strength_frost_or_stone",
+            "name": "Potion of Giant Strength (frost or stone)",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 23,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Giant Strength"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_giant_strength_fire",
+            "name": "Potion of Giant Strength (fire)",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 25,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Giant Strength"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_giant_strength_cloud",
+            "name": "Potion of Giant Strength (cloud)",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 27,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Giant Strength"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_giant_strength_storm",
+            "name": "Potion of Giant Strength (storm)",
+            "kind": "magic_item",
+            "rarity": "legendary",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "set_ability_score",
+                  "ability": "str",
+                  "value": 29,
+                  "mode": "floor"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Giant Strength"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",
@@ -38842,7 +39936,12 @@
                 "upTo": {
                   "unit": "minute",
                   "amount": 1
-                }
+                },
+                "earlyEnd": [
+                  {
+                    "kind": "area_dispersed_by_strong_wind"
+                  }
+                ]
               },
               "castingTime": {
                 "kind": "action"
@@ -38874,8 +39973,7 @@
                 },
                 {
                   "trigger": {
-                    "kind": "on_creature_starts_turn_within_area",
-                    "distanceFeet": 0
+                    "kind": "on_creature_starts_turn_in_area"
                   },
                   "effect": {
                     "kind": "save_gate",
@@ -39175,6 +40273,135 @@
               "section": "spells.md#Banishment"
             },
             "rulesExcerpt": "## Spell Descriptions\n#### Banishment\n\n_Level 4 Abjuration (Cleric, Paladin, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S, M (a pentacle)\n**Duration:** Concentration, up to 1 minute\n\nOne creature that you can see within range must succeed on a Charisma saving throw or be transported to a harmless demiplane for the duration. While there, the target has the Incapacitated condition. When the spell ends, the target reappears in the space it left or in the nearest unoccupied space if that space is occupied.\n\nIf the target is an Aberration, a Celestial, an Elemental, a Fey, or a Fiend, the target doesn't return if the spell lasts for 1 minute. The target is instead transported to a random location on a plane (GM's choice) associated with its creature type.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 4."
+          },
+          {
+            "id": "stoneskin",
+            "name": "Stoneskin",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "transmutation",
+              "range": {
+                "kind": "touch"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "diamond dust",
+                "materialCostGp": 100,
+                "materialConsumed": true
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "stoneskin_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one",
+                        "targetKinds": [
+                          "creature"
+                        ],
+                        "disposition": "willing"
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "effects": [
+                    {
+                      "kind": "composite",
+                      "effects": [
+                        {
+                          "kind": "grant_resistance",
+                          "damageType": "bludgeoning"
+                        },
+                        {
+                          "kind": "grant_resistance",
+                          "damageType": "piercing"
+                        },
+                        {
+                          "kind": "grant_resistance",
+                          "damageType": "slashing"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Stoneskin"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Stoneskin\n\n_Level 4 Transmutation (Druid, Ranger, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S, M (diamond dust worth 100+ GP, which the spell consumes)\n**Duration:** Concentration, up to 1 hour\n\nUntil the spell ends, one willing creature you touch has Resistance to Bludgeoning, Piercing, and Slashing damage."
+          },
+          {
+            "id": "greater_invisibility",
+            "name": "Greater Invisibility",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "illusion",
+              "range": {
+                "kind": "touch"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "greater_invisibility_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one"
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "effects": [
+                    {
+                      "kind": "apply_condition",
+                      "condition": "invisible"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Greater Invisibility"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Greater Invisibility\n\n_Level 4 Illusion (Bard, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nA creature you touch has the Invisible condition until the spell ends."
           }
         ],
         "statBlocks": [
@@ -55078,7 +56305,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The balor has Advantage on saving throws against spells and other magical effects."
+                  "description": "The balor has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -55718,7 +56948,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -56127,7 +57360,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -59479,7 +60715,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -62983,7 +64222,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -63629,7 +64871,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -67227,7 +68472,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The deva has Advantage on saving throws against spells and other magical effects."
+                  "description": "The deva has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -67577,7 +68825,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The djinni has Advantage on saving throws against spells and other magical effects."
+                  "description": "The djinni has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -69023,7 +70274,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The dryad has Advantage on saving throws against spells and other magical effects."
+                  "description": "The dryad has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Speak with Beasts and Plants",
@@ -69557,7 +70811,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects."
+                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -69780,7 +71037,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects."
+                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Magic Rope",
@@ -70857,7 +72117,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -72667,7 +73930,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects."
+                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -78710,7 +79976,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Stench",
@@ -79875,7 +81144,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -80262,7 +81534,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -80468,7 +81743,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The imp has Advantage on saving throws against spells and other magical effects."
+                  "description": "The imp has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -81151,7 +82429,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -83347,7 +84628,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The archmage has Advantage on saving throws against spells and other magical effects."
+                  "description": "The archmage has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -83908,7 +85192,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The marilith has Advantage on saving throws against spells and other magical effects."
+                  "description": "The marilith has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reactive",
@@ -86327,7 +87614,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The mummy has Advantage on saving throws against spells and other magical effects."
+                  "description": "The mummy has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Undead Restoration",
@@ -86577,7 +87867,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects."
+                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -86877,7 +88170,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hag has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hag has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Soul Bag",
@@ -89213,7 +90509,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -89506,7 +90805,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The planetar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The planetar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -90253,7 +91555,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -90688,7 +91993,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The quasit has Advantage on saving throws against spells and other magical effects."
+                  "description": "The quasit has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -93382,7 +94690,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The satyr has Advantage on saving throws against spells and other magical effects."
+                  "description": "The satyr has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -96421,7 +97732,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The solar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The solar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -96799,7 +98113,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects."
+                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -98722,7 +100039,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -99583,7 +100903,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects."
+                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reflective Carapace",
@@ -100801,7 +102124,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects."
+                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -101730,7 +103056,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The vrock has Advantage on saving throws against spells and other magical effects."
+                  "description": "The vrock has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -123117,6 +124446,88 @@
               "section": "classes.md:302-305"
             },
             "rulesExcerpt": "#### Level 7: Instinctive Pounce\n\nAs part of the Bonus Action you take to enter your Rage, you can move up to half your Speed."
+          },
+          {
+            "id": "magic_item_brooch_of_shielding",
+            "name": "Brooch of Shielding",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "passive",
+              "condition": {
+                "kind": "wearing_item"
+              },
+              "grants": [
+                {
+                  "kind": "grant_resistance",
+                  "damageType": "force"
+                },
+                {
+                  "kind": "negate_named_effect",
+                  "spellId": "magic_missile",
+                  "scope": "damage_only"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "none"
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Brooch of Shielding"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Brooch of Shielding\n\n_Wondrous Item, Uncommon (Requires Attunement)_\n\nWhile wearing this brooch, you have Resistance to Force damage, and you have Immunity to damage from the _Magic Missile_ spell."
+          },
+          {
+            "id": "magic_item_potion_of_heroism",
+            "name": "Potion of Heroism",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "grant_temp_hp",
+                  "amount": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 0,
+                      "dieSize": 1,
+                      "flat": 10
+                    }
+                  }
+                },
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "bless"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Heroism"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Heroism\n\n_Potion, Rare_\n\nWhen you drink this potion, you gain 10 Temporary Hit Points that last for 1 hour. For the same duration, you are under the effect of the _Bless_ spell (no Concentration required).\n\nThis potion's blue liquid bubbles and steams as if boiling."
           }
         ],
         "statBlocks": [
@@ -125056,6 +126467,13 @@
               "targetKind": "unit",
               "targetId": "barbarian_rage",
               "relation": "resource-link"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[72].mechanics.effects[1].spellId",
+              "targetKind": "unit",
+              "targetId": "bless",
+              "relation": "spell-reference"
             }
           ]
         },
@@ -126860,6 +128278,20 @@
               "targetKind": "unit",
               "targetId": "weapon_shortbow",
               "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[71].mechanics.grants[1].spellId",
+              "targetKind": "unit",
+              "targetId": "magic_missile",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[72].mechanics.effects[1].spellId",
+              "targetKind": "unit",
+              "targetId": "bless",
+              "relation": "spell-reference"
             }
           ]
         }
@@ -143361,7 +144793,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The balor has Advantage on saving throws against spells and other magical effects."
+                  "description": "The balor has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -144001,7 +145436,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -144410,7 +145848,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -147762,7 +149203,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -151266,7 +152710,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -151912,7 +153359,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -155510,7 +156960,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The deva has Advantage on saving throws against spells and other magical effects."
+                  "description": "The deva has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -155860,7 +157313,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The djinni has Advantage on saving throws against spells and other magical effects."
+                  "description": "The djinni has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -157306,7 +158762,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The dryad has Advantage on saving throws against spells and other magical effects."
+                  "description": "The dryad has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Speak with Beasts and Plants",
@@ -157840,7 +159299,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects."
+                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -158063,7 +159525,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects."
+                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Magic Rope",
@@ -159140,7 +160605,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -160950,7 +162418,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects."
+                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -166993,7 +168464,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Stench",
@@ -168158,7 +169632,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -168545,7 +170022,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -168751,7 +170231,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The imp has Advantage on saving throws against spells and other magical effects."
+                  "description": "The imp has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -169434,7 +170917,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -171630,7 +173116,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The archmage has Advantage on saving throws against spells and other magical effects."
+                  "description": "The archmage has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -172191,7 +173680,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The marilith has Advantage on saving throws against spells and other magical effects."
+                  "description": "The marilith has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reactive",
@@ -174610,7 +176102,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The mummy has Advantage on saving throws against spells and other magical effects."
+                  "description": "The mummy has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Undead Restoration",
@@ -174860,7 +176355,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects."
+                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -175160,7 +176658,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hag has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hag has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Soul Bag",
@@ -177496,7 +178997,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -177789,7 +179293,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The planetar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The planetar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -178536,7 +180043,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -178971,7 +180481,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The quasit has Advantage on saving throws against spells and other magical effects."
+                  "description": "The quasit has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -181665,7 +183178,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The satyr has Advantage on saving throws against spells and other magical effects."
+                  "description": "The satyr has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -184704,7 +186220,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The solar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The solar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -185082,7 +186601,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects."
+                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -187005,7 +188527,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -187866,7 +189391,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects."
+                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reflective Carapace",
@@ -189084,7 +190612,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects."
+                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -190013,7 +191544,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The vrock has Advantage on saving throws against spells and other magical effects."
+                  "description": "The vrock has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -210766,7 +212300,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The balor has Advantage on saving throws against spells and other magical effects."
+                  "description": "The balor has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -211406,7 +212943,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -211815,7 +213355,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -215167,7 +216710,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -218671,7 +220217,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -219317,7 +220866,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -222915,7 +224467,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The deva has Advantage on saving throws against spells and other magical effects."
+                  "description": "The deva has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -223265,7 +224820,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The djinni has Advantage on saving throws against spells and other magical effects."
+                  "description": "The djinni has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -224711,7 +226269,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The dryad has Advantage on saving throws against spells and other magical effects."
+                  "description": "The dryad has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Speak with Beasts and Plants",
@@ -225245,7 +226806,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects."
+                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -225468,7 +227032,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects."
+                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Magic Rope",
@@ -226545,7 +228112,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -228355,7 +229925,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects."
+                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -234398,7 +235971,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Stench",
@@ -235563,7 +237139,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -235950,7 +237529,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -236156,7 +237738,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The imp has Advantage on saving throws against spells and other magical effects."
+                  "description": "The imp has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -236839,7 +238424,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -239035,7 +240623,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The archmage has Advantage on saving throws against spells and other magical effects."
+                  "description": "The archmage has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -239596,7 +241187,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The marilith has Advantage on saving throws against spells and other magical effects."
+                  "description": "The marilith has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reactive",
@@ -242015,7 +243609,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The mummy has Advantage on saving throws against spells and other magical effects."
+                  "description": "The mummy has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Undead Restoration",
@@ -242265,7 +243862,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects."
+                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -242565,7 +244165,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hag has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hag has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Soul Bag",
@@ -244901,7 +246504,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -245194,7 +246800,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The planetar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The planetar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -245941,7 +247550,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -246376,7 +247988,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The quasit has Advantage on saving throws against spells and other magical effects."
+                  "description": "The quasit has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -249070,7 +250685,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The satyr has Advantage on saving throws against spells and other magical effects."
+                  "description": "The satyr has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -252109,7 +253727,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The solar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The solar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -252487,7 +254108,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects."
+                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -254410,7 +256034,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -255271,7 +256898,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects."
+                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reflective Carapace",
@@ -256489,7 +258119,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects."
+                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -257418,7 +259051,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The vrock has Advantage on saving throws against spells and other magical effects."
+                  "description": "The vrock has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -261903,6 +263539,223 @@
               "targetKind": "statBlock",
               "targetId": "stat_block_zombie",
               "relation": "stat-block-reference"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "srd-5.2.1-surface-catalog",
+        "units": [
+          {
+            "id": "magic_item_potion_of_heroism",
+            "name": "Potion of Heroism",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "grant_temp_hp",
+                  "amount": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 0,
+                      "dieSize": 1,
+                      "flat": 10
+                    }
+                  }
+                },
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "bless"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Heroism"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Heroism\n\n_Potion, Rare_\n\nWhen you drink this potion, you gain 10 Temporary Hit Points that last for 1 hour. For the same duration, you are under the effect of the _Bless_ spell (no Concentration required).\n\nThis potion's blue liquid bubbles and steams as if boiling."
+          }
+        ],
+        "statBlocks": [
+          {
+            "id": "stat_block_allosaurus",
+            "kind": "statBlock",
+            "name": "Allosaurus",
+            "challengeRating": 2,
+            "statBlock": {
+              "size": "large",
+              "creatureType": "beast",
+              "creatureTypeTags": [
+                "dinosaur"
+              ],
+              "alignment": "unaligned",
+              "ac": {
+                "value": {
+                  "kind": "literal",
+                  "value": 13
+                }
+              },
+              "hp": {
+                "kind": "literal",
+                "value": 51
+              },
+              "speeds": [
+                {
+                  "kind": "walk",
+                  "feet": {
+                    "kind": "literal",
+                    "value": 60
+                  }
+                }
+              ],
+              "abilityScores": {
+                "str": 19,
+                "dex": 13,
+                "con": 17,
+                "int": 2,
+                "wis": 12,
+                "cha": 5
+              },
+              "initiative": {
+                "modifier": 1,
+                "score": 11
+              },
+              "savingThrowModifiers": [
+                {
+                  "ability": "str",
+                  "modifier": 4
+                },
+                {
+                  "ability": "dex",
+                  "modifier": 1
+                },
+                {
+                  "ability": "con",
+                  "modifier": 3
+                },
+                {
+                  "ability": "int",
+                  "modifier": -4
+                },
+                {
+                  "ability": "wis",
+                  "modifier": 1
+                },
+                {
+                  "ability": "cha",
+                  "modifier": -3
+                }
+              ],
+              "skillModifiers": [
+                {
+                  "skill": "perception",
+                  "modifier": 5
+                }
+              ],
+              "passivePerception": 15,
+              "communication": {
+                "kind": "none"
+              },
+              "actions": [
+                {
+                  "kind": "executable",
+                  "procedureOrdinal": 1,
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 4
+                          },
+                          "static": 15
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
+                  "resourceRefs": {
+                    "kind": "none"
+                  }
+                },
+                {
+                  "kind": "textOnly",
+                  "procedureOrdinal": 2,
+                  "name": "Claws",
+                  "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 8 (1d8 + 4) Slashing damage. If the target is a Large or smaller creature and the allosaurus moved 30+ feet straight toward it immediately before the hit, the target has the Prone condition, and the allosaurus can make one Bite attack against it.",
+                  "reason": "unsupported_action_shape",
+                  "resourceRefs": {
+                    "kind": "none"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "animals.md:3-71"
+            },
+            "rulesExcerpt": "## Allosaurus\n\n_Large Beast (Dinosaur), Unaligned_\n\n**AC** 13 **Initiative** +1 (11) <br>\n**HP** 51 (6d10 + 18) <br>\n**Speed** 60 ft. <br>\n\n<table>\n  <thead>\n    <tr>\n      <th></th>\n      <th></th>\n      <th>MOD</th>\n      <th>SAVE</th>\n      <th></th>\n      <th></th>\n      <th>MOD</th>\n      <th>SAVE</th>\n      <th></th>\n      <th></th>\n      <th>MOD</th>\n      <th>SAVE</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>STR</strong></td>\n      <td>19</td>\n      <td>+4</td>\n      <td>+4</td>\n      <td><strong>DEX</strong></td>\n      <td>13</td>\n      <td>+1</td>\n      <td>+1</td>\n      <td><strong>CON</strong></td>\n      <td>17</td>\n      <td>+3</td>\n      <td>+3</td>\n    </tr>\n    <tr>\n      <td><strong>INT</strong></td>\n      <td>2</td>\n      <td>−4</td>\n      <td>−4</td>\n      <td><strong>WIS</strong></td>\n      <td>12</td>\n      <td>+1</td>\n      <td>+1</td>\n      <td><strong>CHA</strong></td>\n      <td>5</td>\n      <td>−3</td>\n      <td>−3</td>\n    </tr>\n  </tbody>\n</table>\n\n**Skills** Perception +5<br>\n**Senses** Passive Perception 15<br>\n**Languages** None<br>\n**CR** 2 (XP 450; PB +2)\n\n### Actions\n\n<hr>\n\n**_Bite._** _Melee Attack Roll:_ +6, reach 5 ft. _Hit:_ 15 (2d10 + 4) Piercing damage.\n\n**_Claws._** _Melee Attack Roll:_ +6, reach 5 ft. _Hit:_ 8 (1d8 + 4) Slashing damage. If the target is a Large or smaller creature and the allosaurus moved 30+ feet straight toward it immediately before the hit, the target has the Prone condition, and the allosaurus can make one Bite attack against it."
+          }
+        ]
+      },
+      "name": "canonical dependency role: unit.mechanics.effects[].spellId",
+      "expected": {
+        "production": {
+          "tag": "rejected",
+          "issues": [
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].mechanics.effects[1].spellId",
+              "targetKind": "unit",
+              "targetId": "bless",
+              "relation": "spell-reference"
+            }
+          ]
+        },
+        "independent": {
+          "tag": "rejected",
+          "issues": [
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].mechanics.effects[1].spellId",
+              "targetKind": "unit",
+              "targetId": "bless",
+              "relation": "spell-reference"
             }
           ]
         }
@@ -279029,7 +280882,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The balor has Advantage on saving throws against spells and other magical effects."
+                  "description": "The balor has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -279669,7 +281525,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -280078,7 +281937,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -283430,7 +285292,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -286934,7 +288799,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -287580,7 +289448,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -291178,7 +293049,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The deva has Advantage on saving throws against spells and other magical effects."
+                  "description": "The deva has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -291528,7 +293402,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The djinni has Advantage on saving throws against spells and other magical effects."
+                  "description": "The djinni has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -292974,7 +294851,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The dryad has Advantage on saving throws against spells and other magical effects."
+                  "description": "The dryad has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Speak with Beasts and Plants",
@@ -293508,7 +295388,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects."
+                  "description": "The efreeti has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Wishes",
@@ -293731,7 +295614,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects."
+                  "description": "The erinyes has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Magic Rope",
@@ -294808,7 +296694,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -296618,7 +298507,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects."
+                  "description": "The glabrezu has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -302661,7 +304553,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hezrou has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Stench",
@@ -303826,7 +305721,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -304213,7 +306111,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The devil has Advantage on saving throws against spells and other magical effects."
+                  "description": "The devil has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -304419,7 +306320,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The imp has Advantage on saving throws against spells and other magical effects."
+                  "description": "The imp has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -305102,7 +307006,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -307298,7 +309205,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The archmage has Advantage on saving throws against spells and other magical effects."
+                  "description": "The archmage has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -307859,7 +309769,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The marilith has Advantage on saving throws against spells and other magical effects."
+                  "description": "The marilith has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reactive",
@@ -310278,7 +312191,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The mummy has Advantage on saving throws against spells and other magical effects."
+                  "description": "The mummy has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Undead Restoration",
@@ -310528,7 +312444,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects."
+                  "description": "The nalfeshnee has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -310828,7 +312747,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The hag has Advantage on saving throws against spells and other magical effects."
+                  "description": "The hag has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Soul Bag",
@@ -313164,7 +315086,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pit fiend has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -313457,7 +315382,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The planetar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The planetar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -314204,7 +316132,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects."
+                  "description": "The pseudodragon has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -314639,7 +316570,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The quasit has Advantage on saving throws against spells and other magical effects."
+                  "description": "The quasit has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -317333,7 +319267,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The satyr has Advantage on saving throws against spells and other magical effects."
+                  "description": "The satyr has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -320184,7 +322121,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The solar has Advantage on saving throws against spells and other magical effects."
+                  "description": "The solar has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -320562,7 +322502,10 @@
               "traits": [
                 {
                   "name": "Magic Resistance",
-                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects."
+                  "description": "The sphinx has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -322485,7 +324428,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The golem has Advantage on saving throws against spells and other magical effects."
+                  "description": "The golem has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -323346,7 +325292,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects."
+                  "description": "The tarrasque has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 },
                 {
                   "name": "Reflective Carapace",
@@ -324564,7 +326513,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects."
+                  "description": "The unicorn has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },
@@ -325493,7 +327445,10 @@
                 },
                 {
                   "name": "Magic Resistance",
-                  "description": "The vrock has Advantage on saving throws against spells and other magical effects."
+                  "description": "The vrock has Advantage on saving throws against spells and other magical effects.",
+                  "effect": {
+                    "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+                  }
                 }
               ]
             },

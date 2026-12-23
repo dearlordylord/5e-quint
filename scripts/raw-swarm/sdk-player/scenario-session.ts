@@ -42,6 +42,7 @@ import {
   RANGED_ATTACK_ENEMY_PROXIMITY_FEET,
   SHOVE_TARGET_REACH_FEET,
   battleTablePositionId,
+  battleObserverSensesForContext,
   battleRuntimeSessionFollows,
   combatantEffectiveSize,
   deriveOrdinaryMovementTableRouteFacts,
@@ -650,6 +651,7 @@ export function scenarioOpportunityAttackExecutionCandidates(input: {
     input.session.battle.state,
     input.reactorId,
     input.moverId,
+    battleObserverSensesForContext(input.session.battle.context),
   );
   const statBlockOptions = candidates.flatMap(({ selection }) =>
     selection.attackAbility === undefined ? [selection] : [],
@@ -2234,17 +2236,17 @@ export function planScenarioMovement(input: {
           const threat = {
             reactorId: candidate.reactorId,
             distanceFeet: movementFeet(Number(before.relation.distanceFeet)),
+            // The guard above plans a threat only along an open line, so a
+            // reactor whose Blindsight alone reaches the mover gets none.
+            moverSightFacts: {
+              hasSightLine: before.relation.attackerCanSeeTarget,
+              illumination: input.session.battlefield.ambientIllumination,
+            },
             ...candidate.selection,
           };
           if (
-            provokedOpportunityAttacks.some((threat) =>
-              opportunityAttackThreatIdentityEqual(threat, {
-                reactorId: candidate.reactorId,
-                distanceFeet: movementFeet(
-                  Number(before.relation.distanceFeet),
-                ),
-                ...candidate.selection,
-              }),
+            provokedOpportunityAttacks.some((provoked) =>
+              opportunityAttackThreatIdentityEqual(provoked, threat),
             )
           ) {
             return Result.fail({

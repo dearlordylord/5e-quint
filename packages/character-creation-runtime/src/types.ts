@@ -42,6 +42,7 @@ import {
   type HP,
   type Index as IndexType,
   type NonNegativeInteger as NonNegativeIntegerType,
+  type OwnedItemInstanceId,
   type PositiveInteger as PositiveIntegerType,
   type WeaponGrip,
 } from "@dnd/shared/types";
@@ -67,6 +68,7 @@ import type {
   WizardSpellcastingCreation,
 } from "@dnd/surface/surface/types";
 import { RolledHigherLevelClassHitPointRuleSchema } from "./character-progression-types.ts";
+import type { MulticlassPrerequisiteShortfall } from "./multiclass-prerequisites.ts";
 import type {
   CharacterBuildProgression,
   CharacterProgression,
@@ -76,7 +78,10 @@ import type {
   RolledHitDieResultAboveHitDie,
 } from "./character-progression-types.ts";
 
-import type { CharacterDevelopment } from "./character-development-types.ts";
+import type {
+  CharacterDevelopment,
+  RetainedCharacterEquipment,
+} from "./character-development-types.ts";
 
 export { SUPPORTED_ABILITY_SCORE_METHODS, abilityScoreAssignment };
 export type { SupportedAbilityScoreMethod };
@@ -1272,8 +1277,10 @@ export type CreationFinalizationIllegalCause =
       readonly tag: "invalidSpeciesLineageSelection";
       readonly traitUnitId: UnitRecord["id"];
     }
-  | { readonly tag: "multipleSpellcastingSlotPools" }
-  | { readonly tag: "multiplePactMagicSlotPools" };
+  | { readonly tag: "multiplePactMagicSlotPools" }
+  | ({
+      readonly tag: "multiclassPrerequisitesNotMet";
+    } & MulticlassPrerequisiteShortfall);
 
 export type CharacterBuildProjectionCause =
   | {
@@ -1712,6 +1719,12 @@ export type CharacterBuildLoadout = {
   readonly offHandWeapon?: {
     readonly itemId: CharacterEquipmentItemId<"off">;
   };
+  /**
+   * The owned magic items the character wears, or has on their person if that
+   * is all they ask for (Stone of Good Luck). One of those is listed here, not
+   * as `heldItem`, even while it is in a hand. Omission means none.
+   */
+  readonly wornItems?: NonEmptyReadonlyArray<OwnedItemInstanceId>;
 };
 
 export const CHARACTER_SPELLCASTING_FOCUS_KINDS = ["arcane"] as const;
@@ -1777,6 +1790,8 @@ export type CharacterBuildEquipment = {
   readonly startingEquipmentCurrencyRemainderCp: CopperPieceAmount;
   readonly owned: readonly CharacterBuildOwnedEquipmentItem[];
   readonly loadout: CharacterBuildLoadout;
+  /** The owned magic items the character is attuned to. Omission means none. */
+  readonly attunements?: NonNullable<RetainedCharacterEquipment["attunements"]>;
 };
 
 export type CharacterBuildClassFeatureLanguage =

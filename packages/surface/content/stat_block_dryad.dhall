@@ -30,7 +30,7 @@ in  { challengeRating = 1
         , bonusActions =
             [ T.textOnly { procedureOrdinal = 1, name = "Tree Stride", description = "If within 5 feet of a Large or bigger tree, the dryad teleports to an unoccupied space within 5 feet of a second Large or bigger tree that is within 60 feet of the previous tree.", reason = "unsupported_action_shape" }
             ]
-        , traits = [ T.trait { name = "Magic Resistance", description = "The dryad has Advantage on saving throws against spells and other magical effects.", effectKind = (None Text) }, T.trait { name = "Speak with Beasts and Plants", description = "The dryad can communicate with Beasts and Plants as if they shared a language.", effectKind = (None Text) } ]
+        , traits = [ T.trait { name = "Magic Resistance", description = "The dryad has Advantage on saving throws against spells and other magical effects.", effectKind = (Some "saving_throw_advantage_against_spell_or_other_magical_effect") }, T.trait { name = "Speak with Beasts and Plants", description = "The dryad can communicate with Beasts and Plants as if they shared a language.", effectKind = (None Text) } ]
         , alignment = { order = "neutral", morality = "neutral" }
         , communication = { kind = "spoken_and_understood", languages = { kind = "named", languages = [ "Elvish", "Sylvan" ] } }
         , creatureType = "fey"
