@@ -6,6 +6,7 @@ import {
   selectedWeaponMasteryUnitIds,
 } from "./mutable-class-choices.ts";
 import { weaponMasteryChoiceProfileForFeature } from "./weapon-mastery.ts";
+import { characterBuildAttunementIssues } from "./character-build-attunement.ts";
 import {
   ownedItemInstanceIssues,
   validateCharacterBuildEquipmentLoadout,
@@ -252,7 +253,8 @@ export function retainCharacterBuild(input: {
   readonly supportProfile?: CharacterCreationSupportProfile;
 }): Result.Result<StoredCharacterBuild, CharacterDevelopmentIssue> {
   const { build, unitLibrary } = input;
-  const { owned, loadout } = build.equipment;
+  const { startingEquipmentCurrencyRemainderCp: _coin, ...equipment } =
+    build.equipment;
   return Result.gen(function* () {
     const derived = yield* restoreCharacterDevelopment({
       ...input,
@@ -271,7 +273,7 @@ export function retainCharacterBuild(input: {
     return {
       development: build.development,
       preparedSpells,
-      equipment: { owned, loadout },
+      equipment,
       mutableFeatureSelections: retainMutableFeatureSelections(
         build,
         unitLibrary,
@@ -432,10 +434,7 @@ export function restoreCharacterBuildPlayState(input: {
 }
 
 export function validateRetainedCharacterEquipment(input: {
-  readonly build: Pick<
-    CharacterBuildProjection,
-    "progression" | "proficiencyChoices" | "equipment"
-  >;
+  readonly build: CharacterBuildProjection;
   readonly equipment: RetainedCharacterEquipment;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<void, RetainedEquipmentIssue> {
@@ -444,8 +443,11 @@ export function validateRetainedCharacterEquipment(input: {
   const starting = input.build.equipment.loadout;
   const causes = nonEmptyReadonlyArray([
     ...ownedItemInstanceIssues(input.equipment.owned, input.unitLibrary),
+    ...characterBuildAttunementIssues(input),
+    // The owned item's own issue already says that it needs a damage type.
     ...loadoutIssues.filter(
       (issue) =>
+        issue.tag !== "wornItemDamageTypeUnsettled" &&
         !(
           issue.tag === "armorTrainingRequired" &&
           issue.itemId === starting.armor

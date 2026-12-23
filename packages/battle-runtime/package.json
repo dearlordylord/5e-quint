@@ -9,6 +9,7 @@
     "./consumer-protocol": "./src/consumer-protocol.ts",
     "./protocol-codecs": "./src/protocol-codecs.ts",
     "./weapon-definition-admission": "./src/procedure-admission/weapon-definition.ts",
+    "./weapon-magic-template-admission": "./src/procedure-admission/weapon-magic-template.ts",
     "./stat-block-mechanics-admission": "./src/stat-block-mechanics-admission.ts",
     "./test-support": "./src/battle-runtime-session.test-support.ts"
   },
@@ -25,6 +26,7 @@
     "proof:qnt:persistent-area-identity:body": "../../scripts/assert-resource-lock.sh mbt && RUN_QNT_INDUCTIVE_PROOFS=1 vitest run src/battle-runtime-qnt-inductive-proofs.test.ts",
     "test:mbt:same-spell-area-overlap": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/same-spell-area-overlap.mbt.test.ts",
     "test:mbt:caster-sight": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/caster-sight.mbt.test.ts",
+    "test:mbt:observer-sight-decision": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/observer-sight-decision.mbt.test.ts",
     "test:mbt:acid-arrow-timing": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/acid-arrow-timing.mbt.test.ts",
     "test:mbt:after-hit-damage-riders": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/after-hit-damage-riders.mbt.test.ts",
     "test:mbt:weapon-hosted-attack-and-riders": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/weapon-hosted-attack-and-riders.mbt.test.ts",
@@ -85,6 +87,7 @@
     "test:mbt:weapon-attack-ordering": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/weapon-attack-ordering.mbt.test.ts",
     "test:mbt:rule-core-hit-point-damage": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/rule-core-hit-point-damage.mbt.test.ts",
     "test:mbt:spell-damage-zero-hit-point-protection": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-damage-zero-hit-point-protection.mbt.test.ts",
+    "test:mbt:spell-maximized-healing": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-maximized-healing.mbt.test.ts",
     "test:mbt:rule-core-feature-action-economy": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/rule-core-features.mbt.test.ts -t \"action economy feature family\"",
     "test:mbt:rule-core-feature-attack-riders": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/rule-core-features.mbt.test.ts -t \"attack rider feature family\"",
     "test:mbt:rule-core-feature-save-reactions": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/rule-core-features.mbt.test.ts -t \"save and reaction feature family\"",
@@ -107,6 +110,8 @@
     "test:mbt:attack-roll-defense": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/attack-roll-defense.mbt.test.ts",
     "test:mbt:marked-creature-defenses": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/marked-creature-defenses.mbt.test.ts",
     "test:mbt:spell-long-casting": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-long-casting.mbt.test.ts",
+    "test:mbt:spell-curse": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/spell-curse.mbt.test.ts",
+    "test:mbt:rolled-turn-behavior": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/rolled-turn-behavior.mbt.test.ts",
     "test:mbt:stat-block-profiled-spell-execution": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/stat-block-profiled-spell-execution.mbt.test.ts",
     "test:mbt:stat-block-spell-invocation": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/stat-block-spell-invocation.mbt.test.ts",
     "test:mbt:hit-order-suspension": ". ../../scripts/resource-lock-owner.sh && with_resource_lock_owner ../../scripts/with-mbt-lock.sh vitest run src/hit-order-suspension.mbt.test.ts"

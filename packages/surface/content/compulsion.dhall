@@ -1,6 +1,6 @@
 -- Compulsion — SRD 5.2.1 Spell, level 4, Enchantment.
 --
--- RAW (Spells / Descriptions A-D / Compulsion):
+-- RAW (Spells / Compulsion):
 --   "Each creature of your choice that you can see within range must
 --    succeed on a Wisdom saving throw or have the Charmed condition
 --    until the spell ends."
@@ -11,28 +11,47 @@
 --    moving in this way, a target repeats the save, ending the spell
 --    on itself on a success."
 --
--- VALIDATION REFERENCE (landed: TargetSelection.any_number). First
--- pressure case for the new `any_number` target-selection mode —
--- "each creature of your choice within range" with no numeric cap.
--- Shared widening with Beacon of Hope and Divine Word.
---
--- Core shape encoded: WIS save → Charmed + concentration 1 minute
--- over an any_number target selection. Exercises the save_gate phase
--- with apply_condition EffectAtom.
---
--- DEFERRED. The ongoing Bonus-Action-directed-movement rider is not
--- encoded. It needs:
---   1. An activated-on-turn ongoing operation atom (caster BA during
---      concentration triggers forced movement on each charmed target).
---   2. A post-movement repeat-save cadence ("after moving in this way,
---      a target repeats the save") — new cadence variant beyond the
---      current `end_of_target_turn` in RepeatSaveSpec. See DEFERRED.md
---      §A9 (on-damage cadence) for the sibling case.
---   3. Spatial resolution ("safest route", "horizontal direction",
---      "as much of its movement as possible") is DM/caller agenda
---      per ARCHITECTURE.md §1.
---
--- "That you can see" — perception predicate, caller/DM agenda.
+-- save_gate Wis over any number of creatures. A failure gives Charmed and lets
+-- the caster's Bonus Action direct where the creature moves on its next turn.
+-- The repeat save comes after that movement. Concentration of up to 1 minute
+-- bounds it. "That you can see", the safest route and how far the creature can
+-- go in the direction are the table's to answer.
+
+let Effect =
+      { kind : Text
+      , condition : Optional Text
+      , whileCondition : Optional Text
+      , designationCost : Optional Text
+      , direction : Optional Text
+      , timing : Optional Text
+      , distance : Optional Text
+      , route : Optional Text
+      }
+
+let noEffectFields : Effect =
+      { kind = ""
+      , condition = None Text
+      , whileCondition = None Text
+      , designationCost = None Text
+      , direction = None Text
+      , timing = None Text
+      , distance = None Text
+      , route = None Text
+      }
+
+let charmed : Effect =
+      noEffectFields //  { kind = "apply_condition", condition = Some "charmed" }
+
+let casterDirectedMovement : Effect =
+      noEffectFields
+        //  { kind = "caster_directed_movement"
+            , whileCondition = Some "charmed"
+            , designationCost = Some "bonus_action"
+            , direction = Some "horizontal"
+            , timing = Some "target_next_turn"
+            , distance = Some "as_far_as_possible"
+            , route = Some "safest_available"
+            }
 
 let compulsion =
       { kind = "spell"
@@ -40,7 +59,7 @@ let compulsion =
       , name = "Compulsion"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-A-D#Compulsion"
+          , section = "spells.md#Compulsion"
           }
 
       , mechanics =
@@ -62,16 +81,24 @@ let compulsion =
                     , label = "target"
                     , value =
                         { kind = "target"
-                        , selection = { mode = "any_number" }
+                        , selection =
+                            { mode = "any_number"
+                            , targetKinds = [ "creature" ]
+                            }
                         }
                     }
                 , ability = "wis"
                 , dc = { kind = "caster_spell_save_dc" }
                 , onFail =
-                    { kind = "apply_condition"
-                    , condition = "charmed"
+                    { kind = "composite"
+                    , effects = [ charmed, casterDirectedMovement ]
                     }
                 , onSuccess = { kind = "none" }
+                , repeatSaves =
+                    [ { cadence = "after_caster_directed_movement"
+                      , onSuccess = "ends_on_target"
+                      }
+                    ]
                 }
               ]
           }

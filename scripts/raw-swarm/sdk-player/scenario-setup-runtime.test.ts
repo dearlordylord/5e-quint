@@ -33,6 +33,7 @@ import {
   type StatBlockAttackDamageSelection,
   type StatBlockDamageComponentNotation,
 } from "../../../packages/battle-runtime/src/index.ts";
+import { battleStatBlockProcedureExecutionRef } from "../../../packages/battle-runtime/src/identity.ts";
 import {
   battleRuntimeContextFromCharacterAdmission,
   battleRuntimeSessionFromAdmittedContext,
@@ -2445,6 +2446,118 @@ describe("scenario setup public-SDK boundary", () => {
         message: expect.stringContaining("malformed Opportunity Attack threat"),
       },
     });
+    // A "Melee or Ranged" Stat Block attack's selection names its chosen type.
+    const chosenTypeThreat = (
+      decisionId: string,
+      threat: Readonly<Record<string, unknown>>,
+    ) =>
+      tableAuthoredSpatialDecision({
+        decisionId,
+        question: tableMovementDecision.question,
+        answer: {
+          ...tableMovementDecision.answer,
+          provokedOpportunityAttacks: [
+            { reactorId: sourceId, distanceFeet: 5, ...threat },
+          ],
+        },
+      });
+    const statBlockThreatFields = {
+      procedureRef: battleStatBlockProcedureExecutionRef(
+        battleStatBlockExecutionScopeRef(
+          battleId("chosen-type-threat"),
+          sourceId,
+          battleExecutionScopeOrdinal(0),
+        ),
+        NonNegativeInteger(0),
+      ),
+      statBlockDamageSelection: [
+        {
+          componentRef: { kind: "baseDamageComponent", ordinal: 1 },
+          notation: "static",
+        },
+      ],
+    };
+    expect(
+      chosenTypeThreat("chosen-type-threat", {
+        ...statBlockThreatFields,
+        statBlockAttackType: "melee",
+      }),
+    ).toMatchObject({
+      _tag: "Success",
+      success: {
+        answer: {
+          provokedOpportunityAttacks: [
+            {
+              reactorId: sourceId,
+              distanceFeet: 5,
+              ...statBlockThreatFields,
+              statBlockAttackType: "melee",
+            },
+          ],
+        },
+      },
+    });
+    for (const [decisionId, threat] of [
+      [
+        "unknown-type-threat",
+        { ...statBlockThreatFields, statBlockAttackType: "thrown" },
+      ],
+      [
+        "character-type-threat",
+        {
+          procedureRef: characterAttackProcedureRef,
+          attackAbility: "str",
+          attackDamageType: "slashing",
+          statBlockAttackType: "melee",
+        },
+      ],
+    ] as const) {
+      expect(chosenTypeThreat(decisionId, threat)).toMatchObject({
+        _tag: "Failure",
+        failure: {
+          tag: "invalid-spatial-decision",
+          message: expect.stringContaining(
+            "malformed Opportunity Attack threat",
+          ),
+        },
+      });
+    }
+    const threatWithSightFacts = (moverSightFacts: unknown) =>
+      tableAuthoredSpatialDecision({
+        decisionId: "threat-sight-facts",
+        question: tableMovementDecision.question,
+        answer: {
+          ...tableMovementDecision.answer,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: sourceId,
+              distanceFeet: 5,
+              procedureRef: characterAttackProcedureRef,
+              attackAbility: "str",
+              attackDamageType: "slashing",
+              moverSightFacts,
+            },
+          ],
+        },
+      });
+    const darkSightFacts = { hasSightLine: true, illumination: "darkness" };
+    expect(threatWithSightFacts(darkSightFacts)).toMatchObject({
+      _tag: "Success",
+      success: {
+        answer: {
+          provokedOpportunityAttacks: [{ moverSightFacts: darkSightFacts }],
+        },
+      },
+    });
+    expect(
+      threatWithSightFacts({ ...darkSightFacts, seesMover: true }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "invalid-spatial-decision",
+        message: expect.stringContaining("malformed Opportunity Attack threat"),
+      },
+    });
     const malformedTraversalIdentity = tableAuthoredSpatialDecision({
       decisionId: "malformed-traversal-identity",
       question: tableMovementDecision.question,
@@ -4378,6 +4491,7 @@ describe("scenario setup public-SDK boundary", () => {
       }).map(({ reactorId: candidateReactorId, selection }) => ({
         reactorId: candidateReactorId,
         distanceFeet: movementFeet(5),
+        moverSightFacts: { hasSightLine: true, illumination: "brightLight" },
         ...selection,
       })),
     );

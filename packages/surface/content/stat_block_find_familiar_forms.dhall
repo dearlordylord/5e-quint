@@ -1,4 +1,6 @@
-[ { challengeRating = 0.0
+let T = ./_stat_block_types.dhall
+
+in  [ { challengeRating = 0.0
   , id = "stat_block_bat"
   , kind = "statBlock"
   , name = "Bat"
@@ -112,7 +114,7 @@
       [ { feet = { kind = "literal", value = 5 }, kind = "walk" }
       , { feet = { kind = "literal", value = 30 }, kind = "fly" }
       ]
-    , traits = None (List { description : Text, name : Text })
+    , traits = None (List T.Trait)
     }
   }
 , { challengeRating = 0.0
@@ -234,10 +236,12 @@
       , { feet = { kind = "literal", value = 40 }, kind = "climb" }
       ]
     , traits = Some
-      [ { description =
-            "The cat's jump distance is determined using its Dexterity rather than its Strength."
-        , name = "Jumper"
-        }
+      [ T.trait
+            { name = "Jumper"
+            , description =
+                "The cat's jump distance is determined using its Dexterity rather than its Strength."
+            , effectKind = None Text
+            }
       ]
     }
   }
@@ -359,13 +363,17 @@
       , { feet = { kind = "literal", value = 20 }, kind = "swim" }
       ]
     , traits = Some
-      [ { description = "The frog can breathe air and water."
-        , name = "Amphibious"
-        }
-      , { description =
-            "The frog's Long Jump is up to 10 feet and its High Jump is up to 5 feet with or without a running start."
-        , name = "Standing Leap"
-        }
+      [ T.trait
+            { name = "Amphibious"
+            , description = "The frog can breathe air and water."
+            , effectKind = None Text
+            }
+      , T.trait
+            { name = "Standing Leap"
+            , description =
+                "The frog's Long Jump is up to 10 feet and its High Jump is up to 5 feet with or without a running start."
+            , effectKind = None Text
+            }
       ]
     }
   }
@@ -484,7 +492,7 @@
       [ { feet = { kind = "literal", value = 10 }, kind = "walk" }
       , { feet = { kind = "literal", value = 60 }, kind = "fly" }
       ]
-    , traits = None (List { description : Text, name : Text })
+    , traits = None (List T.Trait)
     }
   }
 , { challengeRating = 0.0
@@ -602,10 +610,12 @@
       , { feet = { kind = "literal", value = 20 }, kind = "climb" }
       ]
     , traits = Some
-      [ { description =
-            "The lizard can climb difficult surfaces, including along ceilings, without needing to make an ability check."
-        , name = "Spider Climb"
-        }
+      [ T.trait
+            { name = "Spider Climb"
+            , description =
+                "The lizard can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+            , effectKind = None Text
+            }
       ]
     }
   }
@@ -725,13 +735,17 @@
       , { feet = { kind = "literal", value = 30 }, kind = "swim" }
       ]
     , traits = Some
-      [ { description =
-            "The octopus can move through a space as narrow as 1 inch without expending extra movement to do so."
-        , name = "Compression"
-        }
-      , { description = "The octopus can breathe only underwater."
-        , name = "Water Breathing"
-        }
+      [ T.trait
+            { name = "Compression"
+            , description =
+                "The octopus can move through a space as narrow as 1 inch without expending extra movement to do so."
+            , effectKind = None Text
+            }
+      , T.trait
+            { name = "Water Breathing"
+            , description = "The octopus can breathe only underwater."
+            , effectKind = None Text
+            }
       ]
     }
   }
@@ -853,10 +867,12 @@
       , { feet = { kind = "literal", value = 60 }, kind = "fly" }
       ]
     , traits = Some
-      [ { description =
-            "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
-        , name = "Flyby"
-        }
+      [ T.trait
+            { name = "Flyby"
+            , description =
+                "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+            , effectKind = None Text
+            }
       ]
     }
   }
@@ -975,10 +991,12 @@
       , { feet = { kind = "literal", value = 20 }, kind = "climb" }
       ]
     , traits = Some
-      [ { description =
-            "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
-        , name = "Agile"
-        }
+      [ T.trait
+            { name = "Agile"
+            , description =
+                "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+            , effectKind = None Text
+            }
       ]
     }
   }
@@ -1099,10 +1117,12 @@
       , { feet = { kind = "literal", value = 50 }, kind = "fly" }
       ]
     , traits = Some
-      [ { description =
-            "The raven can mimic simple sounds it has heard, such as a whisper or chitter. A hearer can discern the sounds are imitations with a successful DC 10 Wisdom (Insight) check."
-        , name = "Mimicry"
-        }
+      [ T.trait
+            { name = "Mimicry"
+            , description =
+                "The raven can mimic simple sounds it has heard, such as a whisper or chitter. A hearer can discern the sounds are imitations with a successful DC 10 Wisdom (Insight) check."
+            , effectKind = None Text
+            }
       ]
     }
   }
@@ -1229,14 +1249,18 @@
       , { feet = { kind = "literal", value = 20 }, kind = "climb" }
       ]
     , traits = Some
-      [ { description =
-            "The spider can climb difficult surfaces, including along ceilings, without needing to make an ability check."
-        , name = "Spider Climb"
-        }
-      , { description =
-            "The spider ignores movement restrictions caused by webs, and the spider knows the location of any other creature in contact with the same web."
-        , name = "Web Walker"
-        }
+      [ T.trait
+            { name = "Spider Climb"
+            , description =
+                "The spider can climb difficult surfaces, including along ceilings, without needing to make an ability check."
+            , effectKind = None Text
+            }
+      , T.trait
+            { name = "Web Walker"
+            , description =
+                "The spider ignores movement restrictions caused by webs, and the spider knows the location of any other creature in contact with the same web."
+            , effectKind = None Text
+            }
       ]
     }
   }
@@ -1358,7 +1382,7 @@
       [ { feet = { kind = "literal", value = 30 }, kind = "walk" }
       , { feet = { kind = "literal", value = 30 }, kind = "climb" }
       ]
-    , traits = None (List { description : Text, name : Text })
+    , traits = None (List T.Trait)
     }
   }
 , { challengeRating = 0.125
@@ -1479,7 +1503,7 @@
       [ { feet = { kind = "literal", value = 30 }, kind = "walk" }
       , { feet = { kind = "literal", value = 30 }, kind = "swim" }
       ]
-    , traits = None (List { description : Text, name : Text })
+    , traits = None (List T.Trait)
     }
   }
 , { challengeRating = 1.0
@@ -1719,10 +1743,13 @@
       , { feet = { kind = "literal", value = 40 }, kind = "fly" }
       ]
     , traits = Some
-      [ { description =
-            "The imp has Advantage on saving throws against spells and other magical effects."
-        , name = "Magic Resistance"
-        }
+      [ T.trait
+            { name = "Magic Resistance"
+            , description =
+                "The imp has Advantage on saving throws against spells and other magical effects."
+            , effectKind = Some
+                "saving_throw_advantage_against_spell_or_other_magical_effect"
+            }
       ]
     }
   }
@@ -1945,10 +1972,13 @@
       , { feet = { kind = "literal", value = 60 }, kind = "fly" }
       ]
     , traits = Some
-      [ { description =
-            "The pseudodragon has Advantage on saving throws against spells and other magical effects."
-        , name = "Magic Resistance"
-        }
+      [ T.trait
+            { name = "Magic Resistance"
+            , description =
+                "The pseudodragon has Advantage on saving throws against spells and other magical effects."
+            , effectKind = Some
+                "saving_throw_advantage_against_spell_or_other_magical_effect"
+            }
       ]
     }
   }

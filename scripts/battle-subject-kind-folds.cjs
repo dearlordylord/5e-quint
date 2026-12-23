@@ -63,6 +63,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "move":
     case "standFromProne":
     case "dropProne":
+    case "escapeGrappleWithMovement":
     case "fixedCostMovementReplacement":
     case "creatureFalls":
       return "runtimeMovement";
@@ -83,6 +84,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "reportEmanationAuraMembers":
     case "resolveFallDamageLanding":
     case "resolveGrantedFlightEnd":
+    case "resolveMeleeHitRetaliatoryDamage":
       return "runtimeTableDecision";
     case "releaseGrapple":
       return "runtimeLinkRelease";
@@ -104,6 +106,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "endOngoingFeature":
       return "runtimeEffectCleanup";
     case "directionalPersistentAreaDirectionChange":
+    case "designateDirectedMove":
     case "movableZoneReposition":
     case "movableZoneRam":
       return "runtimeEffectControl";
@@ -132,6 +135,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "executeCompelledDrop":
     case "executeCompelledApproach":
     case "executeCompelledFlee":
+    case "executeDirectedMove":
       return "runtimeCompelledAction";
     case "controlledVerticalSuspensionAltitudeControl":
       return "runtimeAltitudeControl";

@@ -161,4 +161,41 @@ describe("extracted Stat Block parity branches", () => {
         .every((entry) => entry.closedBoundary.owner.length > 0),
     ).toBe(true);
   });
+
+  test("closes a trait that lets a form succeed on a failed saving throw", () => {
+    const rat = assertStatBlockForTest(
+      statBlockCatalog,
+      statBlockId("stat_block_rat"),
+    );
+    const inventory = wildShapeFormActionSurfaceInventory({
+      forms: [
+        {
+          ...rat,
+          statBlock: {
+            ...rat.statBlock,
+            traits: [
+              {
+                name: "Synthetic Defiance",
+                description: "A synthetic trait description.",
+                effect: {
+                  kind: "choose_success_on_failed_saving_throw",
+                  uses: { kind: "fixed", uses: PositiveInteger(1) },
+                },
+              },
+            ],
+          },
+        },
+      ],
+      profile: allBeastFormsProfile,
+    });
+
+    expect(inventory).toContainEqual(
+      expect.objectContaining({
+        category: "traitDerivedFailedSavingThrowSuccess",
+        closedBoundary: expect.objectContaining({
+          owner: "battle-runtime Stat Block trait failed-saving-throw success",
+        }),
+      }),
+    );
+  });
 });

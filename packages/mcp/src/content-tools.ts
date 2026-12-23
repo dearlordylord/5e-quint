@@ -65,6 +65,7 @@ const StatBlockDiscoveryEntrySchema = Schema.Struct({
   statBlockId: Schema.String,
   name: Schema.String,
   size: StatBlockSizeSummarySchema,
+  usesDependOnLair: Schema.Boolean,
   creatureType: Schema.String,
   challengeRating: ChallengeRatingSchema,
   armorClass: Schema.Finite,
@@ -288,6 +289,7 @@ export function handleContentToolCall(
             statBlockId: summary.statBlockId,
             name: summary.name,
             size: summary.size,
+            usesDependOnLair: summary.usesDependOnLair,
             creatureType: summary.creatureType,
             challengeRating: record.challengeRating,
             armorClass: summary.armorClass,
@@ -298,7 +300,7 @@ export function handleContentToolCall(
         total: records.length,
         nextOffset:
           offset + page.length < records.length ? offset + page.length : null,
-        next: "Use a returned statBlockId in start_battle, or call inspect_stat_block to read its complete combat details. Follow nextOffset with the same query while it is non-null. For alternative Sizes, pass one returned option as the combatant size.",
+        next: "Use a returned statBlockId in start_battle, or call inspect_stat_block to read its complete combat details. Follow nextOffset with the same query while it is non-null. For alternative Sizes, pass one returned option as the combatant size. When usesDependOnLair is true, pass inLair as the table rules.",
       });
     }),
     Match.when({ name: contentToolNames.listCatalogUnits }, () =>

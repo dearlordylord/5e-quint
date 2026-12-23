@@ -13,7 +13,7 @@
 //   that elapse".
 // - rules-glossary.md, Condition: "A condition doesn't stack with itself; a
 //   recipient either has a condition or doesn't."
-// - ASSUMPTIONS.md A112: a later hit of the same attack, and how long the
+// - ASSUMPTIONS.md A129: a later hit of the same attack, and how long the
 //   creature can't regain Hit Points.
 // - ASSUMPTIONS.md A131: a condition whose saves come after the battle.
 module statBlockTimedConditionOnHit {

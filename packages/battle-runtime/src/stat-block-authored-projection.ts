@@ -20,6 +20,7 @@ import type {
   StandaloneCreatureSpeed,
   StandaloneStatBlock,
   StandaloneStatBlockSpeedEntry,
+  StatBlockUses,
 } from "@dnd/surface/surface/stat-block-types";
 import type {
   BattleStatBlockAuthoredProcedurePresentation,
@@ -33,6 +34,7 @@ import {
   type BattleStatBlockRuntimeResource,
   type BattleStatBlockRuntimeSpeed,
   type BattleStatBlockRuntimeSense,
+  type StatBlockCreatureUses,
 } from "./stat-block-execution-state.ts";
 import type { StatBlockActionProjectionSection } from "./stat-block-presentation-contract.ts";
 import {
@@ -42,6 +44,11 @@ import {
   supportedStatBlockAttackOrdinals,
   type AuthoredExecutableProcedureEntry,
 } from "./procedure-admission/stat-block-procedure-execution-decision.ts";
+import {
+  statBlockTraitSavingThrowRollModes,
+  statBlockFailedSavingThrowSuccessUses,
+} from "./statblock-action-execution-support.ts";
+import { optionalProperty } from "./optional-property.ts";
 import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
 import { resolveAuthoredStatBlockDamageType } from "./stat-block-damage-type-choice.ts";
 import type {
@@ -108,6 +115,75 @@ export function resolveAuthoredStatBlockChoices(
 }
 
 /**
+ * Settles uses that a creature has more of in its lair, once the table has said
+ * whether it is there. A Stat Block with no such uses is returned as it is, so
+ * the table may say so for any creature.
+ */
+export function resolveAuthoredStatBlockLairPresence(
+  record: StatBlockRecord,
+  inLair: boolean | undefined,
+): StatBlockRecord {
+  if (inLair === undefined) return record;
+  const { legendaryActions, traits, ...statBlock } = record.statBlock;
+  return {
+    ...record,
+    statBlock: {
+      ...statBlock,
+      ...(traits === undefined
+        ? {}
+        : {
+            traits: mapReadonlyNonEmptyArray(traits, (trait) =>
+              trait.effect?.kind === "choose_success_on_failed_saving_throw"
+                ? {
+                    ...trait,
+                    effect: {
+                      ...trait.effect,
+                      uses: usesForLairPresence(trait.effect.uses, inLair),
+                    },
+                  }
+                : trait,
+            ),
+          }),
+      ...(legendaryActions === undefined
+        ? {}
+        : {
+            legendaryActions: {
+              ...legendaryActions,
+              uses: usesForLairPresence(legendaryActions.uses, inLair),
+            },
+          }),
+    },
+  };
+}
+
+/**
+ * Whether battle initialization needs the table to say if the creature is in
+ * its lair.
+ */
+export function statBlockUsesDependOnLair(record: StatBlockRecord): boolean {
+  return Result.isFailure(settledCreatureUses(record.statBlock));
+}
+
+function usesForLairPresence(
+  uses: StatBlockUses,
+  inLair: boolean,
+): StatBlockUses {
+  return Match.value(uses).pipe(
+    Match.when({ kind: "fixed" }, (fixed) => fixed),
+    Match.when(
+      { kind: "lair_bonus" },
+      ({ usesOutsideLair, additionalUsesInLair }) => ({
+        kind: "fixed" as const,
+        uses: PositiveInteger(
+          inLair ? usesOutsideLair + additionalUsesInLair : usesOutsideLair,
+        ),
+      }),
+    ),
+    Match.exhaustive,
+  );
+}
+
+/**
  * The catalog admission boundary. The authored record is consumed once;
  * execution receives only literal mechanics and ordinal bindings while the
  * presentation companion retains source identity and exact prose.
@@ -143,7 +219,7 @@ export function projectAuthoredStatBlock(
     admitted.flatMap((projection) =>
       projection.kind === "executable" ? [projection.runtime] : [],
     ),
-    scalarProjection.success.legendaryActionUses,
+    scalarProjection.success.uses,
   );
   return Result.succeed({
     runtime,
@@ -154,7 +230,7 @@ export function projectAuthoredStatBlock(
 type AuthoredStatBlockScalarProjection = {
   readonly size: Size;
   readonly speeds: ReadonlyNonEmptyArray<BattleStatBlockRuntimeSpeed>;
-  readonly legendaryActionUses: BattleStatBlockExecutionSource["legendaryActionUses"];
+  readonly uses: StatBlockCreatureUses;
 };
 
 /** Why the Stat Block's Resistances and Immunities aren't settled, if so. */
@@ -189,16 +265,30 @@ function authoredStatBlockScalarProjection(
   if (unsettledDefense !== null) {
     return Result.fail(failure(unsettledDefense));
   }
-  const legendaryActionUses = authoredLegendaryActionUses(
-    source.legendaryActions?.uses,
-  );
-  if (Result.isFailure(legendaryActionUses)) {
-    return Result.fail(legendaryActionUses.failure);
-  }
-  return Result.succeed({
+  return Result.map(settledCreatureUses(source), (uses) => ({
     size,
     speeds: mapReadonlyNonEmptyArray(concreteSpeeds, runtimeSpeed),
+    uses,
+  }));
+}
+
+/** The uses that belong to the whole creature, once they don't depend on its lair. */
+function settledCreatureUses(
+  source: StandaloneStatBlock,
+): Result.Result<StatBlockCreatureUses, BattleStatBlockProjectionFailure> {
+  const legendaryActionUses = settledUses(source.legendaryActions?.uses);
+  const failedSavingThrowSuccessUses = settledUses(
+    statBlockFailedSavingThrowSuccessUses(source.traits),
+  );
+  if (
+    Result.isFailure(legendaryActionUses) ||
+    Result.isFailure(failedSavingThrowSuccessUses)
+  ) {
+    return Result.fail(failure("unresolvedLairPresence"));
+  }
+  return Result.succeed({
     legendaryActionUses: legendaryActionUses.success,
+    failedSavingThrowSuccessUses: failedSavingThrowSuccessUses.success,
   });
 }
 
@@ -209,7 +299,7 @@ function runtimeProjection(
   speeds: ReadonlyNonEmptyArray<BattleStatBlockRuntimeSpeed>,
   resources: readonly BattleStatBlockRuntimeResource[],
   procedures: readonly BattleStatBlockRuntimeProcedure[],
-  legendaryActionUses: BattleStatBlockExecutionSource["legendaryActionUses"],
+  { legendaryActionUses, failedSavingThrowSuccessUses }: StatBlockCreatureUses,
 ): BattleStatBlockExecutionSource {
   return {
     id: record.id,
@@ -217,7 +307,11 @@ function runtimeProjection(
     statBlock: runtimeStatBlockProjection(source, size, speeds),
     procedures,
     resources,
-    ...(legendaryActionUses === undefined ? {} : { legendaryActionUses }),
+    ...optionalProperty("legendaryActionUses", legendaryActionUses),
+    ...optionalProperty(
+      "failedSavingThrowSuccessUses",
+      failedSavingThrowSuccessUses,
+    ),
   };
 }
 
@@ -236,6 +330,7 @@ function runtimeStatBlockProjection(
     initiativeModifier: Integer(source.initiative.modifier),
     initiativeScore: NonNegativeInteger(source.initiative.score),
     passivePerception: NonNegativeInteger(source.passivePerception),
+    savingThrowRollModes: statBlockTraitSavingThrowRollModes(source.traits),
     ...(source.savingThrowModifiers === undefined
       ? {}
       : { savingThrowModifiers: source.savingThrowModifiers }),
@@ -655,21 +750,17 @@ function literalSize(size: StandaloneStatBlock["size"]): Size | null {
   return typeof size === "string" ? size : null;
 }
 
-function authoredLegendaryActionUses(
-  uses:
-    | NonNullable<StandaloneStatBlock["legendaryActions"]>["uses"]
-    | undefined,
-): Result.Result<
-  BattleStatBlockExecutionSource["legendaryActionUses"],
-  BattleStatBlockProjectionFailure
-> {
+/** Uses as a number, unless they still depend on whether the creature is in its lair. */
+function settledUses(
+  uses: StatBlockUses | undefined,
+): Result.Result<PositiveInteger | undefined, "dependsOnLairPresence"> {
   if (uses === undefined) return Result.succeed(undefined);
   return Match.value(uses).pipe(
     Match.when({ kind: "fixed" }, ({ uses: fixedUses }) =>
       Result.succeed(PositiveInteger(fixedUses)),
     ),
     Match.when({ kind: "lair_bonus" }, () =>
-      Result.fail(failure("unsupportedLairConditionalLegendaryActionUses")),
+      Result.fail("dependsOnLairPresence" as const),
     ),
     Match.exhaustive,
   );

@@ -5,6 +5,7 @@ import {
   subjectContinuationPhaseFor,
 } from "./subject-continuation-phase.ts";
 import { optionalProperty } from "../optional-property.ts";
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { Match } from "effect";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
 import type {
@@ -39,6 +40,7 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
 import type { SpellProcedureExecutionRegistry } from "./spell-procedure-profiles/execution-registry.ts";
+import { targetFillMovedByWard } from "./targeting-save-interdiction.ts";
 import { mergeObjectOutcomeResult } from "./object-outcome-accumulation.ts";
 
 const admittedReplayContinuationSubject = Symbol(
@@ -265,16 +267,28 @@ function recordedRollAnswer(
   return null;
 }
 
+/**
+ * The submitted fills beyond the recorded ones, which arrive again in the order
+ * recorded. Only a targeting save's outcome can be recorded out of its order:
+ * the one that moved a target isn't recorded with the moved target, so it joins
+ * the recorded fills with a later answer.
+ */
 function replayContinuationSuffixFills(
   recordedFills: readonly BattleFill[],
   submittedFills: readonly BattleFill[],
 ): readonly BattleFill[] {
   let recordedSearchStart = 0;
   return submittedFills.filter((submittedFill) => {
+    if (submittedFill.kind === "targetingSaveInterdictionOutcome") {
+      return !recordedFills.some((recordedFill) =>
+        replayContinuationRecordedFillMatches(recordedFill, submittedFill),
+      );
+    }
     const recordedIndex = recordedFills.findIndex(
       (recordedFill, index) =>
         index >= recordedSearchStart &&
-        replayContinuationRecordedFillMatches(recordedFill, submittedFill),
+        (replayContinuationRecordedFillMatches(recordedFill, submittedFill) ||
+          targetFillMovedByWard(recordedFill, submittedFill, submittedFills)),
     );
     if (recordedIndex === -1) {
       return true;
@@ -294,17 +308,19 @@ function replayContinuationRecordedFillMatches(
   );
 }
 
+/**
+ * Whether a submitted fill repeats a recorded one, whatever its kind: the
+ * answers from before a Reaction window arrive again with each new one.
+ */
 function replayContinuationSemanticFillEquals(
   recordedFill: BattleFill,
   submittedFill: BattleFill,
 ): boolean {
-  if (
-    !isBattleContinuationComparableFill(recordedFill) ||
-    !isBattleContinuationComparableFill(submittedFill)
-  ) {
-    return false;
-  }
-  return battleContinuationFillEquals(recordedFill, submittedFill);
+  return isBattleContinuationComparableFill(recordedFill) &&
+    isBattleContinuationComparableFill(submittedFill)
+    ? battleContinuationFillEquals(recordedFill, submittedFill)
+    : canonicalStructuralKey(recordedFill) ===
+        canonicalStructuralKey(submittedFill);
 }
 
 export function resolveReplayContinuationFromState(
@@ -390,19 +406,28 @@ export function resolveReplayContinuationFromState(
 
 /**
  * The battle a replay's question waits on. A weapon attack's hit replays its
- * order from the step a window stopped it at, so the things after that step
- * run again with each answer (a spell's casting, a use's effect): its question
- * waits on the battle as the window left it, not with those things done,
- * which the next answer would otherwise do a second time.
+ * order from the step a window stopped it at, and a spell's cast replays from
+ * its start, unless its attacks report how far they got. The things after that
+ * point run again with each answer (a spell's cost, a use's effect): the
+ * question waits on the battle as the window left it, not with those things
+ * done, which the next answer would otherwise do a second time.
  */
 function replayQuestionState(
   input: ReplayContinuationResolutionInput,
   replayState: BattleState,
   result: Extract<BattleResolutionResult, { tag: "needsHoles" }>,
 ): BattleState {
-  return input.continuation.attackHitOrderProgress === undefined
-    ? result.state
-    : replayState;
+  const { subject, attackHitOrderProgress } = input.continuation;
+  const castReplaysFromItsStart =
+    (subject.tag === "actionSpell" ||
+      subject.tag === "bonusActionSpell" ||
+      subject.tag === "spawnedCompanionTouchSpellProxy") &&
+    result.spellAttackSequenceProgress === undefined &&
+    subjectContinuationPhaseFor(result.state, subject)
+      .acceptedAttackBurstAttack === undefined;
+  return attackHitOrderProgress !== undefined || castReplaysFromItsStart
+    ? replayState
+    : result.state;
 }
 
 function replayContinuationAfterSequencePart(
@@ -413,7 +438,12 @@ function replayContinuationAfterSequencePart(
   return progress === undefined ||
     input.continuation.parentPosition !== undefined ||
     input.continuation.glyphStoredSpellReleaseReplay !== undefined
-    ? input.continuation
+    ? {
+        ...input.continuation,
+        ...acceptedSubjectReplayEvidence(
+          subjectContinuationPhaseFor(result.state, input.continuation.subject),
+        ),
+      }
     : {
         ...input.continuation,
         ...acceptedSubjectReplayEvidence(
@@ -528,7 +558,7 @@ function resolveGlyphStoredSpellReplayContinuationFromState(
       interruptStack: [
         ...result.state.interruptStack,
         replayContinuationFrame(
-          input.continuation,
+          { ...input.continuation, fills: input.fills },
           input.handledInterruptOccurrence,
         ),
       ],

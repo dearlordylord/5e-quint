@@ -19,6 +19,14 @@
           {
             "amount": 10,
             "atSlot": 5
+          },
+          {
+            "amount": 60,
+            "atSlot": 6
+          },
+          {
+            "amount": 480,
+            "atSlot": 7
           }
         ]
       }
@@ -70,6 +78,6 @@
   "name": "Dominate Beast",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Spells/Descriptions-A-D#Dominate Beast"
+    "section": "spells.md#Dominate Beast"
   }
 }

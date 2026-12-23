@@ -16,11 +16,14 @@ import {
   discoverBattleActs,
   endTurn,
   findAct,
+  interruptDecisionFill,
   magicSubject,
   requireCharacterSpellProcedureRefForTest,
   requireHole,
+  requireOrdinaryFrontier,
   requireResolved,
   resolveBattleSubject,
+  resolveBattleInterrupt,
   spellRecord,
   statBlockCatalog,
   statBlockCreatureInit,
@@ -482,12 +485,24 @@ describe("Ice Knife attack-burst boundaries", () => {
       "rolledDice",
     );
     const attackDamage = damageRollFillWithGroups(attackDamageHole, [[1, 1]]);
-    const saveHole = requireHole(
+    const attackRelationship = requireHole(
       resolveBattleSubject({
         state,
         subject,
         fills: [targetChoice, attackRoll, attackDamage],
       }),
+      "damageRelationshipDecisions",
+    );
+    expect(attackRelationship.damageEventHoleId).toBe(attackDamageHole.holeId);
+    const attackRelationshipFill = relationshipFill(attackRelationship, false);
+    const attackPrefix = [
+      targetChoice,
+      attackRoll,
+      attackDamage,
+      attackRelationshipFill,
+    ];
+    const saveHole = requireHole(
+      resolveBattleSubject({ state, subject, fills: attackPrefix }),
       "savingThrowOutcome",
     );
     const save = {
@@ -511,29 +526,17 @@ describe("Ice Knife attack-burst boundaries", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [targetChoice, attackRoll, attackDamage, save],
+        fills: [...attackPrefix, save],
       }),
       "rolledDice",
     );
     const burstDamage = damageRollFillWithGroups(burstHole, [[1, 1]]);
-    const beforeRelationships = [
-      targetChoice,
-      attackRoll,
-      attackDamage,
-      save,
-      burstDamage,
-    ];
-    const attackRelationship = requireHole(
-      resolveBattleSubject({ state, subject, fills: beforeRelationships }),
-      "damageRelationshipDecisions",
-    );
-    expect(attackRelationship.damageEventHoleId).toBe(attackDamageHole.holeId);
-    const attackRelationshipFill = relationshipFill(attackRelationship, false);
+    const beforeRelationships = [...attackPrefix, save, burstDamage];
     const burstRelationship = requireHole(
       resolveBattleSubject({
         state,
         subject,
-        fills: [...beforeRelationships, attackRelationshipFill],
+        fills: beforeRelationships,
       }),
       "damageRelationshipDecisions",
     );
@@ -547,7 +550,6 @@ describe("Ice Knife attack-burst boundaries", () => {
         subject,
         fills: [
           ...beforeRelationships,
-          attackRelationshipFill,
           relationshipFill(burstRelationship, true),
         ],
       }),
@@ -708,14 +710,31 @@ describe("Ice Knife attack-burst boundaries", () => {
       "rolledDice",
     );
     const attackDamageRoll = damageRollFillWithGroups(attackDamage, [[5]]);
-    const save = requireHole(
-      resolveBattleSubject({
-        state: session.state,
-        subject,
-        fills: [targetChoice, attackRoll, attackDamageRoll],
+    const afterHit = resolveBattleSubject({
+      state: session.state,
+      subject,
+      fills: [targetChoice, attackRoll, attackDamageRoll],
+    });
+    if (afterHit.tag !== "needsHoles")
+      throw new Error("Expected the hit's after-damage Reaction");
+    expect(afterHit).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "interruptDecision",
+        decisionHole: { trigger: "afterDamage" },
+      },
+    });
+    expect(Number(afterHit.state.combatants.get(primaryTargetId)?.hp)).toBe(25);
+    const beforeBurst = resolveBattleInterrupt({
+      state: afterHit.state,
+      fill: interruptDecisionFill(requireHole(afterHit, "interruptDecision"), {
+        kind: "decline",
+        responderId: reactionResponderId,
       }),
-      "savingThrowOutcome",
-    );
+    });
+    if (beforeBurst.tag !== "needsHoles")
+      throw Error("Expected the explosion after declining the hit Reaction");
+    const save = requireHole(beforeBurst, "savingThrowOutcome");
     const saveFill = {
       kind: "savingThrowOutcome" as const,
       holeId: save.holeId,
@@ -733,25 +752,24 @@ describe("Ice Knife attack-burst boundaries", () => {
         ],
       },
     } satisfies Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>;
-    const burst = requireHole(
-      resolveBattleSubject({
-        state: session.state,
-        subject,
-        fills: [targetChoice, attackRoll, attackDamageRoll, saveFill],
-      }),
-      "rolledDice",
-    );
-    const awaitingReaction = resolveBattleSubject({
-      state: session.state,
-      subject,
-      fills: [
-        targetChoice,
-        attackRoll,
-        attackDamageRoll,
-        saveFill,
-        damageRollFillWithGroups(burst, [[4, 4]]),
-      ],
+    const awaitingBurstDamage = resolveBattleSubject({
+      state: beforeBurst.state,
+      subject: requireOrdinaryFrontier(beforeBurst).replaySubject,
+      fills: [saveFill],
     });
+    if (awaitingBurstDamage.tag !== "needsHoles")
+      throw new Error("Expected the explosion's damage roll");
+    const burst = requireHole(awaitingBurstDamage, "rolledDice");
+    const awaitingReaction = resolveBattleSubject({
+      state: awaitingBurstDamage.state,
+      subject: requireOrdinaryFrontier(awaitingBurstDamage).replaySubject,
+      fills: [saveFill, damageRollFillWithGroups(burst, [[4, 4]])],
+    });
+    if (awaitingReaction.tag !== "needsHoles")
+      throw new Error("Expected the explosion's after-damage Reaction");
+    expect(
+      Number(awaitingReaction.state.combatants.get(primaryTargetId)?.hp),
+    ).toBe(17);
     expect(awaitingReaction).toMatchObject({
       tag: "needsHoles",
       frontier: {

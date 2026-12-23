@@ -1,10 +1,15 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.legendary-action-lifecycle
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.LEGENDARY_ACTION_LIFECYCLE
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
+import {
+  combatantIdsOnBattlefield,
+  combatantsOnBattlefield,
+} from "./away-from-battlefield.ts";
 import { Match } from "effect";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
@@ -41,7 +46,6 @@ import {
   type BattleProcedureExecutionRef,
 } from "../identity.ts";
 import {
-  combatantCanSee,
   combatantWearingArmorCategory,
   zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
@@ -69,6 +73,7 @@ import { combatantShapeShiftingSuppressed } from "./shape-shifting.ts";
 import {
   wildShapeCanUseWornLoadoutObject,
   wildShapeEquipmentObjectRefs,
+  wildShapeEquipmentThatCannotFall,
   type WildShapeLoadoutObjectRef,
 } from "./wild-shape-equipment.ts";
 import { attackActionOptionName } from "./statblock-attacks.ts";
@@ -96,6 +101,11 @@ import {
   attackSubjectPart,
   statBlockAttackProcedureSection,
 } from "./statblock.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import {
+  creatureChoiceSight,
+  targetSightRequest,
+} from "./visible-creature-choice.ts";
 
 const WILD_SHAPE_EQUIPMENT_DISPOSITION_PROTOCOL =
   "druid-wild-shape-equipment-disposition";
@@ -107,6 +117,7 @@ export type MechanicalUnitFeature<
 export function supportedUnitFeatureActs(
   state: BattleState,
   actorId: CombatantId,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
   if (!isCharacterBattleCreatureState(actor)) {
@@ -188,7 +199,12 @@ export function supportedUnitFeatureActs(
                 procedureRef,
               },
               initialHoles: [
-                bardicInspirationGrantTargetHole(state, actorId, procedureRef),
+                bardicInspirationGrantTargetHole(
+                  state,
+                  actorId,
+                  procedureRef,
+                  battleObserverSenses,
+                ),
               ],
             },
           ];
@@ -229,7 +245,7 @@ export function supportedUnitFeatureActs(
     ...attackActionAreaSaveDamageReplacementActs(state, actor),
     ...magicActionHealingPoolActs(state, actor),
     ...magicActionAreaSaveDamageHealingActs(state, actor),
-    ...magicActionSaveGatedConditionActs(state, actor),
+    ...magicActionSaveGatedConditionActs(state, actor, battleObserverSenses),
     ...paladinSacredWeaponActs(state, actor),
     ...noActionActs,
     ...rogueSteadyAimActs(state, actor),
@@ -379,6 +395,7 @@ function magicActionAreaSaveDamageHealingActs(
 function magicActionSaveGatedConditionActs(
   state: BattleState,
   actor: CharacterBattleCreatureState,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
   const spellSaveDc = spellSaveDcForCaster(state, actor.combatantId);
   if (
@@ -408,6 +425,7 @@ function magicActionSaveGatedConditionActs(
         state,
         actor.combatantId,
         unitFeature,
+        battleObserverSenses,
       );
       return resource !== undefined &&
         resourceHasUsesRemaining(resource) &&
@@ -426,6 +444,7 @@ function magicActionSaveGatedConditionActs(
                   unitFeature,
                   procedureRef,
                   spellSaveDc,
+                  battleObserverSenses,
                 ),
                 ...featureFailedSaveDamageRollOpenDecisionHoles(
                   actor,
@@ -663,6 +682,7 @@ function wildShapeInitialEquipmentDispositionHoles(
       actorId: actor.combatantId,
       formExecutionRef,
       candidates,
+      cannotFall: wildShapeEquipmentThatCannotFall(actor, candidates),
     }),
   ];
 }
@@ -671,6 +691,9 @@ export function wildShapeEquipmentDispositionHole(input: {
   readonly actorId: CombatantId;
   readonly formExecutionRef: BattleWildShapeEquipmentDispositionHole["formExecutionRef"];
   readonly candidates: BattleWildShapeEquipmentDispositionHole["candidates"];
+  readonly cannotFall: NonNullable<
+    BattleWildShapeEquipmentDispositionHole["cannotFall"]
+  >;
 }): BattleWildShapeEquipmentDispositionHole {
   const protocolId = wildShapeEquipmentDispositionProtocolId(input);
   return {
@@ -681,6 +704,7 @@ export function wildShapeEquipmentDispositionHole(input: {
     actorId: input.actorId,
     formExecutionRef: input.formExecutionRef,
     candidates: input.candidates,
+    ...(input.cannotFall.length === 0 ? {} : { cannotFall: input.cannotFall }),
   };
 }
 
@@ -697,14 +721,14 @@ export function bardicInspirationGrantTargetChoices(
   state: BattleState,
   actorId: CombatantId,
 ): readonly CombatantId[] {
-  return [...state.combatants]
+  return combatantsOnBattlefield(state)
     .filter(
-      ([id, combatant]) =>
-        id !== actorId &&
+      (combatant) =>
+        combatant.combatantId !== actorId &&
         !combatantHasBardicInspirationDie(combatant) &&
         bardicInspirationTargetCanPerceiveSurroundings(state, combatant),
     )
-    .map(([id]) => id);
+    .map(({ combatantId }) => combatantId);
 }
 
 export function bardicInspirationTargetCanPerceiveSurroundings(
@@ -726,14 +750,23 @@ function bardicInspirationGrantTargetHole(
   state: BattleState,
   actorId: CombatantId,
   procedureRef: BattleProcedureExecutionRef,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): BattleTargetChoiceHole {
+  const choices = bardicInspirationGrantTargetChoices(state, actorId);
   return {
     kind: "targetChoice",
     holeId: bardicInspirationGrantTargetHoleId(procedureRef),
     holeInstanceKey: bardicInspirationGrantTargetHoleInstanceKey(procedureRef),
     label: "Bardic Inspiration target",
     requiresTableSpatialFact: true,
-    choices: bardicInspirationGrantTargetChoices(state, actorId),
+    choices,
+    targetSightRequest: targetSightRequest({
+      kind: "targetSeesOrHearsActor",
+      state,
+      actorId,
+      targetIds: choices,
+      battleObserverSenses,
+    }),
   };
 }
 
@@ -802,7 +835,7 @@ function magicActionHealingPoolDistributionProtocolId(
 function magicActionHealingPoolTargetChoices(
   state: BattleState,
 ): readonly CombatantId[] {
-  return [...state.combatants.values()]
+  return combatantsOnBattlefield(state)
     .filter(combatantIsBloodied)
     .filter(
       (combatant) =>
@@ -903,7 +936,7 @@ export function attackActionAreaSaveDamageReplacementSavingThrowHole(
       kind: "fixed",
       dc: attackActionAreaSaveDamageReplacementDc(actor, unitFeature),
     },
-    targetIds: [...state.combatants.keys()].filter(
+    targetIds: combatantIdsOnBattlefield(state).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state,
@@ -913,7 +946,10 @@ export function attackActionAreaSaveDamageReplacementSavingThrowHole(
     ),
     ...savingThrowTargetModifiers(
       state,
-      { ability: unitFeature.breath.save.ability },
+      {
+        ability: unitFeature.breath.save.ability,
+        against: OTHER_MAGICAL_EFFECT_SOURCE,
+      },
       "everyCombatant",
     ),
   };
@@ -955,7 +991,7 @@ function attackActionAreaSaveDamageReplacementDc(
   return difficultyClass(
     unitFeature.breath.save.dc.base +
       scoreModifier(
-        actor.origin.d20Statistics.abilityScores[
+        characterAbilityScores(actor.origin)[
           unitFeature.breath.save.dc.ability
         ],
       ) +
@@ -1004,6 +1040,7 @@ export function magicActionSaveGatedConditionSavingThrowHole(
   unitFeature: MagicActionSaveGatedConditionProfile,
   procedureRef: BattleProcedureExecutionRef,
   spellSaveDc: DifficultyClass,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): Extract<
   BattleUnitFeatureSavingThrowOutcomeHole,
   { readonly targetSpatialFactRequest: object }
@@ -1012,6 +1049,7 @@ export function magicActionSaveGatedConditionSavingThrowHole(
     state,
     actorId,
     unitFeature,
+    battleObserverSenses,
   );
   return {
     kind: "savingThrowOutcome",
@@ -1025,6 +1063,18 @@ export function magicActionSaveGatedConditionSavingThrowHole(
         procedureRef,
         unitFeature,
       ),
+    ...(unitFeature.condition.targetSelection.kind ===
+    "visibleCreaturesWithinRange"
+      ? {
+          targetSightRequest: targetSightRequest({
+            kind: "actorSeesTarget",
+            state,
+            actorId,
+            targetIds,
+            battleObserverSenses,
+          }),
+        }
+      : {}),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
       actorId,
@@ -1042,7 +1092,10 @@ export function magicActionSaveGatedConditionSavingThrowHole(
     targetIds,
     ...savingThrowTargetModifiers(
       state,
-      { ability: unitFeature.condition.save.ability },
+      {
+        ability: unitFeature.condition.save.ability,
+        against: OTHER_MAGICAL_EFFECT_SOURCE,
+      },
       targetIds,
     ),
   };
@@ -1052,41 +1105,49 @@ export function magicActionSaveGatedConditionTargetChoices(
   state: BattleState,
   actorId: CombatantId,
   unitFeature: MagicActionSaveGatedConditionProfile,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly CombatantId[] {
   const selection = unitFeature.condition.targetSelection;
-  return [...state.combatants].flatMap(([targetId, target]) =>
+  return combatantsOnBattlefield(state).flatMap((target) =>
     !zeroHpLifecycleIsTerminal(target) &&
     magicActionSaveGatedConditionTargetQualifies(
       state,
       actorId,
       selection,
       target,
+      battleObserverSenses,
     ) &&
     magicalEffectTargetsInterdictionMessage({
       state,
       source: OTHER_MAGICAL_EFFECT_SOURCE,
-      targetIds: [targetId],
+      targetIds: [target.combatantId],
     }) === null
-      ? [targetId]
+      ? [target.combatantId]
       : [],
   );
 }
 
 /**
- * Whether the creature is one the selection can choose: one the user sees
+ * Whether the creature is one the selection can choose: one the user could see
  * (Abjure Foes), or one of the named creature types, seen or not (Turn
- * Undead). The table supplies the range evidence.
+ * Undead). The table supplies the range evidence and what sight turns on.
  */
 function magicActionSaveGatedConditionTargetQualifies(
   state: BattleState,
   actorId: CombatantId,
   selection: MagicActionSaveGatedConditionProfile["condition"]["targetSelection"],
   target: BattleCreatureState,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): boolean {
   return Match.value(selection).pipe(
     Match.discriminatorsExhaustive("kind")({
       visibleCreaturesWithinRange: () =>
-        combatantCanSee(state, actorId, target.combatantId),
+        creatureChoiceSight({
+          state,
+          observerId: actorId,
+          targetId: target.combatantId,
+          battleObserverSenses,
+        }).tag !== "cannotSee",
       chosenCreaturesOfTypeWithinRange: (chosen) =>
         target.combatantId !== actorId &&
         chosen.creatureTypes.includes(battleCreatureType(target)),
@@ -1174,7 +1235,7 @@ export function magicActionAreaSaveDamageHealingSavingThrowHole(
       : {}),
     ability: unitFeature.damageHealing.save.ability,
     dc: { kind: "fixed", dc: spellSaveDc },
-    targetIds: [...state.combatants.keys()].filter(
+    targetIds: combatantIdsOnBattlefield(state).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state,
@@ -1184,7 +1245,10 @@ export function magicActionAreaSaveDamageHealingSavingThrowHole(
     ),
     ...savingThrowTargetModifiers(
       state,
-      { ability: unitFeature.damageHealing.save.ability },
+      {
+        ability: unitFeature.damageHealing.save.ability,
+        against: OTHER_MAGICAL_EFFECT_SOURCE,
+      },
       "everyCombatant",
     ),
   };
@@ -1202,7 +1266,7 @@ export function magicActionAreaSaveDamageHealingHealingTargetHole(
         procedureRef,
       ),
     label: "Magic Action damage and healing target",
-    choices: [...state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(state).filter(
       (targetId) =>
         magicalEffectTargetsInterdictionMessage({
           state,

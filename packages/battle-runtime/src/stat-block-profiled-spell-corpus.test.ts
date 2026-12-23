@@ -68,7 +68,7 @@ describe("profiled Stat Block spell corpus production admission", () => {
     if (Result.isFailure(started))
       expect(started.failure).toMatchObject({
         tag: "statBlockProjectionFailure",
-        failure: { reason: "unsupportedLairConditionalLegendaryActionUses" },
+        failure: { reason: "unresolvedLairPresence" },
       });
   });
 
@@ -95,7 +95,7 @@ describe("profiled Stat Block spell corpus production admission", () => {
     expect(started).toMatchObject({ _tag: "Success" });
   });
 
-  it("admits 103 profiled spell procedures and preserves three precise missing-caster-fact failures", () => {
+  it("admits 111 profiled spell procedures and preserves three precise missing-caster-fact failures", () => {
     const inventory = Schema.decodeUnknownSync(InventorySchema)(
       JSON.parse(
         readFileSync(
@@ -113,7 +113,7 @@ describe("profiled Stat Block spell corpus production admission", () => {
     const profiledRows = inventory.spellReferenceClassifications.filter(
       (row) => row.profileStatus === "profiled",
     );
-    expect(profiledRows).toHaveLength(106);
+    expect(profiledRows).toHaveLength(114);
     const failures: string[] = [];
     let executableCount = 0;
     let unprofiledUnsupportedCount = 0;
@@ -176,8 +176,8 @@ describe("profiled Stat Block spell corpus production admission", () => {
       failures.filter((failure) => !failure.includes("missingCaster")),
     ).toEqual([]);
     expect(failures).toHaveLength(3);
-    expect(executableCount).toBe(103);
-    expect(unprofiledUnsupportedCount).toBe(180);
+    expect(executableCount).toBe(111);
+    expect(unprofiledUnsupportedCount).toBe(172);
     expect(
       failures.filter((failure) =>
         failure.endsWith("missingCasterAttackBonus"),

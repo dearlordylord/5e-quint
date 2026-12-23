@@ -36,6 +36,7 @@ const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
   "multiDamageComponentsOnHit",
   "alternativeDamageOnHit",
   "traitDerivedConditionalAttackRollAdvantage",
+  "traitDerivedConditionalSavingThrowAdvantage",
   "printedConditionalAttackRollAdvantage",
   ...WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES,
 ] as const;
@@ -59,6 +60,7 @@ const WILD_SHAPE_FORM_ACTION_SECTION_CATEGORIES = [
 const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_CATEGORIES = [
   ...WILD_SHAPE_FORM_CLOSED_ATTACK_HIT_RIDER_CATEGORIES,
   ...WILD_SHAPE_FORM_ACTION_SECTION_CATEGORIES,
+  "traitDerivedFailedSavingThrowSuccess",
   "tableOrProseOnlyTrait",
 ] as const;
 
@@ -146,6 +148,11 @@ const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_BOUNDARIES = {
     owner: "battle-runtime Stat Block Legendary Action lifecycle owner",
     reason:
       "Surface legendaryActions use Stat Block-only round resources and need a generic lifecycle owner before any Wild Shape form admits them.",
+  },
+  traitDerivedFailedSavingThrowSuccess: {
+    owner: "battle-runtime Stat Block trait failed-saving-throw success",
+    reason:
+      "Choosing to succeed on a failed saving throw spends a Stat Block's own daily uses, and no Beast a Druid can become has the trait.",
   },
   tableOrProseOnlyTrait: {
     owner: "battle-runtime table/caller witness owners",
@@ -271,8 +278,12 @@ function addStatBlockTraitCategory(
 ): void {
   Match.value(statBlockTraitSupport(trait)).pipe(
     Match.discriminatorsExhaustive("kind")({
-      supported: () =>
+      attackRollMode: () =>
         categories.add("traitDerivedConditionalAttackRollAdvantage"),
+      savingThrowRollMode: () =>
+        categories.add("traitDerivedConditionalSavingThrowAdvantage"),
+      failedSavingThrowSuccess: () =>
+        categories.add("traitDerivedFailedSavingThrowSuccess"),
       textOnly: () => categories.add("tableOrProseOnlyTrait"),
       unsupported: () => categories.add("tableOrProseOnlyTrait"),
     }),

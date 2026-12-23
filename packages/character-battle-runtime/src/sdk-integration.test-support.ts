@@ -87,6 +87,7 @@ import { testAmmunitionStocksForStatBlock } from "./ammunition-stock.test-suppor
 import { requireResultSuccess as requireSuccess } from "./result.test-support.ts";
 
 export { requireSuccess };
+export { equipmentItemIdForTest } from "../../character-creation-runtime/src/magic-item.test-support.ts";
 
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],

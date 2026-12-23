@@ -1,4 +1,5 @@
 import { spellDamageApplication } from "./spells-damage-fills.ts";
+import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 import {
   SINGLE_ATTACK_KEY,
   spellHitTargetDamageRiders,
@@ -36,8 +37,8 @@ import {
   type BonusActionSpellBattleResolutionInput,
   type SpellTargetDamageRider,
 } from "../battle-state-execution.ts";
-import { attackRollIsCriticalHit } from "./attack-resolution.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
+import { maybeOpenSpellCastInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
@@ -106,10 +107,8 @@ import { attackRollThatStands } from "./d20-test-rolls-that-stand.ts";
 import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import {
-  resolveAnyAttackHitUsesForSubject,
-  spellAttackMeleeHitCreatureId,
-} from "./attack-hit-uses.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import { spellAttackMeleeHit } from "./melee-hit-on-creature.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { expendSpellSlot } from "./spell-effects.ts";
 import {
@@ -340,7 +339,7 @@ export function resolveMovableLightCastSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const spellCastReactionWindow = maybeOpenInterruptWindow(
+  const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
     input.input.state,
     spellCastInterruptFrame({
       casterId: input.actorId,
@@ -352,7 +351,7 @@ export function resolveMovableLightCastSpellAct(input: {
       }),
       continuation: spellReplayContinuation(input.input),
     }),
-    input.input.handledInterruptTrigger,
+    input.input,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -766,7 +765,7 @@ export function resolveReadySpellAct(
     castingState,
     input.subject.actorId,
   );
-  const spellCastReactionWindow = maybeOpenInterruptWindow(
+  const spellCastReactionWindow = maybeOpenSpellCastInterruptWindow(
     spellCastState,
     spellCastInterruptFrame({
       casterId: input.subject.actorId,
@@ -776,7 +775,7 @@ export function resolveReadySpellAct(
       castingResource: { kind: "magicAction" },
       continuation: spellReplayContinuation(input),
     }),
-    input.handledInterruptTrigger,
+    input,
   );
   if (spellCastReactionWindow !== null) {
     return spellCastReactionWindow;
@@ -975,9 +974,6 @@ function resolveNonSpiritualSelectedInvocation(input: {
           ? input.request.anchorId
           : undefined,
       ),
-      ...(input.request.kind === "readiedSpell"
-        ? {}
-        : { opensSpellCastReactionWindow: false }),
     });
   }
   if (invocation.procedure === "repeatedDamageAllocation") {
@@ -1344,7 +1340,11 @@ function resolveTargetedSpellAttackPreparation(
         }
       : {
           tag: "ready",
-          spellTargetDamageRiders: [],
+          spellTargetDamageRiders: spellCurseDamageRiders(
+            input.input.state,
+            input.input.subject.actorId,
+            input.target.combatantId,
+          ),
           releaseResolutionStateAfterHitUses: null,
         };
   }
@@ -1370,7 +1370,15 @@ function resolveTargetedSpellAttackAfterRoll(
     ordinaryHit,
     missToHitReplacement,
   );
-  const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+  const critical = spellAttackRollHitIsCritical({
+    battle: releaseAttackRolledState,
+    roll: effectiveAttackRoll,
+    hit,
+    attackerId: input.input.subject.actorId,
+    target: input.target,
+    invocation: input.invocation,
+    targetSpatialFacts: input.fillSet.targetSpatialFacts,
+  });
   const targetDamage = spellHitTargetDamageRiders({
     resolution: input.input,
     state: releaseAttackRolledState,
@@ -1390,10 +1398,12 @@ function resolveTargetedSpellAttackAfterRoll(
     hit,
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
-    meleeHitCreatureId: spellAttackMeleeHitCreatureId(
-      input.invocation.attackKind,
-      input.target.combatantId,
-    ),
+    meleeHit: spellAttackMeleeHit({
+      attackKind: input.invocation.attackKind,
+      casterId: input.input.subject.actorId,
+      targetId: input.target.combatantId,
+      targetSpatialFacts: input.fillSet.targetSpatialFacts,
+    }),
   });
   if (hitUses.tag === "result") {
     // A question at the release's hit keeps the state from before the release.
@@ -1659,7 +1669,15 @@ function prepareTargetedSpellDamageWithRoll(
   const effectiveReleaseAttackRoll = targetedSpellReleaseAttackRoll(input);
   const critical =
     effectiveReleaseAttackRoll !== undefined &&
-    attackRollIsCriticalHit(effectiveReleaseAttackRoll);
+    spellAttackRollHitIsCritical({
+      battle: input.input.state,
+      roll: effectiveReleaseAttackRoll,
+      hit: true,
+      attackerId: input.input.subject.actorId,
+      target: input.target,
+      invocation: input.invocation,
+      targetSpatialFacts: input.fillSet.targetSpatialFacts,
+    });
   const damageValidation = validateSpellDamageFill(
     input.damageRoll,
     input.invocation,
@@ -1699,7 +1717,7 @@ function prepareTargetedSpellDamageWithRoll(
     withRollOptions.additions,
   );
   const spellDamageByType = spellDamageByTypeForTarget(
-    input.target,
+    releaseDamageBaseState,
     invocation,
     input.damageRoll,
     "full",

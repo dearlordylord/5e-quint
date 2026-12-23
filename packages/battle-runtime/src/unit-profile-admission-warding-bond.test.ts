@@ -43,7 +43,10 @@ import {
   linkedDefenseResistanceDamageShareConcentrationSavingThrowHoles,
 } from "./battle-reducer/damage-apply.ts";
 import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   requireCharacterSpellProcedureRefForTest,
   attackExecutionSelectionForSubjectForTest,
@@ -644,7 +647,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
     expect(
       savingThrowTargetModifiers(
         resolved.state,
-        { ability: "wis" },
+        { ability: "wis", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetBonuses,
     ).toEqual([
@@ -817,7 +820,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       state,
       continuation,
       "attackDamage",
-      ATTACK_RESOLVERS,
+      { resolvers: ATTACK_RESOLVERS, battleObserverSenses: undefined },
     );
     expect(needsTargetSave).toMatchObject({ tag: "needsHoles" });
     if (needsTargetSave.tag !== "needsHoles") {
@@ -1473,14 +1476,37 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       "rolledDice",
     );
     const attackDamageFill = damageRollFillWithGroups(attackDamage, [[4]]);
-    const burstSave = requireResultHole(
-      resolveBattleSubject({
-        state,
-        subject: act.subject,
-        fills: [targetFill, attackRollResult, attackDamageFill],
-      }),
-      "savingThrowOutcome",
+    const attackFills = [targetFill, attackRollResult, attackDamageFill];
+    const needsHitCasterSave = resolveBattleSubject({
+      state,
+      subject: act.subject,
+      fills: attackFills,
+    });
+    const hitCasterSave = requireResultHole(
+      needsHitCasterSave,
+      "concentrationSavingThrow",
     );
+    expect(hitCasterSave).toMatchObject({
+      combatantId: spellCasterId,
+      damageAmount: 2,
+    });
+    const hitCasterSaveFill = concentrationSavingThrowFill(hitCasterSave, true);
+    const settledAttackFills = [...attackFills, hitCasterSaveFill];
+    const needsBurstSave = resolveBattleSubject({
+      state,
+      subject: act.subject,
+      fills: settledAttackFills,
+    });
+    if (needsBurstSave.tag !== "needsHoles") {
+      throw new Error(
+        "Expected the burst save after settling the hit's Concentration save.",
+      );
+    }
+    // Warding Bond halves this hit's 4 damage and shares its 2 damage before
+    // the separately rolled explosion asks for its own saving throw.
+    expect(requireCombatant(needsBurstSave.state, spellTargetId).hp).toBe(10);
+    expect(requireCombatant(needsBurstSave.state, spellCasterId).hp).toBe(10);
+    const burstSave = requireResultHole(needsBurstSave, "savingThrowOutcome");
     const burstSaveFill: Extract<
       BattleFill,
       { readonly kind: "savingThrowOutcome" }
@@ -1505,7 +1531,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       resolveBattleSubject({
         state,
         subject: act.subject,
-        fills: [targetFill, attackRollResult, attackDamageFill, burstSaveFill],
+        fills: [...settledAttackFills, burstSaveFill],
       }),
       "rolledDice",
     );
@@ -1513,13 +1539,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
     const needsCasterSave = resolveBattleSubject({
       state,
       subject: act.subject,
-      fills: [
-        targetFill,
-        attackRollResult,
-        attackDamageFill,
-        burstSaveFill,
-        burstDamageFill,
-      ],
+      fills: [...settledAttackFills, burstSaveFill, burstDamageFill],
     });
     const casterSave = requireResultHole(
       needsCasterSave,
@@ -1527,8 +1547,26 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
     );
     expect(casterSave).toMatchObject({
       combatantId: spellCasterId,
-      damageAmount: 4,
+      damageAmount: 2,
     });
+    expect(casterSave.holeId).not.toBe(hitCasterSave.holeId);
+    const completed = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [
+          ...settledAttackFills,
+          burstSaveFill,
+          burstDamageFill,
+          concentrationSavingThrowFill(casterSave, true),
+        ],
+      }),
+    );
+    expect(requireCombatant(completed.state, spellTargetId).hp).toBe(8);
+    expect(requireCombatant(completed.state, spellCasterId).hp).toBe(8);
+    expect(
+      requireCombatant(completed.state, spellCasterId).concentration,
+    ).not.toBeNull();
   });
 
   test("turn-start spell damage requests the linked caster Concentration save", () => {

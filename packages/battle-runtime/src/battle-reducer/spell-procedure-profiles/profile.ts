@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.class-cantrip-damage-modifier
+import { characterAbilityScores } from "../../character-creature-execution-facts.ts";
 import type { CombatantConditionsBattle } from "../combatant-conditions.ts";
 import {
   admittedCantripCastingFacts,
@@ -82,6 +83,7 @@ import {
   type ClassCantripModifier,
 } from "../../character-execution-queries.ts";
 import { scoreModifier } from "../domain-helpers.ts";
+import { spellDefinitionRuleFactsAtSlotLevel } from "../../procedure-execution/spell-rule-facts.ts";
 import { findCharacterClassLevel } from "../../character-class-level.ts";
 import type { SpellProcedureExecutionDeclaration } from "./execution-profile.ts";
 import type {
@@ -214,7 +216,7 @@ function classCantripModifiersFor(
 function classCantripDamageBonus(ctx: CharacterSpellAdmissionContext): number {
   const source = ctx.castingSource;
   if (source.tag !== "classSpellcasting") return 0;
-  const abilityScores = ctx.actor.origin.d20Statistics.abilityScores;
+  const abilityScores = characterAbilityScores(ctx.actor.origin);
   return classCantripModifiersFor(ctx.actor, source.className).reduce(
     (bonus, modifier) => bonus + scoreModifier(abilityScores[modifier.ability]),
     0,
@@ -349,7 +351,14 @@ export function leveledSpellInvocationOptions<
     }[] => {
       const resource = spellInvocationResourceForCastOption(option);
       const candidate = {
-        spell: { ...spell, castingSource: ctx.castingSource },
+        spell: {
+          ...spell,
+          castingSource: ctx.castingSource,
+          spellDefinitionRuleFacts: spellDefinitionRuleFactsAtSlotLevel(
+            spell.spellDefinitionRuleFacts,
+            option.spellLevel,
+          ),
+        },
         access: leveledSpellAccessForCastingSource(ctx.castingSource),
         resource,
       };

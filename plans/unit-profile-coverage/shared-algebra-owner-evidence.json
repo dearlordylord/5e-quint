@@ -10,7 +10,7 @@
   "summary": "Primary Ability source facts are read from SRD class containers and projected into shared multiclass prerequisite checks with deterministic TypeScript coverage and Quint examples.",
   "evidence": {
     "sourceProjection": [
-      "packages/shared-algebras/src/multiclass-prerequisite-algebra.ts:multiclassPrerequisiteFromPrimaryAbilities",
+      "packages/shared-algebras/src/multiclass-prerequisite-rule.ts:multiclassPrerequisiteFromPrimaryAbilities",
       "packages/shared-algebras/src/multiclass-prerequisite-algebra.ts:MULTICLASS_PREREQUISITES"
     ],
     "surfaceSource": [

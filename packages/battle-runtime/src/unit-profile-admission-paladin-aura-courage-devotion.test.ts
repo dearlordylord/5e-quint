@@ -36,10 +36,7 @@ import {
   wizardVsSkeletonBattle,
 } from "./battle-runtime.test-support.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
-import {
-  conditionApplicationPreventedByConditionImmunity,
-  conditionApplicationPreventedByFeatureImmunity,
-} from "./battle-reducer/spell-condition-effects-helpers.ts";
+import { conditionApplicationPreventedByConditionImmunity } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
@@ -308,7 +305,7 @@ describe("Aura of Courage and Aura of Devotion", () => {
     // The Paladin is in its own aura without a report.
     expect(prevented(state, paladinId, "frightened")).toBe(true);
     expect(
-      conditionApplicationPreventedByFeatureImmunity(
+      conditionApplicationPreventedByConditionImmunity(
         inside,
         requireCombatant(inside, allyId),
         "charmed",
@@ -385,7 +382,8 @@ describe("Aura of Courage and Aura of Devotion", () => {
       if (resolved.tag !== "resolved") throw new Error("Expected the cast.");
       return requireCombatant(resolved.state, spellTargetId).activeEffects.some(
         (effect) =>
-          effect.kind === "condition" && effect.conditions.includes("charmed"),
+          effect.kind === "condition" &&
+          effect.conditions.some((condition) => condition === "charmed"),
       );
     };
     expect(charmed([])).toBe(true);

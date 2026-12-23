@@ -35,6 +35,7 @@ import {
   knownWillingSpellTargetFill,
   knownWillingSpellTargetListFill,
   savingThrowOutcomeFill,
+  insectPlagueAreaFill,
   sleetStormAreaFill,
   spellConditionChoiceFill,
   spellObjectLightTargetFill,
@@ -76,7 +77,6 @@ const WIZARD_RUNTIME_DETACHED_PREPARED_SPELL_IDS = [
   unitId("arcane_lock"),
   unitId("gentle_repose"),
   unitId("phantom_steed"),
-  unitId("stinking_cloud"),
 ] as const;
 const CATALOG_REPLAY_FRONTIER_LIMIT = PositiveInteger(20);
 const WIZARD_SPELL_SLOTS = [
@@ -255,6 +255,14 @@ function catalogFrontierFills(input: {
       fills.push(spellConditionChoiceFill(hole, hole.choices[0]));
       continue;
     }
+    if (hole.kind === "spellCurseChoice") {
+      fills.push({
+        kind: "spellCurseChoice",
+        holeId: hole.holeId,
+        value: hole.choices[0],
+      });
+      continue;
+    }
     if (hole.kind === "abilityChoice") {
       const ability = hole.choices[0];
       if (ability === undefined) return undefined;
@@ -335,7 +343,9 @@ function catalogFrontierFills(input: {
                 battleAreaId("catalog-fog-cloud-area"),
               )
             : input.procedure === "persistentAreaSaveComposite"
-              ? sleetStormAreaFill(hole)
+              ? hole.area.kind === "pointOriginSphere"
+                ? insectPlagueAreaFill(hole)
+                : sleetStormAreaFill(hole)
               : input.procedure === "persistentAreaSaveConditionEscape"
                 ? webAreaFill(hole)
                 : undefined;
@@ -677,8 +687,10 @@ describe("spell cast hole frontier catalog", () => {
         "saveGatedCondition: [spellTargetList, conditionChoice] -> [spellTargetList]",
         "saveGatedCondition: [spellTargetList] -> [spellTargetList]",
         "saveGatedConditionWithRepeat: [spellTargetList] -> [spellTargetList]",
+        "saveGatedCurse: [targetChoice] -> [targetChoice]",
         "saveGatedDamage: [savingThrowOutcome] -> [savingThrowOutcome]",
         "saveGatedDamage: [targetChoice] -> [targetChoice]",
+        "saveGatedRolledTurnBehavior: [savingThrowOutcome] -> [savingThrowOutcome]",
         "saveGatedTurnConstraintBundle: [savingThrowOutcome] -> [savingThrowOutcome]",
         "scalarBuff: [rolledDice] -> [rolledDice]",
         "scalarBuff: [spellTargetList] -> [spellTargetList]",
@@ -760,8 +772,10 @@ describe("spell cast hole frontier catalog", () => {
         "saveGatedCondition: [spellTargetList, conditionChoice] => [spellTargetList] -> [conditionChoice] -> [savingThrowOutcome] -> resolved",
         "saveGatedCondition: [spellTargetList] => [spellTargetList] -> [savingThrowOutcome] -> resolved",
         "saveGatedConditionWithRepeat: [spellTargetList] => [spellTargetList] -> [savingThrowOutcome] -> resolved",
+        "saveGatedCurse: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> [spellCurseChoice] -> resolved",
         "saveGatedDamage: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "saveGatedDamage: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> [rolledDice] -> unsupported",
+        "saveGatedRolledTurnBehavior: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "saveGatedTurnConstraintBundle: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "scalarBuff: [rolledDice] => [rolledDice] -> unsupported",
         "scalarBuff: [spellTargetList] => [spellTargetList] -> resolved",

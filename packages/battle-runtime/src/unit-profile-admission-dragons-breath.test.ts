@@ -1,3 +1,4 @@
+import { POINT_IN_PLAIN_VIEW } from "./call-lightning.test-support.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -259,9 +260,37 @@ describe("Dragon's Breath initial cast admission", () => {
     expect(saveHole).toMatchObject({
       kind: "savingThrowOutcome",
       areaInput: { kind: "areaMembership" },
-      grantedAreaSaveDamageAction: { lengthFeet: 15 },
+      grantedAreaSaveDamageAction: {
+        area: { kind: "attachedCreatureCone", lengthFeet: 15 },
+      },
       ability: "dex",
       dc: { kind: "caster_spell_save_dc" },
+    });
+    // A Cone picks no point, so it takes no view of one.
+    expect(
+      resolveBattleSubject({
+        state: targetTurn,
+        subject: exhaleAct.subject,
+        fills: [
+          {
+            kind: "savingThrowOutcome",
+            holeId: saveHole.holeId,
+            value: {
+              area: {
+                kind: "visiblePointSphereArea",
+                originAnchorId: spellTargetId,
+                affectedTargetIds: [],
+                casterSightFacts: POINT_IN_PLAIN_VIEW,
+              },
+              outcomes: [],
+            },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "Granted area Save damage uses plain area facts.",
     });
     const needsDamage = resolveBattleSubject({
       state: targetTurn,
@@ -1159,7 +1188,7 @@ describe("Dragon's Breath initial cast admission", () => {
     ).toMatchObject({
       tag: "invalid",
       message:
-        "Granted area Save damage Cone must originate from the exhaling creature.",
+        "Granted area Save damage area must originate from the acting creature.",
     });
 
     const emptyCone = resolveBattleSubject({

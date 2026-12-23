@@ -320,10 +320,20 @@
       },
       {
         "description": "If the solar fails a saving throw, it can choose to succeed instead.",
+        "effect": {
+          "kind": "choose_success_on_failed_saving_throw",
+          "uses": {
+            "kind": "fixed",
+            "uses": 4
+          }
+        },
         "name": "Legendary Resistance (4/Day)"
       },
       {
         "description": "The solar has Advantage on saving throws against spells and other magical effects.",
+        "effect": {
+          "kind": "saving_throw_advantage_against_spell_or_other_magical_effect"
+        },
         "name": "Magic Resistance"
       }
     ]

@@ -45,6 +45,7 @@ export const OwnedItemInstanceIdSchema = Schema.Trimmed.pipe(
   Schema.check(Schema.isNonEmpty()),
   Schema.brand("OwnedItemInstanceId"),
 );
+export type OwnedItemInstanceId = typeof OwnedItemInstanceIdSchema.Type;
 export const HeldOwnedItemSchema = Schema.Struct({
   instanceId: OwnedItemInstanceIdSchema,
   hand: Schema.Literals(EQUIPMENT_HANDS),

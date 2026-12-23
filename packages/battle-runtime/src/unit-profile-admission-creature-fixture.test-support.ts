@@ -59,6 +59,7 @@ import {
   battleAmmunitionStock,
   requiredAmmunitionKinds,
 } from "./battle-ammunition.ts";
+import type { BattleAmmunitionStock } from "./battle-state-execution.ts";
 import { projectAuthoredStatBlock } from "./stat-block-authored-projection.ts";
 import { statBlockAttackDamageSelectionUsesOnlyComponentNotation } from "./stat-block-attack-damage-selection.ts";
 import {
@@ -81,7 +82,7 @@ const testUnitRecordsById: ReadonlyMap<UnitRecord["id"], UnitRecord> = new Map(
   ]),
 );
 
-type AttackProcedureEntry = Extract<
+export type AttackProcedureEntry = Extract<
   NonNullable<StatBlockRecord["statBlock"]["actions"]>[number],
   { readonly kind: "executable" }
 > & {
@@ -129,7 +130,13 @@ export function characterCreature(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["d20Statistics"];
+  /** Defaults to 20 nonmagical pieces of each kind the weapons fire. */
+  readonly ammunitionStocks?: readonly BattleAmmunitionStock[];
   readonly weaponProficiencies?: readonly WeaponProficiency[];
+  readonly invocationFeatures?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["invocationFeatures"];
   readonly weaponMasteries?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
@@ -214,9 +221,11 @@ export function characterCreature(input: {
     initiative: initiativeScore(input.initiative),
     creatureInit: {
       kind: "character",
-      ammunitionStocks: [...ammunitionKinds].map((ammunition) =>
-        battleAmmunitionStock(ammunition, 20),
-      ),
+      ammunitionStocks:
+        input.ammunitionStocks ??
+        [...ammunitionKinds].map((ammunition) =>
+          battleAmmunitionStock(ammunition, 20),
+        ),
       characterId: characterId(`${input.combatantId}-character`),
       ...(input.heroicInspiration === undefined
         ? {}
@@ -225,6 +234,7 @@ export function characterCreature(input: {
       classLevels: input.classLevels ?? [{ className: "wizard", level: 1 }],
       knownLanguages: ["Common"],
       d20Statistics: input.d20Statistics ?? testCharacterD20Statistics(),
+      invocationFeatures: input.invocationFeatures ?? [],
       weaponMasteries: input.weaponMasteries ?? [],
       ...(input.weaponProficiencies === undefined
         ? {}
@@ -278,6 +288,7 @@ export function characterCreature(input: {
 
 export function statBlockWithCreatureType(
   creatureType: StatBlockRecord["statBlock"]["creatureType"],
+  senses?: NonNullable<StatBlockRecord["statBlock"]["senses"]>,
 ): StatBlockRecord {
   const base = assertStatBlockForTest(
     statBlockCatalog,
@@ -290,6 +301,7 @@ export function statBlockWithCreatureType(
     statBlock: {
       ...base.statBlock,
       creatureType,
+      ...(senses === undefined ? {} : { senses }),
     },
   };
 }
@@ -523,12 +535,12 @@ export function requireCombatant(
 
 type WeaponAttackRollInput = {
   readonly session: BattleRuntimeSession;
-  readonly attackName: "Longsword" | "Shortbow";
+  readonly attackName: "Longbow" | "Longsword" | "Shortbow";
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
 };
 
-function weaponAttackRollFacts(input: WeaponAttackRollInput) {
+export function weaponAttackRollFacts(input: WeaponAttackRollInput) {
   const subject = discoverBattleActs(input.session).find(
     (act) =>
       act.subject.tag === "action" &&
@@ -749,6 +761,7 @@ export function attackTargetFill(
     BattleFill,
     { readonly kind: "targetChoice" }
   >["spatialFacts"] = [],
+  distanceFeet = 5,
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
   if (hole.attack === undefined) {
     throw new Error("Expected bound creature-fixture attack selection.");
@@ -775,7 +788,7 @@ export function attackTargetFill(
         actorId,
         targetId,
         ...hole.attack.selection,
-        distanceFeet: movementFeet(5),
+        distanceFeet: movementFeet(distanceFeet),
       },
       ...rangedAttackEnemyProximityFactsForTest(hole, extraSpatialFacts),
       ...extraSpatialFacts,

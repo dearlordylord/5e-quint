@@ -36,7 +36,10 @@ import {
   passiveSavingThrowRollModeRouteEvents,
 } from "./battle-reducer/passive-projection-routes.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   barbarianFrenzyUnitId,
@@ -1137,25 +1140,40 @@ describe("L3MSPEC species battle support", () => {
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "con", avoidsConditions: ["poisoned"] },
+        {
+          ability: "con",
+          against: AGAINST_NONMAGICAL_EFFECT,
+          avoidsConditions: ["poisoned"],
+        },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId, rollMode: "advantage" }]);
     expect(
-      savingThrowTargetModifiers(state, { ability: "con" }, "everyCombatant")
-        .targetRollModes,
-    ).toEqual([]);
-    expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "con", avoidsConditions: ["charmed"] },
+        { ability: "con", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([]);
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "wis", avoidsConditions: ["poisoned"] },
+        {
+          ability: "con",
+          against: AGAINST_NONMAGICAL_EFFECT,
+          avoidsConditions: ["charmed"],
+        },
+        "everyCombatant",
+      ).targetRollModes,
+    ).toEqual([]);
+    expect(
+      savingThrowTargetModifiers(
+        state,
+        {
+          ability: "wis",
+          against: AGAINST_NONMAGICAL_EFFECT,
+          avoidsConditions: ["poisoned"],
+        },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId, rollMode: "advantage" }]);
@@ -1297,13 +1315,20 @@ describe("L3MSPEC species battle support", () => {
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "wis", avoidsConditions: ["frightened"] },
+        {
+          ability: "wis",
+          against: AGAINST_NONMAGICAL_EFFECT,
+          avoidsConditions: ["frightened"],
+        },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId, rollMode: "advantage" }]);
     expect(
-      savingThrowTargetModifiers(state, { ability: "wis" }, "everyCombatant")
-        .targetRollModes,
+      savingThrowTargetModifiers(
+        state,
+        { ability: "wis", against: AGAINST_NONMAGICAL_EFFECT },
+        "everyCombatant",
+      ).targetRollModes,
     ).toEqual([]);
   });
 
@@ -1314,14 +1339,22 @@ describe("L3MSPEC species battle support", () => {
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "con", avoidsConditions: ["frightened"] },
+        {
+          ability: "con",
+          against: AGAINST_NONMAGICAL_EFFECT,
+          avoidsConditions: ["frightened"],
+        },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([{ targetId, rollMode: "advantage" }]);
     expect(
       savingThrowTargetModifiers(
         state,
-        { ability: "con", avoidsConditions: ["poisoned"] },
+        {
+          ability: "con",
+          against: AGAINST_NONMAGICAL_EFFECT,
+          avoidsConditions: ["poisoned"],
+        },
         "everyCombatant",
       ).targetRollModes,
     ).toEqual([]);

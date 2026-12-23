@@ -13,15 +13,22 @@ const setupState = {
   tag: "initialInitiativeSetup",
   battleId: "battle:focused-session-output",
   combatants: [
-    { combatantId: "combatant:normal", initiative: 12, rollMode: "normal" },
+    {
+      combatantId: "combatant:normal",
+      initiative: 12,
+      itemBonus: 0,
+      rollMode: "normal",
+    },
     {
       combatantId: "combatant:advantage",
       initiative: 11,
+      itemBonus: 0,
       rollMode: "advantage",
     },
     {
       combatantId: "combatant:disadvantage",
       initiative: 10,
+      itemBonus: 0,
       rollMode: "disadvantage",
     },
   ],

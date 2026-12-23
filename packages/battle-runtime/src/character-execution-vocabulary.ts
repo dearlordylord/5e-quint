@@ -9,6 +9,7 @@ import type {
   BattleProcedureExecutionRef,
   BattleResourcePoolExecutionRef,
 } from "./identity.ts";
+import type { OwnedItemInstanceId } from "@dnd/shared/types";
 import type { SpellProcedureExecution } from "./character-execution.ts";
 import type { EffectOccurrenceSourceProcedure } from "./effect-occurrence-source-vocabulary.ts";
 export {
@@ -46,6 +47,12 @@ export type CharacterUnitProcedureExecution =
 export type CharacterEffectOccurrenceSourceProcedure =
   EffectOccurrenceSourceProcedure;
 
+/** The item in hand that the character can use up, as the source of its effects. */
+export type CharacterHeldConsumableProcedure = {
+  readonly kind: "heldConsumable";
+  readonly instanceId: OwnedItemInstanceId;
+};
+
 export type CharacterProcedureBinding =
   | {
       readonly procedureRef: BattleProcedureExecutionRef;
@@ -68,6 +75,10 @@ export type CharacterProcedureBinding =
   | {
       readonly procedureRef: BattleProcedureExecutionRef;
       readonly procedure: CharacterEffectOccurrenceSourceProcedure;
+    }
+  | {
+      readonly procedureRef: BattleProcedureExecutionRef;
+      readonly procedure: CharacterHeldConsumableProcedure;
     };
 
 export type CharacterProcedureBindingSnapshot =
@@ -89,6 +100,10 @@ export type CharacterProcedureBindingSnapshot =
   | {
       readonly procedureRef: BattleProcedureExecutionRef;
       readonly procedure: CharacterEffectOccurrenceSourceProcedure;
+    }
+  | {
+      readonly procedureRef: BattleProcedureExecutionRef;
+      readonly procedure: CharacterHeldConsumableProcedure;
     };
 
 type CharacterExecutionStateData = {

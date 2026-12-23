@@ -30,7 +30,11 @@
           "value": {
             "kind": "target",
             "selection": {
-              "mode": "one"
+              "disposition": "willing",
+              "mode": "one",
+              "targetKinds": [
+                "creature"
+              ]
             }
           }
         },
@@ -64,6 +68,6 @@
   "name": "Stoneskin",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Spells/Descriptions-S-Z#Stoneskin"
+    "section": "spells.md#Stoneskin"
   }
 }

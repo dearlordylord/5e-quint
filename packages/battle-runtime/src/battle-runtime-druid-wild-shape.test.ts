@@ -1,3 +1,4 @@
+import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import {
   retainBattleRuntimeContinuation,
@@ -8,7 +9,12 @@ import {
   battleGroundObjectState,
   battleObjectIsOnGround,
 } from "./battle-reducer/object-custody-queries.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleProcedureExecutionRefForTest,
+  battleResolutionHolesForTest,
+  battleStateWithAllocatedEffectForTest,
+} from "./battle-runtime.test-support.ts";
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
   statBlockId,
@@ -20,7 +26,9 @@ import {
   battleRuntimeSessionForTest,
 } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.druid-wild-shape-known-form
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.worn-ability-score
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WILD_SHAPE_FORM_LIFECYCLE
+// KERNEL-COVERAGE: parity-witness BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-D20-STAT-PROJECTION druid_wild_shape
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-BEAST-SPELLS-CASTING druid_wild_shape
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-STAT-BLOCK-MULTI-DAMAGE druid_wild_shape
@@ -40,6 +48,10 @@ import {
   defaultUnarmoredArmorClassBase,
   type ArmorClassState,
 } from "@dnd/shared-algebras/armor-class-algebra";
+import {
+  wornItemArmorClassBonuses,
+  type WornItem,
+} from "@dnd/shared-algebras/worn-item-algebra";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   abilityModifier,
@@ -51,6 +63,7 @@ import {
   movementFeet,
   OwnedItemInstanceIdSchema,
   PositiveInteger,
+  abilityScore,
 } from "@dnd/shared/types";
 import type { SpellRecord, StatBlockRecord } from "@dnd/surface/surface/types";
 import {
@@ -86,6 +99,8 @@ import {
   combatantSkillProficiencies,
   mapActiveDruidWildShapeExecution,
 } from "./battle-reducer/druid-wild-shape.ts";
+import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
+import { conditionApplicationPreventedByConditionImmunity } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./battle-reducer/statblock-attack-hit-condition-riders.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { sacredWeaponHeldMeleeWeapons } from "./battle-reducer/unit-feature-discovery.ts";
@@ -132,6 +147,7 @@ import {
   admitCharacterWeaponAttackExecutionWeaponWithSyntheticMastery,
 } from "./battle-runtime.test-support.ts";
 import {
+  BattleHoleSchema,
   activeDruidWildShapeEffect,
   activeDruidWildShapeForm,
   battleDruidWildShapeKnownFormSupportForUnit,
@@ -179,6 +195,10 @@ import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle
 import { shillelaghUnitId } from "./unit-profile-admission-catalog.test-support.ts";
 import { bonusSpellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 
+import {
+  wornItemAbilityCheckTerms,
+  wornItemSavingThrowTerms,
+} from "./battle-reducer/worn-items.ts";
 import { stateWithOwnedWeaponChange } from "./battle-reducer/owned-weapon-custody.ts";
 
 const druidId = combatantId("wild-shape-druid");
@@ -1059,7 +1079,7 @@ test("Battle admission rejects a spare weapon using the held copy's object ident
   if (Result.isSuccess(result))
     throw new Error("Expected held item object identity conflict.");
   expect(battleInitializationIssueMessage(result.failure)).toBe(
-    "A held item instance must have a distinct Battle object identity.",
+    "Each held or worn item instance must have a distinct Battle object identity.",
   );
 });
 
@@ -1197,6 +1217,320 @@ test.each([
     );
   },
 );
+
+// RAW: classes.md, "Wild Shape": "Worn equipment functions as normal" and
+// "Equipment that merges with the form has no effect while you're in that
+// form."
+test.each(["falls", "merges", "worn"] as const)(
+  "a worn magic item that %s counts in Wild Shape form only while worn",
+  (disposition) => {
+    const cloak: WornItem = {
+      instanceId: OwnedItemInstanceIdSchema.make("cloak:one"),
+      unitId: parseSharedUnitId("magic_item_cloak_of_protection"),
+      benefits: [
+        { kind: "armorClassBonus", bonus: 1 },
+        { kind: "savingThrowBonus", bonus: 1 },
+        { kind: "abilityCheckBonus", bonus: 1 },
+        // No published item gives all of these; one item keeps the test short.
+        { kind: "damageImmunity", damageType: "poison" },
+        { kind: "conditionImmunity", condition: "poisoned" },
+      ],
+    };
+    const initial = druidWildShapeBattle({
+      armorClass: {
+        ...defaultArmorClassState(),
+        bonuses: wornItemArmorClassBonuses(cloak),
+      },
+      selectedLoadout: { wornItems: [cloak] },
+    });
+    const subject = wildShapeSubject(initial, {
+      action: "assumeForm",
+      formStatBlockId: ridingHorseId,
+    });
+    const requested = resolveDruidWildShape(initial, subject);
+    if (requested.tag !== "needsHoles")
+      throw new Error("Expected Wild Shape equipment choice.");
+    const hole = requireWildShapeEquipmentDispositionHole(
+      battleResolutionHolesForTest(requested),
+    );
+    const item = {
+      kind: "ownedItem",
+      objectId: heldItemBattleObjectId(
+        requireCharacter(initial, druidId).origin.execution.scopeRef,
+        cloak.instanceId,
+      ),
+    } as const;
+    expect(hole.candidates).toEqual([item]);
+    const choices = {
+      falls: {
+        item,
+        disposition: "falls",
+        fallInActorSpace: {
+          kind: "actorSpace",
+          positionId: druidGroundPositionId,
+        },
+      },
+      merges: { item, disposition: "merges" },
+      worn: {
+        item,
+        disposition: "worn",
+        practicality: { kind: "practicalToWear" },
+      },
+    } as const;
+    const assumed = requireResolved(
+      resolveDruidWildShape(initial, subject, [
+        wildShapeDispositionFill(hole, [choices[disposition]]),
+      ]),
+    );
+    const benefits = (state: BattleState) => ({
+      armorClass: Number(
+        snapshotCreature(snapshotBattle(state), druidId).armorClass,
+      ),
+      saves: wornItemSavingThrowTerms(state, requireCharacter(state, druidId))
+        .length,
+      checks: wornItemAbilityCheckTerms(state, requireCharacter(state, druidId))
+        .length,
+      poisonDamage: damageAmountAfterTargetAdjustments(
+        state,
+        requireCharacter(state, druidId),
+        9,
+        "poison",
+      ),
+      immuneToPoisoned: conditionApplicationPreventedByConditionImmunity(
+        state,
+        requireCharacter(state, druidId),
+        "poisoned",
+      ),
+    });
+    const noDefense = {
+      saves: 0,
+      checks: 0,
+      poisonDamage: 9,
+      immuneToPoisoned: false,
+    };
+    const defense = {
+      saves: 1,
+      checks: 1,
+      poisonDamage: 0,
+      immuneToPoisoned: true,
+    };
+    // The horse's Armor Class is 11.
+    expect(benefits(assumed.state)).toEqual(
+      disposition === "worn"
+        ? { armorClass: 12, ...defense }
+        : { armorClass: 11, ...noDefense },
+    );
+
+    const reverted = requireResolved(
+      resolveDruidWildShape(
+        nextDruidTurn(assumed.state),
+        wildShapeSubject(nextDruidTurn(assumed.state), { action: "dismiss" }),
+      ),
+    ).state;
+    // Unarmored, 10 and the cloak's 1.
+    expect(benefits(reverted)).toEqual(
+      disposition === "falls"
+        ? { armorClass: 10, ...noDefense }
+        : { armorClass: 11, ...defense },
+    );
+  },
+);
+
+/** A Riding Horse whose Stat Block prints a Strength save and Athletics. */
+function ridingHorseWithPrintedStrengthModifiers() {
+  const ridingHorse = assertStatBlockForTest(statBlockCatalog, ridingHorseId);
+  return druidWildShapeKnownFormsReplacingRidingHorse({
+    ...ridingHorse,
+    statBlock: {
+      ...ridingHorse.statBlock,
+      savingThrowModifiers: [{ ability: "str", modifier: Integer(5) }],
+      skillModifiers: [{ skill: "athletics", modifier: Integer(7) }],
+    },
+  });
+}
+
+function printedStrengthModifiers(state: BattleState) {
+  const druid = requireCharacter(state, druidId);
+  return {
+    save: combatantSavingThrowModifier(state, druid, "str"),
+    athletics: combatantSkillModifier(state, druid, "athletics"),
+  };
+}
+
+// RAW: .references/srd-5.2.1/magic-items.md, "Gauntlets of Ogre Power" ("Your
+// Strength is 19 while you wear these gauntlets") and "Headband of Intellect";
+// classes.md, Druid, Wild Shape, "Objects." The gauntlets can't fall: the
+// Druid's attack bonuses were worked out with them (ASSUMPTIONS.md A117).
+test.each(["merges", "worn"] as const)(
+  "worn items that set ability scores and %s with a Wild Shape form",
+  (disposition) => {
+    const settingScore = (
+      id: string,
+      ability: "str" | "int",
+      unattuned?: true,
+    ): WornItem => ({
+      instanceId: OwnedItemInstanceIdSchema.make(id),
+      unitId: parseSharedUnitId(`synthetic_${ability}_item`),
+      benefits: [
+        { kind: "abilityScoreFloor", ability, score: abilityScore(19) },
+      ],
+      ...(unattuned === undefined ? {} : { unattuned }),
+    });
+    const gauntlets = settingScore("gauntlets:one", "str");
+    const headband = settingScore("headband:one", "int");
+    const unattuned = settingScore("gauntlets:two", "str", true);
+    const quarterstaff = {
+      itemId: battleObjectId("main:weapon_quarterstaff"),
+      unitId: parseSharedUnitId("weapon_quarterstaff"),
+      grip: "one_handed",
+    } as const;
+    const initial = druidWildShapeBattle({
+      knownForms: ridingHorseWithPrintedStrengthModifiers(),
+      attack: weakTrueFormWeaponAttack("weapon_quarterstaff", "canonical"),
+      selectedLoadout: {
+        weapon: quarterstaff,
+        wornItems: [gauntlets, headband, unattuned],
+      },
+    });
+    const subject = wildShapeSubject(initial, {
+      action: "assumeForm",
+      formStatBlockId: ridingHorseId,
+    });
+    const requested = resolveDruidWildShape(initial, subject);
+    if (requested.tag !== "needsHoles")
+      throw new Error("Expected Wild Shape equipment choice.");
+    const hole = requireWildShapeEquipmentDispositionHole(
+      battleResolutionHolesForTest(requested),
+    );
+    const { scopeRef } = requireCharacter(initial, druidId).origin.execution;
+    const keptIds = [gauntlets, headband].map(({ instanceId }) =>
+      heldItemBattleObjectId(scopeRef, instanceId),
+    );
+    expect(hole.cannotFall).toEqual(
+      keptIds.map((objectId) => ({ kind: "ownedItem", objectId })),
+    );
+    // Its codec keeps every field of the hole.
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeUnknownSync(BattleHoleSchema)(hole),
+      ),
+    ).toEqual(hole);
+    const practicalToWear = {
+      disposition: "worn",
+      practicality: { kind: "practicalToWear" },
+    } as const;
+    const falls = {
+      disposition: "falls",
+      fallInActorSpace: {
+        kind: "actorSpace",
+        positionId: druidGroundPositionId,
+      },
+    } as const;
+    const notPracticalToWear = {
+      disposition: "worn",
+      practicality: { kind: "notPracticalToWear", fallback: falls },
+    } as const;
+    const assumeWith = (
+      kept:
+        | typeof falls
+        | typeof notPracticalToWear
+        | typeof practicalToWear
+        | { readonly disposition: "merges" },
+    ) =>
+      resolveDruidWildShape(initial, subject, [
+        wildShapeDispositionFill(
+          hole,
+          hole.candidates.map((item) => ({
+            item,
+            // The staff stays in hand, and the unattuned pair may fall.
+            ...(keptIds.includes(item.objectId)
+              ? kept
+              : item.objectId === quarterstaff.itemId
+                ? practicalToWear
+                : falls),
+          })),
+        ),
+      ]);
+    for (const refused of [falls, notPracticalToWear])
+      expect(assumeWith(refused)).toMatchObject({
+        tag: "invalid",
+        message: expect.stringContaining(
+          "can't drop a worn item that sets an ability score",
+        ),
+      });
+
+    const { state } = requireResolved(
+      assumeWith(
+        disposition === "worn" ? practicalToWear : { disposition: "merges" },
+      ),
+    );
+    const druid = requireCharacter(state, druidId);
+    const ownIntelligence = druid.origin.d20Statistics.abilityScores.int;
+    expect(ownIntelligence).toBeLessThan(19);
+    const { str, int, weaponAttackBonus } = {
+      str: combatantD20AbilityScore(state, druid, "str"),
+      int: combatantD20AbilityScore(state, druid, "int"),
+      weaponAttackBonus: attackActionOptionsForActor(state, druidId).flatMap(
+        (attack) =>
+          attack.kind === "weapon" ? [Number(attack.attackBonus)] : [],
+      )[0],
+    };
+    // The horse's Strength is 16. The Druid's Proficiency Bonus is 2.
+    expect({ str, int, weaponAttackBonus }).toEqual(
+      disposition === "worn"
+        ? { str: 19, int: 19, weaponAttackBonus: 2 + 4 }
+        : { str: 16, int: ownIntelligence, weaponAttackBonus: 2 + 3 },
+    );
+    // Worn gauntlets raise the horse's printed modifiers too (A135).
+    expect(printedStrengthModifiers(state)).toEqual(
+      disposition === "worn"
+        ? { save: 6, athletics: 8 }
+        : { save: 5, athletics: 7 },
+    );
+  },
+);
+
+// RAW: .references/srd-5.2.1/magic-items.md, "Potion of Giant Strength" ("The
+// potion has no effect on you if your Strength is equal to or greater than
+// that score"); classes.md, Druid, Wild Shape: "If a skill or saving throw
+// modifier in the Beast's stat block is higher than yours, use the one in the
+// stat block."
+test("a Potion of Giant Strength raises a Wild Shape form's Strength", () => {
+  const initial = druidWildShapeBattle({
+    knownForms: ridingHorseWithPrintedStrengthModifiers(),
+  });
+  const { state: assumed } = requireResolved(
+    resolveDruidWildShapeWithoutLoadoutEquipment(
+      initial,
+      wildShapeSubject(initial, {
+        action: "assumeForm",
+        formStatBlockId: ridingHorseId,
+      }),
+    ),
+  );
+  const strengthWith = (score: number) => {
+    const state = battleStateWithAllocatedEffectForTest({
+      state: assumed,
+      ownerId: druidId,
+      effect: {
+        kind: "abilityScoreFloor",
+        ability: "str",
+        score: abilityScore(score),
+        sourceCombatantId: druidId,
+        sourceProcedureRef: battleProcedureExecutionRefForTest("potion"),
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(600) },
+      },
+    });
+    const druid = requireCharacter(state, druidId);
+    return {
+      score: combatantD20AbilityScore(state, druid, "str"),
+      ...printedStrengthModifiers(state),
+    };
+  };
+  // The horse's own Strength is 16.
+  expect(strengthWith(15)).toEqual({ score: 16, save: 5, athletics: 7 });
+  expect(strengthWith(21)).toEqual({ score: 21, save: 7, athletics: 9 });
+});
 
 test.each(["falls", "merges", "worn"] as const)(
   "Wild Shape gives a carried spare weapon its own %s choice without equipping it",
@@ -3606,6 +3940,49 @@ test("admits typed trait-derived attack-roll advantage from battle-available for
   }
 });
 
+test("a form's Magic Resistance lasts as long as the form", () => {
+  const form = syntheticCoordinatedShape([
+    {
+      name: "Magic Resistance",
+      description:
+        "The form has Advantage on saving throws against spells and other magical effects.",
+      effect: {
+        kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
+      },
+    },
+  ]);
+  const initial = druidWildShapeSession({
+    knownForms: druidWildShapeKnownFormsReplacingRidingHorse(form),
+  }).state;
+  const contributions = (state: BattleState) =>
+    savingThrowContributions(state, requireCharacter(state, druidId), {
+      ability: "wis",
+      against: { kind: "spell" },
+    });
+  const assumed = requireResolved(
+    resolveDruidWildShapeWithoutLoadoutEquipment(
+      initial,
+      wildShapeSubject(initial, {
+        action: "assumeForm",
+        formStatBlockId: syntheticCoordinatedShapeId,
+      }),
+    ),
+  ).state;
+  const dismissTurn = restoreBonusAction(assumed);
+  const dismissed = requireResolved(
+    resolveDruidWildShape(
+      dismissTurn,
+      wildShapeSubject(dismissTurn, { action: "dismiss" }),
+    ),
+  ).state;
+
+  expect(contributions(initial)).toEqual([]);
+  expect(contributions(assumed)).toEqual([
+    { role: "rollMode", source: "statBlockTrait", mode: "advantage" },
+  ]);
+  expect(contributions(dismissed)).toEqual([]);
+});
+
 test("threads typed trait-derived attack-roll advantage through caller spatial witnesses", () => {
   const form = syntheticCoordinatedShape();
   const initialSession = druidWildShapeSession({
@@ -5157,7 +5534,18 @@ function druidWildShapeKnownFormsReplacingRidingHorse(
   ];
 }
 
-function syntheticCoordinatedShape(): StatBlockRecord {
+function syntheticCoordinatedShape(
+  traits: StatBlockRecord["statBlock"]["traits"] = [
+    {
+      name: "Coordinated Strike",
+      description:
+        "The form has Advantage on attack rolls against a creature if a non-incapacitated ally is within 5 feet of the creature.",
+      effect: {
+        kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
+      },
+    },
+  ],
+): StatBlockRecord {
   const baseForm = assertStatBlockForTest(statBlockCatalog, ridingHorseId);
   return {
     ...baseForm,
@@ -5169,16 +5557,7 @@ function syntheticCoordinatedShape(): StatBlockRecord {
     },
     statBlock: {
       ...baseForm.statBlock,
-      traits: [
-        {
-          name: "Coordinated Strike",
-          description:
-            "The form has Advantage on attack rolls against a creature if a non-incapacitated ally is within 5 feet of the creature.",
-          effect: {
-            kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
-          },
-        },
-      ],
+      traits,
     },
   } satisfies StatBlockRecord;
 }

@@ -374,12 +374,31 @@ describe("battle runtime: Ice Knife", () => {
       label: "Spell damage (2d10-piercing)",
     });
     const attackDamageRoll = damageRollFillWithGroups(attackDamage, [[5, 5]]);
-    const savingThrows = requireHole(
+    const hitConcentration = requireHole(
       resolveBattleSubject({
         state,
         subject,
         fills: [targetChoice, attackRoll, attackDamageRoll],
       }),
+      "concentrationSavingThrow",
+    );
+    expect(hitConcentration).toMatchObject({
+      combatantId: primaryTargetId,
+      dc: 10,
+      damageAmount: 10,
+    });
+    const hitConcentrationFill = concentrationSavingThrowFill(
+      hitConcentration,
+      true,
+    );
+    const attackPrefix = [
+      targetChoice,
+      attackRoll,
+      attackDamageRoll,
+      hitConcentrationFill,
+    ];
+    const savingThrows = requireHole(
+      resolveBattleSubject({ state, subject, fills: attackPrefix }),
       "savingThrowOutcome",
     );
     expect(savingThrows).toMatchObject({
@@ -415,7 +434,7 @@ describe("battle runtime: Ice Knife", () => {
       resolveBattleSubject({
         state,
         subject,
-        fills: [targetChoice, attackRoll, attackDamageRoll, saveFill],
+        fills: [...attackPrefix, saveFill],
       }),
       "rolledDice",
     );
@@ -424,36 +443,28 @@ describe("battle runtime: Ice Knife", () => {
     });
 
     const burstDamageRoll = damageRollFillWithGroups(burstDamage, [[2, 2, 2]]);
-    const concentration = requireHole(
+    const burstConcentration = requireHole(
       resolveBattleSubject({
         state,
         subject,
-        fills: [
-          targetChoice,
-          attackRoll,
-          attackDamageRoll,
-          saveFill,
-          burstDamageRoll,
-        ],
+        fills: [...attackPrefix, saveFill, burstDamageRoll],
       }),
       "concentrationSavingThrow",
     );
-    expect(concentration).toMatchObject({
+    expect(burstConcentration).toMatchObject({
       combatantId: primaryTargetId,
       dc: 10,
-      damageAmount: 16,
+      damageAmount: 6,
     });
     const result = requireResolved(
       resolveBattleSubject({
         state,
         subject,
         fills: [
-          targetChoice,
-          attackRoll,
-          attackDamageRoll,
+          ...attackPrefix,
           saveFill,
           burstDamageRoll,
-          concentrationSavingThrowFill(concentration, false),
+          concentrationSavingThrowFill(burstConcentration, false),
         ],
       }),
     );

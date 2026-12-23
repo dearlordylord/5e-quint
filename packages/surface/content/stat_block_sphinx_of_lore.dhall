@@ -81,14 +81,18 @@ in
     , { feet = { kind = "literal", value = 60 }, kind = "fly" }
     ]
   , traits =
-    [ { description =
-          "No magic can observe the sphinx remotely or detect its thoughts without its permission. Wisdom (Insight) checks made to ascertain its intentions or sincerity are made with Disadvantage."
-      , name = "Inscrutable"
-      }
-    , { description =
-          "If the sphinx fails a saving throw, it can choose to succeed instead."
-      , name = "Legendary Resistance (3/Day, or 4/Day in Lair)"
-      }
+    [ T.trait
+          { name = "Inscrutable"
+          , description =
+              "No magic can observe the sphinx remotely or detect its thoughts without its permission. Wisdom (Insight) checks made to ascertain its intentions or sincerity are made with Disadvantage."
+          , effectKind = None Text
+          }
+    , T.succeedOnFailedSave
+          { name = "Legendary Resistance (3/Day, or 4/Day in Lair)"
+          , description =
+              "If the sphinx fails a saving throw, it can choose to succeed instead."
+          , uses = T.lairBonusUses { usesOutsideLair = 3, additionalUsesInLair = 1 }
+          }
     ]
   }
 }

@@ -3,6 +3,7 @@ import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { Option, Result } from "effect";
 import { describe, expect, test } from "vitest";
 
+import { ownedWornItem } from "../../character-creation-runtime/src/worn-item.test-support.ts";
 import {
   characterBuildCatalogEquipmentItem,
   characterEquipmentItemId,
@@ -450,6 +451,65 @@ describe("Character Sheet equipment loadout ownership", () => {
       "A shield and an off-hand weapon cannot occupy the same loadout.",
       "Equipment item armor:armor_chain_mail has quantity 1, but this loadout requires 2.",
       "synthetic issue",
+    ]);
+  });
+
+  test("a patch replaces the whole list of worn items, and null empties it", () => {
+    const cloak = ownedWornItem("cloak:one", "magic_item_cloak_of_protection");
+    const ring = ownedWornItem("ring:one", "magic_item_ring_of_protection");
+    const base = armorClassBuild({
+      startingClass: "class_fighter",
+      armor: "armor_chain_mail",
+    });
+    const wearing = (
+      build: FixtureBuild,
+      wornItems:
+        | FixtureBuild["equipment"]["loadout"]["wornItems"]
+        | null = null,
+    ): FixtureBuild => {
+      const loadout = requireSuccess(
+        setCharacterSheetEquipmentLoadout({
+          build,
+          patch: { wornItems },
+          unitLibrary,
+        }),
+      );
+      return { ...build, equipment: { ...build.equipment, loadout } };
+    };
+    const owner: FixtureBuild = {
+      ...base,
+      equipment: {
+        ...base.equipment,
+        owned: [...base.equipment.owned, cloak, ring],
+      },
+    };
+    const both = wearing(owner, [cloak.instanceId, ring.instanceId]);
+    expect(both.equipment.loadout).toEqual({
+      ...base.equipment.loadout,
+      wornItems: [cloak.instanceId, ring.instanceId],
+    });
+    const ringOnly = wearing(both, [ring.instanceId]);
+    expect(ringOnly.equipment.loadout.wornItems).toEqual([ring.instanceId]);
+    expect(wearing(ringOnly, null).equipment.loadout).toEqual(
+      base.equipment.loadout,
+    );
+  });
+
+  test("an item must be owned to be worn", () => {
+    const { instanceId } = ownedWornItem(
+      "cloak:absent",
+      "magic_item_cloak_of_protection",
+    );
+    const issues = failureIssues(
+      setCharacterSheetEquipmentLoadout({
+        build: armorClassBuild({ startingClass: "class_fighter" }),
+        patch: { wornItems: [instanceId] },
+        unitLibrary,
+      }),
+    );
+    expect(issues).toEqual([{ tag: "wornItemNotOwned", instanceId }]);
+    expect(issues.map(characterSheetEquipmentLoadoutIssueMessage)).toEqual([
+      "Worn item instance cloak:absent is not owned.",
     ]);
   });
 });

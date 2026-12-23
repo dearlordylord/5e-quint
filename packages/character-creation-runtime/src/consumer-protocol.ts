@@ -15,6 +15,8 @@ export {
   INITIAL_PROGRESSION_DRAFT_PATH,
   ProgressionCapabilitiesSchema,
   characterEquipmentItemSourceFromId,
+  characterEquipmentItemStockKey,
+  characterEquipmentMagicVariantId,
   copperPieceAmount,
   eldritchInvocationId,
   isCharacterBuildToolProficiencyId,
@@ -48,6 +50,7 @@ export {
   type CharacterEquipmentItemId,
   type CharacterEquipmentItemSlot,
   type CharacterEquipmentItemUnitId,
+  type CharacterEquipmentMagicVariantId,
   type CopperPieceAmount,
   type CreationFill,
   type CreationHole,
@@ -135,6 +138,7 @@ export {
 } from "./weapon-mastery.ts";
 export {
   ARMOR_OF_SHADOWS_INVOCATION_OPTION,
+  DEVILS_SIGHT_INVOCATION_OPTION,
   eldritchInvocationOptionForInvocationId,
   eldritchInvocationRepeatableChoiceSatisfiesRule,
 } from "./eldritch-invocations.ts";
@@ -190,8 +194,30 @@ export type {
 } from "./character-development-types.ts";
 
 export {
+  ATTUNED_ITEM_LIMIT,
+  characterBuildAttunementIssueMessage,
+  characterBuildAttunementIssues,
+  characterBuildCastsSpells,
+  equipmentIsAttunedToItem,
+  equipmentWithAttunements,
+  equipmentWithoutAttunement,
+  loadoutItemIsAttuned,
+  spareWeaponIsAttuned,
+  unattunedTemplateMagic,
+  type CharacterBuildAttunementIssue,
+  type CharacterItemAttunement,
+} from "./character-build-attunement.ts";
+
+export {
+  characterBuildWornItemIssueMessage,
+  characterBuildAbilityScoresInEffect,
+  characterBuildWornItems,
+} from "./character-build-worn-items.ts";
+
+export {
   ownedItemChargePoolDefinition,
-  ownedConsumableHealingDefinition,
+  ownedItemChargePoolInHand,
+  ownedConsumableDefinition,
   ownedConsumableIsIntact,
   applyOwnedItemDawnRecharge,
   discoverOwnedItemDawnRecharge,

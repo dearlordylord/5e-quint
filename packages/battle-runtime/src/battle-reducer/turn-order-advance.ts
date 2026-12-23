@@ -1,4 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.TURN_BOUNDARY_EFFECT_LIFECYCLE_ORDERING
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-demiplane-transport
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DEMIPLANE_TRANSPORT
 
 import {
   currentActing,
@@ -16,8 +18,9 @@ export type ParticipantTurn =
   BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"];
 
 /**
- * The next turn End Turn starts: the next participant alive, with the dead
- * participants' turns passed on the way, in Initiative order.
+ * The next turn End Turn starts: that of the next participant that takes
+ * turns, with the turns of the dead, and of those on another plane for good,
+ * passed on the way, in Initiative order.
  */
 export type LivingTurnAdvance = {
   readonly tag: "living";
@@ -28,15 +31,15 @@ export type LivingTurnAdvance = {
 /**
  * Where End Turn moves the Initiative order. A dead creature takes no turn
  * (ASSUMPTIONS.md A73): End Turn passes over each dead participant, in order,
- * to the next one still alive, and the dead keep their places. When no
- * participant is alive, the order doesn't move and the battle waits for the
- * table.
+ * to the next one still alive, and the dead keep their places. So does a
+ * creature a spell sent to another plane for good. When no participant takes
+ * turns, the order doesn't move and the battle waits for the table.
  */
 export type EndTurnAdvance =
   | LivingTurnAdvance
   | { readonly tag: "noLivingParticipant" };
 
-/** Whether the participant is dead, so its turns pass without being taken. */
+/** Whether the participant is dead. */
 export function participantIsDead(
   state: BattleState,
   actorId: ParticipantTurn["actorId"],
@@ -45,14 +48,28 @@ export function participantIsDead(
   return combatant !== undefined && zeroHpLifecycleIsTerminal(combatant);
 }
 
-/** Where End Turn moves the Initiative order, passing over the dead. */
+/**
+ * Whether the participant's turns pass without being taken: it is dead, or a
+ * spell sent it to another plane for good (ASSUMPTIONS.md A119).
+ */
+export function participantTakesNoTurns(
+  state: BattleState,
+  actorId: ParticipantTurn["actorId"],
+): boolean {
+  return (
+    participantIsDead(state, actorId) ||
+    state.combatants.get(actorId)?.onAnotherPlane === true
+  );
+}
+
+/** Where End Turn moves the Initiative order, passing over the dead and gone. */
 export function endTurnAdvance(state: BattleState): EndTurnAdvance {
   const participantCount = initiativeOrder(state.initiative).length;
   const passedTurns: ParticipantTurn[] = [];
   let initiative = nextInitiative(state.initiative);
   for (let step = 0; step < participantCount; step += 1) {
     const actorId = currentActing(initiative);
-    if (!participantIsDead(state, actorId)) {
+    if (!participantTakesNoTurns(state, actorId)) {
       return { tag: "living", initiative, passedTurns };
     }
     passedTurns.push({ actorId, round: initiative.round });
