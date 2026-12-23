@@ -94,8 +94,7 @@ type WebRestraintHazardState = {
   readonly hazardActive: boolean;
   readonly casterConcentrating: boolean;
   readonly targetRestrained: boolean;
-  readonly entrySavedThisTurn: boolean;
-  readonly startTurnSavedThisTurn: boolean;
+  readonly savedThisTurn: boolean;
   readonly movementSpentFeet: number;
   readonly holes: readonly WebHole[];
   readonly lastResult: WebLastResult;
@@ -207,7 +206,7 @@ describe("Web restraint hazard MBT parity", () => {
 
     expect(webProjection(restrained)).toMatchObject({
       targetRestrained: true,
-      entrySavedThisTurn: true,
+      savedThisTurn: true,
       hazardActive: true,
     });
     expect(webProjection(leftArea)).toMatchObject({
@@ -533,10 +532,7 @@ function webProjection(state: WebRuntimeState): WebRestraintHazardState {
       caster.concentration.effectKind === "spellEffect",
     targetRestrained: combatantConditions(BATTLE_WITHOUT_AURAS, target)
       .restrained,
-    entrySavedThisTurn:
-      hazard?.entrySavedThisTurn.includes(spellTargetId) ?? false,
-    startTurnSavedThisTurn:
-      hazard?.startTurnSavedThisTurn.includes(spellTargetId) ?? false,
+    savedThisTurn: hazard?.savedThisTurn.includes(spellTargetId) ?? false,
     movementSpentFeet: Number(target.movementSpentFeet),
     holes: battleHolesToWebHoles(state.holes),
     lastResult: state.lastResult,
@@ -606,8 +602,7 @@ function normalizeWebQuintState(raw: unknown): WebRestraintHazardState {
     hazardActive: booleanField(state, "qHazardActive"),
     casterConcentrating: booleanField(state, "qCasterConcentrating"),
     targetRestrained: booleanField(state, "qTargetRestrained"),
-    entrySavedThisTurn: booleanField(state, "qEntrySavedThisTurn"),
-    startTurnSavedThisTurn: booleanField(state, "qStartTurnSavedThisTurn"),
+    savedThisTurn: booleanField(state, "qSavedThisTurn"),
     movementSpentFeet: numberFromQuintInt(
       state["qMovementSpentFeet"],
       "qMovementSpentFeet",

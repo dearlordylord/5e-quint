@@ -3,21 +3,15 @@
 module battleRuntimeAreaTriggerTimingTests {
   import battleRuntimeAreaTriggerTiming.* from "./battle-runtime-area-trigger-timing"
 
-  run test_area_trigger_first_entry_and_start_turn_profile_has_separate_ledgers = {
+  run test_area_trigger_first_entry_and_start_turn_share_one_save_per_turn = {
     val qualifiedTimings = Set(CreatureEntersArea, CreatureStartsTurnInArea)
-    val entryResolved = firstPerTimingPerTurnAreaTriggerProfile(
-      qualifiedTimings,
-      Set(CreatureEntersArea),
-    )
-    val startTurnResolved = firstPerTimingPerTurnAreaTriggerProfile(
-      qualifiedTimings,
-      Set(CreatureStartsTurnInArea),
-    )
+    val openProfile = onceAcrossQualifiedAreaTriggersProfile(qualifiedTimings, false)
+    val resolvedProfile = onceAcrossQualifiedAreaTriggersProfile(qualifiedTimings, true)
     all {
-      assert(not(areaEffectTriggerCanResolve(true, true, entryResolved, CreatureEntersArea))),
-      assert(areaEffectTriggerCanResolve(true, true, entryResolved, CreatureStartsTurnInArea)),
-      assert(areaEffectTriggerCanResolve(true, true, startTurnResolved, CreatureEntersArea)),
-      assert(not(areaEffectTriggerCanResolve(true, true, startTurnResolved, CreatureStartsTurnInArea))),
+      assert(areaEffectTriggerCanResolve(true, true, openProfile, CreatureEntersArea)),
+      assert(areaEffectTriggerCanResolve(true, true, openProfile, CreatureStartsTurnInArea)),
+      assert(not(areaEffectTriggerCanResolve(true, true, resolvedProfile, CreatureEntersArea))),
+      assert(not(areaEffectTriggerCanResolve(true, true, resolvedProfile, CreatureStartsTurnInArea))),
     }
   }
 

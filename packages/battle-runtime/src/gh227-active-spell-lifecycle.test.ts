@@ -243,7 +243,7 @@ describe("GH-227 active spell lifecycle coverage", () => {
         expect.objectContaining({
           kind: "persistentAreaSaveConditionEscape",
           areaId: webAreaId,
-          entrySavedThisTurn: [spellTargetId],
+          savedThisTurn: [spellTargetId],
         }),
       ]),
     );

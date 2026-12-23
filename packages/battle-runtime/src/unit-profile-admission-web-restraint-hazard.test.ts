@@ -222,8 +222,7 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
           sourceProcedureRef: expect.any(String),
           sourceCombatantId: spellCasterId,
           areaId: webAreaId,
-          entrySavedThisTurn: [],
-          startTurnSavedThisTurn: [],
+          savedThisTurn: [],
           expiresAt: {
             kind: "concentration",
             combatantId: spellCasterId,
@@ -370,8 +369,7 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
       [
         expect.objectContaining({
           kind: "persistentAreaSaveConditionEscape",
-          entrySavedThisTurn: [spellTargetId],
-          startTurnSavedThisTurn: [],
+          savedThisTurn: [spellTargetId],
         }),
       ],
     );
@@ -420,7 +418,7 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
     ).toEqual([
       expect.objectContaining({
         kind: "persistentAreaSaveConditionEscape",
-        entrySavedThisTurn: [spellTargetId],
+        savedThisTurn: [spellTargetId],
       }),
     ]);
   });
@@ -580,8 +578,7 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
     ).toEqual([
       expect.objectContaining({
         kind: "persistentAreaSaveConditionEscape",
-        entrySavedThisTurn: [],
-        startTurnSavedThisTurn: [spellTargetId],
+        savedThisTurn: [spellTargetId],
       }),
     ]);
     expect(
@@ -696,12 +693,66 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
     ).toEqual([
       expect.objectContaining({
         kind: "persistentAreaSaveConditionEscape",
-        entrySavedThisTurn: [],
-        startTurnSavedThisTurn: [spellTargetId],
+        savedThisTurn: [spellTargetId],
       }),
     ]);
   });
-  test("Web save markers reset when the next target turn begins", () => {
+  test.each([
+    { first: "startsTurnInArea", second: "entersArea" },
+    { first: "entersArea", second: "startsTurnInArea" },
+  ] as const)(
+    "a save on $first leaves no save on $second in the same turn",
+    ({ first, second }) => {
+      const { targetTurn } = castWeb();
+      const firstAct = persistentAreaSaveConditionEscapeSaveAct(
+        targetTurn,
+        spellTargetId,
+        first,
+      );
+      const secondAct = persistentAreaSaveConditionEscapeSaveAct(
+        targetTurn,
+        spellTargetId,
+        second,
+      );
+      const saved = resolveBattleSubject({
+        state: targetTurn.state,
+        subject: firstAct.subject,
+        fills: [
+          singleTargetSavingThrowOutcomeFill(
+            requireHole(firstAct.initialHoles, "savingThrowOutcome"),
+            spellTargetId,
+            true,
+          ),
+        ],
+      });
+      if (saved.tag !== "resolved") {
+        throw new Error("Expected the first Web save to resolve.");
+      }
+
+      expect(
+        discoverBattleActs(
+          battleRuntimeSessionForTest({ ...targetTurn, state: saved.state }),
+        ).filter(
+          ({ subject }) =>
+            subject.tag === "runtimeCommand" &&
+            subject.command === "persistentAreaSaveConditionEscapeSave",
+        ),
+      ).toEqual([]);
+      expect(
+        resolveBattleSubject({
+          state: saved.state,
+          subject: secondAct.subject,
+          fills: [],
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        reason: "staleSubject",
+        message:
+          "PersistentAreaSaveConditionEscape Restraint save was already resolved for this target this turn.",
+      });
+    },
+  );
+  test("Web save markers reset when any next turn begins", () => {
     const { targetTurn } = castWeb();
     const startTurnAct = persistentAreaSaveConditionEscapeSaveAct(
       targetTurn,
@@ -730,6 +781,14 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
     if (casterTurn.tag !== "resolved") {
       throw new Error("Expected Web target End Turn to resolve.");
     }
+    expect(
+      requireCombatant(casterTurn.state, spellCasterId).activeEffects,
+    ).toEqual([
+      expect.objectContaining({
+        kind: "persistentAreaSaveConditionEscape",
+        savedThisTurn: [],
+      }),
+    ]);
     const nextTargetTurn = endTurn({
       state: casterTurn.state,
       actorId: spellCasterId,
@@ -743,8 +802,7 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
     ).toEqual([
       expect.objectContaining({
         kind: "persistentAreaSaveConditionEscape",
-        entrySavedThisTurn: [],
-        startTurnSavedThisTurn: [],
+        savedThisTurn: [],
       }),
     ]);
     expect(

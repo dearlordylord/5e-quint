@@ -1793,7 +1793,7 @@ function persistentAreaSaveConditionEscapeEntrySaveActs(
 ): readonly BattleActDiscoveryCandidate[] {
   return activePersistentAreaSaveConditionEscapeEffects(state).flatMap(
     (effect) =>
-      effect.entrySavedThisTurn.includes(actorId)
+      effect.savedThisTurn.includes(actorId)
         ? []
         : [
             persistentAreaSaveConditionEscapeSaveAct(
@@ -1812,7 +1812,7 @@ function persistentAreaSaveConditionEscapeStartTurnSaveActs(
 ): readonly BattleActDiscoveryCandidate[] {
   return activePersistentAreaSaveConditionEscapeEffects(state).flatMap(
     (effect) =>
-      effect.startTurnSavedThisTurn.includes(actorId)
+      effect.savedThisTurn.includes(actorId)
         ? []
         : [
             persistentAreaSaveConditionEscapeSaveAct(

@@ -135,8 +135,7 @@ module battleRuntimeTimedEffects {
     effects.map(effect => match effect {
       | WebRestraintHazard(data) => WebRestraintHazard({
           ...data,
-          entrySavedThisTurn: Set(),
-          startTurnSavedThisTurn: Set(),
+          savedThisTurn: Set(),
         })
       | SleetStormAreaHazard(data) => SleetStormAreaHazard({
           ...data,
@@ -412,8 +411,7 @@ module battleRuntimeTimedEffects {
             areaId: data.areaId,
             sideFeet: data.sideFeet,
             durationTicks: battleRuntimeTimedSpellEffectDurationAfterRoundTick(data.durationTicks),
-            entrySavedThisTurn: data.entrySavedThisTurn,
-            startTurnSavedThisTurn: data.startTurnSavedThisTurn,
+            savedThisTurn: data.savedThisTurn,
           })
         | SleetStormAreaHazard(data) => SleetStormAreaHazard({
             areaId: data.areaId,

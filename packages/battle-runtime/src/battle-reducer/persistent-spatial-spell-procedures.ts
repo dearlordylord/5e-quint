@@ -58,7 +58,6 @@ import type {
   BattlePersistentAreaSaveCompositeSavingThrowOutcomeHole,
   BattlePersistentAreaSaveCompositeTrigger,
   BattleState,
-  BattlePersistentAreaSaveConditionEscapeTrigger,
 } from "../battle-state-execution.ts";
 import {
   breakBattleConcentration,
@@ -619,16 +618,6 @@ function validatePersistentAreaSaveConditionEscapeSavingThrowOutcome(
   /* v8 ignore stop -- @preserve */
 }
 
-function persistentAreaSaveConditionEscapeSaveAlreadyResolved(
-  effect: PersistentAreaSaveConditionEscapeEffect,
-  targetId: CombatantId,
-  trigger: BattlePersistentAreaSaveConditionEscapeTrigger,
-): boolean {
-  return trigger === "entersArea"
-    ? effect.entrySavedThisTurn.includes(targetId)
-    : effect.startTurnSavedThisTurn.includes(targetId);
-}
-
 function isSingleSavingThrowFillSet(fills: readonly BattleFill[]): boolean {
   return (
     fills.length <= 1 &&
@@ -678,7 +667,6 @@ function resolvePersistentAreaSaveConditionEscapeOutcome(input: {
     input.resolution.state,
     input.resolution.subject.actorId,
     input.effect,
-    input.resolution.subject.trigger,
   );
   const nextState = applyPersistentAreaSaveConditionEscapeOutcome({
     state: marked,
@@ -724,13 +712,7 @@ function resolvePersistentAreaSaveConditionEscapeSaveCommand(
       "PersistentAreaSaveConditionEscape Restraint save is no longer available.",
     );
   }
-  if (
-    persistentAreaSaveConditionEscapeSaveAlreadyResolved(
-      effect,
-      input.subject.actorId,
-      input.subject.trigger,
-    )
-  ) {
+  if (effect.savedThisTurn.includes(input.subject.actorId)) {
     return invalidResult(
       input.state,
       "staleSubject",

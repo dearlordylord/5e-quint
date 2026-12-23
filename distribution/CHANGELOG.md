@@ -2,6 +2,10 @@
 
 ## 0.2.0 — unreleased
 
+- A creature saves against Web at most once per turn. One that saved at the start
+  of its turn is no longer offered a save for entering the webs later that turn,
+  or the other way round. Sleet Storm already worked this way.
+
 - Frightened attack rolls and supported ability checks use one dedicated
   `frightenedSourceSight` question tied to the actual roller and exact roll.
   Answer `value.sourceFacts` with each current source's `sourceId` and `spatial`
