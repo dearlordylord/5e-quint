@@ -107,23 +107,15 @@ export type LaterFixedSpellDamage = {
   readonly damage: { readonly amount: number; readonly damageType: DamageType };
 };
 
-/** The curses whose dice a lasting spell's fixed damage takes. */
-export function laterFixedSpellDamageCurseRiders(
-  state: BattleState,
-  { sourceCombatantId, targetId }: LaterFixedSpellDamage,
-): readonly SpellCurseDamageRider[] {
-  return spellCurseDamageRiders(state, sourceCombatantId, targetId);
-}
-
 /** Why a fill doesn't match the curse dice a lasting spell's fixed damage takes. */
 export function laterFixedSpellDamageIssue(
   state: BattleState,
-  fixedDamage: LaterFixedSpellDamage,
+  { sourceCombatantId, targetId }: LaterFixedSpellDamage,
   fill: BattleRolledDiceFill,
 ): string | null {
   return spellCurseDamageGroupsIssue(
     fill.value,
-    laterFixedSpellDamageCurseRiders(state, fixedDamage),
+    spellCurseDamageRiders(state, sourceCombatantId, targetId),
   );
 }
 
@@ -150,7 +142,11 @@ export function laterFixedSpellDamageAmounts(input: {
       ? []
       : spellCurseDamageFromGroups(
           curseFill.value,
-          laterFixedSpellDamageCurseRiders(state, fixedDamage),
+          spellCurseDamageRiders(
+            state,
+            fixedDamage.sourceCombatantId,
+            fixedDamage.targetId,
+          ),
         );
   return {
     total: damageAmountByTypeAfterTargetAdjustments(

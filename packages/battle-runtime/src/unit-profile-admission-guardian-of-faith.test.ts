@@ -729,6 +729,31 @@ describe("Guardian of Faith ends", () => {
   });
 });
 
+describe("a caster's second guardian", () => {
+  const caster = battle();
+  const later = nextTurn(nextTurn(withGuardian(caster)));
+  const second = (areaId: typeof guardianAreaId) =>
+    guardianCast(battleRuntimeSessionForTest({ ...caster, state: later }), {
+      slotLevel: 5,
+      value: visibleSpace(POINT_IN_PLAIN_VIEW, areaId),
+    });
+
+  test("stands beside the first", () => {
+    const state = resolved(
+      second(battleAreaId("guardian-of-faith-second-area")),
+    ).state;
+    expect(guardians(state)).toHaveLength(2);
+  });
+
+  test("can't take the area id of the first", () => {
+    expect(second(guardianAreaId)).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "Another manifestation of the caster already has this area id.",
+    });
+  });
+});
+
 describe("two guardians near one creature", () => {
   test("ask it for one save, against the more recent", () => {
     const session = battle({
@@ -815,11 +840,24 @@ describe("Guardian of Faith's admission", () => {
     [
       "a Medium guardian",
       "attachment",
-      ({ attachment }) => ({
-        attachment: JSON.parse(
-          JSON.stringify(attachment).replace('"large"', '"medium"'),
-        ),
-      }),
+      ({ attachment }) => {
+        if (
+          attachment.kind !== "hole" ||
+          attachment.value.kind !== "spell_spatial_manifestation"
+        ) {
+          throw new Error("Expected the guardian's manifestation.");
+        }
+        const { manifestation } = attachment.value;
+        return {
+          attachment: {
+            ...attachment,
+            value: {
+              ...attachment.value,
+              manifestation: { ...manifestation, creatureSize: "medium" },
+            },
+          },
+        };
+      },
     ],
     ["a Wisdom save", "enterOperation", changedSaves({ ability: "wis" })],
     [

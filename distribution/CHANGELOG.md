@@ -5,14 +5,13 @@
 - Guardian of Faith works in battle. Its cast asks for a `spellAreaChoice` whose
   area is `unoccupiedSpaceOriginEmanation`: place the Large guardian in an
   unoccupied space and answer with `unoccupiedSpaceOriginEmanationArea`, an
-  `areaId` and `casterSightFacts` for that space. Report an enemy of the caster
-  that comes within 10 feet of the guardian, or starts its turn there, with
-  `persistentAreaSaveDamageSave` and the new triggers `enemyFirstEntryOnTurn` and
-  `enemyTurnStartInArea`. A creature makes one save on a turn at most. The damage
-  is fixed, so no damage roll is asked unless the caster's Bestow Curse adds its
-  die. The area is gone from the caster's effects once the guardian has dealt 60
-  damage.
-
+  `areaId` that no other guardian of the caster has, and `casterSightFacts` for
+  that space. Report an enemy of the caster that comes within 10 feet of the
+  guardian, or starts its turn there, with `persistentAreaSaveDamageSave` and the
+  new triggers `enemyFirstEntryOnTurn` and `enemyTurnStartInArea`. A creature
+  makes one save on a turn at most. The damage is fixed, so no damage roll is
+  asked unless the caster's Bestow Curse adds its die. The area is gone from the
+  caster's effects once the guardian has dealt 60 damage.
 - Breaking: Black Tentacles joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage`. Its cast takes the table's 20-foot square of
   ground with the caster's view of it (`unanchoredPointOriginGroundSquareArea`,

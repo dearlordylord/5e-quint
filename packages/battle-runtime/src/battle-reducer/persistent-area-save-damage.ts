@@ -59,14 +59,16 @@ import {
 import {
   type LaterFixedSpellDamage,
   laterFixedSpellDamageAmounts,
-  laterFixedSpellDamageCurseRiders,
   laterFixedSpellDamageIssue,
   laterSpellDamageAmount,
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
   laterSpellDamageRollIssue,
 } from "./later-spell-damage.ts";
-import { withSpellCurseDamageRiders } from "./spell-curse-damage.ts";
+import {
+  spellCurseDamageRiders,
+  withSpellCurseDamageRiders,
+} from "./spell-curse-damage.ts";
 import type { BattleEffectExecutionRef, CombatantId } from "../identity.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
 import type {
@@ -2867,9 +2869,10 @@ function spatialManifestationCurseDamageRollHole(
   effect: SpatialManifestationPersistentAreaAreaHazardEffect,
   trigger: BattleSpatialManifestationPersistentAreaSaveDamageTrigger,
 ): BattleSpatialManifestationPersistentAreaSaveDamageRollHole | null {
-  const riders = laterFixedSpellDamageCurseRiders(
+  const riders = spellCurseDamageRiders(
     state,
-    spatialManifestationFixedDamage(effect, targetId),
+    effect.sourceCombatantId,
+    targetId,
   );
   if (riders.length === 0) return null;
   const key = `battle:spatial-manifestation-persistent-area-save-damage-damage:${targetId}:${effect.effectRef}:${trigger}`;

@@ -40,7 +40,7 @@ import type {
   BattleTrackedOngoingSpellLightEmitter,
 } from "../battle-state-execution.ts";
 import type { GlyphStoredAreaOngoingProcedure } from "../glyph-stored-spell-invocation.ts";
-import type { CombatantId } from "../identity.ts";
+import type { BattleAreaId, CombatantId } from "../identity.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -1223,6 +1223,26 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
  * can see (Guardian of Faith). The table places it, and says what the caster's
  * view of the space is.
  */
+// Without Concentration a caster can have several manifestations standing, so
+// each needs an area id of its own: an effect replaces its caster's earlier one
+// of the same casting and area id.
+function casterManifestationHoldsArea(
+  state: BattleState,
+  casterId: CombatantId,
+  areaId: BattleAreaId,
+): boolean {
+  return (
+    state.combatants
+      .get(casterId)
+      ?.activeEffects.some(
+        (effect) =>
+          effect.kind === "persistentAreaSaveDamage" &&
+          effect.lifecycle === "spatialManifestation" &&
+          effect.areaId === areaId,
+      ) === true
+  );
+}
+
 export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -1266,6 +1286,13 @@ export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
       state,
       "invalidFill",
       "The caster must see the unoccupied space the manifestation appears in.",
+    );
+  }
+  if (casterManifestationHoldsArea(state, input.actorId, areaChoice.areaId)) {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "Another manifestation of the caster already has this area id.",
     );
   }
   const reactionWindow = maybeOpenSpellCastReactionWindow(
