@@ -13,7 +13,7 @@ let beaconOfHope =
       , name = "Beacon of Hope"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-A-D#Beacon of Hope"
+          , section = "spells.md#Beacon of Hope"
           }
 
       , mechanics =
@@ -33,7 +33,8 @@ let beaconOfHope =
               , label = "target"
               , value =
                   { kind = "target"
-                  , selection = { mode = "any_number" }
+                  , selection =
+                      { mode = "any_number", targetKinds = [ "creature" ] }
                   }
               }
           , operations =

@@ -187,6 +187,9 @@ export function spellBattle(input: {
   >["metamagic"];
   readonly casterProficiencyBonus?: ProficiencyBonus;
   readonly casterWeaponProficiencies?: readonly WeaponProficiency[];
+  readonly casterAmmunitionStocks?: Parameters<
+    typeof characterCreature
+  >[0]["ammunitionStocks"];
   readonly statBlockTargets?: readonly {
     readonly combatantId: CombatantId;
     readonly statBlock: StatBlockRecord;
@@ -234,6 +237,7 @@ export function spellBattle(input: {
           "weaponProficiencies",
           input.casterWeaponProficiencies,
         ),
+        ...optionalProperty("ammunitionStocks", input.casterAmmunitionStocks),
         ...optionalProperty("characterUnitRefs", input.casterUnitRefs),
         ...optionalProperty(
           "invocationFeatures",

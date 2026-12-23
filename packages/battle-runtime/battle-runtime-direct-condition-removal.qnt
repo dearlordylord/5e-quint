@@ -54,12 +54,6 @@ module battleRuntimeDirectConditionRemoval {
       | _ => false
     })
 
-  pure def removedHoldPersonParalyzed(effects: Set[ActiveEffect]): bool =
-    effects.exists(effect => match effect {
-      | HoldPersonParalyzed(_) => true
-      | _ => false
-    })
-
   pure def combatantAfterDirectConditionRemoval(
     combatant: Combatant,
     choice: DirectConditionRemovalChoice,
@@ -70,7 +64,7 @@ module battleRuntimeDirectConditionRemoval {
       activeEffects: activeEffects,
       incapacitated: match choice {
         | DirectConditionRemovalParalyzed =>
-            if (removedHoldPersonParalyzed(combatant.activeEffects))
+            if (activeEffectsProjectParalyzed(combatant.activeEffects))
               removedHoldPersonHadIncapacitated(combatant.activeEffects)
             else
               combatant.incapacitated

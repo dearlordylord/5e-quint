@@ -11,6 +11,7 @@ import {
   type CharacterBattleCreatureState,
   type UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
+import { healingIsMaximized } from "./healing-dice.ts";
 import { combatantHasHeroicInspiration } from "./heroic-inspiration-reroll.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -40,6 +41,8 @@ export function resolveSelfHealingRoll(
     feature.abilityHealing === undefined &&
     feature.dice === SELF_HEALING_SINGLE_D10.dice &&
     feature.dieSize === SELF_HEALING_SINGLE_D10.dieSize &&
+    // A reroll can't change healing that is already the most the die can give.
+    !healingIsMaximized(actor) &&
     combatantHasHeroicInspiration(actor)
   ) {
     return resolveSelfHealingHeroicInspiration(input, roll);

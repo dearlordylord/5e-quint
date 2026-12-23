@@ -65,6 +65,22 @@ module savingThrowModifierCollectorCoreExamples {
     }
   }
 
+  run spellFailsPlantSaveUnlessCarefulSpellProtectsIt = all {
+    val plantConstitutionSave = {
+      ...plainDexteritySave,
+      ability: ConstitutionSave,
+      otherAdvantageSources: 1,
+    }
+    all {
+      assert(spellSavingThrowRequirement(plantConstitutionSave, true) == AutomaticallyFailedSave),
+      assert(spellSavingThrowRequirement(plantConstitutionSave, false) == rolledWith(AdvantageD20TestRoll, 0)),
+      assert(
+        spellSavingThrowRequirement({ ...plantConstitutionSave, succeedsAutomatically: true }, true)
+          == AutomaticallySucceededSave
+      ),
+    }
+  }
+
   run grappleTargetChoosesBetweenStrengthAndDexterity = all {
     val restrained = { ...plainDexteritySave, restrained: true }
     val paralyzed = { ...plainDexteritySave, failsStrengthAndDexteritySaves: true }
