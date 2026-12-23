@@ -34,9 +34,7 @@ function bardSource(build: CharacterBuild) {
   );
 }
 
-// Standard creation stops at Bard 9: advancement to 10 does not yet grant the
-// fourth cantrip (dearlordylord/5e-quint#1102).
-const bardTenProfile = {
+const profileAheadOfBardFrontier = {
   ...CHARACTER_CREATION_SUPPORT_PROFILE,
   progressionCapabilities: {
     ...CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities,
@@ -52,7 +50,7 @@ const bardTenProfile = {
 
 const bardThroughTen = {
   ...bard,
-  supportProfile: bardTenProfile,
+  supportProfile: profileAheadOfBardFrontier,
 } satisfies ClassLevelPathScenario;
 
 function advancedToNine(): CharacterBuild {

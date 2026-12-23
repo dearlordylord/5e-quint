@@ -16,9 +16,6 @@ import {
 } from "./class-spellcasting.ts";
 import type { UnitCatalog } from "./types.ts";
 
-// Features such as Bard Magical Secrets let a class prepare spells from other
-// class lists; the chosen spells stay in the owning class's Spellcasting source.
-
 export type PreparedSpellListExpansion = {
   readonly acquiredAtLevel: number;
   readonly additionalSpellLists: readonly ClassSpellListName[];
