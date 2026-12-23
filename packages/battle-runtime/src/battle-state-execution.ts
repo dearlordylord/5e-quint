@@ -383,6 +383,8 @@ import type {
   OriginAttachedPersistentAreaCasterBonusAction,
   OriginAttachedPersistentAreaDamage,
   OriginAttachedPersistentAreaLifecycle,
+  SpatialManifestationPersistentAreaDamage,
+  SpatialManifestationPersistentAreaLifecycle,
   PersistentAreaSaveCompositeHazard,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
@@ -571,6 +573,7 @@ export type {
   MarkedDamageRiderTransferState,
   ObjectContactPenaltyActiveEffect,
   OriginAttachedPersistentAreaSaveDamageActiveEffect,
+  SpatialManifestationPersistentAreaSaveDamageActiveEffect,
   CreatureTypeProtectionPreventedCondition,
   SelfTransformationModeEffectPayload,
   SelfTransformationNaturalWeaponFacts,
@@ -3212,6 +3215,14 @@ export type BattleSpellAreaIdentityChoice =
       readonly areaId: BattleAreaId;
     }
   | {
+      // The Emanation around something the spell puts in an unoccupied space
+      // its caster must see (Guardian of Faith), with the table's facts about
+      // the caster's view of the space.
+      readonly kind: "unoccupiedSpaceOriginEmanationArea";
+      readonly areaId: BattleAreaId;
+      readonly casterSightFacts: ObserverSightSpatialFacts;
+    }
+  | {
       readonly kind: "pointOriginSphereDiameterArea";
       readonly areaId: BattleAreaId;
       readonly originAnchor: BattleSpellAreaOriginAnchor;
@@ -4691,6 +4702,22 @@ type SupportedSpellInvocationShape =
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: SpatialManifestationPersistentAreaLifecycle;
+      readonly spell: BattleSpellAdmissionSource;
+      readonly ability: Extract<Ability, "dex">;
+      readonly dc: DcSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "unoccupiedSpaceOriginEmanation" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly damage: SpatialManifestationPersistentAreaDamage;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "directionalPersistentArea";
       readonly spell: BattleSpellExecutionSource;
       readonly ability: Extract<Ability, "str">;
@@ -5015,6 +5042,16 @@ export type BattleOriginAttachedPersistentAreaSaveDamageInvocation = Extract<
     readonly lifecycle: { readonly kind: "originAttached" };
   }
 >;
+
+/** An executable cast of a manifestation that stays where it appears. */
+export type BattleSpatialManifestationPersistentAreaSaveDamageInvocation =
+  Extract<
+    BattleExecutableSpellInvocation,
+    {
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: { readonly kind: "spatialManifestation" };
+    }
+  >;
 
 type AnySupportedDamageSpellInvocation = Exclude<
   SupportedSpellInvocation,
@@ -6470,7 +6507,8 @@ export type BattleSpellAreaChoiceHole = {
         | "pointOriginCylinder"
         | "pointOriginCube"
         | "pointOriginGroundSquare"
-        | "selfOriginEmanation";
+        | "selfOriginEmanation"
+        | "unoccupiedSpaceOriginEmanation";
     }
   >;
 };
@@ -7745,6 +7783,57 @@ export type BattleOriginAttachedPersistentAreaSaveDamageRollHole = Extract<
   /** The extra dice of the caster's curses on the creatures it damages. */
   readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
+/**
+ * The occurrences that make an enemy save against a manifestation that stays
+ * where it appears: entering its area, and starting its turn there. Its
+ * appearance gives no save.
+ */
+export type BattleSpatialManifestationPersistentAreaSaveDamageTrigger =
+  | "entersArea"
+  | "startsTurnInArea";
+type BattleSpatialManifestationPersistentAreaSaveDamageFacts = {
+  readonly topology: "spatialManifestation";
+  readonly targetId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly sourceCombatantId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly trigger: BattleSpatialManifestationPersistentAreaSaveDamageTrigger;
+};
+export type BattleSpatialManifestationPersistentAreaSaveDamageSavingThrowOutcomeHole =
+  {
+    readonly holeInstanceKey: HoleInstanceKey;
+    readonly holeId: BattleHoleId;
+    readonly kind: "savingThrowOutcome";
+    readonly label: string;
+    readonly persistentAreaSaveDamage: BattleSpatialManifestationPersistentAreaSaveDamageFacts & {
+      readonly save: {
+        readonly ability: Extract<Ability, "dex">;
+        readonly dc: DcSource;
+      };
+    };
+    readonly ability: Extract<Ability, "dex">;
+    readonly dc: DcSource;
+    readonly areaChoices: readonly [];
+    readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
+    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
+    readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  } & BattleSavingThrowAfterRollHoleOptions;
+/**
+ * The dice of the caster's curses on a creature the manifestation damages. Its
+ * own damage is a fixed amount, so there is no such roll without a curse.
+ */
+export type BattleSpatialManifestationPersistentAreaSaveDamageRollHole =
+  Extract<
+    RuntimeHole & { readonly label: string },
+    { readonly kind: "rolledDice" }
+  > & {
+    readonly persistentAreaSaveDamage: BattleSpatialManifestationPersistentAreaSaveDamageFacts & {
+      readonly damage: SpatialManifestationPersistentAreaDamage;
+    };
+    readonly critical: false;
+    readonly spellTargetDamageRiders: readonly SpellCurseDamageRider[];
+  };
 export type BattleDirectionalPersistentAreaTrigger = "endsTurnInLine";
 export type BattleDirectionalPersistentAreaSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -9449,6 +9538,7 @@ export type BattleHole =
   | BattleStationaryPersistentAreaSaveDamageRollHole
   | BattleTranslatingPersistentAreaSaveDamageRollHole
   | BattleOriginAttachedPersistentAreaSaveDamageRollHole
+  | BattleSpatialManifestationPersistentAreaSaveDamageRollHole
   | BattleSpellHealingRollHole
   | BattleSpellSkillChoiceHole
   | BattleSpellAbilityChoiceHole
@@ -9471,6 +9561,7 @@ export type BattleHole =
   | BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole
+  | BattleSpatialManifestationPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleDirectionalPersistentAreaSavingThrowOutcomeHole
   | BattleDirectionalPersistentAreaDirectionChoiceHole
   | BattleDirectedMoveDirectionChoiceHole

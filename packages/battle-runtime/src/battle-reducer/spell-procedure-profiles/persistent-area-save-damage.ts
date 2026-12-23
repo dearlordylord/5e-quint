@@ -30,6 +30,11 @@ import {
   resolveMovablePersistentArea,
 } from "./directed-reposition-persistent-area-save-damage.ts";
 
+import {
+  resolveSpatialManifestationPersistentArea,
+  spatialManifestationPersistentAreaSaveDamageProfile,
+} from "./spatial-manifestation-persistent-area-save-damage.ts";
+
 type PersistentAreaSaveDamageAdmissionResult =
   | ReturnType<
       typeof sourceTurnTranslationPersistentAreaSaveDamageProfile.admitMechanics
@@ -43,6 +48,9 @@ type PersistentAreaSaveDamageAdmissionResult =
     >
   | ReturnType<
       typeof originAttachedPersistentAreaSaveDamageProfile.admitMechanics
+    >
+  | ReturnType<
+      typeof spatialManifestationPersistentAreaSaveDamageProfile.admitMechanics
     >;
 type PersistentAreaSaveDamageAdmissionIssue = Extract<
   PersistentAreaSaveDamageAdmissionResult,
@@ -63,6 +71,7 @@ function persistentAreaSaveDamageMechanicsAdmission(
     stationaryPersistentAreaSaveDamageProfile.admitMechanics(source),
     directedRepositionPersistentAreaSaveDamageProfile.admitMechanics(source),
     originAttachedPersistentAreaSaveDamageProfile.admitMechanics(source),
+    spatialManifestationPersistentAreaSaveDamageProfile.admitMechanics(source),
   ];
   const issues: PersistentAreaSaveDamageAdmissionIssue[] = [];
   for (const inspection of inspections) {
@@ -98,6 +107,7 @@ export const persistentAreaSaveDamageProfile: SpellProcedureDeclaration<
     stationaryPersistentAreaSaveDamageProfile.executionSchema,
     directedRepositionPersistentAreaSaveDamageProfile.executionSchema,
     originAttachedPersistentAreaSaveDamageProfile.executionSchema,
+    spatialManifestationPersistentAreaSaveDamageProfile.executionSchema,
   ]),
   casterRequirements: () => ({
     spellAttackBonus: "unused",
@@ -127,6 +137,14 @@ export const persistentAreaSaveDamageProfile: SpellProcedureDeclaration<
           ...input,
           invocation,
         }),
+      ),
+      Match.when(
+        { lifecycle: { kind: "spatialManifestation" } },
+        (invocation) =>
+          resolveSpatialManifestationPersistentArea({
+            ...input,
+            invocation,
+          }),
       ),
       Match.when(
         {

@@ -26,10 +26,10 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 14,
-      "catalog-installed-owner-evidence-present": 74,
+      "catalog-installed-owner-evidence-present": 75,
       "catalog-only/dead-for-now": 45,
       "missing-authored-record": 24,
-      "missing-authored-runtime-closed": 8
+      "missing-authored-runtime-closed": 7
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
       "spell-level-3": 42,
@@ -45,15 +45,15 @@
       "spell-level": 791
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 732,
-      "accepted-no-battle-effect": 427,
+      "accepted": 733,
+      "accepted-no-battle-effect": 426,
       "battle-runtime-required": 47,
       "owner-evidence-required": 55,
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1117,
-      "not-installed": 148
+      "installed": 1118,
+      "not-installed": 147
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 244,
@@ -68,12 +68,12 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 32,
-      "catalog-installed-owner-evidence-present": 736,
+      "catalog-installed-owner-evidence-present": 737,
       "catalog-installed-owner-evidence-required": 3,
       "catalog-only/dead-for-now": 260,
       "class-progression-follow-up-required": 20,
       "missing-authored-record": 47,
-      "missing-authored-runtime-closed": 11,
+      "missing-authored-runtime-closed": 10,
       "non-runtime": 156
     },
     "rowsByLevelBand": {
@@ -115,9 +115,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 110,
-      "profile-subset-supported": 207,
+      "profile-subset-supported": 208,
       "supported-profile": 402,
-      "unsupported-profile": 546
+      "unsupported-profile": 545
     }
   },
   "rows": [
@@ -51124,26 +51124,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/guardian_of_faith.json",
+          "state": "authored-record-present",
+          "unitId": "guardian_of_faith"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future placed guardian hazard Spell Effect plus table/spatial enemy-membership owner",
-          "reason": "A future owner must carry placement, occupied space, invulnerability, duration, enemy-only trigger gates, first-move-within/start-turn timing, Dexterity save damage, half damage on success, cumulative damage dealt, and vanish threshold. Table/spatial ownership must supply unoccupied placement, movement proximity, enemy relation, and area membership without duplicating map or damage ledgers outside the guardian occurrence.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
+          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "guardian_of_faith"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -70244,26 +70246,28 @@
       "spellName": "Guardian of Faith",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/guardian_of_faith.json",
+          "state": "authored-record-present",
+          "unitId": "guardian_of_faith"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future placed guardian hazard Spell Effect plus table/spatial enemy-membership owner",
-          "reason": "A future owner must carry placement, occupied space, invulnerability, duration, enemy-only trigger gates, first-move-within/start-turn timing, Dexterity save damage, half damage on success, cumulative damage dealt, and vanish threshold. Table/spatial ownership must supply unoccupied placement, movement proximity, enemy relation, and area membership without duplicating map or damage ledgers outside the guardian occurrence.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
+          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "guardian_of_faith"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

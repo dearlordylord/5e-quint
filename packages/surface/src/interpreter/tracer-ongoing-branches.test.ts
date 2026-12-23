@@ -129,6 +129,10 @@ describe("Surface ongoing trace branches", () => {
         kind: "on_creature_ends_turn_within_distance_of_spatial_manifestation",
         distanceFeet: 10,
       },
+      {
+        kind: "on_creature_starts_turn_within_distance_of_spatial_manifestation",
+        distanceFeet: 10,
+      },
     ] as const;
 
     for (const trigger of triggers) {
@@ -137,6 +141,7 @@ describe("Surface ongoing trace branches", () => {
 
     expect(nodes).toHaveLength(triggers.length);
     expect(nodes.every((node) => !node.label.includes("visible"))).toBe(true);
+    expect(nodes.every((node) => !node.label.includes("enemy"))).toBe(true);
   });
 
   test("keeps null outcome branches out of the ongoing graph", () => {

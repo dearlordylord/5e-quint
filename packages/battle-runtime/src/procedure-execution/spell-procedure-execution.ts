@@ -966,6 +966,41 @@ export type OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution =
     readonly spellCombiningKey: SpellCombiningKey;
   };
 
+// Something the spell puts in a space and that stays there, affecting enemies
+// near it (Guardian of Faith): an enemy saves when it enters the area for the
+// first time on a turn and when it starts its turn there, against damage the
+// spell fixes, and the spell ends once it has dealt so much damage in all.
+export type SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly ability: "dex";
+    readonly access: LeveledSpellAccess;
+    readonly damage: SpatialManifestationPersistentAreaDamage;
+    readonly dc: DcSource;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "persistentAreaSaveDamage";
+    readonly lifecycle: SpatialManifestationPersistentAreaLifecycle;
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: Extract<
+      SpellTargeting,
+      { readonly kind: "unoccupiedSpaceOriginEmanation" }
+    >;
+    /** The spell, for "Combining Spell Effects" between overlapping castings. */
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
+/** A manifestation's save damage: an amount the spell fixes, never rolled. */
+export type SpatialManifestationPersistentAreaDamage = {
+  readonly amount: PositiveInteger;
+  readonly damageType: DamageType;
+};
+
+/** How a manifestation ends before its duration: once it has dealt this much damage in all. */
+export type SpatialManifestationPersistentAreaLifecycle = {
+  readonly kind: "spatialManifestation";
+  readonly endsAfterTotalDamage: PositiveInteger;
+};
+
 /**
  * A moving Emanation's save damage: the caster picks its type at casting
  * (Spirit Guardians), or the spell fixes it (Conjure Woodland Beings).
@@ -2020,6 +2055,7 @@ export interface SpellProcedureExecutionByProcedure {
     | StationaryPersistentAreaSaveDamageSpellProcedureExecution
     | SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution
     | OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution
+    | SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution
     | CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution
     | DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution;
   readonly compelledNextTurnBehavior: CompelledNextTurnBehaviorSpellProcedureExecution;

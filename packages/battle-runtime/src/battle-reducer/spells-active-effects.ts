@@ -130,6 +130,7 @@ import {
   type BattleState,
   type BattleExecutableSpellInvocation,
   type BattleOriginAttachedPersistentAreaSaveDamageInvocation,
+  type BattleSpatialManifestationPersistentAreaSaveDamageInvocation,
   type OriginAttachedPersistentAreaSaveDamageActiveEffect,
   type BattleStoredLightEmitter,
   type BattleStoredLightEmitterTemplate,
@@ -2901,6 +2902,33 @@ function stateWithOriginAttachedCasterBonusAction(
   });
 }
 
+/** Puts a manifestation, and the area around it, where its caster cast it. */
+export function applySpatialManifestationPersistentAreaCastEffect(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly invocation: BattleSpatialManifestationPersistentAreaSaveDamageInvocation;
+}): BattleState {
+  return battleStateAfterReplacingCasterActiveEffect({
+    state: input.state,
+    actorId: input.actorId,
+    activeEffect: {
+      kind: "persistentAreaSaveDamage" as const,
+      lifecycle: input.invocation.lifecycle.kind,
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      sourceCombatantId: input.actorId,
+      castOn: currentTurnAnchor(input.state),
+      areaId: input.areaId,
+      savedThisTurn: [],
+      damageDealt: 0,
+      expiresAt: {
+        kind: "duration" as const,
+        durationTicks: input.invocation.durationTicks,
+      },
+    },
+  });
+}
+
 export function applyDirectionalPersistentAreaCastEffect(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
@@ -2980,6 +3008,7 @@ function isSingleSaveAreaActiveEffect(
     Match.when("stationary", () => true),
     Match.when("sourceTurnTranslation", () => true),
     Match.when("originAttached", () => true),
+    Match.when("spatialManifestation", () => true),
     Match.when("collisionReposition", () => false),
     Match.when("directedReposition", () => true),
     Match.exhaustive,
@@ -3083,6 +3112,17 @@ export function resetAllOriginAttachedPersistentAreaSavedThisTurn(
     (effect) =>
       effect.kind === "persistentAreaSaveDamage" &&
       effect.lifecycle === "originAttached",
+  );
+}
+
+export function resetAllSpatialManifestationPersistentAreaSavedThisTurn(
+  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+): ReadonlyMap<CombatantId, BattleCreatureState> {
+  return resetAllSingleSaveAreaEffectsForTurn(
+    combatants,
+    (effect) =>
+      effect.kind === "persistentAreaSaveDamage" &&
+      effect.lifecycle === "spatialManifestation",
   );
 }
 
@@ -3293,6 +3333,49 @@ export function markOriginAttachedPersistentAreaAreaHazardSavedThisTurn(
     locatedEffect.effect,
     locatedEffect.effectOwnerId,
   );
+}
+
+/**
+ * A manifestation after a creature saved against it: the creature makes no
+ * other save against it this turn, and the damage the spell dealt counts
+ * towards the total it ends at. A manifestation that has reached its total is gone.
+ */
+export function stateAfterSpatialManifestationPersistentAreaSave(
+  state: BattleState,
+  input: {
+    readonly targetId: CombatantId;
+    readonly effectOwnerId: CombatantId;
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly damageDealt: number;
+    readonly endsAfterTotalDamage: number;
+  },
+): BattleState {
+  return updateEffectOwnerActiveEffects({
+    state,
+    effectOwnerId: input.effectOwnerId,
+    update: (activeEffects) =>
+      activeEffects.flatMap((current) => {
+        if (
+          current.kind !== "persistentAreaSaveDamage" ||
+          current.lifecycle !== "spatialManifestation" ||
+          current.effectRef !== input.effectRef
+        ) {
+          return [current];
+        }
+        const damageDealt = current.damageDealt + input.damageDealt;
+        if (damageDealt >= input.endsAfterTotalDamage) return [];
+        return [
+          {
+            ...current,
+            damageDealt,
+            savedThisTurn: appendCombatantIdOnce(
+              current.savedThisTurn,
+              input.targetId,
+            ),
+          },
+        ];
+      }),
+  });
 }
 
 export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(

@@ -141,6 +141,13 @@ export type SpellTargeting =
   | {
       readonly kind: "primaryTargetOriginEmanation";
       readonly radiusFeet: MovementFeet;
+    }
+  | {
+      // Around something the spell puts in an unoccupied space its caster can
+      // see, which fills that space (Guardian of Faith's Large guardian).
+      readonly kind: "unoccupiedSpaceOriginEmanation";
+      readonly occupantSize: "large";
+      readonly radiusFeet: MovementFeet;
     };
 
 type SpellTargetingByKind<Kind extends SpellTargeting["kind"]> = Extract<

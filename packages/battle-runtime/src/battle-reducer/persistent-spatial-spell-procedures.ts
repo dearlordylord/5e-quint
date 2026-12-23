@@ -24,6 +24,7 @@ import type {
   BattleRuntimeCommand,
   BattlePersistentAreaSaveCompositeTrigger as BattlePersistentAreaSaveCompositeMembershipTrigger,
   BattleStationaryPersistentAreaSaveDamageTrigger as BattleStationaryPersistentAreaSaveDamageMembershipTrigger,
+  BattleEnemyPersistentAreaSaveDamageTrigger as BattleEnemyPersistentAreaSaveDamageMembershipTrigger,
   BattleTranslatingPersistentAreaSaveDamageTrigger as BattleTranslatingPersistentAreaSaveDamageMembershipTrigger,
   BattleSubject,
 } from "../battle-subjects.ts";
@@ -87,6 +88,7 @@ import {
 } from "./directed-reposition-area.ts";
 import {
   resolveOriginAttachedPersistentAreaAreaSaveDamage,
+  resolveSpatialManifestationPersistentAreaAreaSaveDamage,
   resolveTranslatingPersistentAreaAreaSaveDamage,
   resolveStationaryPersistentAreaAreaSaveDamage,
 } from "./persistent-area-save-damage.ts";
@@ -302,6 +304,8 @@ export function isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(
       Match.when("areaMovesIntoSpace", () => true),
       Match.when("firstEntryOnTurn", () => true),
       Match.when("turnEndInArea", () => false),
+      Match.when("enemyFirstEntryOnTurn", () => true),
+      Match.when("enemyTurnStartInArea", () => false),
       Match.exhaustive,
     );
   }
@@ -1071,17 +1075,22 @@ type PersistentAreaSaveDamageSubject = Extract<
 function persistentAreaSaveDamageLifecycleFor(
   state: BattleState,
   subject: PersistentAreaSaveDamageSubject,
-): "stationary" | "sourceTurnTranslation" | "originAttached" | undefined {
+):
+  | "stationary"
+  | "sourceTurnTranslation"
+  | "originAttached"
+  | "spatialManifestation"
+  | undefined {
   const binding = boundPersistentAreaSaveDamageEffectForArea(
     state,
     subject.areaMembershipTrigger.effectRef,
     subject.areaMembershipTrigger.areaId,
   );
-  return binding?.kind === "stationary" ||
-    binding?.kind === "sourceTurnTranslation" ||
-    binding?.kind === "originAttached"
-    ? binding.kind
-    : undefined;
+  return binding === undefined ||
+    binding.kind === "collisionReposition" ||
+    binding.kind === "directedReposition"
+    ? undefined
+    : binding.kind;
 }
 
 function resolvePersistentAreaSaveDamageCommand(
@@ -1109,6 +1118,10 @@ function resolvePersistentAreaSaveDamageCommand(
           "Caster sight facts apply only to an Emanation whose save targets the caster must see.",
         );
   };
+  const enemyOnly = (): BattleResolutionResult =>
+    staleSubject(
+      "This persistent area affects any creature: report the creature's entry or turn, not an enemy's.",
+    );
   const translating = (
     areaMembershipTrigger: BattleTranslatingPersistentAreaSaveDamageMembershipTrigger,
   ): BattleResolutionResult =>
@@ -1127,6 +1140,16 @@ function resolvePersistentAreaSaveDamageCommand(
       subject: { ...input.subject, areaMembershipTrigger },
     });
 
+  const spatialManifestation = (
+    areaMembershipTrigger: BattleEnemyPersistentAreaSaveDamageMembershipTrigger,
+  ): BattleResolutionResult => {
+    const { casterSightFacts: _unused, ...subject } = input.subject;
+    return resolveSpatialManifestationPersistentAreaAreaSaveDamage({
+      ...input,
+      subject: { ...subject, areaMembershipTrigger },
+    });
+  };
+
   return Match.value(lifecycle).pipe(
     Match.when(undefined, () =>
       staleSubject("Persistent-area save damage is no longer available."),
@@ -1141,6 +1164,8 @@ function resolvePersistentAreaSaveDamageCommand(
             "Stationary persistent-area save damage cannot replay an area-movement occurrence.",
           ),
         ),
+        Match.when({ kind: "enemyFirstEntryOnTurn" }, enemyOnly),
+        Match.when({ kind: "enemyTurnStartInArea" }, enemyOnly),
         Match.exhaustive,
       ),
     ),
@@ -1154,6 +1179,8 @@ function resolvePersistentAreaSaveDamageCommand(
             "Source-turn translating area movement saves resolve only through the source's start-turn boundary.",
           ),
         ),
+        Match.when({ kind: "enemyFirstEntryOnTurn" }, enemyOnly),
+        Match.when({ kind: "enemyTurnStartInArea" }, enemyOnly),
         Match.exhaustive,
       ),
     ),
@@ -1169,6 +1196,27 @@ function resolvePersistentAreaSaveDamageCommand(
         Match.when({ kind: "areaMovesIntoSpace" }, originAttached),
         Match.when({ kind: "firstEntryOnTurn" }, originAttached),
         Match.when({ kind: "turnEndInArea" }, originAttached),
+        Match.when({ kind: "enemyFirstEntryOnTurn" }, enemyOnly),
+        Match.when({ kind: "enemyTurnStartInArea" }, enemyOnly),
+        Match.exhaustive,
+      ),
+    ),
+    // A manifestation gives no save when it appears, and only its caster's
+    // enemies save against it (ASSUMPTIONS A146).
+    Match.when("spatialManifestation", () =>
+      Match.value(trigger).pipe(
+        Match.when({ kind: "enemyFirstEntryOnTurn" }, spatialManifestation),
+        Match.when({ kind: "enemyTurnStartInArea" }, spatialManifestation),
+        Match.whenOr(
+          { kind: "appearsInArea" },
+          { kind: "areaMovesIntoSpace" },
+          { kind: "firstEntryOnTurn" },
+          { kind: "turnEndInArea" },
+          () =>
+            staleSubject(
+              "This persistent area affects its caster's enemies alone, when one enters it for the first time on a turn or starts its turn there.",
+            ),
+        ),
         Match.exhaustive,
       ),
     ),

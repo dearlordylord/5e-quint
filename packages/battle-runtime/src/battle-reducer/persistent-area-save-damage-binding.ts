@@ -8,6 +8,7 @@ import type {
   BattleCreatureState,
   BattleState,
   OriginAttachedPersistentAreaSaveDamageActiveEffect,
+  SpatialManifestationPersistentAreaSaveDamageActiveEffect,
 } from "../battle-state-execution.ts";
 import type { BattleAreaId, BattleEffectExecutionRef } from "../identity.ts";
 import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
@@ -16,6 +17,7 @@ import type {
   DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution,
   OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution,
   SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution,
+  SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution,
   StationaryPersistentAreaSaveDamageSpellProcedureExecution,
 } from "../procedure-execution/spell-procedure-execution.ts";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
@@ -60,6 +62,10 @@ type OriginAttachedFacts = Extract<
   RetainedPersistentAreaFacts,
   OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution
 >;
+type SpatialManifestationFacts = Extract<
+  RetainedPersistentAreaFacts,
+  SpatialManifestationPersistentAreaSaveDamageSpellProcedureExecution
+>;
 type CollisionFacts = Extract<
   RetainedPersistentAreaFacts,
   CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution
@@ -84,6 +90,11 @@ export type BoundPersistentAreaSaveDamageEffect =
       readonly kind: "originAttached";
       readonly effect: OriginAttachedPersistentAreaSaveDamageActiveEffect;
       readonly facts: OriginAttachedFacts;
+    }
+  | {
+      readonly kind: "spatialManifestation";
+      readonly effect: SpatialManifestationPersistentAreaSaveDamageActiveEffect;
+      readonly facts: SpatialManifestationFacts;
     }
   | {
       readonly kind: "collisionReposition";
@@ -151,6 +162,14 @@ export function boundPersistentAreaSaveDamageEffect(
               facts,
             }
           : undefined,
+      spatialManifestation: (manifestationEffect) =>
+        isSpatialManifestationFacts(facts)
+          ? {
+              kind: "spatialManifestation" as const,
+              effect: manifestationEffect,
+              facts,
+            }
+          : undefined,
       collisionReposition: (collisionEffect) =>
         isCollisionFacts(facts)
           ? {
@@ -187,6 +206,12 @@ function isOriginAttachedFacts(
   facts: RetainedPersistentAreaFacts,
 ): facts is OriginAttachedFacts {
   return facts.lifecycle.kind === "originAttached";
+}
+
+function isSpatialManifestationFacts(
+  facts: RetainedPersistentAreaFacts,
+): facts is SpatialManifestationFacts {
+  return facts.lifecycle.kind === "spatialManifestation";
 }
 
 function isCollisionFacts(

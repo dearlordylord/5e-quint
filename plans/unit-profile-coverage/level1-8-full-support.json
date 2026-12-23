@@ -3840,6 +3840,45 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
+        "outside-battle-runtime",
+        "table-spatial-derivation"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "spell",
+      "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+      "selectedIdentity": {
+        "owner": "battle-runtime deterministic Guardian of Faith admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/guardian_of_faith.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "spell Unit pressure",
+          "concept": "Cleric spell list Guardian of Faith",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_guardian_of_faith",
+          "levelBand": "spell-level-4",
+          "rowKind": "spell-unit-pressure",
+          "source": {
+            "lineEnd": 2658,
+            "lineStart": 2658,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "guardian_of_faith"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
         "outside-runtime-presentation-exploration"
       ],
       "collectionId": "srd-5.2.1",
@@ -8208,7 +8247,7 @@
       ]
     },
     {
-      "count": 33,
+      "count": 34,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -8228,6 +8267,7 @@
         "fear",
         "fire_shield",
         "freedom_of_movement",
+        "guardian_of_faith",
         "levitate",
         "moonbeam",
         "phantasmal_force",
@@ -8299,8 +8339,8 @@
       "numerator": 948,
       "percent": "99.4%",
       "rowsByStatus": {
-        "accepted": 616,
-        "accepted-no-battle-effect": 332,
+        "accepted": 617,
+        "accepted-no-battle-effect": 331,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
@@ -8326,13 +8366,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 324,
+      "denominator": 325,
       "numerator": 206,
-      "percent": "63.6%"
+      "percent": "63.4%"
     },
     "strictTargetClosure": {
-      "denominator": 324,
-      "numerator": 324,
+      "denominator": 325,
+      "numerator": 325,
       "percent": "100%"
     }
   },
@@ -8693,47 +8733,6 @@
           }
         ],
         "unitId": "goodberry"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "future placed guardian hazard Spell Effect plus table/spatial enemy-membership owner",
-              "reason": "A future owner must carry placement, occupied space, invulnerability, duration, enemy-only trigger gates, first-move-within/start-turn timing, Dexterity save damage, half damage on success, cumulative damage dealt, and vanish threshold. Table/spatial ownership must supply unoccupied placement, movement proximity, enemy relation, and area membership without duplicating map or damage ledgers outside the guardian occurrence.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric spell list Guardian of Faith",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "levelBand": "spell-level-4",
-            "rowId": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_guardian_of_faith",
-            "rowKind": "spell-unit-pressure",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has spell-level-4 spell-list Unit pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "spell Unit pressure",
-            "concept": "Cleric spell list Guardian of Faith",
-            "finalDisposition": "missing-authored-runtime-closed",
-            "id": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_guardian_of_faith",
-            "levelBand": "spell-level-4",
-            "rowKind": "spell-unit-pressure",
-            "source": {
-              "lineEnd": 2658,
-              "lineStart": 2658,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "guardian_of_faith"
       },
       {
         "inventoryAccounting": [
@@ -19104,16 +19103,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 256,
-      "numerator": 256,
+      "denominator": 257,
+      "numerator": 257,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 49,
+      "not-applicable": 50,
       "witness-present": 207
     },
     "rowsByStatus": {
-      "not-applicable": 49,
+      "not-applicable": 50,
       "not-required": 68,
       "witness-present": 207
     }
@@ -20939,7 +20938,7 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 354,
     "groupsByClaimTag": {
-      "profile-subset-supported": 50,
+      "profile-subset-supported": 51,
       "supported-profile": 206,
       "unsupported-profile": 68
     },
@@ -20948,11 +20947,11 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 3,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 33,
+      "closed-outside-battle-runtime-boundary": 34,
       "closed-runtime-detached-table-adjudication": 68,
       "supported-profile": 206
     },
-    "nonSupportedFrontier": 118,
-    "strictDenominator": 324
+    "nonSupportedFrontier": 119,
+    "strictDenominator": 325
   }
 }

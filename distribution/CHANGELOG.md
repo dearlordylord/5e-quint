@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- Guardian of Faith works in battle. Its cast asks for a `spellAreaChoice` whose
+  area is `unoccupiedSpaceOriginEmanation`: place the Large guardian in an
+  unoccupied space and answer with `unoccupiedSpaceOriginEmanationArea`, an
+  `areaId` and `casterSightFacts` for that space. Report an enemy of the caster
+  that comes within 10 feet of the guardian, or starts its turn there, with
+  `persistentAreaSaveDamageSave` and the new triggers `enemyFirstEntryOnTurn` and
+  `enemyTurnStartInArea`. A creature makes one save on a turn at most. The damage
+  is fixed, so no damage roll is asked unless the caster's Bestow Curse adds its
+  die. The area is gone from the caster's effects once the guardian has dealt 60
+  damage.
+
 - Frightened attack rolls and supported ability checks use one dedicated
   `frightenedSourceSight` question tied to the actual roller and exact roll.
   Answer `value.sourceFacts` with each current source's `sourceId` and `spatial`

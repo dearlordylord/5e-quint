@@ -1772,6 +1772,10 @@ export function spellAreaTargetingLabel(
     Match.when({ kind: "selfOriginLine" }, () => "self-origin Line"),
     Match.when({ kind: "selfOriginEmanation" }, () => "self-origin Emanation"),
     Match.when(
+      { kind: "unoccupiedSpaceOriginEmanation" },
+      () => "unoccupied-space-origin Emanation",
+    ),
+    Match.when(
       { kind: "primaryTargetOriginEmanation" },
       () => "primary-target-origin Emanation",
     ),

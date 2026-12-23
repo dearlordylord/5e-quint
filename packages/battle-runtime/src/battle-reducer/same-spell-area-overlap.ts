@@ -103,6 +103,16 @@ function areaCastingOf(
           ...effect.unaffectedCreatureIds,
         ],
       }),
+      // Its caster is never its own enemy. The table says whether another
+      // casting's area holds the creature as an enemy of that caster.
+      spatialManifestation: ({ effect, facts }) => ({
+        effectRef: effect.effectRef,
+        spellCombiningKey: facts.spellCombiningKey,
+        castOn: effect.castOn,
+        damage: { dice: 0, dieSize: 1, flat: facts.damage.amount },
+        savedThisTurn: effect.savedThisTurn,
+        unaffectedIds: [effect.sourceCombatantId],
+      }),
       collisionReposition: () => undefined,
       directedReposition: () => undefined,
     }),

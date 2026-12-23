@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 581,
-      "numerator": 478,
+      "denominator": 582,
+      "numerator": 479,
       "percent": "82.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 669,
-      "numerator": 565,
+      "denominator": 670,
+      "numerator": 566,
       "percent": "84.5%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 566
+      "value": 567
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 303,
@@ -143,28 +143,28 @@
       "percent": "86.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 566,
-      "numerator": 566,
+      "denominator": 567,
+      "numerator": 567,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 229,
-      "numerator": 224,
+      "denominator": 230,
+      "numerator": 225,
       "percent": "97.8%"
     },
     "qntProofCoverage": {
-      "denominator": 229,
-      "numerator": 218,
+      "denominator": 230,
+      "numerator": 219,
       "percent": "95.2%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 275,
-      "numerator": 250,
+      "denominator": 276,
+      "numerator": 251,
       "percent": "90.9%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 275,
-      "numerator": 273,
+      "denominator": 276,
+      "numerator": 274,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "83.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 229,
-      "numerator": 224,
+      "denominator": 230,
+      "numerator": 225,
       "percent": "97.8%"
     },
     "runtimeParityCoverage": {
-      "denominator": 229,
-      "numerator": 224,
+      "denominator": 230,
+      "numerator": 225,
       "percent": "97.8%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "81.9%"
     },
     "supportedProfileCoverage": {
-      "denominator": 479,
+      "denominator": 480,
       "numerator": 303,
-      "percent": "63.3%"
+      "percent": "63.1%"
     }
   },
   "profiles": [
@@ -10393,18 +10393,44 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-spatial-manifestation-save-damage",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spatial-manifestation-persistent-area-save-damage.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: an action spell without Concentration that puts a Large guardian in an unoccupied space its caster can see, gives the caster's enemies a Dexterity save against fixed damage, half on a success, on entry and at the start of a turn within its distance, once a turn between the two, and ends once it has dealt a total of damage. The runtime owns the cast, whether the caster sees the space, the active area, the saves, the damage and the total. The table gives the sight facts, places the guardian, and says who is an enemy and when one enters the area or starts its turn there (ASSUMPTIONS A146).",
+      "taskRefs": [
+        "SPELLS-L4-GUARDIAN-OF-FAITH-QNT",
+        "SPELLS-L4-GUARDIAN-OF-FAITH"
+      ],
+      "title": "Spell invocation puts something in an unoccupied space; an enemy that enters the area around it or starts its turn there makes one save a turn against fixed damage, half on a success, until the spell has dealt its total of damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-guardian-of-faith.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 275,
-        "numerator": 250,
+        "denominator": 276,
+        "numerator": 251,
         "percent": "90.9%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 275,
-        "numerator": 273,
+        "denominator": 276,
+        "numerator": 274,
         "percent": "99.3%"
       }
     },
@@ -15183,6 +15209,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.SPATIAL_MANIFESTATION_SAVE_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell puts something in an unoccupied space, and an enemy that enters the area around it or starts its turn there makes one save a turn against fixed damage, half on a success; the spell ends once it has dealt its total of damage"
+          }
+        ],
+        "profileId": "spell.invocation-spatial-manifestation-save-damage",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage.qnt"
         ]
       }
     ],
@@ -30055,6 +30097,22 @@
         "spell.invocation-directed-movement"
       ],
       "taskId": "SPELLS-L4-COMPULSION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model gives an enemy one save a turn, on entry on any turn or at the start of its own, counts the fixed damage it takes after the save, Resistance and Immunity, leaves curse damage out, and removes the guardian at 60 with the last damage dealt in full.",
+      "profileIds": [
+        "spell.invocation-spatial-manifestation-save-damage"
+      ],
+      "taskId": "SPELLS-L4-GUARDIAN-OF-FAITH-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Guardian of Faith from its Surface record, cast it in a space the caster sees and refuse one it doesn't, make the save on entry and at the start of a turn with both outcomes and one save a turn between them, refuse the caster and any creature the table doesn't report as an enemy, count the damage after Resistance and Immunity, end the spell at 60, keep Bestow Curse's damage out of the total, end it after 8 hours, ask a creature near two guardians for one save, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-spatial-manifestation-save-damage"
+      ],
+      "taskId": "SPELLS-L4-GUARDIAN-OF-FAITH"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -30101,12 +30159,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 248,
-        "installedUnitDenominator": 248,
+        "executableUnitDenominator": 249,
+        "installedUnitDenominator": 249,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 237,
-        "profileSubsetSupportedUnits": 75,
+        "profileFactDenominator": 238,
+        "profileSubsetSupportedUnits": 76,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
@@ -68782,6 +68840,100 @@
       ],
       "sourceRecordPath": "packages/surface/content/greater_invisibility.json",
       "unitId": "greater_invisibility"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spatial manifestation owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the caster's sight of the space, the active area, the saves, the damage and the total the spell ends at. The guardian's space, that it is unoccupied and stays occupied, and which enemies enter the area or start their turns there remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range."
+            },
+            "mechanic": "automatic derivation of the guardian's Large occupied space, the area within 10 feet of it and which enemies enter it or start their turns there"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "broader ongoing Spell Effect occurrence model",
+              "reason": "Dispel Magic doesn't yet track the area effects of any spell."
+            },
+            "followUpTaskId": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
+            "mechanic": "ending the guardian with Dispel Magic"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-spatial-manifestation-save-damage"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Guardian of Faith admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Guardian of Faith Unit for 8 hours without Concentration, in a space within 30 feet that the caster sees",
+          "a Dexterity save for an enemy of the caster that the table says enters the area within 10 feet of the guardian, on any creature's turn, or starts its turn there, one save a turn at most",
+          "20 Radiant damage on a failed save and half as much on a success, with no damage roll",
+          "the damage dealt after the save, Resistance and Immunity counts towards the guardian's total, and the guardian vanishes once it has dealt 60",
+          "the extra damage of the caster's Bestow Curse on the creature, which doesn't count towards the total",
+          "the spell ends after 8 hours",
+          "two guardians near a creature at once ask it for one save"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-guardian-of-faith.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-GUARDIAN-OF-FAITH"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-spatial-manifestation-save-damage",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spatial-manifestation-persistent-area-save-damage.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: an action spell without Concentration that puts a Large guardian in an unoccupied space its caster can see, gives the caster's enemies a Dexterity save against fixed damage, half on a success, on entry and at the start of a turn within its distance, once a turn between the two, and ends once it has dealt a total of damage. The runtime owns the cast, whether the caster sees the space, the active area, the saves, the damage and the total. The table gives the sight facts, places the guardian, and says who is an enemy and when one enters the area or starts its turn there (ASSUMPTIONS A146).",
+          "taskRefs": [
+            "SPELLS-L4-GUARDIAN-OF-FAITH-QNT",
+            "SPELLS-L4-GUARDIAN-OF-FAITH"
+          ],
+          "title": "Spell invocation puts something in an unoccupied space; an enemy that enters the area around it or starts its turn there makes one save a turn against fixed damage, half on a success, until the spell has dealt its total of damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-spatial-manifestation-save-damage-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-guardian-of-faith.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/guardian_of_faith.json",
+      "unitId": "guardian_of_faith"
     },
     {
       "catalogAdmission": {

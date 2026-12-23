@@ -854,7 +854,6 @@
       "module/binding:describeDamageTypeRef": 9,
       "module/binding:describeDelta": 10,
       "module/binding:describeDiceAmount": 12,
-      "module/binding:describeDurationEndTrigger": 13,
       "module/binding:describeExpr": 11,
       "module/binding:describeObjectFilter": 11,
       "module/binding:describeOngoingPredicate": 10,
@@ -870,7 +869,7 @@
       "module/binding:traceCastingTimeQuota": 11
     },
     "packages/surface/src/interpreter/tracer-spell-ongoing.ts": {
-      "module/binding:traceOngoingTrigger": 43
+      "module/binding:traceOngoingTrigger": 41
     },
     "packages/surface/src/surface/druid-wild-shape-readers.ts": {
       "module/binding:druidWildShapeKnownFormRosterFromPhase": 14,

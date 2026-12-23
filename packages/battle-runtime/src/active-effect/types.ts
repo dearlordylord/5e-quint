@@ -931,6 +931,23 @@ export type BattleActiveEffect = (
         readonly damageType: DamageType;
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        // Something the spell put in a space, and the area around it (Guardian
+        // of Faith).
+        readonly lifecycle: "spatialManifestation";
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
+        readonly areaId: BattleAreaId;
+        readonly savedThisTurn: readonly CombatantId[];
+        /** The spell's own damage dealt so far: it ends once this reaches its total. */
+        readonly damageDealt: number;
+        readonly expiresAt: Extract<
+          BattleActiveEffectExpiration,
+          { readonly kind: "duration" }
+        >;
+      })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveDamage";
       readonly lifecycle: "collisionReposition";
@@ -1558,5 +1575,14 @@ export type OriginAttachedPersistentAreaSaveDamageActiveEffect = Extract<
   {
     readonly kind: "persistentAreaSaveDamage";
     readonly lifecycle: "originAttached";
+  }
+>;
+
+/** A Guardian of Faith-shaped manifestation's active effect: a persistent save-damage area around something the spell put in a space. */
+export type SpatialManifestationPersistentAreaSaveDamageActiveEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "persistentAreaSaveDamage";
+    readonly lifecycle: "spatialManifestation";
   }
 >;

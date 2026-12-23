@@ -12,6 +12,7 @@ import blinkInput from "../../content/blink.json";
 import chillTouchInput from "../../content/chill_touch.json";
 import classFighterInput from "../../content/class_fighter.json";
 import conjureAnimalsInput from "../../content/conjure_animals.json";
+import guardianOfFaithInput from "../../content/guardian_of_faith.json";
 import dispelMagicInput from "../../content/dispel_magic.json";
 import dispelEvilAndGoodInput from "../../content/dispel_evil_and_good.json";
 import dragonsBreathInput from "../../content/dragons_breath.json";
@@ -2195,6 +2196,27 @@ describe("Surface trace interpreter", () => {
       (e) => e.to === "moonbeam_save_per_turn" && e.relation === "limits",
     );
     expect(limitsEdges).toHaveLength(4);
+  });
+
+  test("renders Guardian of Faith's guardian, enemy triggers, shared per-turn fence and total damage", () => {
+    const trace = traceUnit(decodeUnitRecordSync(guardianOfFaithInput));
+    const labels = trace.nodes.map(({ label }) => label);
+    expect(labels).toContain(
+      "post_action_window\n(enemy enters within 10 ft of spatial manifestation)",
+    );
+    expect(labels).toContain(
+      "post_action_window\n(enemy starts turn within 10 ft of spatial manifestation)",
+    );
+    const everything = labels.join("\n");
+    expect(everything).toContain("appearance: spectral_guardian");
+    expect(everything).toContain("durability: invulnerable");
+    expect(everything).toContain("spell has dealt 60 damage");
+    expect(
+      trace.edges.filter(
+        ({ to, relation }) =>
+          to === "guardian_of_faith_save" && relation === "limits",
+      ),
+    ).toHaveLength(2);
   });
 
   test("renders Conjure Animals pack occurrence, caster movement, visible-creature triggers, and shared per-turn fence", () => {
