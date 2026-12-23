@@ -770,6 +770,19 @@ export const ForcedReactionMovementSchema = Schema.Struct({
   route: Schema.Literal("safest_available"),
 });
 
+/**
+ * While it has the condition, the target takes the Dash action and moves away
+ * from the caster on each of its turns, unless there is nowhere to move.
+ */
+export const CompelledDashAwayEachTurnSchema = Schema.Struct({
+  kind: Schema.Literal("compelled_dash_away_each_turn"),
+  whileCondition: Schema.Literal("frightened"),
+  action: Schema.Literal("dash"),
+  direction: Schema.Literal("away_from_caster"),
+  route: Schema.Literal("safest_available"),
+  unavailable: Schema.Literal("nowhere_to_move"),
+});
+
 export const JumpMovementReplacementSchema = Schema.Struct({
   kind: Schema.Literal("jump_movement_replacement"),
   frequency: Schema.Literal("once_on_each_target_turn"),
@@ -996,6 +1009,9 @@ type CommandTargetNextTurnOptions = Schema.Schema.Type<
 >;
 type ForcedReactionMovement = Schema.Schema.Type<
   typeof ForcedReactionMovementSchema
+>;
+type CompelledDashAwayEachTurn = Schema.Schema.Type<
+  typeof CompelledDashAwayEachTurnSchema
 >;
 type JumpMovementReplacement = Schema.Schema.Type<
   typeof JumpMovementReplacementSchema
@@ -1268,6 +1284,7 @@ type EffectAtom =
       readonly options: CommandTargetNextTurnOptions;
     }
   | ForcedReactionMovement
+  | CompelledDashAwayEachTurn
   | JumpMovementReplacement
   | FeatherFallMitigation
   | AudibleEffect
@@ -1617,6 +1634,18 @@ type EffectAtom =
       readonly damageType: Schema.Schema.Type<typeof DamageTypeSchema>;
     }
   | { readonly kind: "block_max_hp_reduction" }
+  | { readonly kind: "ignore_difficult_terrain" }
+  // "Spells and other magical effects" is the source these two block;
+  // nonmagical Speed reductions and conditions stay.
+  | { readonly kind: "block_magical_speed_reduction" }
+  | {
+      readonly kind: "block_magical_condition";
+      readonly condition: Condition;
+    }
+  | {
+      readonly kind: "escape_nonmagical_restraints";
+      readonly movementCostFeet: number;
+    }
   | {
       readonly kind: "set_ability_score";
       readonly ability: Ability;
@@ -1697,7 +1726,19 @@ type EffectAtom =
       readonly maxFeet: number;
       readonly destination: "unoccupied_visible_space";
     }
-  | { readonly kind: "transport_exile"; readonly destination: ExileDestination }
+  | {
+      readonly kind: "transport_exile";
+      readonly destination: ExileDestination;
+      /**
+       * Creatures of these types don't come back when the spell lasts its full
+       * duration: they go to a plane associated with their creature type
+       * (Banishment). Every other target reappears when the spell ends.
+       */
+      readonly afterFullDuration?: {
+        readonly creatureTypes: ReadonlyNonEmptyArray<CreatureType>;
+        readonly destination: "plane_associated_with_creature_type";
+      };
+    }
   | SpellGrantedWeaponAttack
   | SpellWeaponAttackOverride
   | {
@@ -2150,6 +2191,9 @@ type SaveGateTargetAutoSuccessPredicate = Schema.Schema.Type<
 type AnySaveGateTargetAutoSuccessPredicate = Schema.Schema.Type<
   typeof AnySaveGateTargetAutoSuccessPredicateSchema
 >;
+type SaveGateTargetAutoFailurePredicate = Schema.Schema.Type<
+  typeof SaveGateTargetAutoFailurePredicateSchema
+>;
 type CourierTaskEffect = Schema.Schema.Type<typeof CourierTaskEffectSchema>;
 
 type ActivationPhase =
@@ -2171,6 +2215,7 @@ type ActivationPhase =
       readonly repeatSaves?: ReadonlyNonEmptyArray<RepeatSaveSpec>;
       readonly autoSuccessIfCasterSlotGte?: "triggering_spell_level";
       readonly autoSuccessIfTarget?: never;
+      readonly autoFailIfTarget?: SaveGateTargetAutoFailurePredicate;
       readonly saveAppliesIf?: "unwilling_target" | "unwilling_creature_target";
       readonly saveCoverBenefit?: SaveCoverBenefitDenial;
       readonly usageLimit?: UsageLimit;
@@ -3117,6 +3162,12 @@ const AnySaveGateTargetAutoSuccessPredicateSchema = Schema.Struct({
   predicates: nonEmpty(SaveGateTargetPredicateLeafSchema),
 });
 
+/** A target that fails the save without rolling: "A Plant creature automatically fails the save" (Blight). */
+export const SaveGateTargetAutoFailurePredicateSchema = Schema.Struct({
+  kind: Schema.Literal("creature_type"),
+  creatureType: CreatureTypeSchema,
+});
+
 export const SaveGateTargetAutoSuccessPredicateSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("challenge_rating_not_equal"),
@@ -3775,6 +3826,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           options: CommandTargetNextTurnOptionsSchema,
         }),
         ForcedReactionMovementSchema,
+        CompelledDashAwayEachTurnSchema,
         JumpMovementReplacementSchema,
         FeatherFallMitigationSchema,
         AudibleEffectSchema,
@@ -4446,6 +4498,18 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           damageType: DamageTypeSchema,
         }),
         Schema.Struct({ kind: Schema.Literal("block_max_hp_reduction") }),
+        Schema.Struct({ kind: Schema.Literal("ignore_difficult_terrain") }),
+        Schema.Struct({
+          kind: Schema.Literal("block_magical_speed_reduction"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("block_magical_condition"),
+          condition: ConditionSchema,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("escape_nonmagical_restraints"),
+          movementCostFeet: PositiveIntegerSchema,
+        }),
         Schema.Struct({
           kind: Schema.Literal("set_ability_score"),
           ability: AbilitySchema,
@@ -4546,6 +4610,14 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
             "plane_of_origin",
             "different_plane",
           ]),
+          afterFullDuration: optionalExact(
+            Schema.Struct({
+              creatureTypes: Schema.NonEmptyArray(CreatureTypeSchema),
+              destination: Schema.Literal(
+                "plane_associated_with_creature_type",
+              ),
+            }),
+          ),
         }),
         Schema.Struct({
           kind: Schema.Literal("make_weapon_attack"),
@@ -4914,6 +4986,10 @@ export const SaveSuccessOutcomeSchema: Schema.Codec<
 
 export const RepeatSaveSpecSchema = Schema.Struct({
   cadence: Schema.Literals(["end_of_target_turn", "on_target_takes_damage"]),
+  /** The save is only made when this holds at the cadence. */
+  onlyWhen: optionalExact(
+    Schema.Literal("target_lacks_line_of_sight_to_caster"),
+  ),
   rollMode: optionalExact(Schema.Literal("advantage")),
   onSuccess: Schema.Literal("ends_on_target"),
   onFailAgain: optionalExact(EffectAtomSchema),
@@ -5000,6 +5076,9 @@ export const ActivationPhaseSchema: Schema.Codec<
           Schema.Literal("triggering_spell_level"),
         ),
         autoSuccessIfTarget: optionalExact(ForbiddenValueSchema),
+        autoFailIfTarget: optionalExact(
+          SaveGateTargetAutoFailurePredicateSchema,
+        ),
         saveAppliesIf: optionalExact(
           Schema.Literals(["unwilling_target", "unwilling_creature_target"]),
         ),

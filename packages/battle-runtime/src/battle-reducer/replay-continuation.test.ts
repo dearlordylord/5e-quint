@@ -48,16 +48,20 @@ describe("reconstructReplayContinuationFills", () => {
     ).toEqual([target, damageType]);
   });
 
-  test("does not collapse separately submitted non-semantic fills", () => {
+  test("keeps one of a resubmitted fill of a kind without its own equality", () => {
     const damageType = {
       kind: "damageTypeChoice",
       holeId: holeId("replay-damage-type"),
       value: "fire",
     } satisfies BattleFill;
+    const changed = { ...damageType, value: "cold" } satisfies BattleFill;
 
     expect(
       reconstructReplayContinuationFills([damageType], [{ ...damageType }]),
-    ).toEqual([damageType, { ...damageType }]);
+    ).toEqual([damageType]);
+    expect(reconstructReplayContinuationFills([damageType], [changed])).toEqual(
+      [damageType, changed],
+    );
   });
 
   test("matches recorded semantic fills in order before retaining the suffix", () => {

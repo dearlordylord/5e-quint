@@ -15,6 +15,9 @@
 //   automatically succeeds on its saving throw against the spell". With
 //   playing-the-game.md "Exceptions Supersede General Rules", that success
 //   wins over a condition's automatic failure (ASSUMPTIONS.md A75).
+// - .references/srd-5.2.1/spells.md#Blight: "A Plant creature automatically
+//   fails the save." The spell names the creature type whose save fails; Careful
+//   Spell's success still wins over it, as over a condition's (A75).
 // - .references/srd-5.2.1/rules-glossary.md#Advantage and #Disadvantage, with
 //   playing-the-game.md "D20 Tests": one source of each cancels, however many
 //   there are. d20TestRollMode owns that combination.
@@ -91,6 +94,18 @@ module savingThrowModifierCollectorCore {
         mode: d20TestRollModeFromSources(savingThrowRollModeSources(c)),
         bonus: savingThrowBonus(c),
       })
+
+  // The requirement when the spell itself makes this target fail its save
+  // (Blight against a Plant): an automatic failure, unless the save's own
+  // procedure makes the target succeed.
+  pure def spellSavingThrowRequirement(
+    c: SavingThrowCircumstances,
+    spellFailsTargetSave: bool,
+  ): SavingThrowRequirement =
+    if (spellFailsTargetSave and not(c.succeedsAutomatically))
+      AutomaticallyFailedSave
+    else
+      savingThrowRequirement(c)
 
   // A Grapple or Shove target chooses between these two saves, each with what
   // reaches it.

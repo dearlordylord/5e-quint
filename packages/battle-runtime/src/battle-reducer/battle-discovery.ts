@@ -1,9 +1,18 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 import {
+  dashAwayMovementHole,
+  isDashAwayConditionEffect,
+} from "./dash-away-condition.ts";
+import {
   battleEmanationAuras,
   reportedEmanationAuraMemberIds,
 } from "./emanation-aura-membership.ts";
+import {
+  awayFromBattlefieldSubjectIssue,
+  combatantIdsOnBattlefield,
+  combatantIsAwayFromBattlefield,
+} from "./away-from-battlefield.ts";
 import { heldHealingPotionActs } from "./held-healing-potion.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
@@ -35,6 +44,10 @@ import { heldItemChargeActivationActs } from "./held-item-charge-activation.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION
 import { currentInterruptFrame } from "./battle-snapshot.ts";
+import {
+  meleeHitRetaliatoryDamageInitialHole,
+  meleeHitRetaliatoryDamageSubject,
+} from "./melee-hit-retaliatory-damage.ts";
 import {
   fallDamageLandingHole,
   grantedFlightEndDispositionHole,
@@ -103,7 +116,10 @@ import { attackExecutionSelectionForOption } from "../battle-action-options.ts";
 import { helpAbilityCheckActCandidates } from "./help-ability-check.ts";
 import { helpAttackAllyChoices, helpAttackAllyHole } from "./help-attack.ts";
 import { currentActorId, grappledBy } from "./creature-state-leaves.ts";
-import { endTurnAdvance, participantIsDead } from "./turn-order-advance.ts";
+import {
+  endTurnAdvance,
+  participantTakesNoTurns,
+} from "./turn-order-advance.ts";
 import {
   activeControlledVerticalSuspensionTargetsControlledBy,
   controlledVerticalSuspensionAltitudeChangeHole,
@@ -185,9 +201,10 @@ import {
   compelledDropPositionHole,
   executeCompelledDropHeldObjectFactsHole,
   compelledNextTurnBehaviorEffectsForActor,
-  moveAwayConditionEffectsForActor,
+  pendingMoveAwayConditionEffectsForActor,
 } from "./compelled-behavior-discovery.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
+import { grappleMovementEscape } from "./grapple-movement-escape.ts";
 import { weaponGripChangeActs } from "./weapon-grip.ts";
 import { spellSlotFeatureUseExchangeActs } from "./spell-slot-feature-use-exchange.ts";
 import {
@@ -270,11 +287,11 @@ function discoverBattleActCandidatesInternal(
   includeReady: boolean,
 ): readonly BattleActDiscoveryCandidate[] {
   const actorId = currentActorId(state);
-  const fallCheckpoint = discoverFallCheckpointAct(state, actorId);
-  if (fallCheckpoint !== null) return fallCheckpoint;
+  const standaloneAct = discoverStandaloneFrameAct(state, actorId);
+  if (standaloneAct !== null) return standaloneAct;
   if (state.interruptStack.length === 0) {
     if (
-      participantIsDead(state, actorId) &&
+      participantTakesNoTurns(state, actorId) &&
       endTurnAdvance(state).tag === "noLivingParticipant"
     ) {
       return [];
@@ -287,10 +304,13 @@ function discoverBattleActCandidatesInternal(
     state,
     executionRegistry,
     includeReady,
+  ).filter(
+    ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
   );
 }
 
-function discoverFallCheckpointAct(
+/** The act of a current frame that resolves on its own, resuming no procedure. */
+function discoverStandaloneFrameAct(
   state: BattleState,
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] | null {
@@ -318,6 +338,14 @@ function discoverFallCheckpointAct(
           targetId: frame.targetId,
         },
         initialHoles: [grantedFlightEndDispositionHole(frame)],
+      },
+    ];
+  }
+  if (frame?.kind === "meleeHitRetaliatoryDamage") {
+    return [
+      {
+        subject: meleeHitRetaliatoryDamageSubject(state, frame),
+        initialHoles: [meleeHitRetaliatoryDamageInitialHole(state, frame)],
       },
     ];
   }
@@ -389,17 +417,44 @@ function compelledBehaviorPendingActs(input: {
   if (approachEffects.length > 0) {
     return compelledMovementActs(input, approachEffects, "approach");
   }
-  // Command's Flee comes before a move-away condition (Turn Undead): a
+  // Command's Flee comes before a move-away condition (Turn Undead, Fear): a
   // creature under both follows Command's order that turn, as far as its
-  // Frightened condition lets it (ASSUMPTIONS.md A96).
+  // Frightened condition lets it (ASSUMPTIONS.md A96, A116).
   const nextTurnFleeEffects = compelledBehaviorEffects("flee");
-  const fleeEffects =
-    nextTurnFleeEffects.length > 0
-      ? nextTurnFleeEffects
-      : moveAwayConditionEffectsForActor(input.state, input.actorId);
-  return fleeEffects.length > 0
-    ? compelledMovementActs(input, fleeEffects, "flee")
+  if (nextTurnFleeEffects.length > 0) {
+    return compelledMovementActs(input, nextTurnFleeEffects, "flee");
+  }
+  const moveAwayEffects = pendingMoveAwayConditionEffectsForActor(
+    input.state,
+    input.actorId,
+  );
+  return moveAwayEffects.length > 0
+    ? [
+        ...compelledMovementActs(input, moveAwayEffects, "flee"),
+        ...standBeforeDashAwayActs(input.state, input.actorId, moveAwayEffects),
+      ]
     : null;
+}
+
+/** A creature that only has to flee with a Dash may stand up first. */
+function standBeforeDashAwayActs(
+  state: BattleState,
+  actorId: CombatantId,
+  moveAwayEffects: readonly BattleActiveEffect[],
+): readonly BattleActDiscoveryCandidate[] {
+  return moveAwayEffects.every(isDashAwayConditionEffect) &&
+    standFromProneCostFeet(state, actorId) !== null
+    ? [
+        {
+          subject: {
+            tag: "runtimeCommand",
+            actorId,
+            command: "standFromProne",
+          },
+          initialHoles: [],
+        },
+      ]
+    : [];
 }
 
 function compelledMovementActs(
@@ -409,7 +464,7 @@ function compelledMovementActs(
     readonly tableEventActs: readonly BattleActDiscoveryCandidate[];
     readonly startTurnAreaControlActs: readonly BattleActDiscoveryCandidate[];
   },
-  effects: readonly ReplayAddressableActiveEffect[],
+  effects: readonly (BattleActiveEffect & ReplayAddressableActiveEffect)[],
   option: "approach" | "flee",
 ): readonly BattleActDiscoveryCandidate[] {
   return [
@@ -425,11 +480,22 @@ function compelledMovementActs(
             : ("executeCompelledFlee" as const),
         effectRef: spellActiveEffectExecutionRef(effect),
       },
-      initialHoles: combatantCanMoveInState(input.state, input.actorId)
-        ? [movementHole(input.state, input.actorId)]
-        : [],
+      initialHoles: compelledMovementHoles(input, effect),
     })),
   ];
+}
+
+function compelledMovementHoles(
+  input: { readonly state: BattleState; readonly actorId: CombatantId },
+  effect: BattleActiveEffect,
+): BattleActDiscoveryCandidate["initialHoles"] {
+  if (isDashAwayConditionEffect(effect)) {
+    const hole = dashAwayMovementHole(input.state, input.actorId);
+    return hole === null ? [] : [hole];
+  }
+  return combatantCanMoveInState(input.state, input.actorId)
+    ? [movementHole(input.state, input.actorId)]
+    : [];
 }
 
 function compelledHaltActs(input: {
@@ -719,6 +785,40 @@ function escapeGrappleActs(
   }));
 }
 
+/** The escape a spell lets a grappled creature buy with its movement. */
+function escapeGrappleWithMovementActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return grappleMovementEscape(state, actorId) === null
+    ? []
+    : [
+        {
+          subject: {
+            tag: "runtimeCommand",
+            actorId,
+            command: "escapeGrappleWithMovement",
+          },
+          initialHoles: [],
+        },
+      ];
+}
+
+/**
+ * What a creature under a compulsion can do on its turn, or null when none
+ * binds it. Off the battlefield, it has nothing to obey one with.
+ */
+function compelledTurnActs(
+  input: Parameters<typeof compelledBehaviorPendingActs>[0] &
+    Parameters<typeof compelledHaltActs>[0],
+): readonly BattleActDiscoveryCandidate[] | null {
+  return combatantIsAwayFromBattlefield(
+    input.state.combatants.get(input.actorId),
+  )
+    ? null
+    : (compelledBehaviorPendingActs(input) ?? compelledHaltActs(input));
+}
+
 function discoverBattleActsWithoutRouteEvents(
   state: BattleState,
   executionRegistry: SpellProcedureExecutionRegistry | null,
@@ -749,20 +849,14 @@ function discoverBattleActsWithoutRouteEvents(
   }
   const startTurnAreaControlActs =
     persistentAreaSaveConditionEscapeStartTurnSaveActs(state, actorId);
-  const compelledActs = compelledBehaviorPendingActs({
+  const compelledActs = compelledTurnActs({
     state,
     actorId,
+    acts,
     tableEventActs,
     startTurnAreaControlActs,
   });
   if (compelledActs !== null) return compelledActs;
-  const haltedActs = compelledHaltActs({
-    state,
-    actorId,
-    acts,
-    startTurnAreaControlActs,
-  });
-  if (haltedActs !== null) return haltedActs;
   acts.push(...startTurnAreaControlActs);
   acts.push(...selfTransformationModeReplacementActs(state, actorId));
   acts.push(...controlledVerticalSuspensionAltitudeControlActs(state, actorId));
@@ -773,6 +867,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...companionAttackActs(state, actorId));
   if (hasOpenStatBlockMultiattackDispatch) {
     acts.push(...movementActs(state, actorId));
+    acts.push(...escapeGrappleWithMovementActs(state, actorId));
     acts.push(...proneTransitionActs(state, actor));
     acts.push(...objectInteractionActs(state, actor));
     acts.push(...changeWeaponAfterAttackActs(state, actor));
@@ -950,6 +1045,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...persistentAreaSaveConditionEscapeDepartureActs(state, actorId));
   acts.push(...movablePersistentAreaExitActs(state, actorId));
   acts.push(...protectionRelevantEffectSaveActs(state, actorId));
+  acts.push(...escapeGrappleWithMovementActs(state, actorId));
   acts.push(...proneTransitionActs(state, actor));
   acts.push(...objectInteractionActs(state, actor));
   acts.push(...changeWeaponAfterAttackActs(state, actor));
@@ -1875,7 +1971,7 @@ function ramMovablePersistentAreaRamActs(
   }
   return activeRamMovablePersistentAreaEffects(state).flatMap((effect) =>
     effect.sourceCombatantId === actorId
-      ? [...state.combatants.keys()].map((targetId) =>
+      ? combatantIdsOnBattlefield(state).map((targetId) =>
           ramMovablePersistentAreaRamAct(state, actorId, targetId, effect),
         )
       : [],
@@ -2442,6 +2538,7 @@ const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
   "move",
   "standFromProne",
   "dropProne",
+  "escapeGrappleWithMovement",
   ...OBJECT_INTERACTION_COMMANDS,
 ] as const satisfies readonly BattleRuntimeCommand[];
 

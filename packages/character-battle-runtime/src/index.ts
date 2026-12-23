@@ -161,6 +161,7 @@ export {
   type CharacterBattleInitiativeProficiencyChoice,
   type CharacterBuildCreatureInput,
   type CharacterSheetBattleInit,
+  type CharacterBattleAmmunitionStockInput,
   type CharacterSheetBattleInitInput,
 } from "./battle-creature-init.ts";
 export {
@@ -765,6 +766,7 @@ function settleBattleCombatantIntoCharacterSheet<
         ),
     ),
     hitPoints: hitPoints.success,
+    exhaustionLevel: input.combatant.exhaustionLevel,
     conditions: characterSheetConditionsFromBattle(input.combatant),
     resourceExpenditures: resourceExpenditures.success,
     heroicInspiration: input.combatant.origin.heroicInspiration,
