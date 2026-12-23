@@ -6,7 +6,8 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 // Checks the after-roll decisions on a subject's rolled D20 Test outcomes
 // (ability checks, saving throws and Concentration saves) before the subject
-// resolves: the rerolls, then the dice added to a test that stands failed. A
+// resolves: the rerolls, then the dice added to a test that stands failed, then
+// a creature's choice to succeed on a saving throw it failed. A
 // roller who still has a source to decide on is asked the same hole again
 // with that option. What the admitted rolls' decisions cost (Heroic
 // Inspiration, a use of a failed saving throw reroll, a Bardic Inspiration
@@ -134,7 +135,8 @@ type AbilityCheckSuccessReactionRangeAsk = {
 
 /**
  * The hole a roller is asked again, with what its roll kind offers next: a
- * saving throw also offers a failed saving throw reroll.
+ * saving throw also offers a failed saving throw reroll, and the choice to
+ * succeed on a failure.
  */
 type D20TestAfterRollReask =
   | {
@@ -144,7 +146,11 @@ type D20TestAfterRollReask =
         | AbilityCheckSuccessReactionRangeAsk;
     }
   | {
-      readonly holeKind: "savingThrowOutcome" | "concentrationSavingThrow";
+      readonly holeKind: "savingThrowOutcome";
+      readonly ask: SavingThrowAfterRollAsk;
+    }
+  | {
+      readonly holeKind: "concentrationSavingThrow";
       readonly ask: SavingThrowAfterRollAsk;
     };
 
@@ -495,7 +501,8 @@ function concentrationSavingThrowRollChecks(
   if (hole === undefined) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: after-roll decisions on a Concentration save that the subject never asked for. */
     return fill.value.d20TestRerolls === undefined &&
-      fill.value.d20TestAddedDice === undefined
+      fill.value.d20TestAddedDice === undefined &&
+      fill.value.failedSavingThrowSuccess === undefined
       ? []
       : [
           {

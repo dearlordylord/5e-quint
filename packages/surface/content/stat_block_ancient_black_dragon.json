@@ -350,6 +350,14 @@
       },
       {
         "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+        "effect": {
+          "kind": "choose_success_on_failed_saving_throw",
+          "uses": {
+            "additionalUsesInLair": 1,
+            "kind": "lair_bonus",
+            "usesOutsideLair": 4
+          }
+        },
         "name": "Legendary Resistance (4/Day, or 5/Day in Lair)"
       }
     ]

@@ -263,6 +263,13 @@
     "traits": [
       {
         "description": "If the unicorn fails a saving throw, it can choose to succeed instead.",
+        "effect": {
+          "kind": "choose_success_on_failed_saving_throw",
+          "uses": {
+            "kind": "fixed",
+            "uses": 3
+          }
+        },
         "name": "Legendary Resistance (3/Day)"
       },
       {
