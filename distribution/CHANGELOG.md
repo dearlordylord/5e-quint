@@ -157,7 +157,10 @@
   time the Beast takes damage it repeats the save, without Hideous Laughter's
   Advantage, in the same `saveGatedConditionRepeatSave` hole, and a success
   ends the spell. The table plays the Beast as the caster commands; the
-  Reaction the caster takes to command a Reaction isn't tracked.
+  caster's Reaction is spent alongside the Beast's when the table identifies
+  the response as commanded through `reactionCommand`; autonomous Reactions
+  spend only the Beast's. Interrupt holes supply the active controller and
+  source identifiers, and an unavailable controller cannot command a Reaction.
 - A spell invocation's `spellRuleFacts.duration` is the duration at the slot
   it is cast with, not the base duration and its upcast tiers.
 

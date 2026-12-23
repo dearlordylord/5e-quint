@@ -174,6 +174,20 @@ function isCharmed(state: BattleState): boolean {
 }
 
 describe("Dominate Beast", () => {
+  test("the admitted domination effect identifies the controller's Reaction cost", () => {
+    const state = dominatedBeast();
+    expect(state.combatants.get(spellTargetId)?.activeEffects).toContainEqual(
+      expect.objectContaining({
+        kind: "condition",
+        sourceCombatantId: spellCasterId,
+        end: expect.objectContaining({
+          kind: "damageSave",
+          commandReactionCost: "controllerReaction",
+        }),
+      }),
+    );
+  });
+
   test("offers one Beast whatever the slot, with Advantage on the save while it is being fought", () => {
     const session = beastBattle({
       spellSlots: [
@@ -246,6 +260,7 @@ describe("Dominate Beast", () => {
           conditions: ["charmed"],
           end: {
             kind: "damageSave",
+            commandReactionCost: "controllerReaction",
             save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
             heightenedSpellTargetDisadvantage: null,
           },

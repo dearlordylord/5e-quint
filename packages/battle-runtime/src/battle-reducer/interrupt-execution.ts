@@ -898,7 +898,7 @@ function openPreparedInterruptWindowWithChoices(
     state: checkpointState,
     frame: nextFrame,
   });
-  const decisionHole = interruptDecisionHole(nextFrame);
+  const decisionHole = interruptDecisionHole(nextFrame, nextState);
   return {
     tag: "needsHoles",
     state: nextState,

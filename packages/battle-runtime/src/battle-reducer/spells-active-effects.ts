@@ -2050,6 +2050,10 @@ function conditionRepeatSaveEnd(
   return "kind" in repeatSave
     ? {
         kind: "damageSave",
+        ...optionalProperty(
+          "commandReactionCost",
+          repeatSave.commandReactionCost,
+        ),
         save: repeatSave.save,
         heightenedSpellTargetDisadvantage,
       }

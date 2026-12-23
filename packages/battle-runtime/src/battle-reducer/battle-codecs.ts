@@ -2351,6 +2351,15 @@ const BattleInterruptDecisionHolePayloadMember = pairedBattleHoleMember({
   kind: Schema.Literal("interruptDecision"),
   trigger: Schema.Literals(BATTLE_INTERRUPT_TRIGGERS),
   eligibleResponders: Schema.Array(CombatantId),
+  reactionCommands: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        responderId: CombatantId,
+        controllerId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+      }),
+    ),
+  ),
 });
 
 /** The direction a directional persistent area moves in: not a D20 Test. */
@@ -6503,6 +6512,12 @@ export function battleInterruptDecisionFillSchema() {
       Schema.Struct({
         kind: Schema.Literal("resolve"),
         responderId: CombatantId,
+        reactionCommand: Schema.optionalKey(
+          Schema.Struct({
+            controllerId: CombatantId,
+            sourceProcedureRef: BattleProcedureExecutionRef,
+          }),
+        ),
         choice: Schema.Union([
           Schema.Struct({
             kind: Schema.Literal("releaseReadiedSpell"),
@@ -12392,6 +12407,15 @@ const BattleInterruptDecisionHoleSchema = Schema.Struct({
   label: Schema.String,
   trigger: Schema.Literals(BATTLE_INTERRUPT_TRIGGERS),
   eligibleResponders: Schema.Array(CombatantId),
+  reactionCommands: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        responderId: CombatantId,
+        controllerId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+      }),
+    ),
+  ),
 });
 
 type BattleInterruptDecisionFrontierCodec = Schema.Struct<{

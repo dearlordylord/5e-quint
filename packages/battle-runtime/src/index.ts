@@ -561,6 +561,7 @@ export {
   type BattleMagicSuppressionTransitWitness,
   type BattlePossessionAttemptDisposition,
   type BattleInterruptDecision,
+  type BattleReactionCommand,
   type BattleInterruptDecisionFrontier,
   type BattleInterruptDecisionHole,
   type BattleInterruptCheckpoint,

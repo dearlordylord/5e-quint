@@ -18,6 +18,7 @@ import {
   fighterTurnWithReadiedAcidAndSecondReadiedRay,
   battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
+  battleStateWithAllocatedEffectForTest,
   fighterAttackSubject,
   fighterId,
   secondWizardId,
@@ -183,8 +184,55 @@ describe("interrupt lifecycle", () => {
     });
   });
 
-  test("spends the Reaction and completes an admitted procedure through active re-entry", () => {
-    const state = fighterTurnWithReadiedAcidAndSecondReadiedRay();
+  test.each([
+    "ordinary",
+    "command",
+    "autonomous",
+    "spent",
+    "incapacitated",
+    "wrongSource",
+    "wrongController",
+  ] as const)("domination Reaction command: %s", (mode) => {
+    const base = fighterTurnWithReadiedAcidAndSecondReadiedRay();
+    const sourceProcedureRef =
+      battleProcedureExecutionRefForTest("domination-command");
+    const controller = base.combatants.get(fighterId)!;
+    const state =
+      mode === "ordinary"
+        ? base
+        : battleStateWithAllocatedEffectForTest({
+            state: {
+              ...base,
+              combatants: new Map(base.combatants).set(fighterId, {
+                ...controller,
+                reactionAvailable: mode !== "spent",
+                standaloneConditions:
+                  mode === "incapacitated"
+                    ? applyCondition(
+                        controller.standaloneConditions,
+                        "incapacitated",
+                      )
+                    : controller.standaloneConditions,
+              }),
+            },
+            ownerId: secondWizardId,
+            effect: {
+              kind: "condition",
+              sourceProcedureRef,
+              sourceCombatantId: fighterId,
+              conditions: ["charmed"],
+              expiresAt: { kind: "untilDispelled" },
+              end: {
+                kind: "damageSave",
+                commandReactionCost: "controllerReaction",
+                save: { ability: "wis", dc: { kind: "caster_spell_save_dc" } },
+                heightenedSpellTargetDisadvantage: null,
+              },
+              turnStartDamage: null,
+              turnRestriction: null,
+              speed: null,
+            },
+          });
     const actorId = currentActorId(state);
     const opened = maybeOpenInterruptWindow(
       state,
@@ -259,6 +307,18 @@ describe("interrupt lifecycle", () => {
       value: {
         kind: "resolve" as const,
         responderId: choice.subject.readiedSpellCasterId,
+        ...(mode === "autonomous" || mode === "ordinary"
+          ? {}
+          : {
+              reactionCommand: {
+                controllerId:
+                  mode === "wrongController" ? secondWizardId : fighterId,
+                sourceProcedureRef:
+                  mode === "wrongSource"
+                    ? battleProcedureExecutionRefForTest("wrong-source")
+                    : sourceProcedureRef,
+              },
+            }),
         choice: {
           kind: "releaseReadiedSpell" as const,
           readiedSpellCasterId: choice.subject.readiedSpellCasterId,
@@ -303,6 +363,29 @@ describe("interrupt lifecycle", () => {
       execution,
     });
 
+    if (
+      ["spent", "incapacitated", "wrongSource", "wrongController"].includes(
+        mode,
+      )
+    ) {
+      expect(started.result.tag).toBe("invalid");
+      expect(started.result.snapshot).toEqual(snapshotBattle(opened.state));
+      expect(
+        opened.state.combatants.get(secondWizardId)?.reactionAvailable,
+      ).toBe(true);
+      return;
+    }
+    if (started.result.tag === "invalid")
+      throw new Error(started.result.message);
+    expect(
+      started.result.state.combatants.get(fighterId)?.reactionAvailable,
+    ).toBe(mode === "autonomous" || mode === "ordinary");
+    if (mode !== "ordinary")
+      expect(decisionHole.reactionCommands).toContainEqual({
+        responderId: secondWizardId,
+        controllerId: fighterId,
+        sourceProcedureRef,
+      });
     expect(started).toMatchObject({
       tag: "withInterruptRoute",
       result: { tag: "needsHoles" },
@@ -368,6 +451,9 @@ describe("interrupt lifecycle", () => {
       throw new Error("Expected active interrupt completion.");
     }
     expect(currentInterruptCheckpoint(completed.state)).toBeNull();
+    expect(completed.state.combatants.get(fighterId)?.reactionAvailable).toBe(
+      mode === "autonomous" || mode === "ordinary",
+    );
     expect(continuationResumer).toHaveBeenCalledOnce();
     expect(subjectResolver).toHaveBeenLastCalledWith(
       expect.objectContaining({

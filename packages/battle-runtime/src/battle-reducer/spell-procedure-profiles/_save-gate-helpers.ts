@@ -335,7 +335,11 @@ function saveGatedConditionEffectFromFacts(
   const save = { ability, dc };
   const repeatSave =
     repeatFact === "onTargetDamage"
-      ? { kind: "onDamage" as const, save }
+      ? {
+          kind: "onDamage" as const,
+          save,
+          commandReactionCost: "controllerReaction" as const,
+        }
       : save;
   return effect.kind === "fixed"
     ? {

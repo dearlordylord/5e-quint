@@ -781,6 +781,7 @@ export const SpellConditionRepeatSaveSchema = Schema.Struct({
 
 export const SpellConditionDamageRepeatSaveSchema = Schema.Struct({
   kind: Schema.Literal("onDamage"),
+  commandReactionCost: Schema.optionalKey(Schema.Literal("controllerReaction")),
   save: SpellConditionRepeatSaveSchema,
 });
 

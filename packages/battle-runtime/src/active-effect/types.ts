@@ -533,6 +533,7 @@ export type ConditionEffectEndTurnSaveEnd = {
  */
 export type ConditionEffectDamageSaveEnd = {
   readonly kind: "damageSave";
+  readonly commandReactionCost?: "controllerReaction";
   readonly save: SpellConditionRepeatSave;
   readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
 };

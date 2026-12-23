@@ -239,6 +239,7 @@ export type SpellConditionCountedRepeatSave = {
 /** The save a target repeats each time it takes damage. */
 export type SpellConditionDamageRepeatSave = {
   readonly kind: "onDamage";
+  readonly commandReactionCost?: "controllerReaction";
   readonly save: SpellConditionRepeatSave;
 };
 

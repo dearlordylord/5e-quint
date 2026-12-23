@@ -1,3 +1,4 @@
+import { reactionCommandIssue } from "./reaction-command.ts";
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
@@ -255,6 +256,20 @@ export function resolveInterruptLifecycleDecision(input: {
       ),
     );
   }
+  const command = input.fill.value.reactionCommand;
+  const commandIssue = reactionCommandIssue(
+    input.state,
+    responder.combatantId,
+    command,
+  );
+  if (commandIssue !== null)
+    return withoutInterruptRoute(
+      invalidResult(input.state, "invalidFill", commandIssue),
+    );
+  const commandedState =
+    command === undefined
+      ? input.state
+      : spendReaction(input.state, command.controllerId);
   if (admittedChoice.tag === "modifier") {
     const currentChoice = reactionRollOrDamageReductionChoices(
       input.state,
@@ -276,14 +291,17 @@ export function resolveInterruptLifecycleDecision(input: {
         ),
       );
     }
+    const result = resolveReactionRollOrDamageReduction({
+      state: commandedState,
+      frame,
+      choice: currentChoice,
+      selection: admittedChoice.selection,
+      execution: input.execution,
+    });
     return withInterruptRoute(
-      resolveReactionRollOrDamageReduction({
-        state: input.state,
-        frame,
-        choice: currentChoice,
-        selection: admittedChoice.selection,
-        execution: input.execution,
-      }),
+      result.tag === "invalid"
+        ? invalidResult(input.state, result.reason, result.message)
+        : result,
     );
   }
 
@@ -304,7 +322,7 @@ export function resolveInterruptLifecycleDecision(input: {
   copyInterruptCheckpointIdentity(frame, activeFrame);
 
   const stateWithActiveInterrupt: BattleState = {
-    ...input.state,
+    ...commandedState,
     interruptStack: [
       ...input.state.interruptStack.slice(0, -1),
       interruptCheckpointFrame(activeFrame),

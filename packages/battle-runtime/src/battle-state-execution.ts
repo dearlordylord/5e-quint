@@ -1981,6 +1981,11 @@ export type BattleInterruptCheckpointInput =
         >
       : never
     : never;
+/** The table confirms this Reaction follows this active controller's command. */
+export type BattleReactionCommand = {
+  readonly controllerId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+};
 export type BattleInterruptDecision =
   | {
       readonly kind: "decline";
@@ -1990,6 +1995,7 @@ export type BattleInterruptDecision =
       readonly kind: "resolve";
       readonly responderId: CombatantId;
       readonly choice: BattleInterruptProcedureSelection;
+      readonly reactionCommand?: BattleReactionCommand;
     };
 export type AttackTargetConstraint =
   | { readonly kind: "meleeReach"; readonly reachFeet: MovementFeet }
@@ -8531,6 +8537,9 @@ export type BattleConcentrationSavingThrowHole = {
   readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
 };
 export type BattleInterruptDecisionHole = {
+  readonly reactionCommands?: readonly (BattleReactionCommand & {
+    readonly responderId: CombatantId;
+  })[];
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
   readonly kind: "interruptDecision";
